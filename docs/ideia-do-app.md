@@ -1,0 +1,531 @@
+# App de academia: treino que vira doação
+
+Nov 13, 2026 · @diego · atualizado em 14/11/2026
+
+## Resumo
+
+Um app de academia por assinatura em que cada treino verificado libera uma doação para uma ONG escolhida pelo usuário. O usuário define quantas vezes vai treinar por semana; cada treino cumprido libera uma fatia do "pote da ONG", e cada treino prometido e não cumprido fica com o app, de forma explícita. Um mascote irritante, no estilo da coruja do Duolingo, provoca o usuário: a sensação é de estar tirando dinheiro do mascote para dar à ONG. No fim do mês, o usuário recebe um certificado para postar nas redes, no estilo das corridas do Strava.
+
+## Como funciona
+
+1. O usuário assina um plano (mensal ou anual). Cada plano tem duas partes: uma **fixa**, que fica com o app, e o **pote da ONG**.
+2. O usuário escolhe uma ONG entre as parceiras.
+3. Na primeira abertura, um **questionário** define as metas semanais: **quantos treinos de academia e quantas corridas por semana**. Não há dias fixos. Qualquer um dos dois tipos pode ficar em zero, mas o total precisa ficar entre 2 e 6 por semana, para respeitar o descanso. O app calcula o total do mês. Durante a semana, não dá para trocar um treino de academia por uma corrida, nem o contrário. As metas só mudam no mês seguinte (Perfil → metas do próximo mês ou "Refazer questionário"). Dias preferidos são opcionais e servem só para lembretes.
+
+   **Questionário inicial** (uma pergunta por tela, toque único, e só pergunta sobre o tipo de treino que a pessoa escolheu):
+   - **O que vai treinar:** academia, corrida ou os dois.
+   - **Academia:** objetivo (massa, perder gordura, força, saúde, definição), experiência, onde treina (academia completa, de condomínio, em casa com halteres, só peso corporal), tempo por treino e meta semanal.
+   - **Corrida:** objetivo (começar, perder peso, 5 km, 10 km, meia maratona, correr mais rápido), nível atual, tempo por corrida e meta semanal.
+   - **Limitações** (opcional): joelho, ombro, lombar. Servem para tirar exercícios de risco. **Atenção à LGPD:** isso é dado de saúde, um dado sensível; no app real, precisa de consentimento específico e de explicação de como é usado.
+   - **Time (ONG)** → tela "Montando seu plano…" (ilusão de esforço) → **"Seu plano"**, com o programa de academia e o plano de corrida recomendados e o motivo, mais "cada treino vai liberar R$ X pro seu time" → planos de assinatura → "Tudo pronto".
+4. **Valor por treino = pote da ONG ÷ total de treinos comprometidos no mês.**
+5. Cada treino verificado libera esse valor para a ONG, até o limite semanal.
+6. Cada treino comprometido e não cumprido fica com o app. Isso é **explícito**: antes de assinar, um texto neutro diz que o valor dos treinos não feitos fica com a empresa Pote. O mascote faz a piada, mas não é a única explicação.
+7. Se o usuário cumprir 100%, todo o pote vai para a ONG.
+8. No fim do mês, o app mostra quanto foi liberado e gera o certificado para compartilhar.
+
+**Exemplo (plano Pro, R$29,90, pote de R$10):** compromisso de 3x por semana num mês de 4 semanas = 12 treinos → cada treino libera R$0,83. Se fizer 10 dos 12, R$8,33 vão para a ONG e R$1,67 ficam com o app.
+
+### Regras do compromisso
+
+- **Limite semanal:** só contam para a doação até N treinos por semana (N = compromisso). Não dá para concentrar treinos numa semana para compensar outra.
+- **Treinos extras** (acima do compromisso) não liberam dinheiro. Só o primeiro extra da semana rende pontos, e o app sugere descanso para quem já treinou no dia.
+- **Semanas na virada do mês:** a semana pertence ao mês em que termina (domingo). Por isso o mês tem 4 ou 5 semanas, e o valor por treino usa esse mesmo número. Os centavos são distribuídos para que cumprir 100% dê exatamente o teto do plano.
+- **Não dá para mudar o compromisso no meio do mês.**
+- **Pergunta mensal:** por padrão, o app pergunta o compromisso na primeira vez que o usuário abre o app no mês, já preenchido com o valor do mês anterior e com uma provocação do mascote ("vai manter os 3 ou vai amarelar?"). O usuário pode ativar a opção de compromisso fixo, que repete o mesmo valor todo mês.
+
+### Regras do dinheiro e dos dados (08/12/2026, já no protótipo)
+
+- **Cada treino guarda a ONG e o valor do momento em que foi feito.** O pote é a soma desses lançamentos.
+- **Trocar de ONG** pede confirmação e vale só para os próximos treinos. O que já foi liberado continua com a ONG anterior, e o certificado mostra o valor de cada uma.
+- **Treino feito no teste grátis nunca vira dinheiro,** nem depois que a assinatura começa.
+- **Trocar de plano** vale a partir da próxima renovação, com a data na tela. No teste grátis, a troca é na hora, porque nada foi cobrado nem liberado.
+- **O treino é contado ao finalizar,** uma única vez. O botão "Continuar" do resumo só navega.
+- **O tempo do treino segue a hora real,** mesmo com a tela bloqueada. Ausência de mais de 1 hora no treino não conta; na corrida, mais de 4 horas pausa a gravação.
+- **Limitações físicas (dado de saúde)** só são guardadas com autorização específica. Sem ela, o app funciona sem a adaptação. Dá para apagar em Perfil → Configurações; os treinos já montados ficam.
+
+### Regras definidas na correção dos P1 (09/12/2026, já no protótipo)
+
+- **Estados do dinheiro:** separado (treino registrado) → conferido (no fechamento do mês) → repassado (no mês seguinte, com comprovante). Nada aparece como "doado" ou "liberado" em carimbo antes do repasse. O certificado do mês em andamento é uma **prévia**. Um extrato mostra cada treino, o valor e a ONG.
+- **Pausa** (doença, lesão ou viagem): por uma semana ou até a pessoa voltar, sem justificar e sem limite de uso. A sequência não sobe nem zera. Treinos não feitos na pausa não separam dinheiro, e a assinatura segue normal.
+- **Idade mínima: 18 anos.** A faixa de idade é a primeira pergunta, e menores não concluem o cadastro. *Falta a revisão jurídica (LGPD e ECA Digital).*
+- **Cancelar** fica no cartão do plano, sem telas de retenção, e leva à loja.
+- **Privacidade e dados** (Perfil): política, termos, exportar e excluir conta. *Os textos são rascunhos; faltam a revisão jurídica e o contato do responsável pelos dados.*
+- **Lembretes:** dia, horário e máximo por semana escolhidos pela pessoa, silêncio de 7 dias com um toque e parada automática depois de 3 avisos seguidos sem treino.
+- **Valores fora do comum** (300 kg ou mais, mais de 100 repetições): o app pergunta antes de marcar a série. A partir de 1.000 kg, não aceita.
+- **Descartar treino e finalizar corrida** pedem confirmação quando há dados a perder.
+
+### Verificação do treino
+
+O compromisso pode misturar academia e corrida (ex.: 2 de academia + 1 de corrida por semana). Não há check-in por GPS na academia.
+
+- **Academia:** o treino vale quando a pessoa marca ✓ em **todas as séries de todos os exercícios** do treino **e** o tempo do treino passa do **tempo mínimo** estimado para aqueles exercícios. Se ela terminar antes, o app avisa quanto falta e o treino só conta quando o tempo for atingido.
+  - **Tempo mínimo (proposta):** soma, para cada série, de um tempo de execução (cerca de 30 s) mais o descanso configurado entre as séries (sem descanso depois da última série de cada exercício), com uma margem de cerca de 70% para não punir quem é rápido. Exemplo: 4 exercícios × 4 séries, descanso de 2 min → (16 × 30 s + 12 × 120 s) × 0,7 ≈ 22 min.
+  - Séries de aquecimento não entram no cálculo.
+- **Corrida:** verificada por GPS (com filtros contra saltos impossíveis) ou por relógio, Apple Health e Google Fit.
+- Tudo validado no servidor.
+
+## Mascote e gamificação
+
+**Mascote:** irritante de propósito. Lembra o usuário de treinar, e faz piada de si mesmo, pão-duro e derrotado. **Não culpa a pessoa** por faltar, parar ou descartar um treino. O tom é ajustável (debochado, leve ou neutro), e saúde, dinheiro e erro são sempre neutros. O usuário deve sentir que está tirando dinheiro do mascote para dar à ONG. É a personalidade da marca e a principal fonte de conteúdo para as redes sociais.
+
+**Gamificação:**
+- Pontos e elogios (inclusive por treinos extras)
+- Conquistas
+- Progressão de carga, aumento de km e de duração de treino
+- Ligas entre amigos
+- Rankings mensais, em abas:
+  - Quanto doou
+  - Quantas vezes foi à academia
+  - Quantos km correu
+  - Ranking por ONG
+  - Peso levantado: **só no ranking entre amigos**, porque é anotado à mão e fácil de burlar. No ranking geral, usar **% de progressão de carga** (compara a pessoa com ela mesma).
+
+## ONGs como times
+
+A ONG apoiada funciona como o **time** do usuário, e as ONGs disputam entre si quem libera mais dinheiro no mês. A rivalidade incentiva cada time a passar o outro, e o usuário passa a treinar "pelo time".
+
+- **Identidade de time:** cada ONG tem escudo e cor próprios. O escudo aparece na barra superior, no perfil e no certificado ("Jogando pelo time Patas Felizes").
+- **Clássico do mês:** confronto direto entre duas ONGs, com placar no estilo transmissão esportiva ("PATAS R$ 2.340 × R$ 2.415 MAR LIMPO"), "faltam R$ 75 pra virar", dias restantes e quem mais liberou no time.
+- **Tabela das ONGs:** ranking mensal com total liberado, número de membros e média por membro.
+- **Em todo lugar:** o resumo do treino mostra "+R$ 0,77 pro placar do seu time", e o porquinho cutuca quando o rival está na frente.
+- **Ponto de atenção (justiça):** ONGs com mais membros tendem a ganhar no total. Opções: emparelhar os clássicos por tamanho parecido; ou ter dois títulos, um por total e outro por média por membro.
+- **Ponto de atenção (parceiras):** combinar com as ONGs que a rivalidade é amistosa. Uma ideia é um bônus simbólico do app ou de um patrocinador para a ONG campeã do mês.
+
+## Certificado e transparência
+
+- **Quem doa formalmente é a empresa.** O usuário paga pela assinatura do app, e a empresa doa conforme os treinos dele.
+- **Certificado do mês (ilustrativo):** no formato de stories, com o mascote, o valor e o nome da ONG. Texto no modelo: "Você liberou R$8,33, doados pela [marca] à [ONG]". Não usar "você doou", para evitar problemas com as lojas e com o Código de Defesa do Consumidor. Feito para postar no Instagram, Facebook e outras redes: o usuário mostra que treina e faz o bem, e o app ganha divulgação gratuita.
+- **Comprovantes:** os repasses às ONGs são feitos uma vez por mês, em lote, e os comprovantes ficam públicos no app.
+- **ONGs parceiras:** começar com 3 a 5.
+- A pendência é verificar a regra da Apple sobre doações em apps antes de lançar.
+
+## Funções do app
+
+- **Treinos não vêm prontos.** No questionário, a pessoa escolhe só os dias. Dentro do app, para cada dia de academia, ela escolhe entre:
+  - **Treino pronto:** biblioteca de treinos recomendados, por nível e divisão (corpo todo, A·B·C, superior/inferior, push·pull·legs). O destaque "Recomendado para você" combina com o número de dias escolhidos. Pode distribuir a divisão pela semana inteira ou usar o treino só num dia.
+  - **Montar o meu:** escolhe exercícios na biblioteca (por grupo muscular), define séries e descanso, ordena e salva em "Meus treinos" para reutilizar. O tempo mínimo é calculado na hora.
+- **Base de exercícios completa:** todos os grupos musculares; todos os equipamentos (peso livre, todas as máquinas comuns de academia, polia, smith, kettlebell, elástico, TRX, peso corporal etc.); e os tipos musculação, calistenia, funcional, cardio em aparelho, mobilidade e pilates de solo. Busca e filtros por grupo, equipamento e tipo. Cada exercício tem as colunas certas: carga (kg + reps), peso corporal (+kg), assistido (−kg), só reps, tempo (prancha) ou distância + tempo (esteira).
+  - **No app real:** começar por uma base aberta em vez de escrever tudo do zero, e traduzir e revisar. Opções: wger (código aberto) e free-exercise-db (cerca de 800 exercícios com imagens). Há também APIs pagas com GIFs, como a ExerciseDB. Conferir a licença de cada uma antes de usar.
+- Aba de exercícios: montar treino e anotar carga
+- Aba de corrida: km, tempo e pace
+- Aba de pilates (ideia)
+- Check-in, mascote, pote e rankings
+
+**Ordem de construção sugerida:** check-in + mascote + pote + ranking → treino com carga → corrida → pilates.
+
+## O que aproveitar de outros apps
+
+Extraído das cópias de estudo em `rea/` (app de idiomas, app de registro de treino, app de academia e app de corrida). São mecânicas genéricas, que devem ser reimplementadas do zero com identidade própria (nada de código, nome, mascote ou arte desses apps).
+
+### Do app de idiomas: hábito e competição
+- **Sequência (ofensiva) com proteção.** Lá é diária: +1 por dia, zera se falhar, e há no máximo 2 proteções guardadas, cada uma salva um dia perdido. **Aqui:** sequência **semanal** (semanas com o compromisso cumprido), porque treinar todo dia não é saudável. A proteção vem com o plano (Pro 1 por mês, Solidário 2) e é usada sozinha quando a semana não fecha. Para doença, lesão ou viagem existe a **pausa**, em qualquer plano. A proteção salva a sequência, **não** libera dinheiro.
+- **Ligas semanais.** 10 níveis; grupos de cerca de 30 pessoas; os 7 primeiros sobem, os 5 últimos descem; o primeiro nível não rebaixa (números estimados). **Aqui:** liga por pontos de treino verificado, que reinicia toda semana.
+- **Missões** com modelos que mudam o número ("ganhe X pontos", "complete X lições"). **Aqui:** missões semanais, como "cumpra o compromisso", "bata um recorde", "corra 5 km", "treine antes das 8h".
+- **Comemorações em marcos:** sequências de 5, 10, 15, 20 e 25 acertos seguidos e "lição perfeita". **Aqui:** o mascote reage a marcos (5º treino seguido cumprido, mês 100%, pote cheio).
+- **Resumo no fim da sessão:** total de pontos, tempo e precisão. **Aqui:** resumo do treino com tempo, volume, recordes e "R$0,83 liberados".
+- **Moeda virtual e loja:** proteção da sequência, bônus em dobro por tempo limitado. **Aqui:** pontos compram proteção e itens visuais para o mascote. A moeda **nunca** compra doação.
+- **Não usar:** a energia que limita o uso. Ela bloqueia quem quer treinar, o oposto do objetivo.
+
+### Do app de registro de treino: musculação
+- **1RM estimado** = peso ÷ fator da tabela de repetições (1→1; 5→0,89; 10→0,75; 20→0,60; 30→0,50). Acima de 30 repetições, usar 0,5.
+- **Recordes pessoais automáticos:** maior peso, melhor 1RM, melhor volume de série e melhor volume do treino. Só conta valor **estritamente maior**; o primeiro registro vira o recorde. Isso alimenta o ranking de "% de progressão de carga" e as comemorações do mascote.
+- **Coluna "anterior":** mostra o que a pessoa fez na mesma série do último treino, o que ajuda a progredir a carga.
+- **Descanso:** cronômetro com notificação, botões −15 s e +15 s, opção de pular; opções de 0 a 120 s de 5 em 5 e de 135 a 300 s de 15 em 15.
+- **Tipos de série:** normal, aquecimento, falha e drop set, com a opção de contar ou não o aquecimento nas estatísticas.
+- **Checagens de bom senso:** treino com mais de 5 horas pergunta "Treino de X horas?". Do app de academia vem o aviso de carga a partir de 300 kg. **Aqui:** essas checagens também protegem o ranking contra dados absurdos.
+- **Rotinas prontas** por nível e frequência ("Iniciante · 3x por semana"). **Aqui:** sugerir uma rotina que combine com o compromisso semanal escolhido.
+- **Título automático** pelo horário (matinal, da tarde, noturno, de madrugada) e gráfico das últimas 12 semanas.
+
+### Do app de academia: personalização e metas
+- **Onboarding em 4 etapas** (metas, perfil, atividade, saúde), com uma tela de "processando" e um "Tudo pronto, {nome}!". **Aqui:** é o formato do questionário do compromisso, com o mascote já provocando no final.
+- **Divisão sugerida do dia** (A → B → C → A, "sugerido para hoje").
+- **Metas com prazo:** tipo, valor e período; o quadro mostra atual, quanto falta, se atingiu e quantos dias restam.
+- **Medidas corporais e fotos de antes e depois,** com lembretes de reavaliação (29, 30 e 45 dias).
+- **Aviso de saúde:** "Esta análise é informativa e não substitui a avaliação de um profissional".
+- **Fora do escopo:** bioimpedância, nutrição com IA e teleconsulta.
+
+### Do app de corrida: gravação e comunidade
+- **Gravação de corrida:** estados (gravando, pausa automática, pausado, salvo, descartado). A pausa automática no pedal usa a velocidade do GPS (abaixo de 0,33 m/s por 10 s); na corrida usa o acelerômetro.
+- **Filtros de GPS:** ignora pontos com aceleração de 11 m/s² ou mais e pontos a menos de 3 m do anterior. **Aqui:** os mesmos filtros servem para **verificar treinos e barrar GPS falso** (saltos impossíveis).
+- **Parciais por km,** ritmo da parcial atual (só depois de 5 s) e subida acumulada com limiar de 8 m (ignora saltos acima de 10 m).
+- **Melhores marcas** de 1 km, 5 km e 10 km.
+- **Desafios mensais** ("X de Y este mês", "Desafio concluído!"), clubes e eventos. **Aqui:** cada ONG vira um **clube** com meta coletiva ("a comunidade da ONG X liberou R$ 2.340 este mês") e desafios mensais.
+- **Privacidade da atividade:** todos, seguidores ou só eu; opção de esconder do feed.
+- **Feed** com curtidas e comentários. Fica para depois do MVP.
+
+### Do app de treino com anilhas: detalhes de academia
+- **Fórmulas de 1RM:** Brzycki (padrão), Epley e uma híbrida (Brzycki abaixo de 8 repetições, Epley acima de 10, mistura entre as duas). Também estima o peso para X repetições.
+- **Calculadora de anilhas:** quantas anilhas pôr de cada lado, conforme a barra (olímpica 20 kg, curta 15, EZ 7, hexagonal 34) e as anilhas disponíveis (50 a 0,125 kg). Mostra o peso que sobra se não fechar exato.
+- **Aquecimento automático:** barra vazia × 5, 50% × 3 e 80% × 3 do peso de trabalho, nunca abaixo do peso da barra.
+- **Descanso:** começa sozinho ao concluir a série (padrão 120 s, ajuste de 30 s); aquecimento e drop set sem descanso; supersérie com 60 s.
+- **Séries de aquecimento** não contam em volume, gráficos nem recordes.
+- **Recordes por tipo de exercício:** carga (1RM, volume, peso máximo), peso corporal (repetições, carga adicional), cardio (melhor ritmo, maior distância, maior duração).
+- **Colunas por tipo de exercício:** carga (kg + reps), peso corporal (+kg), assistido (−kg), só reps, cardio (km + tempo), duração (tempo).
+- **Mensagens de marco:** "Parabéns! Este é o treino número N!" e "Salvar como modelo de treino?".
+
+### Prioridade para o seu app
+1. **MVP:** onboarding com compromisso, sequência semanal com proteção, barra de progresso do pote, resumo do treino com valor liberado, certificado, liga semanal e clubes por ONG.
+2. **Fase 2 (musculação):** registro com coluna "anterior", recordes e 1RM, descanso, rotinas sugeridas e checagens de bom senso.
+3. **Fase 3 (corrida):** gravação com pausa automática, parciais, melhores marcas e filtros de GPS.
+4. **Depois:** metas com prazo, medidas e fotos, feed social e pilates.
+
+## Estrutura do app e design
+
+### Identidade visual: "Arena + Recibo" (decidido em 14/11/2026)
+A primeira versão do protótipo ficou parecida demais com o Duolingo (trilha de círculos em zigue-zague, botões "3D" redondos, fonte arredondada, fundo azul-petróleo). A identidade escolhida mistura duas direções:
+
+- **Personalidade:** competitivo, debochado e generoso.
+- **Arena (o app em geral):** visual de placar esportivo.
+  - Base quase preta (#0B0B0C), cartões grafite, texto branco.
+  - **Laranja-sinal (#FF5A1F)** como cor da marca e dos botões principais.
+  - **Fonte condensada e itálica** (Barlow Condensed) para títulos, números e botões, em maiúsculas; fonte neutra para texto corrido.
+  - **Botões com corte diagonal** (forma de paralelogramo) no lugar do botão "3D" redondo; cartões retos ou com cantos pequenos.
+  - Barra inferior limpa, sem caixinhas: a aba ativa é marcada por um traço laranja.
+- **Elemento-assinatura: a barra de anilhas.** A barra da tela inicial tem **só os treinos de academia** da semana: cada treino cumprido coloca um par de anilhas laranja, e a semana completa é a barra carregada. Logo abaixo da barra fica o botão **"INICIAR TREINO"**, para deixar claro que o treino começa por ali. **Corrida tem a mesma importância:** um bloco do mesmo tamanho, com uma **pista de atletismo oval** dividida em trechos, um por corrida da semana. Cada corrida feita enche um trecho de amarelo e o corredor avança; a semana completa fecha a volta. No centro aparecem os km da semana, e embaixo fica o botão amarelo "INICIAR CORRIDA". Quem não marcou academia vê só a pista; quem não marcou corrida vê só a barra. O mês é uma pilha de barras. O mesmo símbolo vai para o ícone do app, o carregamento e as comemorações.
+- **Recibo (tudo o que envolve dinheiro):** pote, resumo do valor liberado, certificado e comprovantes.
+  - Papel creme (#EDE6D6) sobre o fundo escuro, linhas tracejadas, valores em fonte monoespaçada (Space Mono).
+  - **Carimbo "SEPARADO" em rosa**, levemente torto; "PAGO" só aparece depois do repasse. Sobre o papel, o rosa é mais escuro (#A81E55), para dar leitura; sobre o preto, #E0457B. O rosa é exclusivo de dinheiro e ONG.
+  - Valores liberados em verde-dinheiro (#7CF29C) quando aparecem fora do recibo.
+- **Mascote:** o porquinho continua, redesenhado com traço grosso e expressões mais exageradas. A versão final (e o logo) deve ser feita por um ilustrador antes do lançamento.
+- **Feedback de jogo:** vibração, sons curtos, anilha "batendo" na barra, carimbo descendo no recibo, números subindo ("+R$0,77") e o porquinho reagindo.
+
+### Nova direção em teste: "Pote em Movimento" (09/12/2026)
+
+Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mantê-la no protótipo e testar com pessoas antes de consolidar. Está em uma cópia separada, `app/prototipo-pote-em-movimento/index.html`. **A "Arena + Recibo" continua no protótipo completo até a nova ser aprovada.**
+
+- **Feito na cópia (app inteiro desde 09/12/2026):** questionário de entrada, Início, Treino (Academia e Corrida), Progresso, Impacto, Perfil e Planos, nos temas claro e escuro, que seguem o celular.
+- **Cor e forma:** verde-petróleo na ação principal, âmbar na ilustração e no estado pendente, fonte do sistema. Formas mais retas na ficha e mais suaves no resto.
+- **Ficha:** mostra a "Carga anterior" com a data, separada da "Carga de hoje". Histórico a um toque. Série registrada pode ser corrigida.
+- **Demonstração:** só toca quando a pessoa pede, com pausa, posições paradas e passos em texto. Há animação em 2 exercícios.
+- **Progresso:** separa zero de "sem dados", a meta antiga da atual e a carga medida da estimativa.
+- **Impacto:** cada etapa tem texto (separado, conferência, repasse), e a tela diz que a ONG ainda não recebeu.
+- **Porquinho (decidido em 09/12/2026):** redesenhado sem contorno preto, só no Início e no fim do treino. Fora da ficha.
+- **Menu (decidido em 09/12/2026):** 5 abas: Início, Treino (Academia | Corrida), Progresso (Treinos por semana | Carga | Liga da semana, com a sequência no topo), Impacto (Seu pote | Times das ONGs) e Perfil. As ligas ficam dentro de Progresso e Impacto, não numa aba própria.
+- **Questionário:** abre no primeiro uso. Idade (menor de 18 é bloqueado e nada é guardado), objetivo, experiência, metas, limitações com autorização separada, ONG, plano recomendado, planos com 7 dias grátis, lembretes. "Refazer o questionário" no Perfil passa só pelas perguntas de treino.
+- **Metas na demonstração:** a conta de exemplo mostra novembro já em andamento; as respostas do questionário e as metas mudadas no Perfil valem a partir de dezembro.
+- **Corrida:** GPS simulado, corrida ou caminhada, pausa, parciais por km. Conta a partir de 1 km e só 1 por semana entra no pote.
+- **Perfil:** plano (trocar vale na renovação, cancelar e reativar), metas de dezembro, pausa, lembretes com o motivo de avisar ou não, tom do porquinho, aparência, trocar de ONG, dados de saúde, privacidade (rascunhos de política e termos, exportar, excluir).
+- **Minha Academia (levada em 09/12/2026):** fica dentro de Treino > Academia. Mesmo motor do protótipo completo (recorte por toque, CLIP, leitura da placa e classificador treinado), em `minha-academia.js`, com as telas refeitas na nova identidade e sem o porquinho. Exportar dados leva as fotos, e excluir a conta apaga o inventário.
+- **Sistema de design (09/12/2026):** tokens em `tokens.json` e no topo do `index.html`: espaço em múltiplos de 4, tipo 12/14/16/20/28/48 com pesos 400/600/700, raios 8 (ficha), 16 (botões), 20 (cartões), sombra só no que flutua, movimento de 150 a 250 ms. O destino final é a loja de apps; o refino segue no protótipo e os tokens vão para o Expo (NativeWind e react-native-reusables).
+- **Início refeito (09/12/2026):** um elemento principal (o próximo treino, com o porquinho) e um resumo em linhas, sem cartões: semana, carga do leg press e pote do mês. Pausa vira um aviso dentro do topo; o aviso de conta de exemplo foi para o fim.
+- **Ficha de treino refeita (09/12/2026):** durante o treino somem as abas Academia/Corrida; topo com tempo, séries e barra de progresso; "Exercício N de 5" acima do nome; "Finalizar" do topo vira botão secundário; quando todas as séries estão feitas aparece um bloco no fim com o único botão principal ("Finalizar treino", ou "Ver o que falta" se ainda faltar tempo); descanso com barra que esvazia. Corrigir uma série agora abre o exercício certo.
+- **Resumo do treino refeito (09/12/2026):** o valor separado sobe para o topo, junto do porquinho e da fala dele, com o botão "Voltar ao início"; depois vem a semana (N de 3, com o que falta) e a comparação com 31/10 em lista: melhor série de hoje e a diferença em texto (+10 kg, +2 reps, igual à última vez, primeira vez). Link para a evolução da carga.
+- **Corrida refeita (09/12/2026):** antes de começar, "Tipo de atividade" tem rótulo e a ilustração da rota ficou mais baixa. Durante, os números ficam numa faixa sem cartões (tempo, ritmo médio e km atual, com min/km fora do valor), e uma barra até 1 km diz quanto falta para contar na semana; ao passar de 1 km vira "Já conta na semana" (também falado pelo leitor de tela). "Pausar"/"Retomar" é o botão principal e "Finalizar" o secundário, com confirmação. O fim segue o resumo do treino: porquinho com fala, valor no topo, semana e parciais em lista.
+- **Progresso refeito (09/12/2026):** abas internas viram um controle segmentado numa linha só, em todo o app (Academia | Corrida, Semanas | Carga | Liga, Seu pote | Times). A sequência saiu do topo de todas as abas e foi para Semanas, sem cartão ("5 semanas seguidas com a meta cumprida", proteções e "Pausar o compromisso"). Na Carga, os exercícios ficam numa fileira que rola para o lado.
+- **Impacto refeito (09/12/2026):** em Seu pote, o valor de novembro fica no topo, sem cartão, com uma barra até o teto do plano, o aviso de que a ONG ainda não recebeu e as três etapas (separado, conferência, repasse). Outubro vira uma linha em "Meses anteriores"; o certificado é o único cartão; "Para onde vai o dinheiro" é texto simples no fim. Em Times, a tabela virou uma lista (posição e ONG, pessoas embaixo, valor à direita, seu time destacado), seguida do desafio da comunidade e dos repasses do time.
+- **Perfil refeito (09/12/2026):** virou um índice, como os ajustes do celular, em três grupos (Assinatura e metas, Preferências, Time e dados); cada linha mostra o valor atual e abre uma tela própria com voltar. Privacidade e dados continuam no fim, com Excluir em vermelho. A página caiu de cerca de 2.600 px para 1.200 px.
+- **Planos refeitos (09/12/2026):** cada cartão de plano mostra preço, valor para a ONG e uma frase com o que o diferencia; a lista de benefícios aparece uma vez só, abaixo, para o plano escolhido ("O que o Pro inclui"). A tela caiu de cerca de 1.640 px para 1.380 px e fica mais fácil comparar. O questionário já seguia o padrão (uma pergunta por tela, barra de passos, botão no fim) e não mudou.
+- **Minha Academia revisada (09/12/2026):** com itens cadastrados, o texto de abertura vira só a contagem ("2 equipamentos cadastrados…"); a academia vazia deixa de ser cartão e vira um aviso centralizado com ícone; a dica "sem pessoas ao fundo" foi para a etapa da foto; o catálogo mostra 8 resultados sem rolagem dentro da página ("Mostrando 8 de 78. Digite para achar o seu"); na tela do item, o nome do catálogo só aparece quando é diferente do nome dado.
+- **Teste da análise por foto (09/12/2026):** com fotos reais do conjunto de teste, que o modelo não viu no treino, a puxada alta acertou (41%). A cadeira extensora saiu como "cadeira flexora" (29%), com a extensora em 4º lugar (6%). A tela de dúvida funcionou: o usuário achou a certa nas opções. O recorte do SAM às vezes piora ao somar um segundo ponto. Mudanças: o recorte passou a escurecer o fundo em vez de pintar a máquina de laranja; tocar numa opção leva direto à confirmação; "Outras opções" não repete os "Parecidos". Extensora × flexora é um par a reforçar no próximo treino do modelo.
+- **Paleta v2 (09/12/2026):** o visual verde-menta não passava ar de academia. Nova paleta escolhida pelo usuário: escuro como padrão, fundo grafite #121212, cartões #1E1E1E, ação em verde-cítrico #A3E635, dados (gráficos, metas, barras) em ciano #38BDF8, texto #F8FAFC, vermelho só para alerta. O tema claro segue a mesma família (botão verde-cítrico escuro #65A30D, ciano #0284C7). Tokens atualizados em `tokens.json`.
+- **Paleta v2.1 (09/12/2026):** cor secundária âmbar #FBBF24 para tudo que é dinheiro e doação (valores do pote, barra do pote, certificado); coral #FB7185 para a sequência de semanas; borda sutil #33452A nos cartões verdes (destaque do Início e abas) para não ficarem chapados. Regra: verde = esforço físico, âmbar = recompensa e doação, ciano = dados.
+- **Identidade v2 (09/12/2026):** depois de pesquisar o padrão da categoria (fundo escuro com uma cor forte; fonte pesada e condensada nos números), o Pote ganhou a fonte de placar Barlow Condensed 800 em números, valores e títulos, a marca "POTE" em caixa alta e um símbolo novo: uma anilha verde que enche de dourado (treino que vira doação). No protótipo a fonte vem do Google Fonts; no app da loja, vai embutida. Na ilustração do Início, o pote também virou uma anilha em pé que enche de dourado conforme o valor do mês.
+- **Ícone e frase (09/12/2026):** ícone de app só com a anilha (pasta `icone/`, SVG e PNG de 48 a 1024 px), com uma linha escura marcando o nível do dourado para que ele apareça também em preto e branco. A frase fixa é "Cada treino enche o pote.", usada no título da página, no primeiro passo do cadastro, no certificado e na imagem compartilhada. Base: pesquisa-marca.md (Wheeler, Neumeier, Aaker).
+- **Escalas de cor (09/12/2026):** cada cor virou uma escala de 100 a 900 (lima, âmbar, amarelo, ciano, coral, vermelho, cinza), mais fundos escuros próprios (e1 a e4) e o grafite. Os tokens do app e do tokens.json agora só apontam para um passo da escala; as cores na tela não mudaram. Os pontos marcados na foto da Minha Academia, que ainda usavam a paleta antiga, passaram para lima-700 e vermelho-700.
+- **Cores e formas pelas referências (09/12/2026):** amarelo fundido no âmbar (uma cor por função), superfície elevada mais clara no escuro (#262626, para janelas e folhas), toque mínimo de 48 px, raios na escala do Material 3 (4, 8, 16, 20, 28 e pílula), botão principal em pílula como a anilha e sombras neutras. As decisões e as fontes estão no fim de pesquisa-marca.md.
+- **Mais interativo e mais simples (09/12/2026):** ficha de treino só com a série atual, com as séries em bolinhas (as feitas são tocáveis para corrigir), Histórico e Como fazer viraram ícones, e segurar + ou − acelera. Ao registrar, a série dá um pulo, o celular vibra de leve e uma anilha pequena no topo enche de dourado. Ao finalizar, a anilha da cena enche do valor antigo até o novo e o valor do treino conta de R$ 0 até o total. No Início, tocar na anilha mostra quanto falta para encher o pote. O Impacto ficou com valor, barra, caminho do dinheiro em 3 passos e o certificado; o resto foi para Ver detalhes. No Perfil, duas seções viraram uma. Tudo respeita o reduzir movimento do celular.
+- **Menos texto, mais desenho (09/12/2026):** voltou a contagem da semana do protótipo antigo. A academia é uma barra de halteres que ganha uma anilha de cada lado a cada treino, e a corrida é uma pista oval com o corredor e o número de corridas no meio. O Início ficou só com o porquinho, a barra, a pista e os botões Treinar e Correr. No fim do treino, a anilha nova cai na barra; no fim da corrida, o trecho da pista se pinta. Explicações longas (sequência, parciais, comparação de cargas) foram para dentro de "ver mais".
+- **Ficha em tabela e pote de verdade (09/12/2026):** a ficha de treino virou tabela como nos apps de treino conhecidos: todas as séries à vista, com Série, Anterior, kg, Reps e um ✓ por linha (a linha marcada fica verde; tocar de novo desmarca). No topo, Duração, Volume e Séries. O pote deixou de ser uma anilha e virou um pote de vidro com tampa verde, moedas douradas que sobem com o valor do mês e uma etiqueta com a pata da ONG e o valor (R$ 4). O porquinho ganhou faixa de academia na testa, moeda entrando no cofre, olhos com brilho, bochecha e luz no corpo.
+- **Mascote no estilo de app de idiomas (09/12/2026):** o porquinho agora fica de frente, com corpo redondo, olhos grandes com brilho, formas chapadas sem contorno, bochechas, faixa verde de academia e moeda entrando no cofre no alto da cabeça. Feliz, fecha os olhos e abre a boca. O pote de vidro foi aprovado pelo usuário.
+- **Mascote menos infantil (09/12/2026):** olhos menores, sobrancelhas firmes (cara de quem vai treinar), bochecha bem discreta e meio sorriso de canto. Feliz, ergue as sobrancelhas e mostra um sorriso aberto com dentes, sem língua.
+- **Porquinho animado no Início (09/12/2026):** respira de leve, pisca de vez em quando e a moeda do cofre balança. Ao tocar nele, ele pula (encolhe, sobe e cai) e diz uma frase nova, conforme o tom escolhido. Fora do Início ele fica parado, e tudo desliga com reduzir movimento.
+- **Porquinho mais vivo (09/12/2026):** entra pulando na primeira visita ao Início, respira, pisca, olha para o pote e de volta, mexe uma orelha de cada vez e a ponta da faixa balança. Cada toque alterna três reações (pulo com a moeda do cofre girando no ar, balanço de um lado para o outro, giro), solta moedinhas e o balão de fala salta com a frase nova. Corrigido: antes ele parava de respirar depois do primeiro toque.
+- **Piscar de verdade e sem moeda na cabeça (09/12/2026):** a piscada agora é uma pálpebra cor de pele que desce sobre cada olho, com a linha dos cílios na borda, e sobe de novo. A moeda no alto da cabeça saiu; a fenda do cofre continua.
+- **Lousa da sequência no Início (09/12/2026):** saiu o balão de fala do Início e o giro do porquinho (o toque alterna pulo e balanço). Atrás dele entrou uma lousa de giz, com letra de mão (fonte Caveat), que mostra a sequência em dias de treino ("12 dias de treino!"), risquinhos de contagem em grupos de 5 e uma estrelinha. A conta: treinos da semana atual mais os das semanas seguidas com a meta cumprida; a semana pausada não conta nem quebra. O halter saiu do Início para não cobrir a lousa.
+- **Lousa branca (09/12/2026):** a lousa virou um quadro branco com só o número da sequência escrito à mão em vermelho (fonte Caveat) e um canetão vermelho apoiado na bandeja de baixo. O halter voltou para o chão da cena, na frente do quadro.
+- **Lousa discreta (09/12/2026):** o quadro branco ficou com cores apagadas e um pouco transparente, sem pés, e foi para trás do porquinho (ele cobre o lado direito). Ao lado do número entrou um foguinho; o canetão continua apoiado embaixo.
+- **Lousa com título (09/12/2026):** no alto do quadro branco entrou "dias de sequência" à mão, em cinza-escuro; o número voltou ao vermelho vivo e maior, e o foguinho ficou laranja com miolo amarelo, também maior. O quadro segue em cores apagadas, sem pés, atrás do porquinho; o canetão foi para a direita da bandeja.
+- **Cena mais alta e fogo animado (09/12/2026):** a cena do porquinho no Início ficou mais vertical; a lousa e o texto dela cresceram (título e número bem maiores) e o foguinho tremula sem parar (desligado com movimento reduzido).
+- **Texto da lousa em negrito (09/12/2026):** título e número da lousa maiores e mais grossos (contorno da mesma cor por cima da fonte Caveat, que já está no peso máximo); o quadro ficou um pouco mais largo para caber.
+- **Fogo mais mole (09/12/2026):** a chama da lousa ficou lenta (3,4 s por ciclo) e dança de um lado para o outro com a base parada; o miolo amarelo dança em outro ritmo (2,3 s), para não repetir igual.
+- **Outras atividades (09/12/2026):** além de academia e corrida, a pessoa pode escolher bicicleta, pilates, natação, ginástica, aulas coletivas e funcional/dança. No questionário, na etapa de metas, há botões com desenho para cada uma; ao tocar, entra uma linha com a meta por semana (o total de 2 a 6 conta todas). No Início, cada atividade escolhida ganha um cartão com uma bolinha por sessão (cheia com o desenho quando feita) e o botão Registrar, que soma ao pote.
+- **Outras atividades no Perfil e no Progresso (09/12/2026):** no Perfil, a seção Metas mostra novembro com todas as atividades e deixa ajustar dezembro com os mesmos botões de desenho e linhas de meta (o limite de 6 por semana soma tudo); "Refazer o questionário" já começa com elas. No Progresso, a semana atual mostra bolinhas pequenas das outras atividades embaixo da barra, e a meta da semana passa a somar tudo (ex.: 2 de 6).
+- **Mapas das outras atividades (09/12/2026):** cada atividade nova ganhou no Início um desenho dividido no número de sessões da semana, como a barra da academia e a pista da corrida: natação é uma raia vista de cima com boias, e o nadador avança; bicicleta é uma estrada com marcos e bandeira de chegada, e a bike avança; pilates é um reformer, e o carrinho desliza esticando as molas; ginástica é uma trave, e a ginasta anda nela; aulas coletivas são plataformas de step, e cada sessão põe uma pessoa na turma; funcional/dança é uma pista com ladrilhos que acendem, e quem dança pula para o último aceso. Ao registrar, o boneco anda até a nova posição e o trecho acende.
+- **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
+
+### Barra superior (fixa)
+Avatar · escudo do time (ONG) · 🔥 sequência semanal · **pote do mês** (um jarro que enche de moedas a cada treino; tocar mostra "R$ 6,64 de R$ 10") · pontos.
+
+### Barra inferior (5 abas)
+1. **Início** (ícone de casa; antes se chamava "Trilha")
+2. **Treinar** (academia)
+3. **Correr**
+4. **Ligas** (ligas, duelos, clubes das ONGs)
+5. **Perfil**
+
+### 1. Trilha (tela inicial)
+- **Cartão do topo:** "MÊS 11 · SEMANA 2" + nome da divisão sugerida ("Treino B · Costas e bíceps").
+- **Trilha da semana:** um ícone de treino para cada treino comprometido (3x por semana = 3 ícones), no lugar de círculos: haltere e anilha para academia, tênis para corrida, garrafa e toalha como enfeites e recompensas. O próximo fica grande, com anel de destaque; os feitos ficam coloridos; os futuros, cinza.
+- **No fim da semana, um baú:** pontos e chance de ganhar proteção de sequência.
+- **No fim do mês, um troféu:** abre o certificado.
+- **Mascote ao lado da trilha,** com fala e humor ácido conforme a situação ("Sábado e nada? O pote é meu.").
+- **Cartão lateral do dia,** como um lembrete: o próximo dia de treino e uma provocação.
+- **Tocar no ícone atual** abre o treino daquele dia: o treino de academia ou a gravação da corrida.
+
+### 2. Treinar (academia)
+- **Hoje:** divisão sugerida (A → B → C), botão grande "COMEÇAR TREINO", rotinas salvas e prontas ("Iniciante · 3x por semana", combinando com o compromisso).
+- **Treino em andamento:** um cartão por exercício, com nome, notas, descanso ("Descanso: 2min") e uma tabela com as colunas SÉRIE · ANTERIOR · KG · REPS · ✓, mais o botão "+ Adicionar série". No topo, o cronômetro do treino e a barra "tempo mínimo: 22 min".
+  - O treino conta quando todas as séries têm ✓ e o tempo mínimo foi atingido;
+  - séries com coluna "anterior";
+  - tipos de série (normal, aquecimento, drop, falha);
+  - aquecimento automático;
+  - calculadora de anilhas;
+  - cronômetro de descanso automático;
+  - 1RM estimado.
+- **Fim do treino:** tela de resumo em estilo de jogo, com duração, volume, recordes batidos (com animação), "+R$0,83 liberados para a [ONG]", pontos e o mascote reclamando de ter perdido dinheiro. Inclui as checagens de bom senso (treino de mais de 5 h, carga de 300 kg ou mais).
+- **Histórico:** gráfico de 12 semanas, recordes por exercício e evolução de carga.
+
+### 3. Correr
+- **Antes:** escolha de tipo (corrida, caminhada, bike), mapa, botão "INICIAR".
+- **Gravando:**
+  - tempo, distância, ritmo e ritmo da parcial;
+  - pausa automática;
+  - aviso por voz a cada km;
+  - botões PAUSAR, VOLTA e FINALIZAR.
+- **Fim:** mapa do trajeto, parciais por km, subida acumulada, melhores marcas (1, 5 e 10 km) e valor liberado.
+- **Verificação:** filtros de GPS contra saltos impossíveis, e integração com relógio, Apple Health e Google Fit.
+- A corrida conta para quem incluiu corrida no compromisso. É o único tipo de treino verificado por GPS.
+
+### 4. Ligas
+Abas no topo:
+- **Liga:** liga semanal com cerca de 30 pessoas, zonas de subida e queda, e níveis com nomes próprios (ex.: Ferro, Bronze, Prata, Ouro, Platina, Titânio...).
+- **Duelos** (no formato de "partidas"):
+  - contra o **mascote**: cumprir o compromisso da semana vence o mascote;
+  - contra **amigos**: quem cumpre mais da meta;
+  - contra **outros**: pareamento por nível.
+  - Pontuação tipo ELO e recompensa em pontos.
+- **Rankings mensais:** doou, frequência, km, % de progressão de carga (peso total só entre amigos).
+- **Clubes das ONGs:** meta coletiva do mês ("a comunidade liberou R$ 2.340 de R$ 5.000"), desafios mensais e comprovantes dos repasses.
+
+### 5. Perfil
+- **Certificados** de cada mês (botão de compartilhar em stories).
+- Sequência, conquistas, recordes, gráfico de 12 semanas.
+- Medidas e fotos de antes e depois (fase 4).
+- **Loja de pontos:** proteção de sequência e itens visuais do mascote.
+- **Configurações:** compromisso fixo ou perguntar todo mês, ONG, plano, privacidade (todos, amigos, só eu), unidades e integrações.
+
+### Fluxos principais
+- **Primeira abertura:** questionário (o que treina, objetivos, nível, local, tempo, metas semanais, limitações) → time (ONG) → "Montando seu plano…" → "Seu plano" (programas recomendados e quanto cada treino libera) → planos de assinatura → "Tudo pronto, {nome}! Vamos ver se você é melhor que eu." O mascote comenta durante o fluxo. A pessoa pode usar o plano recomendado, escolher outro treino pronto ou montar o próprio.
+- **Início do mês:** pergunta do compromisso (já preenchida) → trilha nova.
+- **Dia de treino:** notificação do mascote → toca no ícone da trilha → treino (todas as séries com ✓ e tempo mínimo) ou corrida (GPS) → resumo → trilha atualizada.
+- **Fim do mês:** troféu → certificado → compartilhar.
+
+## Revisão de vieses (com base em `app/vieses-designfromhuman.md`, 14/11/2026)
+
+**O que o app já usa:** efeito chamariz (planos), aversão à perda (as faltas ficam com o porquinho, sequência), compromisso e consistência (dias escolhidos para o mês todo), gradiente de meta (barra, pista, pote), prova social e pertencimento (rankings, ONGs como times), enquadramento em reais, regra do pico-fim (resumo com carimbo), reconhecimento em vez de memorização (coluna ANTERIOR), estética-usabilidade e Von Restorff (botões principais em destaque).
+
+**Melhorias aplicadas nesta rodada:**
+1. **Confirmshaming (corrigido).** O modal de finalizar antes do tempo mínimo tinha um botão que constrangia ("FINALIZAR SEM VALER", com "esse dinheiro é meu"). O porquinho continua debochando no texto, mas a opção de sair fica neutra e clara: "Finalizar mesmo assim · não conta para o pote".
+2. **Gradiente de meta e quanto falta.** Mensagens do tipo "falta 1 treino pra fechar a barra" e "faltam R$ 2,31 pro pote cheio". O onboarding ganha etapas numeradas com ✓ (efeito de completude).
+3. **Efeito Zeigarnik.** Treino deixado pela metade fica salvo. Na Trilha aparece "Treino B pela metade · CONTINUAR", que retoma com um toque.
+4. **Efeito IKEA.** Treino montado pela pessoa ganha selo "criado por você", contagem de vezes feito e destaque em "Meus treinos".
+5. **Limiar de Doherty.** Toda ação (✓, adicionar série, filtros) responde com animação em menos de 0,1 s. O descanso mostra quanto falta (percepção de espera).
+6. **Paradoxo da escolha (lei de Hick).** A biblioteca de 456 exercícios abre em "Sugeridos" (do grupo escolhido e os mais usados) antes da lista completa. Nos treinos prontos, aparece primeiro o recomendado e depois "ver outros".
+7. **Pé na porta.** O onboarding pede uma coisa por tela e só mostra planos no fim, depois que a pessoa já escolheu o time e os dias.
+8. **Maldição do conhecimento.** Explicações curtas no primeiro uso: o que é o pote, por que existe tempo mínimo, o que é 1RM.
+9. **Planos e preços** com chamariz, ancoragem real, dor de pagamento e teste grátis (ver a seção seguinte).
+10. **Pote como objeto (tangibilidade e gradiente de meta).** Na barra superior, o pote do mês é desenhado como um jarro vazio que enche de moedas a cada treino, até ficar cheio. Não há número ao lado; o valor aparece ao tocar no pote.
+11. **Onboarding mais leve.** Nas telas de dias, enquanto nenhum dia está escolhido, o botão aparece cinza como "PULAR", com uma explicação curta ("Pule se não vai à academia este mês"). Escolher um dia transforma o botão em "CONTINUAR". A tela final mostra quanto cada treino vai liberar.
+12. **Só o que foi liberado.** O app nunca mostra em valor quanto a pessoa deixou de arrecadar (nada de "−R$ 0,59"). Mostra o que foi liberado, mesmo abaixo do máximo, e quanto ainda dá para liberar. Treinos não feitos aparecem só em cinza, sem valor.
+13. **Questionário em vez de dias fixos:** uma pergunta por tela, com avanço automático (lei de Hick e pé na porta). A tela "Montando seu plano…" usa a ilusão de esforço. A recomendação personalizada mostra o porquê de cada escolha, o que gera confiança.
+
+**Limites éticos (do documento):**
+- Nada de urgência ou escassez falsa.
+- Nada de número inventado no app real.
+- Nada de opção paga pré-selecionada sem a pessoa ver.
+- O "recusar" nunca fica escondido.
+- O deboche do mascote é sobre o porquinho, nunca uma humilhação do usuário.
+
+## Planos e preços (versão 2, 14/11/2026, a testar)
+
+Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "quase igual" ao pago derruba a conversão, e aqui o pote precisa de pagamento. No lugar dele entra um **teste de 7 dias**.
+
+| | Básico | **Pro** (recomendado) | Solidário |
+|---|---|---|---|
+| Mensal | R$19,90 | **R$29,90** | R$39,90 |
+| Anual (2 meses grátis) | R$199 (de R$238,80) | **R$299 (de R$358,80)** | R$399 (de R$478,80) |
+| Pote do time por mês | até R$5 | **até R$10** | até R$20 |
+| Registro de academia e corrida, trilha, pote, times, liga | ✓ | ✓ | ✓ |
+| Treinos prontos | só iniciante | todos | todos |
+| Montar o meu | até 3 treinos | ilimitado | ilimitado |
+| Recordes, 1RM, calculadora de anilhas, aquecimento automático | — | ✓ | ✓ |
+| Estatísticas de 12 semanas e progressão de carga | — | ✓ | ✓ |
+| Duelos | — | ✓ | ✓ |
+| Proteção de sequência | — | 1 por mês | 2 por mês |
+| Certificado | padrão | padrão | selo "Solidário" e escudo dourado |
+
+**Vieses usados na tela de planos (com os cuidados do documento):**
+- **Efeito chamariz e viés do meio:** são 3 opções com o Pro no meio e em destaque. O Solidário serve de âncora alta, e o Básico tem limitações claras para que o Pro pareça a escolha óbvia.
+- **Ancoragem crível:** no anual, aparece o preço riscado igual ao mensal × 12, que é o valor real, e "2 meses grátis". Nada de desconto inventado.
+- **Dor de pagamento:** o botão diz "COMEÇAR 7 DIAS GRÁTIS", não "pagar"; os benefícios ficam ao lado do preço; e aparecem "Sem cobrança hoje" e "Cancele quando quiser".
+- **Fuga do arrependimento:** o teste grátis e a frase "Te avisamos 2 dias antes de cobrar" reduzem o medo de compromisso.
+- **Teste grátis sem doação:** o app não paga doação por quem está em teste. Durante o teste, os treinos contam para trilha, sequência, ligas e pontos, mas o pote fica vazio, com a indicação "a doação começa em X dias". A doação começa quando a assinatura começa.
+- **Enquadramento:** "até R$10 por mês pro seu time", em reais, mais o custo por dia ("menos de R$1 por dia").
+- **Opção padrão:** o Pro aparece destacado como recomendado, mas **o anual não vem pré-selecionado**; o padrão é o mensal. O documento critica o caso da Gol, em que o padrão faz o usuário pagar mais sem perceber.
+- **Prova social:** "plano mais escolhido" só com dado real no app de verdade (no protótipo é fictício e está marcado como tal).
+- **Onde a tela aparece:** no fim do onboarding, no Perfil ("Seu plano") e ao tocar num recurso com cadeado, mostrando qual plano libera o recurso.
+- **Plano anual:** o valor é cobrado de uma vez, e o pote é dividido em 12 meses, com a mesma mecânica do mensal.
+- **Cancelamento:** segue o padrão das lojas. Cancelar só desliga a renovação; o usuário mantém o acesso, e continua liberando doações, até o fim do período pago. Reembolsos são pedidos à Apple ou ao Google, que decidem.
+
+## Modelo de receita
+
+O pote também é receita da empresa: paga taxa da loja e imposto antes de ser doado.
+
+| Plano Pro (R$29,90) | Valor aproximado |
+|---|---|
+| Taxa da loja (15%) | R$4,50 |
+| Imposto (Simples, 6% a 15% conforme o enquadramento; confirmar com contador) | R$1,80 a R$4,50 |
+| Pote da ONG (no máximo) | R$10 |
+| **Sobra para o app, com 100% de cumprimento** | **cerca de R$11 a R$13** |
+
+- **Regra de ouro:** o app precisa fechar a conta mesmo que todos cumpram 100%. Os treinos perdidos são lucro extra, não a base do negócio.
+- Pote de cerca de 1/3 do preço: abaixo de R$8, o certificado fica fraco para postar.
+- O rendimento de investir o dinheiro durante o mês é irrelevante (centavos por usuário) e não entra no plano.
+- Receita extra possível: patrocínio de empresas.
+
+## Feature: Minha Academia (inventário de equipamentos por foto)
+
+**Objetivo:** o usuário fotografa os equipamentos da academia que frequenta, o app identifica cada um e guarda um inventário só no celular. No futuro, as recomendações de treino usam apenas o que existe na academia dele.
+
+### Fluxo
+1. Perfil ou Treinar → **Minha Academia** → **Adicionar equipamento** → foto da máquina.
+2. "Esse equipamento tem uma placa ou cartilha com instruções?" → **Sim**: foto da placa / **Não**: segue.
+3. O app analisa as duas imagens e mostra a **identificação sugerida**, com as 3 opções mais prováveis e um grau de confiança.
+4. O usuário **confirma ou corrige** (busca na lista de equipamentos ou nome livre).
+5. Salva no inventário local: nome, fotos, foto da placa, texto lido da placa, exercícios e músculos, e observações (ex.: "regulagem do banco no 4", "fica no 2º andar").
+6. Pode repetir quantas vezes quiser. Consultar, editar e excluir funciona sem internet.
+7. **Cadastro manual** sempre disponível (sem foto, ou quando a identificação falha).
+
+### Como identificar com custo zero
+A identificação combina dois sinais, e os dois rodam **no próprio celular**:
+- **Aparência da máquina:** um modelo de visão do tipo CLIP (que compara a foto com textos) faz uma classificação **zero-shot**. Ele compara a foto com descrições de cada equipamento do catálogo ("a photo of a leg extension machine in a gym"), sem precisar treinar nada. Versões leves (MobileCLIP, SigLIP pequeno) rodam no celular.
+- **Texto da placa:** OCR no aparelho lê a placa (ex.: "CADEIRA EXTENSORA · quadríceps"), e palavras-chave do catálogo reforçam a sugestão. A placa costuma ser o sinal mais confiável, porque máquinas parecidas, como extensora e flexora, confundem o modelo de imagem.
+- **Pontuação final:** a imagem dá uma probabilidade para cada equipamento, a placa soma pontos aos que batem com o texto, e o app mostra os 3 primeiros. Abaixo de um limite de confiança, ele pede a correção.
+- **Catálogo:** uma lista própria de cerca de 60 equipamentos de academia (nome, descrição em inglês para o modelo, palavras-chave em português, exercícios e músculos), ligada à base de exercícios do app.
+
+### Tecnologia por fase
+| Fase | Onde roda | Ferramentas gratuitas |
+|---|---|---|
+| **Protótipo (agora)** | navegador, sem servidor | transformers.js (modelo CLIP), Tesseract.js (OCR em português), IndexedDB para as fotos e o inventário |
+| **App real, v1** | no celular | Expo: câmera, arquivos e SQLite locais. OCR com Google ML Kit Text Recognition (gratuito e no aparelho). Modelo CLIP leve com ONNX Runtime ou TFLite |
+| **Servidor de reserva** (celular fraco) | servidor gratuito pequeno | API que recebe a foto, identifica e devolve só o resultado, **sem gravar nada**. Opções: Hugging Face Spaces (CPU grátis, dorme quando ocioso) ou Oracle Cloud Always Free |
+
+### Regras de privacidade
+- As fotos e o inventário nunca ficam no servidor. Se o servidor de reserva for usado, a foto é processada em memória e descartada.
+- Com consentimento explícito, o app pode, no futuro, enviar **só o rótulo corrigido** (sem foto) para melhorar o catálogo.
+- Fotos de academia podem pegar pessoas ao fundo: orientar a fotografar só a máquina.
+
+### Uso futuro do inventário
+- Filtro "Só o que tem na minha academia" em **Montar o meu**.
+- Treinos recomendados que trocam um exercício por outro equivalente quando a máquina não existe (ex.: sem hack → leg press).
+- Página de cada equipamento com os exercícios possíveis nele.
+
+### Limites honestos
+- A identificação zero-shot não acerta sempre, principalmente entre máquinas parecidas. Por isso a confirmação do usuário e a foto da placa fazem parte do fluxo.
+- O modelo de imagem pesa dezenas de megabytes. Ele é baixado uma vez e depois funciona offline.
+
+### Resultado do teste com fotos reais (16/11/2026)
+- Teste com 12 fotos livres do Wikimedia Commons, **sem placa**, no protótipo.
+- **Acerto: 8 de 12 no 1º palpite e 10 de 12 entre os 3 primeiros.** No começo era 0 de 12, por um defeito: a versão comprimida (int8) do modelo de imagem chutava sempre a mesma coisa. Passar para fp16 resolveu.
+- **Acertou** esteira, bicicleta, elíptico, leg press, extensora e mesa flexora.
+- **Errou:**
+  - puxada alta (nem entre os 3 primeiros);
+  - halteres (confundidos com anilhas);
+  - remo (ficou em 2º, atrás de remada ou banco).
+- **Melhorias gerais** (nenhuma ajustada foto a foto):
+  - várias descrições por equipamento;
+  - análise da imagem inteira e de um recorte central;
+  - grupos de máquinas parecidas, com o bloco "Parecidos" na tela de resultado.
+- **Custo:** modelo de 22,9 MB, baixado uma vez; carga de ~7 s quando já está no cache; cerca de 0,8 s por foto (+2 s se tiver placa).
+- **Conclusão:** sem placa, serve como **sugestão com 3 opções e confirmação**, não como identificação automática. Antes de afirmar uma taxa de acerto, testar com 50 a 100 fotos de academias reais.
+- **Conjunto de teste:** 91 fotos do Wikimedia Commons conferidas uma a uma, separadas das 12 usadas para ajustar o modelo. Ficam numa pasta temporária, nunca no app.
+
+### Próximo passo: modelo treinado (datasets abertos)
+Treinar um classificador leve (MobileNet ou EfficientNet-Lite) com fotos de academia rotuladas, exportar para TFLite ou ONNX e rodar no celular. O treino pode ser feito de graça na placa de vídeo do PC.
+
+| Fonte | O que tem | Licença | Observação |
+|---|---|---|---|
+| GymBro (Roboflow, RizzLabzz) | 4.564 imagens, 23 classes, 2023 | **CC BY 4.0** (verificado em 17/11/2026) | Uso comercial permitido com crédito. A origem das imagens não é informada; se forem da internet, quem publicou pode não ter direito sobre elas (risco). |
+| GymGuide-ML (GitHub) | Código e modelos TFLite (9,5 MB quantizado) treinados com o GymBro | README diz **MIT**, mas **não há arquivo LICENSE** nem aviso de copyright | O modelo é uma CNN bem simples (1 camada convolucional, 10 épocas): qualidade provavelmente baixa. Serve só como ponto de comparação. |
+| Gym Equipment (Roboflow, "study") | 5.158 imagens | CC BY 4.0 (segundo a pesquisa; conferir) | Precisa de conta no Roboflow para baixar |
+| Bangkit, FitForge, FitFuel (Roboflow) e Kaggle | 2.000 a 6.600 imagens | conferir cada uma | Precisam de conta para baixar |
+
+- **Créditos obrigatórios no app (CC BY):** "GymBro Dataset, RizzLabzz, Roboflow Universe, CC BY 4.0", numa tela de créditos.
+- **Para o lançamento:** preferir datasets com licença clara e somar fotos próprias (as academias parceiras e as correções confirmadas pelos usuários, só com consentimento). Assim o modelo não depende de imagens de origem duvidosa. Confirmar com um advogado antes de lançar.
+
+### Resultado do treino próprio (rodadas 1 e 2, 17/11/2026)
+Código em `C:\Users\diego\pote-ml` (relatórios em `saida/rodada1` e `saida/rodada2`). Datasets usados, todos CC BY 4.0, com créditos em `dados/creditos.json`: GymBro, Bangkit, FitFuel, xuejun-hong e xiaoshis. Todas as rodadas treinaram com recortes da máquina.
+
+| modelo | teste interno top-1 | 91 fotos reais, rodada 1 (top-1 / top-3) | 91 fotos reais, rodada 2 (top-1 / top-3) |
+|---|---|---|---|
+| zero-shot atual do app (referência) | – | 56% / 77% | 56% / 77% |
+| cabeça CLIP (193 KB) | 81% | 22% / 34% | 33% / 44% |
+| MobileNetV3 | 93% | 13% / 24% | 23% / 35% |
+| EfficientNet-Lite0 | 93% | 16% / 27% | 25% / 40% |
+| melhor mistura modelo + zero-shot (α 0,25) | – | 55–56% | 56–57% / 77–80% |
+
+- **Rodada 2:** 45 classes (antes 36) e 36 mil recortes de treino (antes 17 mil). Foram removidas 17.755 imagens duplicadas, a maioria repetida entre datasets.
+- **Conclusão: mais dados do mesmo tipo não resolve.** Nas fotos dos datasets o modelo acerta 93%, mas são máquinas isoladas. Fotos reais, com a cena inteira e pessoas, ficam abaixo do zero-shot. O problema é a diferença entre os dois tipos de foto.
+- **Decisão por enquanto:** manter o zero-shot no app. Se quisermos reconhecer os equipamentos novos, o mais barato é a cabeça CLIP da rodada 2 misturada ao zero-shot (α≈0,25): empata em acerto e cobre os ids novos sem baixar outro modelo. O fine-tune (EfficientNet-Lite0, 6,6 MB em fp16 ou 3,7 MB em INT8) fica guardado.
+- **Próxima rodada, se houver:** mudar a estratégia em vez de somar datasets. Opções: treinar com a foto inteira ou com recortes largos, aumentar os dados com cenas de academia, criar uma classe "outros" e usar fotos reais confirmadas pelos usuários, com consentimento.
+- **Rodada 3 (17/11/2026), aparelho vazio + toque + máscara:** o app pede "Fotografe o aparelho vazio, sem ninguém, inteiro no quadro". O usuário toca no aparelho (com botões Adicionar e Remover), e o SlimSAM gera a máscara no próprio celular (21 MB, baixados uma vez).
+  - Apagar o fundo com a máscara **piora**: o zero-shot cai para 20–34%.
+  - O que funciona é **usar a máscara para enquadrar**: pegar a maior das 3 máscaras, recortar um quadrado em volta dela com margem de 12% e manter o fundo.
+  - Esse recorte vai ao zero-shot e ao EfficientNet-Lite0 da rodada 3 (6,6 MB). A mistura é 25% EfficientNet e 75% zero-shot.
+  - Nas 91 fotos reais deu **64% / 79%**, contra 54% / 69% da foto inteira. É otimista, porque a mistura foi ajustada nesse mesmo conjunto.
+  - O re-treino com máscaras quase não mudou nada; o ganho vem do enquadramento.
+  - **Já está no protótipo.** O resultado do navegador bate com o do Python.
+  - O `abrir.bat` agora sobe um servidor local (`http://127.0.0.1:8765`), porque o modelo não carrega via `file://`. Os dados salvos no protótipo antigo (`file://`) não aparecem nessa nova origem.
+  - **Próximo passo:** medir com umas 50 fotos novas tiradas no fluxo real, sem ajustar nada, e medir tempos no celular.
+- **Equipamentos novos para o catálogo:** já entraram no `equipamentos.js` (78 itens). A lista com nome, músculos e prompt está em `pote-ml/saida/novos_equipamentos.md`. Exemplos: rosca máquina, tríceps máquina, adutora/abdutora combinada, rotação de tronco, elevação lateral máquina, GHD, functional trainer, banco regulável, remada T, step e saco de pancada.
+
+## Estrutura técnica e custos
+
+O app precisa de backend para contas, verificação dos treinos, assinaturas, cálculo do pote e comprovantes. No início, serviços prontos cobrem isso sem custo.
+
+| Item | Ferramenta | Custo aproximado |
+| --- | --- | --- |
+| Publicação iOS | Apple Developer Program | US$99 por ano |
+| Publicação Android | Google Play | US$25, uma vez |
+| Backend e banco de dados | Supabase ou Firebase | R$0 no plano gratuito |
+| Assinaturas | RevenueCat | R$0 até certo faturamento |
+| Taxa das lojas | Apple e Google | cerca de 15% por assinatura |
+| Empresa | MEI ou CNPJ | para receber e repassar às ONGs (o MEI tem limite de faturamento baixo; avaliar com contador) |
+
+## Concorrentes e diferencial
+
+Nenhum app encontrado combina tudo isso. Os mais próximos usam patrocinadores para pagar as doações, enquanto aqui quem paga é o próprio usuário.
+
+| App | Como funciona | Diferença |
+| --- | --- | --- |
+| [Km Solidário](https://catracalivre.com.br/quem-inova/app-transforma-kms-percorridos-nas-atividades-fisicas-em-doacoes-a-ongs/) (Brasil) | Quilômetros viram doação a ONGs, pagas por patrocínio | Gratuito, só atividades de distância |
+| [Charity Miles](https://appgoblin.info/apps/505253234) (EUA) | Milhas viram doação, pagas por empresas | Gratuito, vive de anúncios |
+| [Wellhub + Gerando Falcões](https://www.meioemensagem.com.br/marketing/wellhub-gerando-falcoes-exercicios-impacto-social) | Campanha: R$1 por check-in em um dia | Ação pontual, não é produto |
+| [stickK](https://wikipedia.com/wiki/StickK) | O dinheiro vai para ONG ou anti-ONG quando o usuário falha | Lógica inversa, sem app de treino |
+| [GymRats](https://www.tecmundo.com.br/ciencia/404192-gymrats-o-novo-fenomeno-fitness-online.htm) | Check-in com foto e ranking entre amigos | Sem dinheiro nem doação |
+
+Diferencial: app de treino completo, compromisso semanal que vira doação, mascote irritante com personalidade e certificado para compartilhar.
+
+## Riscos e próximos passos
+
+**Riscos**
+
+- Disposição para pagar: ainda não se sabe se as pessoas pagam por motivação e doação sem receber dinheiro de volta.
+- Retenção: apps fitness perdem a maioria dos usuários em poucos meses.
+- Verificação: precisa ser difícil de burlar sem gerar contestações.
+- Percepção: o app fica com o dinheiro das faltas. A regra explícita e o mascote ajudam a transformar isso em jogo, e não em "app que lucra com o meu fracasso".
+- Regras das lojas sobre doações e o texto do certificado: verificar antes de lançar.
+- Tributação: o pote entra como receita e paga imposto antes de ser doado.
+- Operação mensal: repasses, comprovantes, falhas de pagamento e suporte, algumas horas por mês.
+- Escopo: um app de treino completo (treino, corrida, pilates) é muito trabalho; concorre com apps gratuitos que já são bons.
+
+**Próximos passos**
+
+- [ ] Criar uma landing page com o conceito, o mascote e os planos, e medir a lista de espera
+- [ ] Lançar um MVP com check-in, compromisso semanal, mascote, pote, sequência semanal com proteção, liga semanal e clubes por ONG
+- [ ] Testar com 20 a 50 pagantes por um ou dois meses
+- [ ] Fechar parceria com 3 a 5 ONGs
+- [ ] Confirmar com contador o enquadramento tributário e o tratamento das doações
+- [ ] Verificar as regras da Apple e do Google sobre doações e o texto do certificado
+- [ ] Construir as funções extras (treino com carga, corrida, pilates) só se o teste der certo
