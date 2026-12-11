@@ -1,0 +1,166 @@
+{
+ "classes": [
+  "abdadut",
+  "abdmaq",
+  "bancoincl",
+  "bancoreg",
+  "bancoreto",
+  "barra",
+  "barrafixa",
+  "bike",
+  "bolasuica",
+  "desenvmaq",
+  "elastico",
+  "elevlatmaq",
+  "eliptico",
+  "escada",
+  "esteira",
+  "extensora",
+  "flexora",
+  "ghd",
+  "graviton",
+  "hack",
+  "halteres",
+  "kettlebell",
+  "legpress",
+  "lombarmaq",
+  "mergulhomaq",
+  "multiestacao",
+  "paralelas",
+  "paralelaslivres",
+  "peckdeck",
+  "poliabaixa",
+  "polias",
+  "pulldown",
+  "puxadaart",
+  "rack",
+  "remadamaq",
+  "remadat",
+  "roda",
+  "romano",
+  "rosca",
+  "rotacaotronco",
+  "saco",
+  "smith",
+  "step",
+  "supmaq",
+  "tricepsmaq"
+ ],
+ "nomes": {
+  "abdadut": "Adutora/abdutora combinada",
+  "abdmaq": "Abdominal máquina",
+  "bancoincl": "Banco inclinado",
+  "bancoreg": "Banco regulável",
+  "bancoreto": "Banco reto",
+  "barra": "Barra olímpica",
+  "barrafixa": "Barra fixa",
+  "bike": "Bicicleta ergométrica",
+  "bolasuica": "Bola suíça",
+  "desenvmaq": "Desenvolvimento máquina",
+  "elastico": "Elástico / miniband",
+  "elevlatmaq": "Elevação lateral máquina",
+  "eliptico": "Elíptico (transport)",
+  "escada": "Escada (simulador)",
+  "esteira": "Esteira",
+  "extensora": "Cadeira extensora",
+  "flexora": "Flexora (mesa, cadeira ou em pé)",
+  "ghd": "GHD (glute ham developer)",
+  "graviton": "Graviton (barra assistida)",
+  "hack": "Hack (agachamento)",
+  "halteres": "Halteres",
+  "kettlebell": "Kettlebell",
+  "legpress": "Leg press (45°, horizontal ou vertical)",
+  "lombarmaq": "Extensão lombar máquina (sentado)",
+  "mergulhomaq": "Mergulho sentado máquina (tríceps)",
+  "multiestacao": "Estação multifuncional (multiestação de cabos)",
+  "paralelas": "Paralelas / cadeira do capitão",
+  "paralelaslivres": "Paralelas livres (dip station / paralelas de chão)",
+  "peckdeck": "Peck deck (voador)",
+  "poliabaixa": "Polia baixa (remada sentada)",
+  "polias": "Polias (crossover ou functional trainer)",
+  "pulldown": "Puxada alta / pulldown",
+  "puxadaart": "Puxada articulada",
+  "rack": "Rack / gaiola",
+  "remadamaq": "Remada sentada máquina",
+  "remadat": "Remada T (cavalinho com apoio de peito)",
+  "roda": "Roda abdominal",
+  "romano": "Banco romano (lombar)",
+  "rosca": "Rosca bíceps (banco scott ou máquina)",
+  "rotacaotronco": "Rotação de tronco (máquina)",
+  "saco": "Saco de pancada",
+  "smith": "Smith (barra guiada)",
+  "step": "Step aeróbico (plataforma regulável)",
+  "supmaq": "Supino máquina sentado",
+  "tricepsmaq": "Tríceps máquina"
+ },
+ "modelo": "tf_efficientnet_lite0",
+ "versao": "tf_efficientnet_lite0-20261117-1800",
+ "entrada": {
+  "nome": "entrada",
+  "formato": "NCHW float32",
+  "tamanho": 224,
+  "preprocessamento": "RGB; menor lado -> 256 (bilinear); recorte central 224×224; /255; (x - mean) / std",
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ]
+ },
+ "saida": {
+  "nome": "logits",
+  "uso": "softmax(logits) na ordem de 'classes'"
+ },
+ "grupos": {
+  "legpress": [
+   "leg45",
+   "leghor",
+   "legvert"
+  ],
+  "flexora": [
+   "mesaflex",
+   "flexsent",
+   "flexpe"
+  ],
+  "rosca": [
+   "scott",
+   "roscamaq"
+  ],
+  "polias": [
+   "crossover",
+   "functional"
+  ],
+  "abdadut": [
+   "adutora",
+   "abdutora"
+  ]
+ },
+ "resultados": {
+  "val": {
+   "top1": 0.876740574836731,
+   "top3": 0.9546157717704773,
+   "n": 1939
+  },
+  "test": {
+   "top1": 0.8361160159111023,
+   "top3": 0.926625669002533,
+   "n": 2276
+  },
+  "int8_dinamico": "dinâmico só MatMul/Gemm (o runtime não tem ConvInteger)",
+  "test_onnx_fp32": 0.8339191564147628,
+  "test_onnx_fp16": 0.8352372583479789,
+  "concordancia_fp16_fp32": 0.9973637961335676,
+  "test_onnx_int8": 0.8352372583479789,
+  "concordancia_int8_fp32": 0.9978031634446397,
+  "test_onnx_int8_qdq": 0.7943760984182777,
+  "concordancia_int8_qdq_fp32": 0.867311072056239,
+  "tempo_treino_s": 4144.2,
+  "onnx_dif_max_pytorch": 2.6226043701171875e-06
+ },
+ "pretreino": true,
+ "epoca_melhor": 36
+}
