@@ -1,0 +1,9 @@
+# Material de outros autores: fica só no computador. O LEIAME diz onde achar cada um.
+biblioteca-referencias/*
+!biblioteca-referencias/LEIAME.md
+vieses-*.md
+
+# Arquivos do sistema
+Thumbs.db
+desktop.ini
+.DS_Store

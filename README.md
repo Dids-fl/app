@@ -1,0 +1,91 @@
+# Pote: cada treino enche o pote
+
+Protótipo de um app de academia por assinatura em que cada treino cumprido separa uma parte da mensalidade para uma ONG escolhida pela pessoa. A pessoa define quantos treinos vai fazer por semana; o mascote, um porquinho-cofrinho, e o pote mostram quanto já foi separado no mês.
+
+O documento completo da ideia (modelo de negócio, regras, pesquisa e decisões) está em [`docs/ideia-do-app.md`](docs/ideia-do-app.md).
+
+> **Estado:** protótipo navegável, sem servidor nem contas de verdade. Todos os dados ficam no próprio aparelho (localStorage e IndexedDB). Os valores, ONGs e colegas que aparecem são de exemplo.
+
+## O que tem no repositório
+
+| Pasta ou arquivo | O que é |
+|---|---|
+| [`prototipo-pote-em-movimento/`](prototipo-pote-em-movimento/) | **Protótipo atual.** É o app que está sendo desenvolvido. |
+| [`prototipo-treino-doacao/`](prototipo-treino-doacao/) | Primeira versão do protótipo. Fica como histórico; a Minha Academia nasceu aqui. |
+| [`docs/ideia-do-app.md`](docs/ideia-do-app.md) | Documento da ideia, com o registro de cada mudança no protótipo. |
+| [`Pote-Resumo-da-Auditoria-v1.3.0.md`](Pote-Resumo-da-Auditoria-v1.3.0.md) | Resumo da auditoria de 08/12/2026: 630 critérios de UX, visual, acessibilidade, ciência comportamental e salvaguardas, com a lista de problemas por prioridade. |
+| [`Pote-Matriz-de-Cobertura-Preenchida-v1.3.0.jsonl`](Pote-Matriz-de-Cobertura-Preenchida-v1.3.0.jsonl) | A matriz da auditoria, um critério por linha. |
+| [`referencias-design-de-produto.md`](referencias-design-de-produto.md) | Guia das principais referências de design de produto por área. |
+| [`biblioteca-referencias/LEIAME.md`](biblioteca-referencias/LEIAME.md) | Índice da biblioteca de referências usada no projeto, com o que é cada material. Os arquivos em si não estão no repositório porque são de outros autores; cada um pode ser baixado na fonte original. |
+
+## Como abrir
+
+O app é um único `index.html` com HTML, CSS e JavaScript puros, sem build e sem dependências para instalar. Para tudo funcionar, sirva a pasta por HTTP: o modelo `.onnx` da Minha Academia não carrega direto do arquivo (`file://`).
+
+```powershell
+cd prototipo-pote-em-movimento
+py -m http.server 8766 --bind 127.0.0.1
+```
+
+Depois abra `http://127.0.0.1:8766/index.html` no navegador. O app foi pensado para celular: no navegador do PC, use o modo de dispositivo das ferramentas do desenvolvedor (375 px de largura).
+
+Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apague a conta no Perfil.
+
+## Protótipo atual: `prototipo-pote-em-movimento`
+
+### Telas
+
+- **Início:** cena com o porquinho, uma lousa com a sequência de dias de treino (com um foguinho animado) e o pote da ONG. Abaixo, a meta da semana desenhada para cada atividade:
+  - academia: barra que ganha uma anilha de cada lado por treino;
+  - corrida: pista vista de cima, com um corredor que avança;
+  - outras atividades: um mapa próprio para cada uma (raia de natação, estrada de bicicleta, reformer de pilates, trave de ginástica, turma de aulas coletivas e pista de dança de funcional/dança). O espaço é dividido no número de sessões da semana, e cada sessão registrada avança o boneco ou acende um trecho.
+- **Treino:** ficha no estilo do Hevy (série, anterior, kg, repetições), com cronômetro de descanso, volume e séries feitas; corrida com gravação de distância e ritmo.
+- **Minha Academia:** a pessoa fotografa os aparelhos da academia e o app reconhece cada um no próprio aparelho, sem enviar fotos para a internet.
+- **Progresso:** sequência em semanas, as últimas semanas desenhadas (anilhas, pista e as outras atividades), progressão de carga por exercício e liga.
+- **Impacto:** quanto foi separado para a ONG.
+- **Perfil:** plano, metas do mês e do mês seguinte, pausa, lembretes, tom do porquinho, aparência, ONG e dados de saúde.
+- **Questionário inicial:** idade (só para maiores de 18), objetivo, experiência, metas por semana (academia, corrida e outras atividades), limitações físicas com consentimento, ONG, plano recomendado, assinatura e lembretes.
+
+### Regras principais
+
+- Planos de exemplo: **Pro** (R$ 29,90 por mês, até R$ 10 por mês para a ONG, com proteção de sequência) e **Básico** (R$ 19,90 por mês, até R$ 5 por mês).
+- A meta é de 2 a 6 treinos por semana, somando todas as atividades, sem dia fixo. As metas valem o mês inteiro.
+- Cada treino cumprido separa uma parcela do teto do plano. O valor dos treinos não feitos fica com a empresa, e o app diz isso de forma clara.
+- A sequência conta semanas com a meta cumprida; a pausa congela a sequência sem quebrar.
+
+### Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `index.html` | O app inteiro: estilos (com os tokens no topo, em variáveis CSS), telas, estado e ações. |
+| `minha-academia.js` | Motor de reconhecimento de aparelhos por foto: CLIP (transformers.js), OCR da placa (Tesseract.js), SlimSAM para recortar o aparelho e o classificador treinado. Guarda as fotos no IndexedDB. |
+| `equipamentos.js` | Catálogo de aparelhos de academia, com nome, músculos e exercícios de cada um. |
+| `equipamentos-emb.js` | Vetores de texto do catálogo, pré-calculados para o reconhecimento. |
+| `exercicios.js` | Base de exercícios em português. |
+| `modelos/` | Classificador EfficientNet-Lite0 (ONNX, fp16) treinado com fotos de aparelhos e a lista de classes. |
+| `icone/` | Ícone do app em vários tamanhos. |
+| `tokens.json` | Tokens de design (cores dos dois temas, tipografia, espaçamentos e raios), para levar ao app nativo. |
+| `pesquisa-marca.md` | Resumo da pesquisa de marca que orientou a identidade visual. |
+
+### Como o código está organizado
+
+O `index.html` segue um padrão simples, sem framework:
+
+- **Estado:** o objeto `S`, salvo no `localStorage` pela função `salvar()`. `T` guarda o estado passageiro da tela (animações, toques).
+- **Telas:** cada tela é uma função em `V` que devolve HTML em texto. `desenhar()` monta a tela atual e liga as animações.
+- **Ações:** os botões têm `data-a="nome"`; um único ouvinte de clique chama `AC.nome()`.
+- **Desenhos:** tudo é SVG gerado em código (porquinho, pote, lousa, anilhas, pista e os mapas das atividades), com as cores dos temas claro e escuro.
+- **Acessibilidade:** alvos de toque de pelo menos 48 px, contraste conferido nos dois temas, textos para leitor de tela nos desenhos e animações desligadas quando o aparelho pede movimento reduzido.
+
+### Tecnologias
+
+- HTML, CSS e JavaScript, sem build.
+- Fontes: Barlow Condensed (números e títulos) e Caveat (lousa), pelo Google Fonts.
+- Minha Academia: [transformers.js](https://github.com/huggingface/transformers.js) (MobileCLIP e SlimSAM), [Tesseract.js](https://github.com/naptha/tesseract.js) e [ONNX Runtime Web](https://onnxruntime.ai/), carregados por CDN quando a pessoa usa a função.
+- O classificador foi treinado com datasets de aparelhos de academia sob licença CC BY 4.0 (GymBro, Bangkit, FitFuel, xuejun-hong e xiaoshis); os detalhes estão no documento da ideia.
+
+## Próximos passos
+
+- Testar com 8 a 12 adultos que treinam, no celular.
+- Resolver os itens P0 e P1 da auditoria.
+- Revisão jurídica de LGPD, assinatura e repasse para ONGs antes de qualquer lançamento.
