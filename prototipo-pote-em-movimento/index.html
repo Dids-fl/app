@@ -452,6 +452,13 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .ntx small{color:var(--txt2);font-size:var(--t-s);font-weight:normal}
 .bdg2{flex:none;min-width:32px;height:32px;padding:0 8px;border-radius:16px;background:var(--acao);color:var(--txacao);display:grid;place-items:center;font-size:var(--t-s)}
 .nop>svg{width:22px;height:22px;flex:none;color:var(--txt2)}
+.tdia{display:flex;align-items:center;gap:var(--e2);min-height:48px;margin-top:var(--e1);padding:0;color:var(--txt);font-size:var(--t-s);text-align:left}
+.tdia svg{width:18px;height:18px;flex:none;color:var(--nomex)}
+.tdia span{text-decoration:underline;text-underline-offset:3px}
+.cfg .tdia{margin-top:0}
+.tdn{list-style:none;padding:0;margin:var(--e3) 0 0}
+.tdn li{display:flex;gap:var(--e2);align-items:flex-start;margin-top:var(--e1)}
+.tdn svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--nomex)}
 .tah{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e4)}
 .tah .ib{color:var(--nomex)}
 .tacoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}
@@ -1679,6 +1686,7 @@ function persTela() {
     <p class="p2" style="text-align:center">${persNome(pk)}</p>
     ${dica("editar", ex ? "Toque em REPS para usar uma faixa de repetições, e no ⋮ para mover, trocar ou tirar um exercício." : "Cada linha é uma série. No ⋮ dá para mover, trocar ou tirar uma etapa.")}
     <label class="rot" for="tnome">Nome do treino</label><input id="tnome" class="campo" data-f="tnome" value="${esc(t.nome)}" autocomplete="off" maxlength="40">
+    ${S.edNovo ? "" : (dd => `<div class="cfg mt"><span>Dias</span><button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias deste treino: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}. Escolher dias">${I.calendario}<span>${diasTx(dd)}</span></button></div>`)(trDias(t))}
     ${T.perr ? `<p class="erro mt" role="alert">${T.perr}</p>` : ""}
     ${l.length ? l.map((it, i) => rotCard(pk, it, i, l.length)).join("") + add : `<p class="p2 mt2">Ainda sem ${ex ? "exercícios" : "etapas"}. Comece pelo primeiro.</p>${add}`}`;
 }
@@ -1729,18 +1737,47 @@ const trDoDia = (k, d, pk) => { const id = ((S.semTr || {})[d] || {})[k], e = tr
 /* resumo e nomes de um treino guardado */
 const tResumo = (pk, l) => { if (FICHAS[pk]) { const L = exsDaLista(pk, l); return `${L.length} ${L.length === 1 ? "exercício" : "exercícios"} · cerca de ${minEx(L)} min`; } return `${l.length} ${l.length === 1 ? "etapa" : "etapas"} · ${etTot(l)}`; };
 const tNomes = (pk, l) => { const n = (FICHAS[pk] ? exsDaLista(pk, l) : l).map(x => x.nome); return n.slice(0, 3).join(" · ") + (n.length > 3 ? ` e mais ${n.length - 3}` : ""); };
+/* dias de um treino: os dias da semana em que a atividade está no plano e este é o treino escolhido */
+const ativDe = pk => pk === "caminhada" ? "corrida" : pk;
+const capD = d => DIAS_L[d][0].toUpperCase() + DIAS_L[d].slice(1);
+const diasTx = l => l.length === 7 ? "Todos os dias" : l.length ? l.map(d => DIAS[d]).join(", ") : "Nenhum dia";
+const trDias = t => { const k = ativDe(t.pk), pl = semPlano(); return DIAS.map((_, d) => d).filter(d => pl[d].includes(k) && trDoDia(k, d).id === t.id); };
+/* marca os dias escolhidos: cada atividade tem um treino por dia; desmarcar tira a atividade daquele dia */
+function trSetDias(t, D) {
+  const k = ativDe(t.pk), antes = trDias(t), trocas = [];
+  if (!S.semana) S.semana = semPlano(); const pl = S.semana; S.semTr = S.semTr || {};
+  DIAS.forEach((_, d) => { const tem = antes.includes(d), quer = D.includes(d), l = pl[d] || (pl[d] = []);
+    if (quer && !tem) { if (l.includes(k)) { const c = trDoDia(k, d); if (c.id !== t.id) trocas.push([d, c.nome]); } else l.push(k); (S.semTr[d] = S.semTr[d] || {})[k] = t.id; }
+    if (!quer && tem) { pl[d] = l.filter(x => x !== k); if (S.semTr[d]) delete S.semTr[d][k]; if (S.semAl && S.semAl[d]) delete S.semAl[d][k]; } });
+  return trocas;
+}
+/* janela para escolher os dias de um treino, com o que muda antes de salvar */
+function tdHtml() {
+  const t = S.treinos.find(x => x.id === T.tdId), k = ativDe(t.pk), pl = semPlano(), antes = T.tdNovo ? [] : trDias(t), D = T.td, nm = esc(t.nome), notas = [];
+  D.filter(d => !antes.includes(d) && pl[d].includes(k)).forEach(d => { const c = trDoDia(k, d); if (c.id !== t.id) notas.push(`${capD(d)}: sai ${esc(c.nome)}`); });
+  antes.filter(d => !D.includes(d)).forEach(d => notas.push(`${capD(d)}: ${ativCurto(k).toLowerCase()} sai do dia`));
+  const nk = DIAS.filter((_, d) => D.includes(d) || (pl[d].includes(k) && !antes.includes(d))).length, meta = ativMeta(k);
+  return `<p class="p2 mt">${nm} · ${persNome(t.pk)}</p>
+    <div class="dias d4" role="group" aria-label="Dias de ${nm}">${DIAS.map((x, d) => `<button data-a="tdTog" data-v="${d}" aria-pressed="${D.includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>
+    ${notas.length ? `<ul class="tdn s" role="status">${notas.map(n => `<li>${I.info}${n}</li>`).join("")}</ul>` : ""}
+    <p class="s p2 mt">${ativCurto(k)} na semana: ${nk} ${nk === 1 ? "dia" : "dias"}${meta ? `, meta de ${meta}` : ""}.</p>
+    <button class="btn mt2" data-a="tdSalva">Salvar</button><button class="btn b2 mt" data-a="${T.tdNovo ? "tdDepois" : "fechar"}">${T.tdNovo ? "Depois" : "Cancelar"}</button>`;
+}
+const tdAbre = () => abrir(T.tdNovo ? "Em quais dias você faz este treino?" : "Escolher dias", tdHtml());
 /* um cartão por treino: começar com um toque; editar, renomear, duplicar e remover no ⋮ */
 const trCard = (t, hoje, prim) => { const nm = esc(t.nome), so = trsDe(t.pk).length < 2;
   return `<section class="ts${hoje ? " hj2" : ""}" aria-label="${nm}${hoje ? ", treino de hoje" : ""}"><div class="tsh"><h2>${nm}</h2>${hoje ? `<span class="mrc salvo">${I.calendario}Hoje</span>` : ""}
       <button class="ib" data-a="tMenu" data-v="${t.id}" aria-expanded="${T.tm === t.id}" aria-label="Opções de ${nm}">${I.pontos}</button></div>
     ${T.tm === t.id ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}">
       <button data-a="persOpen" data-v="${t.id}">${I.editar}Editar</button>
+      <button data-a="tDias" data-v="${t.id}">${I.calendario}Escolher dias</button>
       <button data-a="tRenomear" data-v="${t.id}">${I.nota}Renomear</button>
       <button data-a="tDup" data-v="${t.id}">${I.mais}Duplicar</button>
       <button class="er" data-a="tDel" data-v="${t.id}" ${so ? "disabled" : ""}>${I.tirar}Remover</button></div>
       ${so ? `<p class="s p2">É o seu único treino de ${persNome(t.pk).toLowerCase()}, então não dá para remover.</p>` : ""}` : ""}
     <p class="s p2 mt">${tResumo(t.pk, t.l)}</p>
     <p class="s mt tnm">${esc(tNomes(t.pk, t.l))}</p>
+    ${(dd => `<button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias de ${nm}: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}. Escolher dias">${I.calendario}<span>${diasTx(dd)}</span></button>`)(trDias(t))}
     <button class="btn ${hoje || prim ? "" : "b2"} mt" data-a="tComeca" data-v="${t.id}" aria-label="Começar ${nm}">Começar</button></section>`; };
 function treinosAba(k) {
   const gym = !!FICHAS[k], pk = k === "corrida" ? S.tipoRun : k, ts = trsDe(pk), da = descansoAviso();
@@ -2176,14 +2213,25 @@ const AC = {
   excluir() { confirmar("Excluir conta e dados?", "Apaga deste aparelho treinos, metas, extrato, semana e alarmes, dados de saúde e o inventário da Minha Academia, com as fotos. Não dá para desfazer. O valor já separado continua da ONG. Excluir a conta não cancela a cobrança da loja: cancele a assinatura antes.", "excluiOk", "Excluir tudo", true); },
   async excluiOk() { fechaE(); for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
-  persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t);
+  persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
     T.pm = T.pd = T.pn = T.padd = T.tm = T.perr = null; S.tela = "pers"; desenhar(true); },
   persBack() { const t = edTr(); if (!t) return;
     if (!t.l.length) { T.perr = `Adicione pelo menos ${FICHAS[t.pk] ? "um exercício" : "uma etapa"} para salvar.`; desenhar(); return; }
     if (!t.nome.trim()) t.nome = (JSON.parse(S.persBk || "{}") || {}).nome || "Meu treino";
-    t.nome = t.nome.trim(); T.perr = null; S.edNovo = false; S.tela = "treino"; T.padd = null; desenhar(true); dizer(`${t.nome} salvo`); },
+    const era = S.edNovo; t.nome = t.nome.trim(); T.perr = null; S.edNovo = false; S.tela = "treino"; T.padd = null; desenhar(true); dizer(`${t.nome} salvo`);
+    if (era) AC.tDias({ v: t.id, novo: 1 }); },
+  tDias(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tdId = t.id; T.tdNovo = !!d.novo; T.td = d.novo ? [] : trDias(t); T.tm = null; tdAbre(); },
+  tdTog(d) { const i = +d.v; T.td = T.td.includes(i) ? T.td.filter(x => x !== i) : T.td.concat(i).sort(); tdAbre(); const b = dlg.querySelector(`[data-a="tdTog"][data-v="${i}"]`); if (b) b.focus(); },
+  tdDepois() { dlg.close(); dizer("Dá para escolher os dias depois, no ⋮ do treino"); },
+  tdSalva() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return dlg.close();
+    const bk = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null }), antes = T.tdNovo ? [] : trDias(t);
+    if (antes.join() === T.td.join()) { dlg.close(); return; }
+    const trocas = trSetDias(t, T.td); desenhar(); dlg.close();
+    const msg = trocas.length ? `${capD(trocas[0][0])} passou de ${trocas[0][1]} para ${t.nome}${trocas.length > 1 ? ` e mais ${trocas.length - 1} ${trocas.length === 2 ? "dia" : "dias"}` : ""}` : `${t.nome}: ${diasTx(trDias(t))}`;
+    toastDesf(msg, () => { const b = JSON.parse(bk); S.semana = b.s; S.semTr = b.t; S.semAl = b.a; }); },
   persCancel() { const t = edTr(), v = JSON.parse(S.persBk || "null");
-    if (t && S.edNovo) S.treinos = S.treinos.filter(x => x !== t); else if (t && v) Object.assign(t, v);
+    if (t && S.edNovo) S.treinos = S.treinos.filter(x => x !== t);
+    else { if (t && v) Object.assign(t, v); const b = JSON.parse(S.persBkSem || "null"); if (b) { S.semana = b.s; S.semTr = b.t; S.semAl = b.a; } }
     S.tela = S.edNovo ? "novo" : "treino"; S.edNovo = false; T.perr = null; T.padd = null; desenhar(true); dizer("Mudanças descartadas"); },
   tMenu(d) { T.tm = T.tm === d.v ? null : d.v; desenhar(); },
   tComeca(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tm = null;
