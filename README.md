@@ -43,8 +43,8 @@ Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apa
 - **Minha Academia:** a pessoa fotografa os aparelhos da academia e o app reconhece cada um no próprio aparelho, sem enviar fotos para a internet.
 - **Progresso:** sequência em semanas, as últimas semanas desenhadas (anilhas, pista e as outras atividades), progressão de carga por exercício e liga.
 - **Impacto:** quanto foi separado para a ONG.
-- **Perfil:** plano, metas do mês e do mês seguinte, pausa, lembretes, tom do porquinho, aparência, ONG e dados de saúde.
-- **Questionário inicial:** idade (só para maiores de 18), objetivo, experiência, metas por semana (academia, corrida/caminhada e as outras atividades, todas no mesmo bloco), limitações físicas com consentimento, ONG, assinatura e lembretes (um horário para todos os dias ou um por dia). O plano de treino recomendado saiu da abertura e aparece só ao refazer o questionário pelo Perfil.
+- **Perfil:** plano, metas do mês e do mês seguinte, pausa, Minha semana com alarmes, tom do porquinho, aparência, ONG e dados de saúde.
+- **Questionário inicial:** idade (só para maiores de 18), objetivo, experiência, metas por semana (academia, corrida/caminhada e as outras atividades, todas no mesmo bloco), limitações físicas com consentimento, ONG, assinatura e a semana (o que fazer em cada dia, a ordem e um alarme opcional para cada treino). O plano de treino recomendado saiu da abertura e aparece só ao refazer o questionário pelo Perfil.
 
 ### Regras principais
 

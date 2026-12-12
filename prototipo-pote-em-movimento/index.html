@@ -391,6 +391,10 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .sdh svg{width:16px;height:16px}
 .sdia .esc{margin:var(--e2) 0 0}
 .sat{display:inline-flex;align-items:center;gap:6px}
+.dias.d4{grid-template-columns:repeat(4,1fr)}
+.sug{grid-template-columns:auto 1fr}
+.sugb{grid-column:2;display:flex;flex-wrap:wrap;gap:0 var(--e4)}
+.sug .sugb .lk{min-height:48px;padding:0}
 .sordt{margin-top:var(--e3);text-transform:uppercase;letter-spacing:.06em;font-size:var(--t-xs)}
 .sord{list-style:none;margin:var(--e1) 0 0;padding:0}
 .sit{border-top:1px solid var(--borda);padding:var(--e2) 0}
@@ -816,7 +820,7 @@ const KEY = "pote-movimento-v2";
 const zero = () => ({ paleta2: true, ob: false, q: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
   tema: "escuro", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", ciclo: "mensal", troca: null, cancel: false,
   tom: "debochado", prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null, duelo: false,
-  lemb: { dias: [0, 2, 4], hora: "18:00", max: 3, mudo: false }, saude: null,
+  lemb: { mudo: false }, semAl: { 0: { academia: "18:00" }, 2: { academia: "18:00" }, 4: { academia: "18:00" }, 5: { academia: "18:00" } }, saude: null,
   mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null, cicloSel: null,
   met: "semana", exG: "leg", semG: 7, ptG: null });
 /* conta de exemplo: todas as atividades com 6 por semana, em novembro e em dezembro */
@@ -1412,22 +1416,17 @@ const stepper = (a, k, v, min, max, rot) => `<div class="stp" style="width:9.5re
 /* mais de um treino por dia, em média, é difícil de manter; o app avisa sem bloquear */
 const metaAviso = t => t > 7 ? `<p class="s p2 mt aviso">${I.info}São ${t} treinos por semana, mais de um por dia. Para começar, 3 a 5 por semana costuma ser mais fácil de manter.</p>` : "";
 const totalErr = t => t < 2 ? "Escolha pelo menos 2 treinos por semana, somando todas as atividades." : "";
-/* lembretes: um horário para todos os dias ou, se a pessoa quiser, um horário para cada dia escolhido (q = questionário, l = Perfil) */
-const horaDe = (L, d) => L.porDia && L.horas && L.horas[d] || L.hora;
-const lembTx = L => L.porDia ? [...L.dias].sort().map(d => `${DIAS[d]} ${horaDe(L, d)}`).join(", ") : `${[...L.dias].sort().map(d => DIAS[d]).join(", ")}, ${L.hora}`;
-const lembHoras = (L, p) => `<div class="cfg mt"><span>Horário diferente por dia</span><button class="sw" role="switch" aria-checked="${!!L.porDia}" data-a="porDia" data-v="${p}" aria-label="Horário diferente por dia"></button></div>
-  ${L.porDia ? [...L.dias].sort().map(d => `<div class="cfg"><label for="${p}h${d}">${DIAS_L[d][0].toUpperCase() + DIAS_L[d].slice(1)}</label><input id="${p}h${d}" type="time" value="${esc(horaDe(L, d))}" data-f="${p}hd" data-d="${d}"></div>`).join("")
-    : `<div class="cfg"><label for="${p}h">Horário</label><input id="${p}h" type="time" value="${esc(L.hora)}" data-f="${p === "q" ? "qhora" : "hora"}"></div>`}`;
-function lembMotivo() {
-  const L = S.lemb;
-  if (!L.dias.length) return "Nenhum dia escolhido.";
-  if (S.pausa) return "Pausa ligada: nenhum lembrete.";
-  if (L.mudo) return "Silenciados até 21/11.";
-  if (semN() >= metaSem()) return "Semana cumprida: nenhum lembrete até segunda.";
-  const prox = [6, 0, 1, 2, 3, 4, 5].find(d => L.dias.includes(d)) ?? L.dias[0], dia = prox === 6 ? 15 : 16 + prox;
-  return `${S.novos.length ? "Hoje você já treinou. " : ""}Próximo: ${DIAS_L[prox]}, ${dia}/11, às ${horaDe(L, prox)}.`;
+/* próximo alarme da semana, ou por que nenhum vai tocar */
+function alMotivo() {
+  if (S.pausa) return "Pausa ligada: nenhum alarme.";
+  if ((S.lemb || {}).mudo) return "Alarmes silenciados até 21/11.";
+  if (semN() >= metaSem()) return "Semana cumprida: os alarmes voltam na segunda.";
+  const pl = semPlano();
+  for (let j = 0; j < 7; j++) { const d = (HOJE_D + j) % 7, k = (j ? pl[d] : hojeFila()).find(x => alDe(d, x));
+    if (k) return `Próximo alarme: ${j ? DIAS_L[d] : "hoje"}, ${14 + j}/11, às ${alDe(d, k)} (${ativCurto(k).toLowerCase()}).`; }
+  return "Nenhum alarme. Dá para pôr um em cada treino.";
 }
-const PSEC = { plano: "Plano", metas: "Metas", pausa: "Pausa", lemb: "Lembretes", tom: "Tom do porquinho", tema: "Aparência", time: "Time", saude: "Dados de saúde" };
+const PSEC = { plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "Time", saude: "Dados de saúde" };
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano], px = S.prox.x || {}, tot = qTot(S.prox), err = totalErr(tot);
   const sec = {
@@ -1446,13 +1445,6 @@ function perfil() {
     <button class="lk" data-a="refazer">Refazer o questionário</button>`,
     pausa: () => `<p class="mt">${S.pausa ? `<b>Ligada${S.pausa === "aberta" ? " até você voltar" : " nesta semana"}.</b>` : "Doença, lesão ou viagem: pause sem precisar explicar o motivo."}</p>
     <button class="btn b2 mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button>`,
-    lemb: () => `<p class="s p2 mt">Escolha os dias. O treino vale em qualquer dia.</p>
-    <div class="dias" role="group" aria-label="Dias dos lembretes">${DIAS.map((d, i) => `<button data-a="lembDia" data-v="${i}" aria-pressed="${S.lemb.dias.includes(i)}" aria-label="${DIAS_L[i]}">${d}</button>`).join("")}</div>
-    ${S.lemb.dias.length ? `${lembHoras(S.lemb, "l")}
-    <div class="cfg mt"><span>No máximo, por semana</span>${stepper("lembMax", "max", S.lemb.max, 1, 5, "lembretes por semana")}</div>
-    <button class="btn b2 mt" data-a="mudo">${S.lemb.mudo ? "Reativar lembretes" : "Silenciar por 7 dias"}</button>` : ""}
-    <p class="s mt" role="status"><b>${lembMotivo()}</b></p>
-    <p class="s p2 mt">Não avisamos se você já treinou, pausou ou cumpriu a semana, e paramos depois de 3 avisos seguidos sem treino. No protótipo, nenhuma notificação é enviada.</p>`,
     tom: () => `${radios("tom", [["debochado", "Debochado", FALAS.inicio[0]], ["leve", "Leve", FALAS.inicio[1]], ["neutro", "Neutro", FALAS.inicio[2]]], S.tom)}
     <p class="s p2 mt">Saúde, dinheiro e erros usam sempre texto neutro.</p>`,
     tema: () => `${radios("tema", [["sistema", "Igual ao celular"], ["claro", "Claro"], ["escuro", "Escuro"]], S.tema)}`,
@@ -1461,17 +1453,15 @@ function perfil() {
     ${S.saude ? `<button class="btn b2 mt" data-a="saudeDel">Apagar dados de saúde</button>` : `<button class="btn b2 mt" data-a="refazer">Refazer o questionário</button>`}`
   };
   if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ao Perfil">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
-  const dsel = S.lemb.dias.map(i => DIAS[i]).join(", ");
   const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
   const lin = (k, v, x) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx"><small>${PSEC[k]}</small><span class="v2">${v}</span>${x ? `<span class="x">${x}</span>` : ""}</span>${I.seta}</button>`;
   return `<h1 tabindex="-1">Perfil</h1>
   <section class="resumo" style="margin-top:var(--e4)"><h2>Assinatura e metas</h2>
     ${lin("plano", `${p.nome} ${S.ciclo}`, S.cancel ? `Cancelada. Acesso até ${RENOVA}.` : tr ? `Muda para ${tr.nome} em ${RENOVA}.` : `${S.ciclo === "anual" ? `R$ ${p.a} por ano` : `${brl(p.m)} por mês`} · renova em ${RENOVA}`)}
     ${lin("metas", `${metaSem()} treinos por semana`, `<span class="mic" aria-label="${metasTx(G_SEM, R_SEM, S.mods)}">${ativsK().map(k => `<span aria-hidden="true">${ativIco(k)}${ativMeta(k)}</span>`).join("")}</span>Dezembro: ${qTot(S.prox)} por semana.`)}
-    <button class="lin" data-a="semOpen"><span class="cx"><small>Minha semana</small><span class="v2">${DIAS.filter((_, i) => semPlano()[i].length).length} dias com treino</span><span class="x">O que fazer em cada dia</span></span>${I.seta}</button>
-    ${lin("pausa", S.pausa ? "Ligada" : "Desligada", S.pausa ? "Os lembretes estão parados." : "Para doença, lesão ou viagem.")}</section>
+    <button class="lin" data-a="semOpen"><span class="cx"><small>Minha semana</small><span class="v2">${DIAS.filter((_, i) => semPlano()[i].length).length} dias com treino · ${nAl(S)} ${nAl(S) === 1 ? "alarme" : "alarmes"}</span><span class="x">${alMotivo()}</span></span>${I.seta}</button>
+    ${lin("pausa", S.pausa ? "Ligada" : "Desligada", S.pausa ? "Os alarmes estão parados." : "Para doença, lesão ou viagem.")}</section>
   <section class="resumo"><h2>Preferências</h2>
-    ${lin("lemb", dsel ? (S.lemb.porDia ? esc(lembTx(S.lemb)) : `${dsel} às ${esc(S.lemb.hora)}`) : "Nenhum dia", lembMotivo())}
     ${lin("tom", tomL)}
     ${lin("tema", temaL)}</section>
   <section class="resumo"><h2>Time e privacidade</h2>
@@ -1501,7 +1491,7 @@ function planosHtml(ctx) {
 }
 
 /* ---------- questionário: uma pergunta por tela; os dados só ficam guardados se a pessoa tiver 18 anos ou mais ---------- */
-const novoQ = modo => ({ modo, i: 0, idade: null, obj: null, exp: null, g: 2, r: 1, x: modo === "prox" ? { ...((S.prox && S.prox.x) || {}) } : {}, lim: [], ong: S.ong || "patas", plano: "pro", ciclo: "mensal", dias: [0, 2, 4], hora: "18:00", porDia: false, horas: {} });
+const novoQ = modo => ({ modo, i: 0, idade: null, obj: null, exp: null, g: 2, r: 1, x: modo === "prox" ? { ...((S.prox && S.prox.x) || {}) } : {}, lim: [], ong: S.ong || "patas", plano: "pro", ciclo: "mensal", disp: [], semana: null, semAl: null, sug: false });
 const passos = () => S.q.modo === "ob" ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : ["obj", "exp", "metas", "lim", "rec"];
 let BLOQ = false;
 const OPS = {
@@ -1541,22 +1531,28 @@ function questionario() {
     <p class="mt2">Cada treino separa até <b>${brl(v)}</b> ${ONGS[q.modo === "ob" ? q.ong : S.ong].para}<span class="p2"> no plano Pro${q.modo === "ob" ? ", depois do teste grátis" : ", em dezembro"}</span>.</p>
     ${rod(q.modo === "ob" ? "Usar este plano" : "Usar em dezembro")}`; }
   if (st === "planos") return `${topo}${planosHtml("ob")}`;
-  if (st === "lemb") return `${topo}<h1 tabindex="-1">Quer lembretes?</h1><p class="p2 mt">Opcional. O treino vale em qualquer dia; os lembretes só ajudam a lembrar.</p>
-    <div class="dias" role="group" aria-label="Dias dos lembretes">${DIAS.map((d, i) => `<button data-a="qDia" data-v="${i}" aria-pressed="${q.dias.includes(i)}" aria-label="${DIAS_L[i]}">${d}</button>`).join("")}</div>
-    ${q.dias.length ? lembHoras(q, "q") : ""}
-    <p class="s p2 mt">No app real, o celular pede permissão para mostrar notificações. No protótipo, nada é enviado.</p>
-    <div class="qrod"><button class="btn" data-a="qNext" ${q.dias.length ? "" : "disabled"}>Ativar lembretes</button><button class="btn b2 mt" data-a="qSemLemb">Agora não</button></div>`;
+  if (st === "lemb" && !Array.isArray(q.disp)) q.disp = []; /* questionário salvo antes desta etapa */
+  if (st === "lemb" && !q.semana) return `${topo}<h1 tabindex="-1">Sua semana</h1><p class="p2 mt">Em quais dias você pode treinar? Depois a gente monta a semana com as suas metas.</p>
+    <div class="dias d4" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((d, i) => `<button data-a="qDisp" data-v="${i}" aria-pressed="${q.disp.includes(i)}" aria-label="${DIAS_L[i]}">${d}</button>`).join("")}</div>
+    <p class="s p2 mt" role="status">${q.disp.length ? `${q.disp.length} ${q.disp.length === 1 ? "dia escolhido" : "dias escolhidos"} para ${qTot(q)} treinos por semana.` : "Nenhum dia escolhido."}</p>
+    <div class="qrod"><button class="btn" data-a="qMonta" ${q.disp.length ? "" : "disabled"}>Montar minha semana</button></div>`;
+  if (st === "lemb") return `${topo}<h1 tabindex="-1">Sua semana</h1>
+    <div class="dica sug" role="note">${I.info}<p>${q.sug ? "Montamos esta semana com as suas metas e os seus dias. Toque para ajustar." : "Semana em branco. Marque o que fazer em cada dia."}</p>
+      <div class="sugb">${q.sug ? `<button class="lk" data-a="semLimpa">Limpar tudo</button>` : `<button class="lk" data-a="qMonta">Usar a sugestão</button>`}<button class="lk" data-a="qDispVolta">Escolher outros dias</button></div></div>
+    ${semEditor(q)}
+    <p class="s p2 mt2">No app real, o celular pede permissão para mostrar notificações. No protótipo, nada é enviado.</p>
+    <div class="qrod"><button class="btn" data-a="qNext">Continuar</button></div>`;
   const r = recomenda(q), p = PLANOS[q.plano];
   return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Tudo pronto</h1><p class="p2">Pode começar quando quiser.</p></div></div>
     <div class="card"><table><tbody><tr><td>Metas</td><td>${[[q.g, "academia"], [q.r, "corrida"]].concat(MODS.map(m => [q.x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => a[0] + " " + a[1]).join(" + ")} por semana</td></tr>
-      <tr><td>ONG</td><td>${ONGS[q.ong].nome}</td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis</td></tr><tr><td>Lembretes</td><td>${q.dias.length ? lembTx(q) : "desligados"}</td></tr></tbody></table></div>
+      <tr><td>ONG</td><td>${ONGS[q.ong].nome}</td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis</td></tr><tr><td>Semana</td><td>${DIAS.filter((_, i) => semPlano(q)[i].length).length} dias com treino, ${nAl(q) ? `${nAl(q)} ${nAl(q) === 1 ? "alarme" : "alarmes"}` : "sem alarmes"}</td></tr></tbody></table></div>
     ${rod("Começar")}`;
 }
 function concluirQ() {
   const q = S.q, r = recomenda(q), keep = { tema: S.tema, fonte: S.fonte };
   if (q.modo === "prox") { S.prox = { g: q.g, r: q.r, x: { ...q.x } }; S.progDez = r.g; if (q.limOk && q.lim.length) S.saude = { lim: q.lim, em: "14/11/2026" }; S.q = null; S.tela = "perfil"; dizer("Metas de dezembro salvas"); return; }
   S = Object.assign(exemplo(), keep, { ong: q.ong, ong0: q.ong, plano: q.plano, ciclo: q.ciclo, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g, nota: true,
-    lemb: { dias: q.dias, hora: q.hora, porDia: q.porDia, horas: { ...q.horas }, max: 3, mudo: false }, saude: q.limOk && q.lim.length ? { lim: q.lim, em: "14/11/2026" } : null });
+    lemb: { mudo: false }, semana: semPlano(q), semAl: q.semAl || null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: "14/11/2026" } : null });
 }
 
 /* ---------- demonstração do exercício: só abre e só toca quando a pessoa pede ---------- */
@@ -1614,7 +1610,7 @@ function acProgUI() {
   el.innerHTML = `<ol class="et">${A.etapas.filter(e => e.st !== "skip").map(e => `<li>${ic[e.st] || ic.off}<b>${e.t}</b>${e.st === "err" ? '<br><span class="s p2">Indisponível</span>' : ""}</li>`).join("")}</ol>
     <div class="meter" aria-hidden="true"><i style="width:${Math.round((A.pct || 0) * 100)}%"></i></div><p class="s p2 mt">${A.msg || ""}</p>`;
 }
-/* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia, como o horário dos lembretes ---------- */
+/* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia ---------- */
 const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança fitness", funcional: "Funcional", pilates: "Pilates" })[pk];
 const persGarante = pk => { S.pers = S.pers || {}; const P = S.pers[pk] || (S.pers[pk] = { porDia: false, todos: persPadrao(pk), dias: {} });
   P.todos = P.todos.map(it => itNormK(pk, it)); Object.keys(P.dias).forEach(d => { P.dias[d] = P.dias[d].map(it => itNormK(pk, it)); });
@@ -1735,10 +1731,23 @@ const ativFeitas = k => k === "academia" ? gymSem() : k === "corrida" ? runSem()
 const feitoHoje = k => S.novos.some(n => n.tipo === (k === "academia" ? "gym" : k === "corrida" ? "run" : k));
 /* sem plano salvo, espalha a meta de cada atividade pela semana, começando em dias diferentes */
 const ORD_D = [0, 2, 4, 1, 3, 5, 6];
-const semPadrao = () => { const pl = {}; DIAS.forEach((_, i) => { pl[i] = []; });
-  ativsK().forEach((k, a) => { for (let j = 0; j < Math.min(7, ativMeta(k)); j++) pl[ORD_D[(a * 2 + j) % 7]].push(k); });
+/* a semana pode ser a do app (S) ou a do questionário (S.q), que ainda não tem metas gravadas */
+const semK = c => c === S.q ? ["academia", "corrida"].filter(k => (k === "academia" ? c.g : c.r) > 0).concat(MODS.filter(m => c.x[m.k]).map(m => m.k)) : ativsK();
+const semMeta = (c, k) => c === S.q ? (k === "academia" ? c.g : k === "corrida" ? c.r : c.x[k] || 0) : ativMeta(k);
+const semCtx = () => S.q && S.q.modo === "ob" ? S.q : S;
+const semPadrao = (c = S) => { const pl = {}; DIAS.forEach((_, i) => { pl[i] = []; });
+  semK(c).forEach((k, a) => { for (let j = 0; j < Math.min(7, semMeta(c, k)); j++) pl[ORD_D[(a * 2 + j) % 7]].push(k); });
   return pl; };
-const semPlano = () => { const pl = S.semana || semPadrao(), ks = ativsK(); const o = {}; DIAS.forEach((_, i) => { o[i] = (pl[i] || []).filter(k => ks.includes(k)); }); return o; };
+/* sugestão a partir das metas e dos dias livres: no máximo uma vez por dia cada atividade, no dia menos cheio e sem repetir em dias seguidos */
+const semSugere = (c, dias) => { const pl = {}; DIAS.forEach((_, i) => { pl[i] = []; });
+  semK(c).slice().sort((a, b) => semMeta(c, b) - semMeta(c, a)).forEach(k => {
+    for (let j = 0; j < Math.min(semMeta(c, k), dias.length); j++) {
+      const viz = d => [(d + 6) % 7, (d + 1) % 7].some(v => pl[v].includes(k));
+      let melhor = null, nota = Infinity;
+      dias.filter(d => !pl[d].includes(k)).forEach(d => { const n = pl[d].length * 10 + (viz(d) ? 4 : 0); if (n < nota) { nota = n; melhor = d; } });
+      if (melhor !== null) pl[melhor].push(k); } });
+  return pl; };
+const semPlano = (c = S) => { const pl = c.semana || semPadrao(c), ks = semK(c); const o = {}; DIAS.forEach((_, i) => { o[i] = (pl[i] || []).filter(k => ks.includes(k)); }); return o; };
 const pkDe = k => k === "corrida" ? S.tipoRun : k;
 const treinoNome = k => { const pk = pkDe(k), P = (S.pers || {})[pk]; return P && P.nome || (FICHAS[pk] ? FICHAS[pk].nome : ETAPAS[pk].nome); };
 /* atividades de hoje que ainda faltam, na ordem do plano; as puladas hoje saem da fila */
@@ -1759,24 +1768,32 @@ function hojeCard() {
     <button class="lk" data-a="semOpen">${I.calendario}Minha semana</button>
     ${pul ? `<button class="lk" style="display:block" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : `as ${pul} atividades puladas`}</button>` : ""}</section>`;
 }
-function semanaTela() {
-  const pl = semPlano(), ks = ativsK();
+/* os 7 dias com as atividades, a ordem e os alarmes; serve à tela Minha semana e ao questionário */
+function semEditor(c) {
+  const pl = semPlano(c), ks = semK(c);
   const conta = k => DIAS.filter((_, i) => pl[i].includes(k)).length;
-  const avisos = ks.filter(k => conta(k) < Math.min(7, ativMeta(k)));
+  const avisos = ks.filter(k => conta(k) < Math.min(7, semMeta(c, k)));
+  return `${DIAS.map((_, i) => `<section class="sdia" aria-label="${DIAS_L[i]}${i === HOJE_D ? ", hoje" : ""}"><div class="sdh"><h2>${DIAS_L[i][0].toUpperCase() + DIAS_L[i].slice(1)}${i === HOJE_D ? ' <span class="s p2">(hoje)</span>' : ""}</h2></div>
+      <div class="esc" role="group" aria-label="Atividades de ${DIAS_L[i]}">${ks.map(k => `<button class="sat" data-a="semTog" data-d="${i}" data-v="${k}" aria-pressed="${pl[i].includes(k)}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>
+      ${pl[i].length ? semOrdem(i, pl[i], c) : ""}</section>`).join("")}
+    ${avisos.length ? `<p class="s p2 mt2">${I.info}${avisos.map(k => `${ativCurto(k)}: ${conta(k)} ${conta(k) === 1 ? "dia" : "dias"} para uma meta de ${semMeta(c, k)}`).join(" · ")}.</p>` : ""}`;
+}
+function semanaTela() {
+  const mudo = (S.lemb || {}).mudo;
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Minha semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
     ${dica("semana", "Marque as atividades de cada dia. Com as setas você muda a ordem, e cada treino pode ter um alarme no seu horário.")}
-    ${DIAS.map((_, i) => `<section class="sdia" aria-label="${DIAS_L[i]}${i === HOJE_D ? ", hoje" : ""}"><div class="sdh"><h2>${DIAS_L[i][0].toUpperCase() + DIAS_L[i].slice(1)}${i === HOJE_D ? ' <span class="s p2">(hoje)</span>' : ""}</h2></div>
-      <div class="esc" role="group" aria-label="Atividades de ${DIAS_L[i]}">${ks.map(k => `<button class="sat" data-a="semTog" data-d="${i}" data-v="${k}" aria-pressed="${pl[i].includes(k)}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>
-      ${pl[i].length ? semOrdem(i, pl[i]) : ""}</section>`).join("")}
-    ${avisos.length ? `<p class="s p2 mt2">${I.info}${avisos.map(k => `${ativCurto(k)}: ${conta(k)} ${conta(k) === 1 ? "dia" : "dias"} para uma meta de ${ativMeta(k)}`).join(" · ")}.</p>` : ""}
-    <button class="lk" style="display:block;margin:var(--e3) auto 0" data-a="semLemb">Mudar horários dos lembretes</button>`;
+    ${semEditor(S)}
+    <p class="s mt2" role="status"><b>${alMotivo()}</b></p>
+    <button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>
+    <p class="s p2 mt">O alarme não toca se você já fez aquele treino, pausou ou cumpriu a semana. No protótipo, nenhuma notificação é enviada.</p>`;
 }
 /* alarme de cada treino do dia: S.semAl[dia][atividade] = "HH:MM" */
-const alDe = (i, k) => ((S.semAl || {})[i] || {})[k] || "";
+const alDe = (i, k, c = S) => ((c.semAl || {})[i] || {})[k] || "";
+const nAl = c => { const pl = semPlano(c); return DIAS.reduce((t, _, i) => t + pl[i].filter(k => alDe(i, k, c)).length, 0); };
 /* ordem dos treinos do dia, com setas para mover e um alarme para cada um */
-const semOrdem = (i, l) => `<p class="s p2 sordt">Ordem e alarmes</p><ol class="sord">${l.map((k, j) => { const al = alDe(i, k), nm = ativCurto(k);
+const semOrdem = (i, l, c = S) => `<p class="s p2 sordt">Ordem e alarmes</p><ol class="sord">${l.map((k, j) => { const al = alDe(i, k, c), nm = ativCurto(k);
   return `<li class="sit"><div class="sl1"><b aria-hidden="true">${j + 1}</b>${ativIco(k)}<span class="snm">${nm}</span>
-    ${l.length > 1 ? `<button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="-1" ${j ? "" : "disabled"} aria-label="Subir ${nm} para ${j}º">${I.sobe}</button><button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="1" ${j < l.length - 1 ? "" : "disabled"} aria-label="Descer ${nm} para ${j + 2}º">${I.desce}</button>` : ""}</div>
+    ${l.length > 1 ? `<button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="-1" ${j ? "" : "disabled"} aria-label="${j ? `Subir ${nm} para ${j}º` : `${nm} já é o primeiro`}">${I.sobe}</button><button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="1" ${j < l.length - 1 ? "" : "disabled"} aria-label="${j < l.length - 1 ? `Descer ${nm} para ${j + 2}º` : `${nm} já é o último`}">${I.desce}</button>` : ""}</div>
     <div class="sl2"><button class="salb" data-a="semAl" data-d="${i}" data-v="${k}" aria-pressed="${!!al}" aria-label="${al ? "Alarme" : "Adicionar alarme"} de ${nm} na ${DIAS_L[i]}">${al ? I.relogio : I.mais}${al ? "Alarme" : "Adicionar alarme"}</button>${al ? `<input type="time" value="${al}" data-f="semh" data-d="${i}" data-v="${k}" aria-label="Horário do alarme de ${nm} na ${DIAS_L[i]}">` : ""}</div></li>`; }).join("")}</ol>`;
 /* dica de primeira vez: aparece uma vez por tela, até tocar em Entendi */
 const dica = (k, tx) => (S.dicas || {})[k] ? "" : `<div class="dica" role="note">${I.info}<p>${tx}</p><button class="lk" data-a="dicaOk" data-v="${k}">Entendi</button></div>`;
@@ -1878,7 +1895,7 @@ function acadDepois() {
 /* ---------- textos legais: rascunhos, precisam de revisão jurídica ---------- */
 const DOCS = {
   priv: ["Política de privacidade", [
-    ["O que guardamos", "Faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas simuladas, ONG escolhida, plano, lembretes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar."],
+    ["O que guardamos", "Faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas simuladas, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar."],
     ["Para quê", "Montar e registrar seus treinos, calcular o valor separado para a ONG e mostrar seu progresso. As limitações servem só para tirar exercícios de risco."],
     ["Onde fica", "No protótipo, só neste aparelho. Não há conta nem servidor, e as fotos não saem do aparelho."],
     ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos."],
@@ -1981,20 +1998,23 @@ const AC = {
     dizer(h ? `${ativNome(k)} pulada. Agora: ${ativNome(h).toLowerCase()}.` : `${ativNome(k)} pulada.`); const b = $(".hj .btn"); if (b) b.focus(); },
   pularVolta() { S.pulHoje = []; desenhar(); dizer("Atividades de hoje de volta"); },
   hojeIr(d) { S.tela = "treino"; S.sub.treino = d.v; T.trAuto = true; desenhar(true); },
-  semOpen() { S.semDe = S.tela === "semana" ? S.semDe : S.tela; S.semBk = JSON.stringify({ s: S.semana || null, a: S.semAl || null }); if (!S.semana) S.semana = semPlano(); S.tela = "semana"; desenhar(true); },
-  semTog(d) { const pl = S.semana || (S.semana = semPlano()), i = +d.d, ks = ativsK(); const l = pl[i] || [];
-    if (l.includes(d.v)) { pl[i] = l.filter(k => k !== d.v); if ((S.semAl || {})[i]) delete S.semAl[i][d.v]; } else pl[i] = l.filter(k => ks.includes(k)).concat(d.v);
+  semOpen() { S.semDe = S.tela === "semana" ? S.semDe : S.tela; S.semBk = JSON.stringify({ s: S.semana || null, a: S.semAl || null, m: !!(S.lemb || {}).mudo }); if (!S.semana) S.semana = semPlano(); S.tela = "semana"; desenhar(true); },
+  semTog(d) { const c = semCtx(), pl = c.semana || (c.semana = semPlano(c)), i = +d.d, ks = semK(c); const l = pl[i] || [];
+    if (l.includes(d.v)) { pl[i] = l.filter(k => k !== d.v); if ((c.semAl || {})[i]) delete c.semAl[i][d.v]; } else pl[i] = l.filter(k => ks.includes(k)).concat(d.v);
     desenhar(); },
-  semMov(d) { const l = semPlano()[d.d].slice(), j = l.indexOf(d.v), n = j + +d.x; if (j < 0 || n < 0 || n >= l.length) return;
-    l.splice(j, 1); l.splice(n, 0, d.v); S.semana[d.d] = l; desenhar(); dizer(`${ativCurto(d.v)} agora é o ${n + 1}º de ${DIAS_L[d.d]}`);
+  semMov(d) { const c = semCtx(), l = semPlano(c)[d.d].slice(), j = l.indexOf(d.v), n = j + +d.x; if (j < 0 || n < 0 || n >= l.length) return;
+    l.splice(j, 1); l.splice(n, 0, d.v); if (!c.semana) c.semana = semPlano(c); c.semana[d.d] = l; desenhar(); dizer(`${ativCurto(d.v)} agora é o ${n + 1}º de ${DIAS_L[d.d]}`);
     const b = $(`[data-a=semMov][data-d="${d.d}"][data-v="${d.v}"][data-x="${d.x}"]`); if (b && !b.disabled) b.focus(); else { const o = $(`[data-a=semMov][data-d="${d.d}"][data-v="${d.v}"]:not(:disabled)`); if (o) o.focus(); } },
-  semAl(d) { const a = (S.semAl = S.semAl || {}), dia = (a[d.d] = a[d.d] || {}), i = +d.d;
+  semAl(d) { const c = semCtx(), a = (c.semAl = c.semAl || {}), dia = (a[d.d] = a[d.d] || {});
     if (dia[d.v]) { delete dia[d.v]; dizer(`Alarme de ${ativCurto(d.v)} desligado`); }
-    else { dia[d.v] = S.lemb.dias.includes(i) ? horaDe(S.lemb, i) : "07:00"; dizer(`Alarme de ${ativCurto(d.v)} às ${dia[d.v]}`); }
+    else { dia[d.v] = Object.values(dia)[0] || "18:00"; dizer(`Alarme de ${ativCurto(d.v)} às ${dia[d.v]}`); }
     desenhar(); const b = $(`[data-a=semAl][data-d="${d.d}"][data-v="${d.v}"]`); if (b) b.focus(); },
   semSalva() { S.tela = S.semDe || "inicio"; desenhar(true); dizer("Semana salva"); },
-  semCancel() { const bk = JSON.parse(S.semBk || "{}") || {}; S.semana = bk.s || null; S.semAl = bk.a || null; S.tela = S.semDe || "inicio"; desenhar(true); dizer("Mudanças descartadas"); },
-  semLemb() { S.tela = "perfil"; T.ps = "lemb"; desenhar(true); },
+  semCancel() { const bk = JSON.parse(S.semBk || "{}") || {}; S.semana = bk.s || null; S.semAl = bk.a || null; S.lemb = { ...(S.lemb || {}), mudo: !!bk.m }; S.tela = S.semDe || "inicio"; desenhar(true); dizer("Mudanças descartadas"); },
+  qDisp(d) { const L = S.q.disp, i = +d.v; S.q.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); desenhar(); },
+  qMonta() { const q = S.q; q.semana = semSugere(q, q.disp); q.semAl = null; q.sug = true; desenhar(true); dizer("Semana montada com as suas metas e os seus dias"); },
+  qDispVolta() { S.q.semana = null; desenhar(true); },
+  semLimpa() { const c = semCtx(); c.semana = {}; DIAS.forEach((_, i) => { c.semana[i] = []; }); c.semAl = null; c.sug = false; desenhar(); dizer("Semana em branco"); },
   dicaOk(d) { (S.dicas = S.dicas || {})[d.v] = true; desenhar(); },
   desfazer() { clearTimeout(desfT); $("#toast").hidden = true; if (T.desf) { T.desf(); T.desf = null; desenhar(); dizer("Desfeito"); } },
   psAbre(d) { T.ps = d.v; desenhar(true); }, psVolta() { const k = T.ps; T.ps = null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
@@ -2079,14 +2099,12 @@ const AC = {
   refazer() { S.q = novoQ("prox"); desenhar(true); },
   pausar() {
     abrir("Pausar o compromisso", `<p class="mt">Para doença, lesão ou viagem. Não precisa explicar o motivo, e não há limite de uso.</p>
-      <ul style="padding-left:20px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os lembretes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A assinatura continua normal.</li></ul>
+      <ul style="padding-left:20px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A assinatura continua normal.</li></ul>
       <button class="btn" data-a="pausaOk" data-v="semana">Pausar só esta semana</button><button class="btn b2" data-a="pausaOk" data-v="aberta">Pausar até eu voltar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
   pausaOk(d) { fechaE(); S.pausa = d.v; desenhar(); dizer("Pausa ligada"); },
   retomar() { S.pausa = null; desenhar(); dizer("Compromisso retomado"); },
-  lembDia(d) { const L = S.lemb.dias, i = +d.v; S.lemb.dias = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); desenhar(); },
-  lembMax(d) { S.lemb.max = Math.max(1, Math.min(5, S.lemb.max + +d.v)); desenhar(); },
-  mudo() { S.lemb.mudo = !S.lemb.mudo; desenhar(); },
+  mudo() { S.lemb = S.lemb || {}; S.lemb.mudo = !S.lemb.mudo; desenhar(); dizer(S.lemb.mudo ? "Alarmes silenciados por 7 dias" : "Alarmes reativados"); },
   tom(d) { S.tom = d.v; desenhar(); },
   tema(d) { S.tema = d.v; desenhar(); }, fonte(d) { S.fonte = +d.v; desenhar(); },
   trocaOng() { abrir("Trocar de ONG", `<p class="s mt">A troca vale para os próximos treinos. O que já foi separado continua com a ${ONGS[S.ong].nome}.</p>${radios("ongOk", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), S.ong)}<button class="btn b2" data-a="fechar">Voltar</button>`); },
@@ -2101,7 +2119,7 @@ const AC = {
       a.href = u; a.download = "pote-meus-dados.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); dizer("Arquivo pote-meus-dados.json gerado");
     } catch (e) { abrir("Não deu para exportar", `<p class="mt">Tente de novo.</p>${FECHAR}`); }
   },
-  excluir() { confirmar("Excluir conta e dados?", "Apaga deste aparelho treinos, metas, extrato, lembretes, dados de saúde e o inventário da Minha Academia, com as fotos. Não dá para desfazer. O valor já separado continua da ONG. Excluir a conta não cancela a cobrança da loja: cancele a assinatura antes.", "excluiOk", "Excluir tudo", true); },
+  excluir() { confirmar("Excluir conta e dados?", "Apaga deste aparelho treinos, metas, extrato, semana e alarmes, dados de saúde e o inventário da Minha Academia, com as fotos. Não dá para desfazer. O valor já separado continua da ONG. Excluir a conta não cancela a cobrança da loja: cancele a assinatura antes.", "excluiOk", "Excluir tudo", true); },
   async excluiOk() { fechaE(); for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
   persOpen(d) { S.persK = d.v; S.persD = HOJE_D; S.persBk = JSON.stringify((S.pers || {})[d.v] || null); T.pm = T.pd = T.pn = T.padd = null; S.tela = "pers"; desenhar(true); },
@@ -2172,9 +2190,6 @@ const AC = {
   qLim(d) { const L = S.q.lim; S.q.lim = L.includes(d.v) ? L.filter(x => x !== d.v) : L.concat(d.v); desenhar(); },
   qLimOk(d) { S.q.limOk = d.v === "1"; AC.qNext(); },
   qOng(d) { S.q.ong = d.v; desenhar(); },
-  qDia(d) { const L = S.q.dias, i = +d.v; S.q.dias = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); desenhar(); },
-  porDia(d) { const L = d.v === "q" ? S.q : S.lemb; L.porDia = !L.porDia; L.horas = L.horas || {}; if (L.porDia) L.dias.forEach(x => { L.horas[x] = L.horas[x] || L.hora; }); desenhar(); },
-  qSemLemb() { S.q.dias = []; AC.qNext(); },
   qBack() { if (BLOQ) { BLOQ = false; } else if (S.q.i) S.q.i--; else if (S.q.modo !== "ob") { S.q = null; S.tela = "perfil"; } desenhar(true); },
   qNext() {
     const q = S.q, st = passos()[q.i];
@@ -2204,10 +2219,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => {
   const k = e.target.dataset.k, f = e.target.dataset.f;
   if (k && S.wk && e.target.dataset.e !== undefined) S.wk.ser[+e.target.dataset.e][+e.target.dataset.i][k] = e.target.value;
-  if (f === "hora" && e.target.value) S.lemb.hora = e.target.value;
-  if (f === "qhora" && e.target.value) S.q.hora = e.target.value;
-  if ((f === "qhd" || f === "lhd") && e.target.value) { const L = f === "qhd" ? S.q : S.lemb; (L.horas = L.horas || {})[e.target.dataset.d] = e.target.value; }
-  if (f === "semh" && e.target.value) { const a = (S.semAl = S.semAl || {}); (a[e.target.dataset.d] = a[e.target.dataset.d] || {})[e.target.dataset.v] = e.target.value; }
+  if (f === "semh" && e.target.value) { const c = semCtx(), a = (c.semAl = c.semAl || {}); (a[e.target.dataset.d] = a[e.target.dataset.d] || {})[e.target.dataset.v] = e.target.value; }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }
   if (f === "pser" && S.tela === "pers") persLista()[+e.target.dataset.x].ser[+e.target.dataset.i][e.target.dataset.c] = e.target.value;
   if (f === "pnota" && S.tela === "pers") persLista()[+e.target.dataset.x].nota = e.target.value;
