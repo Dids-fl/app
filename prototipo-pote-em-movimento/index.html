@@ -444,6 +444,14 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .tsh{align-items:center}
 .tsh .ib{flex:none;margin:-8px -12px -8px 0}
 .tnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nops{display:grid;gap:var(--e3);margin-top:var(--e4)}
+.nop{display:flex;align-items:center;gap:var(--e3);min-height:88px;padding:var(--e3) var(--e4);border-radius:var(--r-medio);background:var(--sup);border:1px solid var(--borda);text-align:left}
+.nic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--suave);color:var(--nomex)}
+.nic svg{width:24px;height:24px}
+.ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ntx small{color:var(--txt2);font-size:var(--t-s);font-weight:normal}
+.bdg2{flex:none;min-width:32px;height:32px;padding:0 8px;border-radius:16px;background:var(--acao);color:var(--txacao);display:grid;place-items:center;font-size:var(--t-s)}
+.nop>svg{width:22px;height:22px;flex:none;color:var(--txt2)}
 .tah{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e4)}
 .tah .ib{color:var(--nomex)}
 .tacoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}
@@ -1236,6 +1244,7 @@ const V = {
   acad() { return acad(); },
   pers() { return persTela(); },
   explorar() { return explorarTela(); },
+  novo() { return novoTela(); },
   semana() { return semanaTela(); },
   planos() { return `<div class="qtopo"><button data-a="ir" data-v="perfil" aria-label="Voltar ao perfil">${I.voltar}</button></div>${planosHtml("perfil")}`; }
 };
@@ -1747,6 +1756,15 @@ function treinosAba(k) {
     <h2 class="sech">Meus treinos (${ts.length})</h2>
     ${ord.map(t => trCard(t, t.id === hid, !hid)).join("")}`;
 }
+/* novo treino: primeiro a escolha entre um recomendado e criar do zero */
+function novoTela() {
+  const pk = S.novoK, n = expOps(pk).length;
+  return `<div class="qtopo"><button data-a="novoVolta" aria-label="Voltar aos seus treinos">${I.voltar}</button></div>
+    <h1 tabindex="-1">Novo treino</h1><p class="p2">${persNome(pk)}</p>
+    <div class="nops">
+      <button class="nop" data-a="expOpen" data-v="${pk}" data-de="novo" aria-label="Treinos recomendados, ${n} opções. Escolha um pronto e ajuste depois."><span class="nic">${I.estrela}</span><span class="ntx"><b>Treinos recomendados</b><small>Escolha um pronto e ajuste depois</small></span><b class="bdg2" aria-hidden="true">${n}</b></button>
+      <button class="nop" data-a="tNovoZero" data-v="${pk}" aria-label="Criar do zero. Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}."><span class="nic">${I.editar}</span><span class="ntx"><b>Criar do zero</b><small>Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}</small></span>${I.seta}</button></div>`;
+}
 /* explorar: o treino base do app e os recomendados, para pôr nos seus treinos */
 const expOps = pk => [trPadrao(pk)].concat(recsDe(pk));
 function explorarTela() {
@@ -1965,7 +1983,7 @@ function desenhar(topo) {
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   m.innerHTML = qz ? (S.q ? questionario() : "") : V[S.tela]();
   const nv = $("nav"); nv.hidden = !!qz;
-  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === "perfil" && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
+  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === "perfil" && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
@@ -2166,19 +2184,21 @@ const AC = {
     t.nome = t.nome.trim(); T.perr = null; S.edNovo = false; S.tela = "treino"; T.padd = null; desenhar(true); dizer(`${t.nome} salvo`); },
   persCancel() { const t = edTr(), v = JSON.parse(S.persBk || "null");
     if (t && S.edNovo) S.treinos = S.treinos.filter(x => x !== t); else if (t && v) Object.assign(t, v);
-    S.edNovo = false; T.perr = null; S.tela = "treino"; T.padd = null; desenhar(true); dizer("Mudanças descartadas"); },
+    S.tela = S.edNovo ? "novo" : "treino"; S.edNovo = false; T.perr = null; T.padd = null; desenhar(true); dizer("Mudanças descartadas"); },
   tMenu(d) { T.tm = T.tm === d.v ? null : d.v; desenhar(); },
   tComeca(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tm = null;
     if (FICHAS[t.pk]) AC.iniciar({ k: t.pk, t: t.id }); else { if (t.pk === "corrida" || t.pk === "caminhada") S.tipoRun = t.pk; AC.runIni(); } },
-  tNovo(d) { const pk = d.v, n = trsDe(pk).filter(t => /^Meu treino \d+$/.test(t.nome)).length, t = { id: "t" + Date.now(), pk, nome: `Meu treino ${n + 1}`, de: "14/11", l: [] };
+  tNovo(d) { S.novoK = d.v; T.tm = null; S.tela = "novo"; desenhar(true); },
+  novoVolta() { S.tela = "treino"; desenhar(true); },
+  tNovoZero(d) { const pk = d.v, n = trsDe(pk).filter(t => /^Meu treino \d+$/.test(t.nome)).length, t = { id: "t" + Date.now(), pk, nome: `Meu treino ${n + 1}`, de: "14/11", l: [] };
     S.treinos.push(t); AC.persOpen({ v: t.id, novo: 1 }); },
   tRenomear(d) { AC.persOpen(d); const i = $("#tnome"); if (i) { i.focus(); i.select(); } },
   tDup(d) { trGarante(); const i = S.treinos.findIndex(x => x.id === d.v), t = S.treinos[i]; if (!t) return;
     const c = { ...copia(t), id: "t" + Date.now(), nome: `${t.nome} (cópia)`, orig: null }; S.treinos.splice(i + 1, 0, c); T.tm = null; desenhar(); dizer(`${c.nome} criado`); },
   tDel(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t || trsDe(t.pk).length < 2) return;
     const bk = copia(S.treinos); S.treinos = S.treinos.filter(x => x.id !== d.v); T.tm = null; desenhar(); toastDesf(`${t.nome} saiu dos seus treinos`, () => { S.treinos = bk; }); },
-  expOpen(d) { S.expK = d.v; T.tm = null; S.tela = "explorar"; desenhar(true); },
-  expVolta() { S.tela = "treino"; desenhar(true); },
+  expOpen(d) { S.expK = d.v; S.expDe = d.de || "treino"; T.tm = null; S.tela = "explorar"; desenhar(true); },
+  expVolta() { S.tela = S.expDe === "novo" ? "novo" : "treino"; desenhar(true); },
   expAdd(d) { const pk = S.expK, r = expOps(pk).find(x => x.id === d.v); if (!r) return; const nome = trsDe(pk).some(t => t.nome === r.nome) ? `${r.nome} 2` : r.nome;
     S.treinos.push({ id: "t" + Date.now(), pk, nome, de: "14/11", l: copia(r.l).map(it => itNormK(pk, it)), orig: r.id }); desenhar(); dizer(`${nome} entrou nos seus treinos`); },
   expTira(d) { const pk = S.expK, t = trsDe(pk).find(x => x.orig === d.v); if (!t) return;
