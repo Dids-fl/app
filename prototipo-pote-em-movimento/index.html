@@ -694,7 +694,7 @@ const PLANOS = {
 };
 const PL_RES = { solidario: "Tudo do Pro, com o dobro para a ONG e 2 proteções de sequência por mês.", pro: "Todos os treinos prontos, progressão de carga, duelos e 1 proteção por mês.", basico: "Treinos para iniciantes e até 3 treinos montados por você." };
 const BENEF = [   // [benefício, básico, pro, solidário]
-  ["Academia, corrida, pote, times e liga", "sim", "sim", "sim"],
+  ["Academia, corrida / caminhada, pote, times e liga", "sim", "sim", "sim"],
   ["Treinos prontos", "só iniciante", "todos", "todos"],
   ["Montar o meu", "até 3 treinos", "ilimitado", "ilimitado"],
   ["Progressão de carga e estimativas", "", "sim", "sim"],
@@ -702,7 +702,7 @@ const BENEF = [   // [benefício, básico, pro, solidário]
   ["Proteção de sequência", "", "1 por mês", "2 por mês"],
   ["Certificado", "padrão", "padrão", "com selo Solidário"]
 ];
-/* compromisso de novembro na conta de exemplo: 6 de academia + 6 de corrida por semana, mais 6 de cada outra atividade (S.mods) */
+/* compromisso de novembro na conta de exemplo: 6 de academia + 6 de corrida / caminhada por semana, mais 6 de cada outra atividade (S.mods) */
 const G_SEM = 6, R_SEM = 6, META = G_SEM + R_SEM;
 /* treinos de novembro antes de hoje; cada um guarda a ONG do momento */
 const FEITOS = [["26/10", "Corpo todo A", "gym"], ["29/10", "Corrida", "run"], ["31/10", "Corpo todo B", "gym"], ["03/11", "Corpo todo A", "gym"], ["06/11", "Corrida", "run"], ["10/11", "Corpo todo A", "gym"]];
@@ -966,7 +966,7 @@ const MODS = [
 const qTot = q => q.g + q.r + MODS.reduce((a, m) => a + ((q.x || {})[m.k] || 0), 0);
 const modsTot = () => MODS.reduce((a, m) => a + ((S.mods || {})[m.k] || 0), 0);
 /* "2 de academia, 1 de corrida e 1 de pilates" */
-const metasTx = (g, r, x = {}) => { const l = [[g, "academia"], [r, "corrida"]].concat(MODS.map(m => [x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => `${a[0]} de ${a[1]}`);
+const metasTx = (g, r, x = {}) => { const l = [[g, "academia"], [r, "corrida / caminhada"]].concat(MODS.map(m => [x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => `${a[0]} de ${a[1]}`);
   return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "nenhuma"; };
 /* bolinhas pequenas das outras atividades, para a linha da semana no Progresso */
 /* linha da semana em Progresso: um anel por atividade, com o ícone no meio. O anel é dividido pela meta daquela semana e cada parte fica verde com uma sessão feita */
@@ -1188,7 +1188,7 @@ const V = {
     if (pausa) pf = "pausa";
     const de = T.festa ? T.festa.de : T.potVisto ? undefined : 0; T.potVisto = true;
     const bg = S.wk ? `<button class="btn" data-a="iniciar">Retomar treino</button>` : g >= G_SEM ? feito("Academia da semana feita") : f ? feito("Academia de hoje feita") : `<button class="btn" data-a="iniciar">Treinar</button>`;
-    const br = S.run ? `<button class="btn" data-a="irCorrida">Voltar para a corrida</button>` : runFeita() ? feito(runSem() >= R_SEM ? "Corrida da semana feita" : "Corrida de hoje feita") : `<button class="btn" data-a="irCorrida">Treinar</button>`;
+    const br = S.run ? `<button class="btn" data-a="irCorrida">Voltar para a ${S.tipoRun === "caminhada" ? "caminhada" : "corrida"}</button>` : runFeita() ? feito(runSem() >= R_SEM ? "Corrida / caminhada da semana feita" : "Corrida / caminhada de hoje feita") : `<button class="btn" data-a="irCorrida">Treinar</button>`;
     return `<div class="hero"><p class="sr">Sequência: ${seqDias()} dias de treino sem perder a meta.</p>${cena(ch || f, !!S.run, { toque: true, de })}
       ${pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa ligada</span><button class="lk" data-a="retomar">Retomar</button></div></div>` : ""}</div>
     <h1 class="sr" tabindex="-1">Início</h1>
@@ -1271,7 +1271,7 @@ const cNome = (k, tp) => k === "corrida" ? ((tp || S.tipoRun) === "corrida" ? "C
 const cFeita = k => S.novos.some(n => n.tipo === CARDIO[k].tipo);
 const cConta = (k, t, m) => CARDIO[k].tempo ? t >= CARDIO[k].min : m >= CARDIO[k].min;
 const cMinTx = k => { const C = CARDIO[k]; return C.tempo ? `${C.min / 60} min` : C.min >= 1000 ? `${C.min / 1000} km` : `${C.min} m`; };
-const cExtra = k => k === "corrida" ? "A corrida da semana já foi feita" : `${CARDIO[k].nome} de hoje já foi registrada`;
+const cExtra = k => k === "corrida" ? "A corrida / caminhada da semana já foi feita" : `${CARDIO[k].nome} de hoje já foi registrada`;
 const ritmo = t => (cK() === "corrida" ? (S.tipoRun === "corrida" ? 340 : 640) : CARDIO[cK()].ritmo || 400) + 22 * Math.sin(t / 140 + 1.3) + 10 * Math.sin(t / 37 + 2.1);
 function runCalc(t) { let m = 0; const sp = []; let last = 0; for (let s = 0; s < t; s += 2) { const d = Math.min(2, t - s); const a = m; m += d * 1000 / ritmo(s); if (Math.floor(m / 1000) > Math.floor(a / 1000)) { sp.push(s + d - last); last = s + d; } } return { m, sp, resto: t - last }; }
 const tempoRun = () => !S.run ? 0 : S.run.st === "gravando" ? Math.min(4 * 3600, S.run.t + (Date.now() - S.run.anc) / 1000 * S.run.vel) : S.run.t;
@@ -1436,7 +1436,7 @@ function perfil() {
     metas: () => `<p class="mt">Novembro: <b>${metasTx(G_SEM, R_SEM, S.mods)}</b> por semana. As metas não mudam no meio do mês.</p>
     <h3 class="mt2">Dezembro, por semana</h3>
     <div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("meta", "g", S.prox.g, 0, 6, "treinos de academia")}</div>
-    <div class="cfg"><span class="ml">${TENIS}Corrida</span>${stepper("meta", "r", S.prox.r, 0, 6, "corridas")}</div>
+    <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("meta", "r", S.prox.r, 0, 6, "corridas ou caminhadas")}</div>
     ${MODS.filter(m => px[m.k]).map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("meta", m.k, px[m.k], 0, 6, m.n)}</div>`).join("")}</div>
     <p class="s p2 mt2">Outras atividades</p><div class="mods" role="group" aria-label="Outras atividades em dezembro">${MODS.map(m => `<button class="mod" aria-pressed="${!!px[m.k]}" data-a="pMod" data-v="${m.k}">${ic(m.d)}<span>${m.n}</span></button>`).join("")}</div>
     ${err ? "" : metaAviso(tot)}
@@ -1526,7 +1526,7 @@ function questionario() {
     <div class="mt2">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>${rod()}`;
   if (st === "rec") { const r = recomenda(q), v = PLANOS.pro.pote / (qTot(q) * (q.modo === "ob" ? SEMS : SEMS_DEZ)); return `${topo}<h1 tabindex="-1">Seu plano de treino</h1><p class="p2 mt">${r.pq}. Dá para trocar depois.</p>
     ${r.g ? `<div class="card"><p class="s p2">Academia · ${q.g} por semana</p><h2>${r.g}</h2><p class="s mt">Cerca de 45 min por treino${q.lim.length && q.limOk ? `, sem exercícios de risco para ${q.lim.join(", ")}` : ""}.</p></div>` : ""}
-    ${r.r ? `<div class="card"><p class="s p2">Corrida · ${q.r} por semana</p><h2>${r.r}</h2><p class="s mt">Começa com rodagens leves de 30 min.</p></div>` : ""}
+    ${r.r ? `<div class="card"><p class="s p2">Corrida / caminhada · ${q.r} por semana</p><h2>${r.r}</h2><p class="s mt">Começa com rodagens leves de 30 min.</p></div>` : ""}
     ${MODS.filter(m => q.x[m.k]).map(m => `<div class="card"><p class="s p2">${m.n} · ${q.x[m.k]} por semana</p><p class="s mt">Você registra no Início depois de cada sessão.</p></div>`).join("")}
     <p class="mt2">Cada treino separa até <b>${brl(v)}</b> ${ONGS[q.modo === "ob" ? q.ong : S.ong].para}<span class="p2"> no plano Pro${q.modo === "ob" ? ", depois do teste grátis" : ", em dezembro"}</span>.</p>
     ${rod(q.modo === "ob" ? "Usar este plano" : "Usar em dezembro")}`; }
@@ -1544,7 +1544,7 @@ function questionario() {
     <div class="qrod"><button class="btn" data-a="qNext">Continuar</button></div>`;
   const r = recomenda(q), p = PLANOS[q.plano];
   return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Tudo pronto</h1><p class="p2">Pode começar quando quiser.</p></div></div>
-    <div class="card"><table><tbody><tr><td>Metas</td><td>${[[q.g, "academia"], [q.r, "corrida"]].concat(MODS.map(m => [q.x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => a[0] + " " + a[1]).join(" + ")} por semana</td></tr>
+    <div class="card"><table><tbody><tr><td>Metas</td><td>${[[q.g, "academia"], [q.r, "corrida / caminhada"]].concat(MODS.map(m => [q.x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => a[0] + " " + a[1]).join(" + ")} por semana</td></tr>
       <tr><td>ONG</td><td>${ONGS[q.ong].nome}</td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis</td></tr><tr><td>Semana</td><td>${DIAS.filter((_, i) => semPlano(q)[i].length).length} dias com treino, ${nAl(q) ? `${nAl(q)} ${nAl(q) === 1 ? "alarme" : "alarmes"}` : "sem alarmes"}</td></tr></tbody></table></div>
     ${rod("Começar")}`;
 }
@@ -1724,7 +1724,7 @@ function salvosTela() {
 /* ---------- plano da semana: o que fazer em cada dia; alimenta o cartão Hoje ---------- */
 const ativsK = () => ["academia", "corrida"].concat(MODS.filter(m => S.mods[m.k]).map(m => m.k));
 const ativNome = k => k === "academia" ? "Academia" : k === "corrida" ? "Corrida / caminhada" : (MODS.find(m => m.k === k) || {}).n || k;
-const ativCurto = k => ({ academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" })[k] || ativNome(k);
+const ativCurto = k => ({ academia: "Academia", corrida: "Corrida / caminhada", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" })[k] || ativNome(k);
 const ativIco = k => k === "academia" ? I.treino : k === "corrida" ? TENIS : ic((MODS.find(m => m.k === k) || {}).d || "");
 const ativMeta = k => k === "academia" ? G_SEM : k === "corrida" ? R_SEM : S.mods[k] || 0;
 const ativFeitas = k => k === "academia" ? gymSem() : k === "corrida" ? runSem() : modSem(MODS.find(m => m.k === k));
@@ -1906,7 +1906,7 @@ const DOCS = {
     ["Quem pode usar", "Pessoas com 18 anos ou mais."],
     ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Reembolsos são decididos pela loja."],
     ["Dinheiro para a ONG", "Cada treino cumprido separa um valor, até o teto do plano no mês. O valor é conferido no fechamento e repassado no mês seguinte, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
-    ["Quando um treino conta", "Academia: todas as séries registradas e o tempo mínimo. Corrida: 1 km ou mais."],
+    ["Quando um treino conta", "Academia: todas as séries registradas e o tempo mínimo. Corrida / caminhada: 1 km ou mais."],
     ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."]]]
 };
 
