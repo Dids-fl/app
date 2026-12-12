@@ -1803,10 +1803,10 @@ const toastDesf = (t, volta) => { const el = $("#toast"); el.innerHTML = `<span>
   clearTimeout(toastT); clearTimeout(desfT); desfT = setTimeout(() => { el.hidden = true; T.desf = null; }, 6000); dizer(`${t}. Desfazer disponível por alguns segundos.`); };
 /* atalhos da tela de iniciar: editar, salvos e, na academia, as máquinas */
 const atalhos = pk => { const n = salvosDe(pk).length, ac = pk === "academia";
-  return `${dica("atalhos", `Editar muda os exercícios e os dias. Salvos guarda treinos e traz recomendados.${ac ? " Máquinas reconhece os aparelhos da sua academia pela foto." : ""}`)}
+  return `${dica("atalhos", `Editar treinos muda os exercícios e os dias. Treinos salvos guarda treinos e traz recomendados.${ac ? " Máquinas reconhece os aparelhos da sua academia pela foto." : ""}`)}
   <div class="atal" role="group" aria-label="Mais opções do treino">
-    <button data-a="persOpen" data-v="${pk}" aria-label="Editar treino: exercícios, séries e dias">${I.editar}<span>Editar</span></button>
-    <button data-a="salvosOpen" data-v="${pk}" aria-label="Treinos salvos e recomendados${n ? `, ${n} ${n === 1 ? "salvo" : "salvos"}` : ""}">${I.marca}<span>Salvos</span>${n ? `<b class="bdg">${n}</b>` : ""}</button>
+    <button data-a="persOpen" data-v="${pk}" aria-label="Editar treinos: exercícios, séries e dias">${I.editar}<span>Editar treinos</span></button>
+    <button data-a="salvosOpen" data-v="${pk}" aria-label="Treinos salvos e recomendados${n ? `, ${n} ${n === 1 ? "salvo" : "salvos"}` : ""}">${I.marca}<span>Treinos salvos</span>${n ? `<b class="bdg">${n}</b>` : ""}</button>
     ${ac ? `<button data-a="acOpen" aria-label="Minha academia: reconhecer máquinas pela foto${ACAD.list.length ? `, ${ACAD.list.length} cadastradas` : ""}">${I.camera}<span>Máquinas</span>${ACAD.list.length ? `<b class="bdg">${ACAD.list.length}</b>` : ""}</button>` : ""}</div>`; };
 function acad() {
   const A = T.ac || (T.ac = { st: "lista" }), st = A.st;
