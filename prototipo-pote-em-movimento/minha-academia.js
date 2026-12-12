@@ -68,6 +68,25 @@ async function acadDel(id) {
   [...ACAD.urls.keys()].filter(k => k.startsWith(id)).forEach(k => { URL.revokeObjectURL(ACAD.urls.get(k)); ACAD.urls.delete(k); });
   if (ACAD.db) try { await idbTx("readwrite", s => s.delete(id)); } catch (e) { toast("Não consegui apagar do aparelho."); }
 }
+/* O cadastro e a recuperação da análise usam registros separados. */
+const ACAD_ETAPAS_CADASTRO = new Set(["foto", "placaQ", "placa", "recorte", "analise", "resultado", "corrigir", "detalhe"]);
+const ACAD_CAMPOS_CADASTRO = ["st", "manual", "cq", "livre", "nome", "obs", "sel", "editId", "exercicios", "musculos",
+  "foto", "placa", "entrada", "top", "semIA", "aiErro", "texto", "textoMostrar"];
+function acadGuardarCadastro(a) {
+  if (!ACAD.db || !ACAD_ETAPAS_CADASTRO.has(a?.st)) return;
+  const cadastro = Object.fromEntries(ACAD_CAMPOS_CADASTRO.filter(k => Object.hasOwn(a, k)).map(k => [k, a[k]]));
+  return idbTx("readwrite", s => s.put({ id: "cadastro", cadastro }), "rascunho").catch(() => {});
+}
+function acadLimparCadastro() {
+  if (ACAD.db) return idbTx("readwrite", s => s.delete("cadastro"), "rascunho").catch(() => {});
+}
+async function acadRestaurarCadastro() {
+  if (!ACAD.ready) return;
+  const r = ACAD.db ? await idbTx("readonly", s => s.get("cadastro"), "rascunho").catch(() => null) : null;
+  if (S.tela !== "acad" || T.ac?.st !== "carregando") return;
+  T.ac = ACAD_ETAPAS_CADASTRO.has(r?.cadastro?.st) ? r.cadastro : { st: "lista" };
+  render();
+}
 /* rascunho da análise: o Edge com "segurança aprimorada" recarrega a página no 1º uso de WebAssembly;
    guardamos as fotos antes e retomamos a análise sozinhos depois do recarregamento */
 async function rascunhoSalvar(A, etapa = "analise") {
@@ -602,11 +621,13 @@ async function acadSalvar() {
     observacoes: A.obs || "", criado: old ? old.criado : agora, atualizado: agora
   });
   await acadPut(item);
+  await acadLimparCadastro();
   ["ac:foto", "ac:placa", "ac:entrada"].forEach(k => { if (ACAD.urls.has(k)) { ACAD.urls.delete(k); } });
   T.ac = { st: "item", id: item.id }; render(); toast(old ? "Equipamento atualizado." : "Salvo no inventário.");
 }
 async function acadArquivo(f, file) {
   if (!file) return;
-  try { const b = await reduzir(file, 1024); const k = f === "acfoto" ? "foto" : "placa"; if (ACAD.urls.has("ac:" + k)) { URL.revokeObjectURL(ACAD.urls.get("ac:" + k)); ACAD.urls.delete("ac:" + k); } T.ac[k] = b; render(); }
+  const a = T.ac;
+  try { const b = await reduzir(file, 1024); if (T.ac !== a || S.tela !== "acad") return; const k = f === "acfoto" ? "foto" : "placa"; if (ACAD.urls.has("ac:" + k)) { URL.revokeObjectURL(ACAD.urls.get("ac:" + k)); ACAD.urls.delete("ac:" + k); } a[k] = b; render(); }
   catch (e) { toast("Não consegui abrir essa imagem."); }
 }

@@ -1,0 +1,723 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { abrirApp } = require("./fluxos-harness.cjs");
+
+function novo(extra = "") {
+  const a = abrirApp();
+  a.rodar('S = Object.assign(zero(), { ob: true, contaExemplo: false, semG: 0, metasAtuais: { g: 1, r: 1 }, mods: { bike: 1, natacao: 1, danca: 1, funcional: 1, pilates: 1 } }); trGarante(); ' + extra);
+  return a;
+}
+const igual = (a, codigo, esperado) => assert.equal(a.rodar(codigo), esperado);
+const render = (a, codigo, texto) => assert.match(a.rodar(codigo), texto);
+const texto = a => a.no("#tela").innerHTML;
+const modal = a => a.no("#dlg").innerHTML;
+const min = (a, n) => a.avancar(n * 60000);
+function agenda(a, semana, alarmes = {}, fichas = {}) {
+  a.rodar("S.semana = " + JSON.stringify(semana) + "; S.semAl = " + JSON.stringify(alarmes) + "; S.semTr = " + JSON.stringify(fichas));
+}
+function editar(a, pk = "academia") { a.clicar("persOpen", { v: "t-" + pk }); }
+function treino(a, pk) { a.clicar("tComeca", { v: "t-" + pk }); }
+function concluirFicha(a) {
+  a.clicar("dmSer");
+  min(a, 25);
+  a.clicar("finalizar");
+}
+function concluirCardio(a, minutos) {
+  min(a, minutos);
+  a.clicar("runFim");
+  a.clicar("runOk");
+}
+function novaSemana(a, metas = "{g:1,r:0,x:{bike:1,pilates:1}}") {
+  a.rodar('S.q = Object.assign(novoQ("ob"), ' + metas + ', {i:7,disp:[5,6]})');
+  a.clicar("qMonta");
+}
+
+test("Cadastro · menor de idade é bloqueado e pode corrigir a resposta", () => {
+  const a = abrirApp();
+  a.clicar("contaNova");
+  a.clicar("qOp", { v: "menor" });
+  a.clicar("qNext");
+  assert.match(texto(a), /para maiores de 18 anos/);
+  igual(a, "localStorage.getItem(KEY)", null);
+  a.clicar("qNext");
+  igual(a, "S.q.idade", null);
+});
+test("Cadastro · conta nova conserva metas e horários escolhidos e começa sem histórico", () => {
+  const a = abrirApp();
+  novaSemana(a);
+  a.rodar('S.q.i = 8; S.q.semAl = {6:{bike:"07:10"}};');
+  a.clicar("qNext");
+  igual(a, "metaSem()", 3);
+  igual(a, "alDe(6,'bike')", "07:10");
+  igual(a, "S.novos.length", 0);
+  igual(a, "pote()", 0);
+  igual(a, "emTeste()", true);
+});
+test("Cadastro · reaproveitar os mesmos dias conserva a ordem e os alarmes já editados", () => {
+  const a = novo();
+  novaSemana(a, "{g:1,r:1,x:{bike:1,pilates:1}}");
+  a.rodar('S.q.semana[6] = ["pilates","corrida"]; S.q.semAl = {6:{pilates:"08:50"}}');
+  a.clicar("qDispVolta");
+  a.clicar("qMonta");
+  assert.deepEqual([a.rodar("semPlano(S.q)[6].join()"), a.rodar("alDe(6,'pilates',S.q)")], ["pilates,corrida", "08:50"]);
+});
+test("Cadastro · sugestão usa apenas os dias de disponibilidade escolhidos", () => {
+  const a = novo();
+  novaSemana(a);
+  igual(a, "Object.values(S.q.semana).slice(0,5).flat().length", 0);
+  igual(a, "Object.values(S.q.semana).flat().length", 3);
+});
+test("Perfil · refazer questionário carrega as metas já programadas", () => {
+  const a = novo("S.prox = {g:3, r:1, x:{bike:2}}");
+  a.clicar("refazer");
+  igual(a, "qTot(S.q)", 6);
+  igual(a, "S.q.x.bike", 2);
+});
+test("Perfil · edição abaixo do mínimo mantém a última meta válida", () => {
+  const a = novo("S.prox = {g:1, r:1, x:{}}");
+  a.clicar("meta", { k: "g", v: "-1" });
+  igual(a, "S.prox.g", 1);
+  igual(a, "qTot(S.prox)", 2);
+});
+test("Perfil · cadastro de limitação permite revisar a ficha sem gravar sessão antecipadamente", () => {
+  const a = novo("S.saude = {lim:['joelho']}");
+  treino(a, "academia");
+  assert.match(modal(a), /Revise a ficha antes de treinar/);
+  igual(a, "S.wk", null);
+  igual(a, "S.novos.length", 0);
+});
+
+test("Agenda · Pular exige confirmação e pode trazer a modalidade de volta", () => {
+  const a = novo();
+  agenda(a, {5:["academia","bike"]});
+  a.clicar("pular", { v: "academia" });
+  igual(a, "hojeK()", "academia");
+  a.clicar("pularOk");
+  igual(a, "hojeK()", "bike");
+  a.clicar("pularVolta");
+  igual(a, "hojeK()", "academia");
+});
+test("Agenda · Cancelar descarta a recomendação, inclusive após recarregar", () => {
+  let a = novo();
+  agenda(a, {6:["bike"]});
+  a.clicar("semOpen");
+  a.clicar("semAtalho", { i: "6", k: "bike", v: "recs" });
+  a.clicar("expAdd", { v: "r-bike-0" });
+  igual(a, "semRascunho().fichas.length", 1);
+  a = a.recarregar();
+  a.clicar("semCancel");
+  igual(a, "trsDe('bike').length", 1);
+  igual(a, "trDoDia('bike',6).nome", "Pedal contínuo");
+});
+test("Agenda · Salvar confirma só a recomendação escolhida para o dia", () => {
+  const a = novo();
+  agenda(a, {6:["bike"]});
+  a.clicar("semOpen");
+  for (const v of ["r-bike-0","r-bike-1"]) {
+    a.avancar(100);
+    a.clicar("semAtalho", { i: "6", k: "bike", v: "recs" });
+    a.clicar("expAdd", { v });
+  }
+  a.clicar("semSalva");
+  igual(a, "trsDe('bike').length", 2);
+  igual(a, "trDoDia('bike',6).orig", "r-bike-1");
+});
+test("Agenda · desmarcar e remarcar preserva o alarme ainda em edição", () => {
+  const a = novo();
+  agenda(a, {6:["corrida","pilates","funcional"]}, {6:{pilates:"08:50"}});
+  a.clicar("semOpen");
+  a.clicar("semTog", { d: "6", v: "pilates" });
+  a.clicar("semTog", { d: "6", v: "pilates" });
+  a.clicar("semSalva");
+  igual(a, "alDe(6,'pilates')", "08:50");
+});
+test("Agenda · desmarcar e remarcar preserva a posição anterior", () => {
+  const a = novo();
+  agenda(a, {6:["corrida","pilates","funcional"]});
+  a.clicar("semOpen");
+  a.clicar("semTog", { d: "6", v: "pilates" });
+  a.clicar("semTog", { d: "6", v: "pilates" });
+  a.clicar("semSalva");
+  igual(a, "semPlano()[6].join()", "corrida,pilates,funcional");
+});
+test("Agenda · ordem de treino e horário são critérios distintos para o próximo alarme", () => {
+  const a = novo();
+  agenda(a, {6:["academia","pilates","bike"]}, {6:{academia:"11:00",pilates:"07:30",bike:"09:00"}});
+  render(a, "alMotivo()", /07:30 \(pilates\)/);
+});
+test("Agenda · nova hora aparece no resumo sem sair do campo", () => {
+  const a = novo();
+  agenda(a, {6:["pilates"]}, {6:{pilates:"08:50"}});
+  a.clicar("semOpen");
+  a.preencher({ f: "semh", d: "6", v: "pilates" }, "10:20");
+  assert.match(a.no("#sem-alarme-status").textContent, /10:20/);
+  igual(a, "alDe(6,'pilates')", "08:50");
+});
+test("Agenda · hora vazia remove o alarme ao salvar", () => {
+  const a = novo();
+  agenda(a, {6:["pilates"]}, {6:{pilates:"08:50"}});
+  a.clicar("semOpen");
+  a.preencher({ f: "semh", d: "6", v: "pilates" }, "");
+  a.clicar("semSalva");
+  igual(a, "nAl(S)", 0);
+});
+test("Agenda · Cancelar depois de limpar a hora conserva o alarme", () => {
+  const a = novo();
+  agenda(a, {6:["pilates"]}, {6:{pilates:"08:50"}});
+  a.clicar("semOpen");
+  a.preencher({ f: "semh", d: "6", v: "pilates" }, "");
+  a.clicar("semCancel");
+  igual(a, "alDe(6,'pilates')", "08:50");
+});
+test("Agenda · próximo alarme ignora modalidade concluída e retoma na semana seguinte", () => {
+  const a = novo();
+  agenda(a, {0:["pilates"],6:["pilates","bike"]}, {0:{pilates:"07:00"},6:{pilates:"08:15",bike:"10:00"}});
+  a.rodar("registraTreino('Pilates solo','pilates','patas',true)");
+  render(a, "alMotivo()", /domingo.*10:00 \(bicicleta\)/);
+  a.rodar("registraTreino('Pedal','bike','patas',true)");
+  render(a, "alMotivo()", /segunda.*07:00 \(pilates\)/);
+});
+test("Início · próximo treino ignora modalidade concluída mesmo quando aparece primeiro", () => {
+  const a = novo();
+  agenda(a, {5:["academia"],6:["academia","bike"]});
+  a.rodar("registraTreino('Academia','gym','patas',true)");
+  render(a, "hojeCard()", /Próximo · domingo · Bicicleta/);
+});
+test("Agenda · ultrapassar a meta de academia não preenche a meta de bicicleta", () => {
+  const a = novo("S.metasAtuais.r=0; S.mods = {bike:1}");
+  agenda(a, {6:["bike"]}, {6:{bike:"10:00"}});
+  a.rodar("registraTreino('Primeiro','gym','patas',true); registraTreino('Segundo','gym','patas',true)");
+  igual(a, "semN()", 1);
+  igual(a, "metaSem()", 2);
+  render(a, "alMotivo()", /bicicleta/);
+});
+test("Agenda · criar primeira ficha para sábado conserva segunda planejada e seu alarme", () => {
+  const a = novo();
+  agenda(a, {0:["bike"],5:["bike"]}, {0:{bike:"07:00"}});
+  a.rodar("S.treinos = S.treinos.filter(t => t.pk !== 'bike')");
+  a.clicar("tNovoZero", { v: "bike" });
+  a.rodar("edTr().l = persPadrao('bike')");
+  a.clicar("persBack");
+  a.clicar("tdTog", { v: "5" });
+  a.clicar("tdSalva");
+  igual(a, "semPlano()[0].join()", "bike");
+  igual(a, "alDe(0,'bike')", "07:00");
+  igual(a, "trDoDia('bike',0) === undefined", true);
+  igual(a, "trDoDia('bike',5).nome", "Meu treino 1");
+});
+test("Agenda · alternar o catálogo entre corrida e caminhada não muda ficha escolhida", () => {
+  const a = novo();
+  agenda(a, {5:["corrida"]}, {}, {5:{corrida:"t-caminhada"}});
+  a.clicar("tipoRun", { v: "corrida" });
+  igual(a, "trDoDia('corrida',5).id", "t-caminhada");
+});
+test("Agenda · remover ficha agendada avisa da substituição e Desfazer restaura", () => {
+  const a = novo();
+  agenda(a, {5:["bike"]}, {5:{bike:"09:20"}}, {5:{bike:"t-bike"}});
+  a.clicar("tDup", { v: "t-bike" });
+  a.clicar("tDel", { v: "t-bike" });
+  assert.match(modal(a), /Pedal contínuo \(cópia\)/);
+  a.clicar("tDelOk", { v: "t-bike" });
+  igual(a, "trDoDia('bike',5).nome", "Pedal contínuo (cópia)");
+  a.clicar("desfazer");
+  igual(a, "trDoDia('bike',5).id", "t-bike");
+  igual(a, "alDe(5,'bike')", "09:20");
+});
+test("Treino · remover a última ficha permite escolher outra pelo Início", () => {
+  const a = novo();
+  agenda(a, {5:["bike"]});
+  a.clicar("tDelOk", { v: "t-bike" });
+  render(a, "hojeCard()", /Escolher treino/);
+  a.clicar("hojeIr", { v: "bike" });
+  igual(a, "S.tela", "treino");
+  igual(a, "S.sub.treino", "bike");
+});
+
+test("Editor · novo treino vazio continua no editor e Cancelar limpa o rascunho", () => {
+  const a = novo();
+  a.clicar("tNovo", { v: "bike" });
+  a.clicar("tNovoZero", { v: "bike" });
+  a.clicar("persBack");
+  igual(a, "S.tela", "pers");
+  assert.match(texto(a), /pelo menos uma etapa/);
+  a.clicar("persCancel");
+  igual(a, "trsDe('bike').length", 1);
+});
+for (const [pk, c, valor, mensagem] of [
+  ["academia", "r", "0", /1 a 999 repetições/],
+  ["bike", "t", "abc", /tempo maior que zero/],
+  ["natacao", "m", "0", /distância em metros maior que zero/],
+]) {
+  test("Editor · rejeita " + c + " inválido em " + pk, () => {
+    const a = novo();
+    editar(a, pk);
+    a.campoSerie(c, valor);
+    a.clicar("persBack");
+    igual(a, "S.tela", "pers");
+    assert.match(texto(a), mensagem);
+  });
+}
+test("Editor · rejeita faixa de repetições invertida", () => {
+  const a = novo();
+  editar(a);
+  a.clicar("pFaixa", { i: "0" });
+  a.campoSerie("r", "15");
+  a.campoSerie("r2", "8");
+  a.clicar("persBack");
+  assert.match(texto(a), /máximo de repetições precisa ser igual ou maior/);
+});
+test("Editor · carga negativa deve ser barrada antes de salvar a ficha", () => {
+  const a = novo();
+  editar(a);
+  a.campoSerie("kg", "-5");
+  a.clicar("persBack");
+  igual(a, "S.tela", "pers");
+});
+test("Editor · navegar para fora pede confirmação e mantém alterações se voltar", () => {
+  const a = novo();
+  editar(a);
+  a.preencher({ f: "tnome" }, "Ficha em edição");
+  a.clicar("ir", { v: "impacto" });
+  assert.match(modal(a), /Sair da edição/);
+  a.clicar("fechar");
+  igual(a, "S.tela", "pers");
+  igual(a, "edTr().nome", "Ficha em edição");
+  a.clicar("persCancel");
+  igual(a, "trsDe('academia')[0].nome", "Corpo todo B");
+});
+test("Editor · Desfazer remoção preserva as outras alterações recentes", () => {
+  const a = novo();
+  editar(a);
+  const antes = a.rodar("persLista().length");
+  a.clicar("pTira", { i: String(antes - 1) });
+  a.campoSerie("r", "17");
+  a.clicar("desfazer");
+  igual(a, "persLista().length", antes);
+  igual(a, "persLista()[0].ser[0].r", "17");
+});
+test("Editor · Desfazer não reaplica mudanças de uma edição cancelada", () => {
+  const a = novo();
+  editar(a);
+  const original = a.rodar("persLista()[0].ser[0].r");
+  a.campoSerie("r", "17");
+  a.clicar("pTira", { i: "4" });
+  a.clicar("persCancel");
+  if (!a.no("#toast").hidden) a.clicar("desfazer");
+  editar(a);
+  igual(a, "persLista()[0].ser[0].r", original);
+});
+test("Explorar · cartão apresenta a mesma ficha editada que o botão inicia", () => {
+  const a = novo();
+  editar(a, "bike");
+  a.preencher({ f: "tnome" }, "Meu pedal ajustado");
+  a.campoSerie("t", "06:00");
+  a.clicar("persBack");
+  a.clicar("expOpen", { v: "bike" });
+  assert.match(texto(a), /Meu pedal ajustado[\s\S]*36 min/);
+  treino(a, "bike");
+  igual(a, "S.run.nome", "Meu pedal ajustado");
+});
+test("Explorar · Voltar aos seus treinos leva à lista da modalidade", () => {
+  const a = novo("S.sub.treino = 'natacao'");
+  a.clicar("tNovo", { v: "natacao" });
+  a.clicar("expOpen", { v: "natacao", de: "novo" });
+  a.clicar("expVolta");
+  igual(a, "S.tela", "treino");
+  igual(a, "S.sub.treino", "natacao");
+});
+test("Básico · três fichas próprias bloqueiam outra cópia sem bloquear recomendados", () => {
+  const a = novo("S.plano = 'basico'");
+  for (let i = 0; i < 3; i++) { a.avancar(10); a.clicar("tDup", { v: "t-bike" }); }
+  a.clicar("tDup", { v: "t-bike" });
+  assert.match(modal(a), /Limite do plano Básico/);
+  igual(a, "trsDe('bike').filter(t=>!t.orig).length", 3);
+  a.clicar("fechar");
+  a.clicar("expOpen", { v: "bike" });
+  a.clicar("expAdd", { v: "r-bike-0" });
+  igual(a, "trsDe('bike').some(t=>t.orig==='r-bike-0')", true);
+});
+test("Progresso · voltar da oferta de planos retoma Carga no Básico", () => {
+  const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'carga'");
+  a.clicar("planos");
+  const destino = a.rodar("V.planos()").match(/data-a="([^"]+)"(?: data-v="([^"]+)")?/);
+  a.clicar(destino[1], destino[2] ? { v: destino[2] } : {});
+  igual(a, "S.tela", "progresso");
+  igual(a, "S.sub.progresso", "carga");
+});
+
+for (const [pk, tipo, minutos] of [
+  ["academia","gym",0], ["pilates","pilates",0], ["funcional","funcional",0],
+  ["corrida","run",8], ["caminhada","run",14], ["bike","bike",12],
+  ["natacao","natacao",16], ["danca","danca",22],
+]) {
+  test("Sessões · inicia, conclui e contabiliza " + pk, () => {
+    const a = novo("S.testeAte = Date.now() + 86400000");
+    treino(a, pk);
+    igual(a, "treinoAtivo()", pk === "caminhada" ? "corrida" : pk);
+    if (minutos) concluirCardio(a, minutos); else concluirFicha(a);
+    igual(a, "S.novos[0].tipo", tipo);
+    igual(a, "S.novos.length", 1);
+    igual(a, "semN()", 1);
+    igual(a, "S.tela", "inicio");
+    igual(a, "pote()", 0);
+  });
+}
+test("Sessões · recarregar conserva séries feitas e permite retomar ficha", () => {
+  let a = novo();
+  treino(a, "academia");
+  a.preencher({ k: "kg", e: "0", i: "0" }, "41");
+  a.clicar("registrar", { e: "0", i: "0" });
+  a = a.recarregar();
+  igual(a, "feitas()", 1);
+  igual(a, "S.wk.ser[0][0].kg", "41");
+  igual(a, "S.tela", "treino");
+});
+test("Sessões · acabamento parcial oferece preservar o que foi registrado sem contar na meta", () => {
+  const a = novo();
+  treino(a, "academia");
+  a.preencher({ k: "kg", e: "0", i: "0" }, "18");
+  a.clicar("registrar", { e: "0", i: "0" });
+  a.clicar("finalizar");
+  igual(a, "feitas()", 1);
+  assert.match(modal(a), /Salvar sessão parcial/);
+  a.clicar("salvarParcial");
+  const voltou = a.recarregar();
+  igual(voltou, "S.wk", null);
+  igual(voltou, "S.novos[0].parcial", true);
+  igual(voltou, "S.novos[0].series.leg.filter(Boolean).length", 1);
+  igual(voltou, "histDe(FICHAS.academia.exs[0]).at(-1)[2]", 18);
+  igual(voltou, "feitosSem('gym')", 1);
+  igual(voltou, "semN()", 0);
+  igual(voltou, "pote()", 0);
+  igual(voltou, "feitoHoje('academia')", false);
+  treino(voltou, "bike");
+  igual(voltou, "treinoAtivo()", "bike");
+});
+test("Sessões · Anterior lê série efetivamente registrada após recarregar", () => {
+  let a = novo();
+  treino(a, "academia");
+  a.preencher({ k: "kg", e: "0", i: "0" }, "41");
+  a.clicar("registrar", { e: "0", i: "0" });
+  concluirFicha(a);
+  a = a.recarregar();
+  treino(a, "academia");
+  igual(a, "antDe(XS()[0])[0][0]", 41);
+  render(a, "exercicio(XS()[0],0)", /41 × 10/);
+});
+test("Sessões · valores antigos da melhor série continuam no histórico", () => {
+  const a = novo("S.fim = { top: { leg: [50,8] } }");
+  igual(a, "histDe(FICHAS.academia.exs[0])[0][2]", 50);
+});
+test("Sessões · histórico mostra segundos em exercício cronometrado", () => {
+  const a = novo();
+  render(a, "val({so:true,tempo:true},0,60)", /60 segundos/);
+});
+test("Sessões · etapa pode voltar da conclusão sem alterar o tempo e sobrevive ao reload", () => {
+  let a = novo();
+  treino(a, "natacao");
+  min(a, 1);
+  for (let i = 0; i < 4; i++) a.clicar("runEtapa", { v: "1" });
+  igual(a, "S.run.etapa", 4);
+  a.clicar("runEtapa", { v: "-1" });
+  a.clicar("runPausa");
+  igual(a, "tempoRun()", 60);
+  a = a.recarregar();
+  igual(a, "S.run.etapa", 3);
+  igual(a, "tempoRun()", 60);
+});
+test("Sessões · a confirmação segura o resultado mostrado enquanto o relógio corre", () => {
+  const a = novo();
+  treino(a, "bike");
+  a.clicar("runFim");
+  assert.match(modal(a), /pelo menos 3 km/);
+  min(a, 12);
+  a.clicar("runOk");
+  igual(a, "S.novos.length", 0);
+});
+test("Sessões · sessão extra curta não entra no histórico", () => {
+  const a = novo();
+  treino(a, "bike");
+  concluirCardio(a, 12);
+  treino(a, "bike");
+  concluirCardio(a, 0.5);
+  igual(a, "feitosSem('bike')", 1);
+});
+test("Sessões · sessão extra válida entra no histórico com meta e saldo intactos", () => {
+  const a = novo("S.mods.bike=3");
+  treino(a, "bike");
+  concluirCardio(a, 12);
+  const valor = a.rodar("pote()");
+  treino(a, "bike");
+  concluirCardio(a, 12);
+  igual(a, "feitosSem('bike')", 2);
+  igual(a, "semN()", 1);
+  igual(a, "pote()", valor);
+  render(a, "semDetalhe(semanas().at(-1))", /Bicicleta<\/td><td>3<\/td><td>2<\/td><td>2<\/td>/);
+});
+test("Sessões · navegação durante gravação conserva atividade, etapa e relógio", () => {
+  const a = novo();
+  treino(a, "bike");
+  a.clicar("runEtapa", { v: "1" });
+  for (const v of ["inicio","perfil","progresso","impacto","treino"]) a.clicar("ir", { v });
+  min(a, 2);
+  igual(a, "S.run.k", "bike");
+  igual(a, "S.run.etapa", 1);
+  igual(a, "tempoRun()", 120);
+});
+test("Impacto · treino do teste grátis continua sem valor depois da expiração", () => {
+  const a = novo("S.testeAte = Date.now() + 86400000");
+  treino(a, "academia");
+  concluirFicha(a);
+  min(a, 60 * 25);
+  igual(a, "emTeste()", false);
+  igual(a, "S.novos[0].teste", true);
+  igual(a, "pote()", 0);
+});
+test("Impacto · sessão mantém a ONG de início mesmo após trocar de time", () => {
+  const a = novo();
+  treino(a, "corrida");
+  a.clicar("ongOk", { v: "mar" });
+  concluirCardio(a, 8);
+  igual(a, "S.novos[0].ong", "patas");
+  assert.ok(a.rodar("pote('patas') > 0"));
+  igual(a, "pote('mar')", 0);
+});
+test("Impacto · lançamento para no teto de cada plano sem bloquear histórico", () => {
+  const a = novo("S.plano = 'basico'");
+  a.rodar("for(let i=0;i<nMes()+5;i++) registraTreino('X','gym','patas',false)");
+  igual(a, "pote()", 5);
+  igual(a, "S.novos.length - nMes()", 5);
+});
+test("Impacto · comprovantes exibem exclusivamente o time selecionado", () => {
+  const a = novo("S.ong='mar'");
+  render(a, "times()", /Repasses do time Mar Limpo/);
+  assert.doesNotMatch(a.rodar("times()"), /Repasses do time Patas Felizes/);
+});
+test("Pausa · oculta alarmes e congela os dias da sequência", () => {
+  const a = novo();
+  agenda(a, {6:["bike"]}, {6:{bike:"08:00"}});
+  a.clicar("pausaOk", { v: "semana" });
+  render(a, "alMotivo()", /Pausa ligada/);
+  a.rodar("registraTreino('Durante a pausa','gym','patas',true)");
+  igual(a, "diasTreinados()", 0);
+  a.clicar("retomar");
+  render(a, "alMotivo()", /08:00/);
+});
+
+test("Minha academia · edição manual pede proteção ao sair e se recupera após recarregar", async () => {
+  let a = novo();
+  a.rodar('S.tela="treino"');
+  a.clicar("acOpen");
+  await Promise.resolve();
+  a.clicar("acManual");
+  a.preencher({ f: "aclivre" }, "Estação do teste");
+  a.clicar("acLivre");
+  a.preencher({ f: "acobs" }, "Nota do rascunho");
+  a.clicar("ir", { v: "inicio" });
+  assert.match(modal(a), /Descartar alterações do equipamento/);
+  a = a.recarregar();
+  await a.rodar('T.ac = {st:"carregando"}; acadRestaurarCadastro()');
+  igual(a, "T.ac.nome", "Estação do teste");
+  igual(a, "T.ac.obs", "Nota do rascunho");
+  a.clicar("acBack");
+  a.clicar("acDescarta");
+  await a.rodar('T.ac = {st:"carregando"}; acadRestaurarCadastro()');
+  igual(a, "T.ac.st", "lista");
+});
+
+test("Agenda · Desfazer a ficha agendada preserva outro horário salvo depois", () => {
+  const a = novo();
+  agenda(a, {5:["bike"],6:["pilates"]}, {6:{pilates:"09:00"}});
+  a.clicar("tDup", { v: "t-bike" });
+  a.clicar("tDias", { v: a.rodar("trsDe('bike')[1].id") });
+  a.clicar("tdTog", { v: "6" });
+  a.clicar("tdSalva");
+  a.clicar("semOpen");
+  a.preencher({ f: "semh", d: "6", v: "pilates" }, "10:15");
+  a.clicar("semSalva");
+  a.clicar("desfazer");
+  igual(a, "semPlano()[6].join()", "pilates");
+  igual(a, "alDe(6,'pilates')", "10:15");
+});
+for (const plano of ["basico","pro","solidario"]) {
+  for (const tema of ["claro","escuro"]) {
+    for (const [estado, preparar] of [
+      ["parado", () => {}], ["pausado", a => a.clicar("pausaOk", { v: "semana" })],
+      ["ficha ativa", a => treino(a, "funcional")],
+      ["cardio ativo", a => treino(a, "natacao")],
+      ["cardio pausado", a => { treino(a, "danca"); a.clicar("runPausa"); }],
+    ]) {
+      test("Matriz · cinco abas em " + plano + " / " + tema + " / " + estado, () => {
+        const a = novo("S.plano=" + JSON.stringify(plano));
+        a.clicar("tema", { v: tema });
+        preparar(a);
+        const ativo = a.rodar("treinoAtivo()");
+        for (const v of ["inicio","treino","progresso","impacto","perfil","treino"]) {
+          a.clicar("ir", { v });
+          igual(a, "S.tela", v);
+          igual(a, "treinoAtivo()", ativo);
+          assert.match(texto(a), /<h1\b/);
+        }
+      });
+    }
+  }
+}
+
+test("Agenda · silenciar em rascunho não altera o Perfil antes de salvar", () => {
+  const a = novo();
+  agenda(a, {6:["pilates"]}, {6:{pilates:"08:30"}});
+  a.clicar("semOpen");
+  a.clicar("mudo");
+  render(a, "alMotivo(semRascunho())", /silenciados/);
+  render(a, "alMotivo()", /08:30/);
+  a.clicar("semCancel");
+  render(a, "alMotivo()", /08:30/);
+});
+test("Sessões · revisão usa somente o item escolhido e mantém a ficha original", () => {
+  const a = novo("S.saude = {lim:['joelho']}");
+  treino(a, "bike");
+  const itens = a.rodar("trsDe('bike')[0].l.length");
+  a.listas.set('[data-f="revItem"]:checked', [{ value: "1" }]);
+  a.clicar("tRevisado");
+  igual(a, "S.run.lista.length", 1);
+  igual(a, "S.run.lista[0].nome", "Pedal em ritmo constante");
+  igual(a, "trsDe('bike')[0].l.length", itens);
+});
+test("Impacto · total do mês é a soma dos saldos das ONGs, inclusive após trocar de time", () => {
+  const a = novo();
+  a.rodar("registraTreino('X','gym','patas',false); registraTreino('Y','bike','mar',false)");
+  a.clicar("ongOk", { v: "livro" });
+  igual(a, "pote()", a.rodar("+(pote('patas') + pote('mar')).toFixed(2)"));
+  igual(a, "pote('livro')", 0);
+  render(a, "seuPote()", /Patas Felizes[\s\S]*Mar Limpo/);
+});
+test("Ficha · novo nome automático é único mesmo depois de remover uma ficha", () => {
+  const a = novo();
+  for (const _ of [1, 2]) {
+    a.avancar(100);
+    a.clicar("tNovo", { v: "bike" });
+    a.clicar("tNovoZero", { v: "bike" });
+    a.rodar("edTr().l = persPadrao('bike')");
+    a.clicar("persBack");
+    a.clicar("tdDepois");
+  }
+  a.clicar("tDelOk", { v: a.rodar("trsDe('bike').find(t=>t.nome==='Meu treino 1').id") });
+  a.avancar(100);
+  a.clicar("tNovo", { v: "bike" });
+  a.clicar("tNovoZero", { v: "bike" });
+  igual(a, "trsDe('bike').some(t=>t.nome===edTr().nome)", false);
+});
+
+for (const sair of ["salvar","descartar"]) {
+  test("Agenda · navegar com alteração permite " + sair + " e ir para a aba solicitada", () => {
+    const a = novo();
+    agenda(a, {6:["bike"]}, {6:{bike:"09:00"}});
+    a.clicar("semOpen");
+    a.preencher({ f: "semh", d: "6", v: "bike" }, "10:30");
+    a.clicar("ir", { v: "impacto" });
+    assert.match(modal(a), /Salvar mudanças da semana/);
+    igual(a, "S.tela", "semana");
+    a.clicar("semSair", { v: sair });
+    igual(a, "S.tela", "impacto");
+    igual(a, "alDe(6,'bike')", sair === "salvar" ? "10:30" : "09:00");
+  });
+}
+test("Treino · migração mantém ficha antiga, treino salvo e escolha por dia", () => {
+  const a = novo();
+  agenda(a, {5:["bike"]});
+  a.rodar("delete S.treinos; S.pers = {bike:{nome:'Pedal antigo', todos:persPadrao('bike'), porDia:true, dias:{5:persPadrao('bike').slice(1)}}}; S.salvos=[{id:'extra',pk:'bike',nome:'Pedal salvo',l:persPadrao('bike')}]; trGarante()");
+  igual(a, "trsDe('bike').length", 3);
+  igual(a, "trDoDia('bike',5).nome", "Pedal antigo (sáb)");
+  igual(a, "trsDe('bike').some(t=>t.nome==='Pedal salvo')", true);
+});
+test("Impacto · certificado e compartilhamento mostram o saldo da ONG selecionada", () => {
+  const a = novo();
+  a.rodar("registraTreino('X','gym','patas',false); registraTreino('Y','bike','mar',false); registraTreino('Z','pilates','mar',false)");
+  a.clicar("certOng", { v: "mar" });
+  render(a, "seuPote()", /data-a="compartilhar" data-v="mar"/);
+  a.clicar("compartilhar", { v: "mar" });
+  assert.ok(modal(a).includes(a.rodar("brl(pote('mar')) + '</b> para o Mar Limpo'")));
+});
+test("Sessões · recarregar gravação ativa preserva o tempo transcorrido", () => {
+  let a = novo();
+  treino(a, "bike");
+  min(a, 2);
+  a = a.recarregar();
+  igual(a, "tempoRun()", 120);
+  igual(a, "S.run.st", "gravando");
+});
+
+test("Sessões · editar série feita exige novo registro e protege o histórico de cargas inválidas", () => {
+  let a = novo("S.cargas={leg:[['13/11',317,30,10],['14/11',318,null,10]]}; S.ultimasSeries={leg:[[null,10]]}");
+  treino(a, "academia");
+  a.clicar("dmSer");
+  min(a, 25);
+  a.preencher({ k: "kg", e: "0", i: "0" }, "");
+  igual(a, "S.wk.ser[0][0].ok", false);
+  igual(a, "feitas()", a.rodar("nSer() - 1"));
+  a.clicar("finalizar");
+  igual(a, "S.novos.length", 0);
+  igual(a, "pote()", 0);
+  a.clicar("fechar");
+  a.rodar("S.wk.ser[0][0].ok = true; salvar()"); // sessão antiga que marcou o valor vazio
+  a = a.recarregar();
+  a.clicar("finalizar");
+  igual(a, "S.novos.length", 0);
+  igual(a, "histDe(FICHAS.academia.exs[0]).length", 1);
+  a.clicar("fechar");
+  a.preencher({ k: "kg", e: "0", i: "0" }, "18");
+  a.clicar("registrar", { e: "0", i: "0" });
+  a.clicar("finalizar");
+  igual(a, "S.novos.length", 1);
+  igual(a, "histDe(FICHAS.academia.exs[0]).at(-1)[2]", 18);
+});
+test("Início e Impacto · o Pote explica a mesma regra do teste grátis", () => {
+  const a = novo("S.testeAte = Date.now() + 86400000");
+  a.clicar("potinho");
+  assert.match(modal(a), /No teste grátis, o treino conta para a meta e o pote fica igual/);
+  assert.doesNotMatch(modal(a), /Cada treino separa até/);
+  render(a, "seuPote()", /No teste grátis, o treino conta para a meta e o pote fica igual/);
+  min(a, 60 * 25);
+  a.clicar("potinho");
+  assert.match(modal(a), /Cada treino separa até/);
+});
+test("Início e Treino · Pular tira da ficha a indicação Hoje até trazer a atividade de volta", () => {
+  const a = novo();
+  agenda(a, {5:["academia","bike"]});
+  render(a, "treinosAba('academia')", /treino de hoje/);
+  a.clicar("pular", { v: "academia" });
+  a.clicar("pularOk");
+  igual(a, "hojeK()", "bike");
+  assert.doesNotMatch(a.rodar("treinosAba('academia')"), /treino de hoje/);
+  render(a, "treinosAba('bike')", /treino de hoje/);
+  a.clicar("pularVolta");
+  render(a, "treinosAba('academia')", /treino de hoje/);
+});
+test("Treino e agenda · duplicar duas vezes cria fichas que o seletor distingue", () => {
+  const a = novo();
+  agenda(a, {6:["bike"]});
+  for (const _ of [1, 2]) {
+    a.avancar(100);
+    a.clicar("tDup", { v: "t-bike" });
+  }
+  igual(a, "new Set(trsDe('bike').map(t=>t.nome)).size", 3);
+  render(a, "semTrOp(6,'bike')", /Pedal contínuo \(cópia\)/);
+  render(a, "semTrOp(6,'bike')", /Pedal contínuo \(cópia 2\)/);
+});
+test("Agenda · remarcar várias atividades conserva a ordem e o efeito das setas", () => {
+  let a = novo();
+  agenda(a, {6:["corrida","bike","pilates"]}, {6:{pilates:"08:50"}});
+  a.clicar("semOpen");
+  for (const v of ["corrida","bike","pilates"]) a.clicar("semTog", { d: "6", v });
+  a = a.recarregar();
+  for (const v of ["corrida","pilates","bike"]) a.clicar("semTog", { d: "6", v });
+  igual(a, "semPlano(semRascunho())[6].join()", "corrida,bike,pilates");
+  a.clicar("semTog", { d: "6", v: "bike" });
+  a.clicar("semMov", { d: "6", v: "pilates", x: "-1" });
+  a.clicar("semTog", { d: "6", v: "bike" });
+  a.clicar("semSalva");
+  igual(a, "semPlano()[6].join()", "pilates,bike,corrida");
+  igual(a, "alDe(6,'pilates')", "08:50");
+});
