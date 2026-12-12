@@ -38,18 +38,18 @@ Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apa
 - **Início:** cena com o porquinho, uma lousa com a sequência de dias de treino (com um foguinho animado) e o pote da ONG. Abaixo, a meta da semana desenhada para cada atividade:
   - academia: barra que ganha uma anilha de cada lado por treino;
   - corrida: pista vista de cima, com um corredor que avança;
-  - outras atividades: um mapa próprio para cada uma (raia de natação, estrada de bicicleta, reformer de pilates, trave de ginástica, turma de aulas coletivas e pista de dança de funcional/dança). O espaço é dividido no número de sessões da semana, e cada sessão registrada avança o boneco ou acende um trecho.
-- **Treino:** ficha no estilo do Hevy (série, anterior, kg, repetições), com cronômetro de descanso, volume e séries feitas; corrida com gravação de distância e ritmo.
+  - outras atividades: um objeto da própria atividade, dividido no número de sessões da semana e completado em partes (piscina vista de cima em que o nadador vai do começo ao fim de cada raia, trocador de marchas de polegar da bicicleta, com visor de 0 até a meta da semana, ponteiro e o freio atrás, molas do reformer de pilates, kettlebell do funcional, que enche de baixo para cima e traz escrito o "peso" em sessões feitas/sessões da semana e, na dança fitness, o mesmo boneco em passos de uma coreografia, um por sessão da meta).
+- **Treino:** ficha no estilo do Hevy (série, anterior, kg, repetições), com cronômetro de descanso, volume e séries feitas; corrida com gravação de distância e ritmo. As abas do topo trazem todas as atividades da pessoa: funcional e pilates usam a ficha de exercícios; bicicleta, natação e dança usam uma lista de etapas antes de gravar. Cada atividade tem "Editar treino", com um treino para todos os dias ou um por dia da semana.
 - **Minha Academia:** a pessoa fotografa os aparelhos da academia e o app reconhece cada um no próprio aparelho, sem enviar fotos para a internet.
 - **Progresso:** sequência em semanas, as últimas semanas desenhadas (anilhas, pista e as outras atividades), progressão de carga por exercício e liga.
 - **Impacto:** quanto foi separado para a ONG.
 - **Perfil:** plano, metas do mês e do mês seguinte, pausa, lembretes, tom do porquinho, aparência, ONG e dados de saúde.
-- **Questionário inicial:** idade (só para maiores de 18), objetivo, experiência, metas por semana (academia, corrida e outras atividades), limitações físicas com consentimento, ONG, plano recomendado, assinatura e lembretes.
+- **Questionário inicial:** idade (só para maiores de 18), objetivo, experiência, metas por semana (academia, corrida/caminhada e as outras atividades, todas no mesmo bloco), limitações físicas com consentimento, ONG, assinatura e lembretes (um horário para todos os dias ou um por dia). O plano de treino recomendado saiu da abertura e aparece só ao refazer o questionário pelo Perfil.
 
 ### Regras principais
 
 - Planos de exemplo: **Pro** (R$ 29,90 por mês, até R$ 10 por mês para a ONG, com proteção de sequência) e **Básico** (R$ 19,90 por mês, até R$ 5 por mês).
-- A meta é de 2 a 6 treinos por semana, somando todas as atividades, sem dia fixo. As metas valem o mês inteiro.
+- A meta é de pelo menos 2 treinos por semana, somando todas as atividades, sem teto no total (cada atividade vai de 0 a 6), sem dia fixo. As metas valem o mês inteiro.
 - Cada treino cumprido separa uma parcela do teto do plano. O valor dos treinos não feitos fica com a empresa, e o app diz isso de forma clara.
 - A sequência conta semanas com a meta cumprida; a pausa congela a sequência sem quebrar.
 
