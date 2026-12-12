@@ -35,7 +35,7 @@ Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apa
 
 ### Telas
 
-- **Início:** cena com o porquinho, uma lousa com a sequência de dias de treino (com um foguinho animado) e o pote da ONG. Abaixo, a meta da semana desenhada para cada atividade:
+- **Início:** cartão Hoje com a atividade do dia e o próximo passo (e a tela Minha semana para planejar cada dia), cena com o porquinho, uma lousa com a sequência de dias de treino (com um foguinho animado) e o pote da ONG. Abaixo, a meta da semana desenhada para cada atividade:
   - academia: barra que ganha uma anilha de cada lado por treino;
   - corrida: pista vista de cima, com um corredor que avança;
   - outras atividades: um objeto da própria atividade, dividido no número de sessões da semana e completado em partes (piscina vista de cima em que o nadador vai do começo ao fim de cada raia, trocador de marchas de polegar da bicicleta, com visor de 0 até a meta da semana, ponteiro e o freio atrás, molas do reformer de pilates, kettlebell do funcional, que enche de baixo para cima e traz escrito o "peso" em sessões feitas/sessões da semana e, na dança fitness, o mesmo boneco em passos de uma coreografia, um por sessão da meta).
