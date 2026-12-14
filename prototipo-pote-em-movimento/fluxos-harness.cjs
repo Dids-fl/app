@@ -38,7 +38,7 @@ function aparelho() {
   return { armazenamento, banco, agora: Date.UTC(2026, 10, 14, 17) };
 }
 
-function abrirApp(dispositivo = aparelho()) {
+function abrirApp(dispositivo = aparelho(), consulta = "") {
   const elementos = new Map(), listas = new Map(), eventos = new Map(), timers = new Map();
   let timer = 0;
   const no = seletor => {
@@ -75,8 +75,8 @@ function abrirApp(dispositivo = aparelho()) {
     },
   };
   const context = vm.createContext({
-    document, localStorage: dataLocal, URLSearchParams, performance, console,
-    location: { search: "", pathname: "/index.html" }, navigator: {},
+    document, localStorage: dataLocal, URLSearchParams, URL, Blob, performance, console,
+    location: { search: consulta, pathname: "/index.html" }, navigator: {},
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [dispositivo.agora])); }
       static now() { return dispositivo.agora; }
@@ -90,7 +90,7 @@ function abrirApp(dispositivo = aparelho()) {
   for (const dependencia of dependencias) dependencia.runInContext(context);
   app.runInContext(context);
   const rodar = codigo => vm.runInContext(codigo, context, { timeout: 2000 });
-  rodar("ACAD.db = __db; ACAD.ready = true; desenhar(true)");
+  rodar('if (!S.ob && !S.q) S.q = novoQ("ob"); ACAD.db = __db; ACAD.ready = true; desenhar(true)');
   function clicar(acao, dados = {}) {
     const el = { dataset: { a: acao, ...dados }, disabled: false };
     return eventos.get("click")({ target: { closest: () => el } });
@@ -110,7 +110,7 @@ function abrirApp(dispositivo = aparelho()) {
       if (evento.quando <= dispositivo.agora) { timers.delete(id); evento.fn(); }
     }
   }
-  return { rodar, clicar, preencher, campoSerie, avancar, no, listas, recarregar: () => abrirApp(dispositivo) };
+  return { rodar, clicar, preencher, campoSerie, avancar, no, listas, recarregar: (busca = consulta) => abrirApp(dispositivo, busca) };
 }
 
 module.exports = { abrirApp };

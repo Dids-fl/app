@@ -36,7 +36,6 @@ function novaSemana(a, metas = "{g:1,r:0,x:{bike:1,pilates:1}}") {
 
 test("Cadastro · menor de idade é bloqueado e pode corrigir a resposta", () => {
   const a = abrirApp();
-  a.clicar("contaNova");
   a.clicar("qOp", { v: "menor" });
   a.clicar("qNext");
   assert.match(texto(a), /para maiores de 18 anos/);
@@ -478,7 +477,9 @@ test("Impacto · treino do teste grátis continua sem valor depois da expiraçã
 test("Impacto · sessão mantém a ONG de início mesmo após trocar de time", () => {
   const a = novo();
   treino(a, "corrida");
-  a.clicar("ongOk", { v: "mar" });
+  a.clicar("trocaOng");
+  a.clicar("ongEscolhe", { v: "mar" });
+  a.clicar("ongOk");
   concluirCardio(a, 8);
   igual(a, "S.novos[0].ong", "patas");
   assert.ok(a.rodar("pote('patas') > 0"));
@@ -588,7 +589,9 @@ test("Sessões · revisão usa somente o item escolhido e mantém a ficha origin
 test("Impacto · total do mês é a soma dos saldos das ONGs, inclusive após trocar de time", () => {
   const a = novo();
   a.rodar("registraTreino('X','gym','patas',false); registraTreino('Y','bike','mar',false)");
-  a.clicar("ongOk", { v: "livro" });
+  a.clicar("trocaOng");
+  a.clicar("ongEscolhe", { v: "livro" });
+  a.clicar("ongOk");
   igual(a, "pote()", a.rodar("+(pote('patas') + pote('mar')).toFixed(2)"));
   igual(a, "pote('livro')", 0);
   render(a, "seuPote()", /Patas Felizes[\s\S]*Mar Limpo/);
@@ -720,4 +723,244 @@ test("Agenda · remarcar várias atividades conserva a ordem e o efeito das seta
   a.clicar("semSalva");
   igual(a, "semPlano()[6].join()", "pilates,bike,corrida");
   igual(a, "alDe(6,'pilates')", "08:50");
+});
+
+
+test("Demonstração · abrir e sair preserva ficha pessoal e separa o inventário", () => {
+  const a = novo('S.treinos[0].nome = "Ficha pessoal"; salvar();');
+  a.clicar("reiniciar");
+  igual(a, "location.search", "demo=exemplo");
+  const demo = a.recarregar("?demo=exemplo");
+  igual(demo, "S.contaExemplo", true);
+  igual(demo, 'chaveNoModo("pote-academia")', "pote-academia-demo-exemplo");
+  demo.rodar('trGarante(); S.treinos[0].nome = "Ficha da demonstração"; salvar();');
+  demo.clicar("sairDemo");
+  igual(demo, "location.search", "");
+  igual(a.recarregar(), "S.treinos[0].nome", "Ficha pessoal");
+  const questionario = a.recarregar("?demo=cadastro");
+  igual(questionario, "S.q.i", 0);
+  igual(questionario, 'chaveNoModo("pote-academia")', "pote-academia-demo-cadastro");
+});
+
+test("Cadastro · recusar apaga a escolha temporária, inclusive após recarregar", () => {
+  let a = abrirApp();
+  a.rodar("S.q.i = 4");
+  a.clicar("qLim", { v: "ombro" });
+  igual(a, "S.q.lim.join()", "ombro");
+  igual(a, "JSON.parse(localStorage.getItem(KEY)).q.lim.length", 0);
+  a = a.recarregar();
+  igual(a, "S.q.lim.length", 0);
+  a.clicar("qLim", { v: "joelho" });
+  a.clicar("qLimOk", { v: "0" });
+  a.clicar("qBack");
+  igual(a.recarregar(), "S.q.lim.length", 0);
+});
+
+test("Cadastro · saneia rascunho antigo e mantém apenas a escolha autorizada", () => {
+  let a = abrirApp();
+  a.rodar('S.q.i = 4; S.q.lim = ["lombar"]; localStorage.setItem(KEY, JSON.stringify(S));');
+  a = a.recarregar();
+  igual(a, "JSON.parse(localStorage.getItem(KEY)).q.lim.length", 0);
+  a.clicar("qLim", { v: "joelho" });
+  a.clicar("qLimOk", { v: "1" });
+  igual(a.recarregar(), "S.q.lim.join()", "joelho");
+});
+
+test("Cadastro · preço recorrente acompanha plano e ciclo no rodapé do teste", () => {
+  const a = abrirApp();
+  a.rodar("S.q.i = 6");
+  a.clicar("plSel", { v: "basico" });
+  a.clicar("ciclo", { v: "anual" });
+  assert.match(texto(a), /<b>Básico<\/b> · R\$ 199,00 por ano a partir do 8º dia/);
+  assert.match(texto(a), /Começar 7 dias grátis com Básico/);
+});
+
+test("Cadastro · resumo conserva lacunas e permite revisar a ONG e os dias", () => {
+  const a = abrirApp();
+  novaSemana(a);
+  a.clicar("semLimpa");
+  a.clicar("qNext");
+  assert.match(texto(a), /Ajustar semana/);
+  assert.match(texto(a), /0 dias para uma meta/);
+  a.clicar("qEditarOng");
+  a.clicar("qOng", { v: "mar" });
+  a.clicar("qNext");
+  assert.match(texto(a), /Mar Limpo/);
+  a.clicar("qBack");
+  assert.match(texto(a), /Revise sua semana/);
+});
+
+test("Minha academia · sair da análise e escolher pelo nome mantém a foto", () => {
+  const a = novo('S.tela = "acad"; T.ac = { st: "analise", foto: new Blob(["teste"]), rodando: true };');
+  const foto = a.rodar("T.ac.foto");
+  a.clicar("acCorr");
+  igual(a, "T.ac.st", "corrigir");
+  assert.equal(a.rodar("T.ac.foto"), foto);
+  assert.match(texto(a), /Foto da máquina mantida/);
+});
+
+test("Minha academia · uma análise que falha preserva a foto ao retomar manualmente", async () => {
+  const a = novo('S.tela = "acad"; T.ac = { st: "analise", foto: new Blob(["teste"]) };');
+  await a.rodar('clipProbs = async () => { throw new Error("Modelo indisponível para este teste"); }; analisar()');
+  igual(a, "T.ac.st", "corrigir");
+  assert.match(texto(a), /A IA de reconhecimento não carregou/);
+  assert.match(texto(a), /Foto da máquina mantida/);
+  a.rodar("salvar()");
+  const retomado = a.recarregar();
+  await retomado.rodar('T.ac = { st: "carregando" }; acadRestaurarCadastro()');
+  igual(retomado, "T.ac.st", "corrigir");
+  igual(retomado, "T.ac.foto.size", 5);
+});
+
+test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive na troca agendada", () => {
+  const a = novo('S.plano = "basico"; S.troca = {plano:"solidario",ciclo:"anual"}; S.prox = {g:2,r:1,x:todas6()};');
+  a.rodar("for (const k in S.prox.x) S.prox.x[k] = 1; T.ps = 'metas'");
+  render(a, "perfil()", /32 treinos, e cada um separa até R\$ 0,63/);
+  a.clicar("planos");
+  render(a, 'planosHtml("perfil")', /com 8 treinos por semana, cada treino separa até <b>R\$ 0,63/);
+  a.rodar("S.prox.x = {bike: 1}; T.ps = 'metas'");
+  render(a, "perfil()", /16 treinos, e cada um separa até R\$ 1,25/);
+  render(a, 'planosHtml("perfil")', /com 4 treinos por semana, cada treino separa até <b>R\$ 1,25/);
+});
+
+test("Cadastro · pode planejar depois sem escolher um dia, preservando ONG e metas", () => {
+  let a = abrirApp();
+  a.rodar('Object.assign(S.q, {i:7, g:2, r:1, ong:"mar", semAl:{5:{academia:"18:00"}}}); desenhar(true)');
+  assert.match(texto(a), /data-a="qAdiarSemana">Planejar depois/);
+  a.clicar("qAdiarSemana");
+  assert.match(texto(a), /0 dias com treino, sem alarmes/);
+  assert.match(texto(a), /Ajustar semana/);
+  a = a.recarregar();
+  a.clicar("qNext");
+  igual(a, "metaSem()", 3);
+  igual(a, "S.ong", "mar");
+  igual(a, "Object.values(semPlano()).flat().length", 0);
+  igual(a, "nAl(S)", 0);
+  assert.match(texto(a), /Monte sua semana/);
+});
+
+test("Planos · confirmação inclui preço, vigência e simulação", () => {
+  const a = novo();
+  a.clicar("planos");
+  a.clicar("plSel", { v: "solidario" });
+  a.clicar("ciclo", { v: "anual" });
+  a.clicar("plTroca");
+  assert.match(modal(a), /R\$ 399,00 por ano.*renovação simulada em 14\/12\/2026/);
+  assert.match(modal(a), /Este protótipo não faz cobranças/);
+  a.clicar("cancelar");
+  assert.match(modal(a), /Nenhuma ação será executada em uma loja/);
+});
+
+test("Perfil · selecionar ONG é reversível até confirmar", () => {
+  const a = novo();
+  a.clicar("trocaOng");
+  a.clicar("ongEscolhe", { v: "mar" });
+  igual(a, "S.ong", "patas");
+  a.clicar("fechar");
+  a.clicar("trocaOng");
+  igual(a, "T.ongSel", "patas");
+  a.clicar("ongEscolhe", { v: "mar" });
+  a.clicar("ongOk");
+  igual(a.recarregar(), "S.ong", "mar");
+});
+
+test("Início · compromisso pausado e única retomada do treino continuam visíveis", () => {
+  const a = novo();
+  agenda(a, {5:["academia","corrida"]});
+  render(a, "V.inicio()", /aria-label="Iniciar treino · Corpo todo [AB] · Hoje"/);
+  render(a, "V.inicio()", /aria-label="Iniciar treino · Corrida leve · Sua semana"/);
+  a.clicar("pausaOk", { v: "semana" });
+  treino(a, "academia");
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /Pausa do compromisso ligada/);
+  assert.match(texto(a), /Retomar compromisso/);
+  assert.equal((texto(a).match(/aria-label="Retomar treino/g) || []).length, 1);
+});
+
+test("Demonstração · sair da comparação limpa o modo de dois painéis", () => {
+  const a = abrirApp().recarregar("?demo=exemplo&lado=&tema=claro");
+  a.clicar("sairDemo");
+  igual(a, "location.search", "tema=claro");
+});
+
+test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste grátis", () => {
+  const a = novo('S.plano = "basico"; S.tela = "perfil"; S.testeAte = Date.now() + 100000;');
+  a.clicar("planos");
+  a.clicar("plSel", { v: "pro" });
+  a.clicar("ciclo", { v: "anual" });
+  a.clicar("plTrocaOk");
+  render(a, "perfil()", /Troca agendada para Pro anual.*Teste grátis ativo/);
+  a.clicar("planos");
+  a.clicar("plSel", { v: "basico" });
+  a.clicar("ciclo", { v: "mensal" });
+  assert.match(texto(a), /data-a="plCancelaTroca"[^>]*>Manter o Básico/);
+  a.clicar("plCancelaTroca");
+  assert.match(modal(a), /Manter o Básico mensal/);
+  a.clicar("fechar");
+  igual(a, "S.troca.plano", "pro");
+  a.clicar("plCancelaTroca");
+  a.clicar("plCancelaTrocaOk");
+  const recarregado = a.recarregar();
+  igual(recarregado, "S.troca", null);
+  recarregado.clicar("planos");
+  igual(recarregado, "S.planoSel", "basico");
+  igual(recarregado, "S.cicloSel", "mensal");
+});
+
+test("Cadastro · adiar preserva o horário sem ativar o alarme, inclusive após recarregar", () => {
+  let a = abrirApp();
+  a.rodar('Object.assign(S.q, {i:7, disp:[5]});');
+  a.clicar("qMonta");
+  a.rodar('S.q.semAl = {5:{academia:"08:35"}};');
+  a.clicar("qDispVolta");
+  a.clicar("qAdiarSemana");
+  assert.match(texto(a), /0 dias com treino, sem alarmes/);
+  a.clicar("qBack");
+  a.clicar("qRecuperaSemana");
+  igual(a, "alDe(5,'academia',S.q)", "08:35");
+  a.clicar("qDispVolta");
+  a.clicar("qAdiarSemana");
+  a.clicar("qNext");
+  a = a.recarregar();
+  igual(a, "nAl(S)", 0);
+  a.clicar("semOpen");
+  a.clicar("semRecuperaAdiada");
+  igual(a, "alDe(5,'academia',semRascunho())", "08:35");
+  a.clicar("semCancel");
+  igual(a, "nAl(S)", 0);
+  a.clicar("semOpen");
+  a.clicar("semRecuperaAdiada");
+  a.clicar("semSalva");
+  igual(a.recarregar(), "alDe(5,'academia')", "08:35");
+  igual(a, "S.semanaAdiada", null);
+});
+
+test("Cadastro · o estado sem dias direciona para a disponibilidade sem anunciar sugestão pronta", () => {
+  const a = abrirApp();
+  a.rodar("S.q.i = 7");
+  a.clicar("qAdiarSemana");
+  a.clicar("qBack");
+  assert.match(texto(a), /Escolher dias para receber sugestões/);
+  assert.doesNotMatch(texto(a), /Usar a sugestão/);
+  a.clicar("qMonta");
+  a.avancar(70);
+  assert.match(texto(a), /Escolha os dias/);
+  assert.match(a.no("#aviso").textContent, /Escolha pelo menos um dia/);
+  a.clicar("qDisp", { v: "5" });
+  a.clicar("qMonta");
+  assert.match(texto(a), /Montamos esta semana/);
+});
+
+test("Minha academia · salvamento restaura o detalhe e tolera identificador removido", async () => {
+  const a = novo('S.tela = "acad"; T.ac = { st:"detalhe", nome:"Aparelho de teste", exercicios:[], musculos:[] };');
+  await a.rodar("acadSalvar()");
+  const reaberto = a.recarregar();
+  await reaberto.rodar('idbOpen = async () => __db; acadLoad().then(() => { T.ac = { st:"carregando" }; return acadRestaurarCadastro(); })');
+  igual(reaberto, "T.ac.st", "item");
+  render(reaberto, "acad()", /Aparelho de teste/);
+  await reaberto.rodar('acadDel(S.acItem);');
+  reaberto.rodar('T.ac = { st:"carregando" };');
+  await reaberto.rodar("acadRestaurarCadastro()");
+  igual(reaberto, "T.ac.st", "lista");
+  igual(reaberto, "S.acItem", null);
 });

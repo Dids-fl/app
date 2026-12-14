@@ -42,7 +42,7 @@ const acadEx = () => new Set(ACAD.list.flatMap(x => x.exercicios || []));
 function idbOpen() {
   return new Promise((res, rej) => {
     try {
-      const r = indexedDB.open("pote-academia", 2);
+      const r = indexedDB.open(chaveNoModo("pote-academia"), 2);
       r.onupgradeneeded = () => { ["inv", "rascunho"].forEach(n => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" }); }); };
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("IndexedDB bloqueado"));
     } catch (e) { rej(e); }
@@ -84,14 +84,20 @@ async function acadRestaurarCadastro() {
   if (!ACAD.ready) return;
   const r = ACAD.db ? await idbTx("readonly", s => s.get("cadastro"), "rascunho").catch(() => null) : null;
   if (S.tela !== "acad" || T.ac?.st !== "carregando") return;
-  T.ac = ACAD_ETAPAS_CADASTRO.has(r?.cadastro?.st) ? r.cadastro : { st: "lista" };
+  if (ACAD_ETAPAS_CADASTRO.has(r?.cadastro?.st)) T.ac = r.cadastro;
+  else abrirItemAcademia(S.acItem);
   render();
+}
+function abrirItemAcademia(id) {
+  S.acItem = ACAD.list.some(item => item.id === id) ? id : null;
+  T.ac = S.acItem ? { st: "item", id: S.acItem } : { st: "lista" };
 }
 /* rascunho da análise: o Edge com "segurança aprimorada" recarrega a página no 1º uso de WebAssembly;
    guardamos as fotos antes e retomamos a análise sozinhos depois do recarregamento */
 async function rascunhoSalvar(A, etapa = "analise") {
   if (!ACAD.db) return;
   let tent = 1; try { const old = await idbTx("readonly", s => s.get("analise"), "rascunho"); if (old && (old.etapa || "analise") === etapa && Date.now() - old.ts < 300000) tent = (old.tent || 0) + 1; } catch (e) {}
+  if (T.ac !== A || (etapa === "analise" && A.st !== "analise")) return;
   try { await idbTx("readwrite", s => s.put({ id: "analise", etapa, voltar: A.voltar || null, foto: A.foto, placa: A.placa || null, entrada: A.entrada || null, ts: Date.now(), tent }), "rascunho"); } catch (e) {}
   return tent;
 }
@@ -585,8 +591,9 @@ function pontuar(probs, texto) {
 async function analisar() {
   const A = T.ac; if (!A || A.rodando) return; A.rodando = true;
   if (!A.retomado) A.tent = await rascunhoSalvar(A);
+  if (T.ac !== A || A.st !== "analise") return;
   const etapas = A.etapas = [{ t: "Olhando a máquina", st: "run" }, { t: "Lendo a placa", st: A.placa ? "off" : "skip" }, { t: "Comparando com o catálogo", st: "off" }];
-  const prog = (pct, msg) => { A.pct = pct; if (msg !== undefined) A.msg = msg; acProgUI(); };
+  const prog = (pct, msg) => { if (T.ac !== A || A.st !== "analise") return; A.pct = pct; if (msg !== undefined) A.msg = msg; acProgUI(); };
   let probs = null, texto = "", erroIA = null;
   try {
     const t0 = performance.now();
@@ -594,11 +601,13 @@ async function analisar() {
     probs = await clipProbs(A, p => prog(p * 0.6, `Baixando o modelo de IA (~${CLIP_MB} MB), só na primeira vez · ${Math.round(p * 100)}%`));
     A.tempoImg = Math.round(performance.now() - t0); etapas[0].st = "ok"; prog(0.6, "");
   } catch (e) { erroIA = e; etapas[0].st = "err"; console.info("Minha Academia: modelo de imagem indisponível.", e); prog(0.6, ""); }
+  if (T.ac !== A || A.st !== "analise") return;
   if (A.placa) {
     etapas[1].st = "run"; prog(0.62, "Lendo o texto da placa…");
     try { const r = await lerPlaca(A.placa, p => prog(0.62 + p * 0.15)); texto = r.todos; A.textoMostrar = r.texto; etapas[1].st = "ok"; }
     catch (e) { etapas[1].st = "err"; console.info("Minha Academia: OCR indisponível.", e); }
   }
+  if (T.ac !== A || A.st !== "analise") return;
   etapas[2].st = "run"; prog(0.95, "");
   A.texto = texto; A.rodando = false; rascunhoLimpar();
   const sc = pontuar(probs, texto);
@@ -623,7 +632,8 @@ async function acadSalvar() {
   await acadPut(item);
   await acadLimparCadastro();
   ["ac:foto", "ac:placa", "ac:entrada"].forEach(k => { if (ACAD.urls.has(k)) { ACAD.urls.delete(k); } });
-  T.ac = { st: "item", id: item.id }; render(); toast(old ? "Equipamento atualizado." : "Salvo no inventário.");
+  if (T.ac === A && S.tela === "acad") { abrirItemAcademia(item.id); salvar(); render(); }
+  toast(old ? "Equipamento atualizado." : "Salvo no inventário.");
 }
 async function acadArquivo(f, file) {
   if (!file) return;
