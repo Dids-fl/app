@@ -1054,10 +1054,20 @@ test("A3 P3-01, 02 e 03 · limitações em lista, revisão sem promessa vazia e 
   assert.doesNotMatch(modal(a), /começam desmarcados/);
   assert.match(modal(a), /O app não reconhece “punho” nos exercícios/);
 });
-test("A3 P3-04 e P3-16 · concordância e plural", () => {
+test("A3 P3-04 · Início diz 'Pilates da semana feito'", () => {
   const a = novo();
-  assert.match(r(a, "(() => { const m = MODS.find(x => x.k === 'pilates'); return `${m.n} da semana ${['pilates', 'funcional'].includes(m.k) ? 'feito' : 'feita'}`; })()"), /Pilates da semana feito/);
-  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), /\$\{x\.exercicios\.length\} exercícios<\/small>/);
+  r(a, "S.novos.push({ tipo: 'pilates', nome: 'Pilates solo', data: DATA_CENARIO.slice(0, 5) }); S.tela = 'inicio'; desenhar(true)");
+  assert.equal(r(a, "ativFeitas('pilates') >= ativMeta('pilates')"), true);
+  assert.match(tela(a), /Pilates da semana feito/);
+  assert.doesNotMatch(tela(a), /Pilates da semana feita/);
+});
+test("A3 P3-16 · busca de aparelhos com '1 exercício'", () => {
+  const a = novo();
+  const um = r(a, "EQ.lista.find(x => x.exercicios.length === 1)?.nome || ''");
+  assert.ok(um, "existe aparelho com 1 exercício no catálogo");
+  r(a, `T.ac = { cq: ${JSON.stringify(um)} }`);
+  assert.match(r(a, "acCat()"), /· 1 exercício</);
+  assert.doesNotMatch(r(a, "acCat()"), /· 1 exercícios/);
 });
 test("A3 P3-06 · preço anual com centavos em toda parte", () => {
   const a = novo("S.ciclo = 'anual'");
@@ -1090,7 +1100,7 @@ test("A3 P3-11 · sem pendência, o botão de registrar some", () => {
   assert.doesNotMatch(tela(a), /data-a="regFeito">Registrar treino feito/);
 });
 test("A3 P3-12, 13 e 26 · conta de exemplo segue o dia escolhido", () => {
-  for (const h of [0, 3, 5]) {
+  for (const h of [0, 1, 2, 3, 4, 5, 6]) {
     const a = exemploNo(h);
     assert.equal(r(a, "semN()"), 6 * h, `semana com 6 por dia antes de hoje (hoje=${h})`);
     assert.equal(r(a, "ptsSem() % 50"), 0, "pontos múltiplos de 50");
@@ -1139,11 +1149,90 @@ test("A3 P3-22 · trocar o tamanho da piscina não muda o que já foi nadado", (
 });
 test("A3 P3-23, 24 e 25 · pote com centavos, bike parada sem 'min' e desafio com a meta da semana", () => {
   const a = novo();
-  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), /brl\(v\)\.replace\(",00", ""\)/);
+  assert.equal(r(a, "pote()"), 0);
+  assert.match(r(a, "potinho(10)"), />R\$ 0,00</, "valor redondo mantém os centavos");
   treino(a, "bike"); r(a, "S.run.indoor = true; desenhar()");
   assert.doesNotMatch(tela(a), /id="rd">[\d:]+<\/span><span class="p2">min</);
   const b = novo("S.entrada = 2");
   assert.equal(r(b, "metaSemAtual() < metaSem()"), true);
   r(b, "S.tela = 'impacto'; S.sub.impacto = 'times'; desenhar(true)");
   assert.doesNotMatch(tela(b), new RegExp(`Cumprir os ${r(b, "metaSem()")} treinos`));
+});
+
+/* ---------- validação: combinações e correções da rodada de conferência ---------- */
+test("V · cadastro na quarta com o Básico: meta de entrada e só treinos de iniciante", () => {
+  const a = abrirApp(undefined, "?hoje=2");
+  r(a, `S.q = Object.assign(novoQ("ob"), {g:6,r:1,x:{}}, {obj:"correr",exp:"exp",ong:"patas",plano:"basico",i:7,disp:[0,1,2,3,4,5,6]})`);
+  a.clicar("qMonta");
+  r(a, "S.q.i = passos().length - 1; desenhar(true)");
+  assert.match(tela(a), /Básico mensal, 7 dias grátis/);
+  assert.match(tela(a), /Corpo todo A\/B/);
+  assert.match(tela(a), /Do zero aos 5 km/);
+  assert.match(tela(a), /hoje é quarta, então esta semana vale \d+ treinos até domingo/);
+  r(a, "concluirQ(); desenhar(true)");
+  assert.equal(r(a, "S.plano"), "basico");
+  assert.ok(r(a, "metaSemAtual() < metaSem()"));
+  assert.equal(r(a, "S.treinos.some(t => NIVEL_INTER.has(t.nome))"), false, "nenhum treino intermediário em Meus treinos");
+  regras(a);
+});
+test("V · trocar de plano com a pausa ligada mantém a pausa e mostra o preço novo", () => {
+  const a = novo("S.pausa = 'aberta'; S.testeAte = Date.now() + 7 * 86400000");
+  r(a, "S.tela = 'perfil'; desenhar(true)");
+  a.clicar("planos");
+  r(a, "S.planoSel = 'basico'; desenhar(true)");
+  a.clicar("plTroca");
+  assert.match(modal(a), /Trocar para Básico/);
+  a.clicar("plTrocaOk");
+  assert.equal(r(a, "S.pausa"), "aberta");
+  assert.equal(r(a, "S.troca.plano"), "basico");
+  r(a, "S.tela = 'inicio'; desenhar(true)");
+  assert.match(tela(a), /R\$ 19,90 por mês, do Básico mensal/);
+  regras(a);
+});
+test("V · natação: ritmo impossível continua impossível depois de trocar a piscina", () => {
+  const a = novo();
+  treino(a, "natacao");
+  r(a, "S.run.voltas = 20; desenhar()");
+  a.avancar(60000); r(a, "desenhar()");
+  assert.match(tela(a), /Menos de 1 min por 100 m/);
+  a.clicar("runPiscTam", { v: "50" });
+  assert.equal(r(a, "cDist('natacao', 0)"), 500, "os 500 m continuam");
+  assert.match(tela(a), /Menos de 1 min por 100 m/);
+  min(a, 9); r(a, "desenhar()");
+  assert.doesNotMatch(tela(a), /Menos de 1 min por 100 m/);
+  a.clicar("runFim");
+  assert.match(modal(a), /Finalizar e registrar/);
+});
+test("V · 'Tirar 1' desfaz piscinas de antes da troca de tamanho", () => {
+  const a = novo();
+  treino(a, "natacao");
+  r(a, "S.run.voltas = 2; desenhar()");
+  a.clicar("runPiscTam", { v: "50" });
+  assert.equal(r(a, "cDist('natacao', 0)"), 50);
+  assert.doesNotMatch(tela(a), /data-a="runPis" data-v="-1" disabled/);
+  a.clicar("runPis", { v: "-1" });
+  assert.equal(r(a, "cDist('natacao', 0)"), 25, "tira uma piscina de 25 m, o tamanho de antes");
+  a.clicar("runPis", { v: "-1" });
+  assert.equal(r(a, "cDist('natacao', 0)"), 0);
+  assert.match(tela(a), /data-a="runPis" data-v="-1" disabled/);
+});
+test("V · exportação com nomes de exercício e respostas do cadastro legíveis", () => {
+  const a = novo("S.obj = 'forca'; S.exp = 'nunca'");
+  const d = JSON.parse(r(a, "JSON.stringify(dadosLegiveis())"));
+  assert.equal(d.conta.objetivo, "Ganhar força e massa");
+  assert.equal(d.conta.experiencia, "Nunca treinei");
+  const cb = d.meusTreinos.find(t => t.nome === "Corpo todo B");
+  assert.ok(cb.itens.includes("Leg press 45°"), cb.itens.join(", "));
+  assert.ok(!cb.itens.includes("leg"));
+});
+test("V · revisão só oferece troca quando existe uma", () => {
+  const a = novo("S.saude = { lim: ['joelho'], em: '14/11/2026' }");
+  treino(a, "academia");
+  assert.match(modal(a), /começam desmarcados\. Marque o que quiser fazer\./);
+  assert.doesNotMatch(modal(a), /ou troque por outro exercício/);
+  r(a, "fechaE(); trsDe('academia')[0].l[0] = { id: 'afundo-reverso-halteres', s: 3, r: 10 }; salvar()");
+  treino(a, "academia");
+  assert.match(modal(a), /ou troque por outro exercício nesta sessão/);
+  a.clicar("revTroca", { i: "0" });
+  assert.match(modal(a), /Com a troca, nenhum item desta sessão usa o joelho/);
 });

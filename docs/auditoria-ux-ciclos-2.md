@@ -157,6 +157,49 @@ Todos corrigidos em 14/12/2026:
 
 Testes: bloco "auditoria 2: P3" em `cenarios.test.cjs` (13 casos). A suíte completa, com o passeio de 12 sementes × 500 passos, passou com 352 de 352.
 
+### Validação depois das correções (14/12/2026)
+
+Conferido no navegador, em tamanho de celular:
+
+- **Cadastro:**
+  - meta em 6, com o aviso e o foco no botão de diminuir;
+  - cadastro completo na quarta com o Básico: confirmação, semana de entrada com 4 treinos e Início.
+- **Explorar no Básico:** "Ver planos" abre a tela de planos.
+- **Revisão da ficha:**
+  - com joelho e punho;
+  - sem troca possível (leg press);
+  - com troca (afundo reverso vira elevação pélvica).
+- **Diálogos:** pausa no teste, Excluir conta e exportação. O conteúdo do arquivo foi lido sem salvar o download.
+- **Natação:** troca 25 → 50 → 25 m com piscinas marcadas e "Tirar 1".
+- **Bike parada:** relógio com "de tempo".
+- **Impacto > Times:** "68.400 de 100.000 treinos".
+- **Desafio na semana de entrada:** "Cumprir os 7 treinos" e "0 de 7 feitos".
+
+Corrigido nesta rodada:
+
+- **Exportação:**
+  - os exercícios de Meus treinos saíam com códigos ("leg", "pux");
+  - objetivo e experiência saíam como "forca" e "nunca".
+- **Revisão da ficha:**
+  - dizia "ou troque por outro exercício" sem haver troca;
+  - depois de uma troca, o texto agora diz "Com a troca, nenhum item…".
+- **Natação:** depois de trocar o tamanho da piscina, "Tirar 1" ficava travado e não desfazia uma piscina marcada antes.
+
+Testes:
+
+- **Testes fracos trocados:** os do P3-04, P3-16 e P3-23 agora leem a tela.
+- **Conta de exemplo:** testada nos 7 dias da semana.
+- **Combinações novas:**
+  - Básico no meio da semana;
+  - troca de plano com a pausa ligada;
+  - ritmo impossível com troca de piscina;
+  - "Tirar 1" depois da troca;
+  - exportação legível;
+  - texto da revisão com e sem troca.
+- **Resultado:** 359 de 359, com o passeio de 12 sementes × 500 passos.
+
+Não validado aqui: celular de verdade (só emulação de 375 px) e leitor de tela.
+
 ### P3: baixo
 
 | ID | Título | Tela | Atual | Esperado | Ciclo |

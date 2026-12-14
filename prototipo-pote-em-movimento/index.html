@@ -1604,7 +1604,7 @@ function corrida() {
     ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${mmss(t)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
     <div class="kpi"><div><span class="s p2">Tempo</span><b id="rt">${mmss(t)}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
-      <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
+      <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas || S.run?.m0 ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
       <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m${S.run?.m0 ? `, mais ${S.run.m0} m antes da troca de piscina` : ""}. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
     <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>
     ${etapasEmCurso()}
@@ -1822,17 +1822,18 @@ const atividadesDoPlano = ob => { const c = ob ? S.q : null, ks = c ? semK(c) : 
 /* quanto o anual economiza em relação a 12 meses do mensal */
 const econ = p => Math.round((1 - p.a / (p.m * 12)) * 100);
 /* exportação: o que a pessoa reconhece, com nomes legíveis */
+const rotuloQ = (k, v) => (OPS[k]?.[2] || []).find(([c]) => c === v)?.[1] || v || null;
 const dadosLegiveis = () => {
   const tipo = t => t === "gym" ? "Academia" : t === "run" ? "Corrida / caminhada" : ativNome(t);
   const pl = S.ob ? semPlano() : {};
   return {
-    conta: { objetivo: S.obj || null, experiencia: S.exp || null, contaDeExemplo: !!S.contaExemplo },
+    conta: { objetivo: rotuloQ("obj", S.obj), experiencia: rotuloQ("exp", S.exp), contaDeExemplo: !!S.contaExemplo },
     plano: S.ob ? { nome: P().nome, ciclo: S.ciclo, testeGratisAte: emTeste() ? FIM_TESTE : null, trocaAgendada: S.troca ? `${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : null, renovacaoCancelada: !!S.cancel } : null,
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
     minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(ativNome)])),
     treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null, parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
-    meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => it.nome || exName(it.id)) })),
+    meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => itInfo(t.pk, it).nome) })),
     dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
     preferencias: { tomDoPorquinho: S.tom, aparencia: S.tema, pausa: S.pausa || null }
   };
@@ -2066,9 +2067,10 @@ function revisaoAbre() {
   const t = T.revisaoTreino, itens = revItens(t), desm = T.revDesm;
   const lk = S.saude.lim.filter(l => LIM_NOME[l]), outras = S.saude.lim.filter(l => !LIM_NOME[l]);
   const usadas = lk.filter(l => itens.some(it => riscosDe(t.pk, it).includes(l)));
+  const temTroca = itens.some((it, i) => riscosDe(t.pk, it).length && altSegura(t.pk, itens, i)), trocou = Object.keys(T.revTroca || {}).length;
   abrir("Revise a ficha antes de treinar", `<p class="mt"><b>${esc(t.nome)}</b> · ${esc(listaE(S.saude.lim))}</p>
-    <p class="s p2 mt">${FICHAS[t.pk] && usadas.length ? `Os itens que usam ${usadas.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer, ou troque por outro exercício nesta sessão.`
-      : FICHAS[t.pk] && lk.length ? `Nenhum item desta sessão usa ${lk.map(l => LIM_NOME[l]).join(" ou ")}. Desmarque o que preferir pular.` : "Desmarque o que prefere pular nesta sessão."}</p>
+    <p class="s p2 mt">${FICHAS[t.pk] && usadas.length ? `Os itens que usam ${usadas.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer${temTroca ? ", ou troque por outro exercício nesta sessão" : ""}.`
+      : FICHAS[t.pk] && lk.length ? `${trocou ? "Com a troca, nenhum item" : "Nenhum item"} desta sessão usa ${lk.map(l => LIM_NOME[l]).join(" ou ")}. Desmarque o que preferir pular.` : "Desmarque o que prefere pular nesta sessão."}</p>
     ${outras.length ? `<p class="s p2 mt">O app não reconhece ${esc(listaE(outras.map(o => `“${o}”`)))} nos exercícios: confira você mesmo os itens que ${outras.length === 1 ? "usam essa região" : "usam essas regiões"}.</p>` : ""}
     <fieldset class="rev-ficha mt"><legend class="sr">Itens da sessão</legend>
       ${itens.map((item, i) => {
@@ -3170,10 +3172,13 @@ const AC = {
     } else $("#etapa-feita")?.focus();
   },
   runModo(d) { const r = S.run; if (!r || !MODOS_C[r.k] || !MODOS_C[r.k].some(([v]) => v === d.v)) return; r.modo = d.v; desenhar(); dizer(MODOS_C[r.k].find(([v]) => v === d.v)[1]); },
-  runPis(d) { const r = S.run; if (!naPiscina(r?.k, r)) return; r.voltas = Math.max(0, (r.voltas || 0) + Number(d.v)); desenhar(); dizer(`${r.voltas} ${r.voltas === 1 ? "piscina" : "piscinas"}, ${r.voltas * (r.pisc || 25)} m`); },
+  runPis(d) { const r = S.run; if (!naPiscina(r?.k, r)) return;
+    /* sem piscinas no tamanho atual, "Tirar 1" desfaz a última do tamanho anterior */
+    if (Number(d.v) < 0 && !r.voltas && r.m0) { r.m0 = Math.max(0, r.m0 - (r.piscAnt || 25)); desenhar(); dizer(`${cDist(r.k, 0)} m no total`); return; }
+    r.voltas = Math.max(0, (r.voltas || 0) + Number(d.v)); desenhar(); dizer(`${r.voltas} ${r.voltas === 1 ? "piscina" : "piscinas"}, ${cDist(r.k, 0)} m no total`); },
   runPiscTam(d) { const r = S.run, p = Number(d.v); if (!naPiscina(r?.k, r) || ![25, 50].includes(p) || p === (r.pisc || 25)) return;
     /* as piscinas já marcadas continuam valendo o que valiam; o tamanho novo vale para as próximas */
-    if (r.voltas) { r.m0 = (r.m0 || 0) + (r.pisc || 25) * r.voltas; r.voltas = 0; }
+    if (r.voltas) { r.m0 = (r.m0 || 0) + (r.pisc || 25) * r.voltas; r.voltas = 0; r.piscAnt = r.pisc || 25; }
     r.pisc = p; desenhar(); dizer(`Piscina de ${p} m${r.m0 ? `. Os ${r.m0} m já nadados continuam valendo` : ""}`); },
   regFeito(d = {}) {
     if (treinoAtivo()) return;
