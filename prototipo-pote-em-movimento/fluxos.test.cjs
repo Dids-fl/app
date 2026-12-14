@@ -337,8 +337,8 @@ test("Básico · três fichas próprias bloqueiam outra cópia sem bloquear reco
   igual(a, "trsDe('bike').filter(t=>!t.orig).length", 3);
   a.clicar("fechar");
   a.clicar("expOpen", { v: "bike" });
-  a.clicar("expAdd", { v: "r-bike-0" });
-  igual(a, "trsDe('bike').some(t=>t.orig==='r-bike-0')", true);
+  a.clicar("expAdd", { v: "r-bike-1" });
+  igual(a, "trsDe('bike').some(t=>t.orig==='r-bike-1')", true);
 });
 test("Progresso · voltar da oferta de planos retoma Carga no Básico", () => {
   const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'carga'");
@@ -989,7 +989,7 @@ test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
   a.clicar("qMonta");
   a.rodar("S.q.i = passos().length - 1; desenhar(true)");
   assert.match(texto(a), /Semana de entrada/);
-  assert.match(texto(a), /A meta cheia, de 5 por semana, começa na segunda/);
+  assert.match(texto(a), /A partir de segunda, a meta é de 5 por semana/);
 });
 test("P1-02 · Termos listam o mínimo das sete atividades como as sessões", () => {
   const a = novo();
