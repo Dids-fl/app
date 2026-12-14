@@ -18,7 +18,7 @@ function agenda(a, semana, alarmes = {}, fichas = {}) {
   a.rodar("S.semana = " + JSON.stringify(semana) + "; S.semAl = " + JSON.stringify(alarmes) + "; S.semTr = " + JSON.stringify(fichas));
 }
 function editar(a, pk = "academia") { a.clicar("persOpen", { v: "t-" + pk }); }
-function treino(a, pk) { a.clicar("tComeca", { v: "t-" + pk }); }
+function treino(a, pk) { a.clicar("tComeca", { v: "t-" + pk }); a.rodar("S.run?.cont && AC.runJa()"); }
 function concluirFicha(a) {
   a.clicar("dmSer");
   min(a, 25);
@@ -30,7 +30,7 @@ function concluirCardio(a, minutos) {
   a.clicar("runOk");
 }
 function novaSemana(a, metas = "{g:1,r:0,x:{bike:1,pilates:1}}") {
-  a.rodar('S.q = Object.assign(novoQ("ob"), ' + metas + ', {i:7,disp:[5,6]})');
+  a.rodar('S.q = Object.assign(novoQ("ob"), ' + metas + ', {ong:"patas",i:7,disp:[5,6]})');
   a.clicar("qMonta");
 }
 
@@ -284,6 +284,8 @@ test("Editor · navegar para fora pede confirmação e mantém alterações se v
   igual(a, "S.tela", "pers");
   igual(a, "edTr().nome", "Ficha em edição");
   a.clicar("persCancel");
+  assert.match(modal(a), /Sair da edição/);
+  a.clicar("persSai");
   igual(a, "trsDe('academia')[0].nome", "Corpo todo B");
 });
 test("Editor · Desfazer remoção preserva as outras alterações recentes", () => {
@@ -303,6 +305,7 @@ test("Editor · Desfazer não reaplica mudanças de uma edição cancelada", () 
   a.campoSerie("r", "17");
   a.clicar("pTira", { i: "4" });
   a.clicar("persCancel");
+  a.clicar("persSai");
   if (!a.no("#toast").hidden) a.clicar("desfazer");
   editar(a);
   igual(a, "persLista()[0].ser[0].r", original);
@@ -826,7 +829,7 @@ test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive 
 
 test("Cadastro · pode planejar depois sem escolher um dia, preservando ONG e metas", () => {
   let a = abrirApp();
-  a.rodar('Object.assign(S.q, {i:7, g:2, r:1, ong:"mar", semAl:{5:{academia:"18:00"}}}); desenhar(true)');
+  a.rodar('Object.assign(S.q, {ong:"patas",i:7, g:2, r:1, ong:"mar", semAl:{5:{academia:"18:00"}}}); desenhar(true)');
   assert.match(texto(a), /data-a="qAdiarSemana">Planejar depois/);
   a.clicar("qAdiarSemana");
   assert.match(texto(a), /0 dias com treino, sem alarmes/);
@@ -846,10 +849,10 @@ test("Planos · confirmação inclui preço, vigência e simulação", () => {
   a.clicar("plSel", { v: "basico" });
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTroca");
-  assert.match(modal(a), /por ano.*renovação simulada em 14\/12\/2026/);
+  assert.match(modal(a), /por ano.*na renovação, em 14\/12\/2026/);
   assert.match(modal(a), /Este protótipo não faz cobranças/);
   a.clicar("cancelar");
-  assert.match(modal(a), /Nenhuma ação será executada em uma loja/);
+  assert.match(modal(a), /nada muda na loja de aplicativos/);
 });
 
 test("Perfil · selecionar ONG é reversível até confirmar", () => {
@@ -910,7 +913,7 @@ test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste
 
 test("Cadastro · adiar preserva o horário sem ativar o alarme, inclusive após recarregar", () => {
   let a = abrirApp();
-  a.rodar('Object.assign(S.q, {i:7, disp:[5]});');
+  a.rodar('Object.assign(S.q, {ong:"patas",i:7, disp:[5]});');
   a.clicar("qMonta");
   a.rodar('S.q.semAl = {5:{academia:"08:35"}};');
   a.clicar("qDispVolta");
@@ -969,7 +972,7 @@ test("Minha academia · salvamento restaura o detalhe e tolera identificador rem
 /* ---------- correções P1 da auditoria de UX ---------- */
 test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", () => {
   const a = novo();
-  a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{bike:1}}, {i:7,disp:[0,1,2,3,4,5,6]})');
+  a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{bike:1}}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})');
   a.clicar("qMonta");
   a.rodar("concluirQ(); desenhar(true)");
   igual(a, "metaSem()", 6);
@@ -982,7 +985,7 @@ test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", 
 });
 test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
   const a = novo();
-  a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {i:7,disp:[0,2,4,5]})');
+  a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5]})');
   a.clicar("qMonta");
   a.rodar("S.q.i = passos().length - 1; desenhar(true)");
   assert.match(texto(a), /Semana de entrada/);

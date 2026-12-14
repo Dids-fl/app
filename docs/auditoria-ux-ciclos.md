@@ -528,7 +528,7 @@ Campos comuns a todos os itens abaixo:
 - **Frequência:** sempre que o caminho é feito
 - **Consequência:** confusão leve ou perda de confiança, sem perda de dado
 - **Evidência:** observação no navegador, no ciclo indicado
-- **Status:** Aberto
+- **Status:** ver "Status dos P3", logo abaixo da tabela
 
 | ID | Título | Tela · perfil | Reprodução → atual | Esperado / recomendação | Critério de aceitação | Relac. | Ciclo |
 |---|---|---|---|---|---|---|---|
@@ -571,6 +571,48 @@ Campos comuns a todos os itens abaixo:
 | P3-37 | Recém-chegado na zona de rebaixamento | Liga | 15º com 0 pontos e "voltam para a liga anterior" na Liga Ferro | proteger a 1ª semana e ajustar o texto | sem rebaixamento na estreia | P1-01 | 10 |
 | P3-38 | Erro falso com toque duplo | Finalizar corrida | registra uma vez, mas mostra "A sessão ou o valor mudou" | ignorar o toque repetido | sem diálogo de erro | — | 14 |
 | P3-39 | Vocabulário de academia na corrida | Editor de corrida | "Cada linha é uma série", SÉRIE, Descanso | "etapa", "repetição do tiro" | sem "série" nas etapas | — | 15 |
+
+### Status dos P3
+
+- **P3-01:** Corrigido em 14/12/2026: o objetivo e a experiência sugerem as metas ("Correr melhor" começa com 1 de academia e 2 de corrida) até a pessoa mexer nelas.
+- **P3-02:** Corrigido em 14/12/2026: "cenário" e "simulado" saíram das telas; o aviso de protótipo fica só no selo do topo.
+- **P3-03:** Corrigido em 14/12/2026: existe "Outra", com campo para descrever a limitação.
+- **P3-04:** Corrigido em 14/12/2026: cadastro e Minha semana usam o mesmo interruptor de alarme.
+- **P3-05:** Corrigido em 14/12/2026: a confirmação lista objetivo, experiência, metas, limitações, ONG, plano e semana, cada um com "Alterar".
+- **P3-06:** Corrigido em 14/12/2026: a cena mostra halter para quem faz academia, tênis para quem corre e nenhum objeto para quem só faz as outras atividades.
+- **P3-07:** Corrigido em 14/12/2026: cada exercício da revisão tem "Como fazer".
+- **P3-08:** Corrigido em 14/12/2026: depois de treinar, o cartão diz "Treino de hoje feito" e quantos faltam na semana; corrida pausada aparece como pausada.
+- **P3-09:** Corrigido em 14/12/2026: plurais e pontos duplos corrigidos; o passeio aleatório agora falha se encontrar "1 treinos", ".." ou jargão.
+- **P3-10:** Corrigido em 14/12/2026: a sessão mostra no topo o que precisa para contar (séries e minutos).
+- **P3-11:** Corrigido em 14/12/2026: sem valor no pote, "Separado" fica aguardando ("depois do teste" ou "no 1º treino").
+- **P3-12:** Corrigido em 14/12/2026: o tom padrão é "Leve".
+- **P3-13:** Corrigido em 14/12/2026: corrigido com o P2-19: o Refazer traz as respostas anteriores.
+- **P3-14:** Corrigido em 14/12/2026: corrigido com o P2-14: o mesmo aviso de sessão extra em todas as atividades.
+- **P3-15:** Corrigido em 14/12/2026: Cancelar com mudança pergunta "Descartar alterações?" no editor e na Minha semana, inclusive depois de silenciar alarmes.
+- **P3-16:** Corrigido em 14/12/2026: remover e escolher falam em "treino".
+- **P3-17:** Corrigido em 14/12/2026: o aviso some ao adicionar um exercício ou etapa.
+- **P3-18:** Corrigido em 14/12/2026: a duração estimada vem das séries e do descanso, em minutos até 15 e de 5 em 5 acima disso.
+- **P3-19:** Corrigido em 14/12/2026: adicionar pelo Explorar abre a pergunta dos dias, como no Novo treino.
+- **P3-20:** Corrigido em 14/12/2026: o balão fala da última ação (inclusive do treino descartado), some ao sair do Início, e tocar no porquinho mostra a fala nova.
+- **P3-21:** Corrigido em 14/12/2026: o anual mostra a economia (17%) e o valor por mês.
+- **P3-22:** Corrigido em 14/12/2026: nenhuma ONG vem marcada; o botão pede a escolha.
+- **P3-23:** Corrigido em 14/12/2026: o tema padrão é "Igual ao celular".
+- **P3-24:** Corrigido em 14/12/2026: "abc" diz que a carga precisa ser um número, e cada campo inválido fica marcado.
+- **P3-25:** Corrigido em 14/12/2026: a gravação começa depois de 3 s, com "Começar agora" para pular.
+- **P3-26:** Corrigido em 14/12/2026: etapas por tempo mostram quanto falta e avisam no fim.
+- **P3-27:** Corrigido em 14/12/2026: a conta de exemplo tem o Corpo todo A; quem faz o cadastro recebe o par A/B (P2-19).
+- **P3-28:** Corrigido em 14/12/2026: nome vazio mostra "Digite o nome do equipamento" junto do campo.
+- **P3-29:** Corrigido em 14/12/2026: o Novo treino mostra o limite do Básico (quantos de 3) com link para os planos, e o aviso também leva aos planos.
+- **P3-30:** Corrigido em 14/12/2026: o desafio do porquinho diz o que vale e tem "Desistir do desafio"; o desafio da comunidade explica que é só uma meta coletiva.
+- **P3-32:** Corrigido em 14/12/2026: o extrato explica que os treinos do fim de outubro entram em novembro.
+- **P3-33:** Corrigido em 14/12/2026: "Pular" tem 48 px de alvo e o cabeçalho da academia quebra linha com texto grande.
+- **P3-34:** Corrigido em 14/12/2026: salvar com o nome de outro treino da mesma atividade mostra um erro e pede outro nome.
+- **P3-35:** Corrigido em 14/12/2026: o interruptor diz o que acontece ligado e desligado.
+- **P3-36:** Corrigido em 14/12/2026: remover pede confirmação em Meus treinos e no Explorar, com Desfazer depois.
+- **P3-37:** Corrigido em 14/12/2026: a Liga Ferro é a primeira e não tem zona de rebaixamento.
+- **P3-38:** Corrigido em 14/12/2026: o segundo toque em Finalizar é ignorado, sem diálogo de erro.
+- **P3-39:** Corrigido em 14/12/2026: o editor de corrida e caminhada fala em repetição, recuperação e etapa.
+- **P3-31:** Corrigido em 14/12/2026: todas as semanas de novembro da conta de exemplo têm meta 42 (6 de cada atividade). A semana até 01/11 tem os 42 treinos e a até 08/11 tem 40, com a proteção de sequência; o Progresso mostra as 7 atividades nessas semanas, e o pote de exemplo passou a R$ 3,95.
 
 ---
 

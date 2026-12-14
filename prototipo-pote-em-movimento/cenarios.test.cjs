@@ -11,7 +11,7 @@ const r = (a, c) => a.rodar(c);
 const tela = a => a.no("#tela").innerHTML;
 const modal = a => a.no("#dlg").innerHTML;
 const min = (a, n) => a.avancar(n * 60000);
-const treino = (a, pk) => a.clicar("tComeca", { v: "t-" + pk });
+const treino = (a, pk) => { a.clicar("tComeca", { v: "t-" + pk }); a.rodar("S.run?.cont && AC.runJa()"); };
 function cardio(a, pk, minutos, antes = () => {}) { treino(a, pk); antes(); min(a, minutos); a.clicar("runFim"); a.clicar("runOk"); }
 function ficha(a, pk) { treino(a, pk); a.clicar("dmSer"); min(a, 25); a.clicar("finalizar"); }
 function registrar(a, k, valor, m) { a.clicar("regFeito", { v: k, ...(m ? { m } : {}) }); a.no("#rgV").value = String(valor); a.clicar("regFeitoOk", { v: k, ...(m ? { m } : {}) }); }
@@ -40,7 +40,7 @@ function regras(a, onde = "") {
 function textoLimpo(a, onde = "") {
   for (const html of [tela(a), a.no("#dlg").open ? modal(a) : ""]) {
     const t = html.replace(/<[^>]*>/g, " ");
-    const ruim = t.match(/\b(undefined|NaN|null)\b|\[object |Infinity/);
+    const ruim = t.match(/\b(undefined|NaN|null)\b|\[object |Infinity|(?<![\d,.])1 (dias|exercícios|treinos|séries|etapas|semanas|pessoas|alarmes|minutos|repetições|piscinas|equipamentos)\b|[^.]\.\.(?!\.)|cenário|simulad/i);
     assert.ok(!ruim, `texto quebrado "${ruim && ruim[0]}" ${onde}: …${ruim && t.slice(Math.max(0, ruim.index - 80), ruim.index + 40)}…`);
   }
 }
@@ -51,7 +51,7 @@ for (const [metas, esperado] of [
 ]) {
   test(`Entrada · metas ${metas} viram ${esperado} na semana de entrada e cabem em 2 dias`, () => {
     const a = abrirApp();
-    r(a, `S.q = Object.assign(novoQ("ob"), ${metas}, {i:7,disp:[0,1,2,3,4,5,6]})`);
+    r(a, `S.q = Object.assign(novoQ("ob"), ${metas}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})`);
     a.clicar("qMonta");
     r(a, "concluirQ(); desenhar(true)");
     assert.equal(r(a, "metaSemAtual()"), esperado);
@@ -72,7 +72,7 @@ test("Entrada · conta de exemplo e contas antigas não ganham semana de entrada
 });
 test("Entrada · cumprir a semana de entrada fecha a semana e silencia alarmes", () => {
   const a = abrirApp();
-  r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {i:7,disp:[0,2,4,5,6]})');
+  r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5,6]})');
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "metaSemAtual()"), 2);
@@ -85,7 +85,7 @@ test("Entrada · cumprir a semana de entrada fecha a semana e silencia alarmes",
 });
 test("Entrada · persistência: recarregar mantém a semana de entrada", () => {
   const a = abrirApp();
-  r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {i:7,disp:[0,2,4,5,6]})');
+  r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5,6]})');
   a.clicar("qMonta");
   r(a, "concluirQ(); salvar(); desenhar(true)");
   const b = a.recarregar();
@@ -468,7 +468,7 @@ for (let d = 0; d <= 6; d++) {
     assert.equal(r(a, "HOJE_D"), d);
     assert.equal(r(a, "DATA_CENARIO"), `${dd2(9 + d)}/11/2026`);
     assert.equal(r(a, "FIM_TESTE"), `${dd2(16 + d)}/11/2026`);
-    r(a, `S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{pilates:1}}, {i:7,disp:[0,1,2,3,4,5,6]})`);
+    r(a, `S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{pilates:1}}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})`);
     a.clicar("qMonta");
     r(a, "S.q.i = passos().length - 1; desenhar(true)");
     const conf = tela(a);
@@ -670,7 +670,7 @@ test("P2-18 · adicionar limitação nos Dados de saúde em 2 toques", () => {
 });
 test("P2-19 · o programa recomendado entra em Meus treinos no cadastro e no Refazer", () => {
   const a = abrirApp();
-  r(a, `S.q = Object.assign(novoQ("ob"), { exp: "nunca", obj: "forca", g: 2, r: 1, x: {}, i: 7, disp: [5, 6] })`);
+  r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", exp: "nunca", obj: "forca", g: 2, r: 1, x: {}, i: 7, disp: [5, 6] })`);
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "trsDe('academia').some(t => t.nome === 'Corpo todo A')"), true);
@@ -706,4 +706,245 @@ test("P2-21 · Caminhada firme e caminhadas aparecem no Explorar de corrida / ca
   a.clicar("expAdd", { v: "r-caminhada-0" });
   assert.equal(r(a, "trsDe('caminhada').some(t => t.orig === 'r-caminhada-0')"), true);
   assert.equal(r(a, "S.tipoRun"), "caminhada");
+});
+
+/* ---------- P3 ---------- */
+const passo = (a, p, extra = "") => r(a, `S.q = Object.assign(novoQ('ob'), ${extra || "{}"}, { i: passos().indexOf('${p}') }); desenhar(true)`);
+test("P3-01 · metas sugeridas pelo objetivo e pela experiência, até a pessoa mexer", () => {
+  const a = abrirApp();
+  passo(a, "obj");
+  a.clicar("qOp", { v: "correr" });
+  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [1, 2]);
+  r(a, "S.q.i = passos().indexOf('exp')"); a.clicar("qOp", { v: "nunca" });
+  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [1, 2]);
+  r(a, "S.q.i = passos().indexOf('obj')"); a.clicar("qOp", { v: "forca" });
+  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [2, 0]);
+  r(a, "S.q.i = passos().indexOf('metas')"); a.clicar("qMeta", { k: "r", v: "1" });
+  r(a, "S.q.i = passos().indexOf('obj')"); a.clicar("qOp", { v: "gordura" });
+  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [2, 1], "depois de mexer, o objetivo não muda as metas");
+});
+test("P3-02 · sem jargão de protótipo na 1ª tela e no cartão Hoje", () => {
+  const a = abrirApp();
+  assert.doesNotMatch(tela(a), /elegíveis|simulad|cenário/);
+  const b = novo();
+  assert.doesNotMatch(r(b, "hojeCard()"), /cenário/);
+  for (const v of ["impacto", "perfil", "progresso"]) { b.clicar("ir", { v }); assert.doesNotMatch(tela(b), /simulad|cenário/, v); }
+});
+test("P3-03 · limitação Outra, descrita pela pessoa", () => {
+  const a = abrirApp();
+  passo(a, "lim");
+  a.clicar("qLimOutra");
+  assert.match(tela(a), /Qual limitação\?/);
+  a.preencher({ f: "qLimOutra" }, "punho");
+  a.clicar("qLimOk", { v: "1" });
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.q.lim)")), ["punho"]);
+  assert.equal(r(a, "S.q.limOutra"), undefined);
+});
+test("P3-04 · o alarme é um interruptor nas duas telas", () => {
+  const a = novo();
+  a.clicar("semOpen"); a.clicar("semDia", { i: "6" }); a.clicar("semTog", { d: "6", v: "academia" });
+  assert.match(tela(a), /role="switch" data-a="semAl"/);
+  assert.doesNotMatch(tela(a), /horário vazio/);
+  assert.match(r(a, "semOrdem(6, ['academia'], Object.assign(novoQ('ob'), { semAl: {} }))"), /role="switch" data-a="semAl"/);
+});
+test("P3-05 · a confirmação final deixa alterar cada escolha", () => {
+  const a = abrirApp();
+  r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", obj: "saude", exp: "ini", g: 2, r: 1, disp: [5, 6], i: 8 }); desenhar(true)`);
+  for (const p of ["obj", "exp", "metas", "lim", "planos", "lemb"]) assert.match(tela(a), new RegExp(`data-a="qEditar" data-v="${p}"`), p);
+  a.clicar("qEditar", { v: "obj" });
+  assert.equal(r(a, "passos()[S.q.i]"), "obj");
+  a.clicar("qOp", { v: "forca" }); a.clicar("qNext");
+  assert.equal(r(a, "passos()[S.q.i]"), "pronto");
+  assert.match(tela(a), /Ganhar força e massa/);
+});
+test("P3-06 · a cena mostra o objeto das atividades da pessoa", () => {
+  assert.equal(r(novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 2, natacao: 1 };"), "objCena()"), "");
+  assert.equal(r(novo("S.metasAtuais = { g: 0, r: 2 };"), "objCena()"), "tenis");
+  assert.equal(r(novo(), "objCena()"), "halter");
+});
+test("P3-07 · a revisão leva ao Como fazer em 1 toque", () => {
+  const a = novo("S.saude = { lim: ['joelho'], em: '14/11/2026' };");
+  r(a, "T.revisaoTreino = trsDe('pilates')[0]; revisaoAbre()");
+  assert.match(modal(a), /<summary>Como fazer<span class="sr"> Hundred/);
+});
+test("P3-08 · o cartão Hoje reflete o que foi feito e a corrida pausada", () => {
+  const a = novo();
+  registrar(a, "academia", 40);
+  r(a, "S.pulHoje = ativsK()");
+  const h = r(a, "hojeCard()");
+  assert.doesNotMatch(h, /Hoje é dia livre/);
+  assert.match(h, /Treino de hoje feito/);
+  assert.match(h, /nesta semana/);
+  const b = novo();
+  treino(b, "corrida"); b.clicar("runPausa");
+  assert.match(r(b, "hojeCard()"), /· pausada/);
+});
+test("P3-09 · concordância no singular", () => {
+  const a = novo();
+  assert.match(r(a, "semTx(['08/11', 0, 1, 'atual'])"), /0 de 1 treino da meta/);
+});
+test("P3-10 · o mínimo aparece ao iniciar a sessão", () => {
+  const a = novo();
+  treino(a, "academia");
+  assert.match(tela(a), /Para contar: todas as \d+ séries e \d+ min de treino/);
+});
+test("P3-11 · Separado aguarda quando o pote ainda está vazio", () => {
+  const a = novo("S.testeAte = Date.now() + 7 * 86400000;");
+  a.clicar("ir", { v: "impacto" });
+  assert.match(tela(a), /Separado<span class="sr">, aguardando/);
+});
+test("P3-12, P3-13 e P3-23 · tom Leve, tema do celular e Refazer com as respostas", () => {
+  const a = novo("S.obj = 'forca'; S.exp = 'exp';");
+  assert.equal(r(a, "zero().tom"), "leve");
+  assert.equal(r(a, "zero().tema"), "sistema");
+  assert.equal(r(a, "novoQ('prox').obj"), "forca");
+});
+test("P3-15 · Cancelar com mudança pede confirmação", () => {
+  const a = novo();
+  a.clicar("semOpen"); a.clicar("mudo"); a.clicar("semCancel");
+  assert.match(modal(a), /Descartar alterações\?/);
+  assert.match(modal(a), /silenciar ou reativar os alarmes/);
+  assert.equal(r(a, "S.tela"), "semana");
+  a.clicar("semCancel", { ok: "1" });
+  assert.notEqual(r(a, "S.tela"), "semana");
+  const b = novo();
+  b.clicar("semOpen"); b.clicar("semCancel");
+  assert.notEqual(r(b, "S.tela"), "semana", "sem mudança, sai direto");
+});
+test("P3-16 e P3-36 · remover sempre confirma e fala em treino", () => {
+  const a = novo();
+  const id = r(a, "trsDe('academia')[0].id");
+  a.clicar("tDel", { v: id });
+  assert.match(modal(a), /Remover treino/);
+  assert.doesNotMatch(modal(a), /ficha/);
+  assert.equal(r(a, `S.treinos.some(t => t.id === "${id}")`), true);
+});
+test("P3-17 · o aviso do editor some ao adicionar", () => {
+  const a = novo();
+  a.clicar("tNovoZero", { v: "academia" });
+  a.clicar("persBack");
+  assert.match(r(a, "T.perr"), /Adicione pelo menos/);
+  r(a, "S.tela = 'pers'"); a.clicar("pAdd", { v: "supreto" });
+  assert.equal(r(a, "T.perr"), null);
+});
+test("P3-18 · a duração estimada depende das séries", () => {
+  const a = novo();
+  assert.notEqual(r(a, "minEx([{ n: 2, desc: 60 }])"), r(a, "minEx(Array(5).fill({ n: 3, desc: 60 }))"));
+});
+test("P3-19 · adicionar no Explorar pergunta os dias", () => {
+  const a = novo();
+  a.clicar("expOpen", { v: "corrida" });
+  a.clicar("expAdd", { v: "r-corrida-0" });
+  assert.match(modal(a), /Em quais dias você faz este treino\?/);
+});
+test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
+  const a = novo("S.ultimoTreino = { nome: 'Aula de dança', valor: 0, ong: 'patas', motivo: 'x' };");
+  treino(a, "funcional"); a.clicar("descartar"); a.clicar("descartaOk");
+  assert.match(r(a, "falaPosTreino()"), /descartado/);
+  assert.doesNotMatch(r(a, "falaPosTreino()"), /Aula de dança/);
+  a.clicar("ir", { v: "impacto" });
+  assert.equal(r(a, "S.ultimoTreino"), null);
+});
+test("P3-21 · o anual mostra a economia", () => {
+  const a = novo();
+  r(a, "S.cicloSel = 'anual'");
+  assert.match(r(a, "planosHtml('perfil')"), /Economize 17% em relação ao mensal/);
+});
+test("P3-22 · a ONG começa sem escolha", () => {
+  const a = abrirApp();
+  passo(a, "time");
+  assert.equal(r(a, "S.q.ong"), null);
+  assert.match(tela(a), /data-a="qNext" disabled>Escolha uma ONG/);
+  a.clicar("qOng", { v: "mar" });
+  assert.match(tela(a), /Confirmar Mar Limpo/);
+});
+test("P3-24 · erro de carga claro e os dois campos marcados", () => {
+  const a = novo();
+  treino(a, "academia");
+  r(a, "const s = S.wk.ser[0][0]; s.kg = 'abc'; s.reps = ''; registrar(0, 0)");
+  assert.match(r(a, "S.wk.er"), /A carga precisa ser um número/);
+  assert.match(r(a, "S.wk.er"), /Preencha as repetições/);
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.wk.erK)")), ["kg", "reps"]);
+});
+test("P3-25 · a corrida conta 3 s antes de gravar", () => {
+  const a = novo();
+  a.clicar("tComeca", { v: "t-corrida" });
+  assert.equal(r(a, "S.run.cont"), true);
+  assert.match(tela(a), /Começa em 3/);
+  assert.equal(r(a, "tempoRun()"), 0);
+  a.avancar(3500);
+  assert.equal(r(a, "runCont()"), 0);
+  assert.ok(r(a, "tempoRun()") > 0 && r(a, "tempoRun()") < 1);
+});
+test("P3-26 · aviso no fim de uma etapa por tempo", () => {
+  const a = novo();
+  treino(a, "corrida");
+  assert.match(r(a, "etapaTempoTx()"), /Faltam 5:00 nesta etapa/);
+  min(a, 5);
+  assert.match(r(a, "etapaTempoTx()"), /Tempo da etapa concluído/);
+  a.clicar("runEtapa", { v: "1" });
+  assert.match(r(a, "etapaTempoTx()"), /Faltam 20:00 nesta etapa/);
+});
+test("P3-27 · a conta de exemplo tem o Corpo todo A", () => {
+  const a = abrirApp(undefined, "?demo=exemplo");
+  assert.ok(r(a, "trsDe('academia').map(t => t.nome).join()").includes("Corpo todo A"));
+});
+test("P3-28 · nome vazio na Minha academia mostra o erro", () => {
+  const a = novo();
+  r(a, "T.ac = { st: 'corrigir', livre: '' }; AC.acLivre()");
+  assert.equal(r(a, "T.ac.livreErr"), true);
+});
+test("P3-29 · o limite do Básico aparece antes, com link para os planos", () => {
+  const a = novo("S.plano = 'basico';");
+  r(a, "S.novoK = 'academia'");
+  assert.match(r(a, "novoTela()"), /Plano Básico: \d de 3 treinos seus.*data-a="planos"/);
+});
+test("P3-30 e P3-37 · desafios com regra e Liga Ferro sem rebaixamento", () => {
+  const a = novo();
+  assert.match(r(a, "liga()"), /Dá para desistir quando quiser/);
+  assert.match(r(a, "liga()"), /ninguém desce dela/);
+  assert.doesNotMatch(r(a, "liga()"), /voltam para a liga anterior/);
+  assert.match(r(a, "times()"), /Meta coletiva/);
+  a.clicar("duelo");
+  assert.match(r(a, "liga()"), /dueloSai/);
+});
+test("P3-32 · o extrato explica os treinos de outubro", () => {
+  const a = abrirApp(undefined, "?demo=exemplo");
+  assert.match(r(a, "seuPote()"), /fim de outubro entram em novembro/);
+});
+test("P3-34 · não deixa dois treinos com o mesmo nome", () => {
+  const a = novo();
+  a.clicar("tNovoZero", { v: "academia" });
+  r(a, "S.tela = 'pers'"); a.clicar("pAdd", { v: "supreto" });
+  a.preencher({ f: "tnome" }, "Corpo todo B");
+  a.clicar("persBack");
+  assert.match(r(a, "T.perr"), /Já existe um treino chamado/);
+  assert.equal(r(a, "S.tela"), "pers");
+});
+test("P3-35 · Repetir metas diz o que faz", () => {
+  const a = novo();
+  a.clicar("ir", { v: "perfil" }); a.clicar("psAbre", { v: "metas" });
+  assert.match(tela(a), /Ligado: em janeiro, as metas de dezembro continuam iguais/);
+});
+test("P3-38 · toque duplo ao finalizar não mostra erro", () => {
+  const a = novo();
+  treino(a, "corrida"); min(a, 21); a.clicar("runFim"); a.clicar("runOk");
+  a.clicar("runOk");
+  assert.doesNotMatch(modal(a), /A sessão ou o valor mudou/);
+});
+test("P3-39 · o editor de corrida fala em etapa e repetição", () => {
+  const a = novo();
+  const h = r(a, "rotCard('corrida', etNorm({ nome: 'Tiros', v: 4, u: '× 400 m' }), 0, 1)");
+  assert.match(h, /Adicionar repetição/);
+  assert.match(h, /Recuperação/);
+  assert.doesNotMatch(h, /Adicionar série|Descanso:/);
+});
+test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novembro", () => {
+  const a = abrirApp(undefined, "?demo=exemplo");
+  const sem = JSON.parse(r(a, "JSON.stringify(semanas().filter(s => ['01/11', '08/11', '15/11'].includes(s[0])))"));
+  assert.deepEqual(sem.map(s => s[2]), [42, 42, 42]);
+  assert.equal(r(a, "FEITOS.filter(f => ['26/10','27/10','28/10','29/10','30/10','31/10','01/11'].includes(f[0])).length"), 42);
+  assert.equal(r(a, "FEITOS.filter(f => ['02/11','03/11','04/11','05/11','06/11','07/11','08/11'].includes(f[0])).length"), 40);
+  r(a, "S.semG = semanas().findIndex(s => s[0] === '08/11'); S.tela = 'progresso'; desenhar(true)");
+  assert.match(tela(a), /<td>Natação<\/td><td>6<\/td><td>5<\/td><td>1<\/td>/);
 });
