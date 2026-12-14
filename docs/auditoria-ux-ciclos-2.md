@@ -127,6 +127,36 @@ Convenções:
 
 Testes: um caso para cada item acima em `cenarios.test.cjs` (bloco "auditoria 2"). A suíte completa, com o passeio aleatório de 12 sementes × 500 passos, passou com 339 de 339.
 
+### Status dos P3
+
+Todos corrigidos em 14/12/2026:
+
+- **P3-01:** as limitações aparecem em lista com "e", sem artigo misturado.
+- **P3-02 e P3-03:** a revisão só fala em itens desmarcados quando algum item usa a região. Uma limitação que o app não reconhece, como "punho", ganha uma linha pedindo para a pessoa conferir os itens.
+- **P3-04:** "Pilates da semana feito", "Funcional da semana feito".
+- **P3-05:** com uma atividade em 6, o cadastro diz "Cada atividade vai até 6 por semana", e o foco passa para o botão de diminuir.
+- **P3-06:** preço anual sempre com centavos ("R$ 399,00 por ano").
+- **P3-07:** a confirmação do cadastro lista os treinos de cada programa, com os nomes que aparecem em Meus treinos.
+- **P3-08:** o treino do Explorar virou "Ritmo para os 5 km"; "Ritmo de prova" fica só no programa Rumo aos 10 km.
+- **P3-09:** o registro posterior explica que só vale para o treino do dia.
+- **P3-10:** resolvido com o P2-04 ("Digite só o número").
+- **P3-11:** o botão "Registrar treino feito" some quando não há atividade pendente.
+- **P3-12, P3-13 e P3-26:** a conta de exemplo segue o dia escolhido: 6 treinos por dia antes de hoje, nada de hoje em diante, e pontos múltiplos de 50.
+- **P3-14:** ombro passa a incluir barra fixa, remada alta e pegada aberta. A troca só sugere exercício do mesmo grupo muscular. Quando não há, o item fica desmarcado com a frase "Não há troca do mesmo grupo muscular que poupe…".
+- **P3-15:** um parêntese só ("Remada Unilateral (Serrote, halteres)").
+- **P3-16:** "1 exercício".
+- **P3-17:** a pausa durante o teste avisa que os dias grátis continuam correndo.
+- **P3-18:** com a pausa ligada, o registro diz que a sequência fica parada.
+- **P3-19:** a meta coletiva passou a 100.000 treinos (68.400 feitos), na escala do ranking.
+- **P3-20:** a exportação traz campos com nomes legíveis (plano, metas, semana, treinos registrados, dados de saúde) e mostra na tela onde o arquivo foi salvo; a cópia técnica vai junto, no fim.
+- **P3-21:** a exclusão avisa que a assinatura da loja precisa ser cancelada lá.
+- **P3-22:** trocar o tamanho da piscina vale só para as próximas; os metros já nadados ficam.
+- **P3-23:** o pote mostra centavos ("R$ 4,00").
+- **P3-24:** bike parada mostra "de tempo", não "min", ao lado do relógio.
+- **P3-25:** o desafio usa a meta da semana atual, inclusive na semana de entrada.
+
+Testes: bloco "auditoria 2: P3" em `cenarios.test.cjs` (13 casos). A suíte completa, com o passeio de 12 sementes × 500 passos, passou com 352 de 352.
+
 ### P3: baixo
 
 | ID | Título | Tela | Atual | Esperado | Ciclo |

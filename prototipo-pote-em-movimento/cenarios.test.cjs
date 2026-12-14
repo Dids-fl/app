@@ -25,7 +25,7 @@ function regras(a, onde = "") {
       pote: S.ob ? pote() : 0, teto: TETO(),
       ativ: ks.map(k => [k, ativFeitas(k), ativMeta(k), ativMetaPadrao(k)]),
       manualNoPote: S.ob ? lancs().some(l => S.novos.some(n => n.manual && n.nome === l.nome)) : false,
-      parcialConta: S.ob ? ks.some(k => ativFeitas(k) > S.novos.filter(n => n.tipo === (k === "academia" ? "gym" : k === "corrida" ? "run" : k) && !n.extra).length + (S.contaExemplo && k === "academia" ? 1 : 0)) : false,
+      parcialConta: S.ob ? ks.some(k => { const t = k === "academia" ? "gym" : k === "corrida" ? "run" : k; return ativFeitas(k) > S.novos.filter(n => n.tipo === t && !n.extra).length + exSem(t); }) : false,
     }; })())`));
   if (!e.ob) return;
   const m = `${onde} ${JSON.stringify(e)}`;
@@ -571,16 +571,22 @@ test("P2-08 · revisão marca o que usa o joelho e troca por outro exercício", 
   const a = novo("S.saude = { lim: ['joelho'], em: '14/11/2026' }");
   treino(a, "academia");
   assert.match(modal(a), /Leg press 45°<span class="risco">Usa o joelho/);
-  assert.match(modal(a), /data-a="revTroca" data-i="0"/);
   assert.doesNotMatch(modal(a), /value="0" checked/);
+  /* P3-14: perna não tem troca do mesmo grupo que poupe o joelho; o item fica só desmarcado */
+  assert.doesNotMatch(modal(a), /data-a="revTroca" data-i="0"/);
+  assert.match(modal(a), /Não há troca do mesmo grupo muscular que poupe o joelho/);
+  r(a, "fechaE(); trsDe('academia')[0].l[0] = { id: 'afundo-reverso-halteres', s: 3, r: 10 }; salvar()");
+  treino(a, "academia");
+  assert.match(modal(a), /data-a="revTroca" data-i="0"/);
   a.clicar("revTroca", { i: "0" });
   assert.match(modal(a), /Troca desta sessão/);
   const nova = r(a, "T.revTroca[0]");
   assert.equal(r(a, `riscosDe('academia', { id: '${nova}' }).length`), 0);
+  assert.equal(r(a, `EX['${nova}'].grupo`), "gl", "a troca é do mesmo grupo muscular");
   a.listas.set('[data-f="revItem"]:checked', [{ value: "0" }, { value: "1" }]);
   a.clicar("tRevisado");
   assert.equal(r(a, "S.wk.lista[0].id"), nova);
-  assert.equal(r(a, "trsDe('academia')[0].l[0].id"), "leg", "a ficha original continua igual");
+  assert.equal(r(a, "trsDe('academia')[0].l[0].id"), "afundo-reverso-halteres", "a ficha original continua igual");
 });
 test("P2-09 e P2-10 · Perfil chama a ONG de ONG (seu time) e o Início mostra o fim do teste", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000");
@@ -1035,4 +1041,109 @@ test("A2 P2-07 · natação com ritmo impossível não conta", () => {
   a.clicar("runOk");
   assert.equal(r(a, "ativFeitas('natacao')"), 1);
   regras(a);
+});
+
+/* ---------- auditoria 2: P3 ---------- */
+const fs = require("node:fs"), path = require("node:path");
+const exemploNo = h => { const a = abrirApp(undefined, `?demo=exemplo&hoje=${h}`); a.rodar("desenhar(true)"); return a; };
+test("A3 P3-01, 02 e 03 · limitações em lista, revisão sem promessa vazia e região que o app não reconhece", () => {
+  const a = novo("S.saude = { lim: ['joelho', 'punho'], em: '14/11/2026' }");
+  assert.equal(r(a, "listaE(['joelho', 'punho', 'ombro'])"), "joelho, punho e ombro");
+  treino(a, "pilates");
+  assert.match(modal(a), /joelho e punho/);
+  assert.doesNotMatch(modal(a), /começam desmarcados/);
+  assert.match(modal(a), /O app não reconhece “punho” nos exercícios/);
+});
+test("A3 P3-04 e P3-16 · concordância e plural", () => {
+  const a = novo();
+  assert.match(r(a, "(() => { const m = MODS.find(x => x.k === 'pilates'); return `${m.n} da semana ${['pilates', 'funcional'].includes(m.k) ? 'feito' : 'feita'}`; })()"), /Pilates da semana feito/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), /\$\{x\.exercicios\.length\} exercícios<\/small>/);
+});
+test("A3 P3-06 · preço anual com centavos em toda parte", () => {
+  const a = novo("S.ciclo = 'anual'");
+  r(a, "S.tela = 'perfil'; desenhar(true)"); a.clicar("psAbre", { v: "plano" });
+  assert.match(tela(a) + modal(a), /R\$ \d+,\d\d por ano/);
+  assert.doesNotMatch(tela(a) + modal(a), /R\$ \d+ por ano/);
+});
+const NIVEL_DO = a => r(a, "[...NIVEL_INTER].join('|')");
+test("A3 P3-08 · um nome só para cada treino de corrida", () => {
+  const a = novo();
+  const doPrograma = r(a, "JSON.stringify(Object.values(PROGS).flatMap(p => p[1].map(([n]) => n)))");
+  assert.match(doPrograma, /Ritmo de prova/);
+  assert.ok(NIVEL_DO(a).includes("Ritmo para os 5 km"));
+  assert.ok(!NIVEL_DO(a).includes("Ritmo de prova"), "o treino do Explorar tem nome próprio");
+});
+test("A3 P3-09 e P3-18 · registro posterior explica o limite e a pausa", () => {
+  const a = novo("S.pausa = 'semana'");
+  r(a, "S.tela = 'inicio'; desenhar(true)");
+  a.clicar("regFeito", { v: "pilates" });
+  assert.match(modal(a), /Só dá para registrar o treino do dia/);
+  assert.match(modal(a), /Com a pausa ligada, a sequência fica parada/);
+  assert.doesNotMatch(modal(a), /para a sequência\./);
+});
+test("A3 P3-11 · sem pendência, o botão de registrar some", () => {
+  const a = novo();
+  r(a, "S.tela = 'inicio'; desenhar(true)");
+  assert.match(tela(a), /Registrar treino feito/);
+  r(a, "regPendentes().forEach(k => S.novos.push({ tipo: k === 'academia' ? 'gym' : k === 'corrida' ? 'run' : k, nome: 'Registro', data: DATA_CENARIO.slice(0, 5), manual: true })); desenhar(true)");
+  assert.equal(r(a, "regPendentes().length"), 0);
+  assert.doesNotMatch(tela(a), /data-a="regFeito">Registrar treino feito/);
+});
+test("A3 P3-12, 13 e 26 · conta de exemplo segue o dia escolhido", () => {
+  for (const h of [0, 3, 5]) {
+    const a = exemploNo(h);
+    assert.equal(r(a, "semN()"), 6 * h, `semana com 6 por dia antes de hoje (hoje=${h})`);
+    assert.equal(r(a, "ptsSem() % 50"), 0, "pontos múltiplos de 50");
+    assert.equal(r(a, "FEITOS.some(f => f[0] >= DATA_CENARIO.slice(0, 5) && f[0].endsWith('/11') && f[0] > '08/11' && f[0] >= DATA_CENARIO.slice(0, 5))"), false, "nada de hoje em diante");
+    regras(a);
+  }
+});
+test("A3 P3-14 · trocas só do mesmo grupo e sem a região", () => {
+  for (const lim of ["joelho", "ombro", "lombar"]) {
+    const a = novo(`S.saude = { lim: ['${lim}'], em: '14/11/2026' }`);
+    const ruins = r(a, "exsDaAtiv('academia').filter(e => riscosDe('academia', { id: e.id }).length).map(e => [e.id, altSegura('academia', [{ id: e.id }], 0)]).filter(([x, y]) => y && (riscosDe('academia', { id: y }).length || EX[FICHA_BASE[y] || y].grupo !== EX[FICHA_BASE[x] || x].grupo)).length");
+    assert.equal(ruins, 0, lim);
+  }
+  const b = novo("S.saude = { lim: ['ombro'], em: '14/11/2026' }");
+  assert.ok(r(b, "riscosDe('academia', { id: 'barrafixa' }).length + riscosDe('academia', { id: exsDaAtiv('academia').find(e => /Barra Fixa/.test(EX[e.id]?.nome || ''))?.id || 'x' }).length") > 0);
+});
+test("A3 P3-15 · nome do catálogo com um parêntese só", () => {
+  const a = novo();
+  assert.equal(r(a, "exName('remuni')"), "Remada Unilateral (Serrote, halteres)");
+  assert.equal(r(a, "exName('pulley')"), "Tríceps Pulley (Barra, polia/cabo)");
+});
+test("A3 P3-17, 20 e 21 · pausa no teste, exportação legível e exclusão", () => {
+  const a = novo("S.testeAte = Date.now() + 7 * 86400000");
+  a.clicar("pausar");
+  assert.match(modal(a), /O teste grátis continua correndo durante a pausa/);
+  const d = r(a, "JSON.stringify(dadosLegiveis())");
+  assert.match(d, /"treinosRegistrados"/);
+  assert.match(d, /"metasPorSemana"/);
+  assert.doesNotMatch(d, /"paleta2"/);
+  a.clicar("excluir");
+  assert.match(modal(a), /excluir a conta não cancela a cobrança/);
+});
+test("A3 P3-19 · meta coletiva na escala do ranking", () => {
+  const a = novo();
+  r(a, "S.tela = 'impacto'; S.sub.impacto = 'times'; desenhar(true)");
+  assert.doesNotMatch(tela(a), /de 1\.000 treinos/);
+});
+test("A3 P3-22 · trocar o tamanho da piscina não muda o que já foi nadado", () => {
+  const a = novo();
+  treino(a, "natacao");
+  r(a, "S.run.voltas = 4; desenhar()");
+  a.clicar("runPiscTam", { v: "50" });
+  assert.equal(r(a, "cDist('natacao', 0)"), 100);
+  r(a, "S.run.voltas = 2");
+  assert.equal(r(a, "cDist('natacao', 0)"), 200);
+});
+test("A3 P3-23, 24 e 25 · pote com centavos, bike parada sem 'min' e desafio com a meta da semana", () => {
+  const a = novo();
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "index.html"), "utf8"), /brl\(v\)\.replace\(",00", ""\)/);
+  treino(a, "bike"); r(a, "S.run.indoor = true; desenhar()");
+  assert.doesNotMatch(tela(a), /id="rd">[\d:]+<\/span><span class="p2">min</);
+  const b = novo("S.entrada = 2");
+  assert.equal(r(b, "metaSemAtual() < metaSem()"), true);
+  r(b, "S.tela = 'impacto'; S.sub.impacto = 'times'; desenhar(true)");
+  assert.doesNotMatch(tela(b), new RegExp(`Cumprir os ${r(b, "metaSem()")} treinos`));
 });

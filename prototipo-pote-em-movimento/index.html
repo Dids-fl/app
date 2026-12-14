@@ -746,7 +746,7 @@ const exName = id => {
   const e = EX[id]; if (!e) return id;
   const eq = e.equipNome || "", n = norm(e.nome);
   if (!eq || e.equip === "pc" || n.includes(norm(eq.split("/")[0])) || (e.equip === "mq" && /maquina|graviton|leg press|cadeira|mesa|voador|banco romano|capitao/.test(n))) return e.nome;
-  return `${e.nome} (${eq})`;
+  return e.nome.endsWith(")") ? `${e.nome.slice(0, -1)}, ${eq.toLowerCase()})` : `${e.nome} (${eq})`;
 };
 
 /* ---------- dados fixos, com as regras do protótipo atual ----------
@@ -793,17 +793,21 @@ const GLOSSARIO = {
 };
 /* treinos de novembro antes de hoje; cada um guarda a ONG do momento */
 /* a conta de exemplo tem 6 de cada uma das 7 atividades por semana em todo o mês de novembro (42):
-   na semana até 01/11 fez as 42; na semana até 08/11 fez 40 (faltou 1 de natação e 1 de dança, e a proteção de sequência cobriu) */
+   na semana até 01/11 fez as 42; na semana até 08/11 fez 40 (faltou 1 de natação e 1 de dança, e a proteção de sequência cobriu);
+   na semana atual, segue o mesmo ritmo (6 por dia) nos dias antes de hoje, conforme o dia escolhido em ?hoje */
+const SEM_ATUAL = new Set(Array.from({ length: 7 }, (_, i) => `${dd(9 + i)}/11`));
 const FEITOS = (() => {
   const A = [["gym", ["Corpo todo A", "Corpo todo B", "Pernas pesado"]], ["run", ["Corrida leve", "Longão de domingo"]], ["bike", ["Pedal contínuo"]],
     ["pilates", ["Pilates"]], ["natacao", ["Técnica de crawl"]], ["funcional", ["Funcional"]], ["danca", ["Aula de dança fitness"]]];
   const semana = (dias, faltou) => dias.flatMap((d, i) => A.filter(([t], j) => (i + j) % 7 !== 6 && !(faltou[t] === i)).map(([t, ns]) => [d, ns[i % ns.length], t]));
   return semana(["26/10", "27/10", "28/10", "29/10", "30/10", "31/10", "01/11"], {})
     .concat(semana(["02/11", "03/11", "04/11", "05/11", "06/11", "07/11", "08/11"], { natacao: 0, danca: 3 }))
-    .concat([["10/11", "Corpo todo A", "gym"]]);
+    .concat(semana(Array.from({ length: HOJE_D }, (_, i) => `${dd(9 + i)}/11`), {}));
 })();
 /* [semana até, feitos, meta, marca]. n = null: sem dados (ainda não usava o app) */
-const SEMANAS = [["27/09", null, null], ["04/10", 2, 2, "teste"], ["11/10", 2, 2], ["18/10", 0, 2, "pausa"], ["25/10", 2, 2], ["01/11", 42, 42], ["08/11", 40, 42, "prot"], ["15/11", 1, 3, "atual"]];
+const SEMANAS = [["27/09", null, null], ["04/10", 2, 2, "teste"], ["11/10", 2, 2], ["18/10", 0, 2, "pausa"], ["25/10", 2, 2], ["01/11", 42, 42], ["08/11", 40, 42, "prot"], ["15/11", 0, 42, "atual"]];
+/* treinos da conta de exemplo já feitos na semana atual */
+const exSem = tipo => S.contaExemplo ? FEITOS.filter(f => SEM_ATUAL.has(f[0]) && (!tipo || f[2] === tipo)).length : 0;
 const PESSOAS = [["Marina S.", 412], ["Rafa Lima", 388], ["Júlia M.", 351], ["Pedro H.", 333], ["Carol B.", 302], ["Thiago R.", 260], ["Bia Costa", 241],
   ["Lucas P.", 228], ["Ana Clara", 199], ["Gui F.", 170], ["Fernanda O.", 152], ["Caio T.", 118], ["Duda N.", 96], ["Vini A.", 64]];
 const TIMES = { prato: [2633.70, 812], patas: [2412.30, 768], mar: [2340.10, 741], livro: [1905.50, 590] };
@@ -945,7 +949,7 @@ const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { 
   { id: "s0", pk: "academia", nome: "Corpo todo A", de: "26/10", orig: "prog:Corpo todo A/B", l: [{ id: "gobletkb", n: 3 }, { id: "remuni", n: 3 }, { id: "supreto", n: 3 }, { id: "desenv", n: 3 }, { id: "prancha", n: 3 }] },
   { id: "s1", pk: "academia", nome: "Pernas pesado", de: "07/11", l: [{ id: "agacha", n: 4 }, { id: "extensora", n: 3 }, { id: "flexora", n: 3 }, { id: "pantu", n: 4 }] },
   { id: "s2", pk: "corrida", nome: "Longão de domingo", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
-  { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "10/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
+  { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
 let S = zero();
 const ler = () => {
   try {
@@ -979,7 +983,7 @@ const parcela = k => (centavosAte(k) - centavosAte(k - 1)) / 100;
 const lancs = () => (S.contaExemplo ? FEITOS : []).map(f => ({ data: f[0], nome: f[1], tipo: f[2], ong: S.ong0 }))
   .concat(S.novos.filter(n => !n.teste && !n.extra && !n.manual)).map((l, i) => ({ ...l, v: parcela(i + 1) })).filter(l => l.v > 0);
 const pote = (k) => +lancs().filter(l => !k || l.ong === k).reduce((a, l) => a + l.v, 0).toFixed(2);
-const feitosSem = (tipo, extras = true) => (S.contaExemplo && tipo === "gym" ? 1 : 0) + S.novos.filter(n => n.tipo === tipo && (extras || !n.extra)).length;
+const feitosSem = (tipo, extras = true) => exSem(tipo) + S.novos.filter(n => n.tipo === tipo && (extras || !n.extra)).length;
 const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
 const gymHoje = () => S.novos.some(n => n.tipo === "gym" && !n.parcial), runFeita = () => S.novos.some(n => n.tipo === "run" && !n.parcial);
 const semanas = () => (S.contaExemplo ? SEMANAS.slice(0, -1) : []).concat([["15/11", semN(), metaSemAtual(), "atual"]]);
@@ -1017,7 +1021,7 @@ const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.m
 const seqAnt = () => S.contaExemplo && P().prot ? 5 : 0;
 /* a semana atual entra na sequência quando a meta dela é cumprida */
 const seq = () => seqAnt() + (S.ob && !S.pausa && semN() >= metaSemAtual() && metaSemAtual() > 0 ? 1 : 0);
-const ptsSem = () => (S.contaExemplo ? 185 : 0) + 50 * S.novos.filter(n => !n.extra).length;
+const ptsSem = () => 50 * (exSem() + S.novos.filter(n => !n.extra).length);
 const proxValor = () => parcela(lancs().length + 1);
 const ongDoTreino = treino => treino?.ong || S.ong;
 const metaDaAtivCumprida = k => ativFeitas(k) >= ativMeta(k);
@@ -1134,11 +1138,11 @@ const potinho = (h, h0) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118
   ${de > 0 ? `<circle class="cai" cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.6"/>` : ""}
   <rect x="274" y="72" width="40" height="34" rx="6" fill="#fff" stroke="var(--tinta)" stroke-width="2"/>
   <g fill="var(--calor)"><ellipse cx="294" cy="86" rx="5.2" ry="4.2"/><circle cx="287.8" cy="80.6" r="2"/><circle cx="292" cy="77.6" r="2"/><circle cx="296.6" cy="77.6" r="2"/><circle cx="300.6" cy="80.6" r="2"/></g>
-  <text class="etq" x="294" y="101.5" text-anchor="middle">${v < 100 ? brl(v).replace(",00", "") : "R$ " + Math.round(v)}</text></g>`; };
+  <text class="etq" x="294" y="101.5" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* No histórico de exemplo, os treinos das semanas encerradas ocorreram em dias distintos. */
 const diasTreinados = () => {
   const datas = new Set(S.novos.filter(t => !t.emPausa && !t.parcial).map(t => t.data));
-  if (S.contaExemplo) datas.add("10/11");
+  if (S.contaExemplo) FEITOS.forEach(f => { if (SEM_ATUAL.has(f[0])) datas.add(f[0]); });
   return datas.size;
 };
 const seqDias = () => {
@@ -1343,7 +1347,7 @@ function modsVis(so, quieto) {
   const nv = quieto ? null : T.novoM; T.novoM = null;
   return MODS.filter(m => S.mods[m.k] && (!so || m.k === so)).map(m => { const n = ativMeta(m.k), f = modSem(m);
     return `<section class="vis" aria-label="${m.n}: ${f} de ${n} nesta semana"><div class="vh"><span class="vt">${ic(m.d)}${m.n}</span><b class="vn">${f}<small>/${n}</small></b></div>
-      ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana feita`) : botaoHoje(m.k)}</section>`; }).join("");
+      ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana ${["pilates", "funcional"].includes(m.k) ? "feito" : "feita"}`) : botaoHoje(m.k)}</section>`; }).join("");
 }
 /* ---------- semana em desenho ---------- */
 const gymSem = () => Math.min(ativMeta("academia"), feitosSem("gym", false)), runSem = () => Math.min(ativMeta("corrida"), feitosSem("run", false));
@@ -1512,7 +1516,7 @@ const MODOS_C = { natacao: [["piscina", "Piscina"], ["aberta", "Águas abertas"]
 const cModo = (k, r = S.run) => r?.modo || (MODOS_C[k] ? MODOS_C[k][0][0] : "");
 const cRegra = (k, r = S.run) => k === "bike" && cModo(k, r) === "indoor" ? { ...CARDIO.bike, tempo: true, min: 1200 } : CARDIO[k];
 const naPiscina = (k, r = S.run) => k === "natacao" && cModo(k, r) === "piscina";
-const cDist = (k, t, r = S.run) => naPiscina(k, r) ? (r?.pisc || 25) * (r?.voltas || 0) : runCalc(t).m;
+const cDist = (k, t, r = S.run) => naPiscina(k, r) ? (r?.m0 || 0) + (r?.pisc || 25) * (r?.voltas || 0) : runCalc(t).m;
 const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(t) : k === "natacao" ? String(Math.round(m)) : km2(m);
 const cUn = k => cRegra(k).tempo ? "min" : k === "natacao" ? "m" : "km";
 const cRitmo = (k, t, m) => k === "natacao" ? (m >= 25 && t >= 20 ? mmss(t / (m / 100)) : "–") : k === "bike" ? (t > 20 && m > 20 ? (m / 1000 / (t / 3600)).toFixed(1).replace(".", ",") : "–") : ritmoV(t, m);
@@ -1597,11 +1601,11 @@ function corrida() {
     ${runCont() ? '<button class="lk" data-a="runJa">Começar agora</button>' : ""}
     ${MODOS_C[k] ? `<div class="abas" role="group" aria-label="Onde você ${k === "natacao" ? "nada" : "pedala"}">${MODOS_C[k].map(([v, l]) => `<button data-a="runModo" data-v="${v}" aria-pressed="${cModo(k) === v}">${l}</button>`).join("")}</div>` : ""}
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}
-    ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${mmss(t)}</span><span class="p2">min</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
+    ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${mmss(t)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
     <div class="kpi"><div><span class="s p2">Tempo</span><b id="rt">${mmss(t)}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
       <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
-      <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
+      <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m${S.run?.m0 ? `, mais ${S.run.m0} m antes da troca de piscina` : ""}. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
     <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>
     ${etapasEmCurso()}
     ${R.tempo || k === "natacao" ? "" : rota(m)}
@@ -1674,8 +1678,8 @@ function liga() {
     + `<tr class="${p[2] ? "eu" : ""}"><td>${i + 1}º</td><td>${p[0]}</td><td>${p[1]} pontos</td></tr>`).join("");
   return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">Participantes e posições de exemplo. ${ptsSem()} pontos nesta semana. Cada treino que conta vale 50 pontos. Termina domingo, 15/11. A Liga Ferro é a primeira: ninguém desce dela.</p>
     <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${tb}</tbody></table></div>
-    <div class="card"><h2>Desafio do porquinho</h2>${S.contaExemplo ? '<p class="s p2">Conta de teste com todas as modalidades no máximo. Esta meta não é uma recomendação de treino.</p>' : ""}${temPro() ? `<p class="mt">Cumprir ${metaSem() === 1 ? "o treino" : `os ${metaSem()} treinos`} da semana até domingo.</p><p class="s p2 mt">O desafio não muda o pote nem a meta: vale pelo aviso de desafio cumprido. Dá para desistir quando quiser, sem perder nada.</p>
-      ${S.duelo ? `<p class="mt"><b>${semN()} de ${metaSemAtual()}</b> feitos</p><div class="meter" aria-hidden="true"><i style="width:${Math.min(100, semN() / metaSemAtual() * 100)}%"></i></div>${semN() >= metaSem() ? `<p class="est co mt">${I.certo}Desafio cumprido</p>` : '<button class="lk mt" data-a="dueloSai">Desistir do desafio</button>'}`
+    <div class="card"><h2>Desafio do porquinho</h2>${S.contaExemplo ? '<p class="s p2">Conta de teste com todas as modalidades no máximo. Esta meta não é uma recomendação de treino.</p>' : ""}${temPro() ? `<p class="mt">Cumprir ${metaSemAtual() === 1 ? "o treino" : `os ${metaSemAtual()} treinos`} da semana até domingo.</p><p class="s p2 mt">O desafio não muda o pote nem a meta: vale pelo aviso de desafio cumprido. Dá para desistir quando quiser, sem perder nada.</p>
+      ${S.duelo ? `<p class="mt"><b>${semN()} de ${metaSemAtual()}</b> feitos</p><div class="meter" aria-hidden="true"><i style="width:${Math.min(100, semN() / metaSemAtual() * 100)}%"></i></div>${semN() >= metaSemAtual() ? `<p class="est co mt">${I.certo}Desafio cumprido</p>` : '<button class="lk mt" data-a="dueloSai">Desistir do desafio</button>'}`
         : `<button class="btn b2 mt" data-a="duelo">Aceitar o desafio</button>`}` : `<p class="mt">Duelos estão no Pro.</p><button class="btn b2 mt" data-a="planos">Ver planos</button>`}</div>`;
 }
 
@@ -1711,11 +1715,11 @@ const brlRepasse = valor => "R$ " + valor.toLocaleString("pt-BR", { minimumFract
 function times() {
   const t = Object.keys(TIMES).map(k => [k, TIMES[k][0] + pote(k), TIMES[k][1]]).sort((a, b) => b[1] - a[1]);
   const repasses = REPASSES_EXEMPLO[S.ong] || [];
-  const fd = 684 + S.novos.filter(n => !n.extra).length;
+  const fd = 68400 + S.novos.filter(n => !n.extra).length;
   return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de novembro</h2><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. Não há repasses reais no protótipo.</p>
     <ol class="cmp mt">${t.map((x, i) => `<li class="${x[0] === S.ong ? "eu" : ""}"><span class="nm"><b>${i + 1}º ${ONGS[x[0]].nome}</b><small>${x[0] === S.ong ? "Seu time · " : ""}${x[2]} pessoas</small></span><span class="r"><b>${brlRepasse(x[1])}</b></span></li>`).join("")}</ol></section>
     <section class="resumo" aria-labelledby="tdes"><h2 id="tdes">Desafio da comunidade</h2>
-      <div class="lin"><span class="cx"><span class="v">${fd} de 1.000 treinos</span><div class="meter" aria-hidden="true"><i style="width:${fd / 10}%"></i></div><span class="x">Meta de todo o app até ${FECHA}</span></span></div><p class="s p2 mt">Meta coletiva, só para acompanhar: todo treino que conta entra sozinho, não muda o pote de ninguém e não precisa de inscrição.</p></section>
+      <div class="lin"><span class="cx"><span class="v">${fd.toLocaleString("pt-BR")} de 100.000 treinos</span><div class="meter" aria-hidden="true"><i style="width:${fd / 1000}%"></i></div><span class="x">Meta de todo o app até ${FECHA}</span></span></div><p class="s p2 mt">Meta coletiva, só para acompanhar: todo treino que conta entra sozinho, não muda o pote de ninguém e não precisa de inscrição.</p></section>
     <section class="resumo" aria-labelledby="trep"><h2 id="trep">Repasses do time ${ONGS[S.ong].nome} · exemplos</h2>
       ${repasses.length ? `<ul class="et mt">${repasses.map(r => `<li>
         <span class="${r.data ? 'est co' : 'p2'}">${r.data ? I.certo : I.relogio}</span><b>${r.mes}: ${brlRepasse(r.valor)}</b><br>
@@ -1762,7 +1766,7 @@ const PSEC = { plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porq
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano], px = S.prox.x || {}, tot = qTot(S.prox), err = totalErr(tot);
   const sec = {
-    plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="s p2">No protótipo, nenhuma cobrança é feita.</p><p class="mt">${S.ciclo === "anual" ? `R$ ${p.a} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
+    plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="s p2">No protótipo, nenhuma cobrança é feita.</p><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${FIM_TESTE}.` : `O acesso continua até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
     <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">Reativar renovação</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
@@ -1797,7 +1801,7 @@ function perfil() {
   const lin = (k, v, x) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx"><small>${PSEC[k]}</small><span class="v2">${v}</span>${x ? `<span class="x">${x}</span>` : ""}</span>${I.seta}</button>`;
   return `<h1 tabindex="-1">Perfil</h1>
   <section class="resumo" style="margin-top:var(--e4)"><h2>Assinatura e metas</h2>
-    ${lin("plano", `${p.nome} ${S.ciclo}`, tr ? `Troca agendada para ${tr.nome} ${S.troca.ciclo}.${S.cancel ? " Renovação cancelada." : emTeste() ? " Teste grátis ativo." : ` Vigência em ${renova()}.`}` : S.cancel ? `Renovação cancelada.${emTeste() ? " Teste grátis ativo." : ` Acesso até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}` : `${S.ciclo === "anual" ? `R$ ${p.a} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · renova em ${renova()}`)}
+    ${lin("plano", `${p.nome} ${S.ciclo}`, tr ? `Troca agendada para ${tr.nome} ${S.troca.ciclo}.${S.cancel ? " Renovação cancelada." : emTeste() ? " Teste grátis ativo." : ` Vigência em ${renova()}.`}` : S.cancel ? `Renovação cancelada.${emTeste() ? " Teste grátis ativo." : ` Acesso até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}` : `${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · renova em ${renova()}`)}
     ${lin("metas", `${metaSem()} ${metaSem() === 1 ? "treino" : "treinos"} por semana`, `<span class="mic" aria-label="${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}">${ativsK().map(k => `<span aria-hidden="true">${ativIco(k)}${ativMetaPadrao(k)}</span>`).join("")}</span>Dezembro: ${qTot(S.prox)} por semana.`)}
     <button class="lin" data-a="semOpen"><span class="cx"><small>Minha semana</small><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)} com treino · ${nAl(S)} ${nAl(S) === 1 ? "alarme" : "alarmes"}</span><span class="x">${alMotivo()}</span></span>${I.seta}</button>
     ${lin("pausa", S.pausa ? "Ligada" : "Desligada", S.pausa ? "Os alarmes estão parados." : "Para doença, lesão ou viagem.")}</section>
@@ -1817,6 +1821,22 @@ const atividadesDoPlano = ob => { const c = ob ? S.q : null, ks = c ? semK(c) : 
   return `${nomes.length ? `${nomes.join(", ")}${nomes.length < 7 ? " e as outras atividades do app" : ""}` : "As 7 atividades do app"}, pote, times e liga`; };
 /* quanto o anual economiza em relação a 12 meses do mensal */
 const econ = p => Math.round((1 - p.a / (p.m * 12)) * 100);
+/* exportação: o que a pessoa reconhece, com nomes legíveis */
+const dadosLegiveis = () => {
+  const tipo = t => t === "gym" ? "Academia" : t === "run" ? "Corrida / caminhada" : ativNome(t);
+  const pl = S.ob ? semPlano() : {};
+  return {
+    conta: { objetivo: S.obj || null, experiencia: S.exp || null, contaDeExemplo: !!S.contaExemplo },
+    plano: S.ob ? { nome: P().nome, ciclo: S.ciclo, testeGratisAte: emTeste() ? FIM_TESTE : null, trocaAgendada: S.troca ? `${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : null, renovacaoCancelada: !!S.cancel } : null,
+    ong: ONGS[S.ong]?.nome || null,
+    metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
+    minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(ativNome)])),
+    treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null, parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
+    meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => it.nome || exName(it.id)) })),
+    dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
+    preferencias: { tomDoPorquinho: S.tom, aparencia: S.tema, pausa: S.pausa || null }
+  };
+};
 const precoPlano = (plano, ciclo) => ciclo === "anual" ? `${brl(plano.a)} por ano` : `${brl(plano.m)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano], S.troca.ciclo)}, do ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : precoPlano(P(), S.ciclo);
@@ -1829,7 +1849,7 @@ function planosHtml(ctx) {
     <div class="esc" role="radiogroup" aria-label="Cobrança">${[["mensal", "Mensal"], ["anual", "Anual"]].map(([k, l]) => `<button ${attrsRadio(ci === k)} aria-pressed="${ci === k}" data-a="ciclo" data-v="${k}">${l}</button>`).join("")}</div>
     <div role="radiogroup" aria-label="Plano">${["solidario", "pro", "basico"].map((k, j) => { const p = PLANOS[k], on = sel === k; return `<button class="plano" ${attrsRadio(on)} data-a="plSel" data-v="${k}">
       <span class="linha"><h2>${p.nome}${!ob && k === S.plano ? ' <span class="s p2">(atual)</span>' : ""}</h2><span class="mk" style="width:24px;height:24px;color:var(--acao)">${on ? I.marcado : I.vazio}</span></span>
-      <span class="num" style="display:block;margin-top:4px">${ci === "anual" ? `R$ ${p.a}` : brl(p.m)}<span class="s p2" style="font-weight:400"> por ${ci === "anual" ? "ano" : "mês"}</span></span>${ci === "anual" ? `<span class="s" style="display:block;margin-top:4px">Economize ${econ(p)}% em relação ao mensal (${brl(p.a / 12)} por mês)</span>` : ""}
+      <span class="num" style="display:block;margin-top:4px">${ci === "anual" ? brl(p.a) : brl(p.m)}<span class="s p2" style="font-weight:400"> por ${ci === "anual" ? "ano" : "mês"}</span></span>${ci === "anual" ? `<span class="s" style="display:block;margin-top:4px">Economize ${econ(p)}% em relação ao mensal (${brl(p.a / 12)} por mês)</span>` : ""}
       <span class="s" style="display:block;margin-top:4px"><b>Até ${brl(p.pote)} por mês para a ONG</b></span>
       <span class="s p2" style="display:block;margin-top:4px">${PL_RES[k]}</span></button>`; }).join("")}</div>
     <section class="resumo" aria-labelledby="plinc"><h2 id="plinc">O que o ${x.nome} inclui</h2>
@@ -1924,7 +1944,7 @@ const OPS = {
 const metasPadrao = (obj, exp) => { const m = { forca: [3, 0], gordura: [2, 2], saude: [2, 1], correr: [1, 2] }[obj] || [2, 1];
   return iniciante(exp) ? { g: Math.min(m[0], 2), r: Math.min(m[1], obj === "correr" ? 2 : 1) } : { g: m[0], r: m[1] }; };
 /* no Básico, os treinos prontos são os de iniciante */
-const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo de prova", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m"]);
+const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m"]);
 const recInter = r => !!r.rec && NIVEL_INTER.has(r.nome);
 function recomenda(q) {
   const nov = q.exp === "nunca" || q.exp === "volta", bas = (q.plano || S.troca?.plano || S.plano) === "basico";
@@ -1943,7 +1963,7 @@ function questionario() {
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Sem dia fixo: treino feito em qualquer dia conta. No total, pelo menos 2 por semana.</p><p class="s p2 mt">Depois do cadastro, dá para ajustar estas metas por 7 dias. Depois disso, mudanças valem a partir do mês seguinte.</p>
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
-    <p class="mt" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>${metaAviso(t)}</div>
+    <p class="mt" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="s p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
     ${rod("", !!e)}`; }
   if (st === "lim") { const tem = q.lim.length || q.limOutra !== undefined, extras = q.lim.filter(l => !LIM_NOME[l]); return `${topo}<h1 tabindex="-1">Alguma limitação física?</h1><p class="p2 mt">Opcional. Se você guardar uma limitação, poderá revisar a ficha e escolher quais exercícios ou etapas incluir antes de começar.</p>
     <div class="mt2">${[["joelho", "Joelho"], ["ombro", "Ombro"], ["lombar", "Lombar"]].concat(extras.map(l => [l, l])).map(([k, l]) => `<button class="op" aria-pressed="${q.lim.includes(k)}" data-a="qLim" data-v="${k}"><span class="mk">${q.lim.includes(k) ? I.caixaOk : I.caixa}</span><span class="tx">${esc(l)}</span></button>`).join("")}
@@ -1988,8 +2008,8 @@ function questionario() {
     <div class="card"><table><tbody><tr><td>Objetivo</td><td>${opTx("obj", q.obj)} ${alt("obj", "objetivo")}</td></tr>
       <tr><td>Experiência</td><td>${opTx("exp", q.exp)} ${alt("exp", "experiência")}</td></tr>
       <tr><td>Metas</td><td>${metasTx(q.g, q.r, q.x)} por semana ${alt("metas", "metas")}</td></tr>
-      <tr><td>Limitações</td><td>${q.limOk && q.lim.length ? esc(q.lim.map(l => LIM_NOME[l] || l).join(", ")) : "Nenhuma guardada"} ${alt("lim", "limitações")}</td></tr>
-      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis ${alt("planos", "plano")}</td></tr>${recomenda(q).g || recomenda(q).r ? `<tr><td>Treinos</td><td>${[recomenda(q).g, recomenda(q).r].filter(Boolean).join(" e ")}, em Meus treinos</td></tr>` : ""}<tr><td>Semana</td><td>${dias} ${dias === 1 ? "dia" : "dias"} com treino, ${nAl(q) ? `${nAl(q)} ${nAl(q) === 1 ? "alarme" : "alarmes"}` : "sem alarmes"} ${alt("lemb", "semana")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
+      <tr><td>Limitações</td><td>${q.limOk && q.lim.length ? esc(listaE(q.lim)) : "Nenhuma guardada"} ${alt("lim", "limitações")}</td></tr>
+      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis ${alt("planos", "plano")}</td></tr>${recomenda(q).g || recomenda(q).r ? `<tr><td>Treinos</td><td>${[recomenda(q).g, recomenda(q).r].filter(Boolean).map(p => `${p} (${listaE(progTreinos(p))})`).join(" e ")}, em Meus treinos</td></tr>` : ""}<tr><td>Semana</td><td>${dias} ${dias === 1 ? "dia" : "dias"} com treino, ${nAl(q) ? `${nAl(q)} ${nAl(q) === 1 ? "alarme" : "alarmes"}` : "sem alarmes"} ${alt("lemb", "semana")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
     ${eQ ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, entQ, totQ, eQ.dias)}</p>` : ""}
     ${faltas.length ? `<p class="nota mt">${textoLacunas(faltas)} Você pode ajustar agora ou planejar o restante depois.${q.revisaoSemana ? " O rascunho anterior poderá ser recuperado em Minha semana." : ""}</p>
       <button class="btn b2 mt" data-a="qBack">Ajustar semana</button>` : ""}
@@ -2017,12 +2037,14 @@ function programaNaSemana(nome) {
 
 /* ---------- limitações: o que cada exercício pede de joelho, ombro e lombar ---------- */
 const LIM_NOME = { joelho: "o joelho", ombro: "o ombro", lombar: "a lombar" };
+/* "a, b e c" */
+const listaE = l => l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} e ${l.at(-1)}`;
 const RISCO_IDS = { joelho: ["boxjump", "burpee", "passadapc", "pularcorda", "thrusterha", "wallball"], ombro: ["burpee", "thrusterha", "wallball", "slamball"], lombar: ["terra", "stiff", "kbswing", "remcurv", "hiperlomb", "cleankb"] };
 /* grupo principal que pede a região; para a lombar, também quando ela trabalha como secundária */
 const RISCO_G = { joelho: ["qu"], ombro: ["om", "pe"], lombar: ["lo"] };
 /* movimentos que dobram o joelho com carga, qualquer que seja o grupo principal */
 /* movimentos que levam o braço acima da cabeça ou empurram com o peso do corpo */
-const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine/;
+const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine/;
 const RISCO_JOELHO = /agach|afundo|avanco|passada|leg press|salto|jump|bulgar|pistol|step|subida|lunge|squat|hack|sissy|thruster/;
 function riscosDe(pk, it) {
   if (!FICHAS[pk] || !S.saude?.lim?.length) return [];
@@ -2031,26 +2053,30 @@ function riscosDe(pk, it) {
     || (l === "joelho" && ((b.secundarios || []).includes("qu") || RISCO_JOELHO.test(norm(b.nome))))
     || (l === "ombro" && RISCO_OMBRO.test(norm(b.nome))));
 }
-/* troca sugerida: um exercício da mesma atividade que não usa a região, de preferência do mesmo grupo muscular */
+/* troca sugerida: um exercício da mesma atividade e do mesmo grupo muscular que não usa a região */
 function altSegura(pk, itens, i) {
   const x = EX[FICHA_BASE[itens[i].id] || itens[i].id], usados = new Set(itens.map(it => exCanon(it.id)));
   const nota = e => { const b = EX[FICHA_BASE[e.id] || e.id]; if (!b || !x) return 0; return b.grupo === x.grupo ? 2 : (x.secundarios || []).includes(b.grupo) || (b.secundarios || []).includes(x.grupo) ? 1 : 0; };
   const c = exsDaAtiv(pk).filter(e => !usados.has(e.id) && EX[FICHA_BASE[e.id] || e.id] && !riscosDe(pk, { id: e.id }).length && !/muscle|kipping|burpee|sprawl|salto|jump|explos|arqueiro/.test(norm(e.nome)));
-  c.sort((a, b) => nota(b) - nota(a)); return c[0]?.id || null;
+  /* só sugere troca do mesmo grupo muscular; sem uma, o item fica só desmarcado */
+  return c.find(e => nota(e) === 2)?.id || null;
 }
 const revItens = t => t.l.map((it, i) => T.revTroca?.[i] ? { ...it, id: T.revTroca[i] } : it);
 function revisaoAbre() {
   const t = T.revisaoTreino, itens = revItens(t), desm = T.revDesm;
-  const lk = S.saude.lim.filter(l => LIM_NOME[l]);
-  abrir("Revise a ficha antes de treinar", `<p class="mt"><b>${esc(t.nome)}</b> · ${esc(S.saude.lim.join(", "))}</p>
-    <p class="s p2 mt">${FICHAS[t.pk] && lk.length ? `Os itens que usam ${lk.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer, ou troque por outro exercício nesta sessão.` : "Desmarque o que prefere pular nesta sessão."}</p>
+  const lk = S.saude.lim.filter(l => LIM_NOME[l]), outras = S.saude.lim.filter(l => !LIM_NOME[l]);
+  const usadas = lk.filter(l => itens.some(it => riscosDe(t.pk, it).includes(l)));
+  abrir("Revise a ficha antes de treinar", `<p class="mt"><b>${esc(t.nome)}</b> · ${esc(listaE(S.saude.lim))}</p>
+    <p class="s p2 mt">${FICHAS[t.pk] && usadas.length ? `Os itens que usam ${usadas.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer, ou troque por outro exercício nesta sessão.`
+      : FICHAS[t.pk] && lk.length ? `Nenhum item desta sessão usa ${lk.map(l => LIM_NOME[l]).join(" ou ")}. Desmarque o que preferir pular.` : "Desmarque o que prefere pular nesta sessão."}</p>
+    ${outras.length ? `<p class="s p2 mt">O app não reconhece ${esc(listaE(outras.map(o => `“${o}”`)))} nos exercícios: confira você mesmo os itens que ${outras.length === 1 ? "usam essa região" : "usam essas regiões"}.</p>` : ""}
     <fieldset class="rev-ficha mt"><legend class="sr">Itens da sessão</legend>
       ${itens.map((item, i) => {
         const info = itInfo(t.pk, item), rs = riscosDe(t.pk, item), alt = rs.length ? altSegura(t.pk, itens, i) : null;
         const marcado = desm ? !desm.includes(i) : !rs.length;
         return `<label><input type="checkbox" data-f="revItem" value="${i}" ${marcado ? "checked" : ""}><span>${esc(info.nome)}${rs.length ? `<span class="risco">Usa ${rs.map(l => LIM_NOME[l] || l).join(" e ")}</span>` : T.revTroca?.[i] ? '<span class="s p2" style="display:block">Troca desta sessão</span>' : ""}</span></label>
           ${FICHAS[t.pk] && info.passos ? `<details class="gl rcomo"><summary>Como fazer<span class="sr"> ${esc(info.nome)}</span></summary><ol class="pas">${info.passos.map(p => `<li>${p}</li>`).join("")}</ol></details>` : ""}
-          ${alt ? `<button class="lk s rtroca" data-a="revTroca" data-i="${i}">Trocar por ${esc(exPor(t.pk, alt).nome)}</button>` : ""}`;
+          ${alt ? `<button class="lk s rtroca" data-a="revTroca" data-i="${i}">Trocar por ${esc(exPor(t.pk, alt).nome)}</button>` : rs.length && !T.revTroca?.[i] ? `<p class="s p2 rtroca">Não há troca do mesmo grupo muscular que poupe ${rs.map(l => LIM_NOME[l] || "essa região").join(" e ")}.</p>` : ""}`;
       }).join("")}</fieldset>
     <p class="s mt" id="rev-erro" role="status" hidden>Selecione pelo menos um item para começar.</p>
     <button class="btn mt" data-a="tRevisado">Iniciar com a seleção</button>
@@ -2128,7 +2154,7 @@ function acadLista() {
 }
 function acCat() {
   const q = normTxt((T.ac && T.ac.cq) || ""), T0 = EQ.lista.filter(x => !q || normTxt(x.nome + " " + x.kw.join(" ")).includes(q)), L = T0.slice(0, 8);
-  return L.length ? `${T0.length > 8 ? `<p class="s p2 mt">Mostrando 8 de ${T0.length}. Digite para achar o seu.</p>` : ""}<div class="card menu lcat">${L.map(x => `<button data-a="acPick" data-v="${x.id}"><span><b>${esc(x.nome)}</b><small>${x.musculos.join(", ")} · ${x.exercicios.length} exercícios</small></span>${I.seta}</button>`).join("")}</div>`
+  return L.length ? `${T0.length > 8 ? `<p class="s p2 mt">Mostrando 8 de ${T0.length}. Digite para achar o seu.</p>` : ""}<div class="card menu lcat">${L.map(x => `<button data-a="acPick" data-v="${x.id}"><span><b>${esc(x.nome)}</b><small>${x.musculos.join(", ")} · ${x.exercicios.length} ${x.exercicios.length === 1 ? "exercício" : "exercícios"}</small></span>${I.seta}</button>`).join("")}</div>`
     : `<p class="p2 mt">Nada no catálogo. Use o nome livre abaixo.</p>`;
 }
 function acProgUI() {
@@ -2218,7 +2244,7 @@ const RECS = () => ({
   pilates: [["Core para iniciantes", "Bom para quem está começando", [["cem", 2], ["rol", 2], [bid("Criss-Cross"), 2], [bid("Teaser"), 2]]],
     ["Coluna e postura", "Para aliviar as costas", [[bid("Cisne (Swan)"), 2], [bid("Serrote (Saw)"), 2], [bid("Nado (Swimming)"), 2], ["pon", 2]]]],
   corrida: [["Intervalado leve", "Para ganhar velocidade", [["Caminhada para aquecer", 5, "min"], ["Tiros", 6, "× 400 m"], ["Caminhada para soltar", 5, "min"]]],
-    ["Ritmo de prova", "Para quem quer correr 5 km", [["Caminhada para aquecer", 10, "min"], ["Ritmo de prova", 15, "min"], ["Caminhada para soltar", 5, "min"]]]],
+    ["Ritmo para os 5 km", "Para quem quer correr 5 km", [["Caminhada para aquecer", 10, "min"], ["Ritmo de prova", 15, "min"], ["Caminhada para soltar", 5, "min"]]]],
   caminhada: [["Caminhada com subidas", "Para gastar mais energia", [["Caminhada leve", 5, "min"], ["Subida", 4, "× 3 min"], ["Alongamento", 5, "min"]]],
     ["Caminhada longa", "Para ganhar fôlego", [["Caminhada leve", 5, "min"], ["Caminhada em ritmo firme", 45, "min"], ["Alongamento", 5, "min"]]]],
   bike: [["Tiros na bicicleta", "Para ganhar velocidade", [["Aquecimento leve", 10, "min"], ["Tiros fortes", 8, "× 1 min"], ["Volta à calma", 5, "min"]]],
@@ -2508,7 +2534,7 @@ function falaPosTreino() {
     <svg viewBox="-12 -12 134 126" aria-hidden="true">${porco(0, 0, 1, true)}</svg>
     <p class="s"><span class="sr">O porquinho diz </span>${treino.motivo
       ? `Encerramos <b>${nome}</b>. ${esc(treino.motivo)}`
-      : treino.manual ? `Anotei <b>${nome}</b>. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.`
+      : treino.manual ? `Anotei <b>${nome}</b>. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.${S.pausa ? " Com a pausa ligada, a sequência fica parada." : ""}`
       : treino.extra ? `Registrei <b>${nome}</b> como sessão ${treino.parcial ? "parcial" : "extra"}. A meta e o pote ficam iguais.`
       : treino.teste || treino.valor === 0 || treino.metaCumprida ? `Registrei <b>${nome}</b>. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida)}`
       : `Registrei <b>${nome}</b> e separei <b>${brl(treino.valor)}</b> ${ONGS[treino.ong].para}.`}</p>
@@ -2528,7 +2554,7 @@ function hojeCard() {
     : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. Treino feito em qualquer dia conta.</p>` : ""}</div></div>`}
     <div class="hj-links">
       <button class="lk" data-a="semOpen">${I.calendario}Minha semana</button>
-      ${ativo ? "" : '<button class="lk" data-a="regFeito">Registrar treino feito</button>'}
+      ${ativo || !regPendentes().length ? "" : '<button class="lk" data-a="regFeito">Registrar treino feito</button>'}
       ${!ativo && h && seguir ? `<button class="lk" data-a="pular" data-v="${h}" aria-label="Pular ${ativNome(h).toLowerCase()} e ir para ${ativNome(seguir).toLowerCase()}">Pular</button>` : ""}
       ${!ativo && pul ? `<button class="lk" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : "as atividades puladas"}</button>` : ""}
     </div></section>`;
@@ -3145,7 +3171,10 @@ const AC = {
   },
   runModo(d) { const r = S.run; if (!r || !MODOS_C[r.k] || !MODOS_C[r.k].some(([v]) => v === d.v)) return; r.modo = d.v; desenhar(); dizer(MODOS_C[r.k].find(([v]) => v === d.v)[1]); },
   runPis(d) { const r = S.run; if (!naPiscina(r?.k, r)) return; r.voltas = Math.max(0, (r.voltas || 0) + Number(d.v)); desenhar(); dizer(`${r.voltas} ${r.voltas === 1 ? "piscina" : "piscinas"}, ${r.voltas * (r.pisc || 25)} m`); },
-  runPiscTam(d) { const r = S.run; if (!naPiscina(r?.k, r) || ![25, 50].includes(Number(d.v))) return; r.pisc = Number(d.v); desenhar(); dizer(`Piscina de ${r.pisc} m`); },
+  runPiscTam(d) { const r = S.run, p = Number(d.v); if (!naPiscina(r?.k, r) || ![25, 50].includes(p) || p === (r.pisc || 25)) return;
+    /* as piscinas já marcadas continuam valendo o que valiam; o tamanho novo vale para as próximas */
+    if (r.voltas) { r.m0 = (r.m0 || 0) + (r.pisc || 25) * r.voltas; r.voltas = 0; }
+    r.pisc = p; desenhar(); dizer(`Piscina de ${p} m${r.m0 ? `. Os ${r.m0} m já nadados continuam valendo` : ""}`); },
   regFeito(d = {}) {
     if (treinoAtivo()) return;
     const l = regPendentes(), k = d.v || (l.length === 1 ? l[0] : "");
@@ -3154,11 +3183,11 @@ const AC = {
       : `<p class="mt">Não há atividade pendente para registrar hoje: as de hoje já foram feitas ou a meta da semana delas está cumprida.</p>${FECHAR}`);
     if (!l.includes(k)) return;
     const c = regCampo(k, d.m);
-    abrir(`Registrar ${ativNome(k).toLowerCase()}`, `<p class="mt">Feito hoje, ${DATA_CENARIO.slice(0, 5)}.</p>
+    abrir(`Registrar ${ativNome(k).toLowerCase()}`, `<p class="mt">Feito hoje, ${DATA_CENARIO.slice(0, 5)}. Só dá para registrar o treino do dia: um treino de outro dia que não foi registrado fica fora da semana.</p>
       <label class="rot mt" for="rgV">${c.rot}</label><input id="rgV" class="campo" inputmode="decimal" autocomplete="off" value="${String(c.min).replace(".", ",")}" aria-describedby="rgMin rgErr">
       <p class="s p2" id="rgMin">Para contar: pelo menos ${String(c.min).replace(".", ",")} ${c.un}.</p><p class="erro" id="rgErr" role="alert"></p>
       ${k === "bike" ? `<button class="lk" data-a="regFeito" data-v="bike" data-m="${d.m === "indoor" ? "" : "indoor"}">${d.m === "indoor" ? "Foi na rua? Registrar em km" : "Foi bike parada? Registrar em minutos"}</button>` : ""}
-      <p class="s p2 mt">Conta para a meta e para a sequência. O pote fica igual: só treinos acompanhados pelo app separam valor para a ONG.</p>
+      <p class="s p2 mt">${S.pausa ? "Conta para a meta. Com a pausa ligada, a sequência fica parada até você retomar." : "Conta para a meta e para a sequência."} O pote fica igual: só treinos acompanhados pelo app separam valor para a ONG.</p>
       <button class="btn" data-a="regFeitoOk" data-v="${k}" data-m="${d.m || ""}">Registrar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
   regFeitoOk(d = {}) {
@@ -3187,7 +3216,7 @@ const AC = {
     const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como sessão parcial: entra no histórico, e a meta e o pote ficam iguais." : "Ainda não há o que guardar desta sessão."}`
       : extra ? "A sessão extra entra no histórico. A meta e o pote ficam iguais." : "";
     T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial };
-    const medicao = C.tempo ? `${mmss(t)}${k === "bike" ? " de bike parada" : ""}` : naPiscina(k) ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m) em ${mmss(t)}` : k === "natacao" ? `${Math.round(m)} m em ${mmss(t)}` : `${km2(m)} km em ${mmss(t)}`;
+    const medicao = C.tempo ? `${mmss(t)}${k === "bike" ? " de bike parada" : ""}` : naPiscina(k) ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m${S.run.m0 ? `, mais ${S.run.m0} m antes da troca` : ""}) em ${mmss(t)}` : k === "natacao" ? `${Math.round(m)} m em ${mmss(t)}` : `${km2(m)} km em ${mmss(t)}`;
     const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? TETO_SEM_VALOR : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
     abrir(`Finalizar ${k === "corrida" ? `a ${tipoDaSessao()}` : C.nome.toLowerCase()}?`, `
       <p class="mt">${medicao}. ${msg}</p><p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>
@@ -3300,7 +3329,7 @@ const AC = {
   refazer() { S.q = novoQ("prox"); marcarPassoQ(null); desenhar(true); },
   pausar() {
     abrir("Pausar o compromisso", `<p class="mt">Para doença, lesão ou viagem. Não precisa explicar o motivo, e não há limite de uso.</p>
-      <ul style="padding-left:20px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li></ul>
+      <ul style="padding-left:20px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li>${emTeste() ? `<li>O teste grátis continua correndo durante a pausa: termina em ${FIM_TESTE}.</li>` : ""}</ul>
       <button class="btn" data-a="pausaOk" data-v="semana">Pausar só esta semana</button><button class="btn b2" data-a="pausaOk" data-v="aberta">Pausar até eu voltar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
   pausaOk(d) { fechaE(); S.pausa = d.v; desenhar(); dizer("Pausa ligada"); },
@@ -3332,11 +3361,12 @@ const AC = {
   async exportar() {
     try { const url = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }), acad = [];
       for (const x of ACAD.list) { const c = {}; const v = y => y instanceof Blob ? url(y) : y; for (const k of Object.keys(x)) c[k] = Array.isArray(x[k]) ? await Promise.all(x[k].map(v)) : await v(x[k]); acad.push(c); }
-      const u = URL.createObjectURL(new Blob([JSON.stringify({ app: "Pote (protótipo)", geradoEm: new Date().toISOString(), dados: S, minhaAcademia: acad }, null, 2)], { type: "application/json" })), a = document.createElement("a");
-      a.href = u; a.download = "pote-meus-dados.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); dizer("Arquivo pote-meus-dados.json gerado");
+      const u = URL.createObjectURL(new Blob([JSON.stringify({ app: "Pote (protótipo)", geradoEm: new Date().toISOString(), ...dadosLegiveis(), minhaAcademia: acad, copiaTecnica: S }, null, 2)], { type: "application/json" })), a = document.createElement("a");
+      a.href = u; a.download = "pote-meus-dados.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+      abrir("Dados exportados", `<p class="mt">O arquivo <b>pote-meus-dados.json</b> foi salvo na pasta de downloads do aparelho. Ele traz seus treinos, metas, plano, ONG, semana e dados de saúde com nomes legíveis.</p>${FECHAR}`);
     } catch (e) { abrir("Não deu para exportar", `<p class="mt">Tente de novo.</p>${FECHAR}`); }
   },
-  excluir() { confirmar("Excluir conta e dados?", "Apaga deste aparelho treinos, metas, extrato, semana e alarmes, dados de saúde e o inventário da Minha Academia, com as fotos. Não dá para desfazer. Isso também apaga o estado local da assinatura. Este protótipo não cobra nem altera assinaturas em lojas.", "excluiOk", "Excluir tudo", true); },
+  excluir() { confirmar("Excluir conta e dados?", "Se você assina pela loja do celular, cancele a assinatura lá: excluir a conta não cancela a cobrança. Apaga deste aparelho treinos, metas, extrato, semana e alarmes, dados de saúde e o inventário da Minha Academia, com as fotos. Não dá para desfazer. Isso também apaga o estado local da assinatura. Este protótipo não cobra nem altera assinaturas em lojas.", "excluiOk", "Excluir tudo", true); },
   async excluiOk() { fechaE(); for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
   persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
@@ -3633,7 +3663,9 @@ const AC = {
   },
   /* questionário */
   qOp(d) { const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
-  qMeta(d) { S.q.metasMexidas = true; if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar(); },
+  qMeta(d) { S.q.metasMexidas = true; if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
+    /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
+    const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
   qLim(d) {
     const L = S.q.lim;
     S.q.lim = L.includes(d.v) ? L.filter(x => x !== d.v) : L.concat(d.v);
