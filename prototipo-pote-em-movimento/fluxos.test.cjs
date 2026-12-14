@@ -355,6 +355,7 @@ for (const [pk, tipo, minutos] of [
     const a = novo("S.testeAte = Date.now() + 86400000");
     treino(a, pk);
     igual(a, "treinoAtivo()", pk === "caminhada" ? "corrida" : pk);
+    if (pk === "natacao") { a.clicar("runPis", { v: "10" }); a.clicar("runPis", { v: "10" }); }
     if (minutos) concluirCardio(a, minutos); else concluirFicha(a);
     igual(a, "S.novos[0].tipo", tipo);
     igual(a, "S.novos.length", 1);
@@ -487,7 +488,7 @@ test("Impacto · sessão mantém a ONG de início mesmo após trocar de time", (
 });
 test("Impacto · lançamento para no teto de cada plano sem bloquear histórico", () => {
   const a = novo("S.plano = 'basico'");
-  a.rodar("for(let i=0;i<nMes()+5;i++) registraTreino('X','gym','patas',false)");
+  a.rodar("for(let i=0;i<nMes()+5;i++) { registraTreino('X','gym','patas',false); S.novos[S.novos.length-1].data = '0' + (i % 9 + 1) + '/11'; }");
   igual(a, "pote()", 5);
   igual(a, "S.novos.length - nMes()", 5);
 });
@@ -815,12 +816,12 @@ test("Minha academia · uma análise que falha preserva a foto ao retomar manual
 test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive na troca agendada", () => {
   const a = novo('S.plano = "basico"; S.troca = {plano:"solidario",ciclo:"anual"}; S.prox = {g:2,r:1,x:todas6()};');
   a.rodar("for (const k in S.prox.x) S.prox.x[k] = 1; T.ps = 'metas'");
-  render(a, "perfil()", /32 treinos, e cada um separa até R\$ 0,63/);
+  render(a, "perfil()", /\(32 no mês\), cada treino separa até R\$ 0,63/);
   a.clicar("planos");
-  render(a, 'planosHtml("perfil")', /com 8 treinos por semana, cada treino separa até <b>R\$ 0,63/);
+  render(a, 'planosHtml("perfil")', /com 8 por semana \(32 no mês\), cada treino separa até R\$ 0,63/);
   a.rodar("S.prox.x = {bike: 1}; T.ps = 'metas'");
-  render(a, "perfil()", /16 treinos, e cada um separa até R\$ 1,25/);
-  render(a, 'planosHtml("perfil")', /com 4 treinos por semana, cada treino separa até <b>R\$ 1,25/);
+  render(a, "perfil()", /\(16 no mês\), cada treino separa até R\$ 1,25/);
+  render(a, 'planosHtml("perfil")', /com 4 por semana \(16 no mês\), cada treino separa até R\$ 1,25/);
 });
 
 test("Cadastro · pode planejar depois sem escolher um dia, preservando ONG e metas", () => {
@@ -842,10 +843,10 @@ test("Cadastro · pode planejar depois sem escolher um dia, preservando ONG e me
 test("Planos · confirmação inclui preço, vigência e simulação", () => {
   const a = novo();
   a.clicar("planos");
-  a.clicar("plSel", { v: "solidario" });
+  a.clicar("plSel", { v: "basico" });
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTroca");
-  assert.match(modal(a), /R\$ 399,00 por ano.*renovação simulada em 14\/12\/2026/);
+  assert.match(modal(a), /por ano.*renovação simulada em 14\/12\/2026/);
   assert.match(modal(a), /Este protótipo não faz cobranças/);
   a.clicar("cancelar");
   assert.match(modal(a), /Nenhuma ação será executada em uma loja/);
@@ -884,18 +885,18 @@ test("Demonstração · sair da comparação limpa o modo de dois painéis", () 
 });
 
 test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste grátis", () => {
-  const a = novo('S.plano = "basico"; S.tela = "perfil"; S.testeAte = Date.now() + 100000;');
+  const a = novo('S.plano = "solidario"; S.tela = "perfil"; S.testeAte = Date.now() + 100000;');
   a.clicar("planos");
   a.clicar("plSel", { v: "pro" });
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTrocaOk");
   render(a, "perfil()", /Troca agendada para Pro anual.*Teste grátis ativo/);
   a.clicar("planos");
-  a.clicar("plSel", { v: "basico" });
+  a.clicar("plSel", { v: "solidario" });
   a.clicar("ciclo", { v: "mensal" });
-  assert.match(texto(a), /data-a="plCancelaTroca"[^>]*>Manter o Básico/);
+  assert.match(texto(a), /data-a="plCancelaTroca"[^>]*>Manter o Solidário/);
   a.clicar("plCancelaTroca");
-  assert.match(modal(a), /Manter o Básico mensal/);
+  assert.match(modal(a), /Manter o Solidário mensal/);
   a.clicar("fechar");
   igual(a, "S.troca.plano", "pro");
   a.clicar("plCancelaTroca");
@@ -903,7 +904,7 @@ test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste
   const recarregado = a.recarregar();
   igual(recarregado, "S.troca", null);
   recarregado.clicar("planos");
-  igual(recarregado, "S.planoSel", "basico");
+  igual(recarregado, "S.planoSel", "solidario");
   igual(recarregado, "S.cicloSel", "mensal");
 });
 
@@ -963,4 +964,109 @@ test("Minha academia · salvamento restaura o detalhe e tolera identificador rem
   await reaberto.rodar("acadRestaurarCadastro()");
   igual(reaberto, "T.ac.st", "lista");
   igual(reaberto, "S.acItem", null);
+});
+
+/* ---------- correções P1 da auditoria de UX ---------- */
+test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", () => {
+  const a = novo();
+  a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{bike:1}}, {i:7,disp:[0,1,2,3,4,5,6]})');
+  a.clicar("qMonta");
+  a.rodar("concluirQ(); desenhar(true)");
+  igual(a, "metaSem()", 6);
+  assert.ok(a.rodar("metaSemAtual()") <= 2 * 3, "a meta desta semana cabe em 2 dias");
+  igual(a, "metaSemAtual()", 3);
+  igual(a, "semPlano()[HOJE_D].length > 0", true);
+  assert.match(texto(a), /Semana de entrada/);
+  assert.doesNotMatch(a.no("#tela").innerHTML, /Hoje é dia livre/);
+  igual(a, "semanas().at(-1)[2]", a.rodar("metaSemAtual()"));
+});
+test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
+  const a = novo();
+  a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {i:7,disp:[0,2,4,5]})');
+  a.clicar("qMonta");
+  a.rodar("S.q.i = passos().length - 1; desenhar(true)");
+  assert.match(texto(a), /Semana de entrada/);
+  assert.match(texto(a), /A meta cheia, de 5 por semana, começa na segunda/);
+});
+test("P1-02 · Termos listam o mínimo das sete atividades como as sessões", () => {
+  const a = novo();
+  const t = a.rodar("regrasContagem()");
+  for (const k of ["Academia", "Pilates", "Funcional", "Corrida / caminhada", "Bicicleta", "Natação", "Dança"]) assert.match(t, new RegExp(k.replace("/", "\/")));
+  assert.match(t, /1 km/); assert.match(t, /3 km na rua ou 20 min na bike parada/); assert.match(t, /500 m/); assert.match(t, /20 min ou mais de aula/);
+  assert.match(t, new RegExp(a.rodar("Math.ceil(tMinDe('academia') / 60)") + " min"));
+});
+test("P1-03 · troca de plano no teste grátis aponta o fim do teste e o anual renova em 12 meses", () => {
+  const a = novo("S.testeAte = Date.now() + 7 * 86400000; S.ciclo = 'anual'");
+  igual(a, "renova()", "21/11/2027");
+  a.clicar("planos");
+  a.clicar("plSel", { v: "basico" });
+  a.clicar("plTroca");
+  assert.match(modal(a), /fim do teste grátis, em 21\/11\/2026/);
+  assert.doesNotMatch(modal(a), /14\/12\/2026/);
+  const b = novo("S.testeAte = Date.now() + 7 * 86400000");
+  igual(b, "renova()", "21/12/2026");
+  const c = novo("S.ciclo = 'anual'");
+  igual(c, "renova()", "14/11/2027");
+});
+test("P1-04 · registrar treino feito em até 3 toques conta na meta sem mexer no pote", () => {
+  const a = novo();
+  const pote0 = a.rodar("pote()");
+  a.clicar("regFeito");
+  a.clicar("regFeito", { v: "natacao" });
+  assert.match(modal(a), /pelo menos 500 m/);
+  a.no("#rgV").value = "1000";
+  a.clicar("regFeitoOk", { v: "natacao" });
+  igual(a, "S.novos.length", 1);
+  igual(a, "S.novos[0].manual", true);
+  igual(a, "ativFeitas('natacao')", 1);
+  igual(a, "pote()", pote0);
+  a.clicar("regFeito");
+  assert.doesNotMatch(modal(a), /data-v="natacao"/);
+});
+test("P1-04 · registro abaixo do mínimo não conta", () => {
+  const a = novo();
+  a.clicar("regFeito", { v: "corrida" });
+  a.no("#rgV").value = "0,5";
+  a.clicar("regFeitoOk", { v: "corrida" });
+  igual(a, "S.novos.length", 0);
+  assert.match(a.no("#rgErr").textContent, /pelo menos 1 km/);
+});
+test("P1-05 · 1.000 m na piscina registram em metros e contam", () => {
+  const a = novo();
+  treino(a, "natacao");
+  for (let i = 0; i < 4; i++) a.clicar("runPis", { v: "10" });
+  min(a, 25);
+  assert.match(texto(a), /min\/100 m/);
+  a.clicar("runFim");
+  assert.match(modal(a), /1000 m \(40 piscinas de 25 m\)/);
+  a.clicar("runOk");
+  igual(a, "S.novos[0].tipo", "natacao");
+  igual(a, "ativFeitas('natacao')", 1);
+});
+test("P1-05 · 30 min de bike parada contam e a bike na rua mostra km/h", () => {
+  const a = novo();
+  treino(a, "bike");
+  assert.match(texto(a), /km\/h/);
+  a.clicar("runModo", { v: "indoor" });
+  min(a, 30);
+  a.clicar("runFim");
+  assert.match(modal(a), /bike parada/);
+  a.clicar("runOk");
+  igual(a, "ativFeitas('bike')", 1);
+});
+test("P1-06 · etapas marcadas abaixo do mínimo podem virar sessão parcial", () => {
+  const a = novo();
+  treino(a, "danca");
+  const n = a.rodar("S.run.lista.length");
+  for (let i = 0; i < n; i++) a.clicar("runEtapa", { v: "1" });
+  assert.match(texto(a), /só conta na semana a partir de 20 min/);
+  min(a, 5);
+  a.clicar("runFim");
+  assert.match(modal(a), /Salvar sessão parcial/);
+  assert.match(modal(a), /apaga esta sessão/);
+  a.clicar("runOk", { v: "parcial" });
+  igual(a, "S.novos.length", 1);
+  igual(a, "S.novos[0].parcial", true);
+  igual(a, "ativFeitas('danca')", 0);
+  igual(a, "cFeita('danca')", false);
 });

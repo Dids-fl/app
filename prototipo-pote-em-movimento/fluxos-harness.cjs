@@ -22,7 +22,7 @@ function elemento() {
     setAttribute(k, v) { this.atributos.set(k, v); },
     getAttribute(k) { return this.atributos.get(k) ?? null; },
     getBoundingClientRect() { return { width: 390, height: 812, top: 0, right: 390, bottom: 812, left: 0 }; },
-    focus() {}, scrollIntoView() {}, addEventListener() {},
+    focus() {}, select() {}, scrollIntoView() {}, addEventListener() {},
     showModal() { this.open = true; },
     close() { this.open = false; },
     get innerHTML() { return markup; },
@@ -82,7 +82,7 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
       static now() { return dispositivo.agora; }
     },
     setTimeout(fn, delay = 0) { timers.set(++timer, { fn, quando: dispositivo.agora + delay }); return timer; },
-    clearTimeout: id => timers.delete(id), setInterval() {}, clearInterval() {}, requestAnimationFrame() {},
+    clearTimeout: id => timers.delete(id), setInterval() {}, clearInterval() {}, requestAnimationFrame() {}, cancelAnimationFrame() {},
     matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {},
     __db: db,
   });
