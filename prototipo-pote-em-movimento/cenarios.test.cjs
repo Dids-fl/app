@@ -1334,3 +1334,128 @@ test("Dados exportados · cardio preserva a medição confirmada em treino váli
   assert.equal(dados[2].distanciaMetros, 25);
   assert.match(dados[2].medida, /25 m .* em 4:00/);
 });
+
+test("Bicicleta · alternar modos não reaproveita tempo ou distância do outro", () => {
+  let a = novo();
+  treino(a, "bike");
+  a.clicar("runModo", { v: "indoor" });
+  min(a, 22);
+  a.clicar("runModo", { v: "rua" });
+  a = a.recarregar();
+  a.clicar("runFim");
+  assert.match(modal(a), /0,00 km em 0:00/);
+  assert.doesNotMatch(modal(a), /Finalizar e registrar/);
+  a.clicar("fechar");
+  min(a, 19);
+  a.clicar("runModo", { v: "indoor" });
+  a.clicar("runFim");
+  assert.match(modal(a), /22:00 de bike parada/);
+  a.clicar("runOk");
+  assert.equal(r(a, "S.novos[0].t"), 1320);
+  assert.equal(r(a, "ativFeitas('bike')"), 1);
+
+  const b = novo();
+  treino(b, "bike");
+  min(b, 19);
+  b.clicar("runModo", { v: "indoor" });
+  min(b, 1);
+  b.clicar("runFim");
+  assert.match(modal(b), /1:00 de bike parada/);
+  assert.doesNotMatch(modal(b), /Finalizar e registrar/);
+  b.clicar("runReverModo", { v: "rua" });
+  assert.match(modal(b), /km em 19:00/);
+  assert.match(modal(b), /Finalizar e registrar/);
+});
+
+test("Natação · finalização recupera a medição anterior e recusa sessão vazia", () => {
+  const a = novo();
+  treino(a, "natacao");
+  a.clicar("runPiscTam", { v: "50" });
+  for (let i = 0; i < 10; i++) a.clicar("runPis", { v: "1" });
+  min(a, 18);
+  a.clicar("runPausa");
+  a.clicar("runModo", { v: "aberta" });
+  a.clicar("runFim");
+  assert.match(modal(a), /0 m em 0:00/);
+  assert.doesNotMatch(modal(a), /Salvar sessão parcial/);
+  assert.match(modal(a), /Rever Piscina/);
+  a.clicar("runReverModo", { v: "piscina" });
+  assert.match(modal(a), /500 m .* em 18:00/);
+  a.clicar("runOk");
+  assert.equal(r(a, "S.novos[0].m"), 500);
+  assert.equal(r(a, "S.novos[0].modo"), "piscina");
+  assert.equal(r(a, "ativFeitas('natacao')"), 1);
+});
+
+test("Minha semana · próximo alarme pula um horário que já passou hoje", () => {
+  const a = novo();
+  const d = r(a, "HOJE_D");
+  const hoje = String(d);
+  min(a, (14 * 60 - r(a, "new Date().getHours() * 60 + new Date().getMinutes()") + 1440) % 1440);
+  r(a, "S.semana = { [HOJE_D]: ['academia', 'corrida'] }; salvar(); desenhar(true)");
+  a.clicar("semOpen");
+  a.clicar("semDia", { i: hoje });
+  a.clicar("semAl", { d: hoje, v: "academia" });
+  a.preencher({ f: "semh", d: hoje, v: "academia" }, "07:00");
+  a.clicar("semAl", { d: hoje, v: "corrida" });
+  a.preencher({ f: "semh", d: hoje, v: "corrida" }, "18:00");
+  a.clicar("semSalva");
+  assert.match(r(a, "alMotivo()"), /hoje.*18:00/);
+  min(a, 4 * 60 + 1);
+  assert.match(r(a, "alMotivo()"), /às 07:00.*academia/);
+  assert.doesNotMatch(r(a, "alMotivo()"), /hoje/);
+});
+
+test("Planos · upgrade libera recursos agora e cobrança continua no fim do teste", () => {
+  const a = novo("S.testeAte = Date.now() + 5 * 86400000");
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "plano" });
+  a.clicar("planos");
+  a.clicar("ciclo", { v: "anual" });
+  a.clicar("plSel", { v: "solidario" });
+  assert.match(tela(a), /recursos do Solidário liberam na hora.*teste grátis continua até/);
+  assert.doesNotMatch(tela(a), /A troca vale no fim do teste grátis/);
+  a.clicar("plTroca");
+  assert.match(modal(a), /recursos do Solidário liberam na hora/);
+  a.clicar("plTrocaOk");
+  assert.equal(r(a, "S.plano"), "solidario");
+  assert.equal(r(a, "emTeste()"), true);
+  a.clicar("planos");
+  a.clicar("plSel", { v: "basico" });
+  assert.match(tela(a), /A troca vale no fim do teste grátis/);
+});
+
+test("Impacto · extrato distingue piscina, bike parada e distância estimada", () => {
+  const a = novo();
+  cardio(a, "natacao", 18, () => {
+    a.clicar("runPiscTam", { v: "50" });
+    for (let i = 0; i < 10; i++) a.clicar("runPis", { v: "1" });
+  });
+  cardio(a, "bike", 22, () => a.clicar("runModo", { v: "indoor" }));
+  cardio(a, "corrida", 15);
+  a.clicar("ir", { v: "impacto" });
+  assert.match(tela(a), /Nado contínuo<small>[^<]+piscinas registradas/);
+  assert.match(tela(a), /Pedal contínuo<small>[^<]+tempo de bike parada/);
+  assert.match(tela(a), /Corrida leve<small>[^<]+distância estimada/);
+  assert.equal((tela(a).match(/distância estimada/g) || []).length, 1);
+});
+
+test("Dados exportados · semana traz ordem, fichas e alarmes com nomes legíveis", () => {
+  let a = novo();
+  const hoje = String(r(a, "HOJE_D"));
+  r(a, "S.semana = { [HOJE_D]: ['pilates', 'corrida'] }; salvar(); desenhar(true)");
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("semOpen");
+  a.clicar("semDia", { i: hoje });
+  a.clicar("semTrMenu", { i: hoje, k: "pilates" });
+  a.clicar("semEscolhe", { i: hoje, k: "pilates", v: "t-pilates" });
+  a.clicar("semAl", { d: hoje, v: "pilates" });
+  a.preencher({ f: "semh", d: hoje, v: "pilates" }, "18:30");
+  a.clicar("semSalva");
+  a = a.recarregar();
+  const dia = JSON.parse(r(a, "JSON.stringify(dadosLegiveis().minhaSemana[DIAS_L[HOJE_D]])"));
+  assert.deepEqual(dia, [
+    { atividade: "Pilates", treino: "Pilates solo", alarme: "18:30" },
+    { atividade: "Corrida / caminhada", treino: "Corrida leve", alarme: null }
+  ]);
+});

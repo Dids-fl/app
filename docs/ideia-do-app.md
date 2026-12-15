@@ -308,6 +308,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **Agendamento, edições e sessões parciais (12/12/2026):** Desfazer restaura somente o exercício ou agendamento afetado. Rever os mesmos dias no cadastro preserva a semana, e desmarcar e remarcar conserva a posição e o horário. É possível guardar séries de uma sessão parcial sem alterar a meta ou o pote. A ficha valida carga, sugere nomes ainda livres e o retorno de Planos respeita a aba de origem.
 - **Registro de séries e coerência entre telas (12/12/2026):** editar uma série feita pede novo registro e o histórico ignora valores antigos inválidos. O Pote explica o teste grátis, a ficha pulada perde o selo Hoje, cópias ganham nomes distintos e remarcar várias modalidades mantém a ordem da agenda.
 - **Correções da jornada geral (14/12/2026):** piscina e águas abertas acumulam tempo separadamente. O valor já separado para a ONG é preservado ao trocar de plano ou ajustar a meta do mês. A exportação inclui a medição confirmada das sessões de cardio registradas.
+- **Nova rodada de fluxos (14/12/2026):** modos de bicicleta têm medições próprias e a finalização oferece rever os dados do outro modo. O próximo alarme ignora horários já passados hoje. A tela de planos distingue liberação imediata de recursos da primeira cobrança. Extrato identifica como o treino foi medido e a semana exportada inclui fichas e alarmes.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

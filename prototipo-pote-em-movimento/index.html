@@ -1545,14 +1545,23 @@ const MODOS_C = { natacao: [["piscina", "Piscina"], ["aberta", "Águas abertas"]
 const cModo = (k, r = S.run) => r?.modo || (MODOS_C[k] ? MODOS_C[k][0][0] : "");
 const cRegra = (k, r = S.run) => k === "bike" && cModo(k, r) === "indoor" ? { ...CARDIO.bike, tempo: true, min: 1200 } : CARDIO[k];
 const naPiscina = (k, r = S.run) => k === "natacao" && cModo(k, r) === "piscina";
-// A natação mede piscina e águas abertas separadamente, inclusive quando se volta ao modo anterior.
-const tempoNoModo = (k, t, r = S.run) => k === "natacao" && r?.temposModo
+// Cada modo acumula seu próprio tempo, inclusive ao voltar ao modo anterior.
+const tempoNoModo = (k, t, r = S.run) => MODOS_C[k] && r?.temposModo
   ? (r.temposModo[cModo(k, r)] || 0) + Math.max(0, t - r.inicioModo)
   : t;
-const cDist = (k, t, r = S.run) => naPiscina(k, r) ? (r?.m0 || 0) + (r?.pisc || 25) * (r?.voltas || 0) : runCalc(tempoNoModo(k, t, r)).m;
-const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(t) : k === "natacao" ? String(Math.round(m)) : km2(m);
+const cDist = (k, t, r = S.run) => {
+  if (cRegra(k, r).tempo) return 0;
+  if (naPiscina(k, r)) return (r?.m0 || 0) + (r?.pisc || 25) * (r?.voltas || 0);
+  return runCalc(tempoNoModo(k, t, r)).m;
+};
+const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(tempoNoModo(k, t)) : k === "natacao" ? String(Math.round(m)) : km2(m);
 const cUn = k => cRegra(k).tempo ? "min" : k === "natacao" ? "m" : "km";
-const cRitmo = (k, t, m) => k === "natacao" ? (m >= 25 && tempoNoModo(k, t) >= 20 ? mmss(tempoNoModo(k, t) / (m / 100)) : "–") : k === "bike" ? (t > 20 && m > 20 ? (m / 1000 / (t / 3600)).toFixed(1).replace(".", ",") : "–") : ritmoV(t, m);
+const cRitmo = (k, t, m) => {
+  const tempo = tempoNoModo(k, t);
+  if (k === "natacao") return m >= 25 && tempo >= 20 ? mmss(tempo / (m / 100)) : "–";
+  if (k === "bike") return tempo > 20 && m > 20 ? (m / 1000 / (tempo / 3600)).toFixed(1).replace(".", ",") : "–";
+  return ritmoV(tempo, m);
+};
 const cRitmoUn = k => k === "natacao" ? "min/100 m" : k === "bike" ? "km/h" : "min/km";
 /* mínimo de cada atividade em todos os modos, para os Termos e a lista de treinos */
 const cMinTodos = k => k === "bike" ? `${cMinTx(k, CARDIO.bike)} na rua ou 20 min na bike parada` : k === "natacao" ? `${cMinTx(k, CARDIO.natacao)}, na piscina ou em águas abertas` : cMinTx(k, CARDIO[k]);
@@ -1563,7 +1572,7 @@ const regrasContagem = () => [`Academia, Pilates e Funcional: todas as séries d
 /* natação na piscina: menos de 1 min por 100 m não é um ritmo possível; a sessão só conta depois de conferir as piscinas */
 const ritmoImpossivel = (k, t, m) => naPiscina(k) && m > 0 && tempoNoModo(k, t) < m / 100 * 60;
 const RITMO_IMPOSSIVEL = "Menos de 1 min por 100 m não é um ritmo possível: confira as piscinas marcadas.";
-const cConta = (k, t, m) => { const C = cRegra(k); return C.tempo ? t >= C.min : m >= C.min && !ritmoImpossivel(k, t, m); };
+const cConta = (k, t, m) => { const C = cRegra(k); return C.tempo ? tempoNoModo(k, t) >= C.min : m >= C.min && !ritmoImpossivel(k, t, m); };
 const cMinTx = (k, C = cRegra(k)) => { return C.tempo ? `${C.min / 60} min` : C.min >= 1000 ? `${C.min / 1000} km` : `${C.min} m`; };
 const cExtra = k => k === "corrida" ? "A corrida / caminhada de hoje já foi registrada" : `${CARDIO[k].nome} de hoje já foi registrada`;
 const ritmo = t => (cK() === "corrida" ? (tipoDaSessao() === "corrida" ? 340 : 640) : CARDIO[cK()].ritmo || 400) + 22 * Math.sin(t / 140 + 1.3) + 10 * Math.sin(t / 37 + 2.1);
@@ -1575,10 +1584,11 @@ const ritmoV = (t, m) => m > 20 ? mmss(t / (m / 1000)) : "–";
 let rMetaEst = "";
 const rMeta = (t, m) => {
   const k = cK(), C = cRegra(k);
+  const tempo = tempoNoModo(k, t);
   if (!S.run || !S.run.vale) return `<p class="s p2">${S.run && S.run.extra ? `${cExtra(k)}. Se atingir ${cMinTx(k)}, esta sessão entra no histórico como extra.` : ""}</p>`;
   if (ritmoImpossivel(k, t, m) && m >= C.min) return `<p class="s aviso" role="note">${RITMO_IMPOSSIVEL} A sessão só conta com um ritmo possível.</p>`;
   return cConta(k, t, m) ? `<p class="est co">${I.certo}${emTeste() ? TESTE_SEM_VALOR : proxValor() === 0 ? TETO_SEM_VALOR : `Já conta na semana: ${brl(proxValor())} ${ONGS[ongDoTreino(S.run)].para}`}</p>`
-    : `<p class="s"><b>${C.tempo ? Math.ceil((C.min - t) / 60) + " min" : k === "natacao" ? Math.ceil(C.min - m) + " m" : km2(C.min - m) + " km"}</b> para contar na semana</p><div class="meter" aria-hidden="true"><i style="width:${(C.tempo ? t : m) / C.min * 100}%"></i></div>`;
+    : `<p class="s"><b>${C.tempo ? Math.ceil((C.min - tempo) / 60) + " min" : k === "natacao" ? Math.ceil(C.min - m) + " m" : km2(C.min - m) + " km"}</b> para contar na semana</p><div class="meter" aria-hidden="true"><i style="width:${(C.tempo ? tempo : m) / C.min * 100}%"></i></div>`;
 };
 const ROTA = "M40 150C20 110 30 60 80 44S170 20 214 40 300 46 318 90 290 156 240 168 150 176 104 170 56 176 40 150z";
 /* etapas de cada atividade no padrão da corrida: aparecem antes de iniciar, no mesmo formato da lista da academia */
@@ -1634,7 +1644,7 @@ function corrida() {
     ${runCont() ? '<button class="lk" data-a="runJa">Começar agora</button>' : ""}
     ${MODOS_C[k] ? `<div class="abas" role="group" aria-label="Onde você ${k === "natacao" ? "nada" : "pedala"}">${MODOS_C[k].map(([v, l]) => `<button data-a="runModo" data-v="${v}" aria-pressed="${cModo(k) === v}">${l}</button>`).join("")}</div>` : ""}
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}
-    ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${mmss(t)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
+    ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
     <div class="kpi"><div><span class="s p2">${S.run.temposModo ? "Tempo no modo" : "Tempo"}</span><b id="rt">${mmss(tempoNoModo(k, t))}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
       <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas || S.run?.m0 ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
@@ -1723,7 +1733,12 @@ const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `separados ${ONGS[ks
 function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
   const cert = ks.includes(S.certOng) ? S.certOng : ks.includes(S.ong) ? S.ong : ks[0];
-  const extrato = linhas => `<ul class="extrato">${linhas.map(l => `<li><span class="s">${esc(l.nome)}<small>${l.data}${["run", "bike", "natacao"].includes(l.tipo) ? " · distância estimada" : ""}${ks.length > 1 ? ` · ${ONGS[l.ong].nome}` : ""}</small></span><b class="s din">${brl(l.v)}</b></li>`).join("")}</ul>`;
+  const dadosDoTreino = l => {
+    if (l.modo === "piscina") return " · piscinas registradas";
+    if (l.modo === "indoor") return " · tempo de bike parada";
+    return l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? " · distância estimada" : "";
+  };
+  const extrato = linhas => `<ul class="extrato">${linhas.map(l => `<li><span class="s">${esc(l.nome)}<small>${l.data}${dadosDoTreino(l)}${ks.length > 1 ? ` · ${ONGS[l.ong].nome}` : ""}</small></span><b class="s din">${brl(l.v)}</b></li>`).join("")}</ul>`;
   return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">Novembro</h2>
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
@@ -1786,10 +1801,11 @@ function alMotivo(c = S) {
   if (c.lemb?.mudo) return "Alarmes silenciados até 21/11.";
   if (semN() >= metaSemAtual()) return "Semana cumprida: os alarmes voltam na segunda.";
   const pl = semPlano(c);
-  for (let j = 0; j < 7; j++) {
-    const d = (HOJE_D + j) % 7;
+  const agora = new Date(), horaAtual = `${dd(agora.getHours())}:${dd(agora.getMinutes())}`;
+  for (let j = 0; j <= DIAS.length; j++) {
+    const d = (HOJE_D + j) % DIAS.length;
     const alarmes = pl[d].filter(k => pendenteNoDia(k, j))
-      .map(k => ({ k, hora: alDe(d, k, c) })).filter(a => a.hora);
+      .map(k => ({ k, hora: alDe(d, k, c) })).filter(a => a.hora && (j > 0 || a.hora >= horaAtual));
     const primeiro = alarmes.sort((a, b) => a.hora.localeCompare(b.hora))[0];
     if (primeiro) return `Próximo alarme: ${j ? DIAS_L[d] : "hoje"}, ${dd(9 + HOJE_D + j)}/11, às ${primeiro.hora} (${ativCurto(primeiro.k).toLowerCase()}).`;
   }
@@ -1864,7 +1880,9 @@ const dadosLegiveis = () => {
     plano: S.ob ? { nome: P().nome, ciclo: S.ciclo, testeGratisAte: emTeste() ? FIM_TESTE : null, trocaAgendada: S.troca ? `${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : null, renovacaoCancelada: !!S.cancel } : null,
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
-    minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(ativNome)])),
+    minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(k => ({
+      atividade: ativNome(k), treino: trDoDia(k, i)?.nome ?? null, alarme: alDe(i, k) || null
+    }))])),
     treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null,
       ...(n.t == null ? {} : { duracaoSegundos: n.t }), ...(n.m == null ? {} : { distanciaMetros: n.m }),
       ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
@@ -1880,7 +1898,13 @@ function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano), ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo), meta = qTot(ob ? S.q : S.prox);
   const igual = !ob && sel === S.plano && ci === S.ciclo, x = PLANOS[sel];
   const preco = precoPlano(x, ci);
-  return `<h1 tabindex="-1">${ob ? "Escolha seu plano" : "Planos"}</h1><p class="p2 mt">${ob ? "O teste grátis dura 7 dias. Os treinos do teste contam para a meta e não geram valor para a ONG." : `Hoje: ${P().nome} ${S.ciclo}. ${emTeste() ? `A troca vale no fim do teste grátis, em ${FIM_TESTE}, quando começa a cobrança.` : `A troca vale na renovação, em ${renova()}.`}`}</p>
+  const vigenciaAtual = emTeste() ? ` Teste grátis até ${FIM_TESTE}.` : ` Renovação em ${renova()}.`;
+  const vigencia = sobe(sel)
+    ? emTeste() ? ` Os recursos do ${x.nome} liberam na hora. O teste grátis continua até ${FIM_TESTE}, quando começa a cobrança.`
+      : ` Os recursos do ${x.nome} liberam na hora.`
+    : emTeste() ? ` A troca vale no fim do teste grátis, em ${FIM_TESTE}, quando começa a cobrança.`
+      : ` A troca vale na renovação, em ${renova()}.`;
+  return `<h1 tabindex="-1">${ob ? "Escolha seu plano" : "Planos"}</h1><p class="p2 mt">${ob ? "O teste grátis dura 7 dias. Os treinos do teste contam para a meta e não geram valor para a ONG." : `Hoje: ${P().nome} ${S.ciclo}.${igual ? vigenciaAtual : vigencia}`}</p>
     ${ob ? "" : avisoTrocaAgendada()}
     <div class="esc" role="radiogroup" aria-label="Cobrança">${[["mensal", "Mensal"], ["anual", "Anual"]].map(([k, l]) => `<button ${attrsRadio(ci === k)} aria-pressed="${ci === k}" data-a="ciclo" data-v="${k}">${l}</button>`).join("")}</div>
     <div role="radiogroup" aria-label="Plano">${["solidario", "pro", "basico"].map((k, j) => { const p = PLANOS[k], on = sel === k; return `<button class="plano" ${attrsRadio(on)} data-a="plSel" data-v="${k}">
@@ -3209,15 +3233,13 @@ const AC = {
   runModo(d) {
     const r = S.run, modo = r && MODOS_C[r.k]?.find(([v]) => v === d.v);
     if (!modo || d.v === cModo(r.k)) return;
-    if (r.k === "natacao") {
-      const t = tempoRun(), anterior = cModo(r.k), tempo = tempoNoModo(r.k, t);
-      r.temposModo ||= {};
-      r.temposModo[anterior] = tempo;
-      r.inicioModo = t;
-    }
+    const t = tempoRun(), anterior = cModo(r.k), tempo = tempoNoModo(r.k, t);
+    r.temposModo ||= {};
+    r.temposModo[anterior] = tempo;
+    r.inicioModo = t;
     r.modo = d.v;
     desenhar();
-    dizer(r.k === "natacao" ? modo[1] + ". Cada modo tem sua própria medição." : modo[1]);
+    dizer(modo[1] + ". Cada modo tem sua própria medição.");
   },
   runPis(d) { const r = S.run; if (!naPiscina(r?.k, r)) return;
     /* sem piscinas no tamanho atual, "Tirar 1" desfaz a última do tamanho anterior */
@@ -3263,11 +3285,13 @@ const AC = {
     const t = tempoRun(), k = cK(), m = cDist(k, t), C = cRegra(k), pisc = S.run.pisc || 25;
     const ong = ongDoTreino(S.run), teste = emTeste(), valor = teste ? 0 : proxValor();
     const feito = cFeita(k), ok = cConta(k, t, m), conta = ok && !feito;
-    const extra = ok && feito;
-    const parcial = !ok && (t >= 60 || (S.run.etapa || 0) > 0 || m > 0);
-    const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como sessão parcial: entra no histórico, e a meta e o pote ficam iguais." : "Ainda não há o que guardar desta sessão."}`
+    const extra = ok && feito, tempo = tempoNoModo(k, t), modo = cModo(k);
+    const outro = MODOS_C[k]?.find(([v]) => v !== modo && (
+      S.run.temposModo?.[v] > 0 || (k === "natacao" && v === "piscina" && (S.run.voltas || S.run.m0))
+    ));
+    const parcial = !ok && (tempo >= 60 || m > 0 || (!outro && S.run.etapa > 0));
+    const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como sessão parcial: entra no histórico, e a meta e o pote ficam iguais." : outro ? "Ainda não há uma medição para guardar neste modo." : "Ainda não há o que guardar desta sessão."}`
       : extra ? "A sessão extra entra no histórico. A meta e o pote ficam iguais." : "";
-    const tempo = tempoNoModo(k, t), modo = cModo(k);
     const medida = C.tempo ? mmss(tempo) + (k === "bike" ? " de bike parada" : "") : naPiscina(k)
       ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m${S.run.m0 ? `, mais ${S.run.m0} m antes da troca` : ""}) em ${mmss(tempo)}`
       : `${k === "natacao" ? Math.round(m) + " m" : km2(m) + " km"} em ${mmss(tempo)}`;
@@ -3277,9 +3301,16 @@ const AC = {
     T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial, medicao };
     const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? TETO_SEM_VALOR : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
     abrir(`Finalizar ${k === "corrida" ? `a ${tipoDaSessao()}` : C.nome.toLowerCase()}?`, `
-      <p class="mt">${medida}. ${msg}</p><p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>
+      <p class="mt">${medida}. ${msg}</p>
+      ${outro ? `<p class="s p2 mt">Também há dados em ${outro[1]}. O registro guarda a medição do modo escolhido.</p><button class="btn b2 mt" data-a="runReverModo" data-v="${outro[0]}">Rever ${outro[1]}</button>`
+        : '<p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>'}
       ${ok ? '<button class="btn" data-a="runOk">Finalizar e registrar</button><button class="btn b2" data-a="fechar">Voltar ao treino</button>'
         : `${parcial ? '<button class="btn" data-a="runOk" data-v="parcial">Salvar sessão parcial</button>' : ""}<button class="btn b2" data-a="fechar">Voltar ao treino</button><button class="btn er" data-a="runOk">Encerrar sem registrar</button>${parcial ? '<p class="s p2 mt">Encerrar sem registrar apaga esta sessão, inclusive as etapas marcadas.</p>' : ""}`}`);
+  },
+  runReverModo(d) {
+    if (!S.run || T.runFim?.sessao !== S.run || !MODOS_C[S.run.k]?.some(([v]) => v === d.v)) return;
+    AC.runModo(d);
+    AC.runFim();
   },
   runOk(d = {}) {
     const r = T.runFim;
