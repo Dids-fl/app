@@ -464,7 +464,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .aviso svg,p.s.p2.mt2>svg,.teste-aviso>svg{width:18px;height:18px;flex:none;vertical-align:-3px;margin-right:4px}
 /* aviso com Desfazer */
 .toast:not([hidden]){display:flex;align-items:center;gap:var(--e3)}
-.toast button{margin-left:auto;min-height:44px;padding:0 var(--e2);color:inherit;font-weight:var(--p-medio);text-decoration:underline;text-underline-offset:3px}
+.toast button{margin-left:auto;min-height:48px;padding:0 var(--e2);color:inherit;font-weight:var(--p-medio);text-decoration:underline;text-underline-offset:3px}
 /* treinos salvos e recomendados: o marcador diz de onde veio cada um */
 .ts{background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);padding:var(--e3) var(--e4) var(--e4);margin-top:var(--e3)}
 .ts.r{border-style:dashed;border-color:var(--bfun)}
@@ -658,6 +658,9 @@ pre.placa{white-space:pre-wrap;font:.8125rem/1.45 ui-monospace,Consolas,monospac
 .lcat small{display:block;font-size:var(--t-s);color:var(--txt2)}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:5;max-width:420px;margin:0 auto;padding:var(--e3) var(--e4);border-radius:var(--r-pilula);background:var(--txt);color:var(--fundo);font-size:var(--t-s);font-weight:var(--p-medio);box-shadow:var(--sombra)}
 .toast[hidden]{display:none}
+.toast{pointer-events:none}
+.toast button{pointer-events:auto}
+.tr .an .vz{font-style:normal;font-weight:var(--p-forte);font-size:var(--t-m)}
 nav{display:flex;border-top:1px solid var(--borda);background:var(--sup);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav[hidden]{display:none}
 nav button{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e1);border-radius:var(--r-medio);font-size:min(.75rem,14px);font-weight:var(--p-medio);color:var(--txt2)}
@@ -1542,8 +1545,8 @@ function exercicio(x, e) {
     ${x.desc ? `<p class="dsc">${I.relogio}Descanso: ${descTx(x.desc)}</p>` : ""}
     <div class="tr th" aria-hidden="true"><span>Série</span><span>Anterior</span><span>${x.so ? "" : "kg"}</span><span>${x.tempo ? "Seg" : "Reps"}</span><span></span></div>
     ${ss.map((q, j) => { const a = antDe(x)?.[j], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
-      return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><span class="n">${j + 1}</span><span class="an">${a ? (x.so ? a[1] : `${kgf(a[0])} × ${a[1]}`) : "—"}</span>
-        ${x.so ? `<span class="an">—</span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.kg)}"${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true"' : ""}>`}
+      return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><span class="n">${j + 1}</span><span class="an">${a ? (x.so ? a[1] : `${kgf(a[0])} × ${a[1]}`) : `<i class="vz" aria-hidden="true">·</i>`}</span>
+        ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.kg)}"${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true"' : ""}>`}
         <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true"' : ""}>
         <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>`; }).join("")}
     ${er ? `<p class="erro" role="alert">${er}</p>` : ""}</section>`;
