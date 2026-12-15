@@ -962,7 +962,8 @@ const ler = () => {
       const atuais = { ...metasAtuais(), x: { ...S.mods } };
       S.prox = qTot(atuais) >= META_MINIMA ? atuais : zero().prox;
     }
-    if (limparPendente) salvar();
+    const valoresFixados = S.ob && fixarLancamentos();
+    if (limparPendente || valoresFixados) salvar();
   } catch (e) {}
 };
 const salvar = () => {
@@ -970,7 +971,7 @@ const salvar = () => {
   try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {}
 };
 const P = () => PLANOS[S.plano], TETO = () => P().pote;
-/* treinos do mês somando todas as atividades; a parcela em centavos exatos faz os treinos do mês somarem exatamente o teto do plano */
+/* A parcela usa as condições atuais. Valores registrados ficam congelados no lançamento. */
 const metasAtuais = () => S.metasAtuais || META_EXEMPLO;
 /* nos 7 primeiros dias depois do cadastro, as metas do mês ainda podem ser corrigidas */
 const carencia = () => !!S.ob && !S.contaExemplo && Number.isInteger(S.cadastroD);
@@ -978,11 +979,32 @@ const metaSem = () => metasAtuais().g + metasAtuais().r + modsTot(), nMes = () =
 const emTeste = () => S.testeAte !== null && Date.now() < S.testeAte;
 const TESTE_SEM_VALOR = "No teste grátis, o treino conta para a meta e o pote fica igual.";
 const TETO_SEM_VALOR = "O treino conta para a meta. O pote já atingiu o teto do mês.";
-const centavosAte = k => Math.round(TETO() * 100 * Math.min(1, k / nMes()));
-const parcela = k => (centavosAte(k) - centavosAte(k - 1)) / 100;
-const lancs = () => (S.contaExemplo ? FEITOS : []).map(f => ({ data: f[0], nome: f[1], tipo: f[2], ong: S.ong0 }))
-  .concat(S.novos.filter(n => !n.teste && !n.extra && !n.manual)).map((l, i) => ({ ...l, v: parcela(i + 1) })).filter(l => l.v > 0);
-const pote = (k) => +lancs().filter(l => !k || l.ong === k).reduce((a, l) => a + l.v, 0).toFixed(2);
+const centavosAte = k => Math.round(TETO() * 100 * k / Math.max(1, nMes()));
+const parcelaEmCentavos = k => centavosAte(k) - centavosAte(k - 1);
+const novosComLancamento = () => S.novos.filter(n => !n.teste && !n.extra && !n.manual);
+const exemplosDoPote = () => S.contaExemplo ? FEITOS : [];
+const centavosAntigos = i => i < nMes() ? parcelaEmCentavos(i + 1) : 0;
+function fixarLancamentos() {
+  const exemplos = exemplosDoPote();
+  let mudou = false;
+  if (exemplos.length && !S.centavosExemplo) {
+    S.centavosExemplo = exemplos.map((_, i) => centavosAntigos(i));
+    mudou = true;
+  }
+  novosComLancamento().forEach((n, i) => {
+    if (n.centavos !== undefined) return;
+    n.centavos = centavosAntigos(exemplos.length + i);
+    mudou = true;
+  });
+  return mudou;
+}
+const lancamentosDoMes = () => exemplosDoPote().map((f, i) => ({
+  data: f[0], nome: f[1], tipo: f[2], ong: S.ong0, centavos: S.centavosExemplo?.[i] ?? centavosAntigos(i)
+})).concat(novosComLancamento().map((n, i) => ({
+  ...n, centavos: n.centavos ?? centavosAntigos(exemplosDoPote().length + i)
+})));
+const lancs = () => lancamentosDoMes().filter(l => l.centavos > 0).map(l => ({ ...l, v: l.centavos / 100 }));
+const pote = k => lancamentosDoMes().reduce((a, l) => a + (!k || l.ong === k ? l.centavos : 0), 0) / 100;
 const feitosSem = (tipo, extras = true) => exSem(tipo) + S.novos.filter(n => n.tipo === tipo && (extras || !n.extra)).length;
 const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
 const gymHoje = () => S.novos.some(n => n.tipo === "gym" && !n.parcial), runFeita = () => S.novos.some(n => n.tipo === "run" && !n.parcial);
@@ -1022,7 +1044,12 @@ const seqAnt = () => S.contaExemplo && P().prot ? 5 : 0;
 /* a semana atual entra na sequência quando a meta dela é cumprida */
 const seq = () => seqAnt() + (S.ob && !S.pausa && semN() >= metaSemAtual() && metaSemAtual() > 0 ? 1 : 0);
 const ptsSem = () => 50 * (exSem() + S.novos.filter(n => !n.extra).length);
-const proxValor = () => parcela(lancs().length + 1);
+const proxValor = () => {
+  const lancamentos = lancamentosDoMes();
+  const saldo = lancamentos.reduce((a, l) => a + l.centavos, 0);
+  const disponivel = Math.max(0, Math.round(TETO() * 100) - saldo);
+  return Math.min(disponivel, parcelaEmCentavos(lancamentos.length + 1)) / 100;
+};
 const ongDoTreino = treino => treino?.ong || S.ong;
 const metaDaAtivCumprida = k => ativFeitas(k) >= ativMeta(k);
 const META_ATIV_CUMPRIDA = "A meta da modalidade já foi atingida.";
@@ -1040,15 +1067,17 @@ function encerraFicha(msg) {
   S.wk = S.rest = S.ptG = null;
   S.tela = "inicio"; desenhar(true); dizer(msg);
 }
-function registraTreino(nome, tipo, ong, teste = emTeste()) {
+function registraTreino(nome, tipo, ong, teste = emTeste(), medicao = {}) {
   const k = tipo === "gym" ? "academia" : tipo === "run" ? "corrida" : tipo;
   if (feitoHoje(k)) {
-    S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo, ong, teste, emPausa: !!S.pausa, extra: true });
+    S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo, ong, teste, emPausa: !!S.pausa, extra: true, ...medicao });
     S.ultimoTreino = { nome, valor: 0, ong, extra: true };
     return "Sessão extra registrada. A meta e o pote ficam iguais.";
   }
+  fixarLancamentos();
   const valor = teste ? 0 : proxValor(), metaCumprida = metaDaAtivCumprida(k);
-  S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo, ong, teste, emPausa: !!S.pausa });
+  S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo, ong, teste, emPausa: !!S.pausa,
+    centavos: Math.round(valor * 100), ...medicao });
   S.ultimoTreino = { nome, valor, ong, teste, metaCumprida };
   return `Treino registrado. ${impactoDoTreino(teste, valor, ong, metaCumprida)}`;
 }
@@ -1186,8 +1215,8 @@ const qTot = q => q.g + q.r + MODS.reduce((a, m) => a + ((q.x || {})[m.k] || 0),
 const estimativaPorTreino = (plano, total, semanas) => brl(plano.pote / (total * semanas));
 /* o total do mês vem primeiro: o teto é o mesmo com qualquer meta, e cada treino é uma fatia dele */
 const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} separa até <b>${brl(plano.pote)} por mês</b> para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa até ${estimativaPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
-ler();
 const modsTot = () => MODS.reduce((a, m) => a + ((S.mods || {})[m.k] || 0), 0);
+ler();
 /* "2 de academia, 1 de corrida e 1 de pilates" */
 const metasTx = (g, r, x = {}) => { const l = [[g, "academia"], [r, "corrida / caminhada"]].concat(MODS.map(m => [x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => `${a[0]} de ${a[1]}`);
   return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "nenhuma"; };
@@ -1516,10 +1545,14 @@ const MODOS_C = { natacao: [["piscina", "Piscina"], ["aberta", "Águas abertas"]
 const cModo = (k, r = S.run) => r?.modo || (MODOS_C[k] ? MODOS_C[k][0][0] : "");
 const cRegra = (k, r = S.run) => k === "bike" && cModo(k, r) === "indoor" ? { ...CARDIO.bike, tempo: true, min: 1200 } : CARDIO[k];
 const naPiscina = (k, r = S.run) => k === "natacao" && cModo(k, r) === "piscina";
-const cDist = (k, t, r = S.run) => naPiscina(k, r) ? (r?.m0 || 0) + (r?.pisc || 25) * (r?.voltas || 0) : runCalc(t).m;
+// A natação mede piscina e águas abertas separadamente, inclusive quando se volta ao modo anterior.
+const tempoNoModo = (k, t, r = S.run) => k === "natacao" && r?.temposModo
+  ? (r.temposModo[cModo(k, r)] || 0) + Math.max(0, t - r.inicioModo)
+  : t;
+const cDist = (k, t, r = S.run) => naPiscina(k, r) ? (r?.m0 || 0) + (r?.pisc || 25) * (r?.voltas || 0) : runCalc(tempoNoModo(k, t, r)).m;
 const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(t) : k === "natacao" ? String(Math.round(m)) : km2(m);
 const cUn = k => cRegra(k).tempo ? "min" : k === "natacao" ? "m" : "km";
-const cRitmo = (k, t, m) => k === "natacao" ? (m >= 25 && t >= 20 ? mmss(t / (m / 100)) : "–") : k === "bike" ? (t > 20 && m > 20 ? (m / 1000 / (t / 3600)).toFixed(1).replace(".", ",") : "–") : ritmoV(t, m);
+const cRitmo = (k, t, m) => k === "natacao" ? (m >= 25 && tempoNoModo(k, t) >= 20 ? mmss(tempoNoModo(k, t) / (m / 100)) : "–") : k === "bike" ? (t > 20 && m > 20 ? (m / 1000 / (t / 3600)).toFixed(1).replace(".", ",") : "–") : ritmoV(t, m);
 const cRitmoUn = k => k === "natacao" ? "min/100 m" : k === "bike" ? "km/h" : "min/km";
 /* mínimo de cada atividade em todos os modos, para os Termos e a lista de treinos */
 const cMinTodos = k => k === "bike" ? `${cMinTx(k, CARDIO.bike)} na rua ou 20 min na bike parada` : k === "natacao" ? `${cMinTx(k, CARDIO.natacao)}, na piscina ou em águas abertas` : cMinTx(k, CARDIO[k]);
@@ -1528,7 +1561,7 @@ const EXTRA_TX = "Já contou hoje. Outro treino desta atividade hoje entra no hi
 const regrasContagem = () => [`Academia, Pilates e Funcional: todas as séries do treino registradas e um tempo mínimo de pelo menos ${PISO_FICHA / 60} min, mostrado na tela do treino (no Corpo todo B padrão, ${Math.ceil(tMinDe("academia") / 60)} min). Funcional também conta como aula guiada, com ${AULA_MIN / 60} min ou mais`]
   .concat(Object.keys(CARDIO).map(k => `${ativCurto(k)}: ${CARDIO[k].tempo ? `${cMinTx(k, CARDIO[k])} ou mais de aula` : `a partir de ${cMinTodos(k)}`}`)).join(". ") + ". Abaixo do mínimo, a sessão pode ser salva como parcial: entra no histórico, mas não conta para a meta nem para o pote. Cada atividade conta uma vez por dia: um segundo treino da mesma atividade no mesmo dia vira sessão extra, que entra no histórico sem mudar a meta nem o pote.";
 /* natação na piscina: menos de 1 min por 100 m não é um ritmo possível; a sessão só conta depois de conferir as piscinas */
-const ritmoImpossivel = (k, t, m) => naPiscina(k) && m > 0 && t < m / 100 * 60;
+const ritmoImpossivel = (k, t, m) => naPiscina(k) && m > 0 && tempoNoModo(k, t) < m / 100 * 60;
 const RITMO_IMPOSSIVEL = "Menos de 1 min por 100 m não é um ritmo possível: confira as piscinas marcadas.";
 const cConta = (k, t, m) => { const C = cRegra(k); return C.tempo ? t >= C.min : m >= C.min && !ritmoImpossivel(k, t, m); };
 const cMinTx = (k, C = cRegra(k)) => { return C.tempo ? `${C.min / 60} min` : C.min >= 1000 ? `${C.min / 1000} km` : `${C.min} m`; };
@@ -1602,7 +1635,7 @@ function corrida() {
     ${MODOS_C[k] ? `<div class="abas" role="group" aria-label="Onde você ${k === "natacao" ? "nada" : "pedala"}">${MODOS_C[k].map(([v, l]) => `<button data-a="runModo" data-v="${v}" aria-pressed="${cModo(k) === v}">${l}</button>`).join("")}</div>` : ""}
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}
     ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${mmss(t)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
-    <div class="kpi"><div><span class="s p2">Tempo</span><b id="rt">${mmss(t)}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
+    <div class="kpi"><div><span class="s p2">${S.run.temposModo ? "Tempo no modo" : "Tempo"}</span><b id="rt">${mmss(tempoNoModo(k, t))}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
       <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas || S.run?.m0 ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
       <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m${S.run?.m0 ? `, mais ${S.run.m0} m antes da troca de piscina` : ""}. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
@@ -1832,7 +1865,9 @@ const dadosLegiveis = () => {
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
     minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(ativNome)])),
-    treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null, parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
+    treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null,
+      ...(n.t == null ? {} : { duracaoSegundos: n.t }), ...(n.m == null ? {} : { distanciaMetros: n.m }),
+      ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
     meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => itInfo(t.pk, it).nome) })),
     dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
     preferencias: { tomDoPorquinho: S.tom, aparencia: S.tema, pausa: S.pausa || null }
@@ -2844,7 +2879,7 @@ setInterval(() => {
     const et = $("#etapa-tempo"); if (et) { const tx = etapaTempoTx(); if (tx && et.textContent !== tx) { if (/concluído/.test(tx) && !/concluído/.test(et.textContent)) dizer(tx); et.textContent = tx; } }
     if (kmAntes >= 0 && k > kmAntes && !cRegra(kc).tempo && kc !== "natacao") dizer(`Km ${k} concluído em ${mmss(c.sp[k - 1])}`); kmAntes = k;
     const ki = $("#kmi"); if (ki) ki.textContent = km2(c.m);
-    const d = $("#rd"), po = (id, v) => { const e = $(id); if (e) e.textContent = v; }; if (d) { d.textContent = cMostra(kc, t, m); po("#rt", mmss(t)); po("#rp", cRitmo(kc, t, m)); po("#rk", ritmoV(c.resto, c.m % 1000)); const mt = $("#rmeta"), mh = rMeta(t, m); if (mt && mh !== rMetaEst) { if (cConta(kc, t, m) && rMetaEst.includes("para contar")) dizer("Já conta na semana"); mt.innerHTML = rMetaEst = mh; } const rf = $("#rf"); if (rf) rf.setAttribute("stroke-dasharray", `${Math.min(100, m / LAP * 100)} 200`); }
+    const d = $("#rd"), po = (id, v) => { const e = $(id); if (e) e.textContent = v; }; if (d) { d.textContent = cMostra(kc, t, m); po("#rt", mmss(tempoNoModo(kc, t))); po("#rp", cRitmo(kc, t, m)); po("#rk", ritmoV(c.resto, c.m % 1000)); const mt = $("#rmeta"), mh = rMeta(t, m); if (mt && mh !== rMetaEst) { if (cConta(kc, t, m) && rMetaEst.includes("para contar")) dizer("Já conta na semana"); mt.innerHTML = rMetaEst = mh; } const rf = $("#rf"); if (rf) rf.setAttribute("stroke-dasharray", `${Math.min(100, m / LAP * 100)} 200`); }
   }
 }, 500);
 
@@ -3171,7 +3206,19 @@ const AC = {
       if (d.v === "-1") $("#etapa-atual")?.focus();
     } else $("#etapa-feita")?.focus();
   },
-  runModo(d) { const r = S.run; if (!r || !MODOS_C[r.k] || !MODOS_C[r.k].some(([v]) => v === d.v)) return; r.modo = d.v; desenhar(); dizer(MODOS_C[r.k].find(([v]) => v === d.v)[1]); },
+  runModo(d) {
+    const r = S.run, modo = r && MODOS_C[r.k]?.find(([v]) => v === d.v);
+    if (!modo || d.v === cModo(r.k)) return;
+    if (r.k === "natacao") {
+      const t = tempoRun(), anterior = cModo(r.k), tempo = tempoNoModo(r.k, t);
+      r.temposModo ||= {};
+      r.temposModo[anterior] = tempo;
+      r.inicioModo = t;
+    }
+    r.modo = d.v;
+    desenhar();
+    dizer(r.k === "natacao" ? modo[1] + ". Cada modo tem sua própria medição." : modo[1]);
+  },
   runPis(d) { const r = S.run; if (!naPiscina(r?.k, r)) return;
     /* sem piscinas no tamanho atual, "Tirar 1" desfaz a última do tamanho anterior */
     if (Number(d.v) < 0 && !r.voltas && r.m0) { r.m0 = Math.max(0, r.m0 - (r.piscAnt || 25)); desenhar(); dizer(`${cDist(r.k, 0)} m no total`); return; }
@@ -3220,11 +3267,17 @@ const AC = {
     const parcial = !ok && (t >= 60 || (S.run.etapa || 0) > 0 || m > 0);
     const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como sessão parcial: entra no histórico, e a meta e o pote ficam iguais." : "Ainda não há o que guardar desta sessão."}`
       : extra ? "A sessão extra entra no histórico. A meta e o pote ficam iguais." : "";
-    T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial };
-    const medicao = C.tempo ? `${mmss(t)}${k === "bike" ? " de bike parada" : ""}` : naPiscina(k) ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m${S.run.m0 ? `, mais ${S.run.m0} m antes da troca` : ""}) em ${mmss(t)}` : k === "natacao" ? `${Math.round(m)} m em ${mmss(t)}` : `${km2(m)} km em ${mmss(t)}`;
+    const tempo = tempoNoModo(k, t), modo = cModo(k);
+    const medida = C.tempo ? mmss(tempo) + (k === "bike" ? " de bike parada" : "") : naPiscina(k)
+      ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m${S.run.m0 ? `, mais ${S.run.m0} m antes da troca` : ""}) em ${mmss(tempo)}`
+      : `${k === "natacao" ? Math.round(m) + " m" : km2(m) + " km"} em ${mmss(tempo)}`;
+    const medicao = { medida, t: Math.floor(tempo), etapas: S.run.etapa || 0 };
+    if (modo) medicao.modo = modo;
+    if (!C.tempo) medicao.m = Math.round(m);
+    T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial, medicao };
     const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? TETO_SEM_VALOR : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
     abrir(`Finalizar ${k === "corrida" ? `a ${tipoDaSessao()}` : C.nome.toLowerCase()}?`, `
-      <p class="mt">${medicao}. ${msg}</p><p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>
+      <p class="mt">${medida}. ${msg}</p><p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>
       ${ok ? '<button class="btn" data-a="runOk">Finalizar e registrar</button><button class="btn b2" data-a="fechar">Voltar ao treino</button>'
         : `${parcial ? '<button class="btn" data-a="runOk" data-v="parcial">Salvar sessão parcial</button>' : ""}<button class="btn b2" data-a="fechar">Voltar ao treino</button><button class="btn er" data-a="runOk">Encerrar sem registrar</button>${parcial ? '<p class="s p2 mt">Encerrar sem registrar apaga esta sessão, inclusive as etapas marcadas.</p>' : ""}`}`);
   },
@@ -3236,21 +3289,20 @@ const AC = {
       return abrir("Confira o treino novamente", `<p class="mt">A sessão ou o valor mudou. Volte ao treino e reveja a finalização.</p>${FECHAR}`);
     }
     fechaE();
-    const { k, ong, teste, conta, extra } = r, nome = S.run.nome || cNome(k);
+    const { k, ong, teste, conta, extra, medicao } = r, nome = S.run.nome || cNome(k);
     let msg;
     if (conta) {
       const m = MODS.find(q => q.k === k);
       if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
       T.festa = { de: pote() }; vibrar([20, 60, 30]);
-      msg = registraTreino(nome, CARDIO[k].tipo, ong, teste);
+      msg = registraTreino(nome, CARDIO[k].tipo, ong, teste, medicao);
       if (k === "corrida") T.novoR = runSem() - 1;
     } else if (extra) {
-      S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo: CARDIO[k].tipo, ong, teste, emPausa: !!S.pausa, extra });
+      S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo: CARDIO[k].tipo, ong, teste, emPausa: !!S.pausa, extra, ...medicao });
       S.ultimoTreino = { nome, valor: 0, ong, extra };
       msg = "Sessão extra registrada. A meta e o pote ficam iguais.";
     } else if (d.v === "parcial" && r.parcial) {
-      const t = tempoRun();
-      S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo: CARDIO[k].tipo, ong, teste, emPausa: !!S.pausa, extra: true, parcial: true, m: Math.round(cDist(k, t)), t: Math.round(t), etapas: S.run.etapa || 0 });
+      S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo: CARDIO[k].tipo, ong, teste, emPausa: !!S.pausa, extra: true, parcial: true, ...medicao });
       S.ultimoTreino = { nome, valor: 0, ong, extra: true, parcial: true };
       msg = "Sessão parcial salva. A meta e o pote ficam iguais.";
     } else {
@@ -3299,7 +3351,7 @@ const AC = {
   },
   plTrocaOk() {
     fechaE();
-    if (sobe(S.planoSel)) { S.plano = S.planoSel; S.ciclo = S.cicloSel; S.troca = null; S.tela = planosOrigem(); desenhar(true); dizer(`Agora você está no ${P().nome}. Os recursos novos já estão liberados.`); return; }
+    if (sobe(S.planoSel)) { fixarLancamentos(); S.plano = S.planoSel; S.ciclo = S.cicloSel; S.troca = null; S.tela = planosOrigem(); desenhar(true); dizer(`Agora você está no ${P().nome}. Os recursos novos já estão liberados.`); return; }
     S.troca = S.planoSel === S.plano && S.cicloSel === S.ciclo ? null : { plano: S.planoSel, ciclo: S.cicloSel }; S.tela = planosOrigem(); desenhar(true); dizer("Troca agendada");
   },
   restaurar() { abrir("Restaurar compra", `<p class="mt">No app real, procura na loja uma assinatura já paga nesta conta.</p>${FECHAR}`); },
@@ -3316,6 +3368,7 @@ const AC = {
     else { const v = Math.max(0, Math.min(6, (x[d.k] || 0) + +d.v)); if (v) x[d.k] = v; else delete x[d.k]; }
     const erro = totalErr(m.g + m.r + Object.values(x).reduce((a, b) => a + b, 0));
     if (erro) return abrir("Sua meta continua igual", `<p class="mt">${erro}</p>${FECHAR}`);
+    fixarLancamentos();
     S.metasAtuais = m; S.mods = x; desenhar(); dizer(`Metas de novembro: ${metasTx(m.g, m.r, x)} por semana`);
   },
   meta(d) {

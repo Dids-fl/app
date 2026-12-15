@@ -1236,3 +1236,101 @@ test("V · revisão só oferece troca quando existe uma", () => {
   a.clicar("revTroca", { i: "0" });
   assert.match(modal(a), /Com a troca, nenhum item desta sessão usa o joelho/);
 });
+
+test("Natação · trocar de modo não converte tempo da piscina em distância", () => {
+  let a = novo();
+  treino(a, "natacao");
+  a.clicar("runPis", { v: "1" });
+  min(a, 20);
+  a.clicar("runModo", { v: "aberta" });
+  a = a.recarregar();
+  a.clicar("runFim");
+  assert.match(modal(a), /0 m em 0:00/);
+  assert.doesNotMatch(modal(a), /Finalizar e registrar/);
+  a.clicar("fechar");
+  min(a, 5);
+  a.clicar("runModo", { v: "piscina" });
+  a.clicar("runFim");
+  assert.match(modal(a), /25 m .* em 20:00/);
+  a.clicar("fechar");
+  a.clicar("runModo", { v: "aberta" });
+  a.clicar("runFim");
+  assert.match(modal(a), /em 5:00/);
+  assert.doesNotMatch(modal(a), /Finalizar e registrar/);
+  a.clicar("fechar");
+  min(a, 9);
+  a.clicar("runFim");
+  assert.match(modal(a), /Finalizar e registrar/);
+  a.clicar("runOk");
+  assert.equal(r(a, "ativFeitas('natacao')"), 1);
+  assert.equal(r(a, "S.novos[0].t"), 14 * 60);
+});
+
+test("Impacto · mudar do Básico para Pro preserva o lançamento anterior", () => {
+  let a = novo("S.plano = 'basico'");
+  ficha(a, "academia");
+  const valor = r(a, "pote()");
+  assert.equal(valor, 0.14);
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "plano" });
+  a.clicar("planos");
+  a.clicar("plSel", { v: "pro" });
+  a.clicar("plTroca");
+  assert.match(modal(a), /O pote de novembro fica igual/);
+  a.clicar("plTrocaOk");
+  a = a.recarregar();
+  assert.equal(r(a, "S.plano"), "pro");
+  assert.equal(r(a, "pote()"), valor);
+  cardio(a, "bike", 14);
+  assert.equal(r(a, "lancs()[0].v"), valor);
+  assert.ok(r(a, "lancs()[1].v") > valor);
+  regras(a);
+});
+
+test("Impacto · mudar meta preserva valores antigos, inclusive em uma conta migrada", () => {
+  let a = novo("S.cadastroD = HOJE_D");
+  ficha(a, "academia");
+  assert.equal(r(a, "pote()"), 0.29);
+  // Simula a versão anterior, que ainda não guardava centavos por lançamento.
+  r(a, "delete S.novos[0].centavos; salvar()");
+  a = a.recarregar();
+  assert.equal(r(a, "S.novos[0].centavos"), 29);
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "metas" });
+  a.clicar("metaAtual", { k: "r", v: "1" });
+  assert.equal(r(a, "metaSem()"), 8);
+  a.clicar("ir", { v: "impacto" });
+  assert.equal(r(a, "pote()"), 0.29);
+  cardio(a, "bike", 14);
+  assert.equal(r(a, "lancs()[1].v"), 0.25);
+  assert.equal(r(a, "pote()"), 0.54);
+  regras(a);
+});
+
+test("Dados exportados · cardio preserva a medição confirmada em treino válido, extra e parcial", () => {
+  let a = novo();
+  treino(a, "bike");
+  min(a, 12);
+  a.clicar("runFim");
+  assert.match(modal(a), /4,96 km em 12:00/);
+  min(a, 1);
+  a.clicar("runOk");
+  cardio(a, "bike", 22, () => a.clicar("runModo", { v: "indoor" }));
+  treino(a, "natacao");
+  a.clicar("runPis", { v: "1" });
+  min(a, 4);
+  a.clicar("runFim");
+  a.clicar("runOk", { v: "parcial" });
+  a = a.recarregar();
+  const dados = JSON.parse(r(a, "JSON.stringify(dadosLegiveis().treinosRegistrados)"));
+  assert.equal(dados[0].medida, "4,96 km em 12:00");
+  assert.equal(dados[0].duracaoSegundos, 720);
+  assert.equal(dados[0].distanciaMetros, 4957);
+  assert.equal(dados[0].modo, "Na rua");
+  assert.equal(dados[1].extra, true);
+  assert.equal(dados[1].medida, "22:00 de bike parada");
+  assert.equal(dados[1].distanciaMetros, undefined);
+  assert.equal(dados[2].parcial, true);
+  assert.equal(dados[2].distanciaMetros, 25);
+  assert.match(dados[2].medida, /25 m .* em 4:00/);
+});
