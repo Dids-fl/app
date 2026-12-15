@@ -1019,3 +1019,56 @@ test("Agenda · o horário mais cedo vai para o topo de Ordem e alarmes", () => 
   a.clicar("semSalva");
   igual(a, "semPlano()[6].join()", "corrida,pilates,academia");
 });
+test("Personas · Ver plano no aviso do teste abre o Plano no Perfil", () => {
+  const a = novo("S.testeAte = Date.now() + 7 * 86400000;");
+  a.clicar("ir", { v: "inicio" });
+  a.clicar("psAbre", { v: "plano" });
+  igual(a, "S.tela", "perfil");
+  igual(a, "T.ps", "plano");
+});
+test("Personas · o peso da série feita passa para a seguinte vazia", () => {
+  const a = novo();
+  treino(a, "academia");
+  a.preencher({ k: "kg", e: "0", i: "0" }, "20");
+  a.clicar("registrar", { e: "0", i: "0" });
+  igual(a, "S.wk.ser[0][1].kg", "20");
+  a.preencher({ k: "kg", e: "0", i: "1" }, "22,5");
+  a.clicar("registrar", { e: "0", i: "1" });
+  igual(a, "S.wk.ser[0][2].kg", "22,5");
+  igual(a, "S.wk.ser[1][0].kg", "");
+});
+test("Personas · Usar nos outros dias copia o alarme e o próximo dia já sugere o mesmo horário", () => {
+  const a = novo();
+  agenda(a, {0:["academia"],3:["academia","corrida"],5:["academia"]}, {3:{corrida:"07:00"}});
+  a.clicar("semOpen");
+  a.clicar("semAl", { d: "0", v: "academia" });
+  a.preencher({ f: "semh", d: "0", v: "academia" }, "06:30");
+  a.clicar("semAlTodos", { d: "0", v: "academia" });
+  igual(a, "JSON.stringify([alDe(3,'academia',semCtx()), alDe(5,'academia',semCtx())])", '["06:30","06:30"]');
+  igual(a, "semPlano(semCtx())[3].join()", "academia,corrida");
+  a.clicar("semAl", { d: "5", v: "academia" });
+  a.clicar("semAl", { d: "5", v: "academia" });
+  igual(a, "alDe(5,'academia',semCtx())", "06:30");
+});
+test("Personas · Explorar põe iniciante primeiro e dá nome a cada Adicionar", () => {
+  const a = novo("S.treinos = []; S.semTr = {};");
+  a.clicar("expOpen", { v: "academia" });
+  const t = texto(a);
+  assert.ok(t.indexOf("Superiores para começar") < t.indexOf("Costas e bíceps"));
+  assert.match(t, /<h2>Corpo todo<\/h2>/);
+  assert.match(t, /aria-label="Adicionar Superiores para começar aos meus treinos"/);
+});
+test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o treino separa", () => {
+  const a = novo("S.testeAte = Date.now() + 7 * 86400000;");
+  a.clicar("cancelar");
+  assert.doesNotMatch(modal(a), /saldo da ONG/);
+  a.clicar("fechar");
+  a.clicar("ir", { v: "impacto" });
+  assert.match(texto(a), /Depois do teste, cada treino da meta separa <b class="din">R\$ \d+,\d\d<\/b>/);
+});
+test("Personas · nomes da base com maiúscula só no começo, menos nomes próprios", () => {
+  const a = novo();
+  igual(a, "frase('Desenvolvimento Arnold (Halteres)')", "Desenvolvimento Arnold (halteres)");
+  igual(a, "frase('Remada TRX Invertida')", "Remada TRX invertida");
+  igual(a, "bid('cisne (swan)') === bid('Cisne (Swan)')", true);
+});

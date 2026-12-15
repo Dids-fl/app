@@ -817,7 +817,7 @@ test("P3-10 · o mínimo aparece ao iniciar a sessão", () => {
 test("P3-11 · Separado aguarda quando o pote ainda está vazio", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000;");
   a.clicar("ir", { v: "impacto" });
-  assert.match(tela(a), /Separado<span class="sr">, aguardando/);
+  assert.match(tela(a), /<span class="sr">Separado: aguardando, depois do teste<\/span>/);
 });
 test("P3-12, P3-13 e P3-23 · tom Leve, tema do celular e Refazer com as respostas", () => {
   const a = novo("S.obj = 'forca'; S.exp = 'exp';");
@@ -978,7 +978,7 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
 /* ---------- auditoria 2: P1 e P2 ---------- */
 test("A2 P1-01 · com troca agendada no teste, o aviso de cobrança mostra o plano novo", () => {
   const a = novo("S.testeAte = Date.now() + 5 * 86400000; S.plano = 'pro'; S.ciclo = 'mensal'; S.troca = { plano: 'basico', ciclo: 'mensal' }");
-  assert.match(tela(a), /primeira cobrança, de R\$ 19,90 por mês, do Básico mensal/);
+  assert.match(tela(a), /primeira cobrança, de (<span[^>]*>)?R\$ 19,90 por mês, do Básico mensal/);
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
   assert.match(tela(a), /primeira cobrança, de R\$ 19,90 por mês, do Básico mensal/);
@@ -1149,8 +1149,8 @@ test("A3 P3-14 · trocas só do mesmo grupo e sem a região", () => {
 });
 test("A3 P3-15 · nome do catálogo com um parêntese só", () => {
   const a = novo();
-  assert.equal(r(a, "exName('remuni')"), "Remada Unilateral (Serrote, halteres)");
-  assert.equal(r(a, "exName('pulley')"), "Tríceps Pulley (Barra, polia/cabo)");
+  assert.equal(r(a, "exName('remuni')"), "Remada unilateral (serrote, halteres)");
+  assert.equal(r(a, "exName('pulley')"), "Tríceps pulley (barra, polia/cabo)");
 });
 test("A3 P3-17, 20 e 21 · pausa no teste, exportação legível e exclusão", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000");
