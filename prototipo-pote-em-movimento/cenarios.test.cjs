@@ -422,11 +422,10 @@ test("Raras · 'Corrigir' na carga alta não registra", () => {
   a.clicar("fechar");
   assert.equal(r(a, "feitas()"), 0);
 });
-test("Raras · aviso da conta de exemplo fecha e não volta", () => {
+test("Raras · a conta de exemplo não mostra aviso com Entendi", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
   r(a, "S.nota = true; desenhar(true)");
-  a.clicar("nota");
-  assert.equal(r(a, "S.nota"), false);
+  assert.doesNotMatch(tela(a), /Entendi|Suas respostas valem a partir de dezembro/);
   textoLimpo(a);
 });
 test("Raras · trocar entre os modos de demonstração mantém cada um no seu armazenamento", () => {

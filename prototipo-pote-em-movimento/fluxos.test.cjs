@@ -1143,3 +1143,23 @@ test("Minha semana · sem as dicas de toque e de alarme; o modelo semanal fica e
   assert.equal((t.match(/Modelo semanal/g) || []).length, 1);
   assert.ok(t.indexOf("Modelo semanal") > t.indexOf('data-a="mudo"'), "o modelo semanal vem depois do botão de silenciar");
 });
+test("Sem dicas · nenhuma tela mostra aviso que some com Entendi", () => {
+  const a = novo();
+  agenda(a, {5:["academia","corrida"]});
+  for (const v of ["inicio", "treino", "progresso", "impacto", "perfil"]) { a.clicar("ir", { v }); assert.doesNotMatch(texto(a), /Entendi|data-a="dicaOk"/, v); }
+  editar(a);
+  assert.doesNotMatch(texto(a), /Entendi/);
+  a.clicar("ir", { v: "treino" });
+  a.clicar("expOpen", { v: "academia" });
+  assert.doesNotMatch(texto(a), /Entendi/);
+});
+test("Treino · a grade mostra só as modalidades que a pessoa faz; a aberta entra sempre", () => {
+  const a = novo();
+  agenda(a, {5:["academia","corrida"]});
+  a.clicar("ir", { v: "treino" });
+  const grade = () => (texto(a).match(/data-a="sub" data-k="treino" data-v="([a-z]+)"/g) || []).map(x => x.match(/data-v="([a-z]+)"/)[1]);
+  assert.deepEqual(grade(), ["academia", "corrida"]);
+  a.clicar("semIr", { v: "pilates" });
+  assert.deepEqual(grade(), ["academia", "corrida", "pilates"]);
+  igual(a, "S.sub.treino", "pilates");
+});
