@@ -323,6 +323,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **Início sem avisos de plano e de protótipo (15/12/2026):** o aviso "Teste grátis até ..." com "Ver plano" saiu do Início; a data do fim do teste e da primeira cobrança continua no Perfil, em Plano. A faixa do protótipo (dia simulado e "Sair da demonstração") também saiu do Início e segue nas outras abas.
 - **Início sem o aviso da semana de entrada (15/12/2026):** o aviso verde "Semana de entrada", que aparecia embaixo de "Sua semana" na conta nova, saiu do Início. A explicação continua na confirmação do cadastro e em Progresso, em "Últimas semanas".
 - **Minha semana com menos avisos (15/12/2026):** saíram a dica "Toque num dia para mudar..." e o aviso "Para tirar um alarme, desligue o interruptor..." (que também dizia que os alarmes pausam ao cumprir a meta e que o protótipo não envia notificações). O aviso do modelo semanal saiu do topo e ficou no fim da tela, no lugar do aviso de alarme.
+- **Minha semana sem "já passou" (15/12/2026):** como os dias configurados valem para todas as semanas seguintes, os dias anteriores a hoje deixaram de ser marcados com "já passou", e o aviso do modelo semanal perdeu a frase sobre os dias que já passaram. Fica só "o que você marcar aqui se repete toda semana. Treino feito em qualquer dia conta." O dia de hoje continua marcado.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

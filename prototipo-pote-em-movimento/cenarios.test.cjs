@@ -495,7 +495,7 @@ for (let d = 0; d <= 6; d++) {
     assert.doesNotMatch(tela(a), /Teste grátis até/);
     a.clicar("semOpen");
     assert.match(tela(a), /Modelo semanal/);
-    assert.equal((tela(a).match(/aria-label="[^"]*já passou nesta semana"/g) || []).length, d);
+    assert.doesNotMatch(tela(a), /já passou|já passaram/);
     a.clicar("semCancel");
     /* textos com o dia: artigo certo e data do próximo alarme */
     if (d) assert.match(r(a, "notaEntrada()"), new RegExp(`começou ${d >= 5 ? "no" : "na"} `));
@@ -578,12 +578,12 @@ test("P2-06 · sequência em semanas no quadro, no Início e no Progresso", () =
   r(a, "S.tela = 'progresso'; S.sub.progresso = 'semana'; desenhar(true)");
   assert.match(tela(a), /semanas seguidas com a meta cumprida/);
 });
-test("P2-07 · Minha semana se apresenta como modelo e marca os dias que passaram", () => {
+test("P2-07 · Minha semana se apresenta como modelo e não marca os dias que passaram", () => {
   const a = novo();
   a.clicar("semOpen");
   assert.match(tela(a), /Modelo semanal/);
-  assert.match(tela(a), /segunda a sexta já passaram/);
-  assert.equal((tela(a).match(/aria-label="[^"]*já passou nesta semana"/g) || []).length, 5);
+  assert.doesNotMatch(tela(a), /já passou|já passaram/);
+  assert.match(tela(a), /<strong>Sábado · hoje<\/strong>/);
 });
 test("P2-08 · revisão marca o que usa o joelho e troca por outro exercício", () => {
   const a = novo("S.saude = { lim: ['joelho'], em: '14/11/2026' }");

@@ -2737,9 +2737,9 @@ function semEditor(c) {
   const pl = semPlano(c), ks = semK(c), avisos = lacunasSemana(c);
   return `${DIAS.map((_, i) => {
     const aberto = T.semDia === i, dia = capD(i);
-    const marca = i === HOJE_D ? "hoje" : i < HOJE_D ? "já passou nesta semana" : "";
+    const marca = i === HOJE_D ? "hoje" : "";
     return `<section class="sdia" aria-label="${dia}${marca ? `, ${marca}` : ""}">
-      <button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><span><strong>${dia}${i === HOJE_D ? " · hoje" : i < HOJE_D ? " · já passou" : ""}</strong><span class="s p2" id="dia-resumo-${i}">${semResumoDia(i, c, pl[i])}</span></span>${I.seta}</button>
+      <button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><span><strong>${dia}${i === HOJE_D ? " · hoje" : ""}</strong><span class="s p2" id="dia-resumo-${i}">${semResumoDia(i, c, pl[i])}</span></span>${I.seta}</button>
       <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? `<div class="esc" role="group" aria-label="Atividades de ${DIAS_L[i]}">${ks.map(k => `<button class="sat" data-a="semTog" data-d="${i}" data-v="${k}" aria-pressed="${pl[i].includes(k)}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>
         ${pl[i].length ? semOrdem(i, pl[i], c) : ""}` : ""}</div></section>`;
   }).join("")}
@@ -2752,7 +2752,7 @@ function semanaTela() {
     ${semEditor(c)}
     <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>
     <button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>
-    <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana.${HOJE_D ? ` Nesta semana, ${HOJE_D === 1 ? "segunda já passou" : `segunda ${HOJE_D === 2 ? "e" : "a"} ${DIAS_L[HOJE_D - 1]} já passaram`}: mudanças nesses dias valem a partir da próxima semana. Treino feito em qualquer dia conta.` : ""}</p>`;
+    <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana. Treino feito em qualquer dia conta.</p>`;
 }
 /* alarme de cada treino do dia: S.semAl[dia][atividade] = "HH:MM" */
 const alDe = (i, k, c = S) => ((c.semAl || {})[i] || {})[k] || "";
