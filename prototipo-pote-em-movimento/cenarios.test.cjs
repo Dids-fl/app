@@ -41,8 +41,7 @@ function regras(a, onde = "") {
 /* texto visível sem marcação: não pode vazar undefined, NaN, null ou [object] */
 function textoLimpo(a, onde = "") {
   for (const html of [tela(a), a.no("#dlg").open ? modal(a) : ""]) {
-    /* a faixa do protótipo (dia simulado, sair da demonstração) não é texto do app; no Início ela rola junto com a tela */
-    const t = html.replace(/<div class="cenario">[\s\S]*?<\/div>/, "").replace(/<[^>]*>/g, " ");
+    const t = html.replace(/<[^>]*>/g, " ");
     const ruim = t.match(/\b(undefined|NaN|null)\b|\[object |Infinity|(?<![\d,.])1 (dias|exercícios|treinos|séries|etapas|semanas|pessoas|alarmes|minutos|repetições|piscinas|equipamentos)\b|[^.]\.\.(?!\.)|cenário|simulad/i);
     assert.ok(!ruim, `texto quebrado "${ruim && ruim[0]}" ${onde}: …${ruim && t.slice(Math.max(0, ruim.index - 80), ruim.index + 40)}…`);
   }
@@ -492,7 +491,7 @@ for (let d = 0; d <= 6; d++) {
     /* as cinco abas, a Minha semana e os dias que já passaram */
     for (const aba of ABAS) { r(a, `S.tela = "${aba}"; desenhar(true)`); textoLimpo(a, `dia ${d} ${aba}`); regras(a, `dia ${d} ${aba}`); }
     r(a, "S.tela = 'inicio'; desenhar(true)");
-    assert.match(tela(a), /Teste grátis até/);
+    assert.doesNotMatch(tela(a), /Teste grátis até/);
     a.clicar("semOpen");
     assert.match(tela(a), /Modelo semanal/);
     assert.equal((tela(a).match(/aria-label="[^"]*já passou nesta semana"/g) || []).length, d);
@@ -606,11 +605,12 @@ test("P2-08 · revisão marca o que usa o joelho e troca por outro exercício", 
   assert.equal(r(a, "S.wk.lista[0].id"), nova);
   assert.equal(r(a, "trsDe('academia')[0].l[0].id"), "afundo-reverso-halteres", "a ficha original continua igual");
 });
-test("P2-09 e P2-10 · Perfil chama a ONG de ONG (seu time) e o Início mostra o fim do teste", () => {
+test("P2-09 e P2-10 · Perfil chama a ONG de ONG (seu time) e mostra o fim do teste, que saiu do Início", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000");
   assert.match(r(a, "perfil()"), /ONG \(seu time\)/);
+  assert.match(r(a, "perfil()"), /Teste grátis até 21\/11/);
   r(a, "S.tela = 'inicio'; desenhar(true)");
-  assert.match(tela(a), /Teste grátis até 21\/11/);
+  assert.doesNotMatch(tela(a), /Teste grátis até|data-a="psAbre"/);
 });
 test("P2-11 · cadastro avisa e as metas do mês podem ser corrigidas nos 7 primeiros dias", () => {
   const a = abrirApp();
@@ -979,7 +979,7 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
 /* ---------- auditoria 2: P1 e P2 ---------- */
 test("A2 P1-01 · com troca agendada no teste, o aviso de cobrança mostra o plano novo", () => {
   const a = novo("S.testeAte = Date.now() + 5 * 86400000; S.plano = 'pro'; S.ciclo = 'mensal'; S.troca = { plano: 'basico', ciclo: 'mensal' }");
-  assert.match(tela(a), /primeira cobrança, de (<span[^>]*>)?R\$ 19,90 por mês, do Básico mensal/);
+  assert.doesNotMatch(tela(a), /primeira cobrança/);
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
   assert.match(tela(a), /primeira cobrança, de R\$ 19,90 por mês, do Básico mensal/);
@@ -1214,7 +1214,8 @@ test("V · trocar de plano com a pausa ligada mantém a pausa e mostra o preço 
   a.clicar("plTrocaOk");
   assert.equal(r(a, "S.pausa"), "aberta");
   assert.equal(r(a, "S.troca.plano"), "basico");
-  r(a, "S.tela = 'inicio'; desenhar(true)");
+  r(a, "S.tela = 'perfil'; desenhar(true)");
+  a.clicar("psAbre", { v: "plano" });
   assert.match(tela(a), /R\$ 19,90 por mês, do Básico mensal/);
   regras(a);
 });

@@ -72,10 +72,9 @@ header svg{width:30px;height:30px;flex:none}
 header .ong{margin-left:auto;font-size:var(--t-s);color:var(--txt2)}
 .cenario{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);padding:0 var(--e4) var(--e2);color:var(--txt2);font-size:var(--t-s)}
 .cenario button{flex:none}
-/* no Início não há topo fixo: a marca e a ONG somem, e a faixa do protótipo rola junto com a tela */
+/* no Início não há topo fixo nem a faixa do protótipo: a tela começa no desenho do porquinho */
 #app.sem-topo header,#app.sem-topo>.cenario{display:none}
 #app.sem-topo main{padding-top:calc(var(--e3) + env(safe-area-inset-top))}
-main>.cenario{padding:0 0 var(--e2)}
 /* rola sem barra visível: a barra comia uns 15 px da direita e tirava os cartões do centro */
 main{scrollbar-width:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--e2) var(--e4) var(--e6);scroll-padding:16px}
 h1{font-family:var(--f-placar);font-size:2rem;line-height:1.1;font-weight:var(--p-placar);letter-spacing:0;text-wrap:balance}
@@ -484,7 +483,6 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .dica{display:grid;grid-template-columns:auto 1fr;gap:var(--e1) var(--e2);align-items:start;margin-top:var(--e3);padding:var(--e3);border-radius:var(--r-medio);background:var(--suave);border:1px solid var(--suave-borda)}
 .dica>svg{width:20px;height:20px;margin-top:2px;color:var(--nomex)}
 .dica p{font-size:var(--t-s);line-height:1.45}
-.teste-aviso .lk{display:block}
 .dica .lk{grid-column:2;justify-self:start;min-height:48px;padding:0}
 /* atalhos do treino */
 .atal{display:flex;gap:var(--e2);margin-top:var(--e3)}
@@ -496,7 +494,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .mic span{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
 .mic svg{width:16px;height:16px}
 .aviso{display:flex;gap:var(--e2);align-items:flex-start}
-.aviso svg,p.s.p2.mt2>svg,.teste-aviso>svg{width:18px;height:18px;flex:none;vertical-align:-3px;margin-right:4px}
+.aviso svg,p.s.p2.mt2>svg{width:18px;height:18px;flex:none;vertical-align:-3px;margin-right:4px}
 /* aviso com Desfazer */
 .toast:not([hidden]){display:flex;align-items:center;gap:var(--e3)}
 .toast button{margin-left:auto;min-height:48px;padding:0 var(--e2);color:inherit;font-weight:var(--p-medio);text-decoration:underline;text-underline-offset:3px}
@@ -1525,7 +1523,6 @@ const V = {
     <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     <ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>
-    ${emTeste() && !S.cancel ? `<p class="s p2 mt teste-aviso">${I.info}Teste grátis até ${FIM_TESTE.slice(0, 5)}. A primeira cobrança, de <span style="white-space:nowrap">${precoCobranca()}</span>, é nesse dia. <button class="lk" data-a="psAbre" data-v="plano">Ver plano</button></p>` : ""}
     ${falaPosTreino()}
     ${semTreinos() ? primeiroTreinoCard() : hojeCard()}
     <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>${notaEntrada()}
@@ -2964,7 +2961,7 @@ function desenhar(topo) {
   const semTopo = !qz && S.tela === "inicio";
   $("#app").classList.toggle("sem-topo", semTopo);
   $("#cenario").innerHTML = semTopo ? "" : faixa;
-  m.innerHTML = qz ? (S.q ? questionario() : "") : (semTopo ? `<div class="cenario">${faixa}</div>` : "") + V[S.tela]();
+  m.innerHTML = qz ? (S.q ? questionario() : "") : V[S.tela]();
   const nv = $("nav"); nv.hidden = !!qz;
   nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   descanso(); barra();
