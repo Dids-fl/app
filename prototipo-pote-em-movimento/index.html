@@ -414,6 +414,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .sech-l .sech{margin:0}.sech-l .lk{min-height:48px;display:inline-flex;align-items:center;gap:6px}.sech-l .lk svg{width:20px;height:20px}
 .slista{list-style:none;margin:var(--e1) 0 0;padding:0;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);overflow:hidden}
 .slista li+li{border-top:1px solid var(--borda)}
+.slin.tlin{grid-template-columns:24px 1fr 20px}.tlin>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .slin{display:grid;grid-template-columns:24px 1fr auto auto 20px;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:var(--e2) var(--e4);background:transparent;color:var(--txt);font:inherit;text-align:left}
 .slin.hoje{background:var(--suave)}
 .slin>svg{width:24px;height:24px}.slin>svg:last-child{width:20px;height:20px;color:var(--txt2)}.slin>svg.ok{color:var(--ok)}
@@ -1555,6 +1556,7 @@ const V = {
   acad() { return acad(); },
   pers() { return persTela(); },
   explorar() { return explorarTela(); },
+  treinei() { return treineiTela(); },
   novo() { return novoTela(); },
   semana() { return semanaTela(); },
   planos() { const origem = planosOrigem(); return `<div class="qtopo"><button data-a="ir" data-v="${origem}" aria-label="Voltar ao ${origem}">${I.voltar}</button></div>${planosHtml("perfil")}`; }
@@ -2539,6 +2541,20 @@ function novoOpcoes(pk, de = "novo") {
       <button class="nop" data-a="tNovoZero" data-v="${pk}" aria-label="Criar do zero. Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}."><span class="nic">${I.editar}</span><span class="ntx"><b>Criar do zero</b><small>Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}</small></span>${I.seta}</button></div>
     ${temPro() ? "" : `<p class="s p2 mt">Plano Básico: ${nProprios()} de ${LIMITE_FICHAS_BASICAS} treinos seus${limiteDeFichas() ? ". Para criar outro, remova um ou mude de plano." : "."} <button class="lk" data-a="planos">Ver planos</button></p>`}`;
 }
+/* Treinei essa atividade: escolher o treino feito entre os seus, os recomendados ou um avulso.
+   Nada aqui entra nos seus treinos: só fica anotado como o treino feito hoje */
+const treineiPks = k => k === "corrida" ? ["corrida", "caminhada"] : [k];
+const treineiRecs = k => { const meus = trsAtiv(k); return treineiPks(k).flatMap(expOps).filter(r => !meus.some(t => t.orig === r.id) && (temPro() || !recInter(r))); };
+const treineiAchar = (k, id) => trsAtiv(k).concat(treineiRecs(k)).find(t => t.id === id);
+function treineiTela() {
+  const k = S.treineiK, meus = trsAtiv(k), recs = treineiRecs(k);
+  const linha = t => `<li><button class="slin tlin" data-a="regFeito" data-v="${k}" data-t="${esc(t.id)}" aria-label="Fiz ${esc(t.nome)}: ${tResumo(t.pk, t.l)}">${ativIco(k)}<span><span class="nm">${esc(t.nome)}</span><span class="s p2">${tResumo(t.pk, t.l)}</span></span>${I.seta}</button></li>`;
+  return `<div class="qtopo"><button data-a="treineiVolta" aria-label="Voltar ao Início">${I.voltar}</button></div>
+    <h1 tabindex="-1">Qual treino você fez?</h1><p class="p2">${ativNome(k)} · hoje</p>
+    ${meus.length ? `<h2 class="sech">Seus treinos</h2><ul class="slista">${meus.map(linha).join("")}</ul>` : ""}
+    ${recs.length ? `<h2 class="sech">Recomendados</h2><ul class="slista">${recs.map(linha).join("")}</ul>` : ""}
+    <h2 class="sech">Outro treino</h2><ul class="slista"><li><button class="slin tlin" data-a="regFeito" data-v="${k}" data-t="avulso" aria-label="Montar um treino avulso. Não fica salvo nos seus treinos">${I.mais}<span><span class="nm">Montar treino avulso</span><span class="s p2">Não fica salvo nos seus treinos</span></span>${I.seta}</button></li></ul>`;
+}
 /* explorar: o treino base do app e os recomendados, para pôr nos seus treinos */
 const expOps = pk => [trPadrao(pk)].concat(recsDe(pk).sort((a, b) => recInter(a) - recInter(b)));
 /* corrida e caminhada dividem a aba: fora da Minha semana, o Explorar mostra as duas */
@@ -2713,7 +2729,8 @@ function hojeCard() {
       ${botaoHoje(h, treino, true)}
 `
     : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · alarme às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. Treino feito em qualquer dia conta.</p>` : ""}</div></div>`}
-    ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
+    ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : h && regPendentes().includes(h) ? `<button class="btn b2" data-a="treinei" data-v="${h}" aria-label="Treinei essa atividade: registrar ${ativNome(h).toLowerCase()} feita hoje">${I.certo}Treinei essa atividade</button>`
+      : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
       + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular atividade atual: ${ativNome(h).toLowerCase()}, e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular atividade atual</button>` : ""))}
     ${!ativo && pul ? `<div class="hj-links"><button class="lk" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : "as atividades puladas"}</button></div>` : ""}</section>`;
 }
@@ -2960,7 +2977,7 @@ function desenhar(topo) {
   $("#cenario").innerHTML = semTopo ? "" : faixa;
   m.innerHTML = qz ? (S.q ? questionario() : "") : V[S.tela]();
   const nv = $("nav"); nv.hidden = !!qz;
-  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
+  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && S.tela === "treinei") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
@@ -3353,6 +3370,8 @@ const AC = {
     /* as piscinas já marcadas continuam valendo o que valiam; o tamanho novo vale para as próximas */
     if (r.voltas) { r.m0 = (r.m0 || 0) + (r.pisc || 25) * r.voltas; r.voltas = 0; r.piscAnt = r.pisc || 25; }
     r.pisc = p; desenhar(); dizer(`Piscina de ${p} m${r.m0 ? `. Os ${r.m0} m já nadados continuam valendo` : ""}`); },
+  treinei(d) { if (treinoAtivo() || !regPendentes().includes(d.v)) return; trGarante(); S.treineiK = d.v; S.tela = "treinei"; desenhar(true); },
+  treineiVolta() { S.tela = "inicio"; desenhar(true); },
   regFeito(d = {}) {
     if (treinoAtivo()) return;
     const l = regPendentes(), k = d.v || (l.length === 1 ? l[0] : "");
@@ -3360,13 +3379,15 @@ const AC = {
       ? `<p class="mt">Qual atividade você fez hoje?</p>${l.map(x => `<button class="btn b2" data-a="regFeito" data-v="${x}">${ativIco(x)}${ativNome(x)}</button>`).join("")}<p class="s p2 mt">${REGRA_MANUAL}</p><button class="btn b2" data-a="fechar">Voltar</button>`
       : `<p class="mt">Não há atividade pendente para registrar hoje: as de hoje já foram feitas ou a meta da semana delas está cumprida.</p>${FECHAR}`);
     if (!l.includes(k)) return;
-    const c = regCampo(k, d.m);
-    abrir(`Registrar ${ativNome(k).toLowerCase()}`, `<p class="mt">Feito hoje, ${DATA_CENARIO.slice(0, 5)}. Só dá para registrar o treino do dia: um treino de outro dia que não foi registrado fica fora da semana.</p>
-      <label class="rot mt" for="rgV">${c.rot}</label><input id="rgV" class="campo" inputmode="decimal" autocomplete="off" value="${String(c.min).replace(".", ",")}" aria-describedby="rgMin rgErr">
+    const c = regCampo(k, d.m), t = d.t && d.t !== "avulso" ? treineiAchar(k, d.t) : null, avulso = d.t === "avulso";
+    const ini = t && FICHAS[t.pk] ? Math.max(c.min, minEx(exsDaLista(t.pk, t.l))) : c.min;
+    const tt = d.t ? ` data-t="${esc(d.t)}"` : "";
+    abrir(t ? esc(t.nome) : avulso ? "Treino avulso" : `Registrar ${ativNome(k).toLowerCase()}`, `${avulso ? `<label class="rot mt" for="rgN">Nome (opcional)</label><input id="rgN" class="campo" autocomplete="off" maxlength="40" placeholder="${ativCurto(k)} avulso">` : ""}<p class="mt">Feito hoje, ${DATA_CENARIO.slice(0, 5)}. Só dá para registrar o treino do dia: um treino de outro dia que não foi registrado fica fora da semana.</p>
+      <label class="rot mt" for="rgV">${c.rot}</label><input id="rgV" class="campo" inputmode="decimal" autocomplete="off" value="${String(ini).replace(".", ",")}" aria-describedby="rgMin rgErr">
       <p class="s p2" id="rgMin">Para contar: pelo menos ${String(c.min).replace(".", ",")} ${c.un}.</p><p class="erro" id="rgErr" role="alert"></p>
-      ${k === "bike" ? `<button class="lk" data-a="regFeito" data-v="bike" data-m="${d.m === "indoor" ? "" : "indoor"}">${d.m === "indoor" ? "Foi na rua? Registrar em km" : "Foi bike parada? Registrar em minutos"}</button>` : ""}
+      ${k === "bike" ? `<button class="lk" data-a="regFeito" data-v="bike"${tt} data-m="${d.m === "indoor" ? "" : "indoor"}">${d.m === "indoor" ? "Foi na rua? Registrar em km" : "Foi bike parada? Registrar em minutos"}</button>` : ""}
       <p class="s p2 mt">${S.pausa ? "Conta para a meta. Com a pausa ligada, a sequência fica parada até você retomar." : "Conta para a meta e para a sequência."} O pote fica igual: só treinos acompanhados pelo app separam valor para a ONG.</p>
-      <button class="btn" data-a="regFeitoOk" data-v="${k}" data-m="${d.m || ""}">Registrar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
+      <button class="btn" data-a="regFeitoOk" data-v="${k}"${tt} data-m="${d.m || ""}">Registrar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
   regFeitoOk(d = {}) {
     const k = d.v, c = k && regPendentes().includes(k) && regCampo(k, d.m), v = num($("#rgV")?.value ?? "");
@@ -3376,7 +3397,8 @@ const AC = {
       : v > c.max ? `Confira o valor: o máximo para registrar é ${String(c.max).replace(".", ",")} ${c.un}.` : "";
     if (erro) { const e = $("#rgErr"); if (e) e.textContent = erro; $("#rgV")?.setAttribute("aria-invalid", "true"); $("#rgV")?.focus(); return; }
     fechaE();
-    const nome = `${ativCurto(k)} (registrado depois)`, tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k;
+    const t = d.t && d.t !== "avulso" ? treineiAchar(k, d.t) : null, nAv = d.t === "avulso" ? ($("#rgN")?.value || "").trim().slice(0, 40) : "";
+    const nome = t ? t.nome : d.t === "avulso" ? nAv || `${ativCurto(k)} avulso` : `${ativCurto(k)} (registrado depois)`, tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k;
     S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome, tipo, ong: S.ong, teste: emTeste(), emPausa: !!S.pausa, manual: true, medida: `${String(v).replace(".", ",")} ${c.un}` });
     S.ultimoTreino = { nome, valor: 0, ong: S.ong, manual: true };
     const m = MODS.find(q => q.k === k); if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k)) - 1 };

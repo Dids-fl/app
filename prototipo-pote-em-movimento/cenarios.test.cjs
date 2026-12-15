@@ -1125,10 +1125,10 @@ test("A3 P3-09 e P3-18 · registro posterior explica o limite e a pausa", () => 
 test("A3 P3-11 · sem pendência, o botão de registrar some", () => {
   const a = novo();
   r(a, "S.tela = 'inicio'; desenhar(true)");
-  assert.match(tela(a), /data-a="regFeito"[^>]*>.*Já treinei/);
+  assert.match(tela(a), /data-a="(regFeito|treinei)"[^>]*>.*(Já treinei|Treinei essa atividade)/);
   r(a, "regPendentes().forEach(k => S.novos.push({ tipo: k === 'academia' ? 'gym' : k === 'corrida' ? 'run' : k, nome: 'Registro', data: DATA_CENARIO.slice(0, 5), manual: true })); desenhar(true)");
   assert.equal(r(a, "regPendentes().length"), 0);
-  assert.doesNotMatch(tela(a), /data-a="regFeito"/);
+  assert.doesNotMatch(tela(a), /data-a="(regFeito|treinei)"/);
 });
 test("A3 P3-12, 13 e 26 · conta de exemplo segue o dia escolhido", () => {
   for (const h of [0, 1, 2, 3, 4, 5, 6]) {
