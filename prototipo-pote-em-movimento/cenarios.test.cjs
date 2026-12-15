@@ -1195,7 +1195,7 @@ test("V · cadastro na quarta com o Básico: meta de entrada e só treinos de in
   r(a, `S.q = Object.assign(novoQ("ob"), {g:6,r:1,x:{}}, {obj:"correr",exp:"exp",ong:"patas",plano:"basico",i:7,disp:[0,1,2,3,4,5,6]})`);
   a.clicar("qMonta");
   r(a, "S.q.i = passos().length - 1; desenhar(true)");
-  assert.match(tela(a), /Básico mensal, 7 dias grátis/);
+  assert.match(tela(a), /Básico mensal: 7 dias grátis, depois <span[^>]*>R\$ 19,90<\/span> por mês\. Primeira cobrança em \d\d\/11\./);
   assert.match(tela(a), /hoje é quarta, então esta semana vale \d+ treinos até domingo/);
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "S.plano"), "basico");

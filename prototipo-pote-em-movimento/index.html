@@ -31,7 +31,7 @@
   /* cor: ação (uma por tela) e foco. No claro o verde-cítrico é fundo de botão; como texto vira o verde escuro do --foco */
   --acao:var(--lima-600);--txacao:var(--grafite-e4);--foco:var(--lima-800);
   /* cor: dados (gráficos, metas, barras de progresso) */
-  --dado:var(--ciano-600);--nomex:var(--lima-800);
+  --dado:var(--ciano-700);--nomex:var(--lima-800);
   /* cor: dinheiro e doação (valores do pote, repasses, certificado) e calor (sequência, conquistas) */
   --pote:var(--ambar-700);--calor:var(--coral-700);--suave-borda:var(--lima-200);
   /* cor: estados. Cada um tem texto e fundo e sempre vai com ícone e palavra. Vermelho só para alerta, pausa e falha */
@@ -67,7 +67,7 @@ button:disabled{cursor:not-allowed}
 :focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 h1:focus,dialog:focus{outline:none}
 #app{display:flex;flex-direction:column;height:100dvh;background:var(--fundo);position:relative;overflow:hidden}
-header{display:flex;align-items:center;gap:var(--e2);padding:var(--e3) var(--e4) var(--e2)}
+header{display:flex;align-items:center;gap:var(--e2);padding:var(--e3) var(--e4) var(--e2);padding-top:calc(var(--e3) + env(safe-area-inset-top))}
 header svg{width:30px;height:30px;flex:none}
 .marca{font:var(--p-placar) 1.6rem/1 var(--f-placar);letter-spacing:.02em;text-transform:uppercase}
 header .ong{margin-left:auto;font-size:var(--t-s);color:var(--txt2)}
@@ -335,7 +335,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 /* abas internas e escolhas */
 .esc{display:flex;flex-wrap:wrap;gap:var(--e2);margin:var(--e3) 0 var(--e1)}
 /* editar treino no estilo de rotina: um cartão por exercício, com descanso, nota e a tabela de séries */
-.rtopo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e2);margin-top:var(--e2)}
+.rtopo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e2);margin-top:var(--e2);position:sticky;top:-8px;z-index:3;background:var(--fundo);padding:var(--e2) 0;margin-bottom:var(--e2)}
 .rtopo h1{font-size:var(--t-l);text-align:center;line-height:1.2}
 .rtopo .btn{width:auto;min-height:48px;padding:0 var(--e4)}
 .rc{background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);margin-top:var(--e3);padding:var(--e2) var(--e2) var(--e3) var(--e3)}
@@ -378,6 +378,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 /* cartão Hoje: o próximo passo no topo do Início */
 .hj{background:var(--sup);border:1.5px solid var(--acao);border-radius:var(--r-medio);padding:var(--e4);margin-top:var(--e3)}
 .hl{display:flex;align-items:center;gap:var(--e3);margin:var(--e2) 0 var(--e3)}
+.conf td{vertical-align:top}.conf td .lk{display:block;margin-left:auto;min-width:48px;text-align:right}
 .hl h2{font-size:var(--t-l);line-height:1.2}
 .hic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--suave);color:var(--nomex)}
 .hic svg{width:28px;height:28px}
@@ -451,6 +452,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .dica{display:grid;grid-template-columns:auto 1fr;gap:var(--e1) var(--e2);align-items:start;margin-top:var(--e3);padding:var(--e3);border-radius:var(--r-medio);background:var(--suave);border:1px solid var(--suave-borda)}
 .dica>svg{width:20px;height:20px;margin-top:2px;color:var(--nomex)}
 .dica p{font-size:var(--t-s);line-height:1.45}
+.teste-aviso .lk{display:block}
 .dica .lk{grid-column:2;justify-self:start;min-height:48px;padding:0}
 /* atalhos do treino */
 .atal{display:flex;gap:var(--e2);margin-top:var(--e3)}
@@ -562,6 +564,7 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .qbar{flex:1;height:8px;border-radius:var(--r-mini);background:var(--suave);overflow:hidden}
 .qbar i{display:block;height:100%;background:var(--acao)}
 .qrod{position:sticky;bottom:-24px;background:var(--fundo);padding:var(--e3) 0 var(--e4);margin-top:var(--e4)}
+@media (max-height:640px){.qrod{position:static}}.grande .qrod{position:static}
 
 /* planos */
 .plano{display:block;width:100%;margin-top:var(--e3);padding:var(--e4);border:1.5px solid var(--bfun);border-radius:var(--r-grande);background:var(--sup)}
@@ -662,10 +665,12 @@ pre.placa{white-space:pre-wrap;font:.8125rem/1.45 ui-monospace,Consolas,monospac
 .toast{pointer-events:none}
 .toast button{pointer-events:auto}
 .tr .an .vz{font-style:normal;font-weight:var(--p-forte);font-size:var(--t-m)}
-nav{display:flex;border-top:1px solid var(--borda);background:var(--sup);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav{display:flex;gap:2px;border-top:1px solid var(--borda);background:var(--sup);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav[hidden]{display:none}
 nav button{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e1);border-radius:var(--r-medio);font-size:min(.75rem,14px);font-weight:var(--p-medio);color:var(--txt2)}
 nav svg{width:24px;height:24px}
+@media (max-width:340px){nav button{font-size:.6875rem;letter-spacing:-.01em}}
+@media (pointer:coarse){.digitando nav{display:none}}
 nav button[aria-current]{color:var(--acao);background:var(--suave)}
 :root:not([data-tema=escuro]) nav button[aria-current]{color:var(--foco)}
 
@@ -1939,8 +1944,8 @@ function planosHtml(ctx) {
         const tx = `${nome}${v && v !== "sim" ? `: ${v}` : v ? "" : ": não inclui"}`;
         return `<li${v ? "" : ' class="nao"'}>${v ? `<span style="color:var(--ok)">${I.check}</span>` : I.traco}${gl ? `<details class="gl"><summary>${tx}</summary><p class="s p2">${gl}</p></details>` : `<span>${tx}</span>`}</li>`; }).join("")}</ul></section>
     <p class="s mt2">${valorTx(x, meta, ob ? SEMS : SEMS_DEZ, ob ? "" : "Em dezembro, ")} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
-    <div class="qrod">${ob ? `<p class="s" style="text-align:center"><b>${x.nome}</b> · ${preco} a partir do 8º dia</p>
-      <button class="btn" data-a="qNext">Começar 7 dias grátis com ${x.nome}</button>` : igual ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}</div>
+    <div class="qrod">${ob ? `<p class="s" style="text-align:center"><b>${x.nome}</b> · 7 dias grátis, depois ${preco}</p>
+      <button class="btn" data-a="qNext">Começar o teste grátis</button>` : igual ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}</div>
       <p class="s p2 mt" style="text-align:center">Valores de exemplo. Este protótipo não faz cobranças.</p>
       <div class="linha" style="justify-content:center;flex-wrap:wrap;gap:0 16px"><button class="lk s" data-a="doc" data-v="termos">Termos</button><button class="lk s" data-a="doc" data-v="priv">Privacidade</button><button class="lk s" data-a="restaurar">Restaurar compra</button></div>`;
 }
@@ -2087,11 +2092,11 @@ function questionario() {
   const p = PLANOS[q.plano];
   const eQ = HOJE_D ? { dias: DIAS_ENTRADA } : null, mQ = [q.g, q.r, ...Object.values(q.x || {})], totQ = mQ.reduce((a, m) => a + (m || 0), 0), entQ = metasEntrada(mQ.map(m => m || 0), eQ).reduce((a, b) => a + b, 0);
   return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Confirme suas escolhas</h1><p class="p2">Depois, você escolhe seus treinos e os dias de cada um.</p></div></div>
-    <div class="card"><table><tbody><tr><td>Objetivo</td><td>${opTx("obj", q.obj)} ${alt("obj", "objetivo")}</td></tr>
+    <div class="card conf"><table><tbody><tr><td>Objetivo</td><td>${opTx("obj", q.obj)} ${alt("obj", "objetivo")}</td></tr>
       <tr><td>Experiência</td><td>${opTx("exp", q.exp)} ${alt("exp", "experiência")}</td></tr>
       <tr><td>Metas</td><td>${metasTx(q.g, q.r, q.x)} por semana ${alt("metas", "metas")}</td></tr>
       <tr><td>Limitações</td><td>${q.limOk && q.lim.length ? esc(listaE(q.lim)) : "Nenhuma guardada"} ${alt("lim", "limitações")}</td></tr>
-      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis ${alt("planos", "plano")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
+      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}: 7 dias grátis, depois <span style="white-space:nowrap">${brl(q.ciclo === "anual" ? p.a : p.m)}</span> por ${q.ciclo === "anual" ? "ano" : "mês"}. Primeira cobrança em ${FIM_TESTE.slice(0, 5)}. ${alt("planos", "plano")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
     ${eQ ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, entQ, totQ, eQ.dias)}</p>` : ""}
     ${q.ong ? "" : '<p class="erro mt">Escolha uma ONG para começar.</p>'}${rod("Começar", !q.ong)}`;
 }
@@ -2512,7 +2517,7 @@ function explorarTela() {
         ${trava ? `<p class="s p2 mt">No Básico, os treinos prontos são os de iniciante.</p><button class="btn b2 mt" data-a="planos" aria-label="Ver planos para usar ${nm}">Ver planos</button>`
           : semana ? `<button class="btn mt" data-a="expAdd" data-v="${r.id}" aria-label="Escolher ${nm} para ${DIAS_L[dia]}">Escolher este treino</button>`
           : salvo ? `<button class="btn mt" data-a="tComeca" data-v="${salvo.id}" aria-label="Começar agora: ${nm}">Começar agora</button>
-          <button class="btn b2 mt" data-a="expTira" data-v="${r.id}" aria-label="Remover ${nm} dos seus treinos">${I.marcaTira}Remover treino</button>`
+          <button class="lk mt" style="color:var(--erro)" data-a="expTira" data-v="${r.id}" aria-label="Remover ${nm} dos seus treinos">Remover dos meus treinos</button>`
           : `<button class="btn mt" data-a="expAdd" data-v="${r.id}" aria-label="Adicionar ${nm} aos meus treinos">${I.mais}Adicionar aos meus treinos</button>`}</section>`; }).join("")}`).join("")}`;
 }
 /* ---------- plano da semana: o que fazer em cada dia; alimenta o cartão Hoje ---------- */
@@ -2647,7 +2652,7 @@ const semTreinos = () => { trGarante(); return !S.treinos.length && !treinoAtivo
 function primeiroTreinoCard() {
   const k = ativsK()[0] || "academia";
   return `<section class="hj" aria-labelledby="hjT"><p class="s p2" id="hjT">Para começar</p>
-    <div class="hl"><span class="hic">${I.estrela}</span><div><h2>Escolha seu primeiro treino</h2><p class="s p2">Pegue um pronto ou monte o seu. Depois, escolha os dias.</p></div></div>
+    <div class="hl" data-a="hojeIr" data-v="${k}" style="cursor:pointer"><span class="hic">${I.estrela}</span><div><h2>Escolha seu primeiro treino</h2><p class="s p2">Pegue um pronto ou monte o seu. Depois, escolha os dias.</p></div></div>
     <button class="btn" data-a="hojeIr" data-v="${k}">Escolher treino</button></section>`;
 }
 function hojeCard() {
@@ -2892,7 +2897,7 @@ const dizer = t => {
 const escuroSis = matchMedia("(prefers-color-scheme: dark)");
 function tema() { const t = temaFixo || (S.tema === "sistema" ? (escuroSis.matches ? "escuro" : "claro") : S.tema); document.documentElement.dataset.tema = t; document.documentElement.style.fontSize = S.fonte + "%";
   /* texto grande (do celular ou da demonstração): o topo do treino rola junto e o descanso fica numa linha, para sobrar ficha à vista */
-  if (typeof getComputedStyle === "function") document.documentElement.classList.toggle("grande", parseFloat(getComputedStyle(document.documentElement).fontSize) >= 20); }
+  if (typeof getComputedStyle === "function") document.documentElement.classList.toggle("grande", parseFloat(getComputedStyle(document.documentElement).fontSize) >= 20 || +(document.documentElement.dataset.zoomSistema || 1) >= 1.2); }
 escuroSis.addEventListener("change", tema);
 const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["impacto", "Impacto"], ["perfil", "Perfil"]];
 function protegerSaidaFicha(e) {
@@ -2977,6 +2982,13 @@ function registrar(e, i, certo) {
   if (!corr && XS().some((_, q) => prox(q) >= 0)) { S.rest = Date.now() + x.desc * 1000; S.restTot = x.desc * 1000; }
   S.wk.at = -1; dizer(`Série ${i + 1} registrada`); desenhar();
   const c = $(`[data-a=desmarcar][data-e="${e}"][data-i="${i}"]`); if (c) c.focus({ preventScroll: true });
+  if (!corr) mostraProxima(e);
+}
+/* rola só o necessário para a próxima série a fazer ficar visível acima do descanso */
+function mostraProxima(e) {
+  const q = prox(e) >= 0 ? e : XS().findIndex((_, o) => prox(o) >= 0); if (q < 0) return;
+  const alvo = $(`#k${q}-${prox(q)}`) || $(`#r${q}-${prox(q)}`); const l = alvo && alvo.closest ? alvo.closest(".tr") : null;
+  if (l && l.scrollIntoView && typeof requestAnimationFrame === "function") requestAnimationFrame(() => l.scrollIntoView({ block: "nearest" }));
 }
 /* sair de uma correção sem salvar devolve o valor registrado */
 function largar() { if (!S.wk) return; S.wk.er = ""; S.wk.ser.flat().forEach(s => { if (s.velho) { [s.kg, s.reps] = s.velho; delete s.velho; } }); if (S.wk.at >= 0 && S.wk.ser[S.wk.ab][S.wk.at].ok) S.wk.at = prox(S.wk.ab); }
@@ -3101,7 +3113,7 @@ const AC = {
   semAlTodos(d) { const c = semCtx(), a = (c.semAl = c.semAl || {}), i = +d.d, h = alDe(i, d.v, c); if (!h) return;
     const pl = semPlano(c), dias = DIAS.map((_, o) => o).filter(o => o !== i && pl[o].includes(d.v));
     dias.forEach(o => { (a[o] = a[o] || {})[d.v] = h; semOrdemPorAlarme(c, o); });
-    T.semReord = null; desenhar(); dizer(`Alarme de ${ativCurto(d.v)} às ${h} também em ${dias.map(o => DIAS_L[o]).join(", ")}`);
+    T.semReord = null; desenhar(); toast(`Alarme de ${ativCurto(d.v)} às ${h} também em ${dias.map(o => DIAS_L[o]).join(", ")}`);
     const b = $(`[data-a=semAlTodos][data-d="${i}"][data-v="${d.v}"]`); if (b) b.focus(); },
   semRecuperaAdiada() {
     if (!S.semanaAdiada || JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) return;
@@ -3890,6 +3902,9 @@ const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
 document.addEventListener("pointerdown", e => { const b = e.target.closest("[data-a=mm]"); if (!b || !S.wk) return; pararRep(); segurou = false;
   rep = setTimeout(() => { rep = setInterval(() => { segurou = true; AC.mmPasso(b.dataset); }, 90); }, 450); });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, pararRep));
+const campoDeTexto = el => el && el.matches && el.matches("input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea");
+document.addEventListener("focusin", e => { if (campoDeTexto(e.target)) document.body.classList.add("digitando"); });
+document.addEventListener("focusout", e => { if (campoDeTexto(e.target)) document.body.classList.remove("digitando"); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && AC[b.dataset.a]) { AC[b.dataset.a](b.dataset, e, b); gravar(); } });
 document.addEventListener("keydown", e => {
   const radio = e.target.closest?.('button[role="radio"]');

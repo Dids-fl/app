@@ -775,8 +775,8 @@ test("Cadastro · preço recorrente acompanha plano e ciclo no rodapé do teste"
   a.rodar("S.q.i = 6");
   a.clicar("plSel", { v: "basico" });
   a.clicar("ciclo", { v: "anual" });
-  assert.match(texto(a), /<b>Básico<\/b> · R\$ 199,00 por ano a partir do 8º dia/);
-  assert.match(texto(a), /Começar 7 dias grátis com Básico/);
+  assert.match(texto(a), /<b>Básico<\/b> · 7 dias grátis, depois R\$ 199,00 por ano/);
+  assert.match(texto(a), /Começar o teste grátis/);
 });
 
 
@@ -1065,6 +1065,31 @@ test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o 
   a.clicar("fechar");
   a.clicar("ir", { v: "impacto" });
   assert.match(texto(a), /Depois do teste, cada treino da meta separa <b class="din">R\$ \d+,\d\d<\/b>/);
+});
+test("Apps · cartão do primeiro treino responde ao toque em qualquer parte", () => {
+  const a = novo("S.treinos = []; S.semTr = {};");
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /<div class="hl" data-a="hojeIr" data-v="[a-z]+"/);
+});
+test("Apps · em Explorar, remover vira um link longe do lugar do Adicionar", () => {
+  const a = novo("S.treinos = []; S.semTr = {};");
+  a.clicar("expOpen", { v: "academia" });
+  a.clicar("expAdd", { v: a.rodar("expOps('academia')[0].id") });
+  a.clicar("tdDepois");
+  const t = texto(a);
+  assert.match(t, /<button class="btn mt" data-a="tComeca"[^>]*>Começar agora<\/button>/);
+  assert.match(t, /<button class="lk mt" style="color:var\(--erro\)" data-a="expTira"[^>]*>Remover dos meus treinos<\/button>/);
+  assert.doesNotMatch(t, /class="btn b2 mt" data-a="expTira"/);
+});
+test("Apps · Usar nos outros dias mostra um aviso na tela", () => {
+  const a = novo();
+  agenda(a, {0:["academia"],3:["academia"],5:["academia"]});
+  a.clicar("semOpen");
+  a.clicar("semAl", { d: "0", v: "academia" });
+  a.preencher({ f: "semh", d: "0", v: "academia" }, "06:30");
+  a.clicar("semAlTodos", { d: "0", v: "academia" });
+  assert.equal(a.no("#toast").hidden, false);
+  assert.match(a.no("#toast").textContent, /às 06:30 também em/);
 });
 test("Personas · nomes da base com maiúscula só no começo, menos nomes próprios", () => {
   const a = novo();
