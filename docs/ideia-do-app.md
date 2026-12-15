@@ -309,6 +309,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **Registro de séries e coerência entre telas (12/12/2026):** editar uma série feita pede novo registro e o histórico ignora valores antigos inválidos. O Pote explica o teste grátis, a ficha pulada perde o selo Hoje, cópias ganham nomes distintos e remarcar várias modalidades mantém a ordem da agenda.
 - **Correções da jornada geral (14/12/2026):** piscina e águas abertas acumulam tempo separadamente. O valor já separado para a ONG é preservado ao trocar de plano ou ajustar a meta do mês. A exportação inclui a medição confirmada das sessões de cardio registradas.
 - **Nova rodada de fluxos (14/12/2026):** modos de bicicleta têm medições próprias e a finalização oferece rever os dados do outro modo. O próximo alarme ignora horários já passados hoje. A tela de planos distingue liberação imediata de recursos da primeira cobrança. Extrato identifica como o treino foi medido e a semana exportada inclui fichas e alarmes.
+- **Correções de metas, lembretes e busca (14/12/2026):** o teto exibido por treino cobre o arredondamento em centavos. Silenciar os alarmes guarda um prazo de sete dias. As modalidades podem voltar à meta do mês, e zerar a meta preserva o treino registrado na semana. O editor avisa quando os resultados da busca já estão na ficha.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

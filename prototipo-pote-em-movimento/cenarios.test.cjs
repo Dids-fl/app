@@ -1459,3 +1459,79 @@ test("Dados exportados · semana traz ordem, fichas e alarmes com nomes legívei
     { atividade: "Corrida / caminhada", treino: "Corrida leve", alarme: null }
   ]);
 });
+
+test("Impacto · teto anunciado cobre parcelas arredondadas em centavos", () => {
+  const a = novo("delete S.mods.danca");
+  a.clicar("potinho");
+  assert.match(modal(a), /Cada treino separa até R\$ 0,34/);
+  a.clicar("fechar");
+  ficha(a, "academia");
+  cardio(a, "bike", 14);
+  assert.equal(r(a, "lancs()[1].v"), 0.34);
+  assert.match(r(a, "valorTx(PLANOS.pro, 6, SEMS)"), /cada treino separa até R\$ 0,34/);
+});
+
+test("Minha semana · silêncio vence em sete dias e o prazo sobrevive ao reload", () => {
+  let a = abrirApp(undefined, "?hoje=2");
+  r(a, BASE + "S.semana = {3:['academia']}; S.semAl = {3:{academia:'18:00'}}; desenhar(true)");
+  a.clicar("semOpen");
+  a.clicar("mudo");
+  a.clicar("semSalva");
+  assert.match(r(a, "alMotivo()"), /silenciados até 18\/11/);
+  assert.equal(r(a, "alarmesAtivos(S)"), false);
+  min(a, 7 * 24 * 60 - 1);
+  a = a.recarregar();
+  assert.equal(r(a, "alarmesAtivos(S)"), false);
+  min(a, 1);
+  assert.equal(r(a, "alarmesAtivos(S)"), true);
+  assert.match(r(a, "alMotivo()"), /Próximo alarme/);
+  a.clicar("semOpen");
+  assert.match(tela(a), /Silenciar alarmes por 7 dias/);
+  a.clicar("semCancel");
+  r(a, "S.lemb = {mudo:true}; salvar()");
+  a = a.recarregar();
+  assert.equal(r(a, "S.lemb.silencioAte - Date.now()"), 7 * 86400000);
+  assert.equal(r(a, "S.lemb.mudo"), undefined);
+});
+
+test("Perfil · modalidade zerada pode ser reativada na meta deste mês", () => {
+  const a = novo("S.cadastroD = 9 + HOJE_D");
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "metas" });
+  a.clicar("metaAtual", { k: "natacao", v: "-1" });
+  assert.equal(r(a, "ativMetaPadrao('natacao')"), 0);
+  assert.match(tela(a), /data-a="metaAtual" data-k="natacao" data-v="1"/);
+  a.clicar("metaAtual", { k: "natacao", v: "1" });
+  assert.equal(r(a, "ativMetaPadrao('natacao')"), 1);
+  a.clicar("ir", { v: "treino" });
+  assert.match(tela(a), /data-k="treino" data-v="natacao"/);
+});
+
+test("Progresso · treino registrado continua na semana com meta zero", () => {
+  let a = novo("S.cadastroD = 9 + HOJE_D");
+  cardio(a, "bike", 14);
+  const saldo = r(a, "pote()");
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "metas" });
+  a.clicar("metaAtual", { k: "bike", v: "-1" });
+  a = a.recarregar();
+  a.clicar("ir", { v: "progresso" });
+  if (r(a, "S.semG") !== 0) a.clicar("sem", { i: "0" });
+  assert.match(tela(a), /<td>Bicicleta<\/td><td>0<\/td><td>1<\/td><td>0<\/td>/);
+  assert.equal(r(a, "semN()"), 0);
+  assert.equal(r(a, "pote()"), saldo);
+});
+
+test("Editor · busca distingue um exercício já incluído de um que não existe", () => {
+  const a = novo();
+  a.clicar("ir", { v: "treino" });
+  a.clicar("persOpen", { v: "t-academia" });
+  a.clicar("pAddAbre");
+  a.preencher({ f: "pbusca" }, "Leg press 45°");
+  const existente = a.no("#plist").innerHTML;
+  assert.match(existente, /resultados dessa busca já estão no treino/);
+  assert.doesNotMatch(existente, /Nenhum exercício|data-a="pAdd"/);
+  a.preencher({ f: "pbusca" }, "Exercício local sem cadastro");
+  assert.match(a.no("#plist").innerHTML, /Nenhum exercício.*com esse nome/);
+  assert.match(a.no("#plist").innerHTML, /data-a="pCriar"/);
+});

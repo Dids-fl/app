@@ -939,7 +939,7 @@ const KEY = chaveNoModo("pote-movimento-v2");
 const zero = () => ({ paleta2: true, ob: false, q: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
   tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", ciclo: "mensal", troca: null, cancel: false,
   tom: "leve", prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null, duelo: false,
-  lemb: { mudo: false }, semAl: null, saude: null,
+  lemb: {}, semAl: null, saude: null,
   mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null, cicloSel: null,
   met: "semana", exG: "leg", semG: 7, ptG: null, contaExemplo: true, testeAte: null, entrada: null });
 /* conta de exemplo: todas as atividades com 6 por semana, em novembro e em dezembro */
@@ -951,6 +951,18 @@ const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { 
   { id: "s2", pk: "corrida", nome: "Longão de domingo", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
   { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
 let S = zero();
+const DIAS_SILENCIO = 7;
+const silencioSemanal = () => ({
+  silencioAte: Date.now() + DIAS_SILENCIO * 86400000,
+  silencioData: `${dd(9 + HOJE_D + DIAS_SILENCIO)}/11`
+});
+const alarmesSilenciados = c => c.lemb?.silencioAte > Date.now();
+function migraSilencio(lemb) {
+  if (!lemb || !Object.hasOwn(lemb, "mudo")) return false;
+  if (lemb.mudo && lemb.silencioAte == null) Object.assign(lemb, silencioSemanal());
+  delete lemb.mudo;
+  return true;
+}
 const ler = () => {
   try {
     const r = localStorage.getItem(KEY), o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : {};
@@ -963,7 +975,9 @@ const ler = () => {
       S.prox = qTot(atuais) >= META_MINIMA ? atuais : zero().prox;
     }
     const valoresFixados = S.ob && fixarLancamentos();
-    if (limparPendente || valoresFixados) salvar();
+    const silencioMigrado = migraSilencio(S.lemb);
+    const silencioRascunhoMigrado = migraSilencio(S.semRasc?.lemb);
+    if (limparPendente || valoresFixados || silencioMigrado || silencioRascunhoMigrado) salvar();
   } catch (e) {}
 };
 const salvar = () => {
@@ -1212,9 +1226,13 @@ const MODS = [
 /* só conta as atividades que existem hoje: metas salvas de atividades que saíram (ginástica, aulas coletivas) ficam de fora */
 const META_MINIMA = 2;
 const qTot = q => q.g + q.r + MODS.reduce((a, m) => a + ((q.x || {})[m.k] || 0), 0);
-const estimativaPorTreino = (plano, total, semanas) => brl(plano.pote / (total * semanas));
+// A divisão em centavos pode dar uma parcela um centavo maior que a média arredondada.
+const tetoPorTreino = (plano, total, semanas) => {
+  const centavos = Math.round(plano.pote * 100);
+  return brl(Math.ceil(centavos / Math.max(1, total * semanas)) / 100);
+};
 /* o total do mês vem primeiro: o teto é o mesmo com qualquer meta, e cada treino é uma fatia dele */
-const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} separa até <b>${brl(plano.pote)} por mês</b> para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa até ${estimativaPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
+const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} separa até <b>${brl(plano.pote)} por mês</b> para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa até ${tetoPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
 const modsTot = () => MODS.reduce((a, m) => a + ((S.mods || {})[m.k] || 0), 0);
 ler();
 /* "2 de academia, 1 de corrida e 1 de pilates" */
@@ -1667,11 +1685,10 @@ function semDetalhe(q) {
   if (n === null || estado === "pausa") return `<p class="s p2">${semTx(q)}</p>`;
   const [mg, mr, fg, fr] = divisao(d);
   const linhas = estado === "atual"
-    ? ativsK().map(k => {
+    ? ATIV_KS().map(k => {
       const tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k;
-      const feitos = feitosSem(tipo);
-      return [k, ativMeta(k), feitos, ativFeitas(k)];
-    })
+      return [k, ativMeta(k), feitosSem(tipo), ativFeitas(k)];
+    }).filter(([, meta, feitos]) => meta > 0 || feitos > 0)
     : [["academia", mg, fg], ["corrida", mr, fr]].concat(Object.entries((S.contaExemplo && DIVISAO_MODS[d]) || {}).map(([k, [m, f]]) => [k, m, f]));
   return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p><table aria-label="Treinos por modalidade até ${d}"><thead><tr><th>Modalidade</th><th>Meta</th><th>Feitos</th><th>Pendentes</th></tr></thead>
     <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>
@@ -1795,10 +1812,10 @@ function salvaMetaProx(metas) {
   dizer("Alterações salvas para dezembro");
 }
 /* próximo alarme da semana, ou por que nenhum vai tocar */
-const alarmesAtivos = c => !S.pausa && !c.lemb?.mudo && semN() < metaSemAtual();
+const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && semN() < metaSemAtual();
 function alMotivo(c = S) {
   if (S.pausa) return "Pausa ligada: nenhum alarme.";
-  if (c.lemb?.mudo) return "Alarmes silenciados até 21/11.";
+  if (alarmesSilenciados(c)) return `Alarmes silenciados até ${c.lemb.silencioData}.`;
   if (semN() >= metaSemAtual()) return "Semana cumprida: os alarmes voltam na segunda.";
   const pl = semPlano(c);
   const agora = new Date(), horaAtual = `${dd(agora.getHours())}:${dd(agora.getMinutes())}`;
@@ -1822,7 +1839,7 @@ function perfil() {
     metas: () => `<p class="mt">Novembro: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você se cadastrou em ${dd(S.cadastroD)}/11: até ${dd(S.cadastroD + 7)}/11, dá para corrigir as metas de novembro.` : "As metas não mudam no meio do mês."}</p>
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, "treinos de academia em novembro")}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, "corridas ou caminhadas em novembro")}</div>
-    ${MODS.filter(m => S.mods?.[m.k]).map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods[m.k], 0, 6, `${m.n} em novembro`)}</div>`).join("")}</div>` : ""}
+    ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em novembro`)}</div>`).join("")}</div>` : ""}
     <h3 class="mt2">Dezembro, por semana</h3>
     <p class="s p2">As alterações são salvas automaticamente para dezembro. Treino continua mostrando as modalidades de novembro.</p>
     <div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("meta", "g", S.prox.g, 0, 6, "treinos de academia")}</div>
@@ -2035,14 +2052,14 @@ function questionario() {
     <div class="mt2">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
     <p class="s p2 mt">Saiba mais: ${Object.keys(ONGS).map(k => `<button class="lk" data-a="ongInfo" data-v="${k}">${ONGS[k].nome}</button>`).join(" · ")}</p>
     ${rod(q.ong ? "Confirmar " + ONGS[q.ong].nome : "Escolha uma ONG", !q.ong)}`;
-  if (st === "rec") { const r = recomenda(q), pl = PLANOS[S.troca?.plano || S.plano], v = pl.pote / (qTot(q) * SEMS_DEZ);
+  if (st === "rec") { const r = recomenda(q), pl = PLANOS[S.troca?.plano || S.plano];
     const ag = [r.g, r.r].filter(Boolean).flatMap(n => progTreinos(n).filter(t => !trsDe(PROGS[n][0]).some(x => x.nome === t)));
     return `${topo}<h1 tabindex="-1">Seu plano de treino</h1><p class="p2 mt">${r.pq}. Dá para trocar depois.</p>
     <div class="nota mt"><b>O que muda agora:</b> ${ag.length ? `os treinos ${ag.join(", ")} entram em Meus treinos` : "os treinos deste programa já estão em Meus treinos"}${q.limOk && q.lim.length ? ", e a revisão da ficha passa a valer" : ""}.<br><b>O que muda em dezembro:</b> as metas, ${metasTx(q.g, q.r, q.x)} por semana.</div>
     ${r.g ? `<div class="card"><p class="s p2">Academia · ${q.g} por semana</p><h2>${r.g}</h2><p class="s mt">Treinos: ${progTreinos(r.g).join(", ")}. Cerca de 45 min cada${q.lim.length && q.limOk ? ", com revisão dos exercícios antes de começar" : ""}.</p></div>` : ""}
     ${r.r ? `<div class="card"><p class="s p2">Corrida / caminhada · ${q.r} por semana</p><h2>${r.r}</h2><p class="s mt">Treinos: ${progTreinos(r.r).join(", ")}.</p></div>` : ""}
     ${MODS.filter(m => q.x[m.k]).map(m => `<div class="card"><p class="s p2">${m.n} · ${q.x[m.k]} por semana</p><p class="s mt">Antes de começar, abra Treino, escolha a modalidade e toque em Iniciar treino.</p></div>`).join("")}
-    <p class="mt2">Em dezembro, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, até ${brl(v)} por treino.</p>
+    <p class="mt2">Em dezembro, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, até ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>
     ${rod("Usar este plano")}`; }
   if (st === "planos") return `${topo}${planosHtml("ob")}`;
   if (st === "lemb" && !Array.isArray(q.disp)) q.disp = []; /* questionário salvo antes desta etapa */
@@ -2082,7 +2099,7 @@ function concluirQ() {
     dizer(`Metas de dezembro salvas${novos.length ? `. ${novos.length === 1 ? "Novo treino" : "Novos treinos"} em Meus treinos: ${novos.join(", ")}` : ""}`); return; }
   S = Object.assign(zero(), keep, { ob: true, contaExemplo: false, testeAte: Date.now() + 7 * 86400000, semG: 0, entrada: HOJE_D ? { dias: DIAS_ENTRADA } : null,
     metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, ciclo: q.ciclo, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
-    lemb: { mudo: false }, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), semanaAdiada: q.revisaoSemana || null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
+    lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), semanaAdiada: q.revisaoSemana || null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
     obj: q.obj, exp: q.exp, cadastroD: 9 + HOJE_D });
   [r.g, r.r].filter(Boolean).forEach(aplicaPrograma);
   [r.g, r.r].filter(Boolean).forEach(programaNaSemana);
@@ -2264,16 +2281,22 @@ function rotCard(pk, it, i, n) {
 /* escolher exercício: só os da atividade que está sendo editada */
 /* exercícios que a Minha academia diz que dá para fazer nos aparelhos cadastrados */
 const exsMinhaAcad = () => new Set((typeof ACAD !== "undefined" && ACAD.list || []).flatMap(x => x.exercicios || []).map(exCanon));
-const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(), q = norm(qOrig), tro = T.padd && T.padd.troca;
+const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(), q = norm(qOrig);
   const ex = !!FICHAS[S.persK], cat = ex ? exsDaAtiv(S.persK) : etCat(S.persK).map(e => ({ id: e.nome, nome: e.nome, grupo: etTx(e) }));
   const minha = S.persK === "academia" ? exsMinhaAcad() : new Set(), soMinha = !!T.pMinha && minha.size > 0;
-  const c = cat.filter(e => !l.some(it => (ex ? exCanon(it.id) : it.nome) === e.id) && (!soMinha || minha.has(e.id)) && (!q || norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(q)));
-  const v = c.slice(0, 20), igual = cat.some(e => norm(e.nome) === q);
+  const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
+  const encontrados = cat.filter(e => (!soMinha || minha.has(e.id)) && (!q || norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(q)));
+  const c = encontrados.filter(e => !idsNaFicha.has(e.id)), v = c.slice(0, 20);
+  const igual = q && cat.some(e => norm(e.nome) === q);
+  const apenasIncluidos = q && !c.length && encontrados.length;
+  const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
+    ? `Nenhum ${ex ? "exercício" : "item"} de ${persNome(S.persK).toLowerCase()} com esse nome.`
+    : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino.";
   const filtro = minha.size ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios"><button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button></div>` : "";
   const criar = q && !igual ? `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar ${ex ? "exercício" : "etapa"} “${esc(qOrig)}”</button>` : "";
   return `${filtro}${v.length ? `<div class="ex">${v.map(e => `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}${minha.has(e.id) ? ' <span class="s p2">· na minha academia</span>' : ""}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
     ${c.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
-    : `<p class="p2 mt2" style="text-align:center">${q ? `Nenhum ${ex ? "exercício" : "item"} de ${persNome(S.persK).toLowerCase()} com esse nome.` : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino."}</p>`}${criar}`; };
+    : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
 function pEscolher() {
   const tro = T.padd.troca;
   return `<div class="qtopo"><button data-a="pAddFecha" aria-label="Voltar para a edição">${I.voltar}</button></div>
@@ -2527,7 +2550,7 @@ const ORD_D = [0, 2, 4, 1, 3, 5, 6];
 /* a semana pode ser a do app (S) ou a do questionário (S.q), que ainda não tem metas gravadas */
 const semK = c => c === S.q ? ["academia", "corrida"].filter(k => (k === "academia" ? c.g : c.r) > 0).concat(MODS.filter(m => c.x[m.k]).map(m => m.k)) : ativsK();
 const semMeta = (c, k) => c === S.q ? (k === "academia" ? c.g : k === "corrida" ? c.r : c.x[k] || 0) : ativMetaPadrao(k);
-const semDados = () => ({ semana: semPlano(), semAl: S.semAl || {}, semTr: S.semTr || {}, lemb: { ...S.lemb, mudo: !!S.lemb?.mudo } });
+const semDados = () => ({ semana: semPlano(), semAl: S.semAl || {}, semTr: S.semTr || {}, lemb: { ...S.lemb } });
 const semRascunho = () => S.semRasc ||= copia(semDados());
 const semCtx = () => S.q?.modo === "ob" ? S.q : semRascunho();
 const semVazia = () => Object.fromEntries(DIAS.map((_, i) => [i, []]));
@@ -2650,7 +2673,7 @@ function semEditor(c) {
     ${avisos.length ? `<p class="s p2 mt2">${I.info}${textoLacunas(avisos)}</p>` : ""}`;
 }
 function semanaTela() {
-  const c = semRascunho(), mudo = c.lemb.mudo;
+  const c = semRascunho(), mudo = alarmesSilenciados(c);
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Minha semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
     ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">O rascunho que você adiou no cadastro está disponível. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
     <p class="p2">Modelo semanal: o que você marcar aqui se repete toda semana.${HOJE_D ? ` Nesta semana, ${HOJE_D === 1 ? "segunda já passou" : `segunda ${HOJE_D === 2 ? "e" : "a"} ${DIAS_L[HOJE_D - 1]} já passaram`}: mudanças nesses dias valem a partir da próxima semana. Treino feito em qualquer dia conta.` : ""}</p>
@@ -3076,7 +3099,7 @@ const AC = {
   semSalva() { AC.semConclui(true); S.tela = S.semDe || "inicio"; desenhar(true); dizer("Semana salva"); },
   semCancel(d = {}) {
     if (!d.ok && JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) {
-      const mudo = !!semRascunho().lemb?.mudo !== !!semDados().lemb?.mudo;
+      const mudo = semRascunho().lemb?.silencioAte !== semDados().lemb?.silencioAte;
       return abrir("Descartar alterações?", `<p class="mt">As mudanças nesta semana${mudo ? ", incluindo silenciar ou reativar os alarmes," : ""} serão perdidas.</p>
         <button class="btn er" data-a="semCancel" data-ok="1">Descartar</button><button class="btn b2" data-a="fechar">Continuar editando</button>`);
     }
@@ -3176,7 +3199,7 @@ const AC = {
   potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir("Pote de novembro", `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
-      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${brl(t / nMes())}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
+      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
   irImpacto() { fechaE(); S.tela = "impacto"; S.sub.impacto = "pote"; desenhar(true); },
   finalizar() {
     if (!S.wk) return;
@@ -3423,7 +3446,15 @@ const AC = {
   },
   pausaOk(d) { fechaE(); S.pausa = d.v; desenhar(); dizer("Pausa ligada"); },
   retomar() { S.pausa = null; desenhar(); dizer("Compromisso retomado"); },
-  mudo() { const l = semRascunho().lemb; l.mudo = !l.mudo; desenhar(); dizer(l.mudo ? "Alarmes silenciados por 7 dias" : "Alarmes reativados"); },
+  mudo() {
+    const c = semRascunho(), reativar = alarmesSilenciados(c);
+    if (reativar) {
+      delete c.lemb.silencioAte;
+      delete c.lemb.silencioData;
+    } else Object.assign(c.lemb, silencioSemanal());
+    desenhar();
+    dizer(reativar ? "Alarmes reativados" : "Alarmes silenciados por 7 dias");
+  },
   tom(d) { S.tom = d.v; desenhar(); },
   tema(d) { S.tema = d.v; desenhar(); }, fonte(d) { S.fonte = +d.v; desenhar(); },
   trocaOng() { T.ongSel = S.ong; modalTrocaOng(); },
