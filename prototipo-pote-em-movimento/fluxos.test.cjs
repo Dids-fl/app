@@ -1163,3 +1163,9 @@ test("Treino · a grade mostra só as modalidades que a pessoa faz; a aberta ent
   assert.deepEqual(grade(), ["academia", "corrida", "pilates"]);
   igual(a, "S.sub.treino", "pilates");
 });
+test("Início · o botão de pular diz que pula só a atividade atual", () => {
+  const a = novo();
+  agenda(a, {5:["academia","corrida"]});
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /data-a="pular" data-v="academia" aria-label="Pular atividade atual: academia, e ir para corrida \/ caminhada">[\s\S]*?Pular atividade atual<\/button>/);
+});

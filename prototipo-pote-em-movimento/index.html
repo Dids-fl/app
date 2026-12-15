@@ -407,7 +407,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .trilha i svg{width:24px;height:24px}
 .trilha b{font-weight:var(--p-medio)}.trilha small{color:var(--txt2);font-size:.8125rem}
 .hj-topo{display:flex;justify-content:space-between;gap:var(--e2)}
-.hj-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--e2);margin-top:var(--e2)}
+.hj-duo{display:grid;grid-template-columns:1fr;gap:var(--e2);margin-top:var(--e2)}
 .hj-duo .btn{min-height:48px;padding:var(--e2) var(--e3)}
 .hj-duo .btn svg{width:20px;height:20px;flex:none}
 .sech-l{display:flex;justify-content:space-between;align-items:center;gap:var(--e2);margin-top:var(--e6)}
@@ -2714,7 +2714,7 @@ function hojeCard() {
 `
     : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · alarme às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. Treino feito em qualquer dia conta.</p>` : ""}</div></div>`}
     ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
-      + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular ${ativNome(h).toLowerCase()} e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular</button>` : ""))}
+      + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular atividade atual: ${ativNome(h).toLowerCase()}, e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular atividade atual</button>` : ""))}
     ${!ativo && pul ? `<div class="hj-links"><button class="lk" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : "as atividades puladas"}</button></div>` : ""}</section>`;
 }
 /* resumo da agenda e edição de um dia por vez */
