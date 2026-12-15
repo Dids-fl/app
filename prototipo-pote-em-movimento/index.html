@@ -1472,7 +1472,7 @@ const V = {
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     ${emTeste() && !S.cancel ? `<p class="s p2 mt teste-aviso">${I.info}Teste grátis até ${FIM_TESTE.slice(0, 5)}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. <button class="lk" data-a="psAbre" data-v="plano">Ver plano</button></p>` : ""}
     ${falaPosTreino()}
-    ${hojeCard()}
+    ${semTreinos() ? primeiroTreinoCard() : hojeCard()}
     <h2 class="sech">Sua semana</h2>${notaEntrada()}
     <div class="visg">${semanaVis({ botao: { g: bg, r: br }, novoG: T.novoG, novoR: T.novoR })}${modsVis()}</div>
     ${S.nota ? `<div class="nota mt2" role="note"><b>Conta de exemplo.</b> Suas respostas valem a partir de dezembro.<br><button class="lk" data-a="nota">Entendi</button></div>` : ""}`;
@@ -1951,7 +1951,7 @@ const novoQ = modo => {
     lim: ant && S.saude?.lim ? [...S.saude.lim] : [], limOk: ant && !!S.saude ? true : undefined, ong: modo === "ob" ? null : S.ong || "patas", plano: "pro", ciclo: "mensal", disp: [], semana: null, semAl: null, sug: false };
 };
 const limTx = q => q.lim.concat((q.limOutra || "").trim() || []).join(", ") || "a limitação que você descrever";
-const passos = () => S.q.modo === "ob" ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : ["obj", "exp", "metas", "lim", "rec"];
+const passos = () => S.q.modo === "ob" ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "pronto"] : ["obj", "exp", "metas", "lim", "rec"];
 let BLOQ = false;
 const HIST_Q = "poteQuestionario";
 const HIST_ABA = "poteAba";
@@ -2082,18 +2082,16 @@ function questionario() {
     <div class="qrod"><button class="btn" data-a="qNext">Continuar</button></div>`;
   const alt = (passo, o) => `<button class="lk" data-a="qEditar" data-v="${passo}" aria-label="Alterar ${o}">Alterar</button>`;
   const opTx = (st, v) => (OPS[st][2].find(([k]) => k === v) || [, "Não respondido"])[1];
-  const p = PLANOS[q.plano], faltas = lacunasSemana(q), dias = DIAS.filter((_, i) => semPlano(q)[i].length).length;
+  const p = PLANOS[q.plano];
   const eQ = HOJE_D ? { dias: DIAS_ENTRADA } : null, mQ = [q.g, q.r, ...Object.values(q.x || {})], totQ = mQ.reduce((a, m) => a + (m || 0), 0), entQ = metasEntrada(mQ.map(m => m || 0), eQ).reduce((a, b) => a + b, 0);
-  return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Confirme suas escolhas</h1><p class="p2">${faltas.length ? "Sua agenda ainda pode ser ajustada." : "Pode começar quando quiser."}</p></div></div>
+  return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Confirme suas escolhas</h1><p class="p2">Depois, você escolhe seus treinos e os dias de cada um.</p></div></div>
     <div class="card"><table><tbody><tr><td>Objetivo</td><td>${opTx("obj", q.obj)} ${alt("obj", "objetivo")}</td></tr>
       <tr><td>Experiência</td><td>${opTx("exp", q.exp)} ${alt("exp", "experiência")}</td></tr>
       <tr><td>Metas</td><td>${metasTx(q.g, q.r, q.x)} por semana ${alt("metas", "metas")}</td></tr>
       <tr><td>Limitações</td><td>${q.limOk && q.lim.length ? esc(listaE(q.lim)) : "Nenhuma guardada"} ${alt("lim", "limitações")}</td></tr>
-      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis ${alt("planos", "plano")}</td></tr>${recomenda(q).g || recomenda(q).r ? `<tr><td>Treinos</td><td>${[recomenda(q).g, recomenda(q).r].filter(Boolean).map(p => `${p} (${listaE(progTreinos(p))})`).join(" e ")}, em Meus treinos</td></tr>` : ""}<tr><td>Semana</td><td>${dias} ${dias === 1 ? "dia" : "dias"} com treino, ${nAl(q) ? `${nAl(q)} ${nAl(q) === 1 ? "alarme" : "alarmes"}` : "sem alarmes"} ${alt("lemb", "semana")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
+      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}, 7 dias grátis ${alt("planos", "plano")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
     ${eQ ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, entQ, totQ, eQ.dias)}</p>` : ""}
-    ${faltas.length ? `<p class="nota mt">${textoLacunas(faltas)} Você pode ajustar agora ou planejar o restante depois.${q.revisaoSemana ? " O rascunho anterior poderá ser recuperado em Minha semana." : ""}</p>
-      <button class="btn b2 mt" data-a="qBack">Ajustar semana</button>` : ""}
-    ${q.ong ? "" : '<p class="erro mt">Escolha uma ONG para começar.</p>'}${rod(faltas.length ? "Começar e ajustar depois" : "Começar", !q.ong)}`;
+    ${q.ong ? "" : '<p class="erro mt">Escolha uma ONG para começar.</p>'}${rod("Começar", !q.ong)}`;
 }
 function concluirQ() {
   const q = S.q, r = recomenda(q), keep = { tema: S.tema, fonte: S.fonte };
@@ -2102,7 +2100,7 @@ function concluirQ() {
     dizer(`Metas de dezembro salvas${novos.length ? `. ${novos.length === 1 ? "Novo treino" : "Novos treinos"} em Meus treinos: ${novos.join(", ")}` : ""}`); return; }
   S = Object.assign(zero(), keep, { ob: true, contaExemplo: false, testeAte: Date.now() + 7 * 86400000, semG: 0, entrada: HOJE_D ? { dias: DIAS_ENTRADA } : null,
     metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, ciclo: q.ciclo, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
-    lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), semanaAdiada: q.revisaoSemana || null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
+    lemb: {}, semana: semVazia(), semAl: {}, semanaAdiada: null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
     obj: q.obj, exp: q.exp, cadastroD: 9 + HOJE_D, treinos: [], semTr: {} });
 }
 
@@ -2641,6 +2639,14 @@ function falaPosTreino() {
       : treino.teste || treino.valor === 0 || treino.metaCumprida ? `Registrei <b>${nome}</b>. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida)}`
       : `Registrei <b>${nome}</b> e separei <b>${brl(treino.valor)}</b> ${ONGS[treino.ong].para}.`}</p>
   </div>`;
+}
+/* conta nova: ainda não há treino, então o Início convida a escolher o primeiro */
+const semTreinos = () => { trGarante(); return !S.treinos.length && !treinoAtivo(); };
+function primeiroTreinoCard() {
+  const k = ativsK()[0] || "academia";
+  return `<section class="hj" aria-labelledby="hjT"><p class="s p2" id="hjT">Para começar</p>
+    <div class="hl"><span class="hic">${I.estrela}</span><div><h2>Escolha seu primeiro treino</h2><p class="s p2">Pegue um pronto ou monte o seu. Depois, escolha os dias.</p></div></div>
+    <button class="btn" data-a="hojeIr" data-v="${k}">Escolher treino</button></section>`;
 }
 function hojeCard() {
   const fila = hojeFila(), ativo = treinoAtivo(), h = ativo || fila[0], pl = semPlano(), pul = (S.pulHoje || []).length;
@@ -3947,6 +3953,8 @@ document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") r
 window.addEventListener("storage", e => { if (e.key === KEY) { ler(); desenhar(); } });
 
 if (!S.ob && !S.q) S.q = novoQ("ob");
+/* questionário salvo quando ainda havia o passo dos dias: segue para a confirmação */
+if (S.q && S.q.i >= passos().length) S.q.i = passos().length - 1;
 if (S.q && (window.history?.state?.[HIST_Q] !== S.q.modo || window.history.state.passo !== S.q.i)) {
   marcarPassoQ(null, false);
 } else if (!S.q) {

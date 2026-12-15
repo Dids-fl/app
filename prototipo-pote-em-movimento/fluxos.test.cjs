@@ -46,10 +46,10 @@ test("Cadastro · menor de idade é bloqueado e pode corrigir a resposta", () =>
 test("Cadastro · conta nova conserva metas e horários escolhidos e começa sem histórico", () => {
   const a = abrirApp();
   novaSemana(a);
-  a.rodar('S.q.i = 8; S.q.semAl = {6:{bike:"07:10"}};');
+  a.rodar('S.q.i = passos().length - 1; S.q.semAl = {6:{bike:"07:10"}};');
   a.clicar("qNext");
   igual(a, "metaSem()", 3);
-  igual(a, "alDe(6,'bike')", "07:10");
+  igual(a, "nAl(S)", 0, "a semana começa em branco, sem alarmes");
   igual(a, "S.novos.length", 0);
   igual(a, "pote()", 0);
   igual(a, "emTeste()", true);
@@ -779,20 +779,6 @@ test("Cadastro · preço recorrente acompanha plano e ciclo no rodapé do teste"
   assert.match(texto(a), /Começar 7 dias grátis com Básico/);
 });
 
-test("Cadastro · resumo conserva lacunas e permite revisar a ONG e os dias", () => {
-  const a = abrirApp();
-  novaSemana(a);
-  a.clicar("semLimpa");
-  a.clicar("qNext");
-  assert.match(texto(a), /Ajustar semana/);
-  assert.match(texto(a), /0 dias para uma meta/);
-  a.clicar("qEditarOng");
-  a.clicar("qOng", { v: "mar" });
-  a.clicar("qNext");
-  assert.match(texto(a), /Mar Limpo/);
-  a.clicar("qBack");
-  assert.match(texto(a), /Revise sua semana/);
-});
 
 test("Minha academia · sair da análise e escolher pelo nome mantém a foto", () => {
   const a = novo('S.tela = "acad"; T.ac = { st: "analise", foto: new Blob(["teste"]), rodando: true };');
@@ -827,21 +813,6 @@ test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive 
   render(a, 'planosHtml("perfil")', /com 4 por semana \(16 no mês\), cada treino separa até R\$ 1,25/);
 });
 
-test("Cadastro · pode planejar depois sem escolher um dia, preservando ONG e metas", () => {
-  let a = abrirApp();
-  a.rodar('Object.assign(S.q, {ong:"patas",i:7, g:2, r:1, ong:"mar", semAl:{5:{academia:"18:00"}}}); desenhar(true)');
-  assert.match(texto(a), /data-a="qAdiarSemana">Planejar depois/);
-  a.clicar("qAdiarSemana");
-  assert.match(texto(a), /0 dias com treino, sem alarmes/);
-  assert.match(texto(a), /Ajustar semana/);
-  a = a.recarregar();
-  a.clicar("qNext");
-  igual(a, "metaSem()", 3);
-  igual(a, "S.ong", "mar");
-  igual(a, "Object.values(semPlano()).flat().length", 0);
-  igual(a, "nAl(S)", 0);
-  assert.match(texto(a), /Monte sua semana/);
-});
 
 test("Planos · confirmação inclui preço, vigência e simulação", () => {
   const a = novo();
@@ -911,49 +882,7 @@ test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste
   igual(recarregado, "S.cicloSel", "mensal");
 });
 
-test("Cadastro · adiar preserva o horário sem ativar o alarme, inclusive após recarregar", () => {
-  let a = abrirApp();
-  a.rodar('Object.assign(S.q, {ong:"patas",i:7, disp:[5]});');
-  a.clicar("qMonta");
-  a.rodar('S.q.semAl = {5:{academia:"08:35"}};');
-  a.clicar("qDispVolta");
-  a.clicar("qAdiarSemana");
-  assert.match(texto(a), /0 dias com treino, sem alarmes/);
-  a.clicar("qBack");
-  a.clicar("qRecuperaSemana");
-  igual(a, "alDe(5,'academia',S.q)", "08:35");
-  a.clicar("qDispVolta");
-  a.clicar("qAdiarSemana");
-  a.clicar("qNext");
-  a = a.recarregar();
-  igual(a, "nAl(S)", 0);
-  a.clicar("semOpen");
-  a.clicar("semRecuperaAdiada");
-  igual(a, "alDe(5,'academia',semRascunho())", "08:35");
-  a.clicar("semCancel");
-  igual(a, "nAl(S)", 0);
-  a.clicar("semOpen");
-  a.clicar("semRecuperaAdiada");
-  a.clicar("semSalva");
-  igual(a.recarregar(), "alDe(5,'academia')", "08:35");
-  igual(a, "S.semanaAdiada", null);
-});
 
-test("Cadastro · o estado sem dias direciona para a disponibilidade sem anunciar sugestão pronta", () => {
-  const a = abrirApp();
-  a.rodar("S.q.i = 7");
-  a.clicar("qAdiarSemana");
-  a.clicar("qBack");
-  assert.match(texto(a), /Escolher dias para receber sugestões/);
-  assert.doesNotMatch(texto(a), /Usar a sugestão/);
-  a.clicar("qMonta");
-  a.avancar(70);
-  assert.match(texto(a), /Escolha os dias/);
-  assert.match(a.no("#aviso").textContent, /Escolha pelo menos um dia/);
-  a.clicar("qDisp", { v: "5" });
-  a.clicar("qMonta");
-  assert.match(texto(a), /Montamos esta semana/);
-});
 
 test("Minha academia · salvamento restaura o detalhe e tolera identificador removido", async () => {
   const a = novo('S.tela = "acad"; T.ac = { st:"detalhe", nome:"Aparelho de teste", exercicios:[], musculos:[] };');
@@ -978,9 +907,9 @@ test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", 
   igual(a, "metaSem()", 6);
   assert.ok(a.rodar("metaSemAtual()") <= 2 * 3, "a meta desta semana cabe em 2 dias");
   igual(a, "metaSemAtual()", 3);
-  igual(a, "semPlano()[HOJE_D].length > 0", true);
+  igual(a, "Object.values(semPlano()).flat().length", 0);
   assert.match(texto(a), /Semana de entrada/);
-  assert.doesNotMatch(a.no("#tela").innerHTML, /Hoje é dia livre/);
+  assert.match(a.no("#tela").innerHTML, /Escolha seu primeiro treino/);
   igual(a, "semanas().at(-1)[2]", a.rodar("metaSemAtual()"));
 });
 test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
