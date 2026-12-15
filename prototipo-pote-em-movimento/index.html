@@ -2749,12 +2749,10 @@ function semanaTela() {
   const c = semRascunho(), mudo = alarmesSilenciados(c);
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Minha semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
     ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">O rascunho que você adiou no cadastro está disponível. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
-    <p class="p2">Modelo semanal: o que você marcar aqui se repete toda semana.${HOJE_D ? ` Nesta semana, ${HOJE_D === 1 ? "segunda já passou" : `segunda ${HOJE_D === 2 ? "e" : "a"} ${DIAS_L[HOJE_D - 1]} já passaram`}: mudanças nesses dias valem a partir da próxima semana. Treino feito em qualquer dia conta.` : ""}</p>
-    ${dica("semana", "Toque num dia para mudar atividades, ordem, treinos e alarmes.")}
     ${semEditor(c)}
     <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>
     <button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>
-    <p class="s p2 mt">Para tirar um alarme, desligue o interruptor dele. Ao cumprir a meta de uma modalidade, seus alarmes ficam pausados até segunda. O protótipo não envia notificações.</p>`;
+    <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana.${HOJE_D ? ` Nesta semana, ${HOJE_D === 1 ? "segunda já passou" : `segunda ${HOJE_D === 2 ? "e" : "a"} ${DIAS_L[HOJE_D - 1]} já passaram`}: mudanças nesses dias valem a partir da próxima semana. Treino feito em qualquer dia conta.` : ""}</p>`;
 }
 /* alarme de cada treino do dia: S.semAl[dia][atividade] = "HH:MM" */
 const alDe = (i, k, c = S) => ((c.semAl || {})[i] || {})[k] || "";

@@ -1135,3 +1135,11 @@ test("Início sem topo fixo · nem a faixa do protótipo aparece no Início", ()
   assert.match(a.no("#cenario").innerHTML, /dia simulado/);
   assert.doesNotMatch(texto(a), /class="cenario"/);
 });
+test("Minha semana · sem as dicas de toque e de alarme; o modelo semanal fica embaixo", () => {
+  const a = novo();
+  a.clicar("semOpen");
+  const t = texto(a);
+  assert.doesNotMatch(t, /Toque num dia|Para tirar um alarme/);
+  assert.equal((t.match(/Modelo semanal/g) || []).length, 1);
+  assert.ok(t.indexOf("Modelo semanal") > t.indexOf('data-a="mudo"'), "o modelo semanal vem depois do botão de silenciar");
+});
