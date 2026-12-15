@@ -49,7 +49,8 @@ test("Cadastro · conta nova conserva metas e horários escolhidos e começa sem
   a.rodar('S.q.i = passos().length - 1; S.q.semAl = {6:{bike:"07:10"}};');
   a.clicar("qNext");
   igual(a, "metaSem()", 3);
-  igual(a, "nAl(S)", 0, "a semana começa em branco, sem alarmes");
+  igual(a, "alDe(6,'bike')", "07:10");
+  assert.deepEqual(JSON.parse(a.rodar("JSON.stringify(S.disp)")), [5, 6]);
   igual(a, "S.novos.length", 0);
   igual(a, "pote()", 0);
   igual(a, "emTeste()", true);
@@ -172,7 +173,7 @@ test("Agenda · Cancelar depois de limpar a hora conserva o alarme", () => {
 });
 test("Agenda · próximo alarme ignora modalidade concluída e retoma na semana seguinte", () => {
   const a = novo();
-  agenda(a, {0:["pilates"],6:["pilates","bike"]}, {0:{pilates:"07:00"},6:{pilates:"08:15",bike:"10:00"}});
+  agenda(a, {0:["pilates"],5:["pilates","bike"],6:["pilates","bike"]}, {0:{pilates:"07:00"},6:{pilates:"08:15",bike:"10:00"}});
   a.rodar("registraTreino('Pilates solo','pilates','patas',true)");
   render(a, "alMotivo()", /domingo.*10:00 \(bicicleta\)/);
   a.rodar("registraTreino('Pedal','bike','patas',true)");
@@ -186,7 +187,7 @@ test("Início · próximo treino ignora modalidade concluída mesmo quando apare
 });
 test("Agenda · ultrapassar a meta de academia não preenche a meta de bicicleta", () => {
   const a = novo("S.metasAtuais.r=0; S.mods = {bike:1}");
-  agenda(a, {6:["bike"]}, {6:{bike:"10:00"}});
+  agenda(a, {5:["academia"],6:["bike"]}, {6:{bike:"10:00"}});
   a.rodar("registraTreino('Primeiro','gym','patas',true); registraTreino('Segundo','gym','patas',true)");
   igual(a, "semN()", 1);
   igual(a, "metaSem()", 2);
@@ -907,7 +908,7 @@ test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", 
   igual(a, "metaSem()", 6);
   assert.ok(a.rodar("metaSemAtual()") <= 2 * 3, "a meta desta semana cabe em 2 dias");
   igual(a, "metaSemAtual()", 3);
-  igual(a, "Object.values(semPlano()).flat().length", 0);
+  igual(a, "Object.values(semPlano()).flat().length", 6);
   assert.doesNotMatch(texto(a), /Semana de entrada/);
   assert.match(a.rodar("notaEntrada()"), /Semana de entrada/);
   assert.match(a.no("#tela").innerHTML, /Escolha seu primeiro treino/);
@@ -1169,12 +1170,12 @@ test("Início · o botão de pular diz que pula só a atividade atual", () => {
   a.clicar("ir", { v: "inicio" });
   assert.match(texto(a), /data-a="pular" data-v="academia" aria-label="Pular atividade atual: academia, e ir para corrida \/ caminhada">[\s\S]*?Pular atividade atual<\/button>/);
 });
-test("Treinei essa atividade · abre a aba com seus treinos, recomendados e avulso", () => {
+test("Já treinei essa atividade · abre a aba com seus treinos, recomendados e avulso", () => {
   const a = novo();
   agenda(a, {5:["academia","corrida"]});
   a.clicar("ir", { v: "inicio" });
-  assert.match(texto(a), /data-a="treinei" data-v="academia"[^>]*>[\s\S]*?Treinei essa atividade<\/button>/);
-  assert.doesNotMatch(texto(a), /Já treinei/);
+  assert.match(texto(a), /data-a="treinei" data-v="academia"[^>]*>[\s\S]*?Já treinei essa atividade<\/button>/);
+  assert.doesNotMatch(texto(a), /Já treinei<\/button>/);
   a.clicar("treinei", { v: "academia" });
   igual(a, "S.tela", "treinei");
   const t = texto(a);
@@ -1186,7 +1187,7 @@ test("Treinei essa atividade · abre a aba com seus treinos, recomendados e avul
   a.clicar("treineiVolta");
   igual(a, "S.tela", "inicio");
 });
-test("Treinei essa atividade · treino salvo é anotado com o nome dele e conta para a meta", () => {
+test("Já treinei essa atividade · treino salvo é anotado com o nome dele e conta para a meta", () => {
   const a = novo();
   agenda(a, {5:["academia"]});
   const antes = a.rodar("S.treinos.length"), g = a.rodar("gymSem()"), id = a.rodar("trsAtiv('academia')[0].id"), nome = a.rodar("trsAtiv('academia')[0].nome");
@@ -1201,7 +1202,7 @@ test("Treinei essa atividade · treino salvo é anotado com o nome dele e conta 
   igual(a, "gymSem()", g + 1);
   igual(a, "S.treinos.length", antes);
 });
-test("Treinei essa atividade · recomendado e avulso não entram nos seus treinos", () => {
+test("Já treinei essa atividade · recomendado e avulso não entram nos seus treinos", () => {
   const a = novo();
   agenda(a, {5:["academia","corrida"]});
   const antes = a.rodar("S.treinos.length");
@@ -1214,11 +1215,113 @@ test("Treinei essa atividade · recomendado e avulso não entram nos seus treino
   igual(a, "S.novos.at(-1).nome", rec.nome);
   igual(a, "S.treinos.length", antes);
   a.clicar("treinei", { v: "corrida" });
-  a.clicar("regFeito", { v: "corrida", t: "avulso" });
-  a.no("#rgN").value = "Trote no parque";
+  a.clicar("avAbre", { v: "corrida" });
+  assert.match(a.no("#dlg").innerHTML, /Treino avulso/);
+  assert.doesNotMatch(a.no("#dlg").innerHTML, /Nome/);
   a.no("#rgV").value = "5";
   a.clicar("regFeitoOk", { v: "corrida", t: "avulso" });
-  igual(a, "S.novos.at(-1).nome", "Trote no parque");
+  igual(a, "S.novos.at(-1).nome", "Treino avulso");
   igual(a, "S.treinos.length", antes);
   assert.equal(a.rodar("regPendentes().some(k => k === 'academia' || k === 'corrida')"), false);
+});
+test("Compromisso · treino fora do combinado de hoje entra como extra, sem meta nem pote", () => {
+  const a = novo("S.testeAte = 0");
+  agenda(a, {5:["academia"]});
+  igual(a, "vale('academia')", true);
+  igual(a, "vale('corrida')", false);
+  treino(a, "corrida");
+  min(a, 31);
+  a.clicar("runFim");
+  assert.match(modal(a), /Hoje não está combinado para esta atividade/);
+  a.clicar("runOk");
+  igual(a, "runSem()", 0);
+  igual(a, "S.novos.at(-1).extra", true);
+  igual(a, "pote()", 0);
+  igual(a, "regPendentes().includes('corrida')", false);
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /Hoje não estava combinado para essa atividade/);
+  a.rodar("registraTreino('Academia','gym','patas',false)");
+  igual(a, "gymSem()", 1);
+  assert.ok(a.rodar("pote()") > 0, "o treino combinado separa valor");
+});
+test("Compromisso · dias fora da disponibilidade ficam apagados e não abrem em lugar nenhum", () => {
+  const a = novo();
+  a.rodar("S.disp = [0, 2, 5]");
+  agenda(a, {0:["academia"],1:["corrida"],5:["academia"]});
+  igual(a, "semPlano()[1].length", 0);
+  a.clicar("semOpen");
+  const t = texto(a);
+  assert.match(t, /Dias disponíveis/);
+  for (const d of ["Terça", "Quinta", "Sexta", "Domingo"]) assert.match(t, new RegExp(`aria-label="${d}, fora dos seus dias"><button class="sdh" disabled>`), d);
+  a.clicar("semDia", { i: "1" });
+  igual(a, "T.semDia", null);
+  a.clicar("semTog", { d: "1", v: "corrida" });
+  igual(a, "semPlano(semRascunho())[1].length", 0);
+  a.clicar("semDisp", { v: "1" });
+  igual(a, "semRascunho().disp.join()", "0,1,2,5");
+  a.clicar("semTog", { d: "1", v: "corrida" });
+  igual(a, "semPlano(semRascunho())[1].join()", "corrida");
+  a.clicar("semDisp", { v: "0" }); a.clicar("semDisp", { v: "1" }); a.clicar("semDisp", { v: "2" });
+  a.clicar("semDisp", { v: "5" });
+  igual(a, "semRascunho().disp.join()", "5");
+  a.clicar("semCancel");
+  igual(a, "S.disp.join()", "0,2,5");
+  a.clicar("tDias", { v: "t-academia" });
+  assert.match(modal(a), /aria-label="terça, fora dos seus dias"/i);
+  a.clicar("tdTog", { v: "1" });
+  igual(a, "T.td.includes(1)", false);
+});
+test("Compromisso · mudar o dia de hoje vale só a partir da próxima semana", () => {
+  const a = novo();
+  agenda(a, {5:["academia"]});
+  a.clicar("semOpen");
+  a.clicar("semTog", { d: "5", v: "corrida" });
+  a.clicar("semSalva");
+  igual(a, "semPlano()[5].join()", "academia,corrida");
+  igual(a, "vale('corrida')", false);
+  igual(a, "vale('academia')", true);
+  igual(a, "hojeFila().join()", "academia");
+});
+test("Já treinei essa atividade · treino avulso de academia pede duração e exercícios, kg opcional", () => {
+  const a = novo();
+  agenda(a, {5:["academia"]});
+  const antes = a.rodar("S.treinos.length");
+  a.clicar("treinei", { v: "academia" });
+  a.clicar("avAbre", { v: "academia" });
+  igual(a, "S.tela", "avulso");
+  assert.doesNotMatch(texto(a), /Nome/);
+  assert.match(texto(a), /Duração \(min\)/);
+  assert.match(texto(a), /Kg \(opcional\)/);
+  a.clicar("avOk");
+  assert.match(a.no("#avErr").textContent, /duração/);
+  a.no("#avMin").value = "40";
+  a.clicar("avOk");
+  assert.match(a.no("#avErr").textContent, /pelo menos um exercício/);
+  const ex = a.rodar("avOps('academia')[0][0]"), ex2 = a.rodar("avOps('academia')[1][0]");
+  a.no("#avE0").value = ex;
+  a.clicar("avOk");
+  assert.match(a.no("#avErr").textContent, /repetições/);
+  a.no("#avR0").value = "12"; a.no("#avK0").value = "20";
+  a.clicar("avMais");
+  igual(a, "T.av.exs.length", 2);
+  igual(a, "T.av.exs[0].reps", "12");
+  a.no("#avE1").value = ex2; a.no("#avR1").value = "10"; a.no("#avK1").value = "";
+  a.clicar("avOk");
+  igual(a, "S.tela", "inicio");
+  igual(a, "S.novos.at(-1).nome", "Treino avulso");
+  igual(a, "S.novos.at(-1).medida", "40 min");
+  igual(a, "S.novos.at(-1).exs.length", 2);
+  igual(a, "S.novos.at(-1).exs[0].kg", 20);
+  igual(a, "'kg' in S.novos.at(-1).exs[1]", false);
+  igual(a, "gymSem()", 1);
+  igual(a, "S.treinos.length", antes);
+});
+test("Já treinei essa atividade · só aparece para a atividade combinada para hoje", () => {
+  const a = novo();
+  agenda(a, {4:["academia"]});
+  a.clicar("ir", { v: "inicio" });
+  assert.doesNotMatch(texto(a), /Já treinei/);
+  igual(a, "regPendentes().length", 0);
+  a.clicar("treinei", { v: "academia" });
+  assert.notEqual(a.rodar("S.tela"), "treinei");
 });

@@ -485,9 +485,10 @@ for (let d = 0; d <= 6; d++) {
     assert.equal(r(a, "S.entrada ? S.entrada.dias : 0"), d ? dias : 0);
     assert.equal(r(a, "renova()"), `${dd2(16 + d)}/12/2026`);
     assert.equal(r(a, "S.cadastroD"), 9 + d);
-    /* a semana começa em branco: os dias entram quando a pessoa escolhe cada treino */
+    /* a semana montada no cadastro vira o compromisso, com os dias escolhidos */
     const plano = JSON.parse(r(a, "JSON.stringify(DIAS.map((_, i) => semPlano()[i]))"));
-    assert.ok(plano.every(x => !x.length), "semana em branco");
+    assert.equal(plano.flat().length, 6, "semana montada");
+    assert.equal(r(a, "S.disp.length"), 7);
     /* as cinco abas, a Minha semana e os dias que já passaram */
     for (const aba of ABAS) { r(a, `S.tela = "${aba}"; desenhar(true)`); textoLimpo(a, `dia ${d} ${aba}`); regras(a, `dia ${d} ${aba}`); }
     r(a, "S.tela = 'inicio'; desenhar(true)");
@@ -499,7 +500,7 @@ for (let d = 0; d <= 6; d++) {
     /* textos com o dia: artigo certo e data do próximo alarme */
     if (d) assert.match(r(a, "notaEntrada()"), new RegExp(`começou ${d >= 5 ? "no" : "na"} `));
     const amanha = (d + 1) % 7;
-    r(a, `S.semana = Object.fromEntries(DIAS.map((_, i) => [i, i === ${amanha} ? ["academia"] : []])); S.semAl = { ${amanha}: { academia: "07:00" } }; S.lemb = { mudo: false }`);
+    r(a, `S.semana = Object.fromEntries(DIAS.map((_, i) => [i, i === ${amanha} || i === ${d} ? ["academia"] : []])); S.semAl = { ${amanha}: { academia: "07:00" } }; S.lemb = { mudo: false }`);
     assert.match(r(a, "alMotivo()"), new RegExp(`Próximo alarme: ${["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][amanha]}, ${dd2(10 + d)}/11, às 07:00`));
     /* perfil: carência das metas com as datas do dia */
     r(a, "S.tela = 'perfil'; T.ps = 'metas'; desenhar(true)");
@@ -548,22 +549,26 @@ test("P2-03 e P2-04 · o plano lista as atividades escolhidas e explica cada ter
   for (const t of ["Proteção de sequência", "Duelos", "Certificado"]) assert.match(h, new RegExp(`<summary>${t}`));
   assert.match(h, /a proteção cobre essa semana/);
 });
-test("P2-05 · o cadastro não pergunta os dias; o Início convida a escolher o primeiro treino", () => {
+test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início convida a escolher o primeiro treino", () => {
   const a = abrirApp();
   r(a, "S.q = novoQ('ob')");
-  assert.equal(r(a, "passos().includes('lemb')"), false);
-  assert.equal(r(a, "passos().length"), 8);
-  r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().length - 1 }); desenhar(true)`);
-  assert.doesNotMatch(tela(a), /Ajustar semana|em Meus treinos/);
+  assert.equal(r(a, "passos().includes('lemb')"), true);
+  assert.equal(r(a, "passos().length"), 9);
+  r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().indexOf("lemb") }); desenhar(true)`);
+  assert.match(tela(a), /Escolha os dias/);
+  assert.match(tela(a), /só contam para a meta e para o pote os treinos feitos nos dias combinados/);
+  assert.doesNotMatch(tela(a), /Planejar depois|qAdiarSemana/);
+  assert.match(tela(a), /data-a="qMonta" disabled/);
+  for (const d of [0, 2, 5]) a.clicar("qDisp", { v: String(d) });
+  a.clicar("qMonta");
+  assert.match(tela(a), /Revise sua semana/);
+  assert.match(tela(a), /aria-label="Terça, fora dos seus dias"/);
   a.clicar("qNext");
-  assert.equal(r(a, "Object.values(semPlano()).flat().length"), 0);
-  assert.equal(r(a, "nAl(S)"), 0);
+  a.clicar("qNext");
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.disp)")), [0, 2, 5]);
+  assert.equal(r(a, "Object.values(semPlano()).flat().length"), 3);
+  assert.equal(r(a, "[1, 3, 4, 6].every(d => !semPlano()[d].length)"), true);
   assert.match(tela(a), /Escolha seu primeiro treino/);
-  a.clicar("hojeIr", { v: "academia" });
-  assert.match(tela(a), /data-a="tNovoZero"/);
-  escolherBase(a, "academia");
-  r(a, "S.tela = 'inicio'; desenhar(true)");
-  assert.doesNotMatch(tela(a), /Escolha seu primeiro treino/);
   regras(a); textoLimpo(a);
 });
 test("P2-06 · sequência em semanas no quadro, no Início e no Progresso", () => {
@@ -775,9 +780,9 @@ test("P3-04 · o alarme é um interruptor nas duas telas", () => {
 });
 test("P3-05 · a confirmação final deixa alterar cada escolha", () => {
   const a = abrirApp();
-  r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", obj: "saude", exp: "ini", g: 2, r: 1, disp: [5, 6], i: 7 }); desenhar(true)`);
-  for (const p of ["obj", "exp", "metas", "lim", "planos"]) assert.match(tela(a), new RegExp(`data-a="qEditar" data-v="${p}"`), p);
-  assert.doesNotMatch(tela(a), /data-v="lemb"/);
+  r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", obj: "saude", exp: "ini", g: 2, r: 1, disp: [5, 6], i: 8 }); desenhar(true)`);
+  for (const p of ["obj", "exp", "metas", "lim", "planos", "lemb"]) assert.match(tela(a), new RegExp(`data-a="qEditar" data-v="${p}"`), p);
+  assert.match(tela(a), /<td>Dias<\/td><td>Sáb, Dom/);
   a.clicar("qEditar", { v: "obj" });
   assert.equal(r(a, "passos()[S.q.i]"), "obj");
   a.clicar("qOp", { v: "forca" }); a.clicar("qNext");
