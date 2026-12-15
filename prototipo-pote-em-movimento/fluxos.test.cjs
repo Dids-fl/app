@@ -843,7 +843,7 @@ test("Início · compromisso pausado e única retomada do treino continuam visí
   const a = novo();
   agenda(a, {5:["academia","corrida"]});
   render(a, "V.inicio()", /aria-label="Iniciar treino · Corpo todo [AB] · Hoje"/);
-  render(a, "V.inicio()", /aria-label="Iniciar treino · Corrida leve · Sua semana"/);
+  render(a, "V.inicio()", /data-a="semIr" data-v="corrida" aria-label="Corrida \/ caminhada: 0 de \d+ nesta semana\. Abrir"/);
   a.clicar("pausaOk", { v: "semana" });
   treino(a, "academia");
   a.clicar("ir", { v: "inicio" });
@@ -1096,4 +1096,31 @@ test("Personas · nomes da base com maiúscula só no começo, menos nomes próp
   igual(a, "frase('Desenvolvimento Arnold (Halteres)')", "Desenvolvimento Arnold (halteres)");
   igual(a, "frase('Remada TRX Invertida')", "Remada TRX invertida");
   igual(a, "bid('cisne (swan)') === bid('Cisne (Swan)')", true);
+});
+
+test("Início simples · trilha de 3 passos e semana em linhas, sem botões repetidos", () => {
+  const a = novo();
+  agenda(a, {5:["academia","corrida"]});
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /aria-label="Como o Pote funciona"[\s\S]*Treine[\s\S]*Bata a meta[\s\S]*O pote enche/);
+  assert.match(texto(a), /class="slin hoje" data-a="semIr" data-v="academia"/);
+  assert.equal((texto(a).match(/>Iniciar treino</g) || []).length, 1);
+  assert.doesNotMatch(texto(a), /A seguir hoje/);
+  assert.match(texto(a), /data-a="semOpen">[\s\S]*?Editar dias/);
+});
+test("Início simples · tocar numa linha da semana abre a atividade sem começar o treino", () => {
+  const a = novo();
+  agenda(a, {5:["academia","corrida"]});
+  a.clicar("ir", { v: "inicio" });
+  a.clicar("semIr", { v: "corrida" });
+  igual(a, "S.tela", "treino");
+  igual(a, "S.sub.treino", "corrida");
+  igual(a, "!!(S.wk || S.run)", false);
+});
+test("Início simples · os desenhos da semana ficam em Progresso, sem botão de treino", () => {
+  const a = novo();
+  a.clicar("ir", { v: "progresso" });
+  assert.match(texto(a), /Esta semana[\s\S]*class="visg"/);
+  assert.match(texto(a), /<svg class="bar"/);
+  assert.doesNotMatch(texto(a).split("Esta semana")[1].split("seqb")[0], /data-a="hojeIr"/);
 });

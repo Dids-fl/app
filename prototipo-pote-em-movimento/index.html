@@ -394,6 +394,33 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .fala-treino>p{position:relative;flex:1;min-width:0;padding:var(--e2) var(--e3);border:1px solid var(--suave-borda);border-radius:var(--r-medio);background:var(--suave);overflow-wrap:anywhere}
 .fala-treino>p::before{content:"";position:absolute;left:-5px;top:calc(50% - 4px);width:8px;height:8px;background:var(--suave);border-left:1px solid var(--suave-borda);border-bottom:1px solid var(--suave-borda);transform:rotate(45deg)}
 .hj-prox{margin-top:var(--e2)}
+/* Início simples: trilha de 3 passos, cartão de hoje com uma ação principal e a semana em linhas */
+.trilha{display:flex;justify-content:space-between;list-style:none;margin:var(--e3) 0 0;padding:0}
+.trilha li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:var(--t-s);line-height:1.2}
+.trilha li+li::before{content:"";position:absolute;left:-9px;top:13px;width:18px;height:18px;background:var(--bfun);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.trilha i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--suave);color:var(--nomex)}
+.trilha i svg{width:24px;height:24px}
+.trilha b{font-weight:var(--p-medio)}.trilha small{color:var(--txt2);font-size:.8125rem}
+.hj-topo{display:flex;justify-content:space-between;gap:var(--e2)}
+.hj-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--e2);margin-top:var(--e2)}
+.hj-duo .btn{min-height:48px;padding:var(--e2) var(--e3)}
+.hj-duo .btn svg{width:20px;height:20px;flex:none}
+.sech-l{display:flex;justify-content:space-between;align-items:center;gap:var(--e2);margin-top:var(--e6)}
+.sech-l .sech{margin:0}.sech-l .lk{min-height:48px;display:inline-flex;align-items:center;gap:6px}.sech-l .lk svg{width:20px;height:20px}
+.slista{list-style:none;margin:var(--e1) 0 0;padding:0;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);overflow:hidden}
+.slista li+li{border-top:1px solid var(--borda)}
+.slin{display:grid;grid-template-columns:24px 1fr auto auto 20px;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:var(--e2) var(--e4);background:transparent;color:var(--txt);font:inherit;text-align:left}
+.slin.hoje{background:var(--suave)}
+.slin>svg{width:24px;height:24px}.slin>svg:last-child{width:20px;height:20px;color:var(--txt2)}.slin>svg.ok{color:var(--ok)}
+.slin .nm{font-weight:var(--p-medio);line-height:1.2}
+.pts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:92px}.pts u{width:9px;height:9px;border-radius:50%;background:var(--borda)}.pts u.f{background:var(--acao)}
+.pts u.novo{animation:pop 420ms var(--curva)}
+.slin .vn{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:1.125rem;min-width:2.2em;text-align:right}.slin .vn small{color:var(--txt2);font-size:.8em}
+/* telas baixas (iPhone SE): trilha mais curta para o botão de começar caber sem rolar */
+@media (max-height:700px){.trilha{margin-top:var(--e2)}.trilha li{gap:4px}.trilha i{width:32px;height:32px}.trilha i svg{width:18px;height:18px}.trilha small,.trilha br{display:none}.trilha li+li::before{top:7px}}
+@media (max-width:340px){.slin{gap:var(--e2);padding:var(--e2) var(--e3)}.pts{max-width:48px}}
 .rev-ficha{border:0;padding:0;min-width:0}
 .rev-ficha label{display:flex;align-items:center;gap:var(--e2);min-height:48px;padding:var(--e1) 0;border-bottom:1px solid var(--borda)}
 .rev-ficha input{width:20px;height:20px;flex:none;accent-color:var(--acao)}
@@ -716,7 +743,7 @@ dialog[open]{animation:sobe var(--m-folha) var(--curva)}
 .pill.pop,.mini.bate{animation:pop 420ms var(--curva)}
 .enche{animation:enche 1.1s var(--curva) .25s backwards}
 .gira{animation:gira 520ms var(--curva)}
-@media (prefers-reduced-motion:reduce){.pill.pop,.mini.bate{animation:acende .3s ease-out}.gira{animation:none}}
+@media (prefers-reduced-motion:reduce){.pill.pop,.mini.bate,.pts u.novo{animation:acende .3s ease-out}.gira{animation:none}}
 @keyframes sobe{from{transform:translateY(24px);opacity:0}}
 @keyframes aparece{from{transform:translateY(8px);opacity:0}}
 @keyframes surge{from{opacity:0}}
@@ -1154,6 +1181,9 @@ const I = {
   marcaTira: ic('<path d="M7 4h10v16l-5-4-5 4z"/><path d="M4 3l16 18"/>'),
   estrela: ic('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'),
   play: ic('<circle cx="12" cy="12" r="8.5"/><path d="M10 8.6l5 3.4-5 3.4z" fill="currentColor"/>'),
+  meta: ic('<circle cx="12" cy="12" r="8.5" opacity=".35"/><path d="M12 3.5a8.5 8.5 0 0 1 8 11.4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
+  potinho: ic('<path d="M8 3h8M7 6h10"/><path d="M7 6c-1.5 1.2-2 2.6-2 4.5V18a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7.5c0-1.9-.5-3.3-2-4.5"/><path d="M12 10.6c-1-1.3-3-.5-2.6 1 .3 1 2.6 2.5 2.6 2.5s2.3-1.5 2.6-2.5c.4-1.5-1.6-2.3-2.6-1z" fill="currentColor" stroke="none"/>'),
+  pular: ic('<path d="M5 17V7l7 5zM12 17V7l7 5z"/>'),
   seta: '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   baixo: '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>'
 };
@@ -1405,11 +1435,11 @@ function mDanca(n, f, novo) {
   return mSvg(c, 4, 116);
 }
 const MAPA = { natacao: mPiscina, bike: mMarcha, pilates: mMolas, funcional: mKettlebell, danca: mDanca };
-function modsVis(so, quieto) {
+function modsVis(so, quieto, semBotao) {
   const nv = quieto ? null : T.novoM; T.novoM = null;
   return MODS.filter(m => S.mods[m.k] && (!so || m.k === so)).map(m => { const n = ativMeta(m.k), f = modSem(m);
     return `<section class="vis" aria-label="${m.n}: ${f} de ${n} nesta semana"><div class="vh"><span class="vt">${ic(m.d)}${m.n}</span><b class="vn">${f}<small>/${n}</small></b></div>
-      ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana ${["pilates", "funcional"].includes(m.k) ? "feito" : "feita"}`) : botaoHoje(m.k)}</section>`; }).join("");
+      ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so || semBotao ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana ${["pilates", "funcional"].includes(m.k) ? "feito" : "feita"}`) : botaoHoje(m.k)}</section>`; }).join("");
 }
 /* ---------- semana em desenho ---------- */
 const gymSem = () => Math.min(ativMeta("academia"), feitosSem("gym", false)), runSem = () => Math.min(ativMeta("corrida"), feitosSem("run", false));
@@ -1460,6 +1490,17 @@ function semanaVis(o = {}) {
       ${pista(mr, r, o.novoR)}${o.botao ? o.botao.r : ""}</section>` : ""}`;
 }
 const feito = t => `<p class="ok">${I.certo}${t}</p>`;
+/* Início: a semana em linhas curtas. Tocar abre a atividade na aba Treino; os desenhos grandes ficam em Progresso */
+function semanaLista() {
+  const at = treinoAtivo(), hj = at || hojeFila()[0], nm = T.novoM; T.novoM = null;
+  const ls = [];
+  if (ativMeta("academia")) ls.push(["academia", I.treino, "Academia", gymSem(), ativMeta("academia"), T.novoG, "feita"]);
+  if (ativMeta("corrida")) ls.push(["corrida", TENIS, "Corrida / caminhada", runSem(), ativMeta("corrida"), T.novoR, "feita"]);
+  MODS.filter(m => S.mods[m.k]).forEach(m => ls.push([m.k, ic(m.d), m.n, modSem(m), ativMeta(m.k), nm && nm.k === m.k ? nm.i : undefined, ["pilates", "funcional"].includes(m.k) ? "feito" : "feita"]));
+  return `<ul class="slista">${ls.map(([k, ico, n, f, t, novo, g]) => { const ok = t && f >= t;
+    const rot = `${n}: ${f} de ${t} nesta semana${at === k ? ", em andamento" : ok ? `. ${n} da semana ${g}` : ""}. Abrir`;
+    return `<li><button class="slin${k === hj ? " hoje" : ""}" data-a="semIr" data-v="${k}" aria-label="${rot}">${ico}<span class="nm">${n}</span><span class="pts" aria-hidden="true">${Array.from({ length: t }, (_, i) => `<u class="${i < f ? "f" : ""}${i === novo ? " novo" : ""}"></u>`).join("")}</span><b class="vn" aria-hidden="true">${f}<small>/${t}</small></b>${ok ? I.certo.replace("<svg", '<svg class="ok"') : I.seta}</button></li>`; }).join("")}</ul>`;
+}
 
 
 /* pote pequeno do topo do treino: as moedas sobem a cada série */
@@ -1474,18 +1515,17 @@ const planosOrigem = () => S.planosDe === "progresso" ? "progresso" : "perfil";
 const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo} em ${emTeste() ? FIM_TESTE : renova()}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
 const V = {
   inicio() {
-    const ch = semN() >= metaSemAtual(), f = gymHoje(), g = gymSem();
+    const ch = semN() >= metaSemAtual(), f = gymHoje();
     const de = T.festa ? T.festa.de : T.potVisto ? undefined : 0; T.potVisto = true;
-    const bg = treinoAtivo() === "academia" ? botaoHoje("academia") : g >= ativMeta("academia") ? feito("Academia da semana feita") : f ? feito("Academia de hoje feita") : botaoHoje("academia");
-    const br = treinoAtivo() === "corrida" ? botaoHoje("corrida") : runFeita() ? feito(runSem() >= ativMeta("corrida") ? "Corrida / caminhada da semana feita" : "Corrida / caminhada de hoje feita") : botaoHoje("corrida");
     return `<h1 class="sr" tabindex="-1">Início</h1>
     <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
+    <ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>
     ${emTeste() && !S.cancel ? `<p class="s p2 mt teste-aviso">${I.info}Teste grátis até ${FIM_TESTE.slice(0, 5)}. A primeira cobrança, de <span style="white-space:nowrap">${precoCobranca()}</span>, é nesse dia. <button class="lk" data-a="psAbre" data-v="plano">Ver plano</button></p>` : ""}
     ${falaPosTreino()}
     ${semTreinos() ? primeiroTreinoCard() : hojeCard()}
-    <h2 class="sech">Sua semana</h2>${notaEntrada()}
-    <div class="visg">${semanaVis({ botao: { g: bg, r: br }, novoG: T.novoG, novoR: T.novoR })}${modsVis()}</div>
+    <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>${notaEntrada()}
+    ${semanaLista()}
     ${S.nota ? `<div class="nota mt2" role="note"><b>Conta de exemplo.</b> Suas respostas valem a partir de dezembro.<br><button class="lk" data-a="nota">Entendi</button></div>` : ""}`;
   },
   treino() {
@@ -1503,7 +1543,7 @@ const V = {
     const s = seq();
     return `<h1 tabindex="-1">Progresso</h1>
       ${sub("progresso", [["semana", "Semanas"], ["carga", "Carga"], ["liga", "Liga"]])}
-      ${S.sub.progresso === "semana" ? `<section class="seqb" aria-labelledby="seqT"><h2 class="s p2" id="seqT" style="font-weight:var(--p-medio)">Sequência</h2><p class="v">${s} ${s === 1 ? "semana" : "semanas"}</p>
+      ${S.sub.progresso === "semana" ? `<h2 class="sech">Esta semana</h2><div class="visg">${semanaVis()}${modsVis(null, true, true)}</div><section class="seqb mt2" aria-labelledby="seqT"><h2 class="s p2" id="seqT" style="font-weight:var(--p-medio)">Sequência</h2><p class="v">${s} ${s === 1 ? "semana" : "semanas"}</p>
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
       ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "carga" ? gCarga() : liga()}`;
@@ -2666,17 +2706,14 @@ function hojeCard() {
   const alarmes = alarmesAtivos(S), al = alarmes && h && !ativo && alDe(HOJE_D, h);
   const alProx = alarmes && seguir && alDe(HOJE_D, seguir);
   const fezHoje = ativsK().some(feitoHoje), faltaSem = S.pausa ? 0 : metaSemAtual() - semN();
-  return `<section class="hj" aria-labelledby="hjT"><p class="s p2" id="hjT">Hoje · ${DIAS_L[HOJE_D]}${al ? ` · <span class="hal">${I.relogio}alarme às ${al}</span>` : ""}</p>
+  return `<section class="hj" aria-labelledby="hjT"><p class="s p2 hj-topo" id="hjT"><span>Hoje · ${DIAS_L[HOJE_D]}</span>${al ? `<span class="hal">${I.relogio}<span class="sr">alarme às </span>${al}</span>` : ""}</p>
     ${h ? `<div class="hl"><span class="hic">${ativIco(h)}</span><div><h2>${ativNome(h)}</h2><p class="s p2">${ativo ? `${esc(S.wk?.nome || S.run?.nome || (S.run ? cNome(h) : FICHAS[h].nome))} · ${S.run?.st === "pausado" ? "pausada" : "em andamento"}` : treino ? `${esc(treino.nome)} · ${tResumo(treino.pk, treino.l)}` : "Crie ou escolha um treino."}</p></div></div>
       ${botaoHoje(h, treino, true)}
-      ${seguir ? `<p class="s p2 hj-prox">A seguir hoje · ${ativNome(seguir)}${alProx ? ` às ${alProx}` : ""}</p>` : ""}`
+`
     : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · alarme às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. Treino feito em qualquer dia conta.</p>` : ""}</div></div>`}
-    <div class="hj-links">
-      <button class="lk" data-a="semOpen">${I.calendario}Minha semana</button>
-      ${ativo || !regPendentes().length ? "" : '<button class="lk" data-a="regFeito">Registrar treino feito</button>'}
-      ${!ativo && h && seguir ? `<button class="lk" data-a="pular" data-v="${h}" aria-label="Pular ${ativNome(h).toLowerCase()} e ir para ${ativNome(seguir).toLowerCase()}">Pular</button>` : ""}
-      ${!ativo && pul ? `<button class="lk" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : "as atividades puladas"}</button>` : ""}
-    </div></section>`;
+    ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
+      + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular ${ativNome(h).toLowerCase()} e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular</button>` : ""))}
+    ${!ativo && pul ? `<div class="hj-links"><button class="lk" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : "as atividades puladas"}</button></div>` : ""}</section>`;
 }
 /* resumo da agenda e edição de um dia por vez */
 const semResumoDia = (i, c, l = semPlano(c)[i]) => l.map(k => {
@@ -3051,6 +3088,7 @@ const AC = {
   pularOk() { const k = T.pularK; fechaE(); if (!k) return; S.pulHoje = (S.pulHoje || []).concat(k); T.pularK = null; desenhar(); const h = hojeK();
     dizer(h ? `${ativNome(k)} pulada. Agora: ${ativNome(h).toLowerCase()}.` : `${ativNome(k)} pulada.`); const b = $(".hj .btn"); if (b) b.focus(); },
   pularVolta() { S.pulHoje = []; desenhar(); dizer("Atividades de hoje de volta"); },
+  semIr(d) { S.tela = "treino"; S.sub.treino = d.v; desenhar(true); },
   hojeIr(d) {
     const k = d.v;
     T.trAuto = true;
