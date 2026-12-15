@@ -162,10 +162,10 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes chama{0%,100%{transform:skewX(0) scale(1,1)}14%{transform:skewX(-7deg) scale(.97,1.06)}30%{transform:skewX(-3deg) scale(1.02,.97)}46%{transform:skewX(5deg) scale(.96,1.09)}62%{transform:skewX(8deg) scale(1.01,.99)}80%{transform:skewX(2deg) scale(.98,1.05)}}
 @keyframes miolo{0%,100%{transform:skewX(4deg) scale(1,.92)}35%{transform:skewX(-6deg) scale(.9,1.12)}70%{transform:skewX(3deg) scale(.95,1.02)}}
 .hero>.sr+.cenaw{margin-top:var(--e3)}
-/* porquinho vivo no Início: entra pulando, respira, pisca, olha para o pote, mexe as orelhas e a fita.
+/* porquinho vivo no Início: entra pulando, respira, pisca, olha para o pote, mexe as orelhas.
    Ao tocar, alterna três reações (pulo com moeda, balanço, giro) e solta moedinhas. Tudo desliga com reduzir movimento */
 .tporco{position:absolute;left:30%;top:29%;width:31%;height:62%;border-radius:50%}
-.vivo .pc,.vivo .sb,.vivo .ore,.vivo .fita,.vivo .faisca circle{transform-box:fill-box}
+.vivo .pc,.vivo .sb,.vivo .ore,.vivo .faisca circle{transform-box:fill-box}
 .vivo .pc{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
 .vivo .sb{transform-origin:50% 50%;animation:sombra 3.2s ease-in-out infinite}
 .palp{transform:translateY(-1px)}
@@ -173,7 +173,6 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .vivo .pup{animation:olha 9s ease-in-out infinite}
 .vivo .ore.e{transform-origin:90% 90%;animation:orelhaE 6s ease-in-out infinite}
 .vivo .ore.d{transform-origin:10% 90%;animation:orelhaD 6s ease-in-out 1.3s infinite}
-.vivo .fita{transform-origin:0% 50%;animation:fita 1.8s ease-in-out infinite}
 .faisca circle{opacity:0}.vivo .faisca circle{transform-origin:50% 50%}
 .vivo .pc.entra{animation:entra 900ms cubic-bezier(.3,1.4,.5,1) both}
 .vivo .sb.entra{animation:sombraEntra 900ms ease-out both}
@@ -190,7 +189,6 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes olha{0%,30%,62%,100%{transform:none}36%,54%{transform:translate(3px,-1px)}68%,82%{transform:translate(-2.5px,.5px)}}
 @keyframes orelhaE{0%,80%,100%{transform:none}85%{transform:rotate(-14deg)}90%{transform:rotate(4deg)}}
 @keyframes orelhaD{0%,80%,100%{transform:none}85%{transform:rotate(14deg)}90%{transform:rotate(-4deg)}}
-@keyframes fita{50%{transform:rotate(-12deg) scaleX(.92)}}
 @keyframes entra{0%{transform:translateY(-60px) scale(.9,1.1);opacity:0}45%{transform:translateY(0) scale(1.12,.86);opacity:1}70%{transform:translateY(-6px) scale(.97,1.03)}100%{transform:none}}
 @keyframes sombraEntra{0%{transform:scaleX(.3);opacity:0}45%{transform:scaleX(1.1);opacity:.3}100%{transform:none}}
 @keyframes pula{0%{transform:none}18%{transform:scale(1.1,.88)}48%{transform:translateY(-20px) scale(.94,1.08)}78%{transform:scale(1.07,.92)}100%{transform:none}}
@@ -198,7 +196,7 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes balanca{0%,100%{transform:none}20%{transform:rotate(-8deg)}45%{transform:rotate(7deg)}70%{transform:rotate(-4deg)}85%{transform:rotate(2deg)}}
 @keyframes estoura{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(var(--x,0),var(--y,-30px)) scale(.6)}}
 @keyframes fala{0%{transform:scale(.85)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){.vivo .fogo,.vivo .fogo .miolo,.vivo .pc,.vivo .sb,.vivo .palp,.vivo .pup,.vivo .ore,.vivo .fita,.vivo .faisca circle,.hero .fala.pop{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.vivo .fogo,.vivo .fogo .miolo,.vivo .pc,.vivo .sb,.vivo .palp,.vivo .pup,.vivo .ore,.vivo .faisca circle,.hero .fala.pop{animation:none!important}}
 .cena .etq{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:10.5px;fill:#121212}
 .cai{animation:cai 1s ease-in .15s both}
 @keyframes cai{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
@@ -1158,8 +1156,6 @@ const porco = (x, y, e, feliz) => `<g transform="translate(${x} ${y}) scale(${e}
   <ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>
   <path d="M24 20Q40 12 56 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
   <rect x="45" y="12.5" width="20" height="4" rx="2" fill="var(--tinta)"/>
-  <path d="M13 36Q55 18 97 36" fill="none" stroke="var(--acao)" stroke-width="8" stroke-linecap="round"/>
-  <path class="fita" d="M95 35l9-6M95 35l10 3" stroke="var(--acao)" stroke-width="4.5" stroke-linecap="round"/>
   ${feliz
     ? '<path d="M29 55q9-8 18 0M63 55q9-8 18 0" fill="none" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/><path d="M28 41q9-5 19-2M82 41q-9-5-19-2" fill="none" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/>'
     : '<g class="olhos"><ellipse cx="38" cy="54" rx="10" ry="9.5" fill="#fff"/><ellipse cx="72" cy="54" rx="10" ry="9.5" fill="#fff"/><g class="pup"><circle cx="40.5" cy="55.5" r="5.4" fill="var(--tinta)"/><circle cx="69.5" cy="55.5" r="5.4" fill="var(--tinta)"/><circle cx="42.3" cy="53.4" r="1.7" fill="#fff"/><circle cx="71.3" cy="53.4" r="1.7" fill="#fff"/></g><clipPath id="olhoE"><ellipse cx="38" cy="54" rx="10.6" ry="10.1"/></clipPath><clipPath id="olhoD"><ellipse cx="72" cy="54" rx="10.6" ry="10.1"/></clipPath><g clip-path="url(#olhoE)"><g class="palp"><rect x="26" y="23" width="24" height="21" fill="var(--pele)"/><path d="M26.5 43.2h23" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></g></g><g clip-path="url(#olhoD)"><g class="palp"><rect x="60" y="23" width="24" height="21" fill="var(--pele)"/><path d="M60.5 43.2h23" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></g></g></g><path d="M28 42.5l19 2M82 42.5l-19 2" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/>'}
