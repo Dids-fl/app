@@ -2572,6 +2572,25 @@ const semSugere = (c, dias, base = {}) => { const pl = {}; DIAS.forEach((_, i) =
   return pl; };
 const semPlano = (c = S) => { const pl = c.semana || semPadrao(c), ks = semK(c); const o = {}; DIAS.forEach((_, i) => { o[i] = (pl[i] || []).filter(k => ks.includes(k)); }); return o; };
 // Horários e fichas de atividades desmarcadas continuam no rascunho até salvar.
+/* grava a nova ordem do dia, mantendo a posição guardada das atividades desmarcadas */
+function semAplicaOrdem(c, d, antes, l) {
+  const referencia = ordemDoDiaEmEdicao(c, d, antes);
+  if (!c.semana) c.semana = semPlano(c);
+  c.semana[d] = l;
+  if (referencia) {
+    let pos = 0;
+    c.ordensDesmarcadas[d] = referencia.map(k => l.includes(k) ? l[pos++] : k);
+  }
+}
+/* quem tem alarme vem primeiro, do horário mais cedo ao mais tarde; quem não tem alarme vem depois, na ordem em que estava */
+function semOrdemPorAlarme(c, d) {
+  const l = semPlano(c)[d].slice(), al = c.semAl?.[d] || {};
+  const com = l.filter(k => al[k]).sort((a, b) => al[a].localeCompare(al[b]) || l.indexOf(a) - l.indexOf(b));
+  const novo = com.concat(l.filter(k => !al[k]));
+  if (novo.join() === l.join()) return false;
+  semAplicaOrdem(c, d, l, novo); return true;
+}
+const semReordTx = (d, k, c = semCtx()) => `${ativCurto(k)} agora é o ${semPlano(c)[d].indexOf(k) + 1}º de ${DIAS_L[d]}, pelo horário do alarme`;
 function ordemDoDiaEmEdicao(c, d, ativas) {
   const ordem = c.ordensDesmarcadas?.[d];
   if (!ordem) return null;
@@ -3064,20 +3083,14 @@ const AC = {
     }
     desenhar(); },
   semMov(d) { const c = semCtx(), l = semPlano(c)[d.d].slice(), j = l.indexOf(d.v), n = j + +d.x; if (j < 0 || n < 0 || n >= l.length) return;
-    const referencia = ordemDoDiaEmEdicao(c, d.d, l);
-    l.splice(j, 1); l.splice(n, 0, d.v);
-    if (!c.semana) c.semana = semPlano(c);
-    c.semana[d.d] = l;
-    if (referencia) {
-      let pos = 0;
-      c.ordensDesmarcadas[d.d] = referencia.map(k => l.includes(k) ? l[pos++] : k);
-    }
+    const novo = l.slice(); novo.splice(j, 1); novo.splice(n, 0, d.v);
+    semAplicaOrdem(c, d.d, l, novo); T.semReord = null;
     desenhar(); dizer(`${ativCurto(d.v)} agora é o ${n + 1}º de ${DIAS_L[d.d]}`);
     const b = $(`[data-a=semMov][data-d="${d.d}"][data-v="${d.v}"][data-x="${d.x}"]`); if (b && !b.disabled) b.focus(); else { const o = $(`[data-a=semMov][data-d="${d.d}"][data-v="${d.v}"]:not(:disabled)`); if (o) o.focus(); } },
   semAl(d) { const c = semCtx(), a = (c.semAl = c.semAl || {}), dia = (a[d.d] = a[d.d] || {});
     if (Object.hasOwn(dia, d.v)) { delete dia[d.v]; dizer(`Alarme de ${ativCurto(d.v)} desligado`); }
-    else { dia[d.v] = Object.values(dia).find(Boolean) || "18:00"; dizer(`Alarme de ${ativCurto(d.v)} às ${dia[d.v]}`); }
-    desenhar(); const b = $(`[data-a=semAl][data-d="${d.d}"][data-v="${d.v}"]`); if (b) b.focus(); },
+    else { dia[d.v] = Object.values(dia).find(Boolean) || "18:00"; dizer(`Alarme de ${ativCurto(d.v)} às ${dia[d.v]}${semOrdemPorAlarme(c, +d.d) ? `. ${semReordTx(+d.d, d.v, c)}` : ""}`); }
+    T.semReord = null; desenhar(); const b = $(`[data-a=semAl][data-d="${d.d}"][data-v="${d.v}"]`); if (b) b.focus(); },
   semRecuperaAdiada() {
     if (!S.semanaAdiada || JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) return;
     const c = semRascunho();
@@ -3899,6 +3912,7 @@ document.addEventListener("input", e => {
   if (f === "semh") {
     const c = semCtx(), a = (c.semAl = c.semAl || {}), { d, v } = e.target.dataset;
     (a[d] = a[d] || {})[v] = e.target.value;
+    if (semOrdemPorAlarme(c, +d) || T.semReord) T.semReord = { d: +d, v };
     $("#dia-resumo-" + d).textContent = semResumoDia(+d, c);
     const status = $("#sem-alarme-status");
     if (status) status.textContent = alMotivo(c);
@@ -3911,6 +3925,16 @@ document.addEventListener("input", e => {
   const ak = { acq: "q", accq: "cq", aclivre: "livre", acnome: "nome", acobs: "obs" }[f];
   if (ak && T.ac) { T.ac[ak] = e.target.value; if (f === "acq") $("#aclist").innerHTML = acadLista(); if (f === "accq") $("#accat").innerHTML = acCat(); acadGuardarCadastro(T.ac); return; }
   gravar();
+});
+/* depois de escolher o horário, a lista aparece na nova ordem; se o toque foi num botão, a ação dele redesenha */
+document.addEventListener("focusout", e => {
+  if (e.target.dataset?.f !== "semh" || !T.semReord) return;
+  const r = T.semReord, alvo = e.relatedTarget; T.semReord = null;
+  if (!semPlano(semCtx())[r.d]) return;
+  if (alvo && alvo.closest("button, [data-a], a")) { dizer(semReordTx(r.d, r.v)); return; }
+  desenhar();
+  if (alvo?.dataset?.f === "semh") { const n = $(`[data-f="semh"][data-d="${alvo.dataset.d}"][data-v="${alvo.dataset.v}"]`); if (n) n.focus(); }
+  dizer(semReordTx(r.d, r.v));
 });
 document.addEventListener("change", e => {
   const f = e.target.dataset.f;

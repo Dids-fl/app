@@ -1073,3 +1073,20 @@ test("P1-06 · etapas marcadas abaixo do mínimo podem virar sessão parcial", (
   igual(a, "ativFeitas('danca')", 0);
   igual(a, "cFeita('danca')", false);
 });
+test("Agenda · o horário mais cedo vai para o topo de Ordem e alarmes", () => {
+  const a = novo();
+  agenda(a, {6:["academia","corrida","pilates"]}, {6:{academia:"19:00"}});
+  a.clicar("semOpen");
+  a.clicar("semAl", { d: "6", v: "corrida" });
+  igual(a, "semPlano(semCtx())[6].join()", "academia,corrida,pilates");
+  a.preencher({ f: "semh", d: "6", v: "corrida" }, "06:00");
+  igual(a, "semPlano(semCtx())[6].join()", "corrida,academia,pilates");
+  a.preencher({ f: "semh", d: "6", v: "corrida" }, "20:30");
+  igual(a, "semPlano(semCtx())[6].join()", "academia,corrida,pilates");
+  a.preencher({ f: "semh", d: "6", v: "academia" }, "");
+  igual(a, "semPlano(semCtx())[6].join()", "corrida,academia,pilates");
+  a.clicar("semMov", { d: "6", v: "pilates", x: "-1" });
+  igual(a, "semPlano(semCtx())[6].join()", "corrida,pilates,academia");
+  a.clicar("semSalva");
+  igual(a, "semPlano()[6].join()", "corrida,pilates,academia");
+});
