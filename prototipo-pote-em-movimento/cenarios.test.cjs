@@ -11,7 +11,9 @@ const r = (a, c) => a.rodar(c);
 const tela = a => a.no("#tela").innerHTML;
 const modal = a => a.no("#dlg").innerHTML;
 const min = (a, n) => a.avancar(n * 60000);
-const treino = (a, pk) => { a.clicar("tComeca", { v: "t-" + pk }); a.rodar("S.run?.cont && AC.runJa()"); };
+const treino = (a, pk) => { a.clicar("tComeca", { v: a.rodar(`S.treinos.some(t => t.id === 't-${pk}') ? 't-${pk}' : trsDe('${pk}')[0]?.id`) }); a.rodar("S.run?.cont && AC.runJa()"); };
+/* como a pessoa faz numa conta nova: Explorar e o treino base do app */
+function escolherBase(a, pk) { a.avancar(1000); /* o relógio do teste fica parado; o id do treino usa a hora */ a.clicar("expOpen", { v: pk }); a.clicar("expAdd", { v: "p-" + pk }); if (a.no("#dlg").open) a.clicar("fechar"); }
 function cardio(a, pk, minutos, antes = () => {}) { treino(a, pk); antes(); min(a, minutos); a.clicar("runFim"); a.clicar("runOk"); }
 function ficha(a, pk) { treino(a, pk); a.clicar("dmSer"); min(a, 25); a.clicar("finalizar"); }
 function registrar(a, k, valor, m) { a.clicar("regFeito", { v: k, ...(m ? { m } : {}) }); a.no("#rgV").value = String(valor); a.clicar("regFeitoOk", { v: k, ...(m ? { m } : {}) }); }
@@ -76,6 +78,7 @@ test("Entrada · cumprir a semana de entrada fecha a semana e silencia alarmes",
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "metaSemAtual()"), 2);
+  escolherBase(a, "academia"); escolherBase(a, "corrida");
   ficha(a, "academia");
   cardio(a, "corrida", 8);
   assert.equal(r(a, "semN()"), 2);
@@ -503,6 +506,7 @@ for (let d = 0; d <= 6; d++) {
     assert.match(r(a, "perfil()"), new RegExp(`até ${dd2(16 + d)}/11, dá para corrigir`));
     /* um treino de academia conta, o segundo no mesmo dia vira extra */
     r(a, "S.tela = 'treino'; desenhar(true)");
+    escolherBase(a, "academia");
     ficha(a, "academia");
     if (a.no("#dlg").open) a.clicar("fechar");
     assert.equal(r(a, "ativFeitas('academia')"), 1);
@@ -675,13 +679,14 @@ test("P2-18 · adicionar limitação nos Dados de saúde em 2 toques", () => {
   a.clicar("saudeAdd", { v: "joelho" });
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.saude.lim)")), ["joelho"]);
 });
-test("P2-19 · o programa recomendado entra em Meus treinos no cadastro e no Refazer", () => {
+test("P2-19 · conta nova começa sem treinos salvos; o Refazer de quem já usa ainda traz o programa", () => {
   const a = abrirApp();
   r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", exp: "nunca", obj: "forca", g: 2, r: 1, x: {}, i: 7, disp: [5, 6] })`);
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
-  assert.equal(r(a, "trsDe('academia').some(t => t.nome === 'Corpo todo A')"), true);
-  assert.equal(r(a, "trsDe('corrida').some(t => t.nome === 'Corre e caminha')"), true);
+  assert.equal(r(a, "S.treinos.length"), 0);
+  assert.equal(r(a, "trsDe('academia').length + trsDe('corrida').length + trsDe('caminhada').length"), 0);
+  assert.equal(r(a, "salvar(); JSON.parse(localStorage.getItem('pote-movimento-v2')).treinos.length"), 0, "recarregar não cria treino");
   a.clicar("refazer");
   assert.equal(r(a, "S.q.exp"), "nunca", "Refazer traz as respostas");
   r(a, "S.q.exp = 'mais'; S.q.obj = 'forca'; S.q.g = 4; S.q.i = passos().indexOf('rec'); desenhar(true)");
@@ -992,14 +997,25 @@ test("A2 P2-02 · na semana de entrada, a sugestão evita dias que já passaram"
   assert.equal(r(a, "S.q.semana[1].length"), 0);
   assert.equal(r(a, "S.q.semana[3].length + S.q.semana[5].length"), 5);
 });
-test("A2 P2-05 · o programa recomendado se alterna nos dias da semana", () => {
+test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mostra recomendados e criar do zero", () => {
   const a = abrirApp(undefined, "?hoje=0");
   r(a, `S.q = Object.assign(novoQ("ob"), {obj:"forca",exp:"mais",g:5,r:0,x:{}}, {ong:"patas",i:7,disp:[0,1,2,3,4]})`);
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
-  assert.deepEqual(JSON.parse(r(a, "JSON.stringify([0,1,2,3,4].map(d => trDoDia('academia', d).nome))")),
-    ["Push: empurrar", "Pull: puxar", "Legs: pernas", "Push: empurrar", "Pull: puxar"]);
-  assert.match(tela(a), /Push: empurrar/);
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify([0,1,2,3,4].map(d => trDoDia('academia', d) || null))")), [null, null, null, null, null]);
+  assert.match(tela(a), /Escolher treino/);
+  a.clicar("hojeIr", { v: "academia" });
+  assert.equal(r(a, "S.tela"), "treino");
+  assert.match(tela(a), /Meus treinos \(0\)/);
+  assert.match(tela(a), /data-a="expOpen" data-v="academia" data-de="treino"/);
+  assert.match(tela(a), /data-a="tNovoZero" data-v="academia"/);
+  a.clicar("expOpen", { v: "academia", de: "treino" });
+  a.clicar("expAdd", { v: "p-academia" });
+  if (a.no("#dlg").open) a.clicar("fechar");
+  a.clicar("expVolta");
+  assert.match(tela(a), /Meus treinos \(1\)/);
+  assert.equal(r(a, "trDoDia('academia', 0)?.pk"), "academia");
+  regras(a); textoLimpo(a);
 });
 test("A2 P2-03 · no Básico, os treinos prontos intermediários ficam travados", () => {
   const a = novo("S.plano = 'basico'");
