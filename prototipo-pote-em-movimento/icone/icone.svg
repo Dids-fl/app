@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" fill="#121212"/>
-<circle cx="512" cy="512" r="340.0" fill="#A3E635"/>
-<path d="M317.1 621.3A223.4 223.4 0 0 0 706.9 621.3z" fill="#FBBF24"/>
-<path d="M317.1 621.3H706.9" stroke="#121212" stroke-width="26.7"/>
-<circle cx="512" cy="512" r="242.9" fill="none" stroke="#121212" stroke-width="38.9"/>
-<circle cx="512" cy="512" r="87.4" fill="#121212"/>
+<rect width="1024" height="1024" fill="#A3E635"/>
+<g transform="translate(512 440) scale(1.17) translate(-512 -490)">
+<path d="M350 374Q282 192 470 260z" fill="#DD8672"/>
+<path d="M674 374Q742 192 554 260z" fill="#DD8672"/>
+<circle cx="512" cy="490" r="215" fill="#F2AE9C"/>
+<rect x="458" y="306" width="108" height="26" rx="13" fill="#121212"/>
+<circle cx="434" cy="466" r="25" fill="#121212"/>
+<circle cx="590" cy="466" r="25" fill="#121212"/>
+<ellipse cx="512" cy="576" rx="86" ry="60" fill="#DD8672"/>
+<ellipse cx="481" cy="578" rx="14" ry="21" fill="#121212"/>
+<ellipse cx="543" cy="578" rx="14" ry="21" fill="#121212"/>
+</g>
+<g fill="#121212">
+<rect x="262" y="788" width="500" height="64" rx="32"/>
+<rect x="218" y="688" width="88" height="264" rx="30"/>
+<rect x="718" y="688" width="88" height="264" rx="30"/>
+<rect x="150" y="740" width="70" height="160" rx="26"/>
+<rect x="804" y="740" width="70" height="160" rx="26"/>
+</g>
 </svg>
