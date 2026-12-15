@@ -60,7 +60,8 @@ for (const [metas, esperado] of [
     assert.ok(r(a, "ativsK().every(k => ativMeta(k) <= 2)"));
     assert.ok(r(a, "ativsK().every(k => ativMeta(k) >= 1)"), "toda atividade escolhida continua na semana");
     assert.equal(r(a, "semanas().at(-1)[2]"), esperado);
-    assert.match(tela(a), /Semana de entrada/);
+    assert.doesNotMatch(tela(a), /Semana de entrada/);
+    assert.match(r(a, "notaEntrada()"), /Semana de entrada/);
     regras(a); textoLimpo(a);
   });
 }
@@ -93,7 +94,7 @@ test("Entrada · persistência: recarregar mantém a semana de entrada", () => {
   r(a, "concluirQ(); salvar(); desenhar(true)");
   const b = a.recarregar();
   assert.equal(r(b, "metaSemAtual()"), 2);
-  assert.match(tela(b), /Semana de entrada/);
+  assert.match(r(b, "notaEntrada()"), /Semana de entrada/);
 });
 
 /* ---------- plano e renovação ---------- */

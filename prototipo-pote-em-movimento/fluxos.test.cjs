@@ -908,7 +908,8 @@ test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", 
   assert.ok(a.rodar("metaSemAtual()") <= 2 * 3, "a meta desta semana cabe em 2 dias");
   igual(a, "metaSemAtual()", 3);
   igual(a, "Object.values(semPlano()).flat().length", 0);
-  assert.match(texto(a), /Semana de entrada/);
+  assert.doesNotMatch(texto(a), /Semana de entrada/);
+  assert.match(a.rodar("notaEntrada()"), /Semana de entrada/);
   assert.match(a.no("#tela").innerHTML, /Escolha seu primeiro treino/);
   igual(a, "semanas().at(-1)[2]", a.rodar("metaSemAtual()"));
 });
