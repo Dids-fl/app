@@ -41,7 +41,8 @@ function regras(a, onde = "") {
 /* texto visível sem marcação: não pode vazar undefined, NaN, null ou [object] */
 function textoLimpo(a, onde = "") {
   for (const html of [tela(a), a.no("#dlg").open ? modal(a) : ""]) {
-    const t = html.replace(/<[^>]*>/g, " ");
+    /* a faixa do protótipo (dia simulado, sair da demonstração) não é texto do app; no Início ela rola junto com a tela */
+    const t = html.replace(/<div class="cenario">[\s\S]*?<\/div>/, "").replace(/<[^>]*>/g, " ");
     const ruim = t.match(/\b(undefined|NaN|null)\b|\[object |Infinity|(?<![\d,.])1 (dias|exercícios|treinos|séries|etapas|semanas|pessoas|alarmes|minutos|repetições|piscinas|equipamentos)\b|[^.]\.\.(?!\.)|cenário|simulad/i);
     assert.ok(!ruim, `texto quebrado "${ruim && ruim[0]}" ${onde}: …${ruim && t.slice(Math.max(0, ruim.index - 80), ruim.index + 40)}…`);
   }

@@ -1124,3 +1124,12 @@ test("Início simples · os desenhos da semana ficam em Progresso, sem botão de
   assert.match(texto(a), /<svg class="bar"/);
   assert.doesNotMatch(texto(a).split("Esta semana")[1].split("seqb")[0], /data-a="hojeIr"/);
 });
+test("Início sem topo fixo · a faixa do protótipo rola com a tela só no Início", () => {
+  const a = novo();
+  a.clicar("ir", { v: "inicio" });
+  assert.equal(a.no("#cenario").innerHTML, "");
+  assert.match(texto(a), /^<div class="cenario"><span>Protótipo · dia simulado/);
+  a.clicar("ir", { v: "progresso" });
+  assert.match(a.no("#cenario").innerHTML, /dia simulado/);
+  assert.doesNotMatch(texto(a), /class="cenario"/);
+});

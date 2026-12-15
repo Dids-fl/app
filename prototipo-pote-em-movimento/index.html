@@ -72,6 +72,10 @@ header svg{width:30px;height:30px;flex:none}
 header .ong{margin-left:auto;font-size:var(--t-s);color:var(--txt2)}
 .cenario{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);padding:0 var(--e4) var(--e2);color:var(--txt2);font-size:var(--t-s)}
 .cenario button{flex:none}
+/* no Início não há topo fixo: a marca e a ONG somem, e a faixa do protótipo rola junto com a tela */
+#app.sem-topo header,#app.sem-topo>.cenario{display:none}
+#app.sem-topo main{padding-top:calc(var(--e3) + env(safe-area-inset-top))}
+main>.cenario{padding:0 0 var(--e2)}
 /* rola sem barra visível: a barra comia uns 15 px da direita e tirava os cartões do centro */
 main{scrollbar-width:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--e2) var(--e4) var(--e6);scroll-padding:16px}
 h1{font-family:var(--f-placar);font-size:2rem;line-height:1.1;font-weight:var(--p-placar);letter-spacing:0;text-wrap:balance}
@@ -2955,9 +2959,12 @@ function desenhar(topo) {
   }
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q;
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
-  $("#cenario").innerHTML = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
+  const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
     + (modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
-  m.innerHTML = qz ? (S.q ? questionario() : "") : V[S.tela]();
+  const semTopo = !qz && S.tela === "inicio";
+  $("#app").classList.toggle("sem-topo", semTopo);
+  $("#cenario").innerHTML = semTopo ? "" : faixa;
+  m.innerHTML = qz ? (S.q ? questionario() : "") : (semTopo ? `<div class="cenario">${faixa}</div>` : "") + V[S.tela]();
   const nv = $("nav"); nv.hidden = !!qz;
   nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   descanso(); barra();
