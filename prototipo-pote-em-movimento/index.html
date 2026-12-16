@@ -714,6 +714,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
 .acbot{display:grid;gap:var(--e2)}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
+.calil{display:grid;place-items:center;margin:var(--e3) 0 var(--e2);color:var(--ok)}.calil svg{width:112px;height:112px;stroke-width:1.4}
 .prfoto{width:96px;height:72px;object-fit:cover;border-radius:var(--r-fino);display:block}
 .prlista{list-style:none;padding:0;margin:var(--e3) 0 0;display:grid;gap:var(--e2)}
 .prlista li{display:grid;grid-template-columns:1fr auto;gap:var(--e2);align-items:center;padding:var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
@@ -1232,6 +1233,7 @@ const I = {
   treino: ic('<path d="M3 12h2M19 12h2M9 12h6M5 8v8M9 6v12M15 6v12M19 8v8"/>'),
   progresso: ic('<path d="M4 20h16M6 16l4-5 4 3 5-8"/>'),
   impacto: ic('<path d="M7 9h10M8 9c-2 1-3 3-3 5v3a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-3c0-2-1-4-3-5"/><circle cx="12" cy="4" r="1.6" fill="currentColor" stroke="none"/>'),
+  calorias: ic('<path d="M17.96 10.8A8 8 0 1 0 11.3 17.89"/><circle cx="10" cy="10" r="4"/><rect x="12.5" y="13.5" width="10" height="8" rx="2"/><path d="M15.5 13.5l1-1.5h2l1 1.5"/><circle cx="17.5" cy="17.5" r="1.8"/>'),
   perfil: ic('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>'),
   check: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
   traco: ic('<path d="M7 12h10"/>'),
@@ -1602,7 +1604,6 @@ const V = {
     <ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>
     ${falaPosTreino()}
     ${semTreinos() ? primeiroTreinoCard() : hojeCard()}
-    ${pratoCard()}
     <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
     ${semanaLista()}`;
   },
@@ -1627,9 +1628,7 @@ const V = {
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
       ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
   },
-  impacto() {
-    return `<h1 tabindex="-1">Impacto</h1>${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}`;
-  },
+  calorias() { return caloriasTela(); },
   perfil() { return perfil(); },
   acad() { return acad(); },
   prato() { return pratoTela(); },
@@ -2133,6 +2132,7 @@ function perfil() {
   const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
   const lin = (k, v, x) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx"><small>${PSEC[k]}</small><span class="v2">${v}</span>${x ? `<span class="x">${x}</span>` : ""}</span>${I.seta}</button>`;
   return `<h1 tabindex="-1">Perfil</h1>
+  <section id="impacto" class="mt2" aria-labelledby="imp-t"><h2 id="imp-t" tabindex="-1">Impacto</h2>${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}</section>
   <section class="resumo" style="margin-top:var(--e4)"><h2>Assinatura e metas</h2>
     ${lin("plano", `${p.nome} ${S.ciclo}`, tr ? `Troca agendada para ${tr.nome} ${S.troca.ciclo}.${S.cancel ? " Renovação cancelada." : emTeste() ? " Teste grátis ativo." : ` Vigência em ${renova()}.`}` : S.cancel ? `Renovação cancelada.${emTeste() ? " Teste grátis ativo." : ` Acesso até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}` : `${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · renova em ${renova()}`)}
     ${lin("metas", `${metaSem()} ${metaSem() === 1 ? "treino" : "treinos"} por semana`, `<span class="mic" aria-label="${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}">${ativsK().map(k => `<span aria-hidden="true">${ativIco(k)}${ativMetaPadrao(k)}</span>`).join("")}</span>Dezembro: ${qTot(S.prox)} por semana.`)}
@@ -2515,18 +2515,20 @@ function aparelhoId() {
   if (!S.aparelho) S.aparelho = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "ap-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   return S.aparelho;
 }
-function pratoCard() {
+function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), h = pratoHoje(), fotos = n => n === 1 ? "foto" : "fotos";
-  return `<section class="card mt2" aria-labelledby="prt"><h2 id="prt">Seu prato</h2>
+  return `<h1 tabindex="-1">Calorias</h1>
+    <div class="calil">${I.calorias}</div>
     <p class="s p2">Fotografe o prato inteiro: a IA lista os alimentos e estima as calorias.</p>
-    ${h ? `<p class="mt">Hoje: ${esc(h.itens.map(i => i.nome).join(", "))}${S.pratoSemKcal ? "" : ` · <b>${faixaKcal(pratoKcal(h.itens))}</b>`}</p><button class="lk" data-a="pratoVer">Ver e corrigir</button>` : ""}
     ${r > 0 ? `<div class="acbot mt2"><label class="btn ic filebtn">${I.camera}Fotografar prato<input type="file" accept="image/*" capture="environment" data-f="pratofoto" aria-label="Fotografar prato"></label></div>`
       : `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>`}
-    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p></section>`;
+    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
+    ${h ? `<section class="card mt2" aria-labelledby="prt"><h2 id="prt">Hoje</h2><p class="mt">${esc(h.itens.map(i => i.nome).join(", "))}</p>${S.pratoSemKcal ? "" : `<p class="prtot mt">${faixaKcal(pratoKcal(h.itens))}</p>`}
+      <button class="btn b2 mt2" data-a="pratoVer">Ver e corrigir</button></section>` : ""}`;
 }
 function pratoTela() {
   const P = T.prato || { st: "erro", msg: "Fotografe o prato de novo." };
-  const topo = `<div class="qtopo"><button data-a="pratoBack" aria-label="Voltar ao início">${I.voltar}</button></div>`;
+  const topo = `<div class="qtopo"><button data-a="pratoBack" aria-label="Voltar para Calorias">${I.voltar}</button></div>`;
   const foto = P.img ? `<img class="prfoto" src="${P.img}" alt="Foto do prato">` : "";
   if (P.st === "confirmar") return `${topo}<h1 tabindex="-1">Enviar a foto?</h1>${foto ? `<div class="mt">${foto}</div>` : ""}
     <ul class="mt2 s"><li>A foto vai para um servidor na Cloudflare, onde uma IA (Gemma, do Google) lista os alimentos.</li>
@@ -2535,10 +2537,10 @@ function pratoTela() {
     <div class="acbot mt2"><button class="btn" data-a="pratoEnviar">Enviar foto</button><button class="btn b2" data-a="pratoBack">Cancelar</button></div>`;
   if (P.st === "enviando") return `${topo}<h1 tabindex="-1">Analisando o prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt" role="status">A IA está olhando a foto. Leva alguns segundos.</p>`;
   if (P.st === "erro") return `${topo}<h1 tabindex="-1">Não deu certo</h1><p class="mt">${esc(P.msg)}</p>
-    <div class="acbot mt2">${P.img && P.tentar && pratoRestam() > 0 ? `<button class="btn" data-a="pratoEnviar">Tentar de novo</button>` : ""}<button class="btn b2" data-a="pratoBack">Voltar ao início</button></div>`;
+    <div class="acbot mt2">${P.img && P.tentar && pratoRestam() > 0 ? `<button class="btn" data-a="pratoEnviar">Tentar de novo</button>` : ""}<button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
   const it = P.itens || [], sem = S.pratoSemKcal;
   if (!it.length) return `${topo}<h1 tabindex="-1">Seu prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt">Não encontrei comida nesta foto. Tente fotografar o prato inteiro, de cima e com boa luz.</p>
-    <div class="acbot mt2"><button class="btn b2" data-a="pratoBack">Voltar ao início</button></div>`;
+    <div class="acbot mt2"><button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
   return `${topo}<div class="duas" style="align-items:center">${foto}<div><h1 tabindex="-1">Seu prato</h1><span class="ia">Estimativa por IA${P.exemplo ? " · exemplo" : ""}</span></div></div>
     ${P.exemplo ? `<p class="nota mt">Resultado de exemplo: o servidor da foto ainda não foi ligado.</p>` : ""}
     ${sem ? "" : `<p class="s p2 mt2">Total estimado</p><p class="prtot">${faixaKcal(pratoKcal(it))}</p>`}
@@ -3469,7 +3471,7 @@ function tema() { const t = temaFixo || (S.tema === "sistema" ? (escuroSis.match
   /* texto grande (do celular ou da demonstração): o topo do treino rola junto e o descanso fica numa linha, para sobrar ficha à vista */
   if (typeof getComputedStyle === "function") document.documentElement.classList.toggle("grande", parseFloat(getComputedStyle(document.documentElement).fontSize) >= 20 || +(document.documentElement.dataset.zoomSistema || 1) >= 1.2); }
 escuroSis.addEventListener("change", tema);
-const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["impacto", "Impacto"], ["perfil", "Perfil"]];
+const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
 function protegerSaidaFicha(e) {
   if (S.tela !== "pers" || S.q) return;
   e.preventDefault();
@@ -3482,6 +3484,7 @@ function desenhar(topo) {
     else window.removeEventListener("beforeunload", protegerSaidaFicha);
     T.protegeSaidaFicha = emEdicao;
   }
+  if (S.tela === "impacto") { S.tela = "perfil"; T.ps = null; T.irImp = true; }   // estado salvo antes da aba Calorias
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q;
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
@@ -3492,10 +3495,11 @@ function desenhar(topo) {
   const mes = !qz && precisaDiasMes();
   m.innerHTML = qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : V[S.tela]();
   const nv = $("nav"); nv.hidden = !!qz || mes;
-  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
+  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo")) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
+  if (T.irImp) { T.irImp = false; const h = !qz && S.tela === "perfil" && !T.ps && $("#imp-t", m); if (h) { if (h.scrollIntoView) h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }
   acadDepois(); animar(); T.flash = T.festa = T.novoG = T.novoR = null;
   if (!qz && !mes && S.tela === "inicio" && !dlg.open) avisaPerdas();
 }
@@ -3607,6 +3611,7 @@ function abrirSaidaFicha(destino = null) {
 }
 const AC = {
   ir(d) {
+    if (d.v === "impacto") { T.irImp = true; d = { ...d, v: "perfil" }; }
     if (S.tela === "acad" && acadTemRascunho()) return acadConfirmaSaida(() => AC.ir(d));
     if (S.tela === "acad" && T.ac?.st !== "carregando") acadLimparCadastro();
     if (S.tela === "acad") S.acItem = null;
@@ -3830,7 +3835,7 @@ const AC = {
     abrir("Pote de novembro", `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
       <p class="mt">${emTeste() ? TESTE_SEM_VALOR : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
   irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
-  irImpacto() { fechaE(); S.tela = "impacto"; S.sub.impacto = "pote"; desenhar(true); },
+  irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto" }); },
   finalizar() {
     if (!S.wk) return;
     const feitasAgora = feitas(), fs = nSer() - feitasAgora, ft = Math.ceil((tMin() - tempoWk()) / 60), k = fichaK();
@@ -4429,7 +4434,7 @@ const AC = {
   acVer(d) { S.acItem = d.v; AC.acOpen(); },
   pratoEnviar() { pratoEnviar(); },
   pratoVer() { const h = pratoHoje(); if (!h) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia: h.d, itens: h.itens.map(x => ({ ...x })) }; desenhar(true); },
-  pratoBack() { if (T.prato && T.prato.st === "resultado") pratoGuardar(); T.prato = null; if (voltarDaSubTela("prato")) return; S.tela = T.pratoFrom && T.pratoFrom !== "prato" ? T.pratoFrom : "inicio"; desenhar(true); },
+  pratoBack() { if (T.prato && T.prato.st === "resultado") pratoGuardar(); T.prato = null; if (voltarDaSubTela("prato")) return; S.tela = T.pratoFrom && T.pratoFrom !== "prato" ? T.pratoFrom : "calorias"; desenhar(true); },
   pratoG(d) { const x = T.prato && T.prato.itens && T.prato.itens[+d.v]; if (!x) return; x.gramas = Math.max(10, Math.min(2000, Math.round((x.gramas + 10 * +d.e) / 10) * 10)); pratoGuardar(); desenhar(); dizer(`${x.nome}: ${x.gramas} gramas`); },
   pratoTira(d) { const P = T.prato; if (!P || !P.itens || !P.itens[+d.v]) return; const [x] = P.itens.splice(+d.v, 1); pratoGuardar(); desenhar(true); dizer(`${x.nome} saiu do prato`); },
   pratoKcal() { S.pratoSemKcal = !S.pratoSemKcal; desenhar(); },

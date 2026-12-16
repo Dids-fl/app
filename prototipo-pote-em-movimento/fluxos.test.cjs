@@ -464,7 +464,7 @@ test("Sessões · navegação durante gravação conserva atividade, etapa e rel
   const a = novo();
   treino(a, "bike");
   a.clicar("runEtapa", { v: "1" });
-  for (const v of ["inicio","perfil","progresso","impacto","treino"]) a.clicar("ir", { v });
+  for (const v of ["inicio","perfil","progresso","calorias","impacto","treino"]) a.clicar("ir", { v });
   min(a, 2);
   igual(a, "S.run.k", "bike");
   igual(a, "S.run.etapa", 1);
@@ -560,7 +560,7 @@ for (const plano of ["basico","pro","solidario"]) {
         a.clicar("tema", { v: tema });
         preparar(a);
         const ativo = a.rodar("treinoAtivo()");
-        for (const v of ["inicio","treino","progresso","impacto","perfil","treino"]) {
+        for (const v of ["inicio", "treino", "progresso", "calorias", "perfil","treino"]) {
           a.clicar("ir", { v });
           igual(a, "S.tela", v);
           igual(a, "treinoAtivo()", ativo);
@@ -628,7 +628,7 @@ for (const sair of ["salvar","descartar"]) {
     assert.match(modal(a), /Salvar mudanças da semana/);
     igual(a, "S.tela", "semana");
     a.clicar("semSair", { v: sair });
-    igual(a, "S.tela", "impacto");
+    igual(a, "S.tela", "perfil");
     igual(a, "alDe(6,'bike')", sair === "salvar" ? "10:30" : "09:00");
   });
 }
@@ -1166,7 +1166,7 @@ test("Minha semana · sem as dicas de toque e de alarme; o modelo semanal fica e
 test("Sem dicas · nenhuma tela mostra aviso que some com Entendi", () => {
   const a = novo();
   agenda(a, {5:["academia","corrida"]});
-  for (const v of ["inicio", "treino", "progresso", "impacto", "perfil"]) { a.clicar("ir", { v }); assert.doesNotMatch(texto(a), /Entendi|data-a="dicaOk"/, v); }
+  for (const v of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.clicar("ir", { v }); assert.doesNotMatch(texto(a), /Entendi|data-a="dicaOk"/, v); }
   editar(a);
   assert.doesNotMatch(texto(a), /Entendi/);
   a.clicar("ir", { v: "treino" });
@@ -1589,10 +1589,14 @@ test("Minha academia · a identificação por foto mostra até 5 opções", () =
   a.rodar("S.tela = 'acad'; const ids = POTE_EQ.lista.slice(0, 5).map(x => x.id); T.ac = { st: 'resultado', top: ids.map((id, i) => ({ id, conf: .5 - i * .05 })), sel: ids[0], res: [] }; desenhar(true)");
   assert.equal((texto(a).match(/data-a="acAlt"/g) || []).length, 4);
 });
-test("Foto do prato · cartão no Início com o limite do plano: Pro e Solidário 3 por dia, Básico 1", () => {
+test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: Pro e Solidário 3 por dia, Básico 1", () => {
   const a = novo();
-  a.rodar("S.plano = 'pro'; desenhar(true)");
-  assert.match(texto(a), /<h2 id="prt">Seu prato<\/h2>/);
+  assert.deepEqual(a.rodar("ABAS.map(x => x[0]).join()"), "inicio,treino,progresso,calorias,perfil");
+  assert.doesNotMatch(texto(a), /pratofoto/);
+  a.rodar("S.plano = 'pro'");
+  a.clicar("ir", { v: "calorias" });
+  assert.match(texto(a), /<h1 tabindex="-1">Calorias<\/h1>/);
+  assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /data-f="pratofoto" aria-label="Fotografar prato"><\/label>/);
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
@@ -1607,7 +1611,7 @@ test("Foto do prato · cartão no Início com o limite do plano: Pro e Solidári
 });
 test("Foto do prato · pede consentimento, mostra alimentos e faixa de calorias, deixa corrigir e esconder os números", async () => {
   const a = novo();
-  a.rodar("S.plano = 'pro'; T.pratoFrom = 'inicio'; S.tela = 'prato'; T.prato = { st: 'confirmar', img: 'data:image/jpeg;base64,AAAA' }; desenhar(true)");
+  a.rodar("S.plano = 'pro'; T.pratoFrom = 'calorias'; S.tela = 'prato'; T.prato = { st: 'confirmar', img: 'data:image/jpeg;base64,AAAA' }; desenhar(true)");
   assert.match(texto(a), /Enviar a foto\?[\s\S]*Cloudflare[\s\S]*não fica guardada[\s\S]*não substitui nutricionista ou médico/);
   a.clicar("pratoEnviar");
   assert.match(texto(a), /Analisando o prato/);
@@ -1628,10 +1632,27 @@ test("Foto do prato · pede consentimento, mostra alimentos e faixa de calorias,
   assert.match(texto(a), /Mostrar as calorias/);
   a.clicar("pratoKcal");
   a.clicar("pratoBack");
-  assert.equal(a.rodar("S.tela"), "inicio");
-  assert.match(texto(a), /Hoje: arroz branco, feijão carioca, frango grelhado · <b>\d+ a \d+ kcal<\/b>/);
+  assert.equal(a.rodar("S.tela"), "calorias");
+  assert.match(texto(a), /<h2 id="prt">Hoje<\/h2><p class="mt">arroz branco, feijão carioca, frango grelhado<\/p><p class="prtot mt">\d+ a \d+ kcal<\/p>/);
   assert.match(texto(a), /2 de 3 fotos disponíveis hoje/);
   a.clicar("pratoVer");
   assert.match(texto(a), /160 g/);
   assert.equal((a.rodar("JSON.stringify(DOCS)").match(/foto do prato/gi) || []).length >= 3, true);
+});
+test("Impacto · fica no Perfil e quem levava à aba Impacto abre o Perfil nessa parte", () => {
+  const a = novo();
+  a.clicar("ir", { v: "perfil" });
+  const t = texto(a);
+  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<section id="impacto"[^>]*><h2 id="imp-t" tabindex="-1">Impacto<\/h2>/);
+  assert.match(t, /data-k="impacto" data-v="pote" aria-pressed="true"[\s\S]*Certificado de novembro[\s\S]*Assinatura e metas/);
+  a.clicar("sub", { k: "impacto", v: "liga" });
+  assert.equal(a.rodar("S.tela"), "perfil");
+  assert.match(texto(a), /data-k="impacto" data-v="liga" aria-pressed="true"/);
+  a.clicar("ir", { v: "inicio" });
+  a.clicar("irImpacto");
+  assert.equal(a.rodar("S.tela"), "perfil");
+  assert.equal(a.rodar("S.sub.impacto"), "pote");
+  assert.equal(a.rodar("T.irImp"), false);   // o foco e a rolagem para a seção do Impacto são conferidos no navegador
+  a.rodar("S.tela = 'impacto'; desenhar(true)");   // estado salvo por uma versão antiga
+  assert.equal(a.rodar("S.tela"), "perfil");
 });

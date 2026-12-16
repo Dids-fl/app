@@ -183,7 +183,7 @@ test("Registrar · fica no histórico depois de recarregar, sem valor no pote", 
   assert.equal(r(b, "S.novos[0].manual"), true);
   assert.equal(r(b, "ativFeitas('natacao')"), 1);
   regras(b);
-  for (const aba of ["inicio", "treino", "progresso", "impacto", "perfil"]) { b.clicar("ir", { v: aba }); textoLimpo(b, aba); }
+  for (const aba of ["inicio", "treino", "progresso", "calorias", "perfil"]) { b.clicar("ir", { v: aba }); textoLimpo(b, aba); }
 });
 test("Registrar · no teste grátis e em pausa conta para a meta", () => {
   const a = novo("S.testeAte = Date.now() + 86400000; S.pausa = 'semana'");
@@ -329,7 +329,7 @@ test("Telas · as cinco abas renderizam sem texto quebrado em vários estados", 
   const estados = ["", "S.testeAte = Date.now() + 86400000", "S.pausa = 'semana'", "S.plano = 'basico'", "S.ciclo = 'anual'", "S.entrada = { dias: 2 }", "S.mods = {}; S.metasAtuais = { g: 0, r: 1 }"];
   for (const e of estados) {
     const a = novo(e);
-    for (const aba of ["inicio", "treino", "progresso", "impacto", "perfil"]) { a.clicar("ir", { v: aba }); textoLimpo(a, `${e} ${aba}`); regras(a, e); }
+    for (const aba of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.clicar("ir", { v: aba }); textoLimpo(a, `${e} ${aba}`); regras(a, e); }
   }
 });
 
@@ -464,7 +464,7 @@ test("Regressão · descartar ficha criada pela semana e continuar editando a se
 
 /* ---------- os 7 dias da semana: ?hoje=0..6 (segunda 09/11 a domingo 15/11) ---------- */
 const dd2 = n => String(n).padStart(2, "0");
-const ABAS = ["inicio", "treino", "progresso", "impacto", "perfil"];
+const ABAS = ["inicio", "treino", "progresso", "calorias", "perfil"];
 for (let d = 0; d <= 6; d++) {
   test(`Dias · cadastro num(a) ${["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][d]} (?hoje=${d})`, () => {
     const a = abrirApp(undefined, `?hoje=${d}`);
