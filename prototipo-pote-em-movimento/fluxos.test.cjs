@@ -1434,3 +1434,32 @@ test("Treino avulso · pode ser salvo nos seus treinos e os kg entram na aba Car
   a.rodar(`S.tela = 'progresso'; S.sub.progresso = 'carga'; S.exG = ${JSON.stringify(ex)}; desenhar(true)`);
   assert.match(texto(a), /32,5 kg × 10 repetições/);
 });
+test("Histórico · lista todos os treinos por dia, com o que valeu, e filtra por atividade", () => {
+  const a = novo("S.testeAte = null; S.cadastroD = 14");
+  agenda(a, {5:["academia"]});
+  a.clicar("ir", { v: "progresso" });
+  a.clicar("sub", { k: "progresso", v: "hist" });
+  assert.match(texto(a), /Ainda sem treinos/);
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Corpo todo A', tipo: 'gym', ong: S.ong, centavos: 67 }, { data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong, extra: true, fora: true }, { data: '14/11', nome: 'Treino avulso', tipo: 'danca', ong: S.ong, manual: true, medida: '45 min' }); desenhar(true)");
+  const t = texto(a);
+  assert.match(t, /3 treinos/);
+  assert.match(t, /2 contaram para a meta/);
+  assert.match(t, /Sábado, 14\/11/);
+  assert.match(t, /\+R\$\s?0,67/);
+  assert.match(t, /Fora do dia/);
+  assert.match(t, /Registrado depois/);
+  assert.match(t, /45 min/);
+  a.clicar("histK", { v: "pilates" });
+  assert.match(texto(a), /1 treino</);
+  assert.doesNotMatch(texto(a), /Corpo todo A/);
+});
+test("Histórico · conta de exemplo mostra os treinos antigos aos poucos", () => {
+  const b = abrirApp(undefined, "?demo=exemplo");
+  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'hist'; desenhar(true)");
+  const n = (texto(b).match(/class="hit"/g) || []).length;
+  assert.equal(n, 20);
+  assert.match(texto(b), /data-a="histMais"/);
+  b.clicar("histMais");
+  assert.equal((texto(b).match(/class="hit"/g) || []).length, 40);
+  assert.match(texto(b), /Sexta, 13\/11/);
+});

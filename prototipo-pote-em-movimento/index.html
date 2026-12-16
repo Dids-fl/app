@@ -553,6 +553,10 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .esc.rolo button{flex:none;white-space:nowrap}
 .abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--e1);padding:var(--e1);margin:var(--e3) 0 var(--e1);background:var(--suave);border:1px solid var(--suave-borda);border-radius:var(--r-medio)}
 .abas button{min-height:48px;padding:var(--e2);border-radius:calc(var(--r-medio) - 4px);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2);text-align:center;transition:background var(--m-toque) var(--curva),color var(--m-toque) var(--curva)}
+/* cinco abas: quebram em duas linhas quando a tela é estreita */
+.abas.muitas{display:flex;flex-wrap:wrap}
+.abas.muitas button{flex:1 0 auto}
+@media (max-width:360px){.abas.muitas button{flex-basis:30%}}
 /* atividades do Treino: grade de ícones, 4 por linha; uma linha com menos itens fica centralizada */
 .abas.grade{display:flex;flex-wrap:wrap;justify-content:center}
 .abas.grade button{flex:0 0 calc((100% - 3 * var(--e1)) / 4);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:6px 2px;font-size:var(--t-xs);line-height:1.15}
@@ -650,6 +654,10 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .trv svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
 .perd{list-style:none;margin:var(--e2) 0 0;padding:0}.perd li{display:flex;align-items:center;gap:var(--e3);min-height:48px;border-bottom:1px solid var(--borda)}
 .perd li svg{width:24px;height:24px;flex:none;color:var(--erro)}.perd li>span{display:flex;flex-direction:column}
+.hdia{font-size:var(--t-s);color:var(--txt2);font-weight:var(--p-medio);margin-top:var(--e3)}
+.hist{list-style:none;margin:var(--e1) 0 0;padding:0}.hit{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:var(--e2) 0;border-bottom:1px solid var(--borda)}
+.hit>svg{width:24px;height:24px;flex:none}.hit>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+.hit .mrc{border:1.5px solid var(--bfun)}.hit .mrc.ok{background:var(--suave);border-color:transparent}.hit .mrc svg{width:14px;height:14px}
 .cdcomp{list-style:none;margin:var(--e1) 0 0;padding:0}.cdcomp li{font-size:var(--t-s);padding:2px 0}.cdcomp li.sobe{color:var(--ok);font-weight:var(--p-medio)}
 .esc.rolo button svg{width:18px;height:18px;flex:none;margin-right:6px;vertical-align:-3px}
 .gl text{font-size:12px;fill:var(--txt2);font-variant-numeric:tabular-nums} .gl .ult{fill:var(--txt);font-weight:var(--p-forte);font-size:14px}
@@ -1524,7 +1532,7 @@ function semanaLista() {
 const anilhaMini = (f0, f, bate) => `<svg class="mini${bate ? " bate" : ""}" viewBox="0 0 30 30" aria-hidden="true"><clipPath id="cpm"><rect x="6.5" y="9.5" width="17" height="18" rx="4.5"/></clipPath><rect x="5" y="8" width="20" height="21" rx="6" fill="#fff" opacity=".18"/><rect class="ouro" x="5" y="9.5" width="20" height="18" fill="var(--ambar)" clip-path="url(#cpm)" data-y="${((1 - f) * 18).toFixed(2)}" style="transform:translateY(${((1 - f0) * 18).toFixed(2)}px)"/><rect x="5" y="8" width="20" height="21" rx="6" fill="none" stroke="var(--txt)" stroke-width="1.6"/><rect x="8" y="3.5" width="14" height="5" rx="1.5" fill="var(--acao)" stroke="var(--txt)" stroke-width="1.4"/><g fill="var(--calor)"><ellipse cx="15" cy="20.5" rx="2.2" ry="1.8"/><circle cx="12.4" cy="18" r=".9"/><circle cx="14.2" cy="16.8" r=".9"/><circle cx="15.8" cy="16.8" r=".9"/><circle cx="17.6" cy="18" r=".9"/></g></svg>`;
 
 /* ---------- telas ---------- */
-const sub = (k, ops) => `<div class="abas" role="group" aria-label="Mostrar">${ops.map(([v, l]) => `<button data-a="sub" data-k="${k}" data-v="${v}" aria-pressed="${S.sub[k] === v}">${l}</button>`).join("")}</div>`;
+const sub = (k, ops) => `<div class="abas${ops.length > 4 ? " muitas" : ""}" role="group" aria-label="Mostrar">${ops.map(([v, l]) => `<button data-a="sub" data-k="${k}" data-v="${v}" aria-pressed="${S.sub[k] === v}">${l}</button>`).join("")}</div>`;
 /* subir de plano vale na hora; descer ou só trocar o ciclo fica para a renovação */
 const ORDEM_PLANO = { basico: 0, pro: 1, solidario: 2 };
 const sobe = plano => ORDEM_PLANO[plano] > ORDEM_PLANO[S.plano];
@@ -1557,11 +1565,11 @@ const V = {
   progresso() {
     const s = seq();
     return `<h1 tabindex="-1">Progresso</h1>
-      ${sub("progresso", [["semana", "Semanas"], ["carga", "Carga"], ...(cardioKs().length ? [["cardio", "Cardio"]] : []), ["liga", "Liga"]])}
+      ${sub("progresso", [["semana", "Semanas"], ["hist", "Histórico"], ["carga", "Carga"], ...(cardioKs().length ? [["cardio", "Cardio"]] : []), ["liga", "Liga"]])}
       ${S.sub.progresso === "semana" ? `<h2 class="sech">Esta semana</h2><div class="visg">${semanaVis()}${modsVis(null, true, true)}</div><section class="seqb mt2" aria-labelledby="seqT"><h2 class="s p2" id="seqT" style="font-weight:var(--p-medio)">Sequência</h2><p class="v">${s} ${s === 1 ? "semana" : "semanas"}</p>
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
-      ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "carga" ? gCarga() : S.sub.progresso === "cardio" && cardioKs().length ? gCardio() : liga()}`;
+      ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "carga" ? gCarga() : S.sub.progresso === "hist" ? gHist() : S.sub.progresso === "cardio" && cardioKs().length ? gCardio() : liga()}`;
   },
   impacto() {
     return `<h1 tabindex="-1">Impacto</h1>${sub("impacto", [["pote", "Seu pote"], ["times", "Times"]])}${S.sub.impacto === "times" ? times() : seuPote()}`;
@@ -1802,6 +1810,33 @@ function gCarga() {
     <p class="lei" id="lei">${ptTx(sel)}</p>
     </div>
     <div class="card"><h2>Máximo para 1 repetição</h2><p class="mt"><b>Cerca de ${um} kg</b>, estimativa</p><p class="s p2" style="margin-top:4px">Conta feita a partir de ${kgf(u[2])} kg × ${u[3]}. Não é uma carga que você levantou, nem uma meta.</p></div>`;
+}
+/* ---------- histórico: todos os treinos, do mais novo ao mais antigo, com o que cada um valeu ---------- */
+const TIPO_K = t => t === "gym" ? "academia" : t === "run" ? "corrida" : t;
+const dataNum = d => { const [dia, m] = d.split("/").map(Number); return m * 100 + dia; };
+const diaSemTx = d => { const [dia, m] = d.split("/").map(Number); return ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][new Date(2026, m - 1, dia).getDay()]; };
+function historico() {
+  const v = new Map(lancs().map(l => [`${l.data}|${l.nome}|${l.tipo}`, l.v]));
+  return (S.contaExemplo ? FEITOS : []).map((f, i) => ({ data: f[0], nome: f[1], tipo: f[2], v: v.get(`${f[0]}|${f[1]}|${f[2]}`) || 0, o: i }))
+    .concat((S.novos || []).map((n, i) => ({ ...n, v: (n.centavos || 0) / 100, o: 1e5 + i })))
+    .sort((a, b) => dataNum(b.data) - dataNum(a.data) || b.o - a.o);
+}
+/* [texto, classe]: verde quando contou para a meta */
+const histTag = h => h.parcial ? ["Incompleto", ""] : h.fora ? ["Fora do dia", ""] : h.extra ? ["Extra", ""] : h.manual ? ["Registrado depois", "ok"]
+  : h.teste ? ["Teste grátis", "ok"] : h.emPausa ? ["Na pausa", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
+const histConta = h => !h.parcial && !h.extra;
+function gHist() {
+  const todos = historico();
+  if (!todos.length) return `<div class="card"><h2>Ainda sem treinos</h2><p class="mt">Cada treino feito ou registrado aparece aqui, com a data e o que valeu.</p></div>`;
+  const ks = [...new Set(todos.map(h => TIPO_K(h.tipo)))], f = ks.includes(S.histK) ? S.histK : "", L = f ? todos.filter(h => TIPO_K(h.tipo) === f) : todos;
+  const n = T.histN || 20, dias = [];
+  L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.data) g[1].push(h); else dias.push([h.data, [h]]); });
+  const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
+  const item = h => { const [tx, cl] = histTag(h);
+    return `<li class="hit">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></li>`; };
+  return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
+    ${dias.map(([d, hs]) => `<h3 class="hdia">${diaSemTx(d)}, ${d}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
+    ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
 }
 /* ---------- evolução do cardio: distância, ritmo e tempo de cada sessão ---------- */
 const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca" };
@@ -3681,6 +3716,8 @@ const AC = {
   met(d) { S.sub.progresso = d.v; S.ptG = null; desenhar(); }, exg(d) { S.exG = d.v; S.ptG = null; desenhar(); },
   sem(d) { const i = +d.i; S.semG = S.semG === i ? null : i; desenhar(); },
   pt(d) { S.ptG = +d.i; desenhar(); },
+  histK(d) { S.histK = d.v; T.histN = 20; desenhar(); },
+  histMais() { T.histN = (T.histN || 20) + 20; desenhar(); },
   cdK(d) { S.cdK = d.v; S.ptG = null; desenhar(); },
   cdM(d) { S.cdM = d.v; S.ptG = null; desenhar(); },
   duelo() { S.duelo = true; desenhar(); dizer("Desafio aceito"); },
