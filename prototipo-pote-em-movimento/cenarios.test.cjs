@@ -933,16 +933,18 @@ test("P3-29 · o limite do Básico aparece antes, com link para os planos", () =
 });
 test("P3-30 e P3-37 · desafios com regra e Liga Ferro sem rebaixamento", () => {
   const a = novo();
-  assert.match(r(a, "liga()"), /Dá para desistir quando quiser/);
+  assert.match(r(a, "desafio()"), /Dá para desistir quando quiser/);
+  assert.doesNotMatch(r(a, "liga()"), /Desafio do porquinho/);
   assert.match(r(a, "liga()"), /ninguém desce dela/);
   assert.doesNotMatch(r(a, "liga()"), /voltam para a liga anterior/);
   assert.match(r(a, "times()"), /Meta coletiva/);
   a.clicar("duelo");
-  assert.match(r(a, "liga()"), /dueloSai/);
+  assert.match(r(a, "desafio()"), /dueloSai/);
 });
-test("P3-32 · o extrato explica os treinos de outubro", () => {
+test("P3-32 · os detalhes do pote explicam os treinos de outubro", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
-  assert.match(r(a, "seuPote()"), /fim de outubro entram em novembro/);
+  assert.match(r(a, "seuPote()"), /Por isso há treinos do fim de outubro/);
+  assert.doesNotMatch(r(a, "seuPote()"), /Extrato por treino/);
 });
 test("P3-34 · não deixa dois treinos com o mesmo nome", () => {
   const a = novo();
@@ -1460,7 +1462,7 @@ test("Planos · upgrade libera recursos agora e cobrança continua no fim do tes
   assert.match(tela(a), /A troca vale no fim do teste grátis/);
 });
 
-test("Impacto · extrato distingue piscina, bike parada e distância estimada", () => {
+test("Histórico · ao tocar, o treino diz se foi piscina, bike parada ou distância estimada", () => {
   const a = novo();
   cardio(a, "natacao", 18, () => {
     a.clicar("runPiscTam", { v: "50" });
@@ -1469,10 +1471,13 @@ test("Impacto · extrato distingue piscina, bike parada e distância estimada", 
   cardio(a, "bike", 22, () => a.clicar("runModo", { v: "indoor" }));
   cardio(a, "corrida", 15);
   a.clicar("ir", { v: "impacto" });
-  assert.match(tela(a), /Nado contínuo<small>[^<]+piscinas registradas/);
-  assert.match(tela(a), /Pedal contínuo<small>[^<]+tempo de bike parada/);
-  assert.match(tela(a), /Corrida leve<small>[^<]+distância estimada/);
-  assert.equal((tela(a).match(/distância estimada/g) || []).length, 1);
+  assert.match(tela(a), /data-a="irHist"/);
+  a.clicar("irHist");
+  const id = m => r(a, `(h => h.data + "-" + h.o)(historico().find(h => h.modo === "${m}"))`);
+  const aberto = m => { a.clicar("histAb", { v: id(m) }); return tela(a).match(/class="s hmot">([^<]*)/)[1]; };
+  assert.match(aberto("piscina"), /Piscinas registradas/);
+  assert.match(aberto("indoor"), /Tempo de bike parada/);
+  assert.equal(r(a, "historico().map(dadosDoTreino).filter(t => t === 'Distância estimada.').length"), 1);
 });
 
 test("Dados exportados · semana traz ordem, fichas e alarmes com nomes legíveis", () => {

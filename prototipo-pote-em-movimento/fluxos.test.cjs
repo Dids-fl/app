@@ -1522,3 +1522,20 @@ test("Evolução · treino de academia concluído guarda o volume de kg × repet
   a.clicar("finalizar");
   igual(a, "S.novos.at(-1).vol", esperado);
 });
+test("Liga · pontos de exemplo perto dos seus, só os 5 primeiros e você na lista curta", () => {
+  const b = abrirApp(undefined, "?demo=exemplo");
+  const l = b.rodar("JSON.stringify(ligaLista())"), L = JSON.parse(l);
+  assert.equal(L.length, 15);
+  assert.ok(L.every(p => p[1] % 50 === 0), "todos os pontos são múltiplos de 50");
+  const eu = L.find(p => p[2])[1];
+  assert.ok(L[0][1] <= eu * 1.25, "o primeiro não está muito longe de você");
+  const t = b.rodar("liga()");
+  assert.match(t, /Ver a liga inteira \(15\)/);
+  assert.match(t, /Até o 5º sobem para a Liga Bronze/);
+  const a = novo();
+  const n = a.rodar("liga()");
+  assert.match(n, /Liga Ferro · 15º lugar/);
+  const curta = n.split("<details")[0];
+  assert.match(curta, /<td colspan="3">…<\/td>[\s\S]*<td>14º<\/td>[\s\S]*<tr class="eu"><td>15º<\/td><td>Você<\/td>/);
+  assert.doesNotMatch(curta, /<td>8º<\/td>/);
+});

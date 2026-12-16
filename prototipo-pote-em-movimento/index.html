@@ -679,6 +679,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--t-s);font-variant-nume
 th,td{text-align:left;padding:var(--e2) var(--e1);border-bottom:1px solid var(--borda)} th{color:var(--txt2);font-weight:var(--p-medio)}
 td:last-child,th:last-child{text-align:right}
 tr.eu td{font-weight:var(--p-forte);background:var(--suave)}
+.zona svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px;color:var(--ok)}
 .zona td{font-size:var(--t-xs);font-weight:var(--p-medio);color:var(--txt2);padding:var(--e2) var(--e1);border-bottom:1.5px solid var(--bfun)}
 
 /* impacto */
@@ -890,8 +891,9 @@ const FEITOS = (() => {
 const SEMANAS = [["27/09", null, null], ["04/10", 2, 2, "teste"], ["11/10", 2, 2], ["18/10", 0, 2, "pausa"], ["25/10", 2, 2], ["01/11", 42, 42], ["08/11", 40, 42, "prot"], ["15/11", 0, 42, "atual"]];
 /* treinos da conta de exemplo já feitos na semana atual */
 const exSem = tipo => S.contaExemplo ? FEITOS.filter(f => SEM_ATUAL.has(f[0]) && (!tipo || f[2] === tipo)).length : 0;
-const PESSOAS = [["Marina S.", 412], ["Rafa Lima", 388], ["Júlia M.", 351], ["Pedro H.", 333], ["Carol B.", 302], ["Thiago R.", 260], ["Bia Costa", 241],
-  ["Lucas P.", 228], ["Ana Clara", 199], ["Gui F.", 170], ["Fernanda O.", 152], ["Caio T.", 118], ["Duda N.", 96], ["Vini A.", 64]];
+/* pessoas de exemplo da liga: a fração diz quanto cada uma fez perto dos seus pontos (mínimo de 300), para a disputa parecer real */
+const PESSOAS = [["Marina S.", 1.18], ["Rafa Lima", 1.07], ["Júlia M.", .98], ["Pedro H.", .93], ["Carol B.", .85], ["Thiago R.", .74], ["Bia Costa", .69],
+  ["Lucas P.", .64], ["Ana Clara", .56], ["Gui F.", .48], ["Fernanda O.", .42], ["Caio T.", .33], ["Duda N.", .27], ["Vini A.", .18]];
 const TIMES = { prato: [2633.70, 812], patas: [2412.30, 768], mar: [2340.10, 741], livro: [1905.50, 590] };
 const REPASSES_EXEMPLO = {
   patas: [
@@ -1580,7 +1582,7 @@ const V = {
     return `<h1 tabindex="-1">Progresso</h1>
       ${resumoSemana()}
       ${sub("progresso", [["semana", "Semanas"], ["evol", "Evolução"], ["hist", "Histórico"]])}
-      ${S.sub.progresso === "semana" ? `${porAtividade()}<section class="seqb mt2" aria-label="Sequência">
+      ${S.sub.progresso === "semana" ? `${porAtividade()}${desafio()}<section class="seqb mt2" aria-label="Sequência">
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
       ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
@@ -1856,6 +1858,8 @@ function historico() {
     .sort((a, b) => dataNum(b.data) - dataNum(a.data) || b.o - a.o);
 }
 const histConta = h => !h.parcial && !h.extra;
+/* de onde veio a medida do treino, como estava no extrato do pote */
+const dadosDoTreino = l => l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? "Distância estimada." : "";
 /* duas marcas: contou (com o valor, quando houver) ou não contou; o motivo aparece ao tocar */
 const histTag = h => !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
 const histMotivo = h => h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
@@ -1869,7 +1873,7 @@ function gHist() {
   L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.data) g[1].push(h); else dias.push([h.data, [h]]); });
   const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
   const item = h => { const [tx, cl] = histTag(h), id = `${h.data}-${h.o}`, ab = T.histAb === id;
-    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button></li>`; };
+    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button></li>`; };
   return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
     ${dias.map(([d, hs]) => `<h3 class="hdia">${diaSemTx(d)}, ${d}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
@@ -1956,13 +1960,21 @@ function gCardio() {
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}`;
 }
 const tabHist = x => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${histDe(x).slice().reverse().map(p => `<tr><td>${p[0]}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>`;
+const ligaLista = () => { const base = Math.max(ptsSem(), 300);
+  return PESSOAS.map(p => [p[0], Math.round(base * p[1] / 50) * 50, false]).concat([["Você", ptsSem(), true]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); };
 function liga() {
-  const l = PESSOAS.map(p => [p[0], p[1], false]).concat([["Você", ptsSem(), true]]).sort((a, b) => b[1] - a[1]), n = l.length, eu = l.findIndex(p => p[2]) + 1;
-  const tb = l.map((p, i) => (i === 5 ? `<tr class="zona"><td colspan="3">Acima: sobem para a Liga Bronze</td></tr>` : "")
-    + `<tr class="${p[2] ? "eu" : ""}"><td>${i + 1}º</td><td>${p[0]}</td><td>${p[1]} pontos</td></tr>`).join("");
-  return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">Participantes e posições de exemplo. ${ptsSem()} pontos nesta semana. Cada treino que conta vale 50 pontos. Termina domingo, 15/11. A Liga Ferro é a primeira: ninguém desce dela.</p>
-    <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${tb}</tbody></table></div>
-    <div class="card"><h2>Desafio do porquinho</h2>${S.contaExemplo ? '<p class="s p2">Conta de teste com todas as modalidades no máximo. Esta meta não é uma recomendação de treino.</p>' : ""}${temPro() ? `<p class="mt">Cumprir ${metaSemAtual() === 1 ? "o treino" : `os ${metaSemAtual()} treinos`} da semana até domingo.</p><p class="s p2 mt">O desafio não muda o pote nem a meta: vale pelo aviso de desafio cumprido. Dá para desistir quando quiser, sem perder nada.</p>
+  const l = ligaLista(), eu = l.findIndex(p => p[2]) + 1;
+  const lin = (p, i) => `<tr class="${p[2] ? "eu" : ""}"><td>${i + 1}º</td><td>${p[0]}</td><td>${p[1]}</td></tr>`;
+  const zona = `<tr class="zona"><td colspan="3">${I.sobe}Até o 5º sobem para a Liga Bronze</td></tr>`;
+  const perto = eu > 6 ? `<tr class="zona"><td colspan="3">…</td></tr>${l.slice(eu - 2, eu + 1).map((p, j) => lin(p, eu - 2 + j)).join("")}` : eu === 6 ? lin(l[5], 5) : "";
+  return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">${ptsSem()} pontos nesta semana · 50 por treino que conta · termina domingo, 15/11</p>
+    <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${l.slice(0, 5).map(lin).join("")}${zona}${perto}</tbody></table>
+    <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
+    <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
+}
+/* desafio do porquinho: cumprir a meta inteira da semana; fica em Progresso > Semanas */
+function desafio() {
+  return `<div class="card mt2"><h2>Desafio do porquinho</h2>${S.contaExemplo ? '<p class="s p2">Conta de teste com todas as modalidades no máximo. Esta meta não é uma recomendação de treino.</p>' : ""}${temPro() ? `<p class="mt">Cumprir ${metaSemAtual() === 1 ? "o treino" : `os ${metaSemAtual()} treinos`} da semana até domingo.</p><p class="s p2 mt">O desafio não muda o pote nem a meta: vale pelo aviso de desafio cumprido. Dá para desistir quando quiser, sem perder nada.</p>
       ${S.duelo ? `<p class="mt"><b>${semN()} de ${metaSemAtual()}</b> feitos</p><div class="meter" aria-hidden="true"><i style="width:${Math.min(100, semN() / metaSemAtual() * 100)}%"></i></div>${semN() >= metaSemAtual() ? `<p class="est co mt">${I.certo}Desafio cumprido</p>` : '<button class="lk mt" data-a="dueloSai">Desistir do desafio</button>'}`
         : `<button class="btn b2 mt" data-a="duelo">Aceitar o desafio</button>`}` : `<p class="mt">Duelos estão no Pro.</p><button class="btn b2 mt" data-a="planos">Ver planos</button>`}</div>`;
 }
@@ -1974,22 +1986,12 @@ const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `separados ${ONGS[ks
 function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
   const cert = ks.includes(S.certOng) ? S.certOng : ks.includes(S.ong) ? S.ong : ks[0];
-  const dadosDoTreino = l => {
-    if (l.modo === "piscina") return " · piscinas registradas";
-    if (l.modo === "indoor") return " · tempo de bike parada";
-    return l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? " · distância estimada" : "";
-  };
-  const extrato = linhas => `<ul class="extrato">${linhas.map(l => `<li><span class="s">${esc(l.nome)}<small>${l.data}${dadosDoTreino(l)}${ks.length > 1 ? ` · ${ONGS[l.ong].nome}` : ""}</small></span><b class="s din">${brl(l.v)}</b></li>`).join("")}</ul>`;
   return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">Novembro</h2>
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
       <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${(v => `<p class="s p2">${v > 0 ? `${emTeste() ? "Depois do teste, cada treino da meta separa" : "O próximo treino da meta separa"} <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
       <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Separado", "", "Separado: feito"] : ["", I.vazio, "Separado", q, `Separado: aguardando, ${q}`], ["", I.vazio, "Conferência", FECHA, `Conferência em ${FECHA}: ainda não feita`], ["", I.vazio, "Repasse", "dezembro", "Repasse em dezembro: ainda não feito"]])(emTeste() ? "depois do teste" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
-    <section class="card mt2" aria-labelledby="extrato-titulo"><h2 id="extrato-titulo">Extrato por treino</h2>
-      ${ls.some(l => l.data.endsWith("/10")) ? '<p class="s p2 mt">Os treinos do fim de outubro entram em novembro: o pote de cada mês reúne as semanas que terminam nele.</p>' : ""}
-      ${ls.length ? extrato(ls.slice(0, 3)) : `<p class="s p2 mt">${emTeste() ? TESTE_SEM_VALOR : "Os valores aparecem aqui depois do primeiro treino que encher o pote."}</p>`}
-      ${ls.length > 3 ? `<details><summary>Ver treinos anteriores (${ls.length - 3})</summary>${extrato(ls.slice(3))}</details>` : ""}
-    </section>
+    ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino separou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de novembro</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
       ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">Novembro de 2026</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">PRÉVIA</span></div>
@@ -3563,6 +3565,7 @@ const AC = {
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir("Pote de novembro", `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
       <p class="mt">${emTeste() ? TESTE_SEM_VALOR : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
+  irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
   irImpacto() { fechaE(); S.tela = "impacto"; S.sub.impacto = "pote"; desenhar(true); },
   finalizar() {
     if (!S.wk) return;
