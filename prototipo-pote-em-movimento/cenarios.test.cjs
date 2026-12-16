@@ -1570,3 +1570,17 @@ test("Editor · busca distingue um exercício já incluído de um que não exist
   assert.match(a.no("#plist").innerHTML, /Nenhum exercício.*com esse nome/);
   assert.match(a.no("#plist").innerHTML, /data-a="pCriar"/);
 });
+test("Dias por mês · o cadastro avisa que vale por um mês e grava a chave de dias fixos", () => {
+  const a = abrirApp();
+  r(a, "S.q = novoQ('ob')");
+  r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().indexOf("lemb") }); desenhar(true)`);
+  assert.match(tela(a), /Vale só para este mês/);
+  assert.match(tela(a), /data-a="qDiasFixos"/);
+  a.clicar("qDiasFixos");
+  assert.match(tela(a), /nos próximos meses, os dias continuam os mesmos/);
+  for (const d of [0, 2, 5]) a.clicar("qDisp", { v: String(d) });
+  a.clicar("qMonta"); a.clicar("qNext"); a.clicar("qNext");
+  assert.equal(r(a, "S.diasFixos"), true);
+  assert.equal(r(a, "S.dispMes"), "11/2026");
+  textoLimpo(a);
+});
