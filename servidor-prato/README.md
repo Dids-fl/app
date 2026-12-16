@@ -1,7 +1,7 @@
 # Servidor da foto do prato
 
 Pequeno servidor na Cloudflare (Worker) que recebe a foto do prato, pede ao modelo **Gemma 4**
-(`@cf/google/gemma-4-26b-a4b-it`, licença Apache 2.0) a lista de alimentos com gramas e calorias
+(`@cf/google/gemma-4-26b-a4b-it`, licença Apache 2.0) a lista de alimentos com gramas, calorias e macros (carboidrato, proteína e gordura)
 e devolve só essa lista. A foto não é guardada.
 
 - **Custo:** plano grátis da Cloudflare (10.000 neurons por dia no Workers AI, 100.000 pedidos por dia no Workers).

@@ -6,7 +6,7 @@ import srv, { lerItens, diaBrasil, LIMITE } from "./src/index.js";
 
 const ORIGEM = "https://dids-fl.github.io";
 const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD";
-function amb(resposta = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190 }] }, falha) {
+function amb(resposta = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190, carb: 42, prot: 4, gord: 0 }] }, falha) {
   const kv = new Map(), chamadas = [];
   return {
     kv, chamadas,
@@ -27,7 +27,7 @@ test("devolve os alimentos e desconta a foto do dia", async () => {
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGEM);
   const o = await r.json();
-  assert.deepEqual(o, { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190 }], limite: 3, restantes: 2 });
+  assert.deepEqual(o, { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190, carb: 42, prot: 4, gord: 0 }], limite: 3, restantes: 2 });
   const [modelo, p] = a.chamadas[0];
   assert.equal(modelo, "@cf/google/gemma-4-26b-a4b-it");
   assert.equal(p.chat_template_kwargs.enable_thinking, false);
@@ -79,8 +79,8 @@ test("recusa origem estranha, corpo inválido e outros métodos", async () => {
 });
 
 test("lê o JSON do modelo mesmo com cercas e números estranhos", () => {
-  const r = lerItens('```json\n{"comida": true, "itens": [{"nome": " feijão ", "gramas": "100.4", "kcal": 76}, {"nome": "", "gramas": 10, "kcal": 1}, {"nome": "água", "gramas": 0, "kcal": 0}]}\n```');
-  assert.deepEqual(r, { comida: true, itens: [{ nome: "feijão", gramas: 100, kcal: 76 }] });
+  const r = lerItens('```json\n{"comida": true, "itens": [{"nome": " feijão ", "gramas": "100.4", "kcal": 76, "carb": "13.6", "prot": -2}, {"nome": "", "gramas": 10, "kcal": 1}, {"nome": "água", "gramas": 0, "kcal": 0}]}\n```');
+  assert.deepEqual(r, { comida: true, itens: [{ nome: "feijão", gramas: 100, kcal: 76, carb: 14, prot: 0, gord: 0 }] });
   assert.deepEqual(lerItens('{"comida": false, "itens": []}'), { comida: false, itens: [] });
   assert.throws(() => lerItens("não sei"));
 });

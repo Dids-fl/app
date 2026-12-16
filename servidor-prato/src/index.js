@@ -1,5 +1,5 @@
 // Servidor da "foto do prato" do Pote (Cloudflare Worker).
-// Recebe a foto do prato inteiro, pede ao Gemma 4 (Workers AI) a lista de alimentos com gramas e calorias
+// Recebe a foto do prato inteiro, pede ao Gemma 4 (Workers AI) a lista de alimentos com gramas, calorias e macros
 // e devolve só essa lista. A foto não é guardada: o Worker não grava a imagem em lugar nenhum.
 // Limite por aparelho e por dia, conforme o plano: Básico 1, Pro e Solidário 3.
 // No protótipo o plano vem do app e não é conferido; com contas de verdade, o plano deve vir do servidor de assinaturas.
@@ -14,7 +14,8 @@ const PEDIDO = `Você analisa fotos de refeições para um app de treino no Bras
 Liste cada alimento visível no prato, com:
 - nome: curto, em português do Brasil (ex.: "arroz branco", "feijão carioca", "frango grelhado");
 - gramas: quantidade estimada na foto, número inteiro;
-- kcal: calorias estimadas para essa quantidade, número inteiro.
+- kcal: calorias estimadas para essa quantidade, número inteiro;
+- carb, prot, gord: gramas de carboidrato, proteína e gordura nessa quantidade, números inteiros.
 Use porções e preparos comuns no Brasil. Junte molhos e temperos ao alimento quando não der para separar.
 Se a foto não mostrar comida, responda comida=false e itens vazio.
 Responda só com JSON.`;
@@ -27,8 +28,8 @@ const ESQUEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { nome: { type: "string" }, gramas: { type: "integer" }, kcal: { type: "integer" } },
-        required: ["nome", "gramas", "kcal"]
+        properties: { nome: { type: "string" }, gramas: { type: "integer" }, kcal: { type: "integer" }, carb: { type: "integer" }, prot: { type: "integer" }, gord: { type: "integer" } },
+        required: ["nome", "gramas", "kcal", "carb", "prot", "gord"]
       }
     }
   },
@@ -50,7 +51,7 @@ export function lerItens(texto) {
   const itens = (Array.isArray(o.itens) ? o.itens : [])
     .filter(x => x && typeof x.nome === "string" && x.nome.trim())
     .slice(0, 12)
-    .map(x => ({ nome: x.nome.trim().slice(0, 40), gramas: num(x.gramas, 2000), kcal: num(x.kcal, 5000) }))
+    .map(x => ({ nome: x.nome.trim().slice(0, 40), gramas: num(x.gramas, 2000), kcal: num(x.kcal, 5000), carb: num(x.carb, 1000), prot: num(x.prot, 1000), gord: num(x.gord, 1000) }))
     .filter(x => x.gramas > 0);
   return { comida: o.comida !== false && itens.length > 0, itens };
 }
