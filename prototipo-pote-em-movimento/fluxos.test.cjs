@@ -341,13 +341,13 @@ test("Básico · três fichas próprias bloqueiam outra cópia sem bloquear reco
   a.clicar("expAdd", { v: "r-bike-1" });
   igual(a, "trsDe('bike').some(t=>t.orig==='r-bike-1')", true);
 });
-test("Progresso · voltar da oferta de planos retoma Carga no Básico", () => {
-  const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'carga'");
+test("Progresso · voltar da oferta de planos retoma Evolução no Básico", () => {
+  const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'evol'");
   a.clicar("planos");
   const destino = a.rodar("V.planos()").match(/data-a="([^"]+)"(?: data-v="([^"]+)")?/);
   a.clicar(destino[1], destino[2] ? { v: destino[2] } : {});
   igual(a, "S.tela", "progresso");
-  igual(a, "S.sub.progresso", "carga");
+  igual(a, "S.sub.progresso", "evol");
 });
 
 for (const [pk, tipo, minutos] of [
@@ -1326,8 +1326,8 @@ test("Cardio · Progresso mostra a evolução de cada sessão e compara com a an
   const a = novo("S.testeAte = 0");
   agenda(a, {5:["corrida"]});
   a.clicar("ir", { v: "progresso" });
-  assert.match(texto(a), /data-v="cardio"[^>]*>Cardio</);
-  a.clicar("sub", { k: "progresso", v: "cardio" });
+  assert.match(texto(a), /data-v="evol"[^>]*>Evolução</);
+  a.clicar("sub", { k: "progresso", v: "evol" });
   a.clicar("cdK", { v: "corrida" });
   assert.match(texto(a), /Ainda sem sessões/);
   a.rodar("S.novos.push({ data: '07/11', nome: 'Corrida leve', tipo: 'run', ong: 'patas', t: 1800, m: 5000, medida: '5,00 km em 30:00' })");
@@ -1352,18 +1352,22 @@ test("Cardio · treino registrado depois entra com o número informado; dança m
   a.clicar("avAbre", { v: "danca" });
   a.no("#rgV").value = "45";
   a.clicar("regFeitoOk", { v: "danca", t: "avulso" });
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'cardio'; S.cdK = 'danca'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'danca'; desenhar(true)");
   const t = texto(a);
   assert.match(t, /Dança fitness: 45 min/);
   assert.doesNotMatch(t, /data-a="cdM"/);
   assert.match(t, /Registrada depois: vale o número informado/);
 });
-test("Cardio · sem atividade de cardio, a aba não aparece; a conta de exemplo tem histórico", () => {
-  const a = novo("S.metasAtuais = { g: 2, r: 0 }; S.mods = { pilates: 1 }");
+test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da academia e cardio", () => {
+  const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
   a.clicar("ir", { v: "progresso" });
-  assert.doesNotMatch(texto(a), /data-v="cardio"/);
+  a.clicar("sub", { k: "progresso", v: "evol" });
+  assert.match(texto(a), /Ainda sem treinos para comparar/);
   const b = abrirApp(undefined, "?demo=exemplo");
-  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'cardio'; S.cdK = 'bike'; desenhar(true)");
+  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = null; desenhar(true)");
+  assert.match(texto(b), /aria-label="Volume por sessão, em kg"/);
+  assert.match(texto(b), /Maior volume/);
+  b.rodar("S.cdK = 'bike'; desenhar(true)");
   assert.match(texto(b), /Velocidade/);
   assert.match(texto(b), /Seus recordes/);
 });
@@ -1411,7 +1415,7 @@ test("Treino perdido · pop-up com os treinos combinados que passaram, uma vez s
   b.rodar("S.tela = 'inicio'; desenhar(true)");
   igual(b, "dlg.open", false);
 });
-test("Treino avulso · pode ser salvo nos seus treinos e os kg entram na aba Carga", () => {
+test("Treino avulso · pode ser salvo nos seus treinos e o volume entra na Evolução", () => {
   const a = novo("S.plano = 'pro'");
   agenda(a, {5:["academia"]});
   const antes = a.rodar("S.treinos.length");
@@ -1431,8 +1435,8 @@ test("Treino avulso · pode ser salvo nos seus treinos e os kg entram na aba Car
   igual(a, "S.treinos.at(-1).l[0].ser[0].r", "10");
   igual(a, "S.novos.at(-1).nome", "Treino do hotel");
   igual(a, `cargasSalvas()[${JSON.stringify(ex)}].at(-1)[2]`, 32.5);
-  a.rodar(`S.tela = 'progresso'; S.sub.progresso = 'carga'; S.exG = ${JSON.stringify(ex)}; desenhar(true)`);
-  assert.match(texto(a), /32,5 kg × 10 repetições/);
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'academia'; desenhar(true)");
+  assert.match(texto(a), /Academia: 325 kg/);
 });
 test("Histórico · lista todos os treinos por dia, com o que valeu, e filtra por atividade", () => {
   const a = novo("S.testeAte = null; S.cadastroD = 14");
@@ -1446,8 +1450,13 @@ test("Histórico · lista todos os treinos por dia, com o que valeu, e filtra po
   assert.match(t, /2 contaram para a meta/);
   assert.match(t, /Sábado, 14\/11/);
   assert.match(t, /\+R\$\s?0,67/);
-  assert.match(t, /Fora do dia/);
-  assert.match(t, /Registrado depois/);
+  assert.equal((t.match(/>Não contou</g) || []).length, 1);
+  assert.doesNotMatch(t, /Fora do dia|Registrado depois/);
+  a.clicar("histAb", { v: "14/11-100001" });
+  assert.match(texto(a), /Feito fora do dia combinado/);
+  a.clicar("histAb", { v: "14/11-100002" });
+  assert.match(texto(a), /Registrado depois: conta para a meta/);
+  assert.doesNotMatch(texto(a), /Feito fora do dia combinado/);
   assert.match(t, /45 min/);
   a.clicar("histK", { v: "pilates" });
   assert.match(texto(a), /1 treino</);
@@ -1462,4 +1471,33 @@ test("Histórico · conta de exemplo mostra os treinos antigos aos poucos", () =
   b.clicar("histMais");
   assert.equal((texto(b).match(/class="hit"/g) || []).length, 40);
   assert.match(texto(b), /Sexta, 13\/11/);
+});
+test("Progresso · resumo da semana no topo, três abas e a Liga no Impacto", () => {
+  const a = novo("S.cadastroD = 9; S.testeAte = null; S.plano = 'pro'");
+  agenda(a, {0:["academia"],2:["corrida"],5:["academia"]});
+  a.rodar("S.novos.push({ data: '11/11', nome: 'Corrida leve', tipo: 'run', ong: S.ong, t: 1800, m: 5000 }); S.perdasVistas = ['09/11:academia']");
+  a.clicar("ir", { v: "progresso" });
+  const t = texto(a);
+  assert.match(t, /class="card rsem"/);
+  assert.match(t, /aria-label="segunda: perdido"/);
+  assert.match(t, /aria-label="quarta: feito"/);
+  assert.match(t, /aria-label="sábado: hoje"/);
+  assert.match(t, /aria-label="terça: sem treino"/);
+  assert.equal((t.match(/data-k="progresso"/g) || []).length, 3);
+  assert.doesNotMatch(t, /data-v="liga"/);
+  a.clicar("ir", { v: "impacto" });
+  a.clicar("sub", { k: "impacto", v: "liga" });
+  assert.match(texto(a), /pontos/);
+  a.rodar("S.sub.progresso = 'carga'; S.tela = 'progresso'; desenhar(true)");
+  igual(a, "S.sub.progresso", "evol");
+});
+test("Evolução · treino de academia concluído guarda o volume de kg × repetições", () => {
+  const a = novo("S.plano = 'pro'");
+  treino(a, "academia");
+  a.rodar("XS().forEach((x, e) => S.wk.ser[e].forEach(s => { if (regDe(x) === 'tempo') s.t = '00:40'; else { if (!x.so) s.kg = '20'; s.reps = '10'; } s.ok = true; }))");
+  const esperado = a.rodar("volumeDe(seriesDaFicha())");
+  assert.ok(esperado > 0);
+  a.avancar(40 * 60000);
+  a.clicar("finalizar");
+  igual(a, "S.novos.at(-1).vol", esperado);
 });
