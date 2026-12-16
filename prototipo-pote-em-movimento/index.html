@@ -635,6 +635,8 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 /* semanas em desenho: barra pequena (academia) e pista pequena (corrida) */
 .gb.mes{display:grid;gap:var(--e1);align-items:stretch}
 .gb.mes button{display:grid;grid-template-columns:3rem 1fr 2.5rem;align-items:center;gap:var(--e2);min-height:52px;padding:var(--e1) var(--e2);font-size:var(--t-s);text-align:left;flex-direction:row}
+.gb.mes .lin{display:grid;grid-template-columns:5.5rem 1fr 2.5rem;align-items:center;gap:var(--e2);min-height:52px;padding:var(--e1) var(--e2);font-size:var(--t-s);color:var(--txt2)}
+.gb.mes.ativ .d{font-size:.9rem}
 .gb.mes .d{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:1rem;color:var(--txt2);line-height:1}
 .gb.mes button[aria-expanded=true] .d{color:var(--txt)}
 .gb.mes .cel{display:flex;align-items:center;min-width:0}
@@ -1579,7 +1581,7 @@ const V = {
     return `<h1 tabindex="-1">Progresso</h1>
       ${resumoSemana()}
       ${sub("progresso", [["semana", "Semanas"], ["evol", "Evolução"], ["hist", "Histórico"]])}
-      ${S.sub.progresso === "semana" ? `<h2 class="sech">Por atividade</h2><div class="visg">${semanaVis()}${modsVis(null, true, true)}</div><section class="seqb mt2" aria-label="Sequência">
+      ${S.sub.progresso === "semana" ? `${porAtividade()}<section class="seqb mt2" aria-label="Sequência">
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
       ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
@@ -1824,6 +1826,14 @@ function gCarga() {
     </div>
     <div class="card"><h2>Máximo para 1 repetição</h2><p class="mt"><b>Cerca de ${um} kg</b>, estimativa</p><p class="s p2" style="margin-top:4px">Conta feita a partir de ${kgf(u[2])} kg × ${u[3]}. Não é uma carga que você levantou, nem uma meta.</p></div>`;
 }
+/* ---------- Progresso > Semanas: esta semana por atividade, no mesmo desenho das últimas semanas ---------- */
+const icoD = k => k === "academia" ? ICO_G : k === "corrida" ? ICO_R : (MODS.find(m => m.k === k) || {}).d || "";
+const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" };
+function porAtividade() {
+  const L = ativsK().map(k => { const m = ativMeta(k), f = Math.min(ativFeitas(k), m);
+    return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${NOME_LIN[k] || ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
+  return `<div class="card mt2"><h2>Esta semana por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
+}
 /* ---------- resumo do Progresso: os dias combinados desta semana, a sequência e o pote ---------- */
 function resumoSemana() {
   const pl = semPlano(), ds = dispDe(), perd = perdas(), meta = metaSemAtual(), feitos = Math.min(semN(), meta), sq = seq();
@@ -1921,10 +1931,10 @@ function grafLinha(h, fmt, rot, inverte) {
     <p class="lei" id="lei">${sel.tx}</p>`;
 }
 function gCardio() {
-  const ks = cardioKs(), k = ks.includes(S.cdK) ? S.cdK : ks[0], L = k ? sessoesCardio(k) : [], ms = k ? cardioMedidas(k) : [];
+  const ks = ativsUsadas(), k = ks.includes(S.cdK) ? S.cdK : ks[0], L = k ? sessoesCardio(k) : [], ms = k ? cardioMedidas(k) : [];
   const md = ms.find(m => m[0] === S.cdM && L.some(x => m[2](x) != null)) || ms.find(m => L.some(x => m[2](x) != null)) || ms[0];
   const [, nomeM, val, fmt, un, menor] = md || [];
-  const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade">${ks.map(q => `<button data-a="cdK" data-v="${q}" aria-pressed="${q === k}">${ativIco(q)}${ativCurto(q)}</button>`).join("")}</div>` : "";
+  const ch = ks.length > 1 ? `<div class="abas grade" role="group" aria-label="Atividade">${ks.map(q => `<button data-a="cdK" data-v="${q}" aria-pressed="${q === k}">${ativIco(q)}<span>${ativNome(q)}</span></button>`).join("")}</div>` : "";
   if (!k) return `<div class="card"><h2>Ainda sem treinos para comparar</h2><p class="mt">A evolução aparece aqui depois dos primeiros treinos com carga, distância ou tempo.</p></div>`;
   if (EVOL_F.includes(k) && !temPro()) return `${ch}<div class="card"><h2>Volume de treino está no Pro</h2><p class="mt">No Básico, a carga de cada série fica no histórico do exercício, dentro do treino. A evolução do cardio está liberada.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
   if (!L.length) return `${ch}<div class="card"><h2>${ativNome(k)}</h2><p class="mt">Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.</p></div>`;
@@ -3519,7 +3529,7 @@ const AC = {
   },
   psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; desenhar(true); }, psVolta() { const k = T.ps; T.ps = null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
-  irCarga() { S.tela = "progresso"; S.sub.progresso = "carga"; S.exG = "leg"; S.ptG = null; desenhar(true); },
+  irCarga() { S.tela = "progresso"; S.sub.progresso = "evol"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
   irProg() { S.tela = "progresso"; desenhar(true); },
   iniciar(t0) { if (!S.wk) { const k = t0.pk; S.wk = { k, ong: S.ong, nome: t0.nome, lista: copia(t0.l), ini: Date.now(), mais: 0, ab: 0, at: 0, er: "", ser: exsDaLista(k, t0.l).map(x => Array.from({ length: x.n }, (_, i) => novaSer(x, i))) }; S.rest = null; } S.tela = "treino"; S.sub.treino = S.wk.k || "academia"; desenhar(true); },
   abrir(d) { largar(); S.wk.ab = +d.e; S.wk.at = prox(+d.e); desenhar(); const s = $(".ex.ab"); s.scrollIntoView({ block: "nearest" }); const b = $("button", s); if (b) b.focus({ preventScroll: true }); },

@@ -1120,12 +1120,15 @@ test("Início simples · tocar numa linha da semana abre a atividade sem começa
   igual(a, "S.sub.treino", "corrida");
   igual(a, "!!(S.wk || S.run)", false);
 });
-test("Início simples · os desenhos da semana ficam em Progresso, sem botão de treino", () => {
+test("Progresso · esta semana por atividade em linhas, como as últimas semanas, sem os desenhos grandes", () => {
   const a = novo();
   a.clicar("ir", { v: "progresso" });
-  assert.match(texto(a), /Esta semana[\s\S]*class="visg"/);
-  assert.match(texto(a), /<svg class="bar"/);
-  assert.doesNotMatch(texto(a).split("Esta semana")[1].split("seqb")[0], /data-a="hojeIr"/);
+  const t = texto(a);
+  assert.match(t, /Esta semana por atividade/);
+  assert.match(t, /class="gb mes ativ"/);
+  assert.match(t, /role="listitem" aria-label="Academia: 0 de 1"/);
+  assert.doesNotMatch(t, /class="visg"|<svg class="bar"/);
+  assert.doesNotMatch(t, /data-a="hojeIr"/);
 });
 test("Início sem topo fixo · nem a faixa do protótipo aparece no Início", () => {
   const a = novo();
@@ -1362,8 +1365,10 @@ test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da a
   const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
   a.clicar("ir", { v: "progresso" });
   a.clicar("sub", { k: "progresso", v: "evol" });
-  assert.match(texto(a), /Ainda sem treinos para comparar/);
+  assert.match(texto(a), /<h2>Pilates<\/h2><p class="mt">Ainda sem sessões/);
+  assert.doesNotMatch(texto(a), /data-a="cdK"/);
   const b = abrirApp(undefined, "?demo=exemplo");
+  assert.match(b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; desenhar(true); document.querySelector('#tela').innerHTML"), /class="abas grade"[\s\S]*data-v="academia"[\s\S]*<span>Academia<\/span>/);
   b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = null; desenhar(true)");
   assert.match(texto(b), /aria-label="Volume por sessão, em kg"/);
   assert.match(texto(b), /Maior volume/);
