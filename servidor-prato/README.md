@@ -1,0 +1,44 @@
+# Servidor da foto do prato
+
+Pequeno servidor na Cloudflare (Worker) que recebe a foto do prato, pede ao modelo **Gemma 4**
+(`@cf/google/gemma-4-26b-a4b-it`, licença Apache 2.0) a lista de alimentos com gramas e calorias
+e devolve só essa lista. A foto não é guardada.
+
+- **Custo:** plano grátis da Cloudflare (10.000 neurons por dia no Workers AI, 100.000 pedidos por dia no Workers).
+- **Limite por aparelho e por dia:** Básico 1 foto; Pro e Solidário 3 fotos. O dia vira à meia-noite de Brasília.
+- **Teto geral:** 350 fotos por dia somando todos os aparelhos (`TOTAL_DIA` em `wrangler.toml`).
+- **Sem chave de API:** o Worker usa o Workers AI pela ligação interna da Cloudflare.
+- **Protótipo:** o plano vem do app e não é conferido. Com contas de verdade, o plano deve vir do servidor de assinaturas.
+
+## Publicar (feito por você, na sua conta)
+
+1. Crie uma conta grátis em cloudflare.com.
+2. Nesta pasta, entre na conta (abre o navegador; quem digita a senha é você):
+   ```
+   npx wrangler login
+   ```
+3. Crie o espaço que guarda a contagem de fotos e copie o `id` que aparecer para o `wrangler.toml`:
+   ```
+   npx wrangler kv namespace create LIMITES
+   ```
+4. Publique:
+   ```
+   npx wrangler deploy
+   ```
+5. Copie o endereço que terminar em `.workers.dev` para a constante `PRATO_URL` no `index.html` do protótipo.
+   Enquanto ela estiver vazia, o app mostra um resultado de exemplo.
+
+## Testar sem a Cloudflare
+
+```
+node --test teste.test.mjs
+```
+
+O modelo e a contagem são simulados; os testes conferem o limite por plano, o teto do dia e a leitura da resposta.
+
+## Termos
+
+- Gemma 4: Apache 2.0, uso comercial permitido. Seguir a política de usos proibidos do Gemma
+  (não apresentar como orientação médica).
+- Cloudflare: avisar que é IA, ter regras de uso nos termos do app e base legal para a foto (LGPD).
+  A Cloudflare diz que não usa o conteúdo do Workers AI para treinar modelos.

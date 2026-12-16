@@ -1,0 +1,19 @@
+name = "pote-prato"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Workers AI pela ligação interna: não há chave de API no app nem aqui.
+[ai]
+binding = "AI"
+
+# Contagem de fotos por aparelho e por dia. Troque o id pelo que o comando
+# "npx wrangler kv namespace create LIMITES" mostrar (veja o README).
+[[kv_namespaces]]
+binding = "LIMITES"
+id = "COLOQUE_AQUI_O_ID_DO_KV"
+
+[vars]
+# Endereços que podem chamar o servidor, separados por vírgula.
+ORIGENS = "https://dids-fl.github.io,http://127.0.0.1:8766,http://localhost:8766"
+# Teto de fotos por dia somando todos os aparelhos (para caber nos 10.000 neurons grátis).
+TOTAL_DIA = "350"
