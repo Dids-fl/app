@@ -713,6 +713,16 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .acd .ph svg{width:28px;height:28px}.acd img{width:100%;height:100%;object-fit:cover;display:block}
 .acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
 .acbot{display:grid;gap:var(--e2)}
+/* foto do prato: a IA lista os alimentos e estima as calorias */
+.prfoto{width:96px;height:72px;object-fit:cover;border-radius:var(--r-fino);display:block}
+.prlista{list-style:none;padding:0;margin:var(--e3) 0 0;display:grid;gap:var(--e2)}
+.prlista li{display:grid;grid-template-columns:1fr auto;gap:var(--e2);align-items:center;padding:var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
+.prlista b{display:block;line-height:1.25}.prlista small{color:var(--txt2);font-size:var(--t-s)}
+.prq{display:flex;align-items:center;gap:var(--e1)}
+.prq button{min-width:48px;min-height:48px;border-radius:var(--r-fino);border:1px solid var(--borda);background:var(--suave);color:var(--txt);font-size:1.25rem;display:grid;place-items:center}
+.prq button svg{width:20px;height:20px}
+.prtot{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:1.6rem;line-height:1.2}
+.ia{display:inline-block;font-size:var(--t-xs);padding:2px 8px;border-radius:999px;background:var(--suave);color:var(--txt)}
 .acdesc{margin-top:var(--e1)}
 .btn.ic{display:flex;align-items:center;justify-content:center;gap:var(--e2)}.btn.ic svg{width:20px;height:20px}
 /* "Qual é?": descreve com palavras ou voz e recebe os 5 mais prováveis */
@@ -884,6 +894,7 @@ const BENEF = [   // [benefício, básico, pro, solidário]
   ["Montar o meu", "até 3 treinos", "ilimitado", "ilimitado"],
   ["Progressão de carga e estimativas", "", "sim", "sim"],
   ["Duelos", "", "sim", "sim"],
+  ["Foto do prato", "1 por dia", "3 por dia", "3 por dia"],
   ["Proteção de sequência", "", "1 por mês", "2 por mês"],
   ["Certificado", "padrão", "padrão", "com selo Solidário"]
 ];
@@ -895,6 +906,7 @@ const GLOSSARIO = {
   "Montar o meu": "Criar os seus próprios treinos, escolhendo exercícios ou etapas.",
   "Progressão de carga e estimativas": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
   "Duelos": "Um desafio de uma semana com o porquinho: cumprir a meta inteira até domingo.",
+  "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar.",
   "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera.",
   "Certificado": "Um comprovante mensal do valor separado para a ONG. O padrão traz o valor e a ONG; o do Solidário leva um selo extra.",
   "pote, times e liga": "Pote: o valor separado para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."
@@ -1590,6 +1602,7 @@ const V = {
     <ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>
     ${falaPosTreino()}
     ${semTreinos() ? primeiroTreinoCard() : hojeCard()}
+    ${pratoCard()}
     <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
     ${semanaLista()}`;
   },
@@ -1619,6 +1632,7 @@ const V = {
   },
   perfil() { return perfil(); },
   acad() { return acad(); },
+  prato() { return pratoTela(); },
   pers() { return persTela(); },
   explorar() { return explorarTela(); },
   treinei() { return treineiTela(); },
@@ -2483,6 +2497,98 @@ function acProgUI() {
   el.innerHTML = `<ol class="et">${A.etapas.filter(e => e.st !== "skip").map(e => `<li>${ic[e.st] || ic.off}<b>${e.t}</b>${e.st === "err" ? '<br><span class="s p2">Indisponível</span>' : ""}</li>`).join("")}</ol>
     <div class="meter" aria-hidden="true"><i style="width:${Math.round((A.pct || 0) * 100)}%"></i></div><p class="s p2 mt">${A.msg || ""}</p>`;
 }
+/* ---------- foto do prato: o servidor (pasta servidor-prato) manda a foto para o Gemma 4 na Cloudflare
+   e devolve alimentos, gramas e calorias. Limite por plano e por dia. A foto não é guardada no app nem no servidor ---------- */
+const PRATO_URL = "";   // endereço do Worker publicado (….workers.dev). Vazio: o app mostra um resultado de exemplo
+const PRATO_LIM = { basico: 1, pro: 3, solidario: 3 };
+const PRATO_EXEMPLO = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190 }, { nome: "feijão carioca", gramas: 100, kcal: 76 }, { nome: "frango grelhado", gramas: 120, kcal: 190 }, { nome: "salada de alface e tomate", gramas: 60, kcal: 12 }] };
+const diaLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const pratoLim = () => PRATO_LIM[S.plano] || 1;
+const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaLocal() ? S.pratoDia.n : 0;
+const pratoRestam = () => Math.max(0, pratoLim() - pratoUsadas());
+const pratoHoje = () => S.pratoUlt && S.pratoUlt.d === diaLocal() ? S.pratoUlt : null;
+const kcalDe = it => Math.round(it.kcal0 * it.gramas / Math.max(1, it.g0));
+const pratoKcal = itens => itens.reduce((a, it) => a + kcalDe(it), 0);
+/* a estimativa por foto erra; mostra uma faixa de 15% para cada lado, arredondada de 10 em 10 */
+const faixaKcal = t => `${Math.round(t * 0.85 / 10) * 10} a ${Math.round(t * 1.15 / 10) * 10} kcal`;
+function aparelhoId() {
+  if (!S.aparelho) S.aparelho = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "ap-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  return S.aparelho;
+}
+function pratoCard() {
+  const lim = pratoLim(), r = pratoRestam(), h = pratoHoje(), fotos = n => n === 1 ? "foto" : "fotos";
+  return `<section class="card mt2" aria-labelledby="prt"><h2 id="prt">Seu prato</h2>
+    <p class="s p2">Fotografe o prato inteiro: a IA lista os alimentos e estima as calorias.</p>
+    ${h ? `<p class="mt">Hoje: ${esc(h.itens.map(i => i.nome).join(", "))}${S.pratoSemKcal ? "" : ` · <b>${faixaKcal(pratoKcal(h.itens))}</b>`}</p><button class="lk" data-a="pratoVer">Ver e corrigir</button>` : ""}
+    ${r > 0 ? `<div class="acbot mt2"><label class="btn ic filebtn">${I.camera}Fotografar prato<input type="file" accept="image/*" capture="environment" data-f="pratofoto" aria-label="Fotografar prato"></label></div>`
+      : `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>`}
+    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p></section>`;
+}
+function pratoTela() {
+  const P = T.prato || { st: "erro", msg: "Fotografe o prato de novo." };
+  const topo = `<div class="qtopo"><button data-a="pratoBack" aria-label="Voltar ao início">${I.voltar}</button></div>`;
+  const foto = P.img ? `<img class="prfoto" src="${P.img}" alt="Foto do prato">` : "";
+  if (P.st === "confirmar") return `${topo}<h1 tabindex="-1">Enviar a foto?</h1>${foto ? `<div class="mt">${foto}</div>` : ""}
+    <ul class="mt2 s"><li>A foto vai para um servidor na Cloudflare, onde uma IA (Gemma, do Google) lista os alimentos.</li>
+    <li class="mt">A foto não fica guardada lá nem é usada para treinar IA.</li>
+    <li class="mt">É uma estimativa: pode errar alimentos e porções e não substitui nutricionista ou médico.</li></ul>
+    <div class="acbot mt2"><button class="btn" data-a="pratoEnviar">Enviar foto</button><button class="btn b2" data-a="pratoBack">Cancelar</button></div>`;
+  if (P.st === "enviando") return `${topo}<h1 tabindex="-1">Analisando o prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt" role="status">A IA está olhando a foto. Leva alguns segundos.</p>`;
+  if (P.st === "erro") return `${topo}<h1 tabindex="-1">Não deu certo</h1><p class="mt">${esc(P.msg)}</p>
+    <div class="acbot mt2">${P.img && P.tentar && pratoRestam() > 0 ? `<button class="btn" data-a="pratoEnviar">Tentar de novo</button>` : ""}<button class="btn b2" data-a="pratoBack">Voltar ao início</button></div>`;
+  const it = P.itens || [], sem = S.pratoSemKcal;
+  if (!it.length) return `${topo}<h1 tabindex="-1">Seu prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt">Não encontrei comida nesta foto. Tente fotografar o prato inteiro, de cima e com boa luz.</p>
+    <div class="acbot mt2"><button class="btn b2" data-a="pratoBack">Voltar ao início</button></div>`;
+  return `${topo}<div class="duas" style="align-items:center">${foto}<div><h1 tabindex="-1">Seu prato</h1><span class="ia">Estimativa por IA${P.exemplo ? " · exemplo" : ""}</span></div></div>
+    ${P.exemplo ? `<p class="nota mt">Resultado de exemplo: o servidor da foto ainda não foi ligado.</p>` : ""}
+    ${sem ? "" : `<p class="s p2 mt2">Total estimado</p><p class="prtot">${faixaKcal(pratoKcal(it))}</p>`}
+    <ol class="prlista" aria-label="Alimentos do prato">${it.map((x, i) => `<li><span><b>${esc(x.nome)}</b><small>${x.gramas} g${sem ? "" : ` · cerca de ${kcalDe(x)} kcal`}</small></span>
+      <span class="prq"><button data-a="pratoG" data-v="${i}" data-e="-1" aria-label="Menos ${esc(x.nome)}">−</button><button data-a="pratoG" data-v="${i}" data-e="1" aria-label="Mais ${esc(x.nome)}">+</button><button data-a="pratoTira" data-v="${i}" aria-label="Tirar ${esc(x.nome)}">${I.tirar}</button></span></li>`).join("")}</ol>
+    <p class="s p2 mt">Ajuste as porções com − e +, de 10 em 10 g. Tire o que não estiver no prato.</p>
+    <button class="btn b2 mt2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
+    <p class="s p2 mt2">Estimativa feita por IA (Gemma, do Google) a partir da foto. Pode errar alimentos e porções e não substitui nutricionista ou médico.</p>
+    <div class="acbot mt2"><button class="btn" data-a="pratoBack">Concluir</button></div>`;
+}
+function pratoGuardar() {
+  const P = T.prato; if (!P || !P.itens) return;
+  S.pratoUlt = { d: P.dia, itens: P.itens.map(x => ({ nome: x.nome, gramas: x.gramas, g0: x.g0, kcal0: x.kcal0 })) };
+}
+async function pratoArquivo(file) {
+  if (!file) return;
+  if (pratoRestam() <= 0) { toast("As fotos de hoje acabaram."); return; }
+  let img;
+  try {
+    const b = await reduzir(file, 768);
+    img = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+  } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); return; }
+  T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato");
+  T.prato = { st: S.pratoOk ? "enviando" : "confirmar", img };
+  desenhar(true); gravar();
+  if (S.pratoOk) pratoEnviar();
+}
+const pratoErro = (msg, tentar) => { T.prato = { ...T.prato, st: "erro", msg, tentar }; desenhar(true); dizer(msg); };
+async function pratoEnviar() {
+  const P = T.prato; if (!P || !P.img) return;
+  if (pratoRestam() <= 0) return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false);
+  S.pratoOk = true; P.st = "enviando"; desenhar(true); gravar(); dizer("Analisando o prato");
+  let o, exemplo = !PRATO_URL;
+  try {
+    if (exemplo) { await new Promise(r => setTimeout(r, 900)); o = PRATO_EXEMPLO; }
+    else {
+      const r = await fetch(PRATO_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img: P.img, plano: S.plano, aparelho: aparelhoId() }) });
+      o = await r.json().catch(() => ({}));
+      if (r.status === 429) { S.pratoDia = { d: diaLocal(), n: pratoLim() }; gravar(); return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false); }
+      if (r.status === 503) return pratoErro("O serviço de fotos atingiu o limite de hoje. Tente amanhã.", false);
+      if (!r.ok) return pratoErro("A IA não conseguiu analisar a foto agora. Tente de novo em instantes.", true);
+    }
+  } catch (e) { return pratoErro("Sem conexão com o servidor. Confira a internet e tente de novo.", true); }
+  if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
+  const dia = diaLocal();
+  S.pratoDia = { d: dia, n: pratoUsadas() + 1 };
+  T.prato = { st: "resultado", img: P.img, dia, exemplo, itens: (o.itens || []).map(x => ({ nome: x.nome, gramas: x.gramas, g0: x.gramas, kcal0: x.kcal })) };
+  pratoGuardar(); desenhar(true); gravar();
+  dizer(T.prato.itens.length ? `${T.prato.itens.length} alimentos encontrados` : "Não encontrei comida nesta foto");
+}
 /* ---------- Minha academia em destaque: os últimos aparelhos com foto, nome e 2 exercícios recomendados ---------- */
 function acDestaque() {
   const L = ACAD.list.slice().sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)), n = L.length;
@@ -3320,10 +3426,10 @@ function acadDepois() {
 /* ---------- textos legais: rascunhos, precisam de revisão jurídica ---------- */
 const DOCS = {
   priv: ["Política de privacidade", [
-    ["O que guardamos", "Faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar."],
+    ["O que guardamos", "Faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Da foto do prato, só a lista de alimentos e porções do dia: a foto em si não é guardada."],
     ["Para quê", "Montar e registrar seus treinos, calcular o valor separado para a ONG e mostrar seu progresso. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
-    ["Onde fica", "No protótipo, só neste aparelho. Não há conta nem servidor, e as fotos não saem do aparelho."],
-    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos."],
+    ["Onde fica", "No protótipo, só neste aparelho. Não há conta. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
+    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA."],
     ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho."],
     ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, e retirar a autorização das limitações físicas quando quiser."],
     ["Contato", "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
@@ -3333,7 +3439,8 @@ const DOCS = {
     ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Reembolsos são decididos pela loja."],
     ["Dinheiro para a ONG", "Cada treino cumprido separa um valor, até o teto do plano no mês. O valor é conferido no fechamento e repassado no mês seguinte, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
     ["Quando um treino conta", regrasContagem()],
-    ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."]]]
+    ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."],
+    ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. O Básico tem 1 foto por dia; o Pro e o Solidário, 3."]]]
 };
 
 /* ---------- janelas ---------- */
@@ -4320,6 +4427,12 @@ const AC = {
   acAdd() { T.ac = { st: "foto" }; desenhar(true); },
   acFoto() { T.acFrom = S.tela; S.tela = "acad"; marcarSubTela("acad"); T.ac = { st: "foto" }; desenhar(true); },
   acVer(d) { S.acItem = d.v; AC.acOpen(); },
+  pratoEnviar() { pratoEnviar(); },
+  pratoVer() { const h = pratoHoje(); if (!h) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia: h.d, itens: h.itens.map(x => ({ ...x })) }; desenhar(true); },
+  pratoBack() { if (T.prato && T.prato.st === "resultado") pratoGuardar(); T.prato = null; if (voltarDaSubTela("prato")) return; S.tela = T.pratoFrom && T.pratoFrom !== "prato" ? T.pratoFrom : "inicio"; desenhar(true); },
+  pratoG(d) { const x = T.prato && T.prato.itens && T.prato.itens[+d.v]; if (!x) return; x.gramas = Math.max(10, Math.min(2000, Math.round((x.gramas + 10 * +d.e) / 10) * 10)); pratoGuardar(); desenhar(); dizer(`${x.nome}: ${x.gramas} gramas`); },
+  pratoTira(d) { const P = T.prato; if (!P || !P.itens || !P.itens[+d.v]) return; const [x] = P.itens.splice(+d.v, 1); pratoGuardar(); desenhar(true); dizer(`${x.nome} saiu do prato`); },
+  pratoKcal() { S.pratoSemKcal = !S.pratoSemKcal; desenhar(); },
   qualAbre(d) { T.qual = { modo: d.v === "eq" ? "eq" : "ex", q: "" }; abrir("Qual é?", qualHtml()); if (d.voz && qualVozOk()) { qualOuvir(); return; } const c = $("#qualq"); if (c) c.focus(); },
   qualModo(d) { if (!T.qual) return; T.qual.modo = d.v === "eq" ? "eq" : "ex"; if (T.voz) T.voz.stop(); dlg.innerHTML = `<h2 id="dt">Qual é?</h2>${qualHtml()}`; },
   qualVoz() { qualOuvir(); },
@@ -4517,6 +4630,7 @@ document.addEventListener("change", e => {
     dlg.querySelector('[data-a="tRevisado"]').disabled = vazio;
     $("#rev-erro").hidden = !vazio;
   }
+  if (f === "pratofoto") pratoArquivo(e.target.files && e.target.files[0]);
   if ((f === "acfoto" || f === "acplacaf") && T.ac) acadArquivo(f === "acfoto" ? "acfoto" : "acplaca", e.target.files && e.target.files[0]);
 });
 /* passar o mouse lê o valor do gráfico sem mudar a seleção */
