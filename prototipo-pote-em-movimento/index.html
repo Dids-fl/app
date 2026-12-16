@@ -713,7 +713,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .acd .ph svg{width:28px;height:28px}.acd img{width:100%;height:100%;object-fit:cover;display:block}
 .acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
 .acbot{display:grid;gap:var(--e2)}
-.acvazio{display:flex;align-items:center;gap:var(--e3);margin-top:var(--e3)}.acvazio svg{flex:none;width:40px;height:40px;color:var(--acao)}
+.acdesc{margin-top:var(--e1)}
 .btn.ic{display:flex;align-items:center;justify-content:center;gap:var(--e2)}.btn.ic svg{width:20px;height:20px}
 /* "Qual é?": descreve com palavras ou voz e recebe os 5 mais prováveis */
 .qualc{display:flex;gap:var(--e2);align-items:stretch}
@@ -1241,6 +1241,7 @@ const I = {
   editar: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   camera: ic('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>'),
   lupa: ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+  teclado: ic('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M6 14h1M17 14h1M9.5 14h5"/>'),
   mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
   info: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>'),
   calendario: ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
@@ -2488,8 +2489,9 @@ function acDestaque() {
   const recs = x => (x.exercicios || []).filter(id => EX[id]).slice(0, 2).map(exName).join(" · ") || "Sem exercícios ainda";
   const it = x => `<button class="acd" data-a="acVer" data-v="${x.id}" aria-label="${esc(x.nome)}. Exercícios: ${esc(recs(x))}"><span class="ph">${x.thumb ? `<img src="${blobURL(x.id + ":t", x.thumb)}" alt="">` : I.treino}</span><span><b>${esc(x.nome)}</b><small>${esc(recs(x))}</small></span></button>`;
   return `<section class="card acdest mt2" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia</h2>${n ? `<button class="lk" data-a="acOpen">Ver ${n > 3 ? `todos (${n})` : "inventário"}</button>` : ""}</div>
-    ${n ? `<div class="acdl">${L.slice(0, 3).map(it).join("")}</div>` : `<div class="acvazio">${I.camera}<p class="s p2">Fotografe uma máquina: o app diz qual é e que exercícios fazer nela.</p></div>`}
-    <div class="acbot mt2"><button class="btn ic" data-a="acFoto">${I.camera}Fotografar máquina</button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">${I.lupa}Descrever um exercício</button></div></section>`;
+    <p class="s p2 acdesc">Conte aqui os aparelhos e exercícios que você viu na sua academia. Assim o app recomenda exercícios feitos para você.</p>
+    ${n ? `<div class="acdl">${L.slice(0, 3).map(it).join("")}</div>` : ""}
+    <div class="acbot mt2"><button class="btn ic" data-a="acFoto">${I.camera}Fotografar máquina</button><button class="btn ic" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>${qualVozOk() ? `<button class="btn ic" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : ""}</div></section>`;
 }
 /* ---------- "Qual é?": a pessoa descreve um exercício ou aparelho (texto ou voz) e o app mostra os 5 mais prováveis.
    Tudo no aparelho: as palavras viram marcas (músculo, equipamento, movimento) e cada item da base soma pontos pelas marcas que tem ---------- */
@@ -2846,7 +2848,7 @@ function treinosAba(k) {
     ${k !== "corrida" ? "" : `<div class="esc" role="radiogroup" aria-label="Tipo de atividade" style="margin-top:var(--e3)">${[["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => `<button ${attrsRadio(S.tipoRun === v)} aria-pressed="${S.tipoRun === v}" data-a="tipoRun" data-v="${v}">${l}</button>`).join("")}</div>`}
     ${k === "academia" ? acDestaque() : ""}
     ${ts.length ? `<div class="tacoes"><button class="btn b2" data-a="tNovo" data-v="${pk}">${I.mais}Novo treino</button><button class="btn b2" data-a="expOpen" data-v="${pk}">${I.lupa}Explorar</button></div>` : ""}
-    ${qualVozOk() ? `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : k === "academia" ? "" : `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex">${I.lupa}Descrever um exercício</button>`}
+    ${k === "academia" ? "" : qualVozOk() ? `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>`}
     ${k === "funcional" ? `<button class="btn b2 mt" data-a="aulaIni">${I.relogio}Fazer uma aula guiada por tempo</button><p class="s p2 mt">Para aula coletiva: conta a partir de ${AULA_MIN / 60} min, sem registrar séries.</p>` : ""}
     <h2 class="sech">Meus treinos (${ts.length})</h2>
     ${ord.length ? ord.map(t => trCard(t, t.id === hid, !hid)).join("") : `<p class="p2 mt">Você ainda não tem treino de ${persNome(pk).toLowerCase()}. Escolha um pronto ou monte o seu.</p>${novoOpcoes(pk, "treino")}`}`;
