@@ -1325,3 +1325,48 @@ test("Já treinei essa atividade · só aparece para a atividade combinada para 
   a.clicar("treinei", { v: "academia" });
   assert.notEqual(a.rodar("S.tela"), "treinei");
 });
+test("Cardio · Progresso mostra a evolução de cada sessão e compara com a anterior", () => {
+  const a = novo("S.testeAte = 0");
+  agenda(a, {5:["corrida"]});
+  a.clicar("ir", { v: "progresso" });
+  assert.match(texto(a), /data-v="cardio"[^>]*>Cardio</);
+  a.clicar("sub", { k: "progresso", v: "cardio" });
+  a.clicar("cdK", { v: "corrida" });
+  assert.match(texto(a), /Ainda sem sessões/);
+  a.rodar("S.novos.push({ data: '07/11', nome: 'Corrida leve', tipo: 'run', ong: 'patas', t: 1800, m: 5000, medida: '5,00 km em 30:00' })");
+  treino(a, "corrida"); min(a, 31); a.clicar("runFim"); a.clicar("runOk");
+  a.clicar("ir", { v: "progresso" });
+  const t = texto(a);
+  assert.match(t, /<svg class="gl"[^>]*aria-label="Distância por sessão, em km"/);
+  assert.match(t, /Última sessão · 14\/11/);
+  assert.match(t, /Comparado à anterior \(07\/11\)/);
+  assert.match(t, /Seus recordes/);
+  assert.match(t, /Melhor ritmo/);
+  a.clicar("cdM", { v: "ritmo" });
+  assert.match(texto(a), /aria-label="Ritmo por sessão, em min\/km"/);
+  assert.match(texto(a), /Mais alto no gráfico, mais rápido/);
+  a.clicar("pt", { i: "0" });
+  assert.match(texto(a), /<p class="lei" id="lei">07\/11: 6:00 min\/km<\/p>/);
+});
+test("Cardio · treino registrado depois entra com o número informado; dança mostra só o tempo", () => {
+  const a = novo();
+  agenda(a, {5:["danca"]});
+  a.clicar("treinei", { v: "danca" });
+  a.clicar("avAbre", { v: "danca" });
+  a.no("#rgV").value = "45";
+  a.clicar("regFeitoOk", { v: "danca", t: "avulso" });
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'cardio'; S.cdK = 'danca'; desenhar(true)");
+  const t = texto(a);
+  assert.match(t, /Dança fitness: 45 min/);
+  assert.doesNotMatch(t, /data-a="cdM"/);
+  assert.match(t, /Registrada depois: vale o número informado/);
+});
+test("Cardio · sem atividade de cardio, a aba não aparece; a conta de exemplo tem histórico", () => {
+  const a = novo("S.metasAtuais = { g: 2, r: 0 }; S.mods = { pilates: 1 }");
+  a.clicar("ir", { v: "progresso" });
+  assert.doesNotMatch(texto(a), /data-v="cardio"/);
+  const b = abrirApp(undefined, "?demo=exemplo");
+  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'cardio'; S.cdK = 'bike'; desenhar(true)");
+  assert.match(texto(b), /Velocidade/);
+  assert.match(texto(b), /Seus recordes/);
+});

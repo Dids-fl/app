@@ -645,6 +645,8 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .gb.mes button[aria-expanded=true]{border-color:var(--acao);background:var(--suave)}
 .lei{margin-top:var(--e2);padding:var(--e2) var(--e3);border-radius:var(--r-fino);background:var(--suave);font-size:var(--t-s);min-height:2.6rem}
 .gl{display:block;width:100%;height:auto;margin-top:var(--e3);overflow:visible}
+.cdcomp{list-style:none;margin:var(--e1) 0 0;padding:0}.cdcomp li{font-size:var(--t-s);padding:2px 0}.cdcomp li.sobe{color:var(--ok);font-weight:var(--p-medio)}
+.esc.rolo button svg{width:18px;height:18px;flex:none;margin-right:6px;vertical-align:-3px}
 .gl text{font-size:12px;fill:var(--txt2);font-variant-numeric:tabular-nums} .gl .ult{fill:var(--txt);font-weight:var(--p-forte);font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:var(--t-s);font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:var(--e2) var(--e1);border-bottom:1px solid var(--borda)} th{color:var(--txt2);font-weight:var(--p-medio)}
@@ -1550,11 +1552,11 @@ const V = {
   progresso() {
     const s = seq();
     return `<h1 tabindex="-1">Progresso</h1>
-      ${sub("progresso", [["semana", "Semanas"], ["carga", "Carga"], ["liga", "Liga"]])}
+      ${sub("progresso", [["semana", "Semanas"], ["carga", "Carga"], ...(cardioKs().length ? [["cardio", "Cardio"]] : []), ["liga", "Liga"]])}
       ${S.sub.progresso === "semana" ? `<h2 class="sech">Esta semana</h2><div class="visg">${semanaVis()}${modsVis(null, true, true)}</div><section class="seqb mt2" aria-labelledby="seqT"><h2 class="s p2" id="seqT" style="font-weight:var(--p-medio)">Sequência</h2><p class="v">${s} ${s === 1 ? "semana" : "semanas"}</p>
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
-      ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "carga" ? gCarga() : liga()}`;
+      ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "carga" ? gCarga() : S.sub.progresso === "cardio" && cardioKs().length ? gCardio() : liga()}`;
   },
   impacto() {
     return `<h1 tabindex="-1">Impacto</h1>${sub("impacto", [["pote", "Seu pote"], ["times", "Times"]])}${S.sub.impacto === "times" ? times() : seuPote()}`;
@@ -1795,6 +1797,73 @@ function gCarga() {
     <p class="lei" id="lei">${ptTx(sel)}</p>
     </div>
     <div class="card"><h2>Máximo para 1 repetição</h2><p class="mt"><b>Cerca de ${um} kg</b>, estimativa</p><p class="s p2" style="margin-top:4px">Conta feita a partir de ${kgf(u[2])} kg × ${u[3]}. Não é uma carga que você levantou, nem uma meta.</p></div>`;
+}
+/* ---------- evolução do cardio: distância, ritmo e tempo de cada sessão ---------- */
+const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca" };
+/* atividades de cardio com meta ou com sessão registrada */
+const cardioKs = () => Object.keys(CTIPO).filter(k => ativsK().includes(k) || sessoesCardio(k).length);
+/* conta de exemplo: medidas de exemplo para os treinos já feitos, melhorando aos poucos */
+function exemploCardio(k, f, i, n) {
+  const p = n > 1 ? i / (n - 1) : 1, longo = /Longão/.test(f[1]);
+  if (k === "corrida") { const m = longo ? 10000 : 5000, ritmo = (longo ? 410 : 390) - p * 40; return { data: f[0], nome: f[1], t: Math.round(m / 1000 * ritmo), m }; }
+  if (k === "bike") { const m = 18000 + Math.round(p * 6) * 1000, v = 23 + p * 4; return { data: f[0], nome: f[1], t: Math.round(m / 1000 / v * 3600), m }; }
+  if (k === "natacao") { const m = 800 + Math.round(p * 4) * 100, r = 165 - p * 20; return { data: f[0], nome: f[1], t: Math.round(m / 100 * r), m }; }
+  return { data: f[0], nome: f[1], t: (40 + Math.round(p * 2) * 5) * 60, m: 0 };
+}
+/* sessões com medida: as do app (tempo e distância) e as registradas depois (o número informado) */
+function sessoesCardio(k) {
+  const tipo = CTIPO[k], L = [];
+  if (S.contaExemplo) { const fs = FEITOS.filter(f => f[2] === tipo); fs.forEach((f, i) => L.push(exemploCardio(k, f, i, fs.length))); }
+  (S.novos || []).filter(n => n.tipo === tipo && !n.parcial).forEach(n => {
+    let t = n.t || 0, m = n.m || 0;
+    if (n.manual && !t && !m) { const [v, un] = String(n.medida || "").split(" "), x = num(v || ""); if (Number.isFinite(x)) { if (un === "min") t = x * 60; else if (un === "km") m = x * 1000; else if (un === "m") m = x; } }
+    if (t || m) L.push({ data: n.data, nome: n.nome, t, m, manual: !!n.manual });
+  });
+  return L;
+}
+/* medidas de cada atividade: [chave, nome, valor da sessão, texto do valor, unidade, menor é melhor] */
+const cardioMedidas = k => {
+  const dist = k === "natacao" ? ["dist", "Distância", x => x.m || null, v => `${Math.round(v)} m`, "m"] : ["dist", "Distância", x => x.m ? x.m / 1000 : null, v => `${v.toFixed(2).replace(".", ",")} km`, "km"];
+  const tempo = ["tempo", "Tempo", x => x.t ? x.t / 60 : null, v => `${Math.round(v)} min`, "min"];
+  if (k === "danca") return [tempo];
+  if (k === "bike") return [dist, ["vel", "Velocidade", x => x.m && x.t ? x.m / 1000 / (x.t / 3600) : null, v => `${v.toFixed(1).replace(".", ",")} km/h`, "km/h"], tempo];
+  if (k === "natacao") return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 100) : null, v => `${mmss(v)} min/100 m`, "min/100 m", true], tempo];
+  return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 1000) : null, v => `${mmss(v)} min/km`, "min/km", true], tempo];
+};
+/* gráfico de linha simples, com um ponto tocável por sessão */
+function grafLinha(h, fmt, rot, inverte) {
+  const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
+  const lo = Math.max(0, mn - folga), hi = mx + folga, Y = v => inverte ? 30 + (v - lo) / (hi - lo) * 108 : 138 - (v - lo) / (hi - lo) * 108;
+  const Pt = h.map((p, i) => [h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[S.ptG] || h[h.length - 1];
+  return `<svg class="gl" viewBox="0 0 326 168" role="group" aria-label="${rot}">${[lo, (lo + hi) / 2, hi].map(v => `<line x1="34" x2="300" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>`).join("")}
+    <polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${h.map((p, i) => `<g data-a="pt" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
+    ${h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
+    <p class="lei" id="lei">${sel.tx}</p>`;
+}
+function gCardio() {
+  const ks = cardioKs(), k = ks.includes(S.cdK) ? S.cdK : ks[0], L = sessoesCardio(k), ms = cardioMedidas(k);
+  const md = ms.find(m => m[0] === S.cdM && L.some(x => m[2](x) != null)) || ms.find(m => L.some(x => m[2](x) != null)) || ms[0];
+  const [, nomeM, val, fmt, un, menor] = md;
+  const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade">${ks.map(q => `<button data-a="cdK" data-v="${q}" aria-pressed="${q === k}">${ativIco(q)}${ativCurto(q)}</button>`).join("")}</div>` : "";
+  if (!L.length) return `${ch}<div class="card"><h2>${ativNome(k)}</h2><p class="mt">Ainda sem sessões. A evolução aparece aqui depois do primeiro treino.</p></div>`;
+  const h = L.map(x => ({ x, d: x.data, v: val(x) })).filter(p => p.v != null).map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` }));
+  const mch = ms.length > 1 ? `<div class="abas" role="group" aria-label="Medida">${ms.map(m => `<button data-a="cdM" data-v="${m[0]}" aria-pressed="${m === md}" ${L.some(x => m[2](x) != null) ? "" : "disabled"}>${m[1]}</button>`).join("")}</div>` : "";
+  const u = L[L.length - 1], ant = L.length > 1 ? L[L.length - 2] : null;
+  const resumo = x => [x.m ? (k === "natacao" ? `${Math.round(x.m)} m` : `${km2(x.m)} km`) : "", x.t ? mmss(x.t) : "", ...ms.filter(m => m[0] !== "dist" && m[0] !== "tempo" && m[2](x) != null).map(m => m[3](m[2](x)))].filter(Boolean).join(" · ");
+  const comp = ms.map(m => { const a = ant && m[2](ant), b = m[2](u); if (a == null || b == null || Math.abs(b - a) < 1e-9) return "";
+    const melhor = m[5] ? b < a : b > a, dif = Math.abs(b - a);
+    const tx = m[0] === "ritmo" ? `${mmss(dif)} ${melhor ? "mais rápido" : "mais lento"}` : m[0] === "vel" ? `${dif.toFixed(1).replace(".", ",")} km/h ${melhor ? "a mais" : "a menos"}`
+      : m[0] === "tempo" ? `${Math.round(dif)} min ${b > a ? "a mais" : "a menos"}` : `${k === "natacao" ? `${Math.round(dif)} m` : `${dif.toFixed(2).replace(".", ",")} km`} ${b > a ? "a mais" : "a menos"}`;
+    return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
+  const rec = ms.map(m => { const c = L.filter(x => m[2](x) != null); if (!c.length) return "";
+    const b = c.reduce((p, x) => (m[5] ? m[2](x) < m[2](p) : m[2](x) > m[2](p)) ? x : p);
+    return `<tr><td>${m[0] === "ritmo" ? "Melhor ritmo" : m[0] === "vel" ? "Maior velocidade" : m[0] === "tempo" ? "Treino mais longo" : "Maior distância"}</td><td>${m[3](m[2](b))} · ${b.data}</td></tr>`; }).join("");
+  return `${ch}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(h[h.length - 1].v)}</h2><p class="s p2">${nomeM} de cada sessão, na ordem dos treinos${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
+    ${grafLinha(h, fmt, `${nomeM} por sessão, em ${un}`, menor)}</div>
+    <div class="card"><h2>Última sessão · ${u.data}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${ant.data}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
+    ${L.length > 1 ? `<div class="card"><h2>Seus recordes</h2><table class="mt"><tbody>${rec}</tbody></table></div>` : ""}
+    ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}`;
 }
 const tabHist = x => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${histDe(x).slice().reverse().map(p => `<tr><td>${p[0]}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>`;
 function liga() {
@@ -3550,6 +3619,8 @@ const AC = {
   met(d) { S.sub.progresso = d.v; S.ptG = null; desenhar(); }, exg(d) { S.exG = d.v; S.ptG = null; desenhar(); },
   sem(d) { const i = +d.i; S.semG = S.semG === i ? null : i; desenhar(); },
   pt(d) { S.ptG = +d.i; desenhar(); },
+  cdK(d) { S.cdK = d.v; S.ptG = null; desenhar(); },
+  cdM(d) { S.cdM = d.v; S.ptG = null; desenhar(); },
   duelo() { S.duelo = true; desenhar(); dizer("Desafio aceito"); },
   dueloSai() { S.duelo = false; desenhar(); dizer("Você saiu do desafio. Nada muda na meta nem no pote."); },
   certOng(d) { if (ongsComSaldo().includes(d.v)) { S.certOng = d.v; desenhar(); } },
