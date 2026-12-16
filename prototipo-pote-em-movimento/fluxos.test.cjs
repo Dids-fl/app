@@ -1111,6 +1111,22 @@ test("Início simples · trilha de 3 passos e semana em linhas, sem botões repe
   assert.doesNotMatch(texto(a), /A seguir hoje/);
   assert.match(texto(a), /data-a="semOpen">[\s\S]*?Editar dias/);
 });
+test("Porquinho · tocar não mostra fala; as moedas do pote sobem de novo até o nível dos treinos do mês", () => {
+  const a = novo();
+  a.clicar("ir", { v: "inicio" });
+  assert.equal(a.rodar("nivelPote()"), 0);
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Teste', tipo: 'gym', teste: true }, { data: '14/11', nome: 'Extra', tipo: 'gym', extra: true }); desenhar(true)");
+  const n = a.rodar("nMes()");
+  assert.equal(a.rodar("nivelPote()"), 1 / n, "conta o treino do período de teste e deixa o extra de fora");
+  a.clicar("porco");
+  const t = texto(a);
+  assert.doesNotMatch(t, /fala-treino|O porquinho diz/);
+  assert.equal(a.no("#moe").getAttribute("style"), `--de:${(64 / n).toFixed(1)}px`, "as moedas sobem do fundo até o nível do mês");
+  assert.match(t, /<circle id="moeda"/);
+  assert.match(t, /aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"/);
+  const b = abrirApp(undefined, "?demo=exemplo");
+  assert.ok(b.rodar("nivelPote()") > 0 && b.rodar("nivelPote()") <= 1);
+});
 test("Início simples · tocar numa linha da semana abre a atividade sem começar o treino", () => {
   const a = novo();
   agenda(a, {5:["academia","corrida"]});

@@ -205,7 +205,8 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .cena .etq{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:10.5px;fill:#121212}
 .cai{animation:cai 1s ease-in .15s both}
 @keyframes cai{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cai{animation:none;opacity:0}}
+@keyframes caiCalma{0%,100%{opacity:0}30%,70%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cai{animation:caiCalma 1s ease-out .15s both}}
 .tpote{position:absolute;left:72%;top:30%;width:21%;height:58%;border-radius:var(--r-medio)}
 #anil{transform-box:view-box;transform-origin:294px 84px}
 .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);list-style:none;padding:0;margin-top:var(--e4);text-align:center;font-size:var(--t-s)}
@@ -1002,10 +1003,6 @@ const FALAS = {
   cheia: ["Semana completa. Vou contar o que sobrou no cofre.", "Semana completa! Bom descanso.", "Semana completa."],
   pausa: ["Pausa ligada. Eu espero aqui, abraçado no pote.", "Pausa ligada. Volte quando der.", "Pausa ligada."],
 };
-/* o que o porquinho diz quando tocam nele, por tom: [debochado, leve, neutro] */
-const TOQUES = [["Pode cutucar. Moeda daqui não sai.", "Faixa na testa, foco no treino.", "Cada série sua é uma moeda a menos pra mim.", "Treina que eu guardo. Mais ou menos."],
-  ["Bora treinar?", "Faixa na testa, foco no treino.", "Cada série vira moeda no pote.", "Hoje é dia de encher o pote."],
-  ["Cada treino separa uma parte para a ONG.", "O pote mostra quanto já foi separado.", "Toque no pote para ver quanto falta."]];
 const fala = k => { const t = Math.max(0, TONS.indexOf(S.tom)), g = (k === "inicio" || k === "feito") && guia(k, t); return g || FALAS[k][t]; };
 /* fala que diz o que vem agora: a atividade de hoje ou quanto falta para a semana */
 function guia(k, t) {
@@ -1099,6 +1096,8 @@ const lancamentosDoMes = () => exemplosDoPote().map((f, i) => ({
   ...n, centavos: n.centavos ?? centavosAntigos(exemplosDoPote().length + i)
 })));
 const lancs = () => lancamentosDoMes().filter(l => l.centavos > 0).map(l => ({ ...l, v: l.centavos / 100 }));
+/* quanto o pote está cheio (0 a 1): treinos do mês que contaram para a meta, sobre a meta do mês */
+const nivelPote = () => Math.min(1, (exemplosDoPote().length + S.novos.filter(n => !n.extra && !n.parcial && !n.emPausa).length) / Math.max(1, nMes()));
 const pote = k => lancamentosDoMes().reduce((a, l) => a + (!k || l.ong === k ? l.centavos : 0), 0) / 100;
 const feitosSem = (tipo, extras = true) => exSem(tipo) + S.novos.filter(n => n.tipo === tipo && (extras || !n.extra)).length;
 const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
@@ -1253,16 +1252,16 @@ const halter = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)
 const tenis = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><path d="M2 22c0-8 4-14 10-16l6 6c6 2 14 2 22 4 6 2 8 5 8 8v2H2z"/><rect x="0" y="26" width="50" height="5" rx="2.500" fill="var(--acao)"/></g>`;
 /* o pote é um pote de vidro: as moedas sobem conforme o valor do mês (h vai de 0 a 46). A etiqueta mostra a pata da ONG e o valor */
 const potinho = (h, h0) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118 - f * 64, de = h0 === undefined ? 0 : (f - Math.max(0, Math.min(1, h0 / 46))) * 64, v = pote();
-  return `<g id="anil"><defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${y.toFixed(1)}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--pote)" stroke-width="1.2"/></pattern>
+  return `<g id="anil"><defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${y.toFixed(1)}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--ambar-700)" stroke-width="1.2"/></pattern>
     <clipPath id="cpa"><rect x="265" y="49" width="58" height="71" rx="13"/></clipPath></defs>
   <ellipse cx="294" cy="123" rx="34" ry="4" fill="var(--ferro)" opacity=".3"/>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="#fff" opacity=".22"/>
-  <g clip-path="url(#cpa)"><g${de > 0 ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="var(--ambar)"/><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="url(#moedas)"/>
-    <ellipse cx="282" cy="${y.toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/><ellipse cx="303" cy="${(y - 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/></g></g>
+  <g clip-path="url(#cpa)"><g id="moe"${de > 0 ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="var(--ambar)"/><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="url(#moedas)"/>
+    <ellipse cx="282" cy="${y.toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/><ellipse cx="303" cy="${(y - 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/></g></g>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="none" stroke="var(--tinta)" stroke-width="2.5"/>
   <path d="M270 62v38" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>
   <rect x="271" y="35" width="46" height="13" rx="4" fill="var(--acao)" stroke="var(--tinta)" stroke-width="2.5"/><rect x="285" y="39.5" width="18" height="3.5" rx="1.75" fill="var(--tinta)"/>
-  ${de > 0 ? `<circle class="cai" cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.6"/>` : ""}
+  <circle id="moeda"${de > 0 ? ' class="cai"' : ""} cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6" opacity="0"/>
   <rect x="274" y="72" width="40" height="34" rx="6" fill="#fff" stroke="var(--tinta)" stroke-width="2"/>
   <g fill="var(--calor)"><ellipse cx="294" cy="86" rx="5.2" ry="4.2"/><circle cx="287.8" cy="80.6" r="2"/><circle cx="292" cy="77.6" r="2"/><circle cx="296.6" cy="77.6" r="2"/><circle cx="300.6" cy="80.6" r="2"/></g>
   <text class="etq" x="294" y="101.5" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
@@ -1298,7 +1297,7 @@ const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais
 /* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : ""}" viewBox="${o.toque ? "0 -18 358 168" : "0 26 358 124"}" aria-hidden="true">
   <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--acao)" opacity=".22"/>
-  ${o.toque ? lousa() : ""}${porco(112, 34, .95, feliz)}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * Math.min(1, pote() / TETO()), o.de === undefined ? undefined : 46 * Math.min(1, o.de / TETO()))}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para ele falar"></button><button class="tpote" data-a="potinho" aria-label="Pote de novembro: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
+  ${o.toque ? lousa() : ""}${porco(112, 34, .95, feliz)}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de novembro: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
   { k: "bike", n: "Bicicleta", d: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3.5 7.5M8 6h3M15.5 9l-1-3h2.5"/>' },
@@ -3238,6 +3237,13 @@ function desenhar(topo) {
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 const vibrar = p => { try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c); void g.getBoundingClientRect(); g.classList.add(c); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove(c), 1000); }
+/* o pote enche de novo do fundo até o nível do mês e uma moeda cai pela fenda. Funciona com qualquer nível de movimento:
+   com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */
+function encheDeNovo() {
+  const g = $("#moe"), c = $("#moeda"); if (!g) return;
+  g.setAttribute("style", `--de:${(nivelPote() * 64).toFixed(1)}px`);
+  [[g, "enche"], [c, "cai"]].forEach(([e, k]) => { if (!e) return; e.classList.remove(k); void e.getBoundingClientRect(); e.classList.add(k); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(k), 1600); });
+}
 function animar() {
   if ($(".vivo") && !T.porcoVisto) { T.porcoVisto = true; reage(".vivo .pc", "entra"); reage(".vivo .sb", "entra"); }
   const o = $(".mini .ouro"); if (o) requestAnimationFrame(() => requestAnimationFrame(() => o.style.transform = `translateY(${o.dataset.y}px)`));
@@ -3552,9 +3558,7 @@ const AC = {
   porco() {
     const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
     reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);
-    const ls = TOQUES[Math.max(0, TONS.indexOf(S.tom))]; T.pt = ((T.pt ?? -1) + 1) % ls.length; dizer(ls[T.pt]);
-    const html = `<div class="fala-treino"><svg viewBox="-12 -12 134 126" aria-hidden="true">${porco(0, 0, 1, true)}</svg><p class="s"><span class="sr">O porquinho diz </span>${esc(ls[T.pt])}</p></div>`;
-    const b = $(".fala-treino"); if (b) b.outerHTML = html; else $(".hero")?.insertAdjacentHTML("afterend", html); },
+    encheDeNovo(); dizer(`Pote: ${brl(pote())} este mês`); },
   potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir("Pote de novembro", `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
@@ -3569,7 +3573,7 @@ const AC = {
     largar();
     const extra = feitoHoje(k) || !vale(k);
     const series = seriesDaFicha(), vol = volumeDe(series);
-    registraCargas(series); T.festa = { de: pote() }; vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
+    registraCargas(series); T.festa = { de: nivelPote() }; vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
     const nome = S.wk.nome || FICHAS[k].nome, msg = registraTreino(nome, k === "academia" ? "gym" : k, ongDoTreino(S.wk), emTeste(), vol > 0 ? { vol } : {});
     if (k === "academia" && !extra) T.novoG = gymSem() - 1;
     encerraFicha(msg);
@@ -3746,7 +3750,7 @@ const AC = {
     if (conta) {
       const m = MODS.find(q => q.k === k);
       if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
-      T.festa = { de: pote() }; vibrar([20, 60, 30]);
+      T.festa = { de: nivelPote() }; vibrar([20, 60, 30]);
       msg = registraTreino(nome, CARDIO[k].tipo, ong, teste, medicao);
       if (k === "corrida") T.novoR = runSem() - 1;
     } else if (extra) {
