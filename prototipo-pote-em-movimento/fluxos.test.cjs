@@ -1544,13 +1544,16 @@ test("Minha academia em destaque · cartão no Treino com foto e descrição; o 
   a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "academia" });
   const t = texto(a);
   assert.match(t, /<section class="card acdest[^"]*" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia<\/h2>/);
-  assert.match(t, /data-a="acFoto"[\s\S]*data-a="qualAbre" data-v="eq"/);
-  assert.match(t, /data-a="qualAbre" data-v="ex"/);
+  assert.match(t, /data-a="acFoto">[\s\S]*?Fotografar máquina<\/button><button [^>]*data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício<\/button>/);
+  // sem reconhecimento de voz, a Academia não repete o botão de descrever
   a.rodar("ACAD.list.push({ id: 'eqT', nome: 'Leg press da academia', idEquipamento: 'leg45', exercicios: POTE_EQ.porId.leg45.exercicios.slice(), thumb: null, atualizado: 1 }); desenhar(true)");
   assert.match(texto(a), /data-a="acVer" data-v="eqT"[\s\S]*Leg press da academia<\/b><small>Leg press 45°/);
   a.clicar("sub", { k: "treino", v: "pilates" });
   assert.doesNotMatch(texto(a), /acdest/);
-  assert.match(texto(a), /data-a="qualAbre" data-v="ex"/);
+  assert.match(texto(a), /data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício</);
+  a.rodar("window.webkitSpeechRecognition = function () {}; desenhar(true)");
+  assert.match(texto(a), /data-voz="1">[\s\S]*?Descrever um exercício em áudio</);
+  assert.doesNotMatch(texto(a), /Viu um exercício/);
 });
 test("Qual é? · descrição em palavras traz os 5 mais prováveis, de exercício ou de aparelho", () => {
   const a = novo();
