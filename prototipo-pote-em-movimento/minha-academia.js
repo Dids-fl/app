@@ -615,7 +615,7 @@ async function analisar() {
     A.aiErro = "A IA de reconhecimento não carregou (sem internet ou navegador sem suporte). Escolha o equipamento na lista ou cadastre pelo nome.";
     A.st = "corrigir"; render(); return;
   }
-  etapas[2].st = "ok"; A.res = sc; A.top = sc.slice(0, 3); A.sel = A.top[0].id; A.semIA = !probs; A.st = "resultado"; render();
+  etapas[2].st = "ok"; A.res = sc; A.top = sc.slice(0, 5); A.sel = A.top[0].id; A.semIA = !probs; A.st = "resultado"; render();
 }
 async function acadSalvar() {
   const A = T.ac, e = EQ.porId[A.sel], nome = (A.nome || "").trim() || (e ? e.nome : "");

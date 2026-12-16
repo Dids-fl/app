@@ -705,6 +705,30 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .filebtn{position:relative;overflow:hidden;cursor:pointer}
 .filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .filebtn:focus-within{outline:3px solid var(--foco);outline-offset:2px}
+/* Minha academia em destaque no Treino: foto, nome identificado e exercícios recomendados */
+.acdest .acdh{display:flex;align-items:center;justify-content:space-between;gap:var(--e2)}
+.acdl{display:grid;gap:var(--e2);margin-top:var(--e3)}
+.acd{display:grid;grid-template-columns:72px 1fr;gap:var(--e3);align-items:center;width:100%;min-height:64px;padding:var(--e2);text-align:left;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino)}
+.acd .ph{width:72px;height:54px;border-radius:var(--r-mini);overflow:hidden;background:var(--suave);display:grid;place-items:center;color:var(--txt2)}
+.acd .ph svg{width:28px;height:28px}.acd img{width:100%;height:100%;object-fit:cover;display:block}
+.acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
+.acvazio{display:flex;align-items:center;gap:var(--e3);margin-top:var(--e3)}.acvazio svg{flex:none;width:40px;height:40px;color:var(--acao)}
+.btn.ic{display:flex;align-items:center;justify-content:center;gap:var(--e2)}.btn.ic svg{width:20px;height:20px}
+/* "Qual é?": descreve com palavras ou voz e recebe os 5 mais prováveis */
+.qualc{display:flex;gap:var(--e2);align-items:stretch}
+.qualc textarea{flex:1;min-height:72px;resize:vertical}
+.mic{flex:none;width:56px;border-radius:var(--r-fino);border:2px solid var(--acao);display:grid;place-items:center;color:var(--txt)}
+.mic svg{width:26px;height:26px}
+.mic[aria-pressed=true]{background:var(--acao);color:var(--txacao);animation:ouve 1.2s ease-in-out infinite}
+@keyframes ouve{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acao) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic[aria-pressed=true]{animation:none}}
+.qres{list-style:none;padding:0;margin:var(--e3) 0 0;display:grid;gap:var(--e2)}
+.qres li{display:grid;grid-template-columns:28px 1fr;gap:var(--e2);padding:var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
+.qres .pos{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:1.2rem;color:var(--txt2);line-height:1.2}
+.qres b{display:block;line-height:1.25}.qres small{display:block;color:var(--txt2);font-size:var(--t-s)}
+.qres .por{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.qres .por span{font-size:var(--t-xs);padding:2px 8px;border-radius:999px;background:var(--suave);color:var(--txt)}
+.qres .lk{margin-top:var(--e1);min-height:48px}
 .acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--e3);margin-top:var(--e4)}
 .acitem{display:flex;flex-direction:column;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);overflow:hidden;text-align:left}
 .acitem .ph{aspect-ratio:4/3;background:var(--suave);display:grid;place-items:center;color:var(--txt2)}
@@ -1216,6 +1240,7 @@ const I = {
   editar: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   camera: ic('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>'),
   lupa: ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+  mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
   info: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>'),
   calendario: ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
   marcaTira: ic('<path d="M7 4h10v16l-5-4-5 4z"/><path d="M4 3l16 18"/>'),
@@ -2456,6 +2481,133 @@ function acProgUI() {
   el.innerHTML = `<ol class="et">${A.etapas.filter(e => e.st !== "skip").map(e => `<li>${ic[e.st] || ic.off}<b>${e.t}</b>${e.st === "err" ? '<br><span class="s p2">Indisponível</span>' : ""}</li>`).join("")}</ol>
     <div class="meter" aria-hidden="true"><i style="width:${Math.round((A.pct || 0) * 100)}%"></i></div><p class="s p2 mt">${A.msg || ""}</p>`;
 }
+/* ---------- Minha academia em destaque: os últimos aparelhos com foto, nome e 2 exercícios recomendados ---------- */
+function acDestaque() {
+  const L = ACAD.list.slice().sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)), n = L.length;
+  const recs = x => (x.exercicios || []).filter(id => EX[id]).slice(0, 2).map(exName).join(" · ") || "Sem exercícios ainda";
+  const it = x => `<button class="acd" data-a="acVer" data-v="${x.id}" aria-label="${esc(x.nome)}. Exercícios: ${esc(recs(x))}"><span class="ph">${x.thumb ? `<img src="${blobURL(x.id + ":t", x.thumb)}" alt="">` : I.treino}</span><span><b>${esc(x.nome)}</b><small>${esc(recs(x))}</small></span></button>`;
+  return `<section class="card acdest mt2" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia</h2>${n ? `<button class="lk" data-a="acOpen">Ver ${n > 3 ? `todos (${n})` : "inventário"}</button>` : ""}</div>
+    ${n ? `<div class="acdl">${L.slice(0, 3).map(it).join("")}</div>` : `<div class="acvazio">${I.camera}<p class="s p2">Fotografe uma máquina: o app diz qual é e que exercícios fazer nela.</p></div>`}
+    <div class="duas mt2"><button class="btn ic" data-a="acFoto">${I.camera}Fotografar</button><button class="btn b2 ic" data-a="qualAbre" data-v="eq">${I.mic}Descrever</button></div></section>`;
+}
+/* ---------- "Qual é?": a pessoa descreve um exercício ou aparelho (texto ou voz) e o app mostra os 5 mais prováveis.
+   Tudo no aparelho: as palavras viram marcas (músculo, equipamento, movimento) e cada item da base soma pontos pelas marcas que tem ---------- */
+const QPARA = new Set("a o as os um uma uns umas de da do das dos e em no na nos nas num numa com sem para pra pro pros que se eu ele ela isso esse essa este esta tipo ao aos por pelo pela vi vejo faz fazendo fica ficar coisa cara pessoa onde tem era foi ser ta esta estava assim mais bem bom meio la ali aqui muito pouco ate".split(" "));
+/* palavra do dia a dia → marcas: g = músculo principal, e = equipamento, n = começo de palavra do nome, t = tipo */
+const QSIN = {
+  peito: "g:pe", peitoral: "g:pe", costa: "g:co", costas: "g:co", dorsal: "g:co", ombro: "g:om", deltoide: "g:om",
+  biceps: "g:bi", bicep: "g:bi", triceps: "g:tc", tricep: "g:tc", braco: "h:bi h:tc h:om", antebraco: "g:an", punho: "g:an", trapezio: "g:tr",
+  perna: "h:qu h:po h:gl h:ab h:ad h:pa", coxa: "h:qu h:po", quadriceps: "g:qu", joelho: "g:qu g:po", posterior: "g:po", gluteo: "g:gl", bumbum: "g:gl", bunda: "g:gl",
+  quadril: "g:gl g:ab g:ad n:pelvi n:quadr", panturrilha: "g:pa n:pantu", batata: "g:pa n:pantu", calcanhar: "g:pa n:pantu", ponta: "g:pa n:pantu",
+  abdomen: "g:cr n:abdom", abdominal: "g:cr n:abdom", barriga: "g:cr n:abdom", core: "g:cr", lombar: "g:lo n:lomba", adutor: "g:ad n:aduca", abdutor: "g:ab n:abduc",
+  barra: "e:ba e:ez e:hx", halter: "e:ha", haltere: "e:ha", halteres: "e:ha", kettlebell: "e:kb", kettle: "e:kb", anilha: "e:an", disco: "e:an",
+  maquina: "e:mq", aparelho: "e:mq", cabo: "e:cb", polia: "e:cb", cross: "e:cb", crossover: "e:cb", smith: "e:sm", banco: "e:bc n:supino n:senta n:incli",
+  elastico: "e:el", faixa: "e:el", miniband: "e:el", trx: "e:trx", fita: "e:trx", bola: "e:bs e:md e:sl", bosu: "e:bo", caixa: "e:cx", esteira: "e:es n:corri",
+  bicicleta: "e:bk", bike: "e:bk", eliptico: "e:ep", remo: "e:rm n:remad", escada: "e:ec", corda: "e:cb e:cp e:cn", landmine: "e:lm", fixa: "e:fx", paralela: "e:fx n:paral",
+  chao: "e:pc n:chao", solo: "e:pc", colchonete: "e:pc", tapete: "e:pc", corpo: "e:pc",
+  deitado: "n:supino n:deita n:cruci n:pullo n:testa n:mesa", deitada: "n:supino n:deita n:cruci n:pullo n:testa n:mesa", deita: "n:supino n:deita n:cruci",
+  empurrar: "n:supino n:desen n:press n:flexa", empurra: "n:supino n:desen n:press n:flexa", empurrando: "n:supino n:desen n:press n:flexa",
+  puxar: "n:remad n:puxad n:pulld n:barra n:terra n:face", puxa: "n:remad n:puxad n:pulld n:barra n:terra", puxando: "n:remad n:puxad n:pulld n:barra n:terra",
+  agachar: "n:agach n:afund n:sumo", agacha: "n:agach n:afund", agachando: "n:agach n:afund",
+  sentado: "n:senta n:baixa e:mq", sentada: "n:senta n:baixa e:mq", inclinado: "n:incli", declinado: "n:decli",
+  cima: "n:eleva", acima: "n:eleva", cabeca: "n:desen n:franc n:testa",
+  levantar: "n:eleva n:levan n:desen", levanta: "n:eleva n:levan n:desen", levantando: "n:eleva n:levan n:desen", subir: "n:eleva n:subid n:step", sobe: "n:eleva n:subid", elevar: "n:eleva",
+  lado: "n:later n:eleva", lados: "n:later n:eleva", lateral: "n:later", frente: "n:front", frontal: "n:front",
+  abrir: "n:cruci n:voado n:abert n:abduc n:abdut", abre: "n:cruci n:voado n:abduc n:abdut", abrindo: "n:cruci n:voado n:abduc n:abdut", voador: "n:voado n:cruci",
+  fechar: "n:aduca n:aduto n:cruci n:voado n:cross", fecha: "n:aduca n:aduto n:cruci n:voado", fechando: "n:aduca n:aduto n:cruci n:voado", juntar: "n:aduca n:aduto n:cruci",
+  plataforma: "n:press n:leg", pedal: "e:bk", polias: "e:cb",
+  dobrar: "n:rosca n:flexo", dobra: "n:rosca n:flexo", dobrando: "n:rosca n:flexo", flexionar: "n:rosca n:flexo", curl: "n:rosca",
+  esticar: "n:exten n:tricep", estica: "n:exten n:tricep", esticando: "n:exten n:tricep", estender: "n:exten", estende: "n:exten",
+  ponte: "n:ponte n:pelvi g:gl", pelvica: "n:pelvi g:gl", apoio: "n:flexa n:pranc",
+  correr: "n:corri e:es t:K", corrida: "n:corri t:K", pular: "n:salto n:pulo e:cx e:cp", pulando: "n:salto n:pulo e:cx e:cp", salto: "n:salto", pulo: "n:pulo n:salto",
+  girar: "n:rotac n:russo n:giro", gira: "n:rotac n:russo", torcer: "n:rotac n:russo", rotacao: "n:rotac",
+  unilateral: "n:unila", alternado: "n:alter", pilates: "t:P", alongamento: "t:B n:along", alongar: "t:B n:along", mobilidade: "t:B n:mobil", cardio: "t:K"
+};
+/* pontos por palavra: movimento (n) 3, músculo principal (g) 3 ou secundário 1, músculo genérico (h) 1, equipamento (e) 2, tipo (t) 2.
+   Palavra sem sinônimo vale 3 se aparece no nome; com sinônimo, o nome só desempata (1) */
+const qPalavras = t => normTxt(t).split(" ").filter(w => w.length > 2 && !QPARA.has(w));
+const qSing = w => w.length > 4 && w.endsWith("s") && !QSIN[w] ? w.slice(0, -1) : w;
+/* duas palavras combinam se uma começa com a outra (mínimo 4 letras) ou se as 5 primeiras letras são iguais */
+const qCasa = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a) || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5))));
+function qMarcas(txt) { return { ws: [...new Set(qPalavras(txt).map(qSing))] }; }
+const GRUPO_POR_NOME = Object.fromEntries(Object.entries(BASE.GRUPOS || {}).map(([k, v]) => [norm(v), k]));
+let QIDX = null;
+function qIndice() {
+  if (QIDX) return QIDX;
+  const ex = BASE.lista.map(e => ({ tipo: "ex", id: e.id, nome: e.nome, x: e, pal: qPalavras(e.nome), tags: new Set([`g:${e.grupo}`, `e:${e.equip}`, `t:${e.tipo}`, ...e.secundarios.map(g => `s:${g}`)]) }));
+  const eq = (window.POTE_EQ || { lista: [] }).lista.map(q => {
+    /* aparelho: nome e palavras-chave; os nomes dos exercícios só entram nos aparelhos específicos (até 12 exercícios),
+       senão barra, halteres e colchonete casariam com qualquer descrição */
+    const exs = q.exercicios.map(id => EX[id]).filter(Boolean), tags = new Set(), cont = {};
+    q.musculos.forEach(mu => { const g = GRUPO_POR_NOME[norm(mu)]; if (g) tags.add(`g:${g}`); });
+    exs.forEach(e => { cont[e.equip] = (cont[e.equip] || 0) + 1; if (exs.length <= 12) tags.add(`s:${e.grupo}`); });
+    Object.entries(cont).filter(([, n]) => n >= exs.length / 2).forEach(([k]) => tags.add(`e:${k}`));
+    return { tipo: "eq", id: q.id, nome: q.nome, x: q, pal: [...new Set(qPalavras(`${q.nome} ${q.kw.join(" ")}${exs.length <= 12 ? " " + exs.map(e => e.nome).join(" ") : ""}`))], tags };
+  });
+  return QIDX = { ex, eq };
+}
+function qPontua(item, M) {
+  let p = 0; const por = [];
+  M.ws.forEach(w => {
+    const tg = (QSIN[w] || "").split(" ").filter(Boolean), nome = item.pal.some(n => qCasa(n, w));
+    if (!tg.length) { if (nome) { p += 4; por.push(w); } return; }
+    const de = k => tg.filter(t => t[0] === k).map(t => t.slice(2));
+    /* cada palavra vale o seu melhor ponto: movimento, músculo, equipamento ou tipo */
+    let q = 0, porque = "";
+    const vale = (v, tx) => { if (v > q) { q = v; porque = tx; } };
+    if (de("n").some(v => item.pal.some(n => n.startsWith(v)))) vale(3, w);
+    const g = de("g"), gp = g.find(v => item.tags.has("g:" + v));
+    if (gp) vale(3, BASE.GRUPOS[gp]); else if (g.some(v => item.tags.has("s:" + v))) vale(1, "");
+    if (de("h").some(v => item.tags.has("g:" + v) || item.tags.has("s:" + v))) vale(2, w);
+    const ep = de("e").find(v => item.tags.has("e:" + v)); if (ep) vale(2, (BASE.EQUIPS || {})[ep] || w);
+    if (de("t").some(v => item.tags.has("t:" + v))) vale(2, w);
+    if (nome) vale(item.tipo === "eq" ? 4 : 1, item.tipo === "eq" ? w : "");
+    p += q; if (porque) por.push(porque);
+  });
+  return { p, por: [...new Set(por.map(x => String(x).toLowerCase()))] };
+}
+/* os 5 mais prováveis; nos exercícios, o mesmo nome com equipamentos diferentes vira um item só */
+function qualTop(txt, modo) {
+  const M = qMarcas(txt); if (!M.ws.length) return [];
+  const minha = new Set(ACAD.list.flatMap(x => x.exercicios || [])), L = qIndice()[modo === "eq" ? "eq" : "ex"];
+  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) }; })
+    .filter(it => it.p >= 3).sort((a, b) => b.p - a.p || a.nome.length - b.nome.length);
+  if (modo === "eq") return r.slice(0, 5);
+  const vistos = new Map();
+  r.forEach(it => { const k = norm(it.nome); if (!vistos.has(k)) vistos.set(k, { ...it, outros: [] }); else if (vistos.get(k).outros.length < 3) vistos.get(k).outros.push(it.x.equipNome); });
+  return [...vistos.values()].slice(0, 5);
+}
+const qualVozOk = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+function qualRes() {
+  const Q = T.qual; if (!Q) return "";
+  if (qPalavras(Q.q).length === 0) return `<p class="s p2 mt">${Q.modo === "eq" ? "Diga como ele é: se você senta, deita ou fica em pé, o que se mexe e qual parte do corpo trabalha." : "Diga a posição do corpo, o que se mexe e o equipamento."}</p>`;
+  const top = qualTop(Q.q, Q.modo);
+  if (!top.length) return `<p class="mt">Não achei. Tente outras palavras: posição do corpo, o que se mexe e o equipamento.</p>`;
+  const li = (it, i) => it.tipo === "eq"
+    ? `<li><span class="pos" aria-hidden="true">${i + 1}</span><span><b>${esc(it.nome)}</b><small>${esc(it.x.musculos.join(", "))} · ${it.x.exercicios.length} ${it.x.exercicios.length === 1 ? "exercício" : "exercícios"}</small>${it.por.length ? `<span class="por">${it.por.slice(0, 3).map(p => `<span>${esc(p)}</span>`).join("")}</span>` : ""}<button class="lk" data-a="qualEq" data-v="${it.id}">Pôr na minha academia</button></span></li>`
+    : `<li><span class="pos" aria-hidden="true">${i + 1}</span><span><b>${esc(frase(it.x.nome))}</b><small>${esc(it.x.grupoNome)} · ${esc([it.x.equipNome, ...it.outros].join(", "))}</small>${it.por.length ? `<span class="por">${it.por.slice(0, 3).map(p => `<span>${esc(p)}</span>`).join("")}</span>` : ""}${exPor("academia", exCanon(it.id)) ? `<button class="lk" data-a="acExAdd" data-v="${esc(exCanon(it.id))}">Colocar num treino</button>` : ""}</span></li>`;
+  return `<p class="s p2 mt">${top.length === 1 ? "O mais provável:" : `Os ${top.length} mais prováveis:`}</p><ol class="qres">${top.map(li).join("")}</ol>`;
+}
+function qualHtml() {
+  const Q = T.qual, eq = Q.modo === "eq";
+  return `<div class="esc" role="group" aria-label="Procurar">${[["ex", "Exercício"], ["eq", "Aparelho"]].map(([v, l]) => `<button data-a="qualModo" data-v="${v}" aria-pressed="${Q.modo === v}">${l}</button>`).join("")}</div>
+    <label class="rot" for="qualq">${eq ? "Como é o aparelho?" : "Como é o exercício?"}</label>
+    <div class="qualc"><textarea id="qualq" class="campo" data-f="qualq" rows="2" autocomplete="off" placeholder="${eq ? "Ex.: sentado, empurra uma plataforma com as pernas" : "Ex.: deitado no banco empurrando a barra para cima"}">${esc(Q.q)}</textarea>
+      ${qualVozOk() ? `<button class="mic" data-a="qualVoz" aria-pressed="${!!T.voz}" aria-label="${T.voz ? "Parar de ouvir" : "Falar em vez de escrever"}">${I.mic}</button>` : ""}</div>
+    <div id="qualr" aria-live="polite">${qualRes()}</div>${FECHAR}`;
+}
+/* voz: o reconhecimento de fala do próprio navegador vira texto e entra na mesma busca */
+function qualOuvir() {
+  if (T.voz) { try { T.voz.stop(); } catch (e) { } return; }
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || !T.qual) return;
+  const rec = new R(), base = T.qual.q.trim(); rec.lang = "pt-BR"; rec.interimResults = true; rec.continuous = false;
+  const marca = on => { const b = $(".mic"); if (b) { b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Parar de ouvir" : "Falar em vez de escrever"); } };
+  rec.onresult = ev => { const fala = Array.from(ev.results).map(r => r[0].transcript).join(" ");
+    T.qual.q = (base ? base + " " : "") + fala; const c = $("#qualq"); if (c) c.value = T.qual.q; const r = $("#qualr"); if (r) r.innerHTML = qualRes(); };
+  rec.onerror = ev => { if (ev.error !== "aborted" && ev.error !== "no-speech") toast(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "O microfone não foi liberado. Dá para escrever no campo." : "Não deu para ouvir agora. Tente de novo ou escreva."); };
+  rec.onend = () => { T.voz = null; marca(false); };
+  try { rec.start(); T.voz = rec; marca(true); dizer("Ouvindo"); } catch (e) { T.voz = null; toast("Não deu para ouvir agora. Escreva no campo."); }
+}
 /* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia ---------- */
 const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança fitness", funcional: "Funcional", pilates: "Pilates" })[pk];
 const edTr = () => { trGarante(); return S.treinos.find(t => t.id === S.edId); };
@@ -2686,12 +2838,14 @@ function treinosAba(k) {
   const hj = semPlano()[HOJE_D].includes(k) && pendenteHoje(k) ? trDoDia(k, HOJE_D) : null, hid = hj && hj.pk === pk ? hj.id : null;
   const ord = hid ? ts.filter(t => t.id === hid).concat(ts.filter(t => t.id !== hid)) : ts;
   const aviso = gym ? (k === "academia" ? runFeita() : da) : (k === "corrida" ? gymHoje() : da);
-  return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1>${k === "academia" ? `<button class="lk" data-a="acOpen">Minha academia</button>` : ""}</div>
+  return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1></div>
     ${temDistanciaSimulada(k) ? `<p class="s p2">${MEDICAO_SIMULADA}</p>` : ""}
     ${!vale(k) && !feitoHoje(k) ? `<p class="p2">${FORA_TX}</p>` : gym ? (feitoHoje(k) ? `<p class="p2">${EXTRA_TX}</p>` : "") : `<p class="p2">${!cFeita(k) ? `Conta a partir de ${cMinTodos(k).replace(" ", "&nbsp;")}` : EXTRA_TX}</p>`}
     ${aviso ? `<div class="mt">${da}</div>` : ""}
     ${k !== "corrida" ? "" : `<div class="esc" role="radiogroup" aria-label="Tipo de atividade" style="margin-top:var(--e3)">${[["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => `<button ${attrsRadio(S.tipoRun === v)} aria-pressed="${S.tipoRun === v}" data-a="tipoRun" data-v="${v}">${l}</button>`).join("")}</div>`}
+    ${k === "academia" ? acDestaque() : ""}
     ${ts.length ? `<div class="tacoes"><button class="btn b2" data-a="tNovo" data-v="${pk}">${I.mais}Novo treino</button><button class="btn b2" data-a="expOpen" data-v="${pk}">${I.lupa}Explorar</button></div>` : ""}
+    <button class="btn b2 ic mt" data-a="qualAbre" data-v="ex">${I.mic}Viu um exercício? Descreva</button>
     ${k === "funcional" ? `<button class="btn b2 mt" data-a="aulaIni">${I.relogio}Fazer uma aula guiada por tempo</button><p class="s p2 mt">Para aula coletiva: conta a partir de ${AULA_MIN / 60} min, sem registrar séries.</p>` : ""}
     <h2 class="sech">Meus treinos (${ts.length})</h2>
     ${ord.length ? ord.map(t => trCard(t, t.id === hid, !hid)).join("") : `<p class="p2 mt">Você ainda não tem treino de ${persNome(pk).toLowerCase()}. Escolha um pronto ou monte o seu.</p>${novoOpcoes(pk, "treino")}`}`;
@@ -3112,7 +3266,7 @@ function acad() {
       <p class="mt"><b>${cf}% de confiança</b>${A.semIA ? '<span class="p2"> · só pela placa</span>' : ""}</p>
       ${unsure ? `<div class="nota mt">Confiança baixa. Confira as opções abaixo ou escolha na lista.</div>` : ""}
       ${(t0.membros || []).length > 1 ? `<h2 class="mt2">Parecidos</h2><p class="s p2">A foto não separa bem estas máquinas.</p>${t0.membros.filter(id => id !== A.sel).map(id => `<button class="op" data-a="acAlt" data-v="${id}"><span class="tx">${esc(eqNome(id))}</span></button>`).join("")}` : ""}
-      ${A.top.filter(x => x.id !== A.sel && !(t0.membros || []).includes(x.id)).length ? `<h2 class="mt2">Outras opções</h2>${A.top.filter(x => x.id !== A.sel && !(t0.membros || []).includes(x.id)).slice(0, 2).map(x => `<button class="op" data-a="acAlt" data-v="${x.id}"><span class="tx">${esc(eqNome(x.id))}</span><span class="s p2 n">${Math.round(x.conf * 100)}%</span></button>`).join("")}` : ""}
+      ${A.top.filter(x => x.id !== A.sel && !(t0.membros || []).includes(x.id)).length ? `<h2 class="mt2">Outras opções</h2>${A.top.filter(x => x.id !== A.sel && !(t0.membros || []).includes(x.id)).slice(0, 4).map(x => `<button class="op" data-a="acAlt" data-v="${x.id}"><span class="tx">${esc(eqNome(x.id))}</span><span class="s p2 n">${Math.round(x.conf * 100)}%</span></button>`).join("")}` : ""}
       ${A.placa ? `<details ${A.texto ? "" : "open"}><summary>Texto lido da placa</summary><pre class="placa">${esc(A.textoMostrar || A.texto || "Não consegui ler a placa.")}</pre>${t0.hits && t0.hits.length ? `<p class="s mt">Palavras que bateram: <b>${t0.hits.map(esc).join(", ")}</b></p>` : ""}</details>` : ""}
       <div class="mt2">${unsure ? `<button class="btn" data-a="acCorr">Escolher na lista</button><button class="btn b2 mt" data-a="acOk">É esta</button>` : `<button class="btn" data-a="acOk">É esta</button><button class="btn b2 mt" data-a="acCorr">Escolher na lista</button>`}</div>`;
   }
@@ -4161,6 +4315,13 @@ const AC = {
     destino?.();
   },
   acAdd() { T.ac = { st: "foto" }; desenhar(true); },
+  acFoto() { T.acFrom = S.tela; S.tela = "acad"; marcarSubTela("acad"); T.ac = { st: "foto" }; desenhar(true); },
+  acVer(d) { S.acItem = d.v; AC.acOpen(); },
+  qualAbre(d) { T.qual = { modo: d.v === "eq" ? "eq" : "ex", q: "" }; abrir("Qual é?", qualHtml()); const c = $("#qualq"); if (c) c.focus(); },
+  qualModo(d) { if (!T.qual) return; T.qual.modo = d.v === "eq" ? "eq" : "ex"; if (T.voz) T.voz.stop(); dlg.innerHTML = `<h2 id="dt">Qual é?</h2>${qualHtml()}`; },
+  qualVoz() { qualOuvir(); },
+  qualEq(d) { if (!EQ.porId[d.v]) return; if (T.voz) T.voz.stop(); fechaE(); T.acFrom = S.tela; S.tela = "acad"; marcarSubTela("acad");
+    T.ac = { st: "detalhe", manual: true, sel: d.v, nome: eqNome(d.v), exercicios: null, musculos: null }; desenhar(true); },
   acManual() { T.ac = { st: "corrigir", manual: true }; desenhar(true); },
   acNext() { T.ac.st = "placaQ"; T.ac.retomado = false; desenhar(true); },
   acPlaca(d) { if (d.v === "1") T.ac.st = "placa"; else { T.ac.placa = null; acIrRecorte(T.ac); } desenhar(true); },
@@ -4328,6 +4489,7 @@ document.addEventListener("input", e => {
   }
   if (f === "qLimOutra" && S.q) { S.q.limOutra = e.target.value; const b = $("#qlimtx"); if (b) b.textContent = limTx(S.q); return; }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }
+  if (f === "qualq" && T.qual) { T.qual.q = e.target.value; $("#qualr").innerHTML = qualRes(); return; }
   if (f === "pser" && S.tela === "pers") persLista()[+e.target.dataset.x].ser[+e.target.dataset.i][e.target.dataset.c] = e.target.value;
   if (f === "tnome" && S.tela === "pers") { const t = edTr(); if (t) t.nome = e.target.value; }
   if (f === "pnota" && S.tela === "pers") persLista()[+e.target.dataset.x].nota = e.target.value;

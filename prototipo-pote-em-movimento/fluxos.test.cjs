@@ -1539,3 +1539,44 @@ test("Liga · pontos de exemplo perto dos seus, só os 5 primeiros e você na li
   assert.match(curta, /<td colspan="3">…<\/td>[\s\S]*<td>14º<\/td>[\s\S]*<tr class="eu"><td>15º<\/td><td>Você<\/td>/);
   assert.doesNotMatch(curta, /<td>8º<\/td>/);
 });
+test("Minha academia em destaque · cartão no Treino com foto e descrição; o botão de descrever aparece em toda atividade", () => {
+  const a = novo();
+  a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "academia" });
+  const t = texto(a);
+  assert.match(t, /<section class="card acdest[^"]*" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia<\/h2>/);
+  assert.match(t, /data-a="acFoto"[\s\S]*data-a="qualAbre" data-v="eq"/);
+  assert.match(t, /data-a="qualAbre" data-v="ex"/);
+  a.rodar("ACAD.list.push({ id: 'eqT', nome: 'Leg press da academia', idEquipamento: 'leg45', exercicios: POTE_EQ.porId.leg45.exercicios.slice(), thumb: null, atualizado: 1 }); desenhar(true)");
+  assert.match(texto(a), /data-a="acVer" data-v="eqT"[\s\S]*Leg press da academia<\/b><small>Leg press 45°/);
+  a.clicar("sub", { k: "treino", v: "pilates" });
+  assert.doesNotMatch(texto(a), /acdest/);
+  assert.match(texto(a), /data-a="qualAbre" data-v="ex"/);
+});
+test("Qual é? · descrição em palavras traz os 5 mais prováveis, de exercício ou de aparelho", () => {
+  const a = novo();
+  const top = (q, m) => a.rodar(`qualTop(${JSON.stringify(q)}, "${m}").map(x => x.nome).join("|")`).split("|");
+  assert.equal(top("deitado no banco empurrando a barra pra cima", "ex")[0], "Supino Reto");
+  assert.match(top("agachamento com a barra nas costas", "ex")[0], /^Agachamento/);
+  assert.equal(top("levantando os braços pro lado com halter", "ex")[0], "Elevação Lateral");
+  assert.equal(top("deitado de barriga pra baixo dobrando a perna na máquina", "ex")[0], "Mesa Flexora");
+  assert.equal(top("sentado esticando as pernas", "ex")[0], "Cadeira Extensora");
+  assert.match(top("sentado, empurra uma plataforma com as pernas", "eq")[0], /^Leg press/);
+  assert.equal(top("cadeira que estica a perna", "eq")[0], "Cadeira extensora");
+  assert.ok(top("deitado no banco empurrando a barra pra cima", "ex").length <= 5);
+  assert.equal(a.rodar("qualTop('xyzw qwerty', 'ex').length"), 0);
+  a.clicar("qualAbre", { v: "ex" });
+  assert.match(modal(a), /Como é o exercício\?/);
+  a.preencher({ f: "qualq" }, "remada curvada com barra");
+  assert.match(a.no("#qualr").innerHTML, /<ol class="qres">[\s\S]*Remada curvada/);
+  a.clicar("qualModo", { v: "eq" });
+  assert.match(modal(a), /Como é o aparelho\?/);
+  a.preencher({ f: "qualq" }, "cadeira que estica a perna");
+  assert.match(a.no("#qualr").innerHTML, /data-a="qualEq" data-v="extensora"/);
+  a.clicar("qualEq", { v: "extensora" });
+  assert.equal(a.rodar("S.tela + ' ' + T.ac.st + ' ' + T.ac.sel"), "acad detalhe extensora");
+});
+test("Minha academia · a identificação por foto mostra até 5 opções", () => {
+  const a = novo();
+  a.rodar("S.tela = 'acad'; const ids = POTE_EQ.lista.slice(0, 5).map(x => x.id); T.ac = { st: 'resultado', top: ids.map((id, i) => ({ id, conf: .5 - i * .05 })), sel: ids[0], res: [] }; desenhar(true)");
+  assert.equal((texto(a).match(/data-a="acAlt"/g) || []).length, 4);
+});
