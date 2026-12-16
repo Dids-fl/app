@@ -1609,9 +1609,9 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /0 de 1 foto disponíveis hoje/);
   assert.equal(a.rodar("JSON.stringify(BENEF.find(b => b[0] === 'Foto do prato'))"), JSON.stringify(["Foto do prato", "1 por dia", "3 por dia", "3 por dia"]));
 });
-test("Foto do prato · pede consentimento, mostra alimentos e faixa de calorias, deixa corrigir e esconder os números", async () => {
+test("Foto do prato · pede consentimento, mostra alimentos, porção em toques e refeição, e deixa esconder os números", async () => {
   const a = novo();
-  a.rodar("S.plano = 'pro'; T.pratoFrom = 'calorias'; S.tela = 'prato'; T.prato = { st: 'confirmar', img: 'data:image/jpeg;base64,AAAA' }; desenhar(true)");
+  a.rodar("S.plano = 'pro'; T.pratoFrom = 'calorias'; S.tela = 'prato'; T.prato = { st: 'confirmar', img: 'data:image/jpeg;base64,AAAA', ref: 'jantar' }; desenhar(true)");
   assert.match(texto(a), /Enviar a foto\?[\s\S]*Cloudflare[\s\S]*não fica guardada[\s\S]*não substitui nutricionista ou médico/);
   a.clicar("pratoEnviar");
   assert.match(texto(a), /Analisando o prato/);
@@ -1621,10 +1621,16 @@ test("Foto do prato · pede consentimento, mostra alimentos e faixa de calorias,
   const t = texto(a);
   assert.match(t, /Estimativa por IA · exemplo/);
   assert.match(t, /arroz branco[\s\S]*feijão carioca[\s\S]*frango grelhado[\s\S]*salada de alface e tomate/);
-  assert.match(t, /<p class="prtot">400 a 540 kcal<\/p>/);   // 468 kcal ± 15%
+  assert.match(t, /<p class="prtot">400 a 540 kcal<\/p><p class="calmac">[^]*?Carbo 58 g[^]*?Prot 48 g[^]*?Gord 5 g/);   // 468 kcal ± 15%
+  assert.match(t, /data-v="jantar" aria-pressed="true">Jantar<\/button>/);
+  assert.equal((t.match(/data-a="pratoPor"/g) || []).length, 20);
+  assert.doesNotMatch(t, /data-a="pratoG"/);
   assert.equal(a.rodar("pratoUsadas()"), 1);
-  a.clicar("pratoG", { v: "0", e: "1" });
-  assert.match(texto(a), /<b>arroz branco<\/b><small>160 g · cerca de 203 kcal/);
+  a.clicar("pratoPor", { v: "0", p: "3" });
+  assert.match(texto(a), /<b>arroz branco<\/b><small>225 g · cerca de 285 kcal/);
+  assert.match(texto(a), /data-v="0" data-p="3" aria-pressed="true">1½<\/button>/);
+  a.clicar("pratoRef", { v: "almoco" });
+  assert.match(texto(a), /data-v="almoco" aria-pressed="true">Almoço<\/button>/);
   a.clicar("pratoTira", { v: "3" });
   assert.doesNotMatch(texto(a), /salada de alface/);
   a.clicar("pratoKcal");
@@ -1633,11 +1639,76 @@ test("Foto do prato · pede consentimento, mostra alimentos e faixa de calorias,
   a.clicar("pratoKcal");
   a.clicar("pratoBack");
   assert.equal(a.rodar("S.tela"), "calorias");
-  assert.match(texto(a), /<h2 id="prt">Hoje<\/h2><p class="mt">arroz branco, feijão carioca, frango grelhado<\/p><p class="prtot mt">\d+ a \d+ kcal<\/p>/);
-  assert.match(texto(a), /2 de 3 fotos disponíveis hoje/);
-  a.clicar("pratoVer");
-  assert.match(texto(a), /160 g/);
+  const c = texto(a);
+  assert.match(c, /Almoço<\/b><span class="p2">551 kcal<\/span>[^]*?<button class="calit" data-a="pratoVer" data-v="r[^"]+"><span>arroz branco, feijão carioca, frango grelhado<\/span>/);
+  assert.match(c, /Jantar<\/b><span class="p2">0 kcal<\/span>/);
+  assert.match(c, /class="caln">551<\/text><text[^>]*class="calr">kcal hoje<\/text>/);   // sem meta, o prato mostra o total do dia
+  assert.match(c, /Calcular minha meta/);
+  assert.match(c, /2 de 3 fotos disponíveis hoje/);
+  a.clicar("pratoVer", { v: a.rodar("calRegs()[0].id") });
+  assert.match(texto(a), /225 g/);
+  a.clicar("pratoTira", { v: "0" }); a.clicar("pratoTira", { v: "0" }); a.clicar("pratoTira", { v: "0" });
+  assert.match(texto(a), /Você tirou todos os alimentos: este prato saiu das refeições de hoje\./);
+  assert.equal(a.rodar("calRegs().length"), 0);
   assert.equal((a.rodar("JSON.stringify(DOCS)").match(/foto do prato/gi) || []).length >= 3, true);
+});
+test("Calorias · meta pela conta de Mifflin-St Jeor, treinos do Pote somam metade do gasto e o prato mostra o que falta", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  a.clicar("calMetaAbrir");
+  assert.match(modal(a), /Sua meta de calorias[^]*Peso \(kg\)[^]*Altura \(cm\)[^]*Idade[^]*Prefiro não dizer[^]*Perder peso[^]*não substitui nutricionista ou médico/);
+  a.rodar("dlg.querySelector('#cpeso').value = '12'");
+  a.clicar("calMetaOk");
+  assert.equal(a.rodar("dlg.querySelector('#calerr').textContent"), "Peso entre 30 e 300 kg.");
+  assert.equal(a.rodar("dlg.querySelector('#calerr').hidden"), false);
+  assert.equal(a.rodar("!!(S.cal && S.cal.perfil)"), false);
+  a.rodar("dlg.querySelector('#cpeso').value = '70,0'; dlg.querySelector('#calt').value = '170'; dlg.querySelector('#cidade').value = '15'");
+  a.clicar("calMetaOk");
+  assert.equal(a.rodar("dlg.querySelector('#calerr').textContent"), "Idade entre 18 e 100 anos.");
+  a.rodar("dlg.querySelector('#cidade').value = '30'; dlg.querySelector('input[name=\"csexo\"]:checked').value = 'm'");
+  a.clicar("calMetaOk");
+  assert.equal(a.rodar("JSON.stringify(S.cal.perfil)"), JSON.stringify({ peso: 70, altura: 170, idade: 30, sexo: "m", obj: "manter" }));
+  assert.equal(a.rodar("calMeta()"), 1940);   // (700 + 1062,5 - 150 + 5) × 1,2
+  a.rodar("S.cal.perfil.obj = 'perder'");
+  assert.equal(a.rodar("calMeta()"), 1540);
+  a.rodar("S.cal.perfil = { peso: 45, altura: 150, idade: 60, sexo: 'f', obj: 'perder' }");
+  assert.equal(a.rodar("calMeta()"), 1200);   // piso
+  a.rodar("S.cal.perfil = { peso: 70, altura: 170, idade: 30, sexo: 'm', obj: 'manter' }");
+  const antes = a.rodar("calTreino()");
+  a.rodar("S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome: 'Corrida', tipo: 'run', t: 1800 })");
+  assert.equal(a.rodar("calTreino()") - antes, 140);   // 8 MET × 70 kg × 0,5 h, metade
+  a.rodar("S.cal.dias[diaLocal()] = [{ id: 'x', ref: 'cafe', itens: [{ nome: 'pão com ovo', g0: 100, kcal0: 300, c0: 30, p0: 12, gd0: 10, por: 1 }] }]; desenhar(true)");
+  const meta = a.rodar("calMeta() + calTreino()"), f = n => a.rodar(`fmtK(${n})`);
+  let c = texto(a);
+  assert.match(c, new RegExp(`class="caln">${f(meta - 300)}</text><text[^>]*class="calr">kcal livres</text>`));
+  assert.match(c, new RegExp(`300 comidas · meta ${f(meta)} · \\+${f(a.rodar("calTreino()"))} do treino`));
+  assert.match(c, /Carbo 30 g[^]*Prot 12 g[^]*Gord 10 g/);
+  assert.match(c, /style="stroke:var\(--ok\)"/);
+  assert.match(c, /Ajustar meta/);
+  a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 50}; desenhar(true)`);   // até 5% acima: continua verde
+  assert.match(texto(a), /class="caln">50<\/text><text[^>]*class="calr">kcal acima<\/text>/);
+  assert.match(texto(a), /style="stroke:var\(--ok\)"/);
+  a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 400}; desenhar(true)`);
+  assert.match(texto(a), /style="stroke:var\(--pend\)"/);
+});
+test("Calorias · prato da versão anterior vira almoço, cada refeição tem câmera e os dados vão na exportação", () => {
+  const a = novo();
+  a.rodar("S.plano = 'pro'; S.pratoUlt = { d: diaLocal(), itens: [{ nome: 'arroz branco', gramas: 165, g0: 150, kcal0: 190 }] }");
+  a.clicar("ir", { v: "calorias" });
+  assert.equal(a.rodar("S.pratoUlt === undefined"), true);
+  assert.equal(a.rodar("JSON.stringify(calItens(diaLocal()).map(x => [x.nome, gDe(x), kcalDe(x)]))"), JSON.stringify([["arroz branco", 165, 209]]));
+  assert.match(texto(a), /Almoço<\/b><span class="p2">209 kcal<\/span>/);
+  for (const [k, n] of [["cafe", "café da manhã"], ["almoco", "almoço"], ["lanche", "lanche"], ["jantar", "jantar"]])
+    assert.match(texto(a), new RegExp(`data-f="pratofoto" data-ref="${k}" aria-label="Fotografar ${n}"`));
+  assert.equal(a.rodar("[7, 12, 16, 20].map(h => refAgora(h)).join()"), "cafe,almoco,lanche,jantar");
+  assert.equal(a.rodar("JSON.stringify(dadosLegiveis().calorias.dias[diaLocal()])"), JSON.stringify([{ refeicao: "Almoço", alimentos: [{ nome: "arroz branco", gramas: 165, kcal: 209 }] }]));
+  assert.match(a.rodar("JSON.stringify(DOCS.priv)"), /peso, altura, idade e sexo/);
+  a.rodar("S.pratoSemKcal = true; desenhar(true)");
+  assert.doesNotMatch(texto(a), /kcal/);
+  assert.match(texto(a), /As calorias estão escondidas\./);
+  a.rodar("for (let i = 1; i <= 65; i++) S.cal.dias[`2020-01-${String(i).padStart(2, '0')}`] = []; calPoda()");
+  assert.equal(a.rodar("Object.keys(S.cal.dias).length"), 60);
+  assert.equal(a.rodar("!!S.cal.dias[diaLocal()]"), true);
 });
 test("Impacto · fica no Perfil e quem levava à aba Impacto abre o Perfil nessa parte", () => {
   const a = novo();
