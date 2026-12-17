@@ -795,8 +795,10 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .comida-mira.lendo::after{animation:varreduraBarras 1.2s ease-in-out infinite alternate}
 @keyframes varreduraBarras{from{top:8%}to{top:92%}}
 .comida-topo,.comida-base{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.comida-topo{grid-template-columns:minmax(48px,1fr) minmax(0,244px) minmax(48px,1fr)}
-.comida-modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #ffffff30;background:#17171bea;border-radius:16px}
+.comida-topo{grid-template-columns:minmax(48px,1fr) minmax(0,300px) minmax(48px,1fr)}
+.comida-mira.rotulo{width:min(84%,360px);height:min(54%,440px)}
+.comida-mira.rotulo::after{display:none}
+.comida-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #ffffff30;background:#17171bea;border-radius:16px}
 .comida-camera button,.comida-camera .comida-galeria{min-height:48px;color:white;background:#17171be8;border:1px solid #ffffff55;border-radius:99px}
 .comida-modos button{display:grid;grid-template-rows:20px auto;align-content:center;justify-items:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;border:1px solid transparent;border-radius:11px;background:transparent;color:#e2e3e5;font-size:.68rem;font-weight:600;line-height:1.15;text-align:center}
 .comida-modos svg{width:19px;height:19px}
@@ -2750,24 +2752,25 @@ const ALIMENTOS = [
   ["Queijo minas", "1 fatia (30 g)", 30, 79, 1, 5.2, 6]
 ];
 function pratoCameraTela(estado) {
-  const foto = estado.modo === "foto";
+  const foto = estado.modo === "foto", cod = estado.modo === "codigo", rot = estado.modo === "rotulo";
   return `<section class="comida-camera">
     <video id="barra-video" muted playsinline webkit-playsinline autoplay hidden></video>
-    <div id="comida-mira" class="comida-mira" aria-hidden="true" ${foto ? "hidden" : ""}></div>
+    <div id="comida-mira" class="comida-mira${rot ? " rotulo" : ""}" aria-hidden="true" ${foto ? "hidden" : ""}></div>
     <div class="comida-topo">
       <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
       <div class="comida-modos" role="group" aria-label="Modo da câmera">
         <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
-        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${!foto}" aria-label="Ler código de barras">${ic('<path d="M3 6v12M7 6v12m4-12v12m3-12v12m4-12v12m3-12v12"/>')}<span>Código de barras</span></button>
+        <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="Ler rótulo nutricional">${IC_ROTULO}<span>Rótulo</span></button>
+        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${ic('<path d="M3 6v12M7 6v12m4-12v12m3-12v12m4-12v12m3-12v12"/>')}<span>Código de barras</span></button>
       </div>
     </div>
     <div class="comida-centro">
       <p id="barra-status" role="status"></p>
     </div>
     <div class="comida-base">
-      <label class="comida-galeria${T.fotoRecente ? " foto" : ""}${foto ? "" : " off"}">${galeriaMiolo()}<input type="file" accept="image/*" data-f="comida-galeria" ${foto ? "" : "disabled"} aria-label="Usar foto da galeria"></label>
-      <button id="comida-captura" data-a="comidaCapturar" aria-label="Capturar foto" ${foto ? "" : "hidden"} disabled></button>
-      <button id="comida-manual" data-a="barraAbrir" ${foto ? "hidden" : ""}>Digitar código de barras</button>
+      <label class="comida-galeria${T.fotoRecente ? " foto" : ""}${cod ? " off" : ""}">${galeriaMiolo()}<input type="file" accept="image/*" data-f="comida-galeria" ${cod ? "disabled" : ""} aria-label="Usar foto da galeria"></label>
+      <button id="comida-captura" data-a="comidaCapturar" aria-label="${rot ? "Fotografar rótulo" : "Capturar foto"}" ${cod ? "hidden" : ""} disabled></button>
+      <button id="comida-manual" data-a="barraAbrir" ${cod ? "" : "hidden"}>Digitar código de barras</button>
       <button id="comida-flash" data-a="comidaFlash" aria-label="Flash" aria-pressed="false" disabled>${ic('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>')}</button>
     </div>
   </section>`;
@@ -2891,7 +2894,7 @@ const pedeFotoRecente = () => { try { window.ReactNativeWebView?.postMessage(JSO
 /* galeria só na foto do prato; no código de barras fica apagada (sem sumir) */
 function galeriaAtualiza(estado) {
   const g = $(".comida-galeria"), inp = g && g.querySelector("input"); if (!inp) return;
-  const off = estado.modo !== "foto";
+  const off = estado.modo === "codigo";
   g.classList.toggle("off", off); inp.disabled = off;
 }
 /* galeria: no app do celular, abre direto as fotos (sem o menu do iPhone com câmera e arquivos).
@@ -2939,6 +2942,7 @@ async function comidaGaleria(file) {
   const estado = T.barras;
   if (!estado?.modo || !file) return;
   if (estado.modo === "foto") { await pratoArquivo(file, null, estado); return; }
+  if (estado.modo === "rotulo") { await rotuloArquivo(file, estado); return; }
   pararLeitura(estado.camera);
   const leitura = estado.galeria = {};
   const ativa = () => comidaAtiva(estado) && estado.modo === "codigo" && estado.galeria === leitura;
@@ -3066,6 +3070,51 @@ function pratoGuardar(P = T.prato) {
   const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })) };
   if (P.origem) r.origem = P.origem;
   if (i >= 0) L[i] = r; else L.push(r);
+}
+/* ---------- rótulo nutricional: a IA lê a coluna da porção e a pessoa confere antes de salvar ---------- */
+const IC_ROTULO = ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h3m2 0h3"/>');
+const ROTULO_EXEMPLO = { rotulo: true, nome: "Biscoito integral", porcao: 30, unidade: "g", kcal: 128, carb: 20.4, prot: 2.6, gord: 4.1 };
+const ROTULO_QTD = [[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"], [3, "3"]];
+async function rotuloArquivo(file, estado) {
+  if (!file) return;
+  let img;
+  try {
+    const b = await reduzir(file, 1280);
+    img = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+  } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); return; }
+  if (estado && (!comidaAtiva(estado) || estado.modo !== "rotulo")) return;
+  const cap = $("#comida-captura"); if (cap) cap.disabled = true;
+  comidaStatus("Lendo o rótulo…");
+  const exemplo = !PRATO_URL;
+  let o = null, aviso = "";
+  try {
+    if (exemplo) { await new Promise(r => setTimeout(r, 900)); o = ROTULO_EXEMPLO; }
+    else {
+      const r = await fetch(new URL("/rotulo", PRATO_URL).href, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img, aparelho: aparelhoId() }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.rotulo) o = j;
+      else aviso = r.status === 429 ? "Você já leu os rótulos de hoje. Preencha os valores olhando a embalagem."
+        : r.status === 503 ? "A leitura de rótulos atingiu o limite de hoje. Preencha os valores olhando a embalagem."
+        : r.ok ? "Não achei a tabela nutricional na foto. Preencha os valores olhando a embalagem."
+        : "A leitura falhou. Preencha os valores olhando a embalagem.";
+    }
+  } catch (e) { aviso = "Sem conexão com o servidor. Preencha os valores olhando a embalagem."; }
+  if (estado && !comidaAtiva(estado)) return;
+  barraFechar();
+  rotuloConferir(o || {}, aviso, exemplo);
+}
+function rotuloConferir(o, aviso = "", exemplo = false) {
+  const v = x => x === undefined || x === null ? "" : String(x).replace(".", ",");
+  const campo = (id, rot, val, modo = "decimal") => `<div><label class="rot" for="${id}">${rot}</label><input id="${id}" class="campo" data-f="rotc" inputmode="${modo}" autocomplete="off" value="${esc(v(val))}"></div>`;
+  abrir("Confira o rótulo", `${aviso ? `<p class="nota mt" role="alert">${aviso}</p>` : exemplo ? '<p class="nota mt">Exemplo: a leitura de rótulos ainda não está ligada nesta versão.</p>' : '<p class="s p2 mt">Confira com a embalagem antes de salvar.</p>'}
+    <label class="rot" for="rnome">Nome do produto</label><input id="rnome" class="campo" data-f="rotc" maxlength="40" autocomplete="off" placeholder="Ex.: biscoito integral" value="${esc(o.nome || "")}">
+    <h3 class="mt2">Por porção, como na tabela</h3>
+    <div class="avn">${campo("rporcao", "Porção", o.porcao)}<div><label class="rot" for="runid">Medida</label><select id="runid" class="campo">${["g", "mL"].map(u => `<option${(o.unidade || "g") === u ? " selected" : ""}>${u}</option>`).join("")}</select></div>
+      ${campo("rkcal", "Calorias (kcal)", o.kcal)}${campo("rcarb", "Carboidratos (g)", o.carb)}${campo("rprot", "Proteínas (g)", o.prot)}${campo("rgord", "Gorduras (g)", o.gord)}</div>
+    <fieldset class="calop mt2"><legend class="rot">Quantas porções você comeu?</legend>${ROTULO_QTD.map(([q, l]) => `<label><input type="radio" name="rqtd" value="${q}"${q === 1 ? " checked" : ""}>${l}</label>`).join("")}</fieldset>
+    <label class="rot" for="rref">Refeição</label><select id="rref" class="campo">${REFS.map(([k, n]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${n}</option>`).join("")}</select>
+    <p id="rerr" class="erro" role="alert" hidden></p>
+    <div class="acbot mt2"><button class="btn" data-a="rotuloSalvar">Registrar comida</button><button class="btn b2" data-a="pratoCamera" data-modo="rotulo">Tirar outra foto</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`);
 }
 async function pratoArquivo(file, ref, estado) {
   if (!file) return;
@@ -4978,31 +5027,34 @@ const AC = {
   acVer(d) { S.acItem = d.v; AC.acOpen(); },
   pratoCamera(d = {}) {
     barraFechar();
-    const estado = T.barras = { codigo: "", modo: d.modo === "codigo" || !pratoRestam() ? "codigo" : "foto" };
-    abrir("Fotografar comida / código de barras", pratoCameraTela(estado));
+    const estado = T.barras = { codigo: "", modo: d.modo === "codigo" || d.modo === "rotulo" ? d.modo : pratoRestam() ? "foto" : "codigo" };
+    abrir("Fotografar comida, rótulo ou código de barras", pratoCameraTela(estado));
     comidaAbrirCamera(estado);
   },
   comidaModo(d) {
     const estado = T.barras;
-    if (!estado?.modo || estado.modo === d.v || (d.v === "foto" && !pratoRestam())) return;
+    if (!estado?.modo || estado.modo === d.v || !["foto", "codigo", "rotulo"].includes(d.v) || (d.v === "foto" && !pratoRestam())) return;
     estado.modo = d.v; estado.galeria = null;
     pararLeitura(estado.camera);
-    const foto = estado.modo === "foto";
+    const foto = estado.modo === "foto", cod = estado.modo === "codigo", rot = estado.modo === "rotulo";
     $("#comida-foto").setAttribute("aria-pressed", String(foto));
-    $("#comida-codigo").setAttribute("aria-pressed", String(!foto));
-    $("#comida-manual").hidden = foto;
+    $("#comida-rotulo").setAttribute("aria-pressed", String(rot));
+    $("#comida-codigo").setAttribute("aria-pressed", String(cod));
+    $("#comida-manual").hidden = !cod;
     $("#comida-mira").hidden = foto;
-    $("#comida-captura").hidden = !foto;
+    $("#comida-mira").classList.toggle("rotulo", rot);
+    $("#comida-captura").hidden = cod;
+    $("#comida-captura").setAttribute("aria-label", rot ? "Fotografar rótulo" : "Capturar foto");
     galeriaAtualiza(estado);
     if (estado.camera?.pronta) { comidaStatus(""); comidaLer(estado); }
   },
   comidaCapturar() {
     const estado = T.barras, camera = estado?.camera;
-    if (!camera?.pronta || estado.modo !== "foto") return;
-    const { video } = camera;
+    if (!camera?.pronta || estado.modo === "codigo") return;
+    const { video } = camera, rot = estado.modo === "rotulo";
     if (!video.videoWidth || !video.videoHeight) return;
     const canvas = document.createElement("canvas");
-    const escala = Math.min(1, 768 / Math.max(video.videoWidth, video.videoHeight));
+    const escala = Math.min(1, (rot ? 1280 : 768) / Math.max(video.videoWidth, video.videoHeight));
     canvas.width = Math.max(1, Math.round(video.videoWidth * escala));
     canvas.height = Math.max(1, Math.round(video.videoHeight * escala));
     canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -5011,6 +5063,7 @@ const AC = {
     canvas.toBlob(async foto => {
       if (!comidaAtiva(estado)) return;
       if (foto && estado.modo === "foto") await pratoArquivo(foto, null, estado);
+      else if (foto && estado.modo === "rotulo") await rotuloArquivo(foto, estado);
       if (comidaAtiva(estado)) {
         botao.disabled = false;
         if (!foto) comidaStatus("Não foi possível capturar a foto. Tente de novo.");
@@ -5081,6 +5134,20 @@ const AC = {
     abrir(`Adicionar ${a[0].toLowerCase()}`, `<p class="s p2 mt">${a[1]}${S.pratoSemKcal ? "" : ` · ${a[3]} kcal`}</p>
       <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}" data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>agora</small>' : ""}</button>`).join("")}</div>
       <button class="btn b2 mt2" data-a="fechar">Cancelar</button>`);
+  },
+  rotuloSalvar() {
+    const tx = id => String((dlg.querySelector("#" + id) || {}).value || "").trim(), n = id => tx(id) === "" ? NaN : Number(tx(id).replace(",", "."));
+    const nome = tx("rnome"), porcao = n("rporcao"), kcal = n("rkcal"), mac = ["rcarb", "rprot", "rgord"].map(id => tx(id) === "" ? 0 : n(id));
+    const qtd = Number((dlg.querySelector('input[name="rqtd"]:checked') || {}).value) || 1, ref = tx("rref"), unid = tx("runid") === "mL" ? "mL" : "g";
+    const erro = !nome ? ["rnome", "Escreva o nome do produto."]
+      : !(porcao > 0 && porcao <= 2000) ? ["rporcao", "Porção entre 1 e 2.000."]
+      : !(kcal >= 0 && kcal <= 3000) ? ["rkcal", "Calorias da porção entre 0 e 3.000."]
+      : mac.findIndex(m => !(m >= 0 && m <= 500)) >= 0 ? [["rcarb", "rprot", "rgord"][mac.findIndex(m => !(m >= 0 && m <= 500))], "Macros entre 0 e 500 g."] : null;
+    if (erro) { const p = dlg.querySelector("#rerr"); p.textContent = erro[1]; p.hidden = false; dlg.querySelector("#" + erro[0]).focus(); dizer(erro[1]); return; }
+    const k = REFS.some(([r]) => r === ref) ? ref : refAgora();
+    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    pratoGuardar({ dia: diaLocal(), id, ref: k, origem: "rotulo", itens: [{ nome: nome.slice(0, 40), ...(unid === "mL" ? { unidade: "mL" } : {}), g0: porcao, kcal0: kcal, c0: mac[0], p0: mac[1], gd0: mac[2], por: qtd }] });
+    calPoda(); fechaE(); desenhar(); toast(`${nome} entrou ${refNa(k)}`);
   },
   calAvulsoRef(d) {
     const a = ALIMENTOS[+d.v]; if (!a || !REFS.some(([k]) => k === d.ref)) return;
@@ -5305,6 +5372,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => {
   const k = e.target.dataset.k, f = e.target.dataset.f;
   if (f === "calbusca") calFiltra(e.target.value);
+  if (f === "rotc") { const p = $("#rerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if (f === "calc") { const p = $("#calerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if ((k === "kg" || k === "reps") && S.wk && e.target.dataset.e !== undefined) {
     const entrada = e.target, serie = S.wk.ser[+entrada.dataset.e][+entrada.dataset.i];
