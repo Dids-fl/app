@@ -1654,7 +1654,7 @@ test("Foto do prato · pede consentimento, mostra alimentos, porção em toques 
   a.clicar("pratoBack");
   assert.equal(a.rodar("S.tela"), "calorias");
   const c = texto(a);
-  assert.match(c, /class="caln">551<\/text><text[^>]*class="calr">kcal hoje<\/text>/);
+  assert.match(c, /class="caln"[^>]*>551<\/text><text[^>]*class="calr">kcal hoje<\/text>/);
   assert.match(c, /2 de 3 fotos disponíveis hoje/);
   a.clicar("ir", { v: "perfil" });
   a.clicar("psAbre", { v: "calorias" });
@@ -1779,7 +1779,7 @@ test("Calorias · áudio transcreve para o mesmo campo editável", () => {
   assert.equal(a.rodar("T.voz"), null);
 });
 
-test("Calorias · meta pela conta de Mifflin-St Jeor, treinos do Pote somam metade do gasto e o prato mostra o que falta", () => {
+test("Calorias · meta inclui metade do gasto do treino e vira denominador do anel", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });
   a.clicar("ir", { v: "perfil" });
@@ -1811,15 +1811,23 @@ test("Calorias · meta pela conta de Mifflin-St Jeor, treinos do Pote somam meta
   a.rodar("S.cal.dias[diaLocal()] = [{ id: 'x', ref: 'cafe', itens: [{ nome: 'pão com ovo', g0: 100, kcal0: 300, c0: 30, p0: 12, gd0: 10, por: 1 }] }]; desenhar(true)");
   const meta = a.rodar("calMeta() + calTreino()"), f = n => a.rodar(`fmtK(${n})`);
   let c = texto(a);
-  assert.match(c, new RegExp(`class="caln">${f(meta - 300)}</text><text[^>]*class="calr">kcal livres</text>`));
+  assert.match(c, /class="caln"[^>]*>300<tspan[^>]*>kcal<\/tspan><\/text>\s*<line[^>]*class="calfracao-linha"/);
+  assert.match(c, new RegExp(`class="calfracao-meta"[^>]*>${f(meta).replace(".", "\\.")}<tspan[^>]*>kcal</tspan>`));
+  const vazio = a.rodar(`calAnel(0, ${meta})`);
+  assert.match(vazio, /class="caln"[^>]*>0<tspan[^>]*>kcal/);
+  assert.doesNotMatch(vazio, /class="calarc"/);
+  assert.match(a.rodar("calAnel(300, 0)"), /class="calr">kcal hoje/);
   assert.match(c, new RegExp(`300 comidas · meta ${f(meta)} · \\+${f(a.rodar("calTreino()"))} do treino`));
   assert.match(c, /<b>12<\/b><small> \/ 104 g<\/small><\/span><span class="calmacro-nome">Proteínas[^]*<b>30<\/b><small> \/ 260 g<\/small><\/span><span class="calmacro-nome">Carboidratos[^]*<b>10<\/b><small> \/ 69 g<\/small><\/span><span class="calmacro-nome">Gorduras/);
-  assert.match(c, /style="stroke:var\(--ok\)"/);
-  a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 50}; desenhar(true)`);   // até 5% acima: continua verde
-  assert.match(texto(a), /class="caln">50<\/text><text[^>]*class="calr">kcal acima<\/text>/);
-  assert.match(texto(a), /style="stroke:var\(--ok\)"/);
-  a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 400}; desenhar(true)`);
-  assert.match(texto(a), /style="stroke:var\(--pend\)"/);
+  assert.match(c, /class="calarc"[^>]*r="64"[^>]*stroke="var\(--ok\)"[^>]*stroke-dasharray=/);
+  a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 50}; desenhar(true)`);
+  c = texto(a);
+  assert.match(c, new RegExp(`class="caln"[^>]*>${f(meta + 50).replace(".", "\\.")}<tspan[^>]*>kcal`));
+  const voltas = [...c.matchAll(/<circle class="calarc"[^>]*>/g)].map(m => m[0]);
+  assert.equal(voltas.length, 2);
+  assert.match(voltas[0], /r="64"[^>]*stroke="var\(--ok\)"/);
+  assert.doesNotMatch(voltas[0], /stroke-dasharray/);
+  assert.match(voltas[1], /r="54"[^>]*78%[^>]*stroke-dasharray=/);
 });
 test("Calorias · macros exibem registrado e meta ao lado e preservam voltas completas", () => {
   const a = novo();

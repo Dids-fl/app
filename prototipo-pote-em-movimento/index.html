@@ -835,10 +835,13 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calmacro-valor,.calmacro-nome{display:block;font-size:var(--t-s)}
 .calmacro-valor{font-variant-numeric:tabular-nums}
 .calmacro-valor small,.calmacro-nome{color:var(--txt2);font-size:var(--t-xs)}
-.caltr{fill:none;stroke:var(--suave);stroke-width:14}.calarc{fill:none;stroke-width:14;stroke-linecap:round}
+.caltr{fill:none;stroke:var(--suave);stroke-width:14}.calarc{fill:none;stroke-linecap:round}
 .calbo{fill:var(--sup);stroke:var(--bfun);stroke-width:1.5}
 .caln{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:36px;fill:var(--txt);text-anchor:middle}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}
+.calfracao-linha{stroke:var(--bfun);stroke-width:1}
+.calfracao-meta{font-family:var(--f-placar);font-weight:var(--p-placar);fill:var(--txt2);text-anchor:middle}
+.calfracao-unidade{font:500 11px system-ui,sans-serif}
 .calsub{text-align:center}
 .calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
 .calrefeicoes details{margin-top:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
@@ -2976,16 +2979,19 @@ const calMacTx = itens => { const [c, p, g] = calMacros(itens);
   return `<p class="calmac"><span><i style="background:var(--pote)"></i>Carbo ${c} g</span><span><i style="background:var(--calor)"></i>Prot ${p} g</span><span><i style="background:var(--dado)"></i>Gord ${g} g</span></p>`; };
 // Cada volta ocupa um raio próprio para manter a cor das voltas já completas.
 const CAL_VOLTAS = [[21, 4, 100], [16, 3, 78], [11.5, 3, 61], [7, 3, 47], [2.5, 2, 36]];
-function calMacroAnel(gramas, referencia) {
-  const voltas = gramas / referencia;
-  const arcos = CAL_VOLTAS.map(([raio, largura, cor], i) => {
+const CAL_VOLTAS_KCAL = [[64, 14, 100], [54, 4, 78], [49, 3, 61], [45, 2, 47]];
+function calArcos(voltas, aneis, centro, cor, classe) {
+  const arcos = aneis.map(([raio, largura, tom], i) => {
     const p = Math.min(100, Math.max(0, (voltas - i) * 100));
-    const tinta = i ? `color-mix(in srgb,var(--macro-cor) ${cor}%,#000)` : "var(--macro-cor)";
-    return p > 0 ? `<circle class="calmacro-volta" cx="24" cy="24" r="${raio}" stroke-width="${largura}" stroke="${tinta}" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
+    const tinta = i ? `color-mix(in srgb,${cor} ${tom}%,#000)` : cor;
+    return p > 0 ? `<circle class="${classe}" cx="${centro}" cy="${centro}" r="${raio}" stroke-width="${largura}" stroke="${tinta}" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
   }).join("");
+  return `<g transform="rotate(-90 ${centro} ${centro})">${arcos}</g>`;
+}
+function calMacroAnel(gramas, referencia) {
   return `<svg class="calmacro-anel" viewBox="0 0 48 48" aria-hidden="true">
     <circle class="calmacro-trilho" cx="24" cy="24" r="21" stroke-width="4"/>
-    <g transform="rotate(-90 24 24)">${arcos}</g>
+    ${calArcos(gramas / referencia, CAL_VOLTAS, 24, "var(--macro-cor)", "calmacro-volta")}
   </svg>`;
 }
 function calMacroCirculos(itens, meta) {
@@ -2997,14 +3003,21 @@ function calMacroCirculos(itens, meta) {
     return `<li>${calMacroAnel(gramas, referencia)}<span class="calmacro-texto"><span class="calmacro-valor"><b>${fmtK(gramas)}</b><small> / ${fmtK(referencia)} g</small></span><span class="calmacro-nome">${nome}</span></span></li>`;
   }).join("")}</ul>`;
 }
-/* o prato que enche: a borda é o anel do dia e o miolo mostra o que falta */
+/* O anel cresce pelo que foi registrado no dia. */
 function calAnel(comido, meta) {
-  const R = 64, C = 2 * Math.PI * R;
-  const d = meta - comido, acima = meta && d < 0, num = !meta ? comido : Math.abs(d);
-  const rot = !meta ? "kcal hoje" : acima ? "kcal acima" : "kcal livres", p = meta ? Math.min(1, comido / meta) : 0;
-  const cor = acima && comido > meta * 1.05 ? "var(--pend)" : "var(--ok)";
-  const tx = !meta ? `${fmtK(comido)} kcal hoje.` : `${fmtK(num)} ${rot}. Comeu ${fmtK(comido)} de ${fmtK(meta)}.`;
-  return `<div class="calanel"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" class="caltr"/>${p > 0 ? `<circle cx="80" cy="80" r="${R}" class="calarc" style="stroke:${cor}" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>` : ""}<circle cx="80" cy="80" r="46" class="calbo"/><text x="80" y="84" class="caln">${fmtK(num)}</text><text x="80" y="104" class="calr">${rot}</text></svg><p class="sr">${tx}</p></div>`;
+  const total = fmtK(comido), alvo = fmtK(meta);
+  const txt = meta ? `${total} kcal registradas de uma meta de ${alvo} kcal.` : `${total} kcal hoje.`;
+  const fonte = (valor, maior) => Math.min(maior, Math.floor(120 / Math.max(4, valor.length)));
+  const miolo = meta ? `
+    <text x="80" y="75" class="caln" style="font-size:${fonte(total, 30)}px">${total}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>
+    <line x1="52" x2="108" y1="83" y2="83" class="calfracao-linha"/>
+    <text x="80" y="103" class="calfracao-meta" style="font-size:${fonte(alvo, 20)}px">${alvo}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>`
+    : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">kcal hoje</text>`;
+  return `<div class="calanel"><svg viewBox="0 0 160 160" aria-hidden="true">
+    <circle cx="80" cy="80" r="64" class="caltr"/>
+    ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--ok)", "calarc") : ""}
+    <circle cx="80" cy="80" r="42" class="calbo"/>${miolo}
+  </svg><p class="sr">${txt}</p></div>`;
 }
 const refRegistros = (ref, regs = calRegs()) => regs.filter(r => r.ref === ref);
 const refNomeCartao = ref => ref === "lanche" ? "Refeição livre" : refNome(ref);
