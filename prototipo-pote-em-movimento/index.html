@@ -732,7 +732,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
 .calresumo{
   --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;--cal-macro-centro:var(--cinza-200);
-  display:grid;grid-template-columns:minmax(0,176px) minmax(0,max-content);justify-content:center;align-items:center;
+  display:grid;grid-template-columns:minmax(0,176px) max-content;justify-content:center;align-items:center;
   column-gap:clamp(12px,4%,16px);max-width:340px;margin:var(--e3) auto var(--e1);
   /* anel um pouco para a esquerda */
   padding-inline-end:24px
@@ -4093,7 +4093,7 @@ function desenhar(topo) {
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
     + (modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
-  const semTopo = !qz && S.tela === "inicio";
+  const semTopo = !qz && (S.tela === "inicio" || S.tela === "calorias");
   $("#app").classList.toggle("sem-topo", semTopo);
   $("#cenario").innerHTML = semTopo ? "" : faixa;
   const mes = !qz && precisaDiasMes();

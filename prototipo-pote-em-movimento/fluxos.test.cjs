@@ -1971,3 +1971,10 @@ test("Calorias · rótulo nutricional: a câmera tem o modo Rótulo e a conferê
   assert.match(r, /"origem":"rotulo"/);
   assert.match(r, /"g0":30,"kcal0":128,"c0":20.4,"p0":2.6,"gd0":4.1,"por":2/);
 });
+test("Calorias · sem a faixa do topo, como no Início", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  assert.equal(a.no("#cenario").innerHTML, "");
+  a.clicar("ir", { v: "perfil" });
+  assert.match(a.no("#cenario").innerHTML, /dia simulado/);
+});
