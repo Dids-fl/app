@@ -714,7 +714,32 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
 .acbot{display:grid;gap:var(--e2)}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
-.calanel{display:grid;place-items:center;margin:var(--e3) 0 var(--e1)}.calanel svg{width:188px;height:188px}
+.calresumo{
+  --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;--cal-macro-centro:var(--cinza-200);
+  display:grid;grid-template-columns:minmax(0,176px) minmax(0,max-content);justify-content:center;align-items:center;
+  column-gap:clamp(12px,4%,16px);max-width:340px;margin:var(--e3) auto var(--e1);
+  /* Compensa o peso visual do anel maior à esquerda. */
+  padding-inline-start:12px
+}
+:root[data-tema=escuro] .calresumo{--cal-carbo:#60a5fa;--cal-prot:var(--vermelho-400);--cal-gord:var(--ambar-400);--cal-macro-centro:var(--sup)}
+.calanel{display:grid;place-items:center;min-width:0}
+.calanel svg{display:block;width:min(100%,176px);height:auto}
+.calmacro-lista{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.calmacro-lista li{display:flex;align-items:center;gap:var(--e2);min-width:0}
+.calmacro-lista li:nth-child(1){--macro-cor:var(--cal-prot)}
+.calmacro-lista li:nth-child(2){--macro-cor:var(--cal-carbo)}
+.calmacro-lista li:nth-child(3){--macro-cor:var(--cal-gord)}
+.calmacro-valor{
+  display:flex;align-items:center;justify-content:center;gap:0.2em;white-space:nowrap;flex:none;width:48px;aspect-ratio:1;
+  --macro-trilho:color-mix(in srgb,var(--macro-cor) 22%,var(--sup));
+  border:4px solid transparent;border-radius:50%;
+  background:linear-gradient(var(--cal-macro-centro),var(--cal-macro-centro)) padding-box,
+    conic-gradient(var(--macro-cor) var(--macro-progresso),var(--macro-trilho) 0) border-box;
+  box-shadow:inset 0 0 0 2px var(--fundo),inset 0 0 0 3px var(--bfun);
+  color:var(--txt);font-size:var(--t-xs);line-height:1.05;font-variant-numeric:tabular-nums
+}
+.calmacro-valor b{font-size:var(--t-s)}
+.calmacro-nome{color:var(--txt);font-size:var(--t-s);line-height:1.2;overflow-wrap:anywhere}
 .caltr{fill:none;stroke:var(--suave);stroke-width:14}.calarc{fill:none;stroke-width:14;stroke-linecap:round}
 .calbo{fill:var(--sup);stroke:var(--bfun);stroke-width:1.5}
 .caln{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:36px;fill:var(--txt);text-anchor:middle}
@@ -727,7 +752,43 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calref li{border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup);padding:var(--e1) var(--e1) var(--e1) var(--e3)}
 .calrh{display:flex;align-items:center;gap:var(--e2);min-height:48px}.calrh svg{width:22px;height:22px;flex:none;color:var(--ok)}
 .calrh b{flex:1;min-width:0}.calrh .p2{font-size:var(--t-s);white-space:nowrap}
-.calcam{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--bfun);color:var(--txt)}.calrh .calcam svg{color:var(--txt)}
+.caldesc-entrada{display:flex;gap:var(--e2);align-items:flex-start}
+.caldesc-entrada textarea{min-width:0;min-height:76px;resize:vertical}
+.caldesc-entrada button{flex:none}
+#dlg:has(.comida-camera){inset:0;margin:auto;height:100dvh;max-height:100dvh;padding:0;overflow:hidden;border-radius:0;background:#151517;color:white;animation:none}
+#dlg:has(.comida-camera)>#dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.comida-camera{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.comida-camera video,.comida-camera::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.comida-camera::before{content:"";z-index:-1;background:linear-gradient(#000b,transparent 28%,transparent 55%,#000c);pointer-events:none}
+.comida-camera:has(.comida-mira:not([hidden]))::before{background:none}
+.comida-mira{position:absolute;left:50%;top:50%;width:min(78%,340px);height:clamp(86px,19%,142px);transform:translate(-50%,-50%);z-index:-1;pointer-events:none;box-shadow:0 0 0 100vmax #242529b8;outline:2px solid white;border-radius:16px;overflow:hidden}
+.comida-mira::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ff5363;box-shadow:0 0 4px 1px #ff3547,0 0 12px 2px #ff3547b3,0 0 22px #ff354780;transform:translateY(-50%)}
+.comida-mira.lendo::after{animation:varreduraBarras 1.2s ease-in-out infinite alternate}
+@keyframes varreduraBarras{from{top:8%}to{top:92%}}
+@media (prefers-reduced-motion:reduce){.comida-mira.lendo::after{animation:none}}
+.comida-topo,.comida-base{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.comida-topo{grid-template-columns:minmax(48px,1fr) minmax(0,244px) minmax(48px,1fr)}
+.comida-modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #ffffff30;background:#17171bea;border-radius:16px}
+.comida-camera button,.comida-camera .comida-galeria{min-height:48px;color:white;background:#17171be8;border:1px solid #ffffff55;border-radius:99px}
+.comida-modos button{display:grid;grid-template-rows:20px auto;align-content:center;justify-items:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;border:1px solid transparent;border-radius:11px;background:transparent;color:#e2e3e5;font-size:.68rem;font-weight:600;line-height:1.15;text-align:center}
+.comida-modos svg{width:19px;height:19px}
+.comida-modos button[aria-pressed=true]{border-color:#a3e63570;background:#27351d;color:#c1f566}
+.comida-base button[aria-pressed=true]{background:#a3e635;color:#151517}
+.comida-camera button:disabled{opacity:.55}
+.comida-fechar,.comida-base button,.comida-galeria{display:grid;place-items:center;min-width:48px;justify-self:start}
+.comida-base{min-height:68px}
+.comida-base #comida-flash{grid-column:3;justify-self:end}
+.comida-base #comida-captura,.comida-base #comida-manual{grid-column:2;justify-self:center}
+.comida-base button[hidden]{display:none}
+.comida-galeria{position:relative;overflow:hidden}
+.comida-galeria input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.comida-galeria:focus-within{outline:2px solid white;outline-offset:3px}
+.comida-base #comida-captura{width:68px;height:68px;border:3px solid white}
+#comida-captura::after{content:"";width:50px;height:50px;background:white;border-radius:50%}
+.comida-centro{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:12px 0;text-align:center}
+.comida-centro>#barra-status:empty{display:none}
+#barra-status{max-width:30ch;padding:6px 10px;border-radius:12px;background:#17171be8;font-size:.85rem}
+#comida-manual{padding:0 14px}
 .calit{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);width:100%;min-height:48px;padding:var(--e1) var(--e2) var(--e1) 0;text-align:left;color:var(--txt2);font-size:var(--t-s);border-top:1px solid var(--borda)}
 .calit svg{width:18px;height:18px;flex:none}
 .prpor{grid-column:1/-1;display:flex;gap:var(--e1)}
@@ -875,6 +936,7 @@ const km2 = m => (m / 1000).toFixed(2).replace(".", ",");
 const mmss = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
 const qs = new URLSearchParams(location.search), temaFixo = qs.get("tema");
 const modoDemo = ["exemplo", "cadastro"].includes(qs.get("demo")) ? qs.get("demo") : "";
+document.body.classList.toggle("moldura-demo", self === top && (!!modoDemo || qs.has("lado")));
 const chaveNoModo = nome => modoDemo ? nome + "-demo-" + modoDemo : nome;
 const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /* base de exercícios (para os exercícios possíveis em cada equipamento da Minha Academia) */
@@ -936,7 +998,6 @@ const GLOSSARIO = {
 /* treinos de novembro antes de hoje; cada um guarda a ONG do momento */
 /* a conta de exemplo tem 6 de cada uma das 7 atividades por semana em todo o mês de novembro (42):
    na semana até 01/11 fez as 42; na semana até 08/11 fez 40 (faltou 1 de natação e 1 de dança, e a proteção de sequência cobriu);
-document.body.classList.toggle("moldura-demo", self === top && (!!modoDemo || qs.has("lado")));
    na semana atual, segue o mesmo ritmo (6 por dia) nos dias antes de hoje, conforme o dia escolhido em ?hoje */
 const SEM_ATUAL = new Set(Array.from({ length: 7 }, (_, i) => `${dd(9 + i)}/11`));
 const FEITOS = (() => {
@@ -2114,7 +2175,7 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
-const PSEC = { plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde" };
+const PSEC = { plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano], px = S.prox.x || {}, tot = qTot(S.prox), err = totalErr(tot);
   const sec = {
@@ -2142,6 +2203,7 @@ function perfil() {
     tom: () => `${radios("tom", [["debochado", "Debochado", FALAS.inicio[0]], ["leve", "Leve", FALAS.inicio[1]], ["neutro", "Neutro", FALAS.inicio[2]]], S.tom)}
     <p class="s p2 mt">Saúde, dinheiro e erros usam sempre texto neutro.</p>`,
     tema: () => `${radios("tema", [["sistema", "Igual ao celular"], ["claro", "Claro"], ["escuro", "Escuro"]], S.tema)}`,
+    calorias: () => calPreferencias(),
     time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt" data-a="trocaOng">Trocar de ONG</button>`,
     saude: () => `<p class="mt">${S.saude ? `Limitações: <b>${S.saude.lim.join(", ")}</b>. Autorizado em ${S.saude.em}. A revisão da ficha está ativa antes de cada treino.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar a ficha e escolher o que incluir em cada sessão."}</p>
     ${["joelho", "ombro", "lombar"].some(l => !S.saude?.lim.includes(l)) ? `<h3 class="mt2">Adicionar limitação</h3><p class="s p2">Ao tocar, a limitação fica guardada só neste aparelho e a revisão da ficha passa a valer.</p>
@@ -2160,7 +2222,8 @@ function perfil() {
     ${lin("pausa", S.pausa ? "Ligada" : "Desligada", S.pausa ? "Os alarmes estão parados." : "Para doença, lesão ou viagem.")}</section>
   <section class="resumo"><h2>Preferências</h2>
     ${lin("tom", tomL)}
-    ${lin("tema", temaL)}</section>
+    ${lin("tema", temaL)}
+    ${lin("calorias", calMeta() ? `Meta de ${fmtK(calMeta())} kcal` : "Meta e registros de comida")}</section>
   <section class="resumo"><h2>ONG e privacidade</h2>
     ${lin("time", ONGS[S.ong].nome, ONGS[S.ong].causa)}
     ${lin("saude", S.saude ? "Guardados" : "Nenhum guardado", S.saude ? `Autorizado em ${S.saude.em}.` : "Permitem revisar a ficha antes de começar.")}
@@ -2192,7 +2255,8 @@ const dadosLegiveis = () => {
       ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
     meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => itInfo(t.pk, it).nome) })),
     dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
-    calorias: S.cal ? { dadosDaMeta: S.cal.perfil || null, metaPorDia: calMeta() || null, dias: Object.fromEntries(Object.entries(S.cal.dias || {}).map(([d, L]) => [d, L.map(r => ({ refeicao: refNome(r.ref), alimentos: r.itens.map(x => ({ nome: x.nome, gramas: gDe(x), kcal: kcalDe(x) })) }))])) } : null,
+    calorias: S.cal ? { dadosDaMeta: S.cal.perfil || null, metaPorDia: calMeta() || null, dias: Object.fromEntries(Object.entries(S.cal.dias || {}).map(([d, L]) => [d, L.map(r => ({ refeicao: refNome(r.ref), alimentos: r.itens.map(x => ({ nome: x.nome, ...(x.unidade === "mL" ? { mililitros: gDe(x) } : { gramas: gDe(x) }), kcal: kcalDe(x),
+      ...(x.codigo ? { codigoDeBarras: x.codigo, fonte: "Open Food Facts" } : {}) })) }))])) } : null,
     preferencias: { tomDoPorquinho: S.tom, aparencia: S.tema, pausa: S.pausa || null }
   };
 };
@@ -2578,6 +2642,17 @@ function calTreino() {
 }
 const calMacTx = itens => { const [c, p, g] = calMacros(itens);
   return `<p class="calmac"><span><i style="background:var(--pote)"></i>Carbo ${c} g</span><span><i style="background:var(--calor)"></i>Prot ${p} g</span><span><i style="background:var(--dado)"></i>Gord ${g} g</span></p>`; };
+function calMacroCirculos(itens, meta) {
+  // Escalas dos anéis. Sem meta cadastrada, o painel usa 2.000 kcal como referência visual.
+  const escala = meta || 2000;
+  const [carbo, proteina, gordura] = calMacros(itens);
+  const macros = [["Proteínas", proteina, 0.2, 4], ["Carboidratos", carbo, 0.5, 4], ["Gorduras", gordura, 0.3, 9]];
+  return `<ul class="calmacro-lista" aria-label="Macronutrientes de hoje">${macros.map(([nome, gramas, parte, kcalPorGrama]) => {
+    const referencia = Math.round(escala * parte / kcalPorGrama);
+    const progresso = Math.min(100, gramas / referencia * 100).toFixed(2);
+    return `<li style="--macro-progresso:${progresso}%"><span class="calmacro-valor"><b>${fmtK(gramas)}</b> g</span><span class="calmacro-nome">${nome}</span><span class="sr">. Referência do anel: ${fmtK(referencia)} g.</span></li>`;
+  }).join("")}</ul>`;
+}
 /* o prato que enche: a borda é o anel do dia e o miolo mostra o que falta */
 function calAnel(comido, meta) {
   const R = 64, C = 2 * Math.PI * R;
@@ -2590,17 +2665,239 @@ function calAnel(comido, meta) {
 function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto" : "fotos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
-  const cam = (k, n) => `<label class="calcam filebtn">${I.camera}<input type="file" accept="image/*" capture="environment" data-f="pratofoto" data-ref="${k}" aria-label="Fotografar ${n.toLowerCase()}"></label>`;
-  const resumo = sem ? `<p class="nota mt2">As calorias estão escondidas.</p><div class="acbot mt"><button class="btn b2" data-a="pratoKcal">Mostrar as calorias</button></div>`
-    : `${calAnel(comido, meta)}<p class="s p2 calsub">${meta ? `${fmtK(comido)} comidas · meta ${fmtK(meta)}${tr ? ` · +${fmtK(tr)} do treino` : ""}` : "Calcule a meta para ver quanto falta."}</p>${itens.length ? calMacTx(itens) : ""}`;
+  const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
+    : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>
+      <p class="s p2 calsub">${meta ? `${fmtK(comido)} comidas · meta ${fmtK(meta)}${tr ? ` · +${fmtK(tr)} do treino` : ""}` : "Ajuste sua meta em Perfil para ver quanto falta."}</p>`;
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
-    ${r > 0 ? `<div class="acbot mt2"><label class="btn ic filebtn">${I.camera}Fotografar prato<input type="file" accept="image/*" capture="environment" data-f="pratofoto" aria-label="Fotografar prato"></label></div>`
-      : `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>`}
-    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
-    <section class="mt2" aria-labelledby="refh"><h2 id="refh">Refeições</h2><ul class="calref">${REFS.map(([k, n, icn]) => { const rs = regs.filter(x => x.ref === k);
-      return `<li><div class="calrh">${I[icn]}<b>${n}</b>${sem ? "" : `<span class="p2">${fmtK(pratoKcal(rs.flatMap(x => x.itens)))} kcal</span>`}${r > 0 ? cam(k, n) : ""}</div>${rs.map(x => `<button class="calit" data-a="pratoVer" data-v="${x.id}"><span>${esc(x.itens.map(i => i.nome).join(", "))}</span>${I.seta}</button>`).join("")}</li>`; }).join("")}</ul></section>
-    ${base || !sem ? `<div class="acbot mt2"><button class="btn b2" data-a="calMetaAbrir">${base ? "Ajustar meta" : "Calcular minha meta"}</button></div>` : ""}`;
+    <div class="acbot mt2">
+      <button class="btn ic" data-a="pratoCamera">${I.camera}Fotografar comida / código de barras</button>
+      <button class="btn ic" data-a="pratoDescrever">${I.teclado}Descrever uma comida em texto</button>
+      <button class="btn ic" data-a="pratoDescrever" data-voz="1">${I.mic}Descrever uma comida em áudio</button>
+    </div>
+    ${r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
+    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>`;
+}
+function pratoCameraTela(estado) {
+  const foto = estado.modo === "foto";
+  return `<section class="comida-camera">
+    <video id="barra-video" muted playsinline hidden></video>
+    <div id="comida-mira" class="comida-mira" aria-hidden="true" ${foto ? "hidden" : ""}></div>
+    <div class="comida-topo">
+      <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
+      <div class="comida-modos" role="group" aria-label="Modo da câmera">
+        <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
+        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${!foto}" aria-label="Ler código de barras">${ic('<path d="M3 6v12M7 6v12m4-12v12m3-12v12m4-12v12m3-12v12"/>')}<span>Código de barras</span></button>
+      </div>
+    </div>
+    <div class="comida-centro">
+      <p id="barra-status" role="status"></p>
+    </div>
+    <div class="comida-base">
+      <label class="comida-galeria">${ic('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>')}<input type="file" accept="image/*" data-f="comida-galeria" aria-label="Usar foto da galeria"></label>
+      <button id="comida-captura" data-a="comidaCapturar" aria-label="Capturar foto" ${foto ? "" : "hidden"} disabled></button>
+      <button id="comida-manual" data-a="barraAbrir" ${foto ? "hidden" : ""}>Digitar código de barras</button>
+      <button id="comida-flash" data-a="comidaFlash" aria-label="Flash" aria-pressed="false" disabled>${ic('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>')}</button>
+    </div>
+  </section>`;
+}
+const FORMATOS_BARRA = ["ean_13", "ean_8", "upc_a"];
+const OFF_FONTE = "https://world.openfoodfacts.org/product/";
+const BARRA_ERROS = {
+  codigo: "Confira os dígitos impressos na embalagem.",
+  nao_encontrado: "Esse produto não foi encontrado. Confira o código ou descreva a comida pelo rótulo.",
+  limite: "A consulta atingiu o limite agora. Tente novamente mais tarde ou preencha pelo rótulo.",
+  consulta: "Não foi possível consultar o Open Food Facts agora. Tente de novo ou preencha pelo rótulo.",
+  indisponivel: "A consulta por código ainda não está configurada nesta versão. Você pode preencher pelo rótulo."
+};
+function barraEndpoint() {
+  if (location.hostname === "127.0.0.1" || location.hostname === "localhost") return "http://127.0.0.1:8767/alimento";
+  return PRATO_URL ? new URL("/alimento", PRATO_URL).href : "";
+}
+function barraEntrada(estado) {
+  abrir("Ler código de barras", `
+    <label class="rot" for="barra-codigo">Digite o código da embalagem</label>
+    <input class="campo" id="barra-codigo" inputmode="numeric" autocomplete="off" maxlength="14" value="${esc(estado.codigo)}">
+    ${estado.erro ? `<p class="erro mt" role="alert">${BARRA_ERROS[estado.erro]}</p>` : ""}
+    <div class="acbot mt2"><button class="btn" data-a="barraBuscar">Buscar produto</button>
+    ${estado.erro ? '<button class="btn b2" data-a="pratoDescrever">Preencher pelo rótulo</button>' : ""}
+    <button class="btn b2" data-a="pratoCamera" data-modo="codigo">Voltar à câmera</button></div>`);
+}
+function barraParar(estado = T.barras) {
+  const camera = estado?.camera;
+  if (!camera) return;
+  estado.camera = null;
+  pararLeitura(camera);
+  camera.stream?.getTracks().forEach(track => track.stop());
+  if (camera.video) { camera.video.srcObject = null; camera.video.hidden = true; }
+}
+function barraFechar() {
+  const estado = T.barras;
+  barraParar(estado);
+  estado?.consulta?.abort();
+  T.barras = null;
+}
+async function leitorDeBarras() {
+  const nativo = window.BarcodeDetector;
+  if (nativo?.getSupportedFormats) {
+    const formatos = await nativo.getSupportedFormats().catch(() => []);
+    if (FORMATOS_BARRA.every(f => formatos.includes(f))) return new nativo({ formats: FORMATOS_BARRA });
+  }
+  const { BarcodeDetector } = await import("https://fastly.jsdelivr.net/npm/barcode-detector@3.2.6/dist/es/ponyfill.min.js");
+  return new BarcodeDetector({ formats: FORMATOS_BARRA });
+}
+const comidaAtiva = estado => T.barras === estado && dlg.open;
+const comidaStatus = texto => { $("#barra-status").textContent = texto; };
+const codigoDetectado = itens => itens.find(item => /^(?:\d{8}|\d{12,14})$/.test(item.rawValue))?.rawValue;
+function pararLeitura(camera) {
+  if (!camera) return;
+  clearTimeout(camera.timer);
+  camera.leitura?.mira.classList.remove("lendo");
+  camera.leitura = null;
+}
+function comidaRecorte(camera) {
+  const { video } = camera;
+  if (!video.videoWidth || !video.videoHeight) return null;
+  const quadro = video.getBoundingClientRect(), mira = $("#comida-mira").getBoundingClientRect();
+  if (!quadro.width || !quadro.height || !mira.width || !mira.height) return null;
+  // O object-fit: cover centraliza o vídeo e corta o excesso nas bordas.
+  const escala = Math.max(quadro.width / video.videoWidth, quadro.height / video.videoHeight);
+  const esquerda = quadro.left + (quadro.width - video.videoWidth * escala) / 2;
+  const topo = quadro.top + (quadro.height - video.videoHeight * escala) / 2;
+  const largura = mira.width / escala, altura = mira.height / escala;
+  const recorte = camera.recorte ||= document.createElement("canvas");
+  const w = Math.max(1, Math.round(largura)), h = Math.max(1, Math.round(altura));
+  if (recorte.width !== w) recorte.width = w;
+  if (recorte.height !== h) recorte.height = h;
+  recorte.getContext("2d").drawImage(video, (mira.left - esquerda) / escala, (mira.top - topo) / escala,
+    largura, altura, 0, 0, w, h);
+  return recorte;
+}
+async function comidaLer(estado, aviso = "") {
+  const camera = estado.camera;
+  if (!camera?.pronta || estado.modo !== "codigo") return;
+  pararLeitura(camera);
+  const leitura = camera.leitura = { mira: $("#comida-mira") };
+  const ativa = () => comidaAtiva(estado) && estado.camera === camera && camera.leitura === leitura;
+  try {
+    comidaStatus(aviso);
+    const detector = camera.detector ||= await leitorDeBarras();
+    if (!ativa()) return;
+    leitura.mira.classList.add("lendo");
+    async function quadro() {
+      if (!ativa()) return;
+      try {
+        const recorte = camera.video.readyState >= 2 ? comidaRecorte(camera) : null;
+        const codigo = recorte ? codigoDetectado(await detector.detect(recorte)) : null;
+        if (!ativa()) return;
+        if (codigo) { AC.barraBuscar({ codigo }); return; }
+        camera.timer = setTimeout(quadro, 250);
+      } catch {
+        if (ativa()) {
+          pararLeitura(camera);
+          comidaStatus("A leitura falhou. Use uma foto ou digite o código.");
+        }
+      }
+    }
+    quadro();
+  } catch {
+    if (ativa()) {
+      pararLeitura(camera);
+      comidaStatus("A leitura está indisponível. Digite o código da embalagem.");
+    }
+  }
+}
+async function comidaAbrirCamera(estado) {
+  const video = $("#barra-video");
+  const camera = estado.camera = { video };
+  comidaStatus("Abrindo a câmera…");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    if (!comidaAtiva(estado)) { stream.getTracks().forEach(track => track.stop()); return; }
+    camera.stream = stream;
+    video.srcObject = stream;
+    video.hidden = false;
+    await video.play();
+    if (!comidaAtiva(estado) || estado.camera !== camera) return;
+    camera.pronta = true;
+    camera.track = stream.getVideoTracks?.()[0];
+    $("#comida-captura").disabled = false;
+    $("#comida-flash").disabled = !camera.track?.getCapabilities?.().torch;
+    comidaStatus("");
+    comidaLer(estado);
+  } catch {
+    if (!comidaAtiva(estado) || estado.camera !== camera) return;
+    barraParar(estado);
+    comidaStatus("Câmera indisponível. Você pode usar uma foto da galeria.");
+  }
+}
+async function comidaGaleria(file) {
+  const estado = T.barras;
+  if (!estado?.modo || !file) return;
+  if (estado.modo === "foto") { await pratoArquivo(file, null, estado); return; }
+  pararLeitura(estado.camera);
+  const leitura = estado.galeria = {};
+  const ativa = () => comidaAtiva(estado) && estado.modo === "codigo" && estado.galeria === leitura;
+  comidaStatus("Lendo código na foto…");
+  try {
+    const detector = estado.camera?.detector || await leitorDeBarras();
+    const codigo = codigoDetectado(await detector.detect(file));
+    if (!ativa()) return;
+    if (codigo) { AC.barraBuscar({ codigo }); return; }
+  } catch {
+    if (!ativa()) return;
+  }
+  const aviso = "Não foi possível ler a foto. Aponte a câmera para o código ou digite o número.";
+  comidaStatus(aviso);
+  comidaLer(estado, aviso);
+}
+function barraConfirmacao(estado) {
+  const p = estado.produto, completos = p.unidade && [p.kcal, p.carb, p.prot, p.gord].every(v => Number.isFinite(v));
+  abrir("Confirme o produto", `<h3 class="mt">${esc(p.nome)}</h3>
+    <p class="s p2">${[p.marca, p.embalagem].filter(Boolean).map(esc).join(" · ")}</p>
+    <p class="s p2">Código ${esc(p.codigo)} · <a href="${OFF_FONTE}${esc(p.codigo)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a></p>
+    ${completos ? `<p class="s p2 mt">Por 100 ${p.unidade}: ${fmtK(p.kcal)} kcal · ${p.carb.toLocaleString("pt-BR")} g de carboidratos · ${p.prot.toLocaleString("pt-BR")} g de proteínas · ${p.gord.toLocaleString("pt-BR")} g de gorduras</p>
+      <label class="rot" for="barra-porcao">Quantidade consumida (${p.unidade})</label>
+      <input class="campo" id="barra-porcao" inputmode="decimal" autocomplete="off" placeholder="Ex.: 100">
+      <label class="rot" for="barra-ref">Refeição</label>
+      <select class="campo" id="barra-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${nome}</option>`).join("")}</select>
+      <p class="erro" id="barra-erro" role="alert" hidden></p>
+      <div class="acbot mt2"><button class="btn" data-a="barraRegistrar">Confirmar e registrar</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>`
+    : '<p class="nota mt">O cadastro está incompleto. Preencha os valores conforme o rótulo.</p><div class="acbot mt2"><button class="btn" data-a="pratoDescrever" data-rotulo="1">Preencher pelo rótulo</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>'}`);
+}
+function calPreferencias() {
+  const regs = calRegs(), meta = calMeta(), sem = S.pratoSemKcal;
+  return `<div class="acbot mt2">
+      <button class="btn b2" data-a="calMetaAbrir">${meta ? "Ajustar meta" : "Calcular minha meta"}</button>
+      <button class="btn b2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
+    </div>
+    <section class="mt2" aria-labelledby="refh"><h2 id="refh">Registros de hoje</h2>
+      ${regs.length ? `<ul class="calref">${REFS.map(([k, n, icn]) => {
+        const rs = regs.filter(x => x.ref === k);
+        return rs.length ? `<li><div class="calrh">${I[icn]}<b>${n}</b>${sem ? "" : `<span class="p2">${fmtK(pratoKcal(rs.flatMap(x => x.itens)))} kcal</span>`}</div>${rs.map(x => `<button class="calit" data-a="pratoVer" data-v="${esc(x.id)}"><span>${esc(x.itens.map(i => i.nome).join(", "))}</span>${I.seta}</button>`).join("")}</li>` : "";
+      }).join("")}</ul>` : '<p class="p2">Nenhuma comida registrada hoje.</p>'}
+    </section>`;
+}
+function pratoDescricaoForm(voz) {
+  const campos = [
+    ["gramas", "Porção (g)"], ["kcal", "Calorias (kcal)"], ["carb", "Carboidratos (g)"],
+    ["prot", "Proteínas (g)"], ["gord", "Gorduras (g)"]
+  ];
+  const temVoz = qualVozOk();
+  return `<label class="rot" for="comida-desc">O que você comeu?</label>
+    <div class="caldesc-entrada">
+      <textarea class="campo" id="comida-desc" maxlength="160" placeholder="Ex.: arroz, feijão e frango"></textarea>
+      ${voz && temVoz ? `<button id="comida-mic" class="ib" data-a="pratoDitar" aria-label="Começar a ouvir" aria-pressed="false">${I.mic}</button>` : ""}
+    </div>
+    ${voz && !temVoz ? '<p class="s p2 mt">O ditado não está disponível neste navegador. Você pode escrever a descrição.</p>' : ""}
+    <label class="rot" for="comida-ref">Refeição</label>
+    <select class="campo" id="comida-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${nome}</option>`).join("")}</select>
+    <details class="mais"><summary>Adicionar porção e dados nutricionais</summary>
+      <p class="s p2">Campos opcionais. O total do dia usa os valores que você informar.</p>
+      <div class="avn">${campos.map(([id, nome]) => `<div><label class="rot" for="comida-${id}">${nome}</label><input class="campo" id="comida-${id}" inputmode="decimal"></div>`).join("")}</div>
+    </details>
+    <p class="erro" id="comida-erro" role="alert" hidden></p>
+    <div class="acbot mt2"><button class="btn" data-a="pratoSalvarDescricao">Registrar comida</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
 function calMetaForm() {
   const p = (S.cal && S.cal.perfil) || {}, rad = (n, v, l, on) => `<label><input type="radio" name="${n}" value="${v}"${on ? " checked" : ""}>${l}</label>`;
@@ -2616,7 +2913,7 @@ function calMetaForm() {
 }
 function pratoTela() {
   const P = T.prato || { st: "erro", msg: "Fotografe o prato de novo." };
-  const topo = `<div class="qtopo"><button data-a="pratoBack" aria-label="Voltar para Calorias">${I.voltar}</button></div>`;
+  const topo = `<div class="qtopo"><button data-a="pratoBack" aria-label="${T.pratoFrom === "perfil" ? "Voltar para registros de comida" : "Voltar para Calorias"}">${I.voltar}</button></div>`;
   const foto = P.img ? `<img class="prfoto" src="${P.img}" alt="Foto do prato">` : "";
   if (P.st === "confirmar") return `${topo}<h1 tabindex="-1">Enviar a foto?</h1>${foto ? `<div class="mt">${foto}</div>` : ""}
     <ul class="mt2 s"><li>A foto vai para um servidor na Cloudflare, onde uma IA (Gemma, do Google) lista os alimentos.</li>
@@ -2626,30 +2923,33 @@ function pratoTela() {
   if (P.st === "enviando") return `${topo}<h1 tabindex="-1">Analisando o prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt" role="status">A IA está olhando a foto. Leva alguns segundos.</p>`;
   if (P.st === "erro") return `${topo}<h1 tabindex="-1">Não deu certo</h1><p class="mt">${esc(P.msg)}</p>
     <div class="acbot mt2">${P.img && P.tentar && pratoRestam() > 0 ? `<button class="btn" data-a="pratoEnviar">Tentar de novo</button>` : ""}<button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
-  const it = P.itens || [], sem = S.pratoSemKcal;
+  const it = P.itens || [], sem = S.pratoSemKcal, codigo = P.origem === "codigo", manual = P.origem === "descricao";
+  const informado = manual || codigo;
   if (!it.length) return `${topo}<h1 tabindex="-1">Seu prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt">${P.id ? "Você tirou todos os alimentos: este prato saiu das refeições de hoje." : "Não encontrei comida nesta foto. Tente fotografar o prato inteiro, de cima e com boa luz."}</p>
     <div class="acbot mt2"><button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
-  return `${topo}<div class="duas" style="align-items:center">${foto}<div><h1 tabindex="-1">Seu prato</h1><span class="ia">Estimativa por IA${P.exemplo ? " · exemplo" : ""}</span></div></div>
+  return `${topo}<div class="duas" style="align-items:center">${foto}<div><h1 tabindex="-1">Seu prato</h1><span class="ia">${codigo ? "Dados do Open Food Facts" : manual ? "Registro por descrição" : "Estimativa por IA"}${P.exemplo ? " · exemplo" : ""}</span></div></div>
     ${P.exemplo ? `<p class="nota mt">Resultado de exemplo: o servidor da foto ainda não foi ligado.</p>` : ""}
-    ${sem ? "" : `<p class="s p2 mt2">Total estimado</p><p class="prtot">${faixaKcal(pratoKcal(it))}</p>${calMacTx(it)}`}
+    ${sem ? "" : `<p class="s p2 mt2">${informado ? "Total da porção" : "Total estimado"}</p><p class="prtot">${informado ? `${fmtK(pratoKcal(it))} kcal` : faixaKcal(pratoKcal(it))}</p>${calMacTx(it)}`}
     <p class="rot">Refeição</p><div class="esc" role="group" aria-label="Refeição">${REFS.map(([k, n]) => `<button data-a="pratoRef" data-v="${k}" aria-pressed="${P.ref === k}">${n}</button>`).join("")}</div>
-    <ol class="prlista" aria-label="Alimentos do prato">${it.map((x, i) => `<li><span><b>${esc(x.nome)}</b><small>${gDe(x)} g${sem ? "" : ` · cerca de ${kcalDe(x)} kcal`}</small></span>
+    <ol class="prlista" aria-label="Alimentos do prato">${it.map((x, i) => `<li><span><b>${esc(x.nome)}</b><small>${!manual || x.g0 ? `${gDe(x)} ${x.unidade || "g"}` : "Porção sem peso informado"}${sem || (manual && !x.kcal0) ? "" : ` · ${informado ? "" : "cerca de "}${kcalDe(x)} kcal`}</small></span>
       <span class="prq"><button data-a="pratoTira" data-v="${i}" aria-label="Tirar ${esc(x.nome)}">${I.tirar}</button></span>
       <div class="prpor" role="group" aria-label="Porção de ${esc(x.nome)}">${PORCOES.map(([v, l], j) => `<button data-a="pratoPor" data-v="${i}" data-p="${j}" aria-pressed="${Math.abs(x.por - v) < 0.01}">${l}</button>`).join("")}</div></li>`).join("")}</ol>
-    <p class="s p2 mt">1× é a porção que a IA viu. Toque para mudar ou tire o que não estiver no prato.</p>
+    <p class="s p2 mt">${informado ? "1× é a porção registrada. Toque para mudar ou remover." : "1× é a porção que a IA viu. Toque para mudar ou tire o que não estiver no prato."}</p>
     <button class="btn b2 mt2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
-    <p class="s p2 mt2">Estimativa feita por IA (Gemma, do Google) a partir da foto. Pode errar alimentos e porções e não substitui nutricionista ou médico.</p>
+    ${codigo ? `<p class="s p2 mt2">Fonte: <a href="${OFF_FONTE}${esc(it[0].codigo)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>.</p>`
+      : manual ? "" : '<p class="s p2 mt2">Estimativa feita por IA (Gemma, do Google) a partir da foto. Pode errar alimentos e porções e não substitui nutricionista ou médico.</p>'}
     <div class="acbot mt2"><button class="btn" data-a="pratoBack">Concluir</button></div>`;
 }
 /* grava o prato aberto na refeição dele; prato sem alimentos sai do dia */
-function pratoGuardar() {
-  const P = T.prato; if (!P || !P.itens || !P.id || !P.dia) return;
+function pratoGuardar(P = T.prato) {
+  if (!P || !P.itens || !P.id || !P.dia) return;
   const D = calDados().dias, L = D[P.dia] = D[P.dia] || [], i = L.findIndex(r => r.id === P.id);
   if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length) delete D[P.dia]; return; }
   const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })) };
+  if (P.origem) r.origem = P.origem;
   if (i >= 0) L[i] = r; else L.push(r);
 }
-async function pratoArquivo(file, ref) {
+async function pratoArquivo(file, ref, estado) {
   if (!file) return;
   if (pratoRestam() <= 0) { toast("As fotos de hoje acabaram."); return; }
   let img;
@@ -2657,6 +2957,9 @@ async function pratoArquivo(file, ref) {
     const b = await reduzir(file, 768);
     img = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
   } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); return; }
+  if (estado && (!comidaAtiva(estado) || estado.modo !== "foto")) return;
+  if (estado) barraParar(estado);
+  if (dlg.open) fechaE();
   T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato");
   T.prato = { st: S.pratoOk ? "enviando" : "confirmar", img, ref: REFS.some(r => r[0] === ref) ? ref : refAgora() };
   desenhar(true); gravar();
@@ -2802,16 +3105,45 @@ function qualHtml() {
     <div id="qualr" aria-live="polite">${qualRes()}</div>${FECHAR}`;
 }
 /* voz: o reconhecimento de fala do próprio navegador vira texto e entra na mesma busca */
-function qualOuvir() {
+function pararDitado() {
+  const rec = T.voz;
+  if (!rec) return;
+  T.voz = null;
+  try { rec.abort(); } catch (e) { }
+}
+function iniciarDitado(campo, botao, aoTexto) {
   if (T.voz) { try { T.voz.stop(); } catch (e) { } return; }
-  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || !T.qual) return;
-  const rec = new R(), base = T.qual.q.trim(); rec.lang = "pt-BR"; rec.interimResults = true; rec.continuous = false;
-  const marca = on => { const b = $(".mic"); if (b) { b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Parar de ouvir" : "Falar em vez de escrever"); } };
-  rec.onresult = ev => { const fala = Array.from(ev.results).map(r => r[0].transcript).join(" ");
-    T.qual.q = (base ? base + " " : "") + fala; const c = $("#qualq"); if (c) c.value = T.qual.q; const r = $("#qualr"); if (r) r.innerHTML = qualRes(); };
-  rec.onerror = ev => { if (ev.error !== "aborted" && ev.error !== "no-speech") toast(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "O microfone não foi liberado. Dá para escrever no campo." : "Não deu para ouvir agora. Tente de novo ou escreva."); };
-  rec.onend = () => { T.voz = null; marca(false); };
-  try { rec.start(); T.voz = rec; marca(true); dizer("Ouvindo"); } catch (e) { T.voz = null; toast("Não deu para ouvir agora. Escreva no campo."); }
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R || !campo) return;
+  const rec = new R(), base = (campo.value || "").trim();
+  rec.lang = "pt-BR"; rec.interimResults = true; rec.continuous = false;
+  const marca = on => {
+    botao?.setAttribute("aria-pressed", on);
+    botao?.setAttribute("aria-label", on ? "Parar de ouvir" : "Falar em vez de escrever");
+  };
+  rec.onresult = ev => {
+    if (T.voz !== rec) return;
+    const fala = Array.from(ev.results).map(r => r[0].transcript).join(" ");
+    campo.value = [base, fala].filter(Boolean).join(" ").slice(0, campo.maxLength > 0 ? campo.maxLength : undefined);
+    aoTexto?.(campo.value);
+  };
+  rec.onerror = ev => {
+    if (T.voz !== rec || ev.error === "aborted") return;
+    toast(ev.error === "not-allowed" || ev.error === "service-not-allowed"
+      ? "O microfone não foi liberado. Dá para escrever no campo."
+      : "Não deu para ouvir agora. Tente de novo ou escreva.");
+  };
+  rec.onend = () => { if (T.voz === rec) { T.voz = null; marca(false); } };
+  try { T.voz = rec; rec.start(); marca(true); dizer("Ouvindo"); }
+  catch (e) { T.voz = null; toast("Não deu para ouvir agora. Escreva no campo."); }
+}
+function qualOuvir() {
+  if (!T.qual) return;
+  iniciarDitado($("#qualq"), $(".mic"), valor => {
+    T.qual.q = valor;
+    const r = $("#qualr");
+    if (r) r.innerHTML = qualRes();
+  });
 }
 /* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia ---------- */
 const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança fitness", funcional: "Funcional", pilates: "Pilates" })[pk];
@@ -3542,7 +3874,7 @@ const DOCS = {
 /* ---------- janelas ---------- */
 const dlg = $("#dlg"); let volta = null;
 function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); }
-dlg.addEventListener("close", () => { if (dlg.open) return; T.runFim = T.revisaoTreino = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
+dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
 dlg.addEventListener("click", e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); } });
 const FECHAR = '<button class="btn b2" data-a="fechar">Fechar</button>';
 const sig = el => !el || el === document.body || !el.closest || !el.closest("#app") ? null : el.id ? "#" + el.id : el.dataset.a ? `[data-a="${el.dataset.a}"]` + ["v", "e", "i", "k"].filter(k => el.dataset[k] !== undefined).map(k => `[data-${k}="${el.dataset[k]}"]`).join("") : null;
@@ -3718,7 +4050,9 @@ const AC = {
       return;
     }
     largar(); limparAviso();
-    S.semRasc = S.semEd = null; if (S.tela === "inicio" && d.v !== "inicio") S.ultimoTreino = null; S.tela = d.v; if (d.v === "perfil") T.ps = null;
+    S.semRasc = S.semEd = null; if (S.tela === "inicio" && d.v !== "inicio") S.ultimoTreino = null;
+    const voltandoAosRegistros = S.tela === "prato" && d.historico === false && T.pratoFrom === "perfil";
+    S.tela = d.v; if (d.v === "perfil" && !voltandoAosRegistros) T.ps = null;
     if (d.historico !== false) marcarAba(true);
     if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
     desenhar(true); },
@@ -4524,10 +4858,152 @@ const AC = {
   acAdd() { T.ac = { st: "foto" }; desenhar(true); },
   acFoto() { T.acFrom = S.tela; S.tela = "acad"; marcarSubTela("acad"); T.ac = { st: "foto" }; desenhar(true); },
   acVer(d) { S.acItem = d.v; AC.acOpen(); },
+  pratoCamera(d = {}) {
+    barraFechar();
+    const estado = T.barras = { codigo: "", modo: d.modo === "codigo" || !pratoRestam() ? "codigo" : "foto" };
+    abrir("Fotografar comida / código de barras", pratoCameraTela(estado));
+    comidaAbrirCamera(estado);
+  },
+  comidaModo(d) {
+    const estado = T.barras;
+    if (!estado?.modo || estado.modo === d.v || (d.v === "foto" && !pratoRestam())) return;
+    estado.modo = d.v; estado.galeria = null;
+    pararLeitura(estado.camera);
+    const foto = estado.modo === "foto";
+    $("#comida-foto").setAttribute("aria-pressed", String(foto));
+    $("#comida-codigo").setAttribute("aria-pressed", String(!foto));
+    $("#comida-manual").hidden = foto;
+    $("#comida-mira").hidden = foto;
+    $("#comida-captura").hidden = !foto;
+    if (estado.camera?.pronta) { comidaStatus(""); comidaLer(estado); }
+  },
+  comidaCapturar() {
+    const estado = T.barras, camera = estado?.camera;
+    if (!camera?.pronta || estado.modo !== "foto") return;
+    const { video } = camera;
+    if (!video.videoWidth || !video.videoHeight) return;
+    const canvas = document.createElement("canvas");
+    const escala = Math.min(1, 768 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.max(1, Math.round(video.videoWidth * escala));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * escala));
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    const botao = $("#comida-captura");
+    botao.disabled = true;
+    canvas.toBlob(async foto => {
+      if (!comidaAtiva(estado)) return;
+      if (foto && estado.modo === "foto") await pratoArquivo(foto, null, estado);
+      if (comidaAtiva(estado)) {
+        botao.disabled = false;
+        if (!foto) comidaStatus("Não foi possível capturar a foto. Tente de novo.");
+      }
+    }, "image/jpeg", .88);
+  },
+  async comidaFlash() {
+    const estado = T.barras, camera = estado?.camera, botao = $("#comida-flash");
+    if (!camera?.track || botao.disabled) return;
+    botao.disabled = true;
+    try {
+      const torch = !camera.flash;
+      await camera.track.applyConstraints({ advanced: [{ torch }] });
+      camera.flash = torch;
+      if (comidaAtiva(estado)) { botao.setAttribute("aria-pressed", String(torch)); botao.disabled = false; }
+    } catch {
+      if (comidaAtiva(estado)) comidaStatus("O flash está indisponível nesta câmera.");
+    }
+  },
+  barraAbrir() {
+    barraFechar(); T.barras = { codigo: "" }; barraEntrada(T.barras);
+    $("#barra-codigo").focus();
+  },
+  barraVoltar() {
+    if (!T.barras) return;
+    T.barras.consulta?.abort();
+    T.barras.consulta = null;
+    T.barras.produto = null;
+    T.barras.erro = null;
+    barraEntrada(T.barras);
+    $("#barra-codigo").focus();
+  },
+  async barraBuscar(d = {}) {
+    const estado = T.barras;
+    if (!estado || estado.consulta) return;
+    estado.codigo = String(d.codigo || $("#barra-codigo")?.value || "").replace(/\s/g, "");
+    barraParar(estado);
+    if (!/^(?:\d{8}|\d{12,14})$/.test(estado.codigo)) {
+      estado.erro = "codigo"; barraEntrada(estado); $("#barra-codigo").focus(); return;
+    }
+    const endpoint = barraEndpoint();
+    if (!endpoint) { estado.erro = "indisponivel"; barraEntrada(estado); return; }
+    const consulta = estado.consulta = new AbortController();
+    const tempo = setTimeout(() => consulta.abort(), 12000);
+    abrir("Buscando produto", '<p class="mt" role="status">Consultando o Open Food Facts…</p><button class="btn b2 mt2" data-a="barraVoltar">Cancelar busca</button>');
+    try {
+      const resp = await fetch(endpoint + "?codigo=" + encodeURIComponent(estado.codigo), { signal: consulta.signal });
+      const dados = await resp.json();
+      if (T.barras !== estado || estado.consulta !== consulta) return;
+      if (resp.ok && dados.produto?.codigo === estado.codigo && dados.produto.nome) {
+        estado.produto = dados.produto;
+        barraConfirmacao(estado);
+      } else {
+        estado.erro = Object.hasOwn(BARRA_ERROS, dados.erro) ? dados.erro : "consulta";
+        barraEntrada(estado);
+      }
+    } catch {
+      if (T.barras === estado && estado.consulta === consulta) { estado.erro = "consulta"; barraEntrada(estado); }
+    } finally {
+      clearTimeout(tempo);
+      if (estado.consulta === consulta) estado.consulta = null;
+    }
+  },
+  barraRegistrar() {
+    const p = T.barras?.produto;
+    if (!p?.unidade || ![p.kcal, p.carb, p.prot, p.gord].every(Number.isFinite)) return;
+    const porcao = num($("#barra-porcao")?.value);
+    if (!Number.isFinite(porcao) || porcao <= 0 || porcao > 10000) {
+      const erro = $("#barra-erro");
+      erro.textContent = "Informe uma quantidade entre 0 e 10.000, maior que zero.";
+      erro.hidden = false; $("#barra-porcao").focus(); return;
+    }
+    const ref = $("#barra-ref")?.value, fator = porcao / 100;
+    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    pratoGuardar({ dia: diaLocal(), id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "codigo",
+      itens: [{ nome: p.nome, codigo: p.codigo, unidade: p.unidade, g0: porcao,
+        kcal0: p.kcal * fator, c0: p.carb * fator, p0: p.prot * fator, gd0: p.gord * fator, por: 1 }] });
+    calPoda(); barraFechar(); fechaE(); desenhar(); dizer("Comida registrada.");
+  },
   pratoEnviar() { pratoEnviar(); },
-  pratoVer(d) { const dia = diaLocal(), r = calRegs(dia).find(x => x.id === d.v); if (!r) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia, id: r.id, ref: r.ref, itens: r.itens.map(x => ({ ...x })) }; desenhar(true); },
+  pratoDescrever(d) {
+    const nomeRotulo = d.rotulo ? T.barras?.produto?.nome : "";
+    barraFechar();
+    const voz = !!d.voz;
+    abrir(voz ? "Descrever uma comida em áudio" : "Descrever uma comida em texto", pratoDescricaoForm(voz));
+    const campo = $("#comida-desc");
+    if (nomeRotulo) campo.value = nomeRotulo;
+    campo.focus();
+    if (voz && qualVozOk()) AC.pratoDitar();
+  },
+  pratoDitar() { iniciarDitado($("#comida-desc"), $("#comida-mic")); },
+  pratoSalvarDescricao() {
+    const campo = id => dlg.querySelector("#comida-" + id);
+    const nome = String(campo("desc").value ?? "").trim().slice(0, 160), erro = campo("erro");
+    const invalido = (id, msg) => { erro.textContent = msg; erro.hidden = false; campo(id).focus(); dizer(msg); };
+    if (!nome) return invalido("desc", "Descreva o que você comeu.");
+    const valores = {};
+    for (const id of ["gramas", "kcal", "carb", "prot", "gord"]) {
+      const valor = String(campo(id).value ?? "").trim();
+      valores[id] = valor ? num(valor) : 0;
+      if (!Number.isFinite(valores[id])) return invalido(id, "Digite um número a partir de zero ou deixe o campo vazio.");
+    }
+    const { gramas, kcal, carb, prot, gord } = valores;
+    const ref = campo("ref").value;
+    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    pratoGuardar({ dia: diaLocal(), id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "descricao",
+      itens: [{ nome, g0: gramas, kcal0: kcal, c0: carb, p0: prot, gd0: gord, por: 1 }] });
+    calPoda(); pararDitado(); fechaE(); desenhar(); dizer("Comida registrada.");
+  },
+  pratoVer(d) { const dia = diaLocal(), r = calRegs(dia).find(x => x.id === d.v); if (!r) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia, id: r.id, ref: r.ref, origem: r.origem, itens: r.itens.map(x => ({ ...x })) }; desenhar(true); },
   pratoBack() { if (T.prato && T.prato.st === "resultado") pratoGuardar(); T.prato = null; if (voltarDaSubTela("prato")) return; S.tela = T.pratoFrom && T.pratoFrom !== "prato" ? T.pratoFrom : "calorias"; desenhar(true); },
-  pratoPor(d) { const x = T.prato && T.prato.itens && T.prato.itens[+d.v], p = PORCOES[+d.p]; if (!x || !p) return; x.por = p[0]; pratoGuardar(); desenhar(); dizer(`${x.nome}: ${PORCAO_FALA[p[0]]}, ${gDe(x)} gramas`); },
+  pratoPor(d) { const x = T.prato && T.prato.itens && T.prato.itens[+d.v], p = PORCOES[+d.p]; if (!x || !p) return; x.por = p[0]; pratoGuardar(); desenhar(); dizer(`${x.nome}: ${PORCAO_FALA[p[0]]}, ${gDe(x)} ${x.unidade === "mL" ? "mililitros" : "gramas"}`); },
   pratoRef(d) { if (!T.prato || !REFS.some(r => r[0] === d.v)) return; T.prato.ref = d.v; pratoGuardar(); desenhar(); dizer(`Vai para ${refNome(d.v)}`); },
   calMetaAbrir() { abrir("Sua meta de calorias", calMetaForm()); },
   calMetaOk() {
@@ -4672,6 +5148,7 @@ document.addEventListener("focusin", e => { if (campoDeTexto(e.target)) document
 document.addEventListener("focusout", e => { if (campoDeTexto(e.target)) setTimeout(() => { if (!campoDeTexto(document.activeElement)) document.body.classList.remove("digitando"); }, 250); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && AC[b.dataset.a]) { AC[b.dataset.a](b.dataset, e, b); gravar(); } });
 document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "barra-codigo") { e.preventDefault(); AC.barraBuscar(); return; }
   const radio = e.target.closest?.('button[role="radio"]');
   const direcao = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (radio && direcao) {
@@ -4737,6 +5214,11 @@ document.addEventListener("change", e => {
     const vazio = !dlg.querySelector('[data-f="revItem"]:checked');
     dlg.querySelector('[data-a="tRevisado"]').disabled = vazio;
     $("#rev-erro").hidden = !vazio;
+  }
+  if (f === "comida-galeria") {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    comidaGaleria(file);
   }
   if (f === "pratofoto") pratoArquivo(e.target.files && e.target.files[0], e.target.dataset.ref);
   if ((f === "acfoto" || f === "acplacaf") && T.ac) acadArquivo(f === "acfoto" ? "acfoto" : "acplaca", e.target.files && e.target.files[0]);
