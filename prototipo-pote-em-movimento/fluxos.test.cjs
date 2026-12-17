@@ -1949,6 +1949,58 @@ test("Calorias · cartões agrupam só os alimentos de hoje e respeitam calorias
   assert.match(cards()[1], /Arroz[^]*120 g/);
 });
 
+test("Calorias · edita porções, gramas e catálogo no cartão antes de salvar", () => {
+  const a = novo();
+  a.rodar(`[
+    { id: 'arroz', ref: 'almoco', itens: [calItemAvulso(ALIMENTOS[0]), calItemAvulso(ALIMENTOS[1])] },
+    { id: 'outro', ref: 'jantar', itens: [calItemAvulso(ALIMENTOS[2])] }
+  ].forEach(r => pratoGuardar({ ...r, dia: diaLocal() }))`);
+  a.clicar("ir", { v: "calorias" });
+  const original = a.rodar("JSON.stringify(calRegs())");
+  a.clicar("refEdita", { v: "almoco" });
+  assert.match(texto(a), /<details name="calrefeicoes" open>[^]*Almoço/);
+  assert.match(texto(a), /data-a="refCatalogo"[^]*data-a="refCancela"[^]*data-a="refSalva"/);
+  a.clicar("refQuantidade", { r: "0", i: "0", v: "1" });
+  assert.equal(a.rodar("T.calEd.registros[0].itens[0].peso"), "200");
+  a.preencher({ f: "refpeso", r: "0", i: "0" }, "150");
+  a.clicar("refQuantidade", { r: "0", i: "1", v: "-1" });
+  assert.equal(a.rodar("T.calEd.registros[0].itens.length"), 1);
+  a.clicar("refCatalogo");
+  assert.equal((modal(a).match(/data-a="refAdiciona"/g) || []).length, 5);
+  a.clicar("refMais");
+  assert.equal((a.no("#refcatalogo").innerHTML.match(/data-a="refAdiciona"/g) || []).length, 10);
+  a.preencher({ f: "refbusca" }, "maca");
+  assert.match(a.no("#refcatalogo").innerHTML, /Maçã/);
+  assert.doesNotMatch(a.no("#refcatalogo").innerHTML, /Carregar mais|Banana/);
+  a.clicar("refAdiciona", { v: "8" });
+  assert.equal(a.rodar("JSON.stringify(calRegs())"), original);
+  a.clicar("refSalva");
+  assert.equal(a.rodar("T.calEd"), null);
+  assert.equal(a.rodar("refRegistros('almoco').flatMap(r => r.itens).map(x => x.nome).join(', ')"), "Arroz branco cozido, Maçã");
+  assert.equal(a.rodar("gDe(calRegs().find(r => r.id === 'arroz').itens[0])"), 150);
+  assert.equal(a.rodar("kcalDe(calRegs().find(r => r.id === 'arroz').itens[0])"), 192);
+  assert.equal(a.rodar("refRegistros('jantar')[0].id"), "outro");
+  assert.match(texto(a), /<details name="calrefeicoes" open>[^]*Almoço[^]*265 kcal/);
+});
+
+test("Calorias · edição de refeição permite cancelar e valida o peso antes de gravar", () => {
+  const a = novo();
+  a.rodar("pratoGuardar({ id: 'teste', dia: diaLocal(), ref: 'cafe', itens: [calItemAvulso(ALIMENTOS[7])] })");
+  a.clicar("ir", { v: "calorias" });
+  a.clicar("refEdita", { v: "cafe" });
+  a.preencher({ f: "refpeso", r: "0", i: "0" }, "0");
+  a.clicar("refSalva");
+  assert.match(texto(a), /Digite um peso maior que zero/);
+  a.clicar("refQuantidade", { r: "0", i: "0", v: "-1" });
+  a.clicar("refCancela");
+  assert.equal(a.rodar("calRegs()[0].itens[0].nome"), "Banana");
+  a.clicar("refEdita", { v: "cafe" });
+  a.clicar("refQuantidade", { r: "0", i: "0", v: "-1" });
+  a.clicar("refSalva");
+  assert.equal(a.rodar("calRegs().length"), 0);
+  assert.match(texto(a), /Café da manhã[^]*Sem registros/);
+});
+
 test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });

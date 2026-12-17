@@ -860,6 +860,14 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calrefeicoes li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e2);font-size:var(--t-s);overflow-wrap:anywhere}
 .calrefeicoes .refvazia{margin:0 var(--e3)}
 .calrefeicoes .refkcal{white-space:nowrap;color:var(--txt2)}
+.calrefeicoes .refed{display:block}
+.refed-controles{display:flex;flex-wrap:wrap;align-items:end;gap:var(--e2);margin-top:var(--e2)}
+.refed-peso{flex:1 1 5.5rem;min-width:0}
+.refed-peso .campo{min-height:48px;padding:0 var(--e2)}
+.refed-controles .stp .n{display:grid;place-items:center;min-width:3ch;padding:0 2px}
+.refed-acoes{display:grid;gap:var(--e2);padding:var(--e2) var(--e3) var(--e3)}
+.refed-acoes button{min-height:48px}
+#refcatalogo .calal{max-height:45dvh;overflow:auto}
 .calrefs{display:grid;gap:var(--e2)}
 .calrefb{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:0 var(--e3);border:1.5px solid var(--bfun);border-radius:var(--r-fino);background:var(--sup);color:var(--txt);text-align:left;font-weight:var(--p-medio)}
 .calrefb svg{width:26px;height:26px;flex:none}
@@ -2990,23 +2998,65 @@ function calAnel(comido, meta) {
   const tx = !meta ? `${fmtK(comido)} kcal hoje.` : `${fmtK(num)} ${rot}. Comeu ${fmtK(comido)} de ${fmtK(meta)}.`;
   return `<div class="calanel"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" class="caltr"/>${p > 0 ? `<circle cx="80" cy="80" r="${R}" class="calarc" style="stroke:${cor}" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>` : ""}<circle cx="80" cy="80" r="46" class="calbo"/><text x="80" y="84" class="caln">${fmtK(num)}</text><text x="80" y="104" class="calr">${rot}</text></svg><p class="sr">${tx}</p></div>`;
 }
+const refRegistros = (ref, regs = calRegs()) => regs.filter(r => r.ref === ref);
+const refNomeCartao = ref => ref === "lanche" ? "Refeição livre" : refNome(ref);
+const refNoRascunho = d => T.calEd?.registros[+d.r]?.itens[+d.i];
+function refAplicaPeso(linha) {
+  if (linha.peso === "") return !linha.item.g0;
+  const peso = num(linha.peso), x = linha.item;
+  if (!Number.isFinite(peso) || peso <= 0) return false;
+  const porcao = peso / x.por;
+  if (x.g0 && porcao !== x.g0) {
+    const fator = porcao / x.g0;
+    const nutrientes = ["kcal0", "c0", "p0", "gd0"];
+    if (nutrientes.some(k => !Number.isFinite(x[k] * fator))) return false;
+    nutrientes.forEach(k => { x[k] *= fator; });
+  }
+  x.g0 = porcao;
+  return true;
+}
+function refEdicaoHtml(ed) {
+  const lista = ed.registros.flatMap((r, ri) => r.itens.map(({ item, peso }, ii) => {
+    const nome = esc(item.nome), un = item.unidade === "mL" ? "mL" : "g", medida = un === "mL" ? "Volume" : "Peso", dados = `data-r="${ri}" data-i="${ii}"`;
+    return `<li class="refed"><b>${nome}</b><div class="refed-controles">
+      <div><span class="s p2">Porções</span><div class="stp" role="group" aria-label="Porções de ${nome}">
+        <button type="button" aria-label="Diminuir porções de ${nome}" data-a="refQuantidade" ${dados} data-v="-1">−</button>
+        <span class="n">${String(item.por).replace(".", ",")}</span>
+        <button type="button" aria-label="Aumentar porções de ${nome}" data-a="refQuantidade" ${dados} data-v="1">+</button>
+      </div></div>
+      <label class="refed-peso s p2">${medida} (${un})<input class="campo n" inputmode="decimal" data-f="refpeso" ${dados} aria-label="${medida} de ${nome} em ${un}" value="${esc(peso)}"></label>
+    </div></li>`;
+  })).join("");
+  return `${lista ? `<ul>${lista}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
+    <div class="refed-acoes">
+      ${ed.erro ? `<p class="erro s" role="alert">${ed.erro}</p>` : ""}
+      <button class="btn b2 ic" data-a="refCatalogo">${I.mais}Adicionar</button>
+      <button class="btn b2" data-a="refCancela">Cancelar</button>
+      <button class="btn" data-a="refSalva">Salvar</button>
+    </div>`;
+}
 function calRefeicoes(regs, sem) {
+  if (T.calEd && T.calEd.dia !== diaLocal()) T.calEd = null;
+  const aberta = T.calEd?.ref || T.calRefAberta;
+  T.calRefAberta = null;
   return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
     <h2 id="calrefeicoes-t">Refeições de hoje</h2>
-    ${REFS.map(([ref, nome, icn]) => {
-      const itens = regs.filter(r => r.ref === ref).flatMap(r => r.itens.map(item => ({
+    ${REFS.map(([ref, , icn]) => {
+      const itens = refRegistros(ref, regs).flatMap(r => r.itens.map(item => ({
         item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
       })));
       const comKcal = itens.filter(x => x.temKcal);
       const resumo = !itens.length ? "Sem registros" : sem ? ""
         : !comKcal.length ? "Calorias não informadas"
         : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
-      return `<details name="calrefeicoes">
-        <summary>${I[icn]}<span>${ref === "lanche" ? "Refeição livre" : nome}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
-        ${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
+      const ed = T.calEd?.ref === ref ? T.calEd : null;
+      return `<details name="calrefeicoes"${aberta === ref ? " open" : ""}>
+        <summary>${I[icn]}<span>${refNomeCartao(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
+        ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
           <span class="refcomida">${esc(item.nome)}${item.g0 ? `<small>${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
         </li>`).join("")}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
+        <div class="refed-acoes"><button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}
       </details>`;
     }).join("")}
   </section>`;
@@ -3058,6 +3108,17 @@ const ALIMENTOS = [
   ["Iogurte natural", "1 pote (170 g)", 170, 87, 6.6, 6.5, 4.9],
   ["Queijo minas", "1 fatia (30 g)", 30, 79, 1, 5.2, 6]
 ];
+function calItemAvulso([nome, , g0, kcal0, c0, p0, gd0, unidade]) {
+  return { nome, g0, kcal0, c0, p0, gd0, por: 1, ...(unidade ? { unidade } : {}) };
+}
+const REF_PAGINA = 5;
+function refCatalogoLista(ed) {
+  const achados = ALIMENTOS.map((a, i) => ({ a, i })).filter(({ a }) => semAcento(a[0]).includes(semAcento(ed.busca)));
+  const linhas = achados.slice(0, ed.limite).map(({ a: [nome, med, , kcal], i }) => `<li><span><b>${nome}</b><small>${med}</small></span>
+    ${S.pratoSemKcal ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="refAdiciona" data-v="${i}" aria-label="Adicionar ${nome}">${I.mais}</button></li>`).join("");
+  return `${linhas ? `<ul class="calal">${linhas}</ul>` : '<p class="nota mt2" role="status">Nenhum alimento encontrado.</p>'}
+    ${achados.length > ed.limite ? '<button class="btn b2" data-a="refMais">Carregar mais</button>' : ""}`;
+}
 function pratoCameraTela(estado) {
   const foto = estado.modo === "foto", cod = estado.modo === "codigo", rot = estado.modo === "rotulo";
   return `<section class="comida-camera">
@@ -5611,12 +5672,82 @@ const AC = {
     pratoGuardar({ dia: diaLocal(), id, ref: k, origem: "rotulo", itens: [{ nome: nome.slice(0, 40), ...(unid === "mL" ? { unidade: "mL" } : {}), g0: porcao, kcal0: kcal, c0: mac[0], p0: mac[1], gd0: mac[2], por: qtd }] });
     calPoda(); fechaE(); desenhar(); toast(`${nome} entrou ${refNa(k)}`);
   },
+  refEdita(d) {
+    if (T.calEd || !REFS.some(([ref]) => ref === d.v)) return;
+    const registros = refRegistros(d.v);
+    T.calEd = { ref: d.v, dia: diaLocal(), base: JSON.stringify(registros), registros: registros.map(r => ({
+      ...r, itens: r.itens.map(item => ({ item: { ...item }, peso: item.g0 ? String(gDe(item)) : "", alterado: false }))
+    })) };
+    desenhar();
+  },
+  refQuantidade(d) {
+    const ed = T.calEd, linha = refNoRascunho(d), passo = +d.v;
+    if (!linha || ![-1, 1].includes(passo)) return;
+    const por = Math.max(0, linha.item.por + passo);
+    ed.erro = "";
+    if (!por) {
+      ed.registros[+d.r].itens.splice(+d.i, 1);
+      dizer(`${linha.item.nome} saiu da refeição.`);
+    } else if (linha.alterado && !refAplicaPeso(linha)) {
+      ed.erro = "Digite um peso maior que zero.";
+    } else {
+      linha.item.por = por;
+      linha.peso = linha.item.g0 ? String(gDe(linha.item)) : "";
+      linha.alterado = false;
+    }
+    desenhar();
+  },
+  refCatalogo() {
+    const ed = T.calEd; if (!ed) return;
+    ed.busca = ""; ed.limite = REF_PAGINA;
+    abrir("Adicionar alimento", `<div class="calbusca">${I.lupa}<input type="search" id="refbusca" data-f="refbusca" placeholder="Pesquise um alimento" aria-label="Pesquisar alimento" autocomplete="off"></div>
+      <div id="refcatalogo">${refCatalogoLista(ed)}</div><button class="btn b2" data-a="fechar">Voltar à edição</button>`);
+  },
+  refMais() {
+    const ed = T.calEd, lista = $("#refcatalogo");
+    if (!ed || !lista) return;
+    const anterior = ed.limite;
+    ed.limite += REF_PAGINA;
+    lista.innerHTML = refCatalogoLista(ed);
+    lista.querySelectorAll('[data-a="refAdiciona"]')[anterior]?.focus();
+  },
+  refAdiciona(d) {
+    const ed = T.calEd, alimento = ALIMENTOS[+d.v];
+    if (!ed || !alimento) return;
+    const item = calItemAvulso(alimento);
+    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    ed.registros.push({ id, ref: ed.ref, origem: "avulso", itens: [{ item, peso: String(item.g0), alterado: false }] });
+    ed.erro = "";
+    fechaE(); desenhar();
+    dizer(`${item.nome} adicionado à edição.`);
+  },
+  refCancela() {
+    const ed = T.calEd; if (!ed) return;
+    T.calRefAberta = ed.ref; T.calEd = null;
+    desenhar();
+  },
+  refSalva() {
+    const ed = T.calEd; if (!ed) return;
+    if (ed.dia !== diaLocal() || JSON.stringify(refRegistros(ed.ref)) !== ed.base) {
+      ed.erro = "A refeição mudou desde que a edição foi aberta. Cancele e abra a edição novamente.";
+      desenhar(); return;
+    }
+    const regs = ed.registros.map(r => ({
+      ...r, itens: r.itens.map(linha => ({ ...linha, item: { ...linha.item } }))
+    }));
+    if (regs.some(r => r.itens.some(linha => linha.alterado && !refAplicaPeso(linha)))) {
+      ed.erro = "Digite um peso maior que zero.";
+      desenhar(); return;
+    }
+    regs.forEach(r => pratoGuardar({ ...r, dia: ed.dia, itens: r.itens.map(linha => linha.item) }));
+    calPoda(); AC.refCancela(); toast("Refeição salva.");
+  },
   calAvulsoRef(d) {
     const a = ALIMENTOS[+d.v]; if (!a || !REFS.some(([k]) => k === d.ref)) return;
-    const [nome, , g, kcal, c, p, gd, unidade] = a, ref = d.ref;
+    const item = calItemAvulso(a), ref = d.ref;
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [{ nome, ...(unidade ? { unidade } : {}), g0: g, kcal0: kcal, c0: c, p0: p, gd0: gd, por: 1 }] });
-    calPoda(); fechaE(); desenhar(); toast(`${nome} entrou ${refNa(ref)}`);
+    pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [item] });
+    calPoda(); fechaE(); desenhar(); toast(`${item.nome} entrou ${refNa(ref)}`);
   },
   barraRegistrar() {
     const p = T.barras?.produto;
@@ -5845,6 +5976,15 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => {
   const k = e.target.dataset.k, f = e.target.dataset.f;
   if (f === "calbusca") calFiltra(e.target.value);
+  if (f === "refpeso") {
+    const linha = refNoRascunho(e.target.dataset);
+    if (linha) { linha.peso = e.target.value; linha.alterado = true; }
+  }
+  if (f === "refbusca" && T.calEd) {
+    T.calEd.busca = e.target.value;
+    T.calEd.limite = REF_PAGINA;
+    $("#refcatalogo").innerHTML = refCatalogoLista(T.calEd);
+  }
   if (f === "expick") { const l = $("#expl"); if (l) l.innerHTML = exPickLista(e.target.value); }
   if (f === "anilha") { const r = $("#anires"); if (r) r.innerHTML = anilhasTx(num($("#anikg").value), +$("#anibar").value); }
   if (f === "rotc") { const p = $("#rerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
