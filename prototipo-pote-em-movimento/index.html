@@ -765,8 +765,6 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .comida-mira::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ff5363;box-shadow:0 0 4px 1px #ff3547,0 0 12px 2px #ff3547b3,0 0 22px #ff354780;transform:translateY(-50%)}
 .comida-mira.lendo::after{animation:varreduraBarras 1.2s ease-in-out infinite alternate}
 @keyframes varreduraBarras{from{top:8%}to{top:92%}}
-@keyframes pulsaLaser{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.comida-mira.lendo::after{top:50%;animation:pulsaLaser 1.4s ease-in-out infinite}}
 .comida-topo,.comida-base{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .comida-topo{grid-template-columns:minmax(48px,1fr) minmax(0,244px) minmax(48px,1fr)}
 .comida-modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #ffffff30;background:#17171bea;border-radius:16px}
@@ -779,6 +777,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .comida-fechar,.comida-base button,.comida-galeria{display:grid;place-items:center;min-width:48px;justify-self:start}
 .comida-base{min-height:68px}
 .comida-base #comida-flash{grid-column:3;justify-self:end}
+.comida-camera #comida-flash:disabled{opacity:.3}
 .comida-base #comida-captura,.comida-base #comida-manual{grid-column:2;justify-self:center}
 .comida-base button[hidden]{display:none}
 .comida-galeria{position:relative;overflow:hidden}
@@ -2820,6 +2819,24 @@ window.poteFotoRecente = url => {
   if (g && inp && g.isConnected) { g.innerHTML = galeriaMiolo(); g.appendChild(inp); g.classList.toggle("foto", !!T.fotoRecente); }
 };
 const pedeFotoRecente = () => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ tipo: "fotoRecente" })); } catch (e) {} };
+/* flash só na foto do prato e só se a câmera tiver lanterna; no código de barras fica apagado */
+function flashAtualiza(estado) {
+  const b = $("#comida-flash"); if (!b) return;
+  b.disabled = estado.modo !== "foto" || !estado.camera?.track?.getCapabilities?.().torch;
+  if (b.disabled) b.setAttribute("aria-pressed", "false");
+}
+/* galeria: no app do celular, abre direto as fotos (sem o menu do iPhone com câmera e arquivos).
+   O app avisa que sabe fazer isso com window.poteNativo.galeria e devolve a foto em poteGaleriaFoto */
+window.poteGaleriaFoto = async url => {
+  if (typeof url !== "string" || !/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url) || url.length > 12000000) return;
+  try { const b = await (await fetch(url)).blob(); comidaGaleria(new File([b], "galeria.jpg", { type: b.type || "image/jpeg" })); } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); }
+};
+document.addEventListener("click", e => {
+  const g = e.target.closest && e.target.closest(".comida-galeria");
+  if (!g || !window.poteNativo?.galeria || !window.ReactNativeWebView) return;
+  e.preventDefault(); e.stopPropagation();
+  window.ReactNativeWebView.postMessage(JSON.stringify({ tipo: "galeria" }));
+}, true);
 async function comidaAbrirCamera(estado) {
   pedeFotoRecente();
   const video = $("#barra-video");
@@ -2837,7 +2854,7 @@ async function comidaAbrirCamera(estado) {
     camera.pronta = true;
     camera.track = stream.getVideoTracks?.()[0];
     $("#comida-captura").disabled = false;
-    $("#comida-flash").disabled = !camera.track?.getCapabilities?.().torch;
+    flashAtualiza(estado);
     comidaStatus("");
     comidaLer(estado);
   } catch {
@@ -4890,6 +4907,8 @@ const AC = {
     $("#comida-manual").hidden = foto;
     $("#comida-mira").hidden = foto;
     $("#comida-captura").hidden = !foto;
+    if (!foto && estado.camera?.flash) { estado.camera.flash = false; estado.camera.track?.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); }
+    flashAtualiza(estado);
     if (estado.camera?.pronta) { comidaStatus(""); comidaLer(estado); }
   },
   comidaCapturar() {
