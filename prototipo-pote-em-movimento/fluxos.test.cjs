@@ -1983,6 +1983,32 @@ test("Calorias · edita porções, gramas e catálogo no cartão antes de salvar
   assert.match(texto(a), /<details name="calrefeicoes" open>[^]*Almoço[^]*265 kcal/);
 });
 
+test("Calorias · soma alimentos repetidos, pesos editados e porções em uma linha", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  a.clicar("calAvulsoRef", { v: "0", ref: "almoco" });
+  a.clicar("calAvulsoRef", { v: "0", ref: "almoco" });
+  assert.equal(a.rodar("refRegistros('almoco').length"), 1);
+  assert.equal(a.rodar("calItens()[0].por"), 2);
+  assert.equal(a.rodar("gDe(calItens()[0])"), 200);
+  a.rodar("pratoGuardar({ id: 'anterior', dia: diaLocal(), ref: 'almoco', origem: 'avulso', itens: [calItemAvulso(ALIMENTOS[0])] }); desenhar()");
+  assert.equal((texto(a).match(/class="refcomida">Arroz branco cozido/g) || []).length, 1);
+  assert.match(texto(a), /class="refcomida">Arroz branco cozido<small>300 g/);
+  a.clicar("refEdita", { v: "almoco" });
+  assert.match(texto(a), /data-v="-1">[^]*?<span class="n">3<\/span>\s*<button[^>]*Aumentar porções[^>]*data-v="1"><svg/);
+  a.preencher({ f: "refpeso", r: "0", i: "0" }, "225");
+  a.clicar("refCatalogo");
+  a.clicar("refAdiciona", { v: "0" });
+  assert.equal(a.rodar("T.calEd.registros.flatMap(r => r.itens).length"), 1);
+  assert.equal(a.rodar("T.calEd.registros[0].itens[0].item.por"), 4);
+  assert.equal(a.rodar("T.calEd.registros[0].itens[0].peso"), "325");
+  a.clicar("refSalva");
+  assert.equal(a.rodar("calRegs().length"), 1);
+  assert.equal(a.rodar("calItens()[0].por"), 4);
+  assert.equal(a.rodar("gDe(calItens()[0])"), 325);
+  assert.equal(a.rodar("pratoKcal(calItens())"), 416);
+});
+
 test("Calorias · edição de refeição permite cancelar e valida o peso antes de gravar", () => {
   const a = novo();
   a.rodar("pratoGuardar({ id: 'teste', dia: diaLocal(), ref: 'cafe', itens: [calItemAvulso(ALIMENTOS[7])] })");

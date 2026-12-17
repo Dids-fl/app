@@ -864,7 +864,10 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .refed-controles{display:flex;flex-wrap:wrap;align-items:end;gap:var(--e2);margin-top:var(--e2)}
 .refed-peso{flex:1 1 5.5rem;min-width:0}
 .refed-peso .campo{min-height:48px;padding:0 var(--e2)}
-.refed-controles .stp .n{display:grid;place-items:center;min-width:3ch;padding:0 2px}
+.refed-controles .stp{display:grid;grid-template-columns:48px minmax(3ch,max-content) 48px}
+.refed-controles .stp button{display:grid;place-items:center;padding:0}
+.refed-controles .stp svg{width:20px;height:20px}
+.refed-controles .stp .n{display:grid;place-items:center;padding:0 4px}
 .refed-acoes{display:grid;gap:var(--e2);padding:var(--e2) var(--e3) var(--e3)}
 .refed-acoes button{min-height:48px}
 #refcatalogo .calal{max-height:45dvh;overflow:auto}
@@ -3001,6 +3004,36 @@ function calAnel(comido, meta) {
 const refRegistros = (ref, regs = calRegs()) => regs.filter(r => r.ref === ref);
 const refNomeCartao = ref => ref === "lanche" ? "Refeição livre" : refNome(ref);
 const refNoRascunho = d => T.calEd?.registros[+d.r]?.itens[+d.i];
+const refCamposPorcao = ["g0", "kcal0", "c0", "p0", "gd0"];
+const refChaveItem = (item, origem) => JSON.stringify([
+  semAcento(item.nome), item.unidade || "g", item.codigo || "", origem || "",
+  !!item.g0, origem === "descricao" ? item.kcal0 > 0 : true
+]);
+function refSomaItem(a, b) {
+  const por = a.por + b.por;
+  const soma = { ...a, por };
+  refCamposPorcao.forEach(k => {
+    soma[k] = (((a[k] || 0) * a.por) + ((b[k] || 0) * b.por)) / por;
+  });
+  return soma;
+}
+function refAgrupa(registros) {
+  const grupos = new Map();
+  return registros.map(r => {
+    const itens = [];
+    r.itens.forEach(item => {
+      const chave = refChaveItem(item, r.origem), grupo = grupos.get(chave);
+      if (grupo) {
+        grupo.itens[grupo.i] = refSomaItem(grupo.itens[grupo.i], item);
+      } else {
+        grupos.set(chave, { itens, i: itens.length });
+        itens.push(item);
+      }
+    });
+    return { ...r, itens };
+  });
+}
+const refLinha = item => ({ item: { ...item }, peso: item.g0 ? String(gDe(item)) : "", alterado: false });
 function refAplicaPeso(linha) {
   if (linha.peso === "") return !linha.item.g0;
   const peso = num(linha.peso), x = linha.item;
@@ -3020,9 +3053,9 @@ function refEdicaoHtml(ed) {
     const nome = esc(item.nome), un = item.unidade === "mL" ? "mL" : "g", medida = un === "mL" ? "Volume" : "Peso", dados = `data-r="${ri}" data-i="${ii}"`;
     return `<li class="refed"><b>${nome}</b><div class="refed-controles">
       <div><span class="s p2">Porções</span><div class="stp" role="group" aria-label="Porções de ${nome}">
-        <button type="button" aria-label="Diminuir porções de ${nome}" data-a="refQuantidade" ${dados} data-v="-1">−</button>
+        <button id="refdim-${ri}-${ii}" type="button" aria-label="Diminuir porções de ${nome}" data-a="refQuantidade" ${dados} data-v="-1">${I.traco}</button>
         <span class="n">${String(item.por).replace(".", ",")}</span>
-        <button type="button" aria-label="Aumentar porções de ${nome}" data-a="refQuantidade" ${dados} data-v="1">+</button>
+        <button id="refaum-${ri}-${ii}" type="button" aria-label="Aumentar porções de ${nome}" data-a="refQuantidade" ${dados} data-v="1">${I.mais}</button>
       </div></div>
       <label class="refed-peso s p2">${medida} (${un})<input class="campo n" inputmode="decimal" data-f="refpeso" ${dados} aria-label="${medida} de ${nome} em ${un}" value="${esc(peso)}"></label>
     </div></li>`;
@@ -3042,7 +3075,7 @@ function calRefeicoes(regs, sem) {
   return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
     <h2 id="calrefeicoes-t">Refeições de hoje</h2>
     ${REFS.map(([ref, , icn]) => {
-      const itens = refRegistros(ref, regs).flatMap(r => r.itens.map(item => ({
+      const itens = refAgrupa(refRegistros(ref, regs)).flatMap(r => r.itens.map(item => ({
         item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
       })));
       const comKcal = itens.filter(x => x.temKcal);
@@ -3053,7 +3086,7 @@ function calRefeicoes(regs, sem) {
       return `<details name="calrefeicoes"${aberta === ref ? " open" : ""}>
         <summary>${I[icn]}<span>${refNomeCartao(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
         ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
-          <span class="refcomida">${esc(item.nome)}${item.g0 ? `<small>${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}</small>` : ""}</span>
+          <span class="refcomida">${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
         </li>`).join("")}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
         <div class="refed-acoes"><button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}
@@ -5675,8 +5708,8 @@ const AC = {
   refEdita(d) {
     if (T.calEd || !REFS.some(([ref]) => ref === d.v)) return;
     const registros = refRegistros(d.v);
-    T.calEd = { ref: d.v, dia: diaLocal(), base: JSON.stringify(registros), registros: registros.map(r => ({
-      ...r, itens: r.itens.map(item => ({ item: { ...item }, peso: item.g0 ? String(gDe(item)) : "", alterado: false }))
+    T.calEd = { ref: d.v, dia: diaLocal(), base: JSON.stringify(registros), registros: refAgrupa(registros).map(r => ({
+      ...r, itens: r.itens.map(refLinha)
     })) };
     desenhar();
   },
@@ -5715,9 +5748,19 @@ const AC = {
     const ed = T.calEd, alimento = ALIMENTOS[+d.v];
     if (!ed || !alimento) return;
     const item = calItemAvulso(alimento);
-    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    ed.registros.push({ id, ref: ed.ref, origem: "avulso", itens: [{ item, peso: String(item.g0), alterado: false }] });
+    const chave = refChaveItem(item, "avulso");
+    const linha = ed.registros.flatMap(r => r.itens.filter(x => refChaveItem(x.item, r.origem) === chave))[0];
     ed.erro = "";
+    if (linha) {
+      if (linha.alterado && !refAplicaPeso(linha)) {
+        ed.erro = "Digite um peso maior que zero.";
+        fechaE(); desenhar(); return;
+      }
+      Object.assign(linha, refLinha(refSomaItem(linha.item, item)));
+    } else {
+      const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      ed.registros.push({ id, ref: ed.ref, origem: "avulso", itens: [refLinha(item)] });
+    }
     fechaE(); desenhar();
     dizer(`${item.nome} adicionado à edição.`);
   },
@@ -5744,9 +5787,17 @@ const AC = {
   },
   calAvulsoRef(d) {
     const a = ALIMENTOS[+d.v]; if (!a || !REFS.some(([k]) => k === d.ref)) return;
-    const item = calItemAvulso(a), ref = d.ref;
-    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [item] });
+    const item = calItemAvulso(a), ref = d.ref, chave = refChaveItem(item, "avulso");
+    const registros = refRegistros(ref);
+    const registro = registros.find(r => r.itens.some(x => refChaveItem(x, r.origem) === chave));
+    if (registro) {
+      const i = registro.itens.findIndex(x => refChaveItem(x, registro.origem) === chave);
+      const itens = registro.itens.map((x, j) => j === i ? refSomaItem(x, item) : x);
+      pratoGuardar({ ...registro, dia: diaLocal(), itens });
+    } else {
+      const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [item] });
+    }
     calPoda(); fechaE(); desenhar(); toast(`${item.nome} entrou ${refNa(ref)}`);
   },
   barraRegistrar() {
