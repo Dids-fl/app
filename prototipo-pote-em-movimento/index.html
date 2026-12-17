@@ -246,11 +246,16 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .excriar{padding:var(--e2) var(--e3);border:1px dashed var(--borda);border-radius:var(--r-fino)}.excriar .esc{margin:var(--e1) 0 0}
 .exnota{display:flex;align-items:center;gap:var(--e1);width:100%;min-height:48px;margin:0;padding:var(--e1) 0;border-radius:var(--r-fino);color:var(--txt2);font-size:var(--t-s);text-align:left}
 .exnota svg{width:16px;height:16px;flex:none}.exnota span{white-space:pre-wrap;overflow-wrap:anywhere}
-.exrec{margin:2px 0 var(--e1) 40px}
+.exrec{margin:2px 0 var(--e1)}
 .exrec span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-pilula);background:var(--ok-fundo);color:var(--ok);font-size:var(--t-xs);font-weight:var(--p-medio)}
 .exrec svg{width:15px;height:15px}
 .hvt{min-width:0}.hvt p{margin:0}
-.hv .hvh{align-items:flex-start}.hv .hvh .ib{flex:none;margin:-4px -4px 0 0}
+.hv .hvh{align-items:flex-start}.hvb{display:flex;flex:none;margin:-4px -6px 0 0}.hvb .ib{flex:none}
+.hv .tr{grid-template-columns:minmax(0,1fr) 3.75rem 3.25rem 48px}
+.hv .tr .n{display:flex;align-items:center;width:100%;min-width:0;height:48px;margin:0;padding:0;justify-content:flex-start}
+.sertp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--p-medio);font-size:var(--t-s)}
+.sertp.ta{color:var(--ambar-400)}:root[data-tema=claro] .sertp.ta{color:#8a5a00}.sertp.tf{color:var(--erro)}.sertp.td{color:var(--dado)}
+.hv .tr input::placeholder{color:var(--txt2);opacity:.75;font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:0 6px;margin:2px 0 0}
 .chip{display:inline-flex;align-items:center;min-height:48px;margin:0}
 .chip{padding:0}.chip span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:var(--r-pilula);background:var(--fundo);color:var(--txt2);font-size:var(--t-s);font-weight:var(--p-medio)}
@@ -1858,14 +1863,14 @@ const descTx = d => `${Math.floor(d / 60) ? Math.floor(d / 60) + "min" : ""}${d 
 function exercicio(x, e) {
   const ss = S.wk.ser[e], fl = T.flash, ea = S.wk.erAt, er = ea && ea[0] === e ? S.wk.er : "";
   const rec = recordeNoTreino(x, e), recJ = rec ? ss.findIndex(q => q.tp !== "a" && serieFeita(x, q) && (m => m[0] === rec.s[0] && m[1] === rec.s[1])(numerosDaSerie(x, q))) : -1, g = grupoDe(x);
-  return `<section class="hv" aria-label="${x.nome}"><div class="hvh"><div class="hvt"><h2>${x.nome}</h2>${g ? `<p class="s p2">${esc(g)}</p>` : ""}</div><button class="ib" data-a="exMenu" data-e="${e}" aria-label="Opções de ${x.nome}">${IC_MAIS3}</button></div>
-    <div class="chips">${x.desc ? `<button class="chip" data-a="exDesc" data-e="${e}" aria-label="Descanso de ${descTx(x.desc)}. Mudar"><span>${I.relogio}${descTx(x.desc)}</span></button>` : ""}${x.plano?.bi && XS()[e + 1] ? `<p class="chip bi"><span>${IC_ELO}Bi-set com ${esc(XS()[e + 1].nome)}</span></p>` : ""}<button class="chip" data-a="hist" data-e="${e}" aria-label="Evolução de ${x.nome}"><span>${I.progresso}Evolução</span></button><button class="chip" data-a="demo" data-e="${e}" aria-label="Como fazer ${x.nome}"><span>${I.play}Como fazer</span></button></div>
+  return `<section class="hv" aria-label="${x.nome}"><div class="hvh"><div class="hvt"><h2>${x.nome}</h2>${g ? `<p class="s p2">${esc(g)}</p>` : ""}</div><span class="hvb"><button class="ib" data-a="hist" data-e="${e}" aria-label="Evolução de ${x.nome}">${I.progresso}</button><button class="ib" data-a="demo" data-e="${e}" aria-label="Vídeo: como fazer ${x.nome}">${I.play}</button><button class="ib" data-a="exMenu" data-e="${e}" aria-label="Opções de ${x.nome}">${IC_MAIS3}</button></span></div>
+    <div class="chips">${x.desc ? `<button class="chip" data-a="exDesc" data-e="${e}" aria-label="Descanso de ${descTx(x.desc)}. Mudar"><span>${I.relogio}${descTx(x.desc)}</span></button>` : ""}${x.plano?.bi && XS()[e + 1] ? `<p class="chip bi"><span>${IC_ELO}Bi-set com ${esc(XS()[e + 1].nome)}</span></p>` : ""}</div>
     ${x.plano && x.plano.nota ? `<button class="exnota" data-a="exNota" data-e="${e}" aria-label="Nota de ${esc(x.nome)}: ${esc(x.plano.nota)}. Editar">${IC_LAPIS}<span>${esc(x.plano.nota)}</span></button>` : ""}
-    <div class="tr th" aria-hidden="true"><span></span><span>Anterior</span><span>${x.so ? "" : "kg"}</span><span>${x.tempo ? "Seg" : "Reps"}</span><span></span></div>
+    <div class="tr th" aria-hidden="true"><span>Série</span><span>${x.so ? "" : "kg"}</span><span>${x.tempo ? "Seg" : "Reps"}</span><span></span></div>
     ${ss.map((q, j) => { const a = q.tp === "a" ? null : antDe(x)?.[serNum(ss, j) - 1], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
-      return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}${q.rpe ? `, esforço RPE ${q.rpe}` : ""}. Trocar o tipo"><b class="bd${q.tp ? " t" + q.tp : ""}">${q.tp ? q.tp.toUpperCase() : serNum(ss, j)}${q.rpe ? `<small>@${q.rpe}</small>` : ""}</b></button><span class="an">${a ? (x.so ? a[1] : `${kgf(a[0])} × ${a[1]}`) : `<i class="vz" aria-hidden="true">·</i>`}</span>
-        ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.kg)}"${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true"' : ""}>`}
-        <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true"' : ""}>
+      return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}${q.rpe ? `, esforço RPE ${q.rpe}` : ""}. Trocar o tipo"><span class="sertp${q.tp ? " t" + q.tp : ""}">${j + 1}: ${TIPOS_SER[q.tp || ""][1]}</span></button>
+        ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}${a ? `. Última vez: ${kgf(a[0])}` : ""}" value="${esc(q.kg)}"${a ? ` placeholder="${kgf(a[0])}"` : ""}${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true"' : ""}>`}
+        <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : a ? ` placeholder="${a[1]}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true"' : ""}>
         <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>${j === recJ ? `<p class="exrec"><span>${IC_TROFEU}Recorde · ${listaE(rec.tipos)}</span></p>` : ""}`; }).join("")}
     ${er ? `<p class="erro" role="alert">${er}</p>` : ""}
     ${x.tempo ? `<button class="maisser" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}

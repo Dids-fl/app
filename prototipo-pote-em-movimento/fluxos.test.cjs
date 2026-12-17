@@ -408,7 +408,7 @@ test("Sessões · Anterior lê série efetivamente registrada após recarregar",
   a = a.recarregar();
   treino(a, "academia");
   igual(a, "antDe(XS()[0])[0][0]", 41);
-  render(a, "exercicio(XS()[0],0)", /41 × 10/);
+  render(a, "exercicio(XS()[0],0)", /placeholder="41"[^]*placeholder="10"/);
 });
 test("Sessões · valores antigos da melhor série continuam no histórico", () => {
   const a = novo("S.fim = { top: { leg: [50,8] } }");
@@ -1992,8 +1992,8 @@ test("Treino estilo musculação · tipos de série, nota, adicionar e remover s
   a.clicar("serTipo", { e: "0", i: "0" });
   assert.match(modal(a), /Aquecimento[^]*Até a falha[^]*Drop set/);
   a.clicar("serTipoOk", { e: "0", i: "0", v: "a" });
-  assert.match(texto(a), /<button class="n" data-a="serTipo" data-e="0" data-i="0" aria-label="Série 1, aquecimento\. Trocar o tipo"><b class="bd ta">A<\/b><\/button>/);
-  assert.match(texto(a), /data-e="0" data-i="1" aria-label="Série 2, normal\. Trocar o tipo"><b class="bd">1<\/b><\/button>/, "aquecimento não conta na numeração");
+  assert.match(texto(a), /<button class="n" data-a="serTipo" data-e="0" data-i="0" aria-label="Série 1, aquecimento\. Trocar o tipo"><span class="sertp ta">1: Aquecimento<\/span><\/button>/);
+  assert.match(texto(a), /data-e="0" data-i="1" aria-label="Série 2, normal\. Trocar o tipo"><span class="sertp">2: Normal<\/span><\/button>/);
   a.clicar("serMais", { e: "0" });
   igual(a, "S.wk.ser[0].length", s0 + 1);
   igual(a, "nSer()", a.rodar("XS().reduce((t, x) => t + x.n, 0)"));
@@ -2066,7 +2066,7 @@ test("Treino · RPE, recordes por tipo, aquecimento automático e anilhas", () =
   a.clicar("serTipo", { e: String(e), i: "0" });
   assert.match(modal(a), /Esforço \(RPE\)[^]*data-a="serRpe"[^]*>10</);
   a.clicar("serRpe", { e: String(e), i: "0", v: "8" });
-  assert.match(texto(a), /aria-label="Série 1, normal, esforço RPE 8\. Trocar o tipo"><b class="bd">1<small>@8<\/small><\/b>/);
+  assert.match(texto(a), /aria-label="Série 1, normal, esforço RPE 8\. Trocar o tipo"><span class="sertp">1: Normal<\/span><\/button>/);
   a.rodar(`S.wk.ser[${e}][0].kg = '90'; S.wk.ser[${e}][0].reps = '15'`);
   a.clicar("registrar", { e: String(e), i: "0" });
   assert.match(texto(a), /Recorde · 1RM e volume da série/, "carga menor, mas 1RM e volume maiores");
