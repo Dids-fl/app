@@ -1016,6 +1016,50 @@ dialog[open]{animation:sobe var(--m-folha) var(--curva)}
 @keyframes surge{from{opacity:0}}
 /* com reduzir movimento, folha e aviso só aparecem, sem subir */
 @media (prefers-reduced-motion:reduce){dialog[open],.toast:not([hidden]){animation-name:surge}}
+/* ==== Visual de iPhone (17/12/2026): dicas do HIG da Apple e de movimento. Vem por último e reescreve tokens e contornos ==== */
+:root{
+  --fundo:#F2F2F7;--sup:#FFFFFF;--sup2:#FFFFFF;--borda:rgba(60,60,67,.14);--txt:#111;--txt2:rgba(60,60,67,.76);
+  --t-xs:.8125rem;--t-s:.9375rem;--t-m:1.0625rem;--t-l:1.375rem;--t-xl:2.125rem;
+  --r-medio:12px;--r-grande:16px;--r-folha:22px;
+  --m-toque:160ms;--m-entra:220ms;--m-folha:420ms;--curva:cubic-bezier(.23,1,.32,1);--curva-folha:cubic-bezier(.32,.72,0,1);
+  --sombra:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.08)}
+:root[data-tema=escuro]{
+  --fundo:#000;--sup:#1C1C1E;--sup2:#2C2C2E;--borda:rgba(84,84,88,.55);--txt:#fff;--txt2:rgba(235,235,245,.66);
+  --sombra:0 8px 28px rgba(0,0,0,.7)}
+body{font-size:1.0625rem;line-height:1.35;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+/* títulos grandes, à esquerda, com espaçamento apertado */
+h1{font-family:system-ui,-apple-system,sans-serif;font-weight:700;font-size:var(--t-xl);letter-spacing:-.02em;line-height:1.2}
+h2{letter-spacing:-.015em}
+/* números que mudam não pulam */
+input,b,.num,#dn,.ult{font-variant-numeric:tabular-nums}
+/* cartões sem contorno, como listas agrupadas */
+.card,.hv,.ex{border-color:transparent !important;box-shadow:none}
+/* camada que flutua com material (vidro): topo, descanso e avisos */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--fundo) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+#desc{background:color-mix(in srgb,var(--sup) 78%,transparent) !important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--borda) !important}
+#toast{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+/* toque: realce no aperto, encolhe 3% */
+button,.btn,.lin{transition:transform var(--m-toque) var(--curva),background-color var(--m-toque) ease,opacity var(--m-toque) ease}
+button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+/* folhas sobem com a curva de gaveta */
+dialog{border-radius:var(--r-folha) var(--r-folha) 0 0;transition-timing-function:var(--curva-folha) !important}
+.lin{border-top:.5px solid var(--borda)}.lin:last-of-type{border-bottom:.5px solid var(--borda)}
+@media (prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){header,#desc,#toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sup) !important}}
+/* números com a fonte arredondada do sistema (SF Rounded no iPhone), no lugar da condensada */
+:root{--f-placar:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;--p-placar:700;--fill:rgba(120,120,128,.12)}
+:root[data-tema=escuro]{--fill:rgba(120,120,128,.24)}
+/* cartões e blocos: só a superfície, sem contorno */
+.pc,.hv,.ex,.hero{border-color:transparent !important}
+.hero{border-radius:22px}
+/* botões secundários: preenchidos em cinza translúcido, sem contorno */
+.btn.b2{background:var(--fill);border-color:transparent}
+.hvb button{background:var(--fill);border-color:transparent;color:var(--txt)}
+/* contornos viram preenchimento cinza (campos e botões continuam com área visível) */
+.btn.b2,#desc button,.ctl button,.esc button,.dias button,.campo,.calbusca input,.op,.calrefb,.salb,.stp,.plano,.cert,.pill,.mod,input[type=time],.calop label,.prpor button{border-color:transparent;background-color:var(--fill)}
+#desc .bs .pr{background:var(--acao)}
+.hj{border-color:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acao) 45%,transparent)}
+h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !important;letter-spacing:-.02em !important}
 </style>
 </head>
 <body>
