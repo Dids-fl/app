@@ -721,6 +721,13 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .acd .ph svg{width:28px;height:28px}.acd img{width:100%;height:100%;object-fit:cover;display:block}
 .acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
 .acbot{display:grid;gap:var(--e2)}
+.calfoto{background:var(--acao);color:var(--txacao);border-radius:var(--r-grande);padding:var(--e2) var(--e2) var(--e2)}
+.calfoto>p{display:flex;align-items:center;justify-content:center;gap:var(--e2);font-weight:var(--p-medio);margin:2px 0 var(--e2)}
+.calfoto>p svg{width:20px;height:20px}
+.calfoto>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.calfoto button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;border-radius:calc(var(--r-grande) - 6px);background:color-mix(in srgb,#fff 62%,transparent);color:var(--txacao);font-size:.82rem;font-weight:var(--p-medio);line-height:1.15;text-align:center}
+.calfoto button svg{width:22px;height:22px}
+.calfoto button:disabled{opacity:.45}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
 .calresumo{
   --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;--cal-macro-centro:var(--cinza-200);
@@ -2715,7 +2722,8 @@ function caloriasTela() {
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
     <div class="acbot mt2">
-      <button class="btn ic" data-a="pratoCamera">${I.camera}Fotografar comida / código de barras</button>
+      <div class="calfoto" role="group" aria-labelledby="calfoto-t"><p id="calfoto-t">${I.camera}Fotografar</p>
+        <div><button data-a="pratoCamera" data-modo="foto" ${r === 0 ? "disabled" : ""}>${IC_PRATO}<span>Comida</span></button><button data-a="pratoCamera" data-modo="codigo">${IC_BARRAS}<span>Código de barras</span></button><button data-a="pratoCamera" data-modo="rotulo">${IC_ROTULO}<span>Rótulo nutricional</span></button></div></div>
       <button class="btn ic" data-a="pratoDescrever">${I.teclado}Descrever uma comida em texto</button>
       <button class="btn ic" data-a="pratoDescrever" data-voz="1">${I.mic}Descrever uma comida em áudio</button>
     </div>
@@ -2761,7 +2769,7 @@ function pratoCameraTela(estado) {
       <div class="comida-modos" role="group" aria-label="Modo da câmera">
         <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
         <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="Ler rótulo nutricional">${IC_ROTULO}<span>Rótulo</span></button>
-        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${ic('<path d="M3 6v12M7 6v12m4-12v12m3-12v12m4-12v12m3-12v12"/>')}<span>Código de barras</span></button>
+        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${IC_BARRAS}<span>Código de barras</span></button>
       </div>
     </div>
     <div class="comida-centro">
@@ -3072,6 +3080,8 @@ function pratoGuardar(P = T.prato) {
   if (i >= 0) L[i] = r; else L.push(r);
 }
 /* ---------- rótulo nutricional: a IA lê a coluna da porção e a pessoa confere antes de salvar ---------- */
+const IC_PRATO = ic('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>');
+const IC_BARRAS = ic('<path d="M3 6v12M7 6v12m4-12v12m3-12v12m4-12v12m3-12v12"/>');
 const IC_ROTULO = ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h3m2 0h3"/>');
 const ROTULO_EXEMPLO = { rotulo: true, nome: "Biscoito integral", porcao: 30, unidade: "g", kcal: 128, carb: 20.4, prot: 2.6, gord: 4.1 };
 const ROTULO_QTD = [[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"], [3, "3"]];
