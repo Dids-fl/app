@@ -4093,7 +4093,7 @@ function desenhar(topo) {
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
     + (modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
-  const semTopo = !qz && (S.tela === "inicio" || S.tela === "calorias");
+  const semTopo = !qz && S.tela !== "perfil";   // logo, ONG e dia simulado só no Perfil
   $("#app").classList.toggle("sem-topo", semTopo);
   $("#cenario").innerHTML = semTopo ? "" : faixa;
   const mes = !qz && precisaDiasMes();

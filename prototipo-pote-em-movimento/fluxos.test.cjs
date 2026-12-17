@@ -1151,7 +1151,7 @@ test("Início sem topo fixo · nem a faixa do protótipo aparece no Início", ()
   a.clicar("ir", { v: "inicio" });
   assert.equal(a.no("#cenario").innerHTML, "");
   assert.doesNotMatch(texto(a), /dia simulado/);
-  a.clicar("ir", { v: "progresso" });
+  a.clicar("ir", { v: "perfil" });
   assert.match(a.no("#cenario").innerHTML, /dia simulado/);
   assert.doesNotMatch(texto(a), /class="cenario"/);
 });
@@ -1971,10 +1971,9 @@ test("Calorias · rótulo nutricional: a câmera tem o modo Rótulo e a conferê
   assert.match(r, /"origem":"rotulo"/);
   assert.match(r, /"g0":30,"kcal0":128,"c0":20.4,"p0":2.6,"gd0":4.1,"por":2/);
 });
-test("Calorias · sem a faixa do topo, como no Início", () => {
+test("Faixa do topo só no Perfil", () => {
   const a = novo();
-  a.clicar("ir", { v: "calorias" });
-  assert.equal(a.no("#cenario").innerHTML, "");
+  for (const v of ["inicio", "treino", "progresso", "calorias"]) { a.clicar("ir", { v }); assert.equal(a.no("#cenario").innerHTML, "", v); }
   a.clicar("ir", { v: "perfil" });
   assert.match(a.no("#cenario").innerHTML, /dia simulado/);
 });
