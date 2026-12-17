@@ -2681,7 +2681,7 @@ function caloriasTela() {
 function pratoCameraTela(estado) {
   const foto = estado.modo === "foto";
   return `<section class="comida-camera">
-    <video id="barra-video" muted playsinline hidden></video>
+    <video id="barra-video" muted playsinline webkit-playsinline autoplay hidden></video>
     <div id="comida-mira" class="comida-mira" aria-hidden="true" ${foto ? "hidden" : ""}></div>
     <div class="comida-topo">
       <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
@@ -2817,7 +2817,8 @@ async function comidaAbrirCamera(estado) {
     camera.stream = stream;
     video.srcObject = stream;
     video.hidden = false;
-    await video.play();
+    // no iPhone, o play() pode nunca terminar se o navegador não deixar o vídeo na página: desiste depois de 6 s
+    await Promise.race([video.play(), new Promise((ok, erro) => setTimeout(() => video.readyState >= 2 ? ok() : erro(new Error("tempo")), 6000))]);
     if (!comidaAtiva(estado) || estado.camera !== camera) return;
     camera.pronta = true;
     camera.track = stream.getVideoTracks?.()[0];
