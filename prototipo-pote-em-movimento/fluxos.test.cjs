@@ -1899,7 +1899,7 @@ test("Câmera · a galeria mostra a foto mais recente só quando o app do celula
   a.rodar("poteFotoRecente('data:image/jpeg;base64,/9j/4AAQ')");
   assert.equal(a.rodar("galeriaMiolo()"), '<img src="data:image/jpeg;base64,/9j/4AAQ" alt="">');
 });
-test("Calorias · alimentos avulsos: o + soma uma porção na refeição da hora", () => {
+test("Calorias · alimentos avulsos: o + pergunta a refeição e soma uma porção nela", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });
   const t = texto(a);
@@ -1907,13 +1907,22 @@ test("Calorias · alimentos avulsos: o + soma uma porção na refeição da hora
   assert.match(t, /Arroz branco cozido<\/b><small>4 colheres \(100 g\)<\/small><\/span><span class="kc">128 kcal<\/span><button class="calmais" data-a="calAvulso" data-v="0"/);
   const antes = a.rodar("pratoKcal(calItens())");
   a.clicar("calAvulso", { v: "0" });
+  assert.equal(a.rodar("pratoKcal(calItens())"), antes, "só abre o menu");
+  const m = a.rodar("dlg.innerHTML");
+  assert.match(m, /<h2 id="dt">Adicionar arroz branco cozido<\/h2>/);
+  assert.match(m, /Café da manhã[\s\S]*Almoço[\s\S]*Jantar[\s\S]*Refeição extra/);
+  assert.equal((m.match(/data-a="calAvulsoRef"/g) || []).length, 4);
+  a.clicar("calAvulsoRef", { v: "0", ref: "cafe" });
   a.clicar("calAvulso", { v: "9" });
+  a.clicar("calAvulsoRef", { v: "9", ref: "lanche" });
   assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
-  const ult = a.rodar("JSON.stringify(calRegs().slice(-1)[0])");
-  assert.match(ult, /"origem":"avulso"/);
-  assert.match(ult, /"unidade":"mL"/);
-  assert.equal(a.rodar("calRegs().slice(-1)[0].ref"), a.rodar("refAgora()"));
-  a.clicar("calAvulso", { v: "99" });
+  const regs = a.rodar("JSON.stringify(calRegs().slice(-2))");
+  assert.match(regs, /"ref":"cafe"[\s\S]*"ref":"lanche"/);
+  assert.match(regs, /"origem":"avulso"/);
+  assert.match(regs, /"unidade":"mL"/);
+  assert.equal(a.rodar("refNa('lanche')"), "na refeição extra");
+  a.clicar("calAvulsoRef", { v: "99", ref: "cafe" });
+  a.clicar("calAvulsoRef", { v: "0", ref: "ceia" });
   assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
 });
 test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {

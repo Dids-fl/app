@@ -754,6 +754,13 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}
 .calsub{text-align:center}
 .calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
+.calrefs{display:grid;gap:var(--e2)}
+.calrefb{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:0 var(--e3);border:1.5px solid var(--bfun);border-radius:var(--r-fino);background:var(--sup);color:var(--txt);text-align:left;font-weight:var(--p-medio)}
+.calrefb svg{width:26px;height:26px;flex:none}
+.calrefb span{flex:1}
+.calrefb small{font-size:var(--t-s);font-weight:400;color:var(--txt2)}
+.calrefb.agora{border-color:var(--acao)}
+.calrefb:active{background-color:var(--suave)}
 .calbusca{position:relative;margin-top:var(--e2)}
 .calbusca svg{position:absolute;left:14px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--txt2);pointer-events:none}
 .calbusca input{width:100%;min-height:52px;padding:0 var(--e3) 0 46px;border:1px solid var(--bfun);border-radius:999px;background:var(--sup);color:var(--txt);font:inherit}
@@ -2642,7 +2649,8 @@ function aparelhoId() {
   return S.aparelho;
 }
 /* ---------- dia de calorias: S.cal = { perfil, dias: { "AAAA-MM-DD": [{ id, ref, itens }] } } ---------- */
-const REFS = [["cafe", "Café da manhã", "refCafe"], ["almoco", "Almoço", "refAlmoco"], ["lanche", "Lanche", "refLanche"], ["jantar", "Jantar", "refJantar"]];
+const REFS = [["cafe", "Café da manhã", "refCafe"], ["almoco", "Almoço", "refAlmoco"], ["jantar", "Jantar", "refJantar"], ["lanche", "Refeição extra", "refLanche"]];
+const refNa = k => (k === "lanche" ? "na " : "no ") + refNome(k).toLowerCase();
 const refNome = k => (REFS.find(r => r[0] === k) || REFS[1])[1];
 const refAgora = (h = new Date().getHours()) => h < 10 ? "cafe" : h < 15 ? "almoco" : h < 18 ? "lanche" : "jantar";
 function calDados() {
@@ -5066,12 +5074,20 @@ const AC = {
       if (estado.consulta === consulta) estado.consulta = null;
     }
   },
+  /* o + pergunta em qual refeição o alimento entra; a da hora vem marcada como sugestão */
   calAvulso(d) {
     const a = ALIMENTOS[+d.v]; if (!a) return;
-    const [nome, , g, kcal, c, p, gd, unidade] = a, ref = refAgora();
+    const agora = refAgora();
+    abrir(`Adicionar ${a[0].toLowerCase()}`, `<p class="s p2 mt">${a[1]}${S.pratoSemKcal ? "" : ` · ${a[3]} kcal`}</p>
+      <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}" data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>agora</small>' : ""}</button>`).join("")}</div>
+      <button class="btn b2 mt2" data-a="fechar">Cancelar</button>`);
+  },
+  calAvulsoRef(d) {
+    const a = ALIMENTOS[+d.v]; if (!a || !REFS.some(([k]) => k === d.ref)) return;
+    const [nome, , g, kcal, c, p, gd, unidade] = a, ref = d.ref;
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [{ nome, ...(unidade ? { unidade } : {}), g0: g, kcal0: kcal, c0: c, p0: p, gd0: gd, por: 1 }] });
-    calPoda(); desenhar(); toast(`${nome} entrou no ${refNome(ref).toLowerCase()}`);
+    calPoda(); fechaE(); desenhar(); toast(`${nome} entrou ${refNa(ref)}`);
   },
   barraRegistrar() {
     const p = T.barras?.produto;
