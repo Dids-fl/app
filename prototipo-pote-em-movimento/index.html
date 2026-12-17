@@ -3010,10 +3010,9 @@ const refChaveItem = (item, origem) => JSON.stringify([
   !!item.g0, origem === "descricao" ? item.kcal0 > 0 : true
 ]);
 function refSomaItem(a, b) {
-  const por = a.por + b.por;
-  const soma = { ...a, por };
+  const soma = { ...a, por: 1 };
   refCamposPorcao.forEach(k => {
-    soma[k] = (((a[k] || 0) * a.por) + ((b[k] || 0) * b.por)) / por;
+    soma[k] = (a[k] || 0) * a.por + (b[k] || 0) * b.por;
   });
   return soma;
 }
