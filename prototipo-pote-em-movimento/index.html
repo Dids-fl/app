@@ -1930,7 +1930,7 @@ function exPickLista(q) {
     + (c.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : "")
     : '<p class="p2 mt2" style="text-align:center">Nenhum exercício com esse nome.</p>');
 }
-const RPES = [6, 7, 8, 9, 10];
+const RPES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /* aquecimento a partir da carga de trabalho: 50% × 10, 70% × 5, 85% × 3 */
 const AQUECE = [[.5, 10], [.7, 5], [.85, 3]];
 const ANILHAS = [25, 20, 15, 10, 5, 2.5, 1.25];
@@ -4651,7 +4651,7 @@ const AC = {
   serTipo(d) {
     const e = +d.e, i = +d.i, q = S.wk.ser[e][i], n = S.wk.ser[e].length;
     abrir(`Série ${i + 1}`, `<h3 class="mt">Tipo</h3><div class="tipos2 mt" role="group" aria-label="Tipo da série">${Object.entries(TIPOS_SER).map(([k, [l, nm, tx]]) => `<button data-a="serTipoOk" data-e="${e}" data-i="${i}" data-v="${k}" aria-pressed="${(q.tp || "") === k}"><b class="bd${k ? " t" + k : ""}" aria-hidden="true">${l}</b><span>${nm}<small>${tx}</small></span></button>`).join("")}</div>
-      <h3 class="mt2">Esforço (RPE)</h3><p class="s p2">10 = no limite; 8 = sobravam 2. Toque de novo para tirar.</p>
+      <h3 class="mt2">Esforço (RPE)</h3><p class="s p2">1 = bem leve; 10 = no limite. Toque de novo para tirar.</p>
       <div class="seg5" role="group" aria-label="Esforço da série">${RPES.map(v => `<button data-a="serRpe" data-e="${e}" data-i="${i}" data-v="${q.rpe === v ? "" : v}" aria-pressed="${q.rpe === v}">${v}</button>`).join("")}</div>
       <div class="serpe">${n > 1 ? `<button class="rm" data-a="serRem" data-e="${e}" data-i="${i}">${IC_LIXO}Remover série</button>` : "<span></span>"}<button class="btn" data-a="fechar">Pronto</button></div>`);
   },
@@ -4659,7 +4659,9 @@ const AC = {
     if (d.v) { q.tp = d.v; if (pl) pl.tp = d.v; } else { delete q.tp; if (pl) delete pl.tp; }
     if (d.v === "d" && !q.dr && !XS()[+d.e].so) q.dr = novasQuedas(); if (d.v !== "d") delete q.dr; desenhar(); AC.serTipo(d); dizer(`Série ${+d.i + 1}: ${TIPOS_SER[d.v || ""][1]}`); },
   quedaMais(d) { const q = S.wk?.ser[+d.e]?.[+d.i]; if (!q?.dr || q.dr.length >= 5) return; q.dr.push({ kg: "", reps: "" }); desenhar(); dizer(`${q.dr.length}ª queda adicionada`); const c = $(`[data-k="dkg"][data-e="${d.e}"][data-i="${d.i}"][data-q="${q.dr.length - 1}"]`); if (c) c.focus({ preventScroll: true }); },
-  quedaRem(d) { const q = S.wk?.ser[+d.e]?.[+d.i]; if (!q?.dr) return; q.dr.splice(+d.q, 1); desenhar(); dizer("Queda tirada"); },
+  quedaRem(d) { const q = S.wk?.ser[+d.e]?.[+d.i]; if (!q?.dr) return; q.dr.splice(+d.q, 1);
+    if (!q.dr.length) { delete q.dr; delete q.tp; const pl = wkIt(+d.e).ser[+d.i]; if (pl) delete pl.tp; desenhar(); dizer(`Série ${+d.i + 1}: sem quedas, voltou a ser normal`); return; }
+    desenhar(); dizer("Queda tirada"); },
   serRpe(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; if (d.v) q.rpe = +d.v; else delete q.rpe; desenhar(); AC.serTipo(d); dizer(d.v ? `Série ${+d.i + 1}: RPE ${d.v}` : "Esforço apagado"); },
   cronoAbre(d) {
     const e = +d.e, x = XS()[e], i = prox(e); if (i < 0) return toast(`${x.nome}: todas as séries feitas`);

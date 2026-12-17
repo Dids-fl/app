@@ -2122,3 +2122,16 @@ test("Treino · drop set tem carga inicial e quedas, que entram no volume", () =
   a.clicar("serTipoOk", { e: "0", i: "1", v: "" });
   igual(a, "S.wk.ser[0][1].dr", undefined);
 });
+test("Treino · drop set sem nenhuma queda volta a ser série normal; esforço vai de 1 a 10", () => {
+  const a = novo();
+  treino(a, "academia");
+  a.clicar("serTipoOk", { e: "0", i: "1", v: "d" });
+  assert.match(modal(a), /data-a="serRpe"[^>]*data-v="1"[^]*data-v="10"/);
+  a.clicar("quedaRem", { e: "0", i: "1", q: "1" });
+  igual(a, "S.wk.ser[0][1].tp", "d");
+  a.clicar("quedaRem", { e: "0", i: "1", q: "0" });
+  igual(a, "S.wk.ser[0][1].tp", undefined);
+  igual(a, "S.wk.ser[0][1].dr", undefined);
+  igual(a, "S.wk.lista[0].ser[1].tp", undefined);
+  assert.match(texto(a), /<span class="sertp">2: Normal<\/span>/);
+});
