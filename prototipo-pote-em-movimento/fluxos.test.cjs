@@ -1598,7 +1598,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /<h1 tabindex="-1">Calorias<\/h1>/);
   assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b> g[^]*Proteínas[^]*<b>0<\/b> g[^]*Carboidratos[^]*<b>0<\/b> g[^]*Gorduras/);
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /id="calfoto-t">[^]*Fotografar<\/p>[^]*data-modo="foto"[^]*Comida[^]*data-modo="codigo"[^]*Código de barras[^]*data-modo="rotulo"[^]*Rótulo nutricional/);
+  assert.match(texto(a), /id="calfoto-t">[^]*Fotografar<\/p>[^]*data-modo="foto"[^]*class="talheres"[^]*Prato de comida[^]*data-modo="codigo"[^]*Código de barras[^]*data-modo="rotulo"[^]*Rótulo nutricional/);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Foto do prato[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
