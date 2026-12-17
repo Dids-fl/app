@@ -240,6 +240,10 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .tr .n.ta,.tpl.ta{color:var(--ambar-400)}.tr .n.tf,.tpl.tf{color:var(--erro)}.tr .n.td,.tpl.td{color:var(--dado)}
 :root[data-tema=claro] .tr .n.ta,:root[data-tema=claro] .tpl.ta{color:#8a5a00}
 .tpl{display:inline-block;min-width:1.5em;font-weight:var(--p-forte)}
+.tr .n{line-height:1.05}.tr .n small{display:block;font-size:.68rem;font-weight:var(--p-normal,400);color:var(--txt2)}
+.crono{font-family:var(--f-placar);font-size:3.4rem;text-align:center;font-variant-numeric:tabular-nums;color:var(--nomex);margin:var(--e3) 0 0}
+.esc.rpe button{min-width:48px;padding-left:var(--e2);padding-right:var(--e2)}
+.excriar{padding:var(--e2) var(--e3);border:1px dashed var(--borda);border-radius:var(--r-fino)}.excriar .esc{margin:var(--e1) 0 0}
 .exnota{display:flex;align-items:center;gap:var(--e1);width:100%;min-height:48px;margin:2px 0 var(--e1);padding:var(--e1) var(--e2);border:1px dashed var(--borda);border-radius:var(--r-fino);color:var(--txt2);font-size:var(--t-s);text-align:left}
 .exnota svg{width:16px;height:16px;flex:none}.exnota span{white-space:pre-wrap;overflow-wrap:anywhere}
 .exrec{display:flex;align-items:center;gap:var(--e1);color:var(--nomex);font-weight:var(--p-medio);font-size:var(--t-s);margin:var(--e2) 0 0}
@@ -1135,7 +1139,8 @@ const FICHA_BASE = { leg: "legpress", pux: "puxada", sup: "supinc", ele: "elevla
 const BASE_FICHA = Object.fromEntries(Object.entries(FICHA_BASE).filter(([, b]) => b).map(([f, b]) => [b, f]));
 const exCanon = id => BASE_FICHA[id] || id;
 const exProprios = k => ((S.exProp || {})[k] || []);
-const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); return p && { id, nome: p.nome, desc: 60, n: 3, so: true, tempo: false, reg: "reps", passo: 1, ant: null, hist: [], grupo: "Criado por você",
+const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); const reg = p?.reg === "carga" || p?.reg === "tempo" ? p.reg : "reps";
+  return p && { id, nome: p.nome, desc: reg === "carga" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: reg === "carga" ? 2.5 : 1, ant: null, hist: [], grupo: "Criado por você",
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
 const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id]]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? b.nome : "" }; })
   .concat(BASE.lista.filter(e => TIPOS_DE[k].includes(e.tipo) && !BASE_FICHA[e.id]).map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}` })))
@@ -1310,7 +1315,7 @@ const tempoWk = () => S.wk ? Math.min(3600 * 5, (Date.now() - S.wk.ini) / 1000 +
 const feitas = () => S.wk ? XS().reduce((n, x, e) => n + S.wk.ser[e].filter(s => serieFeita(x, s)).length, 0) : 0;
 /* série nova começa com o que foi feito na mesma série da última vez; uma série a mais repete a última */
 const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)], p = x.plano && x.plano.ser[i];
-  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false }; };
+  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}) }; };
 /* sequência: semanas com a meta cumprida. A pausa congela; a proteção do plano cobre a semana até 08/11. No Básico, essa semana zerou */
 const seqAnt = () => S.contaExemplo && P().prot ? 5 : 0;
 /* a semana atual entra na sequência quando a meta dela é cumprida */
@@ -1821,13 +1826,14 @@ function exercicio(x, e) {
     ${x.plano && x.plano.nota ? `<button class="exnota" data-a="exNota" data-e="${e}" aria-label="Nota de ${esc(x.nome)}: ${esc(x.plano.nota)}. Editar">${IC_LAPIS}<span>${esc(x.plano.nota)}</span></button>` : ""}
     ${x.desc ? `<p class="dsc">${I.relogio}Descanso: ${descTx(x.desc)}</p>` : ""}
     <div class="tr th" aria-hidden="true"><span></span><span>Anterior</span><span>${x.so ? "" : "kg"}</span><span>${x.tempo ? "Seg" : "Reps"}</span><span></span></div>
-    ${ss.map((q, j) => { const a = antDe(x)?.[j], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
-      return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n${q.tp ? " t" + q.tp : ""}" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}. Trocar o tipo">${q.tp ? q.tp.toUpperCase() : serNum(ss, j)}</button><span class="an">${a ? (x.so ? a[1] : `${kgf(a[0])} × ${a[1]}`) : `<i class="vz" aria-hidden="true">·</i>`}</span>
+    ${ss.map((q, j) => { const a = q.tp === "a" ? null : antDe(x)?.[serNum(ss, j) - 1], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
+      return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n${q.tp ? " t" + q.tp : ""}" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}${q.rpe ? `, esforço RPE ${q.rpe}` : ""}. Trocar o tipo">${q.tp ? q.tp.toUpperCase() : serNum(ss, j)}${q.rpe ? `<small>@${q.rpe}</small>` : ""}</button><span class="an">${a ? (x.so ? a[1] : `${kgf(a[0])} × ${a[1]}`) : `<i class="vz" aria-hidden="true">·</i>`}</span>
         ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.kg)}"${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true"' : ""}>`}
         <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true"' : ""}>
         <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>`; }).join("")}
     ${er ? `<p class="erro" role="alert">${er}</p>` : ""}
-    ${(r => r ? `<p class="exrec">${IC_TROFEU}Recorde: ${val(x, r[0], r[1])}</p>` : "")(recordeNoTreino(x, e))}
+    ${(r => r ? `<p class="exrec">${IC_TROFEU}Recorde: ${val(x, r.s[0], r.s[1])} · ${r.tipos.join(", ")}</p>` : "")(recordeNoTreino(x, e))}
+    ${x.tempo ? `<button class="maisser" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}
     <button class="maisser" data-a="serMais" data-e="${e}">${I.mais}Adicionar série</button></section>`;
 }
 /* ---------- treino no estilo dos apps de musculação: tipos de série, recorde na hora, editar a lista durante o treino ---------- */
@@ -1840,20 +1846,47 @@ const IC_TROFEU = ic('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h
 /* melhor série, comparando carga e depois repetições (ou só repetições, ou tempo) */
 const melhorSer = (x, l) => l.reduce((m, a) => !m || (x.so ? a[1] > m[1] : a[0] > m[0] || (a[0] === m[0] && a[1] > m[1])) ? a : m, null);
 /* recorde batido neste treino: a melhor série de hoje, sem aquecimento, passa a melhor de antes */
+/* recordes batidos neste treino, sem aquecimento: carga, 1RM estimado e volume da série (ou repetições, ou tempo) */
 function recordeNoTreino(x, e) {
-  const antes = melhorSer(x, histDe(x).map(p => [p[2], p[3]]));
-  if (!antes) return null;
-  const hoje = melhorSer(x, S.wk.ser[e].filter(q => q.tp !== "a" && serieFeita(x, q)).map(q => numerosDaSerie(x, q)));
-  return hoje && melhorSer(x, [antes, hoje]) === hoje && (hoje[0] !== antes[0] || hoje[1] !== antes[1]) ? hoje : null;
+  const H = histDe(x).map(p => [p[2], p[3]]);
+  if (!H.length) return null;
+  const T0 = S.wk.ser[e].filter(q => q.tp !== "a" && serieFeita(x, q)).map(q => numerosDaSerie(x, q));
+  if (!T0.length) return null;
+  const maior = (l, f) => l.reduce((m, a) => !m || f(a) > f(m) ? a : m, null), tipos = [];
+  let s = null;
+  if (x.so) { const h = maior(T0, a => a[1]); if (h[1] > maior(H, a => a[1])[1]) { s = h; tipos.push(x.tempo ? "tempo" : "repetições"); } }
+  else {
+    const hb = melhorSer(x, T0), ab = melhorSer(x, H);
+    if (melhorSer(x, [ab, hb]) === hb && (hb[0] !== ab[0] || hb[1] !== ab[1])) { s = hb; tipos.push("carga"); }
+    for (const [nome, f] of [["1RM", a => rm1(a[0], a[1])], ["volume da série", a => a[0] * a[1]]]) {
+      const h = maior(T0, f); if (f(h) > f(maior(H, f)) + 1e-9) { s ||= h; tipos.push(nome); }
+    }
+  }
+  return s ? { s, tipos } : null;
 }
 const wkIt = e => (S.wk.lista[e] = itNorm(fichaK(), S.wk.lista[e]));
 const DESCANSOS = [30, 45, 60, 90, 120, 150, 180];
 function exPickLista(q) {
   const k = fichaK(), usados = new Set(S.wk.lista.map(it => it.id)), t = norm(String(q || "").trim());
   const c = exsDaAtiv(k).filter(x => !usados.has(x.id) && (!t || norm(x.nome + " " + x.grupo + " " + (x.sin || "")).includes(t))), v = c.slice(0, 25);
-  return v.length ? v.map(x => `<button class="pk" data-a="exPick" data-v="${esc(x.id)}"><span>${esc(x.nome)}</span><span class="s p2">${esc(x.grupo)}</span></button>`).join("")
+  const nomeQ = String(q || "").trim(), igual = nomeQ && exsDaAtiv(k).some(x => norm(x.nome) === t);
+  const criar = nomeQ && !igual ? `<div class="excriar mt2"><p class="s p2">Criar “${esc(nomeQ.slice(0, 40))}”, anotado por:</p><div class="esc">${[["carga", "Carga e reps"], ["reps", "Só reps"], ["tempo", "Tempo"]].map(([r, l]) => `<button data-a="exCriar" data-v="${r}">${l}</button>`).join("")}</div></div>` : "";
+  return criar + (v.length ? v.map(x => `<button class="pk" data-a="exPick" data-v="${esc(x.id)}"><span>${esc(x.nome)}</span><span class="s p2">${esc(x.grupo)}</span></button>`).join("")
     + (c.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : "")
-    : '<p class="p2 mt2" style="text-align:center">Nenhum exercício com esse nome.</p>';
+    : '<p class="p2 mt2" style="text-align:center">Nenhum exercício com esse nome.</p>');
+}
+const RPES = [6, 7, 8, 9, 10];
+/* aquecimento a partir da carga de trabalho: 50% × 10, 70% × 5, 85% × 3 */
+const AQUECE = [[.5, 10], [.7, 5], [.85, 3]];
+const ANILHAS = [25, 20, 15, 10, 5, 2.5, 1.25];
+function anilhasTx(kg, barra) {
+  if (!(kg > 0)) return '<p class="s p2">Digite a carga total para ver as anilhas.</p>';
+  const lado = (kg - barra) / 2;
+  if (lado < 0) return `<p class="s p2">A carga é menor que a barra (${barra} kg).</p>`;
+  let resto = lado; const usa = [];
+  for (const a of ANILHAS) { const n = Math.floor((resto + 1e-9) / a); if (n) { usa.push([n, a]); resto -= n * a; } }
+  return `<p><b>Em cada lado:</b> ${usa.length ? usa.map(([n, a]) => `${n} × ${kgf(a)} kg`).join(", ") : "nenhuma anilha"}</p>
+    ${resto > 0.01 ? `<p class="s p2 mt">Sobram ${kgf(Math.round(resto * 2 * 100) / 100)} kg que não fecham com anilhas comuns.</p>` : `<p class="s p2 mt">${kgf(kg)} kg = barra de ${barra} kg + ${kgf(lado)} kg em cada lado.</p>`}`;
 }
 function exPickAbre(modo, e) {
   T.exPick = { modo, e };
@@ -4210,6 +4243,7 @@ function barra() {
 }
 let kmAntes = -1;
 setInterval(() => {
+  if (T.crono?.t0) { const c = T.crono, sg = Math.floor((Date.now() - c.t0) / 1000), el = $("#crn"); if (el) el.textContent = mmss(sg); if (c.meta && sg >= c.meta && !c.vib) { c.vib = true; vibrar([30, 80, 30]); dizer(`Meta de ${c.meta} segundos`); } }
   if (S.wk && S.tela === "treino") { const r = $("#rel"); if (r) r.textContent = mmss(tempoWk()); if (S.wk.aula) { const st = $("#aula-st"), tx = aulaFalta(); if (st && st.textContent !== tx) st.textContent = tx; } if (S.rest) descanso(); }
   if (S.run?.cont) {
     if (Date.now() >= S.run.anc) { delete S.run.cont; salvar(); if (S.tela === "treino") desenhar(); dizer("Gravando"); }
@@ -4503,6 +4537,7 @@ const AC = {
       ${e > 0 ? `<button data-a="exMove" data-e="${e}" data-v="-1">Subir na lista${I.seta}</button>` : ""}
       ${e < n - 1 ? `<button data-a="exMove" data-e="${e}" data-v="1">Descer na lista${I.seta}</button>` : ""}
       ${e < n - 1 ? `<button data-a="exBi" data-e="${e}">${x.plano?.bi ? "Separar do próximo" : `Juntar com o próximo (bi-set)`}${I.seta}</button>` : ""}
+      ${x.so ? "" : `<button data-a="aquecer" data-e="${e}">Adicionar aquecimento${I.seta}</button><button data-a="anilhas" data-e="${e}">Calculadora de anilhas${I.seta}</button>`}
       <button data-a="exDesc" data-e="${e}">Tempo de descanso: ${descTx(x.desc)}${I.seta}</button>
       <button data-a="exNota" data-e="${e}">${x.plano?.nota ? "Editar nota" : "Adicionar nota"}${I.seta}</button>
       ${n > 1 ? `<button class="er" data-a="exRem" data-e="${e}">Remover do treino${I.seta}</button>` : ""}</div>${FECHAR}`);
@@ -4552,10 +4587,49 @@ const AC = {
   },
   serTipo(d) {
     const e = +d.e, i = +d.i, q = S.wk.ser[e][i], n = S.wk.ser[e].length;
-    abrir(`Série ${i + 1}: tipo`, `<div class="ex mt">${Object.entries(TIPOS_SER).map(([k, [l, nm, tx]]) => `<button class="pk" data-a="serTipoOk" data-e="${e}" data-i="${i}" data-v="${k}" aria-pressed="${(q.tp || "") === k}"><span><b class="tpl${k ? " t" + k : ""}">${l || S.wk.ser[e].slice(0, i).filter(o => o.tp !== "a").length + 1}</b> ${nm}</span><span class="s p2">${tx}</span></button>`).join("")}</div>
+    abrir(`Série ${i + 1}`, `<h3 class="mt">Tipo</h3><div class="ex mt">${Object.entries(TIPOS_SER).map(([k, [l, nm, tx]]) => `<button class="pk" data-a="serTipoOk" data-e="${e}" data-i="${i}" data-v="${k}" aria-pressed="${(q.tp || "") === k}"><span><b class="tpl${k ? " t" + k : ""}">${l || S.wk.ser[e].slice(0, i).filter(o => o.tp !== "a").length + 1}</b> ${nm}</span><span class="s p2">${tx}</span></button>`).join("")}</div>
+      <h3 class="mt2">Esforço (RPE)</h3><p class="s p2">10 = não dava mais nenhuma repetição; 8 = sobravam 2.</p>
+      <div class="esc rpe" role="group" aria-label="Esforço da série">${[["", "Sem"], ...RPES.map(v => [String(v), String(v)])].map(([v, l]) => `<button data-a="serRpe" data-e="${e}" data-i="${i}" data-v="${v}" aria-pressed="${String(q.rpe || "") === v}">${l}</button>`).join("")}</div>
       ${n > 1 ? `<button class="btn er mt" data-a="serRem" data-e="${e}" data-i="${i}">Remover esta série</button>` : ""}${FECHAR}`);
   },
-  serTipoOk(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; if (d.v) q.tp = d.v; else delete q.tp; fechaE(); desenhar(); dizer(`Série ${+d.i + 1}: ${TIPOS_SER[d.v || ""][1]}`); },
+  serTipoOk(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; const pl = wkIt(+d.e).ser[+d.i];
+    if (d.v) { q.tp = d.v; if (pl) pl.tp = d.v; } else { delete q.tp; if (pl) delete pl.tp; } fechaE(); desenhar(); dizer(`Série ${+d.i + 1}: ${TIPOS_SER[d.v || ""][1]}`); },
+  serRpe(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; if (d.v) q.rpe = +d.v; else delete q.rpe; fechaE(); desenhar(); dizer(d.v ? `Série ${+d.i + 1}: RPE ${d.v}` : "Esforço apagado"); },
+  cronoAbre(d) {
+    const e = +d.e, x = XS()[e], i = prox(e); if (i < 0) return toast(`${x.nome}: todas as séries feitas`);
+    const meta = num(S.wk.ser[e][i].reps) || 0; T.crono = { e, i, t0: 0, meta, vib: false };
+    abrir(`${x.nome} · série ${i + 1}`, `<p class="crono" id="crn" aria-live="off">0:00</p><p class="s p2" style="text-align:center">${meta ? `Meta: ${meta} s` : "Sem meta de tempo"}</p>
+      <button class="btn mt" id="crb" data-a="cronoIr">Iniciar</button>${FECHAR}`);
+  },
+  cronoIr() {
+    const c = T.crono; if (!c || !S.wk) return;
+    if (!c.t0) { c.t0 = Date.now(); const b = $("#crb"); if (b) b.textContent = "Parar e anotar"; dizer("Cronômetro iniciado"); return; }
+    const seg = Math.max(1, Math.round((Date.now() - c.t0) / 1000)); T.crono = null;
+    S.wk.ser[c.e][c.i].reps = String(seg); fechaE(); registrar(c.e, c.i);
+  },
+  anilhas(d) {
+    const e = +d.e, x = XS()[e], ss = S.wk.ser[e], q = ss[Math.max(0, prox(e))] || ss[ss.length - 1];
+    abrir(`Anilhas: ${x.nome}`, `<div class="avn mt"><div><label class="rot" for="anikg">Carga total (kg)</label><input id="anikg" class="campo" data-f="anilha" inputmode="decimal" autocomplete="off" value="${esc(q?.kg || "")}"></div>
+      <div><label class="rot" for="anibar">Barra</label><select id="anibar" class="campo" data-f="anilha">${[[20, "Olímpica, 20 kg"], [15, "Feminina, 15 kg"], [10, "Curta, 10 kg"], [0, "Sem barra"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div></div>
+      <div id="anires" class="mt2" aria-live="polite">${anilhasTx(num(q?.kg), 20)}</div>${FECHAR}`);
+  },
+  aquecer(d) {
+    const e = +d.e, x = XS()[e], ss = S.wk.ser[e], w = num((ss.find(q => q.tp !== "a") || {}).kg);
+    if (ss.some(q => q.tp === "a")) return toast("Este exercício já tem aquecimento");
+    if (!(w > 0)) return toast("Preencha a carga da primeira série antes");
+    largar(); const it = wkIt(e);
+    const novas = AQUECE.map(([p, r]) => [Math.round(w * p / 2.5) * 2.5, r]).filter(([kg], i, a) => kg > 0 && kg < w && a.findIndex(o => o[0] === kg) === i);
+    if (!novas.length) return toast("A carga é leve demais para aquecer com menos");
+    ss.unshift(...novas.map(([kg, r]) => ({ kg: kgf(kg), reps: String(r), ok: false, tp: "a" })));
+    it.ser.unshift(...novas.map(([kg, r]) => ({ kg: kgf(kg), r: String(r), r2: "", tp: "a" })));
+    S.wk.at = -1; S.wk.mudou = true; fechaE(); desenhar(); toast(`${novas.length} séries de aquecimento: ${novas.map(([kg, r]) => `${kgf(kg)} × ${r}`).join(", ")}`);
+  },
+  exCriar(d) {
+    const nome = String($("#expq")?.value || "").trim().slice(0, 40), k = fichaK(); if (!nome || !S.wk) return;
+    S.exProp = S.exProp || {}; const l = S.exProp[k] = S.exProp[k] || [];
+    let p = l.find(x => norm(x.nome) === norm(nome)); if (!p) l.push(p = { id: "u-" + Date.now(), nome, reg: d.v });
+    AC.exPick({ v: p.id });
+  },
   serRem(d) {
     const e = +d.e, i = +d.i, it = wkIt(e); if (!S.wk || S.wk.ser[e].length < 2) return;
     largar(); S.wk.ser[e].splice(i, 1); it.ser.splice(Math.min(i, it.ser.length - 1), 1); S.wk.at = -1; S.wk.mudou = true; fechaE(); desenhar(); toast(`Série ${i + 1} removida`);
@@ -4596,7 +4670,7 @@ const AC = {
     largar();
     const extra = feitoHoje(k) || !vale(k);
     const series = seriesDaFicha(), vol = volumeDe(series);
-    const rec = XS().map((x, e) => (r => r ? `${x.nome}: ${val(x, r[0], r[1])}` : "")(recordeNoTreino(x, e))).filter(Boolean);
+    const rec = XS().map((x, e) => (r => r ? `${x.nome}: ${val(x, r.s[0], r.s[1])} (${r.tipos.join(", ")})` : "")(recordeNoTreino(x, e))).filter(Boolean);
     registraCargas(series); T.festa = { de: nivelPote() }; vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
@@ -5534,6 +5608,7 @@ document.addEventListener("input", e => {
   const k = e.target.dataset.k, f = e.target.dataset.f;
   if (f === "calbusca") calFiltra(e.target.value);
   if (f === "expick") { const l = $("#expl"); if (l) l.innerHTML = exPickLista(e.target.value); }
+  if (f === "anilha") { const r = $("#anires"); if (r) r.innerHTML = anilhasTx(num($("#anikg").value), +$("#anibar").value); }
   if (f === "rotc") { const p = $("#rerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if (f === "calc") { const p = $("#calerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if ((k === "kg" || k === "reps") && S.wk && e.target.dataset.e !== undefined) {
