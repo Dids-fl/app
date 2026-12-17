@@ -1992,8 +1992,8 @@ test("Treino estilo musculação · tipos de série, nota, adicionar e remover s
   a.clicar("serTipo", { e: "0", i: "0" });
   assert.match(modal(a), /Aquecimento[^]*Até a falha[^]*Drop set/);
   a.clicar("serTipoOk", { e: "0", i: "0", v: "a" });
-  assert.match(texto(a), /<button class="n ta" data-a="serTipo" data-e="0" data-i="0" aria-label="Série 1, aquecimento\. Trocar o tipo">A<\/button>/);
-  assert.match(texto(a), /data-e="0" data-i="1" aria-label="Série 2, normal\. Trocar o tipo">1<\/button>/, "aquecimento não conta na numeração");
+  assert.match(texto(a), /<button class="n" data-a="serTipo" data-e="0" data-i="0" aria-label="Série 1, aquecimento\. Trocar o tipo"><b class="bd ta">A<\/b><\/button>/);
+  assert.match(texto(a), /data-e="0" data-i="1" aria-label="Série 2, normal\. Trocar o tipo"><b class="bd">1<\/b><\/button>/, "aquecimento não conta na numeração");
   a.clicar("serMais", { e: "0" });
   igual(a, "S.wk.ser[0].length", s0 + 1);
   igual(a, "nSer()", a.rodar("XS().reduce((t, x) => t + x.n, 0)"));
@@ -2023,7 +2023,7 @@ test("Treino estilo musculação · bi-set pula o descanso e o descanso mostra a
   const a = novo();
   treino(a, "academia");
   a.clicar("exBi", { e: "0" });
-  assert.match(texto(a), /class="bitag"[^]*Bi-set com/);
+  assert.match(texto(a), /class="chip bi"[^]*Bi-set com/);
   a.rodar("S.wk.ser[0][0].kg = '20'; S.wk.ser[0][0].reps = '10'");
   a.clicar("registrar", { e: "0", i: "0" });
   igual(a, "S.rest", null);
@@ -2040,7 +2040,7 @@ test("Treino estilo musculação · recorde na hora, resumo ao finalizar e evolu
   assert.ok(e >= 0);
   a.rodar(`S.wk.ser[${e}][0].kg = '35'; S.wk.ser[${e}][0].reps = '10'`);
   a.clicar("registrar", { e: String(e), i: "0" });
-  assert.match(texto(a), /class="exrec"[^]*Recorde: 35 kg × 10/);
+  assert.match(texto(a), /class="exrec"><span><svg[^]*?<\/svg>Recorde · carga/);
   a.clicar("hist", { e: String(e) });
   assert.match(modal(a), /Evolução:[^]*Carga máx\.[^]*1RM estimado[^]*Volume[^]*<svg class="gl"/);
   a.clicar("histM", { e: String(e), v: "rm" });
@@ -2066,10 +2066,10 @@ test("Treino · RPE, recordes por tipo, aquecimento automático e anilhas", () =
   a.clicar("serTipo", { e: String(e), i: "0" });
   assert.match(modal(a), /Esforço \(RPE\)[^]*data-a="serRpe"[^]*>10</);
   a.clicar("serRpe", { e: String(e), i: "0", v: "8" });
-  assert.match(texto(a), /aria-label="Série 1, normal, esforço RPE 8\. Trocar o tipo">1<small>@8<\/small>/);
+  assert.match(texto(a), /aria-label="Série 1, normal, esforço RPE 8\. Trocar o tipo"><b class="bd">1<small>@8<\/small><\/b>/);
   a.rodar(`S.wk.ser[${e}][0].kg = '90'; S.wk.ser[${e}][0].reps = '15'`);
   a.clicar("registrar", { e: String(e), i: "0" });
-  assert.match(texto(a), /Recorde: 90 kg × 15 · 1RM, volume da série/, "carga menor, mas 1RM e volume maiores");
+  assert.match(texto(a), /Recorde · 1RM e volume da série/, "carga menor, mas 1RM e volume maiores");
   a.rodar(`S.wk.ser[${e}][1].kg = '100'`);
   const n = a.rodar(`S.wk.ser[${e}].length`);
   a.clicar("aquecer", { e: String(e) });
