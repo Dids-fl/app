@@ -11,6 +11,7 @@ O documento completo da ideia (modelo de negócio, regras, pesquisa e decisões)
 | Pasta ou arquivo | O que é |
 |---|---|
 | [`prototipo-pote-em-movimento/`](prototipo-pote-em-movimento/) | **Protótipo atual.** É o app que está sendo desenvolvido. |
+| [`app-expo/`](app-expo/) | App do Expo: abre o protótipo no Expo Go, com a barra de abas nativa do celular. Como rodar em [`app-expo/README.md`](app-expo/README.md). |
 | [`prototipo-treino-doacao/`](prototipo-treino-doacao/) | Primeira versão do protótipo. Fica como histórico; a Minha Academia nasceu aqui. |
 | [`docs/ideia-do-app.md`](docs/ideia-do-app.md) | Documento da ideia, com o registro de cada mudança no protótipo. |
 | [`Pote-Resumo-da-Auditoria-v1.3.0.md`](Pote-Resumo-da-Auditoria-v1.3.0.md) | Resumo da auditoria de 08/12/2026: 630 critérios de UX, visual, acessibilidade, ciência comportamental e salvaguardas, com a lista de problemas por prioridade. |

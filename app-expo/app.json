@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Pote",
+    "slug": "pote-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "O Pote usa a câmera para fotografar aparelhos, pratos e códigos de barras.",
+        "NSPhotoLibraryUsageDescription": "O Pote abre suas fotos para identificar aparelhos e pratos."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Pote abre suas fotos para identificar aparelhos e pratos."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "O Pote mostra a foto mais recente para você escolher rápido."
+        }
+      ]
+    ],
+    "scheme": "pote"
+  }
+}

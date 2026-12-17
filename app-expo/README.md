@@ -1,0 +1,50 @@
+# App do Expo do Pote
+
+Casca nativa do protótipo para abrir no Expo Go. A barra de baixo é a barra de abas do sistema (Expo Router NativeTabs), com Início, Treino, Progresso, Calorias e Perfil, e cada aba mostra a página do protótipo numa WebView.
+
+Expo SDK 58.
+
+## Como rodar num PC novo
+
+Precisa do Node.js. No celular, instale o Expo Go e entre na mesma conta do Expo que vai usar no PC.
+
+```powershell
+cd app-expo
+npm install
+npx expo login
+npx expo start
+```
+
+Escaneie o QR code que aparece no terminal: no Android, pelo Expo Go; no iPhone, pela câmera. O celular precisa estar no mesmo Wi-Fi do PC. Se não conectar, libere a porta 8081 no Firewall do Windows ou use `npx expo start --tunnel`.
+
+Dica: o `node_modules` tem dezenas de milhares de arquivos. Se o repositório estiver numa pasta do OneDrive, a sincronização pode ficar lenta; nesse caso, copie a pasta `app-expo` para fora do OneDrive antes do `npm install`.
+
+## De onde vem a página
+
+Por padrão, o app abre a versão publicada no GitHub Pages:
+`https://dids-fl.github.io/app/prototipo-pote-em-movimento/index.html`. O GitHub Pages é HTTPS, que a câmera exige. Mudanças na página só aparecem no app depois de enviadas ao GitHub.
+
+Para testar a cópia local, sirva o protótipo na rede e aponte o app para ela. Por `http`, a câmera não funciona.
+
+```powershell
+cd prototipo-pote-em-movimento
+py -m http.server 8766 --bind 0.0.0.0
+```
+
+```powershell
+cd app-expo
+$env:EXPO_PUBLIC_POTE_URL = 'http://IP-DO-PC:8766/index.html'
+npx expo start
+```
+
+## Como o app conversa com a página
+
+O contrato está no `index.html` do protótipo e no `src/components/PoteWeb.tsx`:
+
+- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria }`;
+- quando uma aba aparece ou sai de cena, o app chama `window.poteAba(aba, ativa)`;
+- a página manda mensagens:
+  - `barra`: mostra ou esconde a barra de abas, que some no questionário e durante o treino;
+  - `aba`: troca a aba nativa, por exemplo ao começar um treino pelo Início;
+  - `galeria`: o app abre as fotos e devolve a escolhida em `window.poteGaleriaFoto`;
+  - `fotoRecente`: o app devolve uma miniatura da última foto em `window.poteFotoRecente`, se a pessoa der acesso.

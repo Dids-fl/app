@@ -1,0 +1,130 @@
+import type React from "react";
+import * as ImagePicker from "expo-image-picker";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import * as MediaLibrary from "expo-media-library/legacy";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
+import { ABAS, POTE_URL, useBarra, type Aba } from "./pote";
+
+/* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
+   - window.poteNativo = { abas, aba, ativa, galeria } antes de a página carregar;
+   - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
+   - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria e fotoRecente;
+   - respostas do app: window.poteGaleriaFoto(dataURL) e window.poteFotoRecente(dataURL). */
+
+const js = (v: unknown) => JSON.stringify(v);
+const rotaDe = (t: string) => { const a = ABAS.find(x => x.t === t); return a ? (a.rota === "index" ? "/" : `/${a.rota}`) : null; };
+
+async function dataURL(uri: string, largura: number, qualidade: number) {
+  const ctx = ImageManipulator.manipulate(uri);
+  ctx.resize({ width: largura });
+  const img = await ctx.renderAsync();
+  const r = await img.saveAsync({ base64: true, compress: qualidade, format: SaveFormat.JPEG });
+  return r.base64 ? `data:image/jpeg;base64,${r.base64}` : null;
+}
+
+export default function PoteWeb({ aba }: { aba: Aba }) {
+  const web = useRef<{ injectJavaScript: (c: string) => void } | null>(null);
+  const focada = useRef(false);
+  const [erro, setErro] = useState(false);
+  const [chave, setChave] = useState(0);
+  const { barra, setBarra } = useBarra();
+  const insets = useSafeAreaInsets();
+  const escuro = useColorScheme() === "dark";
+
+  /* no iOS a barra de abas fica por cima do conteúdo: a página ganha esse espaço no fim */
+  const folga = Platform.OS === "ios" && barra ? insets.bottom + 56 : 0;
+  const injeta = (c: string) => web.current?.injectJavaScript(`try{${c}}catch(e){};true;`);
+
+  useFocusEffect(
+    useCallback(() => {
+      focada.current = true;
+      injeta(`window.poteAba && window.poteAba(${js(aba)}, true);`);
+      return () => { focada.current = false; injeta(`window.poteAba && window.poteAba(${js(aba)}, false);`); };
+    }, [aba]),
+  );
+
+  useEffect(() => { injeta(`document.documentElement.style.setProperty('--pad-abas', '${folga}px');`); }, [folga]);
+
+  const antes = `
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: true, galeria: true };
+    document.addEventListener('DOMContentLoaded', function () {
+      var s = document.createElement('style');
+      s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
+      document.head.appendChild(s);
+      document.documentElement.style.setProperty('--pad-abas', '${folga}px');
+    });
+    true;`;
+
+  const aoMensagem = async (e: WebViewMessageEvent) => {
+    let m: { tipo?: string; vis?: boolean; t?: string };
+    try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
+    if (m.tipo === "barra" && focada.current) setBarra(!!m.vis);
+    else if (m.tipo === "aba" && focada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
+    else if (m.tipo === "galeria") {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
+      if (r.canceled || !r.assets?.[0]) return;
+      const url = await dataURL(r.assets[0].uri, 1600, 0.85).catch(() => null);
+      if (url) injeta(`window.poteGaleriaFoto && window.poteGaleriaFoto(${js(url)});`);
+    } else if (m.tipo === "fotoRecente") {
+      try {
+        const p = await MediaLibrary.requestPermissionsAsync(false, ["photo"]);
+        if (!p.granted) return;
+        const { assets } = await MediaLibrary.getAssetsAsync({ first: 1, mediaType: "photo", sortBy: [[MediaLibrary.SortBy.creationTime, false]] });
+        if (!assets[0]) return;
+        const info = await MediaLibrary.getAssetInfoAsync(assets[0]);
+        const url = await dataURL(info.localUri || assets[0].uri, 160, 0.6);
+        if (url) injeta(`window.poteFotoRecente && window.poteFotoRecente(${js(url)});`);
+      } catch { /* sem acesso às fotos: a página mantém o ícone */ }
+    }
+  };
+
+  const fundo = escuro ? "#1c1c1e" : "#ffffff";
+  if (erro) return (
+    <View style={[st.centro, { backgroundColor: fundo }]}>
+      <Text style={[st.txt, { color: escuro ? "#fff" : "#111" }]}>Não deu para abrir o Pote. Confira a internet.</Text>
+      <Pressable accessibilityRole="button" style={st.btn} onPress={() => { setErro(false); setChave(k => k + 1); }}>
+        <Text style={st.btnTxt}>Tentar de novo</Text>
+      </Pressable>
+    </View>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: fundo }}>
+      <WebView
+        key={chave}
+        {...({ ref: web } as object)}
+        source={{ uri: POTE_URL }}
+        style={{ flex: 1, backgroundColor: fundo }}
+        injectedJavaScriptBeforeContentLoaded={antes}
+        onMessage={aoMensagem}
+        onError={() => setErro(true)}
+        onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) setErro(true); }}
+        startInLoadingState
+        renderLoading={(): React.ReactElement => <View style={[st.centro, { backgroundColor: fundo }]}><ActivityIndicator /></View>}
+        javaScriptEnabled
+        domStorageEnabled
+        originWhitelist={["*"]}
+        allowsInlineMediaPlayback
+        mediaPlaybackRequiresUserAction={false}
+        mediaCapturePermissionGrantType="grant"
+        allowsBackForwardNavigationGestures={false}
+        contentInsetAdjustmentBehavior="never"
+        bounces={false}
+        overScrollMode="never"
+        setSupportMultipleWindows={false}
+        allowFileAccess
+      />
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
+  txt: { fontSize: 17, textAlign: "center" },
+  btn: { backgroundColor: "#111", borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 },
+  btnTxt: { color: "#fff", fontSize: 17, fontWeight: "600" },
+});
