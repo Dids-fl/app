@@ -754,6 +754,11 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}
 .calsub{text-align:center}
 .calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
+.calbusca{position:relative;margin-top:var(--e2)}
+.calbusca svg{position:absolute;left:14px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--txt2);pointer-events:none}
+.calbusca input{width:100%;min-height:52px;padding:0 var(--e3) 0 46px;border:1px solid var(--bfun);border-radius:999px;background:var(--sup);color:var(--txt);font:inherit}
+.calbusca input::placeholder{color:var(--txt2);opacity:1}
+.calal li[hidden]{display:none}
 .calal{list-style:none;padding:0;margin:var(--e2) 0 0;display:grid;gap:var(--e2)}
 .calal li{display:flex;align-items:center;gap:var(--e2);min-height:64px;padding:var(--e1) var(--e1) var(--e1) var(--e3);background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino)}
 .calal li>span:first-child{flex:1;min-width:0}
@@ -2707,8 +2712,19 @@ function caloriasTela() {
     ${r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
     <h2 class="calalh">Alimentos</h2>
-    <ul class="calal">${ALIMENTOS.map(([nome, med, g, kc], i) => `<li><span><b>${nome}</b><small>${med}</small></span>${sem ? "" : `<span class="kc">${kc} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}" aria-label="Adicionar ${nome}, ${med}">${I.mais}</button></li>`).join("")}</ul>
+    <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
+    <ul class="calal">${ALIMENTOS.map(([nome, med, g, kc], i) => `<li data-n="${semAcento(nome)}"${calCasa(nome) ? "" : " hidden"}><span><b>${nome}</b><small>${med}</small></span>${sem ? "" : `<span class="kc">${kc} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}" aria-label="Adicionar ${nome}, ${med}">${I.mais}</button></li>`).join("")}</ul>
+    <p id="calnada" class="nota mt2" role="status"${ALIMENTOS.some(([n]) => calCasa(n)) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
     <p class="s p2 mt">Valores médios por porção. Cada toque no + soma uma porção à refeição da hora.</p>`;
+}
+/* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
+const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const calCasa = nome => !T.calBusca || semAcento(nome).includes(semAcento(T.calBusca));
+function calFiltra(v) {
+  T.calBusca = v;
+  const q = semAcento(v); let n = 0;
+  document.querySelectorAll(".calal li").forEach(li => { const ok = !q || li.dataset.n.includes(q); li.hidden = !ok; if (ok) n++; });
+  const nada = $("#calnada"); if (nada) nada.hidden = n > 0;
 }
 /* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
 const ALIMENTOS = [
@@ -5272,6 +5288,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("input", e => {
   const k = e.target.dataset.k, f = e.target.dataset.f;
+  if (f === "calbusca") calFiltra(e.target.value);
   if (f === "calc") { const p = $("#calerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if ((k === "kg" || k === "reps") && S.wk && e.target.dataset.e !== undefined) {
     const entrada = e.target, serie = S.wk.ser[+entrada.dataset.e][+entrada.dataset.i];

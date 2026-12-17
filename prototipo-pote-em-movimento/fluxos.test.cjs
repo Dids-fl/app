@@ -1916,3 +1916,16 @@ test("Calorias · alimentos avulsos: o + soma uma porção na refeição da hora
   a.clicar("calAvulso", { v: "99" });
   assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
 });
+test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  assert.match(texto(a), /<div class="calbusca"><svg[\s\S]*?placeholder="Pesquise uma comida para adicionar"/);
+  assert.equal(a.rodar("semAcento('Feijão COZIDO')"), "feijao cozido");
+  a.rodar("T.calBusca = 'MACA'; desenhar()");
+  const t = texto(a);
+  assert.match(t, /<li data-n="maca"><span><b>Maçã/);
+  assert.match(t, /<li data-n="arroz branco cozido" hidden>/);
+  assert.match(t, /id="calnada" class="nota mt2" role="status" hidden/);
+  a.rodar("T.calBusca = 'pizza'; desenhar()");
+  assert.doesNotMatch(texto(a), /id="calnada"[^>]*hidden/);
+});
