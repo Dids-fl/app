@@ -2102,3 +2102,23 @@ test("Treino · cronômetro anota o tempo da série e dá para criar exercício 
   igual(a, `S.wk.ser[${e}][0].ok`, true);
   igual(a, "S.exProp.academia.at(-1).reg", "tempo");
 });
+test("Treino · drop set tem carga inicial e quedas, que entram no volume", () => {
+  const a = novo();
+  treino(a, "academia");
+  a.rodar("S.wk.ser[0][1].kg = '100'; S.wk.ser[0][1].reps = '8'");
+  a.clicar("serTipoOk", { e: "0", i: "1", v: "d" });
+  igual(a, "S.wk.ser[0][1].dr.length", 2);
+  assert.match(texto(a), /↳ 1ª queda<\/span><input data-e="0" data-i="1" data-q="0" data-k="dkg"[^>]*placeholder="80"/);
+  assert.match(texto(a), /↳ 2ª queda[^]*placeholder="60"/);
+  a.clicar("quedaMais", { e: "0", i: "1" });
+  igual(a, "S.wk.ser[0][1].dr.length", 3);
+  a.clicar("quedaRem", { e: "0", i: "1", q: "2" });
+  igual(a, "S.wk.ser[0][1].dr.length", 2);
+  a.rodar("S.wk.ser[0][1].dr[0].kg = '70'");
+  const v0 = a.rodar("volumeDe(seriesDaFicha())");
+  a.clicar("registrar", { e: "0", i: "1" });
+  igual(a, "S.wk.ser[0][1].dr.map(q => q.kg + 'x' + q.reps).join(' ')", "70x8 60x8");
+  igual(a, "volumeDe(seriesDaFicha())", v0 + 800 + 70 * 8 + 60 * 8);
+  a.clicar("serTipoOk", { e: "0", i: "1", v: "" });
+  igual(a, "S.wk.ser[0][1].dr", undefined);
+});

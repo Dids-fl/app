@@ -256,6 +256,9 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .hvb svg{width:18px;height:18px}
 .hv .tr{grid-template-columns:minmax(0,1fr) 3.75rem 3.25rem 48px}
 .hv .tr .n{display:flex;align-items:center;width:100%;min-width:0;height:48px;margin:0;padding:0;justify-content:flex-start}
+.tr.qd{min-height:48px}.qdl{min-width:0;margin-left:4px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--dado) 50%,transparent);color:var(--txt2);font-size:var(--t-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .qx{width:48px;height:48px}.tr .qx svg{width:16px;height:16px}
+.qmais{display:flex;align-items:center;gap:6px;min-height:48px;padding-left:18px;color:var(--dado);font-size:var(--t-s);font-weight:var(--p-medio)}.qmais svg{width:16px;height:16px}
 .sertp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--p-medio);font-size:var(--t-s)}
 .sertp.ta{color:var(--ambar-400)}:root[data-tema=claro] .sertp.ta{color:#8a5a00}.sertp.tf{color:var(--erro)}.sertp.td{color:var(--dado)}
 .hv .tr input::placeholder{color:var(--txt2);opacity:.75;font-weight:400}
@@ -1359,7 +1362,11 @@ const tempoWk = () => S.wk ? Math.min(3600 * 5, (Date.now() - S.wk.ini) / 1000 +
 const feitas = () => S.wk ? XS().reduce((n, x, e) => n + S.wk.ser[e].filter(s => serieFeita(x, s)).length, 0) : 0;
 /* série nova começa com o que foi feito na mesma série da última vez; uma série a mais repete a última */
 const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)], p = x.plano && x.plano.ser[i];
-  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}) }; };
+  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}), ...(p && p.tp === "d" && !x.so ? { dr: novasQuedas() } : {}) }; };
+/* drop set: a série guarda a carga inicial e as quedas (kg e reps de cada uma) */
+const novasQuedas = () => [{ kg: "", reps: "" }, { kg: "", reps: "" }];
+const quedaSug = (q, n) => { const k = num(q.kg); return k > 0 ? kgf(Math.max(2.5, Math.round(k * Math.max(.2, 1 - .2 * (n + 1)) / 2.5) * 2.5)) : ""; };
+const volQuedas = () => S.wk ? S.wk.ser.reduce((t, ss, e) => t + (XS()[e]?.so ? 0 : ss.filter(q => q.tp === "d" && q.ok && q.dr).reduce((a, q) => a + q.dr.reduce((b, r) => b + ((num(r.kg) || 0) * (num(r.reps) || 0)), 0), 0)), 0) : 0;
 /* sequência: semanas com a meta cumprida. A pausa congela; a proteção do plano cobre a semana até 08/11. No Básico, essa semana zerou */
 const seqAnt = () => S.contaExemplo && P().prot ? 5 : 0;
 /* a semana atual entra na sequência quando a meta dela é cumprida */
@@ -1384,7 +1391,7 @@ function seriesDaFicha() {
   return Object.fromEntries(XS().map((x, e) => [x.id,
     S.wk.ser[e].map(s => serieFeita(x, s) ? numerosDaSerie(x, s) : null)]));
 }
-const volumeDe = series => Math.round(XS().reduce((t, x) => regDe(x) === "tempo" ? t : t + (series[x.id] || []).filter(Boolean).reduce((a, [kg, r]) => a + kg * r, 0), 0));
+const volumeDe = series => Math.round(XS().reduce((t, x) => regDe(x) === "tempo" ? t : t + (series[x.id] || []).filter(Boolean).reduce((a, [kg, r]) => a + kg * r, 0), 0) + volQuedas());
 function encerraFicha(msg) {
   S.wk = S.rest = S.ptG = null;
   S.tela = "inicio"; desenhar(true); dizer(msg);
@@ -1841,7 +1848,7 @@ function academia(k) {
   if (S.wk.aula) return aulaTela();
   const EXS = XS(), N_SER = nSer(), T_MIN = tMin();
   const fz = feitas(), tudo = fz === N_SER, falta = Math.ceil((T_MIN - tempoWk()) / 60), f = fz / N_SER, f0 = T.miniF ?? f; T.miniF = f;
-  const vol = S.wk.ser.flatMap((ss, e) => EXS[e].so ? [] : ss.filter(q => serieFeita(EXS[e], q)).map(q => num(q.kg) * num(q.reps))).reduce((a, b) => a + b, 0);
+  const vol = S.wk.ser.flatMap((ss, e) => EXS[e].so ? [] : ss.filter(q => serieFeita(EXS[e], q)).map(q => num(q.kg) * num(q.reps))).reduce((a, b) => a + b, 0) + volQuedas();
   return `<div class="topo"><div class="linha"><h1 tabindex="-1">${esc(S.wk.nome || F.nome)}</h1>
     <div class="acoes">${!emTeste() && proxValor() > 0 ? anilhaMini(f0, f, !!T.flash) : ""}<button class="btn fz${tudo ? "" : " b2"}" data-a="finalizar">Finalizar</button></div></div>
     <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div>${EXS.every(x => x.so) ? "" : `<div><small>Volume</small><b>${vol.toLocaleString("pt-BR")} kg</b></div>`}<div><small>Séries</small><b>${fz}/${N_SER}</b></div></div><p class="s p2 tmin">Para contar: ${N_SER === 1 ? "a série" : `todas as ${N_SER} séries`} e ${Math.ceil(T_MIN / 60)} min de treino.</p></div>
@@ -1874,7 +1881,7 @@ function exercicio(x, e) {
       return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}${q.rpe ? `, esforço RPE ${q.rpe}` : ""}. Trocar o tipo"><span class="sertp${q.tp ? " t" + q.tp : ""}">${j + 1}: ${TIPOS_SER[q.tp || ""][1]}</span></button>
         ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}${a ? `. Última vez: ${kgf(a[0])}` : ""}" value="${esc(q.kg)}"${a ? ` placeholder="${kgf(a[0])}"` : ""}${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true"' : ""}>`}
         <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : a ? ` placeholder="${a[1]}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true"' : ""}>
-        <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>${j === recJ ? `<p class="exrec"><span>${IC_TROFEU}Recorde · ${listaE(rec.tipos)}</span></p>` : ""}`; }).join("")}
+        <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>${q.tp === "d" && q.dr && !x.so ? q.dr.map((r, n) => `<div class="tr qd${ok ? " ok" : ""}"><span class="qdl">↳ ${n + 1}ª queda</span><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dkg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.kg)}" placeholder="${quedaSug(q, n)}"><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dreps" inputmode="numeric" autocomplete="off" aria-label="Repetições da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.reps)}" placeholder="${esc(q.reps)}"><button class="ib qx" data-a="quedaRem" data-e="${e}" data-i="${j}" data-q="${n}" aria-label="Tirar a ${n + 1}ª queda">${I.tirar}</button></div>`).join("") + (q.dr.length < 5 ? `<button class="qmais" data-a="quedaMais" data-e="${e}" data-i="${j}">${I.mais}Mais uma queda</button>` : "") : ""}${j === recJ ? `<p class="exrec"><span>${IC_TROFEU}Recorde · ${listaE(rec.tipos)}</span></p>` : ""}`; }).join("")}
     ${er ? `<p class="erro" role="alert">${er}</p>` : ""}
     ${x.tempo ? `<button class="maisser" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}
     <button class="maisser" data-a="serMais" data-e="${e}">${I.mais}Adicionar série</button></section>`;
@@ -4326,6 +4333,7 @@ function registrar(e, i, certo) {
   S.wk.erAt = null;
   if ((k >= 300 || (!x.tempo && r > 100)) && !certo) return abrir(`${val(x, s.kg, s.reps)}. Está certo?`, `<p class="mt">É bem acima do comum. Confira se não sobrou um número.</p><button class="btn" data-a="fechar">Corrigir</button><button class="btn b2" data-a="certo" data-e="${e}" data-i="${i}">Está certo</button>`);
   const corr = s.ok; s.ok = true; delete s.velho;
+  if (s.tp === "d" && s.dr) s.dr.forEach((q, n) => { if (vazio(q.kg)) q.kg = quedaSug(s, n); if (vazio(q.reps)) q.reps = s.reps; });
   if (!corr && !x.so) { const nx = S.wk.ser[e][i + 1]; if (nx && !nx.ok && vazio(nx.kg)) nx.kg = s.kg; }
   if (!corr) { T.flash = { e, i }; vibrar(15); if (prox(e) < 0) toast(`${x.nome}: feito`); }
   const emBi = (x.plano?.bi && XS()[e + 1] && prox(e + 1) >= 0 ? e + 1 : -1);
@@ -4648,7 +4656,10 @@ const AC = {
       <div class="serpe">${n > 1 ? `<button class="rm" data-a="serRem" data-e="${e}" data-i="${i}">${IC_LIXO}Remover série</button>` : "<span></span>"}<button class="btn" data-a="fechar">Pronto</button></div>`);
   },
   serTipoOk(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; const pl = wkIt(+d.e).ser[+d.i];
-    if (d.v) { q.tp = d.v; if (pl) pl.tp = d.v; } else { delete q.tp; if (pl) delete pl.tp; } desenhar(); AC.serTipo(d); dizer(`Série ${+d.i + 1}: ${TIPOS_SER[d.v || ""][1]}`); },
+    if (d.v) { q.tp = d.v; if (pl) pl.tp = d.v; } else { delete q.tp; if (pl) delete pl.tp; }
+    if (d.v === "d" && !q.dr && !XS()[+d.e].so) q.dr = novasQuedas(); if (d.v !== "d") delete q.dr; desenhar(); AC.serTipo(d); dizer(`Série ${+d.i + 1}: ${TIPOS_SER[d.v || ""][1]}`); },
+  quedaMais(d) { const q = S.wk?.ser[+d.e]?.[+d.i]; if (!q?.dr || q.dr.length >= 5) return; q.dr.push({ kg: "", reps: "" }); desenhar(); dizer(`${q.dr.length}ª queda adicionada`); const c = $(`[data-k="dkg"][data-e="${d.e}"][data-i="${d.i}"][data-q="${q.dr.length - 1}"]`); if (c) c.focus({ preventScroll: true }); },
+  quedaRem(d) { const q = S.wk?.ser[+d.e]?.[+d.i]; if (!q?.dr) return; q.dr.splice(+d.q, 1); desenhar(); dizer("Queda tirada"); },
   serRpe(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; if (d.v) q.rpe = +d.v; else delete q.rpe; desenhar(); AC.serTipo(d); dizer(d.v ? `Série ${+d.i + 1}: RPE ${d.v}` : "Esforço apagado"); },
   cronoAbre(d) {
     const e = +d.e, x = XS()[e], i = prox(e); if (i < 0) return toast(`${x.nome}: todas as séries feitas`);
@@ -5666,6 +5677,7 @@ document.addEventListener("input", e => {
   if (f === "anilha") { const r = $("#anires"); if (r) r.innerHTML = anilhasTx(num($("#anikg").value), +$("#anibar").value); }
   if (f === "rotc") { const p = $("#rerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if (f === "calc") { const p = $("#calerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
+  if ((k === "dkg" || k === "dreps") && S.wk) { const q = S.wk.ser[+e.target.dataset.e]?.[+e.target.dataset.i]?.dr?.[+e.target.dataset.q]; if (q) { q[k.slice(1)] = e.target.value; salvar(); } }
   if ((k === "kg" || k === "reps") && S.wk && e.target.dataset.e !== undefined) {
     const entrada = e.target, serie = S.wk.ser[+entrada.dataset.e][+entrada.dataset.i];
     if (serie[k] !== entrada.value) {
