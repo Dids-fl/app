@@ -374,6 +374,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **17/12/2026 · Porção ao juntar alimentos:** a junção vira uma porção com o peso e os nutrientes totais dos registros originais.
 - **17/12/2026 · Resumo de macros:** divisor vertical separa calorias e macros. Os gramas consumidos e a meta ficam ao lado dos anéis. O excedente ocupa voltas concêntricas mais escuras sem cobrir as anteriores.
 - **17/12/2026 · Fração no anel de calorias:** o centro mostra as kcal registradas sobre a meta, com a unidade nas duas linhas. O anel enche a partir de zero e preserva a primeira volta quando o consumo ultrapassa a meta.
+- **17/12/2026 · Centro do anel de calorias:** o círculo interno ficou maior, com espaço entre a borda do centro e as voltas de excedente.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

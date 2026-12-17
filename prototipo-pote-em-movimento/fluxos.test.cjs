@@ -1827,7 +1827,10 @@ test("Calorias · meta inclui metade do gasto do treino e vira denominador do an
   assert.equal(voltas.length, 2);
   assert.match(voltas[0], /r="64"[^>]*stroke="var\(--ok\)"/);
   assert.doesNotMatch(voltas[0], /stroke-dasharray/);
-  assert.match(voltas[1], /r="54"[^>]*78%[^>]*stroke-dasharray=/);
+  assert.match(voltas[1], /r="55"[^>]*78%[^>]*stroke-dasharray=/);
+  assert.match(c, /r="47" class="calbo"/);
+  assert.equal(a.rodar("CAL_VOLTAS_KCAL.every(([r, w], i, aneis) => i === 0 || r + w/2 < aneis[i-1][0] - aneis[i-1][1]/2)"), true);
+  assert.equal(a.rodar("CAL_VOLTAS_KCAL.at(-1)[0] - CAL_VOLTAS_KCAL.at(-1)[1]/2 > 47.75"), true);
 });
 test("Calorias · macros exibem registrado e meta ao lado e preservam voltas completas", () => {
   const a = novo();
