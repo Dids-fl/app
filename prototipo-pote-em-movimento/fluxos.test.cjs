@@ -865,7 +865,7 @@ test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste
   a.clicar("plSel", { v: "pro" });
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTrocaOk");
-  render(a, "perfil()", /Troca agendada para Pro anual.*Teste grátis ativo/);
+  render(a, "perfil()", /Troca para Pro agendada/);
   a.clicar("planos");
   a.clicar("plSel", { v: "solidario" });
   a.clicar("ciclo", { v: "mensal" });
@@ -1859,22 +1859,34 @@ test("Calorias · prato da versão anterior fica nos registros e vai na exporta�
   assert.equal(a.rodar("Object.keys(S.cal.dias).length"), 60);
   assert.equal(a.rodar("!!S.cal.dias[diaLocal()]"), true);
 });
-test("Impacto · fica no Perfil e quem levava à aba Impacto abre o Perfil nessa parte", () => {
+test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava ao Impacto abre essa página", () => {
   const a = novo();
   a.clicar("ir", { v: "perfil" });
   const t = texto(a);
-  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<section id="impacto"[^>]*><h2 id="imp-t" tabindex="-1">Impacto<\/h2>/);
-  assert.match(t, /data-k="impacto" data-v="pote" aria-pressed="true"[\s\S]*Certificado de novembro[\s\S]*Assinatura e metas/);
+  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<div class="painel">/);
+  for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "mais", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
+  assert.ok(t.includes(`<b>${a.rodar("brl(pote())")}</b><small>No pote em novembro`));
+  a.clicar("psAbre", { v: "impacto" });
+  assert.match(texto(a), /<h1 tabindex="-1">Impacto<\/h1>[\s\S]*data-k="impacto" data-v="pote" aria-pressed="true"[\s\S]*Certificado de novembro/);
   a.clicar("sub", { k: "impacto", v: "liga" });
-  assert.equal(a.rodar("S.tela"), "perfil");
+  assert.equal(a.rodar("T.ps"), "impacto");
   assert.match(texto(a), /data-k="impacto" data-v="liga" aria-pressed="true"/);
+  a.clicar("psVolta");
+  assert.equal(a.rodar("T.ps"), null);
+  a.clicar("psAbre", { v: "mais" });
+  assert.match(texto(a), /Minha semana[\s\S]*Tom do porquinho[\s\S]*Aparência[\s\S]*Dados de saúde/);
+  a.clicar("psAbre", { v: "priv" });
+  assert.match(texto(a), /Política de privacidade[\s\S]*Exportar meus dados[\s\S]*Excluir conta e dados/);
   a.clicar("ir", { v: "inicio" });
   a.clicar("irImpacto");
   assert.equal(a.rodar("S.tela"), "perfil");
+  assert.equal(a.rodar("T.ps"), "impacto");
   assert.equal(a.rodar("S.sub.impacto"), "pote");
-  assert.equal(a.rodar("T.irImp"), false);   // o foco e a rolagem para a seção do Impacto são conferidos no navegador
+  a.clicar("ir", { v: "perfil" });
+  assert.equal(a.rodar("T.ps"), null);
   a.rodar("S.tela = 'impacto'; desenhar(true)");   // estado salvo por uma versão antiga
   assert.equal(a.rodar("S.tela"), "perfil");
+  assert.equal(a.rodar("T.ps"), "impacto");
 });
 test("Câmera · a galeria mostra a foto mais recente só quando o app do celular manda uma miniatura válida", () => {
   const a = novo();

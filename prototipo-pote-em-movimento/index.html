@@ -112,6 +112,14 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .cmp .r small{display:block;font-size:var(--t-s);color:var(--txt2)}
 .cmp .up{color:var(--ok);font-weight:var(--p-medio)}
 .resumo{margin-top:var(--e8)}
+.painel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2);margin-top:var(--e4)}
+.pc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;min-height:108px;padding:var(--e3);background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-grande);text-align:left;color:var(--txt)}
+.pc svg{width:24px;height:24px;color:var(--txt2);margin-bottom:var(--e1)}
+.pc b{max-width:100%;font-family:var(--f-placar);font-size:1.5rem;font-weight:var(--p-placar);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pc small{font-size:var(--t-s);color:var(--txt2)}
+.pc.pote svg,.pc.pote b{color:var(--pote)}
+.pc.liga svg{color:var(--pend)}
+.pc:active{background-color:var(--suave)}
 .resumo h2{font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2);margin-bottom:var(--e1)}
 .lin{display:flex;align-items:center;gap:var(--e3);min-height:72px;padding:var(--e3) var(--e2);margin:0 calc(-1 * var(--e2));width:calc(100% + 2 * var(--e2));border-top:1px solid var(--borda);text-align:left}
 .lin:last-of-type{border-bottom:1px solid var(--borda)}
@@ -2178,10 +2186,20 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
-const PSEC = { plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+const PSEC = { impacto: "Impacto", mais: "Mais ajustes", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano], px = S.prox.x || {}, tot = qTot(S.prox), err = totalErr(tot);
+  const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
+  const lin = (k, v, x) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx"><small>${PSEC[k]}</small><span class="v2">${v}</span>${x ? `<span class="x">${x}</span>` : ""}</span>${I.seta}</button>`;
   const sec = {
+    impacto: () => `${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}`,
+    mais: () => `<div class="resumo" style="margin-top:var(--e3)">
+    <button class="lin" data-a="semOpen"><span class="cx"><small>Minha semana</small><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)} com treino · ${nAl(S)} ${nAl(S) === 1 ? "alarme" : "alarmes"}</span><span class="x">${alMotivo()}</span></span>${I.seta}</button>
+    ${lin("tom", tomL)}
+    ${lin("tema", temaL)}
+    ${lin("saude", S.saude ? "Guardados" : "Nenhum guardado", S.saude ? `Autorizado em ${S.saude.em}.` : "Permitem revisar a ficha antes de começar.")}</div>`,
+    priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div>
+  <p class="s p2 mt">No protótipo, tudo fica só neste aparelho. Contato de privacidade: a definir antes do lançamento.</p>`,
     plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="s p2">No protótipo, nenhuma cobrança é feita.</p><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${FIM_TESTE}.` : `O acesso continua até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
@@ -2214,25 +2232,26 @@ function perfil() {
     ${S.saude ? `<button class="btn b2 mt2" data-a="saudeDel">Apagar dados de saúde</button>` : ""}`
   };
   if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ao Perfil">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
-  const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
-  const lin = (k, v, x) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx"><small>${PSEC[k]}</small><span class="v2">${v}</span>${x ? `<span class="x">${x}</span>` : ""}</span>${I.seta}</button>`;
+  /* painel: seis cartões com o estado de cada coisa; cada um abre o seu ajuste */
+  const pc = (k, ico, v, rot, cls = "") => `<button class="pc${cls}" data-a="psAbre" data-v="${k}">${ico}<b>${v}</b><small>${rot}</small></button>`;
+  const nMeta = metaSem(), kc = calMeta();
   return `<h1 tabindex="-1">Perfil</h1>
-  <section id="impacto" class="mt2" aria-labelledby="imp-t"><h2 id="imp-t" tabindex="-1">Impacto</h2>${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}</section>
-  <section class="resumo" style="margin-top:var(--e4)"><h2>Assinatura e metas</h2>
-    ${lin("plano", `${p.nome} ${S.ciclo}`, tr ? `Troca agendada para ${tr.nome} ${S.troca.ciclo}.${S.cancel ? " Renovação cancelada." : emTeste() ? " Teste grátis ativo." : ` Vigência em ${renova()}.`}` : S.cancel ? `Renovação cancelada.${emTeste() ? " Teste grátis ativo." : ` Acesso até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}` : `${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · renova em ${renova()}`)}
-    ${lin("metas", `${metaSem()} ${metaSem() === 1 ? "treino" : "treinos"} por semana`, `<span class="mic" aria-label="${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}">${ativsK().map(k => `<span aria-hidden="true">${ativIco(k)}${ativMetaPadrao(k)}</span>`).join("")}</span>Dezembro: ${qTot(S.prox)} por semana.`)}
-    <button class="lin" data-a="semOpen"><span class="cx"><small>Minha semana</small><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)} com treino · ${nAl(S)} ${nAl(S) === 1 ? "alarme" : "alarmes"}</span><span class="x">${alMotivo()}</span></span>${I.seta}</button>
-    ${lin("pausa", S.pausa ? "Ligada" : "Desligada", S.pausa ? "Os alarmes estão parados." : "Para doença, lesão ou viagem.")}</section>
-  <section class="resumo"><h2>Preferências</h2>
-    ${lin("tom", tomL)}
-    ${lin("tema", temaL)}
-    ${lin("calorias", calMeta() ? `Meta de ${fmtK(calMeta())} kcal` : "Meta e registros de comida")}</section>
-  <section class="resumo"><h2>ONG e privacidade</h2>
-    ${lin("time", ONGS[S.ong].nome, ONGS[S.ong].causa)}
-    ${lin("saude", S.saude ? "Guardados" : "Nenhum guardado", S.saude ? `Autorizado em ${S.saude.em}.` : "Permitem revisar a ficha antes de começar.")}
-  <div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div></section>
-  <p class="s p2 mt">No protótipo, tudo fica só neste aparelho. Contato de privacidade: a definir antes do lançamento.</p>`;
+  <div class="painel">
+    ${pc("impacto", I.potinho, brl(pote()), "No pote em novembro", " pote")}
+    ${pc("metas", I.meta, nMeta, nMeta === 1 ? "Treino por semana" : "Treinos por semana")}
+    ${pc("plano", IC_PLANO, p.nome, S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${FIM_TESTE}` : `Renova em ${renova()}`)}
+    ${pc("time", IC_ONG, ONGS[S.ong].nome, "ONG (seu time)")}
+    ${pc("pausa", IC_PAUSA, S.pausa ? "Ligada" : "Desligada", "Pausa", S.pausa ? " liga" : "")}
+    ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
+  </div>
+  <div class="resumo" style="margin-top:var(--e4)">
+    ${lin("mais", "Semana, porquinho, aparência e saúde")}
+    ${lin("priv", "Política, termos, exportar e excluir")}
+  </div>`;
 }
+const IC_PLANO = ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>');
+const IC_ONG = ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>');
+const IC_PAUSA = ic('<circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/>');
 
 /* ---------- planos (questionário e perfil) ---------- */
 /* as atividades da pessoa primeiro; todas as 7 estão em todos os planos */
@@ -3946,7 +3965,7 @@ function desenhar(topo) {
     else window.removeEventListener("beforeunload", protegerSaidaFicha);
     T.protegeSaidaFicha = emEdicao;
   }
-  if (S.tela === "impacto") { S.tela = "perfil"; T.ps = null; T.irImp = true; }   // estado salvo antes da aba Calorias
+  if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q;
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
@@ -3961,7 +3980,7 @@ function desenhar(topo) {
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
-  if (T.irImp) { T.irImp = false; const h = !qz && S.tela === "perfil" && !T.ps && $("#imp-t", m); if (h) { if (h.scrollIntoView) h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }
+  T.irImp = false;
   acadDepois(); animar(); T.flash = T.festa = T.novoG = T.novoR = null;
   if (!qz && !mes && S.tela === "inicio" && !dlg.open) avisaPerdas();
 }
@@ -4088,7 +4107,7 @@ const AC = {
     largar(); limparAviso();
     S.semRasc = S.semEd = null; if (S.tela === "inicio" && d.v !== "inicio") S.ultimoTreino = null;
     const voltandoAosRegistros = S.tela === "prato" && d.historico === false && T.pratoFrom === "perfil";
-    S.tela = d.v; if (d.v === "perfil" && !voltandoAosRegistros) T.ps = null;
+    S.tela = d.v; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
     if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
     desenhar(true); },
