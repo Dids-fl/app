@@ -2219,7 +2219,7 @@ function alMotivo(c = S) {
 }
 const PSEC = { impacto: "Impacto", mais: "Mais ajustes", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function perfil() {
-  const p = P(), tr = S.troca && PLANOS[S.troca.plano], px = S.prox.x || {}, tot = qTot(S.prox), err = totalErr(tot);
+  const p = P(), tr = S.troca && PLANOS[S.troca.plano];
   const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
   const lin = (k, v, x) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx"><small>${PSEC[k]}</small><span class="v2">${v}</span>${x ? `<span class="x">${x}</span>` : ""}</span>${I.seta}</button>`;
   const sec = {
@@ -2239,14 +2239,6 @@ function perfil() {
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, "treinos de academia em novembro")}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, "corridas ou caminhadas em novembro")}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em novembro`)}</div>`).join("")}</div>` : ""}
-    <h3 class="mt2">Dezembro, por semana</h3>
-    <p class="s p2">As alterações são salvas automaticamente para dezembro. Treino continua mostrando as modalidades de novembro.</p>
-    <div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("meta", "g", S.prox.g, 0, 6, "treinos de academia")}</div>
-    <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("meta", "r", S.prox.r, 0, 6, "corridas ou caminhadas")}</div>
-    ${MODS.filter(m => px[m.k]).map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("meta", m.k, px[m.k], 0, 6, m.n)}</div>`).join("")}</div>
-    <p class="s p2 mt2">Outras atividades</p><div class="mods" role="group" aria-label="Outras atividades em dezembro">${MODS.map(m => `<button class="mod" aria-pressed="${!!px[m.k]}" data-a="pMod" data-v="${m.k}">${ic(m.d)}<span>${m.n}</span></button>`).join("")}</div>
-    ${err ? "" : metaAviso(tot)}
-    ${err ? `<p class="erro" role="alert">${err}</p>` : `<p class="s p2 mt">${valorTx(PLANOS[S.troca?.plano || S.plano], tot, SEMS_DEZ, `Dezembro tem ${SEMS_DEZ} semanas. `)}</p>`}
     <div class="cfg mt"><span>Repetir as mesmas metas todo mês</span><button class="sw" role="switch" aria-checked="${S.fixo}" data-a="fixo" aria-label="Repetir as mesmas metas todo mês" aria-describedby="fixo-tx"></button></div>
     <p class="s p2" id="fixo-tx">${S.fixo ? "Ligado: em janeiro, as metas de dezembro continuam iguais." : "Desligado: no fim de dezembro, o app pede para você escolher as metas de janeiro. Se você não escolher, ficam as de dezembro."}</p>
     <button class="lk" data-a="refazer">Refazer o questionário</button>`,

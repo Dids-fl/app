@@ -806,11 +806,9 @@ test("Minha academia · uma análise que falha preserva a foto ao retomar manual
 test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive na troca agendada", () => {
   const a = novo('S.plano = "basico"; S.troca = {plano:"solidario",ciclo:"anual"}; S.prox = {g:2,r:1,x:todas6()};');
   a.rodar("for (const k in S.prox.x) S.prox.x[k] = 1; T.ps = 'metas'");
-  render(a, "perfil()", /\(32 no mês\), cada treino separa até R\$ 0,63/);
   a.clicar("planos");
   render(a, 'planosHtml("perfil")', /com 8 por semana \(32 no mês\), cada treino separa até R\$ 0,63/);
-  a.rodar("S.prox.x = {bike: 1}; T.ps = 'metas'");
-  render(a, "perfil()", /\(16 no mês\), cada treino separa até R\$ 1,25/);
+  a.rodar("S.prox.x = {bike: 1}");
   render(a, 'planosHtml("perfil")', /com 4 por semana \(16 no mês\), cada treino separa até R\$ 1,25/);
 });
 
@@ -1976,4 +1974,11 @@ test("Faixa do topo só no Perfil", () => {
   for (const v of ["inicio", "treino", "progresso", "calorias"]) { a.clicar("ir", { v }); assert.equal(a.no("#cenario").innerHTML, "", v); }
   a.clicar("ir", { v: "perfil" });
   assert.match(a.no("#cenario").innerHTML, /dia simulado/);
+});
+test("Perfil · Metas não mostra mais o editor de dezembro", () => {
+  const a = novo();
+  a.rodar("T.ps = 'metas'");
+  const h = a.rodar("perfil()");
+  assert.doesNotMatch(h, /Dezembro, por semana|Outras atividades em dezembro|salvas automaticamente para dezembro/);
+  assert.match(h, /Repetir as mesmas metas todo mês/);
 });
