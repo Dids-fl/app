@@ -27,7 +27,7 @@ cd prototipo-pote-em-movimento
 py -m http.server 8766 --bind 127.0.0.1
 ```
 
-Depois abra `http://127.0.0.1:8766/index.html` no navegador. O app foi pensado para celular: no navegador do PC, use o modo de dispositivo das ferramentas do desenvolvedor (375 px de largura).
+Abra `http://127.0.0.1:8766/index.html` para usar o app em toda a janela. No PC, abra `http://127.0.0.1:8766/index.html?demo=exemplo` para ver a conta de exemplo com a moldura e os controles de demonstração. Use `?demo=cadastro` para testar o questionário de demonstração.
 
 Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apague a conta no Perfil.
 
