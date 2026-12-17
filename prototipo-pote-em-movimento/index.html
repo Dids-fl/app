@@ -909,13 +909,12 @@ const PLANOS = {
   pro: { nome: "Pro", m: 29.90, a: 299, pote: 10, prot: 1 },
   basico: { nome: "Básico", m: 19.90, a: 199, pote: 5, prot: 0 }
 };
-const PL_RES = { solidario: "Tudo do Pro, com o dobro para a ONG e 2 proteções de sequência por mês.", pro: "Todos os treinos prontos, progressão de carga, duelos e 1 proteção por mês.", basico: "Treinos para iniciantes e até 3 treinos montados por você." };
+const PL_RES = { solidario: "Tudo do Pro, com o dobro para a ONG e 2 proteções de sequência por mês.", pro: "Todos os treinos prontos, progressão de carga e 1 proteção por mês.", basico: "Treinos para iniciantes e até 3 treinos montados por você." };
 const BENEF = [   // [benefício, básico, pro, solidário]
   ["ATIVIDADES", "sim", "sim", "sim"],
   ["Treinos prontos", "só iniciante", "todos", "todos"],
   ["Montar o meu", "até 3 treinos", "ilimitado", "ilimitado"],
   ["Progressão de carga e estimativas", "", "sim", "sim"],
-  ["Duelos", "", "sim", "sim"],
   ["Foto do prato", "1 por dia", "3 por dia", "3 por dia"],
   ["Proteção de sequência", "", "1 por mês", "2 por mês"],
   ["Certificado", "padrão", "padrão", "com selo Solidário"]
@@ -927,7 +926,6 @@ const GLOSSARIO = {
   "Treinos prontos": "Fichas e treinos montados pelo app, prontos para começar.",
   "Montar o meu": "Criar os seus próprios treinos, escolhendo exercícios ou etapas.",
   "Progressão de carga e estimativas": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
-  "Duelos": "Um desafio de uma semana com o porquinho: cumprir a meta inteira até domingo.",
   "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar.",
   "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera.",
   "Certificado": "Um comprovante mensal do valor separado para a ONG. O padrão traz o valor e a ONG; o do Solidário leva um selo extra.",
@@ -1077,7 +1075,7 @@ function guia(k, t) {
 const KEY = chaveNoModo("pote-movimento-v2");
 const zero = () => ({ paleta2: true, ob: false, q: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
   tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", ciclo: "mensal", troca: null, cancel: false,
-  tom: "leve", prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null, duelo: false,
+  tom: "leve", prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null,
   lemb: {}, semAl: null, saude: null,
   mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null, cicloSel: null,
   met: "semana", exG: "leg", semG: 7, ptG: null, contaExemplo: true, testeAte: null, entrada: null });
@@ -1648,7 +1646,7 @@ const V = {
     return `<h1 tabindex="-1">Progresso</h1>
       ${resumoSemana()}
       ${sub("progresso", [["semana", "Semanas"], ["evol", "Evolução"], ["hist", "Histórico"]])}
-      ${S.sub.progresso === "semana" ? `${porAtividade()}${desafio()}<section class="seqb mt2" aria-label="Sequência">
+      ${S.sub.progresso === "semana" ? `${porAtividade()}<section class="seqb mt2" aria-label="Sequência">
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
       ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
@@ -1857,9 +1855,10 @@ function semDetalhe(q) {
     ${estado === "atual" && S.novos.some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
 }
 function gSemana() {
-  const w = semanas();
+  const todas = semanas(), inicio = Math.max(0, todas.length - 5);
+  const w = todas.slice(inicio);
   return `<div class="card"><h2>Últimas semanas</h2>${notaEntrada()}
-    <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, i) => { const [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[1] >= q[2];
+    <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, posicao) => { const i = inicio + posicao, [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[1] >= q[2];
       return `<button data-a="sem" data-i="${i}" aria-expanded="${S.semG === i}" aria-controls="sem-detalhe-${i}" aria-label="${semTx(q)}"><span class="d" aria-hidden="true">${q[0]}</span>${sd ? `<span class="sd" aria-hidden="true">sem dados</span>` : `<span class="cel">${aneisSem(mg, fg, mr, fr, q[3] === "atual", pz, q[0])}</span>`}<span class="st" aria-hidden="true">${sd ? "" : pz ? "P" : ok ? I.certo : `${q[1]}/${q[2]}`}</span></button>
         <div class="sem-detalhe" id="sem-detalhe-${i}"${S.semG === i ? "" : " hidden"}>${S.semG === i ? semDetalhe(q) : ""}</div>`; }).reverse().join("")}</div></div>`;
 }
@@ -2037,13 +2036,6 @@ function liga() {
     <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
     <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
 }
-/* desafio do porquinho: cumprir a meta inteira da semana; fica em Progresso > Semanas */
-function desafio() {
-  return `<div class="card mt2"><h2>Desafio do porquinho</h2>${S.contaExemplo ? '<p class="s p2">Conta de teste com todas as modalidades no máximo. Esta meta não é uma recomendação de treino.</p>' : ""}${temPro() ? `<p class="mt">Cumprir ${metaSemAtual() === 1 ? "o treino" : `os ${metaSemAtual()} treinos`} da semana até domingo.</p><p class="s p2 mt">O desafio não muda o pote nem a meta: vale pelo aviso de desafio cumprido. Dá para desistir quando quiser, sem perder nada.</p>
-      ${S.duelo ? `<p class="mt"><b>${semN()} de ${metaSemAtual()}</b> feitos</p><div class="meter" aria-hidden="true"><i style="width:${Math.min(100, semN() / metaSemAtual() * 100)}%"></i></div>${semN() >= metaSemAtual() ? `<p class="est co mt">${I.certo}Desafio cumprido</p>` : '<button class="lk mt" data-a="dueloSai">Desistir do desafio</button>'}`
-        : `<button class="btn b2 mt" data-a="duelo">Aceitar o desafio</button>`}` : `<p class="mt">Duelos estão no Pro.</p><button class="btn b2 mt" data-a="planos">Ver planos</button>`}</div>`;
-}
-
 /* ---------- impacto ---------- */
 const ongsComSaldo = (ls = lancs()) => Object.keys(ONGS).filter(k => ls.some(l => l.ong === k && l.v > 0));
 const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `separados ${ONGS[ks[0]].para}` : "separados no mês"}</p>
@@ -4148,8 +4140,6 @@ const AC = {
   histMais() { T.histN = (T.histN || 20) + 20; desenhar(); },
   cdK(d) { S.cdK = d.v; S.ptG = null; desenhar(); },
   cdM(d) { S.cdM = d.v; S.ptG = null; desenhar(); },
-  duelo() { S.duelo = true; desenhar(); dizer("Desafio aceito"); },
-  dueloSai() { S.duelo = false; desenhar(); dizer("Você saiu do desafio. Nada muda na meta nem no pote."); },
   certOng(d) { if (ongsComSaldo().includes(d.v)) { S.certOng = d.v; desenhar(); } },
   compartilhar(d) {
     if (!ongsComSaldo().includes(d.v)) return;

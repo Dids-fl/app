@@ -546,8 +546,9 @@ test("P2-03 e P2-04 · o plano lista as atividades escolhidas e explica cada ter
   const h = r(a, "planosHtml('perfil')");
   assert.doesNotMatch(h, /Academia, corrida \/ caminhada, pote, times e liga/);
   assert.match(h, /Pilates/);
-  for (const t of ["Proteção de sequência", "Duelos", "Certificado"]) assert.match(h, new RegExp(`<summary>${t}`));
+  for (const t of ["Proteção de sequência", "Certificado"]) assert.match(h, new RegExp(`<summary>${t}`));
   assert.match(h, /a proteção cobre essa semana/);
+  assert.doesNotMatch(h, /Duelos|Desafio do porquinho/);
 });
 test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início convida a escolher o primeiro treino", () => {
   const a = abrirApp();
@@ -931,15 +932,15 @@ test("P3-29 · o limite do Básico aparece antes, com link para os planos", () =
   r(a, "S.novoK = 'academia'");
   assert.match(r(a, "novoTela()"), /Plano Básico: \d de 3 treinos seus.*data-a="planos"/);
 });
-test("P3-30 e P3-37 · desafios com regra e Liga Ferro sem rebaixamento", () => {
-  const a = novo();
-  assert.match(r(a, "desafio()"), /Dá para desistir quando quiser/);
+test("Progresso · remove o Desafio do Porquinho e mantém Liga e meta coletiva", () => {
+  const a = novo("S.duelo = true");
+  a.clicar("ir", { v: "progresso" });
+  assert.match(tela(a), /Sequência/);
+  assert.doesNotMatch(tela(a), /Desafio do porquinho|Aceitar o desafio|dueloSai/i);
   assert.doesNotMatch(r(a, "liga()"), /Desafio do porquinho/);
   assert.match(r(a, "liga()"), /ninguém desce dela/);
   assert.doesNotMatch(r(a, "liga()"), /voltam para a liga anterior/);
   assert.match(r(a, "times()"), /Meta coletiva/);
-  a.clicar("duelo");
-  assert.match(r(a, "desafio()"), /dueloSai/);
 });
 test("P3-32 · os detalhes do pote explicam os treinos de outubro", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
@@ -981,6 +982,20 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
   assert.equal(r(a, "FEITOS.filter(f => ['02/11','03/11','04/11','05/11','06/11','07/11','08/11'].includes(f[0])).length"), 40);
   r(a, "S.semG = semanas().findIndex(s => s[0] === '08/11'); S.tela = 'progresso'; desenhar(true)");
   assert.match(tela(a), /<td>Natação<\/td><td>6<\/td><td>5<\/td><td>1<\/td>/);
+});
+
+test("Progresso · mostra a semana atual e até quatro semanas anteriores", () => {
+  const a = abrirApp(undefined, "?demo=exemplo");
+  a.clicar("ir", { v: "progresso" });
+  const datas = [...tela(a).matchAll(/<span class="d" aria-hidden="true">(\d\d\/\d\d)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(datas, ["15/11", "08/11", "01/11", "25/10", "18/10"]);
+  const antiga = String(r(a, "semanas().findIndex(s => s[0] === '18/10')"));
+  a.clicar("sem", { i: antiga });
+  assert.ok(tela(a).includes('id="sem-detalhe-' + antiga + '"><p'));
+
+  const b = novo();
+  b.clicar("ir", { v: "progresso" });
+  assert.equal((tela(b).match(/data-a="sem" /g) || []).length, 1);
 });
 
 /* ---------- auditoria 2: P1 e P2 ---------- */
@@ -1185,16 +1200,12 @@ test("A3 P3-22 · trocar o tamanho da piscina não muda o que já foi nadado", (
   r(a, "S.run.voltas = 2");
   assert.equal(r(a, "cDist('natacao', 0)"), 200);
 });
-test("A3 P3-23, 24 e 25 · pote com centavos, bike parada sem 'min' e desafio com a meta da semana", () => {
+test("A3 P3-23 e 24 · pote com centavos e bike parada sem 'min'", () => {
   const a = novo();
   assert.equal(r(a, "pote()"), 0);
   assert.match(r(a, "potinho(10)"), />R\$ 0,00</, "valor redondo mantém os centavos");
   treino(a, "bike"); r(a, "S.run.indoor = true; desenhar()");
   assert.doesNotMatch(tela(a), /id="rd">[\d:]+<\/span><span class="p2">min</);
-  const b = novo("S.entrada = 2");
-  assert.equal(r(b, "metaSemAtual() < metaSem()"), true);
-  r(b, "S.tela = 'impacto'; S.sub.impacto = 'times'; desenhar(true)");
-  assert.doesNotMatch(tela(b), new RegExp(`Cumprir os ${r(b, "metaSem()")} treinos`));
 });
 
 /* ---------- validação: combinações e correções da rodada de conferência ---------- */
