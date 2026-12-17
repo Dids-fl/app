@@ -2108,7 +2108,7 @@ test("Treino · drop set tem carga inicial e quedas, que entram no volume", () =
   a.rodar("S.wk.ser[0][1].kg = '100'; S.wk.ser[0][1].reps = '8'");
   a.clicar("serTipoOk", { e: "0", i: "1", v: "d" });
   igual(a, "S.wk.ser[0][1].dr.length", 2);
-  assert.match(texto(a), /↳ 1ª queda<\/span><input data-e="0" data-i="1" data-q="0" data-k="dkg"[^>]*placeholder="80"/);
+  assert.match(texto(a), /↳ 1ª queda<\/span><span aria-hidden="true"><\/span><input data-e="0" data-i="1" data-q="0" data-k="dkg"[^>]*placeholder="80"/);
   assert.match(texto(a), /↳ 2ª queda[^]*placeholder="60"/);
   a.clicar("quedaMais", { e: "0", i: "1" });
   igual(a, "S.wk.ser[0][1].dr.length", 3);
@@ -2134,4 +2134,12 @@ test("Treino · drop set sem nenhuma queda volta a ser série normal; esforço v
   igual(a, "S.wk.ser[0][1].dr", undefined);
   igual(a, "S.wk.lista[0].ser[1].tp", undefined);
   assert.match(texto(a), /<span class="sertp">2: Normal<\/span>/);
+});
+test("Treino · coluna do último kg mostra a carga da mesma série no treino passado", () => {
+  const a = novo("S.ultimasSeries = { leg: [[150, 12], [170, 10]] }");
+  treino(a, "academia");
+  const e = a.rodar("XS().findIndex(x => x.id === 'leg')");
+  const h = a.rodar(`exercicio(XS()[${e}], ${e})`);
+  assert.match(h, /<span class="thu">Último<br>kg<\/span>/);
+  assert.match(h, /<span class="ult" aria-label="Última vez: 150 kg">150<\/span>[^]*<span class="ult" aria-label="Última vez: 170 kg">170<\/span>/);
 });
