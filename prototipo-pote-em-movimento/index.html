@@ -673,7 +673,27 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .meter{height:10px;border-radius:var(--r-pilula);background:var(--suave);border:1px solid var(--bfun);overflow:hidden;margin-top:var(--e2)}
 .meter i{display:block;height:100%;background:var(--dado)}
 
-/* questionário */
+/* conta e questionário */
+#app.em-conta>.cenario{display:none}
+#app.em-conta>main{padding:0}
+.conta-alterna{margin-left:auto;min-height:48px;padding:var(--e2) var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);color:var(--foco);font-size:var(--t-s);font-weight:var(--p-forte);text-align:center}
+.conta-inicio{display:flex;flex-direction:column;min-height:100%}
+.conta-form{width:min(calc(100% - var(--e8)),344px);margin-inline:auto;padding-block:clamp(12px,4dvh,38px) var(--e3);text-align:center}
+.conta-form h1{margin-bottom:var(--e4)}
+.conta-metodos{display:grid;gap:var(--e2)}
+.conta-metodo{display:flex;align-items:center;justify-content:center;gap:var(--e2);min-width:0;min-height:48px;padding:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup);color:var(--txt);font-size:var(--t-s);font-weight:var(--p-forte);text-align:center;box-shadow:0 2px 0 var(--borda)}
+.conta-metodo:is(:hover,:active),.conta-alterna:is(:hover,:active){background:var(--suave);border-color:var(--bfun)}
+.conta-metodo.conta-principal{background:var(--acao);border-color:var(--acao);color:var(--txacao);box-shadow:0 2px 0 var(--lima-800)}
+.conta-metodo.conta-principal:is(:hover,:active){filter:brightness(.94)}
+.conta-metodo svg{width:18px;height:18px;flex:none}
+.conta-divisor{display:flex;align-items:center;gap:var(--e3);margin-block:var(--e1);color:var(--txt2);font-size:var(--t-xs)}
+.conta-divisor::before,.conta-divisor::after{content:"";height:1px;background:var(--borda);flex:1}
+.conta-sociais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2)}
+.conta-nota{margin-top:var(--e4)}
+.conta-porco{position:relative;flex:1 0 clamp(160px,34dvh,294px);overflow:hidden;background:radial-gradient(ellipse 340px 240px at bottom,color-mix(in srgb,var(--acao) 13%,transparent),transparent)}
+.conta-porco>svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(116vw,580px);height:100%;max-height:420px}
+.conta-porco .pup{transform:translateY(-5.5px)}
+.conta-porco .olhos+path{transform:translateY(-3px)}
 .qtopo{display:flex;align-items:center;gap:var(--e2);margin-bottom:var(--e3)}
 .qtopo button{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .qtopo button svg{width:24px;height:24px}
@@ -1333,6 +1353,7 @@ const ler = () => {
     const silencioRascunhoMigrado = migraSilencio(S.semRasc?.lemb);
     if (limparPendente || valoresFixados || silencioMigrado || silencioRascunhoMigrado) salvar();
   } catch (e) {}
+  if (!S.ob && !S.q) S.q = novoQ("ob");
 };
 const salvar = () => {
   if (window.poteInativo) return;
@@ -2553,15 +2574,27 @@ function planosHtml(ctx) {
 }
 
 /* ---------- questionário: uma pergunta por tela; os dados só ficam guardados se a pessoa tiver 18 anos ou mais ---------- */
-const novoQ = modo => {
+function novoQ(modo) {
   const metas = modo === "prox" ? S.prox : zero().prox;
   const ant = modo === "prox";
   return { modo, i: 0, idade: null, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, g: metas.g, r: metas.r, x: { ...metas.x },
     lim: ant && S.saude?.lim ? [...S.saude.lim] : [], limOk: ant && !!S.saude ? true : undefined, ong: modo === "ob" ? null : S.ong || "patas", plano: "pro", ciclo: "mensal", disp: [], semana: null, semAl: null, sug: false };
-};
+}
 const limTx = q => q.lim.concat((q.limOutra || "").trim() || []).join(", ") || "a limitação que você descrever";
 const passos = () => S.q.modo === "ob" ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : ["obj", "exp", "metas", "lim", "rec"];
 let BLOQ = false;
+const CONTA_METODOS = {
+  google: { nome: "Google", icone: `<svg viewBox="0 0 18 18" aria-hidden="true">
+    <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.79 2.72v2.26h2.91c1.7-1.57 2.68-3.88 2.68-6.62Z"/>
+    <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.91-2.26c-.81.54-1.84.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.95v2.33A9 9 0 0 0 9 18Z"/>
+    <path fill="#FBBC05" d="M3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.95a9 9 0 0 0 0 8.08l3.01-2.33Z"/>
+    <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A8.64 8.64 0 0 0 9 0 9 9 0 0 0 .95 4.96l3.01 2.33C4.67 5.16 6.66 3.58 9 3.58Z"/>
+  </svg>` },
+  apple: { nome: "Apple", icone: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.5 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.57-2.33 4.5-3.74 4.25Z"/></svg>` },
+  email: { nome: "e-mail", icone: ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>') },
+  telefone: { nome: "telefone", icone: ic('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>') }
+};
+const precisaConta = () => !modoDemo && !S.ob && !S.contaIniciada && !S.q?.idade && !S.q?.i && !BLOQ;
 const HIST_Q = "poteQuestionario";
 const HIST_ABA = "poteAba";
 const HIST_SUB = "poteSubTela";
@@ -2641,6 +2674,30 @@ function recomenda(q) {
   const r = !q.r ? null : bas || nov || q.obj !== "correr" ? "Do zero aos 5 km" : "Rumo aos 10 km";
   const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${q.obj ? ` e quer ${{ forca: "ganhar força e massa", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor" }[q.obj]}` : ""}`;
   return { g, r, pq };
+}
+function contaTela() {
+  const entrar = !!T.entrarConta;
+  const acao = entrar ? "Entrar com" : "Criar conta com";
+  const botao = (v, curto = false) => {
+    const { nome, icone } = CONTA_METODOS[v];
+    const rotulo = `${acao} ${nome}`;
+    return `<button class="conta-metodo${v === "email" ? " conta-principal" : ""}" data-a="contaMetodo" data-v="${v}" aria-label="${rotulo}">${icone}<span>${curto ? nome : rotulo}</span></button>`;
+  };
+  return `<section class="conta-inicio" aria-labelledby="conta-titulo">
+    <div class="conta-form">
+      <h1 id="conta-titulo" tabindex="-1">${entrar ? "Entre na sua conta" : "Crie sua conta"}</h1>
+      <div class="conta-metodos" role="group" aria-label="Métodos de acesso">
+        ${botao("email")}
+        ${botao("telefone")}
+        <div class="conta-divisor">ou</div>
+        <div class="conta-sociais">${botao("google", true)}${botao("apple", true)}</div>
+      </div>
+      <p class="conta-nota s p2">Versão de demonstração. Contas online indisponíveis.</p>
+    </div>
+    <div class="conta-porco" aria-hidden="true">
+      <svg viewBox="0 6 110 82" preserveAspectRatio="xMidYMax meet">${porco(0, 0, 1, false)}</svg>
+    </div>
+  </section>`;
 }
 function questionario() {
   const q = S.q, ps = passos(), st = ps[q.i], n = ps.length;
@@ -4313,20 +4370,22 @@ function desenhar(topo) {
     T.protegeSaidaFicha = emEdicao;
   }
   if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
-  tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q;
-  $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
+  tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
+  const alternarConta = conta ? `<button class="conta-alterna" data-a="contaModo" data-v="${T.entrarConta ? "criar" : "entrar"}">${T.entrarConta ? "Criar conta" : "Entrar"}</button>` : "";
+  $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? alternarConta : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
     + (modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
   const semTopo = !qz && S.tela !== "perfil";   // logo, ONG e dia simulado só no Perfil
   $("#app").classList.toggle("sem-topo", semTopo);
-  $("#cenario").innerHTML = semTopo ? "" : faixa;
+  $("#app").classList.toggle("em-conta", conta);
+  $("#cenario").innerHTML = semTopo || conta ? "" : faixa;
   const mes = !qz && precisaDiasMes();
-  m.innerHTML = qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : V[S.tela]();
+  m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : V[S.tela]();
   const nv = $("nav"); nv.hidden = !!qz || mes;
   nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${abaDe(k) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   if (NATIVO_ABAS && !window.poteInativo) {
     avisaApp({ tipo: "barra", vis: !nv.hidden });
-    const a = abaAtual(); if (a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
+    const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
   }
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;
@@ -5699,6 +5758,17 @@ const AC = {
     if (destino.has("lado")) destino.delete("lado"); else destino.set("lado", "");
     location.search = destino.toString();
   },
+  contaModo(d) { if (precisaConta()) { T.entrarConta = d.v === "entrar"; desenhar(true); } },
+  contaMetodo(d) {
+    if (!precisaConta() || !Object.hasOwn(CONTA_METODOS, d.v)) return;
+    const acao = T.entrarConta ? "reiniciar" : "contaLocal";
+    const rotulo = T.entrarConta ? "Abrir conta de exemplo" : "Continuar com cadastro local";
+    abrir(`${T.entrarConta ? "Entrar com" : "Criar conta com"} ${CONTA_METODOS[d.v].nome}`, `<p class="mt2">Este método ainda não está conectado ao Pote. Você pode testar o fluxo sem informar dados de acesso.</p><button class="btn mt2" data-a="${acao}">${rotulo}</button><div class="mt2">${FECHAR}</div>`);
+  },
+  contaLocal() {
+    if (!precisaConta()) return;
+    fechaE(); S.contaIniciada = true; S.q = novoQ("ob"); marcarPassoQ(null, false); desenhar(true);
+  },
   reiniciar() { abrirModoDemo("exemplo"); },
   contaNova() { abrirModoDemo("cadastro"); },
   sairDemo() { abrirModoDemo(""); }
@@ -5710,7 +5780,7 @@ function abrirModoDemo(modo) {
   location.search = destino.toString();
 }
 /* respostas de quem tem menos de 18 anos não são gravadas */
-const gravar = () => { if (!BLOQ) salvar(); };
+const gravar = () => { if (!BLOQ && !precisaConta()) salvar(); };
 let segurou = false, rep = null;
 const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
 document.addEventListener("pointerdown", e => { const b = e.target.closest("[data-a=mm]"); if (!b || !S.wk) return; pararRep(); segurou = false;
@@ -5810,7 +5880,7 @@ window.addEventListener("storage", e => { if (e.key === KEY) { ler(); desenhar()
 if (!S.ob && !S.q) S.q = novoQ("ob");
 /* questionário salvo quando ainda havia o passo dos dias: segue para a confirmação */
 if (S.q && S.q.i >= passos().length) S.q.i = passos().length - 1;
-if (S.q && (window.history?.state?.[HIST_Q] !== S.q.modo || window.history.state.passo !== S.q.i)) {
+if (!precisaConta() && S.q && (window.history?.state?.[HIST_Q] !== S.q.modo || window.history.state.passo !== S.q.i)) {
   marcarPassoQ(null, false);
 } else if (!S.q) {
   if (S.tela === "pers") protegerHistoricoFicha(); else marcarAba();

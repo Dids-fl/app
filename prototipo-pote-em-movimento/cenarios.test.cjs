@@ -1191,6 +1191,45 @@ test("A3 P3-17, 20 e 21 · pausa no teste, exportação legível e exclusão", (
   a.clicar("excluir");
   assert.match(modal(a), /excluir a conta não cancela a cobrança/);
 });
+test("Primeiro acesso · oferece os quatro métodos para criar conta ou entrar", () => {
+  const a = abrirApp();
+  assert.match(tela(a), /Crie sua conta/);
+  assert.doesNotMatch(tela(a), /Qual é a sua idade/);
+  for (const [v, nome] of [["apple", "Apple"], ["google", "Google"], ["email", "e-mail"], ["telefone", "telefone"]]) {
+    assert.ok(tela(a).includes(`Criar conta com ${nome}`));
+    a.clicar("contaMetodo", { v });
+    assert.match(modal(a), /Continuar com cadastro local/);
+    a.clicar("fechar");
+  }
+  a.clicar("contaModo", { v: "entrar" });
+  assert.match(tela(a), /Entre na sua conta/);
+  assert.match(tela(a), /Entrar com Google/);
+  a.clicar("contaMetodo", { v: "email" });
+  assert.match(modal(a), /Abrir conta de exemplo/);
+  a.clicar("reiniciar");
+  assert.equal(r(a, "location.search"), "demo=exemplo");
+});
+test("Cadastro local · começa e retoma o questionário sem credenciais", () => {
+  const a = abrirApp();
+  a.clicar("contaMetodo", { v: "telefone" });
+  a.clicar("contaLocal");
+  assert.match(tela(a), /Qual é a sua idade/);
+  assert.match(tela(a.recarregar()), /Qual é a sua idade/);
+  const existente = novo();
+  r(existente, "salvar()");
+  assert.doesNotMatch(tela(existente.recarregar()), /Crie sua conta|Entre na sua conta/);
+});
+test("Conta excluída · a tela de acesso continua visível ao reler os dados apagados", async () => {
+  const a = novo();
+  r(a, "salvar()");
+  await r(a, "AC.excluiOk()");
+  assert.match(tela(a), /Crie sua conta/);
+  assert.equal(r(a, "localStorage.getItem(KEY)"), null);
+
+  r(a, "ler(); desenhar(true)");
+  assert.equal(r(a, "S.ob"), false);
+  assert.match(tela(a), /Crie sua conta/);
+});
 test("A3 P3-19 · meta coletiva na escala do ranking", () => {
   const a = novo();
   r(a, "S.tela = 'impacto'; S.sub.impacto = 'times'; desenhar(true)");

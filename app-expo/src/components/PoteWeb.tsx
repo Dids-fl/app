@@ -30,6 +30,7 @@ async function dataURL(uri: string, largura: number, qualidade: number) {
 export default function PoteWeb({ aba }: { aba: Aba }) {
   const web = useRef<{ injectJavaScript: (c: string) => void } | null>(null);
   const focada = useRef(false);
+  const carregada = useRef(false);
   const [erro, setErro] = useState(false);
   const [chave, setChave] = useState(0);
   const { barra, setBarra } = useBarra();
@@ -38,20 +39,30 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   /* no iOS a barra de abas fica por cima do conteúdo: a página ganha esse espaço no fim */
   const folga = Platform.OS === "ios" && barra ? insets.bottom + 56 : 0;
-  const injeta = (c: string) => web.current?.injectJavaScript(`try{${c}}catch(e){};true;`);
+  const injeta = useCallback((c: string) => web.current?.injectJavaScript(`try{${c}}catch(e){};true;`), []);
+  const sincronizaAba = useCallback(() => {
+    if (!carregada.current) return;
+    injeta(`window.poteAba && window.poteAba(${js(aba)}, ${focada.current});`);
+    if (!focada.current) return;
+    // A página publicada pode ainda ficar sem cadastro ao reler o estado vazio.
+    injeta(`if (typeof S !== 'undefined' && !S.ob && !S.q && typeof novoQ === 'function') {
+      S.q = novoQ('ob'); desenhar(true);
+    }`);
+  }, [aba, injeta]);
 
   useFocusEffect(
     useCallback(() => {
       focada.current = true;
-      injeta(`window.poteAba && window.poteAba(${js(aba)}, true);`);
-      return () => { focada.current = false; injeta(`window.poteAba && window.poteAba(${js(aba)}, false);`); };
-    }, [aba]),
+      sincronizaAba();
+      return () => { focada.current = false; sincronizaAba(); };
+    }, [sincronizaAba]),
   );
 
-  useEffect(() => { injeta(`document.documentElement.style.setProperty('--pad-abas', '${folga}px');`); }, [folga]);
+  useEffect(() => { injeta(`document.documentElement.style.setProperty('--pad-abas', '${folga}px');`); }, [folga, injeta]);
 
+  // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: true, galeria: true };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -63,8 +74,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const aoMensagem = async (e: WebViewMessageEvent) => {
     let m: { tipo?: string; vis?: boolean; t?: string };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
-    if (m.tipo === "barra" && focada.current) setBarra(!!m.vis);
-    else if (m.tipo === "aba" && focada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
+    if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
+    else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
     else if (m.tipo === "galeria") {
       const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
       if (r.canceled || !r.assets?.[0]) return;
@@ -100,6 +111,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         source={{ uri: POTE_URL }}
         style={{ flex: 1, backgroundColor: fundo }}
         injectedJavaScriptBeforeContentLoaded={antes}
+        onLoadStart={() => { carregada.current = false; }}
+        onLoad={() => { carregada.current = true; sincronizaAba(); }}
         onMessage={aoMensagem}
         onError={() => setErro(true)}
         onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) setErro(true); }}
