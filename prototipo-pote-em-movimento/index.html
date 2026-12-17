@@ -2846,7 +2846,8 @@ async function comidaAbrirCamera(estado) {
   const camera = estado.camera = { video };
   comidaStatus("Abrindo a câmera…");
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    // sem pedir tamanho, o iPhone entrega 640×480; pede Full HD (ou o mais perto que a câmera tiver)
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (!comidaAtiva(estado)) { stream.getTracks().forEach(track => track.stop()); return; }
     camera.stream = stream;
     video.srcObject = stream;
