@@ -726,8 +726,8 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
   --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;--cal-macro-centro:var(--cinza-200);
   display:grid;grid-template-columns:minmax(0,176px) minmax(0,max-content);justify-content:center;align-items:center;
   column-gap:clamp(12px,4%,16px);max-width:340px;margin:var(--e3) auto var(--e1);
-  /* Compensa o peso visual do anel maior à esquerda. */
-  padding-inline-start:12px
+  /* anel um pouco para a esquerda */
+  padding-inline-end:24px
 }
 :root[data-tema=escuro] .calresumo{--cal-carbo:#60a5fa;--cal-prot:var(--vermelho-400);--cal-gord:var(--ambar-400);--cal-macro-centro:var(--sup)}
 .calanel{display:grid;place-items:center;min-width:0}
@@ -753,6 +753,15 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .caln{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:36px;fill:var(--txt);text-anchor:middle}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}
 .calsub{text-align:center}
+.calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
+.calal{list-style:none;padding:0;margin:var(--e2) 0 0;display:grid;gap:var(--e2)}
+.calal li{display:flex;align-items:center;gap:var(--e2);min-height:64px;padding:var(--e1) var(--e1) var(--e1) var(--e3);background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino)}
+.calal li>span:first-child{flex:1;min-width:0}
+.calal b{display:block;font-weight:var(--p-medio);line-height:1.25}
+.calal small{display:block;font-size:var(--t-s);color:var(--txt2)}
+.calal .kc{flex:none;font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.calmais{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--acao);color:var(--txacao)}
+.calmais svg{width:22px;height:22px}
 .calmac{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e1);margin-top:var(--e2)}
 .calmac span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--borda);background:var(--sup);font-size:var(--t-s)}
 .calmac i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -2455,13 +2464,10 @@ function questionario() {
   const opTx = (st, v) => (OPS[st][2].find(([k]) => k === v) || [, "Não respondido"])[1];
   const p = PLANOS[q.plano];
   const eQ = HOJE_D ? { dias: DIAS_ENTRADA } : null, mQ = [q.g, q.r, ...Object.values(q.x || {})], totQ = mQ.reduce((a, m) => a + (m || 0), 0), entQ = metasEntrada(mQ.map(m => m || 0), eQ).reduce((a, b) => a + b, 0);
-  return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Confirme suas escolhas</h1><p class="p2">Depois, você escolhe seus treinos e os dias de cada um.</p></div></div>
-    <div class="card conf"><table><tbody><tr><td>Objetivo</td><td>${opTx("obj", q.obj)} ${alt("obj", "objetivo")}</td></tr>
-      <tr><td>Experiência</td><td>${opTx("exp", q.exp)} ${alt("exp", "experiência")}</td></tr>
-      <tr><td>Metas</td><td>${metasTx(q.g, q.r, q.x)} por semana ${alt("metas", "metas")}</td></tr>
-      <tr><td>Limitações</td><td>${q.limOk && q.lim.length ? esc(listaE(q.lim)) : "Nenhuma guardada"} ${alt("lim", "limitações")}</td></tr>
-      <tr><td>ONG</td><td>${q.ong ? ONGS[q.ong].nome : "Nenhuma escolhida"} <button class="lk" data-a="qEditarOng" aria-label="Alterar ONG">Alterar</button></td></tr><tr><td>Plano</td><td>${p.nome} ${q.ciclo}: 7 dias grátis, depois <span style="white-space:nowrap">${brl(q.ciclo === "anual" ? p.a : p.m)}</span> por ${q.ciclo === "anual" ? "ano" : "mês"}. Primeira cobrança em ${FIM_TESTE.slice(0, 5)}. ${alt("planos", "plano")}</td></tr><tr><td>Dias</td><td>${(q.disp || []).map(d => DIAS[d]).join(", ") || "Nenhum escolhido"}${q.diasFixos ? " · todo mês" : " · este mês"} ${alt("lemb", "dias")}</td></tr>${eQ ? `<tr><td>Esta semana</td><td>${entQ} ${entQ === 1 ? "treino" : "treinos"} até domingo</td></tr>` : ""}</tbody></table></div>
-    ${eQ ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, entQ, totQ, eQ.dias)}</p>` : ""}
+  return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Sua meta de calorias</h1><p class="p2">Opcional. Com estes dados, a aba Calorias mostra quanto falta no dia. Pode deixar em branco e preencher depois.</p></div></div>
+    ${calMetaCampos(q.cal || { obj: q.obj === "forca" ? "ganhar" : undefined })}
+    <p class="nota mt2">${p.nome} ${q.ciclo}: 7 dias grátis, depois <span style="white-space:nowrap">${brl(q.ciclo === "anual" ? p.a : p.m)}</span> por ${q.ciclo === "anual" ? "ano" : "mês"}. Primeira cobrança em ${FIM_TESTE.slice(0, 5)}.</p>
+    ${eQ ? `<p class="nota mt">${I.info} <b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, entQ, totQ, eQ.dias)}</p>` : ""}
     ${q.ong ? "" : '<p class="erro mt">Escolha uma ONG para começar.</p>'}${rod("Começar", !q.ong)}`;
 }
 function concluirQ() {
@@ -2473,6 +2479,7 @@ function concluirQ() {
     metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, ciclo: q.ciclo, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
     lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), disp: q.disp.slice(), diasFixos: !!q.diasFixos, dispMes: MES_CENARIO, semanaAdiada: null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
     obj: q.obj, exp: q.exp, cadastroD: 9 + HOJE_D, treinos: [], semTr: {} });
+  if (q.cal) S.cal = { dias: {}, perfil: q.cal };
 }
 
 /* ---------- limitações: o que cada exercício pede de joelho, ombro e lombar ---------- */
@@ -2698,8 +2705,26 @@ function caloriasTela() {
       <button class="btn ic" data-a="pratoDescrever" data-voz="1">${I.mic}Descrever uma comida em áudio</button>
     </div>
     ${r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
-    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>`;
+    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
+    <h2 class="calalh">Alimentos</h2>
+    <ul class="calal">${ALIMENTOS.map(([nome, med, g, kc], i) => `<li><span><b>${nome}</b><small>${med}</small></span>${sem ? "" : `<span class="kc">${kc} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}" aria-label="Adicionar ${nome}, ${med}">${I.mais}</button></li>`).join("")}</ul>
+    <p class="s p2 mt">Valores médios por porção. Cada toque no + soma uma porção à refeição da hora.</p>`;
 }
+/* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
+const ALIMENTOS = [
+  ["Arroz branco cozido", "4 colheres (100 g)", 100, 128, 28, 2.5, 0.2],
+  ["Feijão cozido", "1 concha (100 g)", 100, 76, 13.6, 4.8, 0.5],
+  ["Peito de frango grelhado", "1 filé (100 g)", 100, 159, 0, 32, 2.5],
+  ["Carne bovina grelhada", "1 bife (100 g)", 100, 219, 0, 36, 7.3],
+  ["Ovo cozido", "1 unidade (50 g)", 50, 73, 0.6, 6.6, 4.8],
+  ["Pão francês", "1 unidade (50 g)", 50, 150, 29, 4, 1.6],
+  ["Batata-doce cozida", "1 pedaço (100 g)", 100, 77, 18.4, 0.6, 0.1],
+  ["Banana", "1 unidade (70 g)", 70, 69, 18, 0.9, 0.1],
+  ["Maçã", "1 unidade (130 g)", 130, 73, 20, 0.4, 0],
+  ["Leite integral", "1 copo (200 mL)", 200, 123, 9.8, 6.6, 6.6, "mL"],
+  ["Iogurte natural", "1 pote (170 g)", 170, 87, 6.6, 6.5, 4.9],
+  ["Queijo minas", "1 fatia (30 g)", 30, 79, 1, 5.2, 6]
+];
 function pratoCameraTela(estado) {
   const foto = estado.modo === "foto";
   return `<section class="comida-camera">
@@ -2955,7 +2980,22 @@ function pratoDescricaoForm(voz) {
     <div class="acbot mt2"><button class="btn" data-a="pratoSalvarDescricao">Registrar comida</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
 function calMetaForm() {
-  const p = (S.cal && S.cal.perfil) || {}, rad = (n, v, l, on) => `<label><input type="radio" name="${n}" value="${v}"${on ? " checked" : ""}>${l}</label>`;
+  return `${calMetaCampos((S.cal && S.cal.perfil) || {})}
+    <div class="acbot mt2"><button class="btn" data-a="calMetaOk">Salvar meta</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
+}
+/* lê e confere os campos da meta; devolve { perfil } ou { erro: [campo, texto] }. Tudo vazio: { vazio: true } */
+function calMetaLer(raiz) {
+  const tx = id => String((raiz.querySelector("#" + id) || {}).value || "").trim(), r = n => (raiz.querySelector(`input[name="${n}"]:checked`) || {}).value;
+  if (!tx("cpeso") && !tx("calt") && !tx("cidade")) return { vazio: true };
+  const v = id => Number(tx(id).replace(",", "."));
+  const peso = v("cpeso"), altura = v("calt"), idade = v("cidade");
+  const erro = !(peso >= 30 && peso <= 300) ? ["cpeso", "Peso entre 30 e 300 kg."] : !(altura >= 120 && altura <= 230) ? ["calt", "Altura entre 120 e 230 cm."] : !(idade >= 18 && idade <= 100) ? ["cidade", "Idade entre 18 e 100 anos."] : null;
+  if (erro) return { erro };
+  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), sexo: r("csexo") || "n", obj: r("cobj") || "manter" } };
+}
+function calMetaErro(raiz, [id, texto]) { const p = raiz.querySelector("#calerr"); p.textContent = texto; p.hidden = false; raiz.querySelector("#" + id).focus(); dizer(texto); }
+function calMetaCampos(p) {
+  const rad = (n, v, l, on) => `<label><input type="radio" name="${n}" value="${v}"${on ? " checked" : ""}>${l}</label>`;
   return `<p class="s p2 mt">Serve só para a conta da meta e fica neste aparelho.</p>
     <div class="avn"><div><label class="rot" for="cpeso">Peso (kg)</label><input id="cpeso" class="campo" data-f="calc" inputmode="decimal" autocomplete="off" value="${p.peso ? String(p.peso).replace(".", ",") : ""}"></div>
     <div><label class="rot" for="calt">Altura (cm)</label><input id="calt" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.altura || ""}"></div></div>
@@ -2963,8 +3003,7 @@ function calMetaForm() {
     <fieldset class="calop mt2"><legend class="rot">Sexo, para a conta</legend>${[["f", "Feminino"], ["m", "Masculino"], ["n", "Prefiro não dizer"]].map(([v, l]) => rad("csexo", v, l, (p.sexo || "n") === v)).join("")}</fieldset>
     <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${[["perder", "Perder peso"], ["manter", "Manter"], ["ganhar", "Ganhar massa"]].map(([v, l]) => rad("cobj", v, l, (p.obj || "manter") === v)).join("")}</fieldset>
     <p id="calerr" class="erro" role="alert" hidden></p>
-    <p class="s p2 mt2">Os treinos registrados no Pote somam metade do gasto estimado. É uma estimativa e não substitui nutricionista ou médico.</p>
-    <div class="acbot mt2"><button class="btn" data-a="calMetaOk">Salvar meta</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
+    <p class="s p2 mt2">Os treinos registrados no Pote somam metade do gasto estimado. É uma estimativa e não substitui nutricionista ou médico.</p>`;
 }
 function pratoTela() {
   const P = T.prato || { st: "erro", msg: "Fotografe o prato de novo." };
@@ -5011,6 +5050,13 @@ const AC = {
       if (estado.consulta === consulta) estado.consulta = null;
     }
   },
+  calAvulso(d) {
+    const a = ALIMENTOS[+d.v]; if (!a) return;
+    const [nome, , g, kcal, c, p, gd, unidade] = a, ref = refAgora();
+    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [{ nome, ...(unidade ? { unidade } : {}), g0: g, kcal0: kcal, c0: c, p0: p, gd0: gd, por: 1 }] });
+    calPoda(); desenhar(); toast(`${nome} entrou no ${refNome(ref).toLowerCase()}`);
+  },
   barraRegistrar() {
     const p = T.barras?.produto;
     if (!p?.unidade || ![p.kcal, p.carb, p.prot, p.gord].every(Number.isFinite)) return;
@@ -5063,11 +5109,10 @@ const AC = {
   pratoRef(d) { if (!T.prato || !REFS.some(r => r[0] === d.v)) return; T.prato.ref = d.v; pratoGuardar(); desenhar(); dizer(`Vai para ${refNome(d.v)}`); },
   calMetaAbrir() { abrir("Sua meta de calorias", calMetaForm()); },
   calMetaOk() {
-    const v = id => Number(String((dlg.querySelector("#" + id) || {}).value || "").replace(",", ".")), r = n => (dlg.querySelector(`input[name="${n}"]:checked`) || {}).value;
-    const peso = v("cpeso"), altura = v("calt"), idade = v("cidade");
-    const e = !(peso >= 30 && peso <= 300) ? ["cpeso", "Peso entre 30 e 300 kg."] : !(altura >= 120 && altura <= 230) ? ["calt", "Altura entre 120 e 230 cm."] : !(idade >= 18 && idade <= 100) ? ["cidade", "Idade entre 18 e 100 anos."] : null;
-    if (e) { const p = dlg.querySelector("#calerr"); p.textContent = e[1]; p.hidden = false; dlg.querySelector("#" + e[0]).focus(); dizer(e[1]); return; }
-    calDados().perfil = { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), sexo: r("csexo") || "n", obj: r("cobj") || "manter" };
+    const l = calMetaLer(dlg);
+    if (l.vazio) return calMetaErro(dlg, ["cpeso", "Peso entre 30 e 300 kg."]);
+    if (l.erro) return calMetaErro(dlg, l.erro);
+    calDados().perfil = l.perfil;
     fechaE(); desenhar(true); dizer(`Meta de ${fmtK(calMeta())} kcal por dia`);
   },
   pratoTira(d) { const P = T.prato; if (!P || !P.itens || !P.itens[+d.v]) return; const [x] = P.itens.splice(+d.v, 1); pratoGuardar(); desenhar(true); dizer(`${x.nome} saiu do prato`); },
@@ -5164,6 +5209,11 @@ const AC = {
     if (BLOQ) { BLOQ = false; q.idade = null; return desenhar(true); }
     if (st === "idade" && q.idade === "menor") { BLOQ = true; S.q = novoQ("ob"); q.idade = null; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
     if (st === "lim" && !q.lim.length) q.limOk = false;
+    if (st === "pronto") {   // meta de calorias: opcional, mas o que foi preenchido precisa estar certo
+      const l = calMetaLer($("#tela"));
+      if (l.erro) return calMetaErro($("#tela"), l.erro);
+      q.cal = l.perfil || null;
+    }
     if (q.i >= passos().length - 1) { concluirQ(); encerrarHistoricoQ(); return desenhar(true); }
     const anterior = q.i;
     if (q.voltarResumo && st === (q.voltarResumo === true ? "time" : q.voltarResumo)) {

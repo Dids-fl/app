@@ -779,16 +779,21 @@ test("P3-04 · o alarme é um interruptor nas duas telas", () => {
   assert.doesNotMatch(tela(a), /horário vazio/);
   assert.match(r(a, "semOrdem(6, ['academia'], Object.assign(novoQ('ob'), { semAl: {} }))"), /role="switch" data-a="semAl"/);
 });
-test("P3-05 · a confirmação final deixa alterar cada escolha", () => {
+test("P3-05 · o fim do cadastro pergunta a meta de calorias, opcional, e mostra o preço antes de começar", () => {
   const a = abrirApp();
-  r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", obj: "saude", exp: "ini", g: 2, r: 1, disp: [5, 6], i: 8 }); desenhar(true)`);
-  for (const p of ["obj", "exp", "metas", "lim", "planos", "lemb"]) assert.match(tela(a), new RegExp(`data-a="qEditar" data-v="${p}"`), p);
-  assert.match(tela(a), /<td>Dias<\/td><td>Sáb, Dom/);
-  a.clicar("qEditar", { v: "obj" });
-  assert.equal(r(a, "passos()[S.q.i]"), "obj");
-  a.clicar("qOp", { v: "forca" }); a.clicar("qNext");
-  assert.equal(r(a, "passos()[S.q.i]"), "pronto");
-  assert.match(tela(a), /Ganhar força e massa/);
+  r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", obj: "forca", exp: "ini", g: 2, r: 1, disp: [5, 6], i: passos().length - 1 }); desenhar(true)`);
+  const t = tela(a);
+  assert.match(t, /<h1 tabindex="-1">Sua meta de calorias<\/h1>/);
+  assert.doesNotMatch(t, /Confirme suas escolhas/);
+  for (const id of ["cpeso", "calt", "cidade"]) assert.match(t, new RegExp(`id="${id}"`));
+  assert.match(t, /name="cobj" value="ganhar" checked/);   // quem quer ganhar força já vem com "Ganhar massa"
+  assert.match(t, /7 dias grátis, depois <span[^>]*>R\$ [\d,]+<\/span> por mês\. Primeira cobrança em \d\d\/11\./);
+  assert.deepEqual(r(a, "JSON.stringify(calMetaLer({ querySelector: s => ({ '#cpeso': { value: '' }, '#calt': { value: '' }, '#cidade': { value: '' } })[s] || null }))"), JSON.stringify({ vazio: true }));
+  assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '20' }, '#calt': { value: '170' }, '#cidade': { value: '30' } })[s] || null }).erro[0]"), "cpeso");
+  assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '70,5' }, '#calt': { value: '170' }, '#cidade': { value: '30' }, 'input[name=\"csexo\"]:checked': { value: 'm' }, 'input[name=\"cobj\"]:checked': { value: 'manter' } })[s] || null }).perfil.peso"), 70.5);
+  r(a, "S.q.cal = { peso: 70, altura: 175, idade: 30, sexo: 'm', obj: 'manter' }; concluirQ()");
+  assert.equal(r(a, "S.cal.perfil.peso"), 70);
+  assert.ok(r(a, "calMeta()") > 1500);
 });
 test("P3-06 · a cena mostra o objeto das atividades da pessoa", () => {
   assert.equal(r(novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 2, natacao: 1 };"), "objCena()"), "");

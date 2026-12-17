@@ -1899,3 +1899,20 @@ test("Câmera · a galeria mostra a foto mais recente só quando o app do celula
   a.rodar("poteFotoRecente('data:image/jpeg;base64,/9j/4AAQ')");
   assert.equal(a.rodar("galeriaMiolo()"), '<img src="data:image/jpeg;base64,/9j/4AAQ" alt="">');
 });
+test("Calorias · alimentos avulsos: o + soma uma porção na refeição da hora", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  const t = texto(a);
+  assert.match(t, /<h2 class="calalh">Alimentos<\/h2>/);
+  assert.match(t, /Arroz branco cozido<\/b><small>4 colheres \(100 g\)<\/small><\/span><span class="kc">128 kcal<\/span><button class="calmais" data-a="calAvulso" data-v="0"/);
+  const antes = a.rodar("pratoKcal(calItens())");
+  a.clicar("calAvulso", { v: "0" });
+  a.clicar("calAvulso", { v: "9" });
+  assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
+  const ult = a.rodar("JSON.stringify(calRegs().slice(-1)[0])");
+  assert.match(ult, /"origem":"avulso"/);
+  assert.match(ult, /"unidade":"mL"/);
+  assert.equal(a.rodar("calRegs().slice(-1)[0].ref"), a.rodar("refAgora()"));
+  a.clicar("calAvulso", { v: "99" });
+  assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
+});
