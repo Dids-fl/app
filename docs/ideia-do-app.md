@@ -372,6 +372,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **17/12/2026 · Edição de refeições:** cada cartão tem Editar para ajustar porções e peso por alimento, tirar itens reduzidos a zero e acrescentar alimentos do catálogo com busca e Carregar mais. As alterações são aplicadas ao salvar.
 - **17/12/2026 · Porções repetidas:** o controle de quantidade mostra menos e mais em lados opostos. A mesma comida com origem e unidade compatíveis aparece em uma linha na refeição, com as porções e o peso somados.
 - **17/12/2026 · Porção ao juntar alimentos:** a junção vira uma porção com o peso e os nutrientes totais dos registros originais.
+- **17/12/2026 · Resumo de macros:** divisor vertical separa calorias e macros. Os gramas consumidos e a meta ficam ao lado dos anéis. O excedente ocupa voltas concêntricas mais escuras sem cobrir as anteriores.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

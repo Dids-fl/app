@@ -1594,7 +1594,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.rodar("S.plano = 'pro'");
   a.clicar("ir", { v: "calorias" });
   assert.match(texto(a), /<h1 tabindex="-1">Calorias<\/h1>/);
-  assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b> g[^]*Proteínas[^]*<b>0<\/b> g[^]*Carboidratos[^]*<b>0<\/b> g[^]*Gorduras/);
+  assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> \/ 100 g[^]*Proteínas[^]*<b>0<\/b><small> \/ 250 g[^]*Carboidratos[^]*<b>0<\/b><small> \/ 67 g[^]*Gorduras/);
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /id="calfoto-t">[^]*Fotografar<\/p>[^]*data-modo="foto"[^]*class="talheres"[^]*Prato de comida[^]*data-modo="codigo"[^]*Código de barras[^]*data-modo="rotulo"[^]*Rótulo nutricional/);
   a.clicar("pratoCamera");
@@ -1813,7 +1813,7 @@ test("Calorias · meta pela conta de Mifflin-St Jeor, treinos do Pote somam meta
   let c = texto(a);
   assert.match(c, new RegExp(`class="caln">${f(meta - 300)}</text><text[^>]*class="calr">kcal livres</text>`));
   assert.match(c, new RegExp(`300 comidas · meta ${f(meta)} · \\+${f(a.rodar("calTreino()"))} do treino`));
-  assert.match(c, /<b>12<\/b> g<\/span><span class="calmacro-nome">Proteínas[^]*<b>30<\/b> g<\/span><span class="calmacro-nome">Carboidratos[^]*<b>10<\/b> g<\/span><span class="calmacro-nome">Gorduras/);
+  assert.match(c, /<b>12<\/b><small> \/ 104 g<\/small><\/span><span class="calmacro-nome">Proteínas[^]*<b>30<\/b><small> \/ 260 g<\/small><\/span><span class="calmacro-nome">Carboidratos[^]*<b>10<\/b><small> \/ 69 g<\/small><\/span><span class="calmacro-nome">Gorduras/);
   assert.match(c, /style="stroke:var\(--ok\)"/);
   a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 50}; desenhar(true)`);   // até 5% acima: continua verde
   assert.match(texto(a), /class="caln">50<\/text><text[^>]*class="calr">kcal acima<\/text>/);
@@ -1821,19 +1821,23 @@ test("Calorias · meta pela conta de Mifflin-St Jeor, treinos do Pote somam meta
   a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 400}; desenhar(true)`);
   assert.match(texto(a), /style="stroke:var\(--pend\)"/);
 });
-test("Calorias · os anéis de macros se enchem conforme as porções e param em 100%", () => {
+test("Calorias · macros exibem registrado e meta ao lado e preservam voltas completas", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });
-  const perc = () => [...texto(a).matchAll(/--macro-progresso:([\d.]+)%/g)].map(m => Number(m[1]));
-  assert.deepEqual(perc(), [0, 0, 0]);
-  a.rodar("calDados().dias[diaLocal()] = [{ id:'ref1', ref:'almoco', itens:[{ nome:'Prato', g0:200, kcal0:600, c0:125, p0:50, gd0:0, por:1 }] }]; desenhar(true)");
-  assert.deepEqual(perc(), [50, 50, 0]);
-  a.clicar("pratoVer", { v: "ref1" });
-  a.clicar("pratoPor", { v: "0", p: "4" });
-  a.clicar("pratoBack");
-  assert.deepEqual(perc(), [100, 100, 0]);
-  a.rodar("calItens()[0].gd0 = 100; desenhar(true)");
-  assert.deepEqual(perc(), [100, 100, 100]);
+  const anel = (g, meta) => a.rodar(`calMacroAnel(${g}, ${meta})`);
+  const voltas = g => [...anel(g, 100).matchAll(/<circle class="calmacro-volta"[^>]*>/g)].map(m => m[0]);
+  assert.equal(voltas(0).length, 0);
+  assert.match(voltas(50)[0], /r="21"[^]*stroke-dasharray="50.00 100"/);
+  assert.equal(voltas(100).length, 1);
+  assert.doesNotMatch(voltas(100)[0], /stroke-dasharray/);
+  const [primeira, segunda, terceira] = voltas(225);
+  assert.equal(primeira, voltas(100)[0]);
+  assert.match(segunda, /r="16"[^]*78%/);
+  assert.doesNotMatch(segunda, /stroke-dasharray/);
+  assert.match(terceira, /r="11.5"[^]*61%[^]*stroke-dasharray="25.00 100"/);
+  assert.equal(voltas(2000).length, 5);
+  a.rodar("calDados().dias[diaLocal()] = [{ ref:'almoco', itens:[{ nome:'Prato', c0:125, p0:50, gd0:0, por:2.5 }] }]; desenhar(true)");
+  assert.match(texto(a), /<b>125<\/b><small> \/ 100 g[^]*<b>313<\/b><small> \/ 250 g/);
 });
 
 test("Calorias · prato da versão anterior fica nos registros e vai na exportação", () => {

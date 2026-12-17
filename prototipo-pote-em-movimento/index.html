@@ -817,31 +817,24 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calfoto button:disabled{opacity:.45}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
 .calresumo{
-  --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;--cal-macro-centro:var(--cinza-200);
-  display:grid;grid-template-columns:minmax(0,176px) max-content;justify-content:center;align-items:center;
-  column-gap:clamp(12px,4%,16px);max-width:340px;margin:var(--e3) auto var(--e1);
-  /* anel um pouco para a esquerda */
-  padding-inline-end:24px
+  --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;
+  display:grid;grid-template-columns:minmax(0,176px) minmax(0,max-content);justify-content:center;align-items:center;
+  column-gap:clamp(8px,3vw,14px);max-width:368px;margin:var(--e3) auto var(--e1)
 }
-:root[data-tema=escuro] .calresumo{--cal-carbo:#60a5fa;--cal-prot:var(--vermelho-400);--cal-gord:var(--ambar-400);--cal-macro-centro:var(--sup)}
+:root[data-tema=escuro] .calresumo{--cal-carbo:#60a5fa;--cal-prot:var(--vermelho-400);--cal-gord:var(--ambar-400)}
 .calanel{display:grid;place-items:center;min-width:0}
 .calanel svg{display:block;width:min(100%,176px);height:auto}
-.calmacro-lista{list-style:none;display:grid;gap:6px;margin:0;padding:0}
-.calmacro-lista li{display:flex;align-items:center;gap:var(--e2);min-width:0}
+.calmacro-lista{list-style:none;display:grid;gap:6px;margin:0;padding:0 0 0 clamp(8px,3vw,14px);border-inline-start:1px solid color-mix(in srgb,var(--bfun) 55%,var(--borda));min-width:0}
+.calmacro-lista li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(6px,2vw,10px);min-width:0}
 .calmacro-lista li:nth-child(1){--macro-cor:var(--cal-prot)}
 .calmacro-lista li:nth-child(2){--macro-cor:var(--cal-carbo)}
 .calmacro-lista li:nth-child(3){--macro-cor:var(--cal-gord)}
-.calmacro-valor{
-  display:flex;align-items:center;justify-content:center;gap:0.2em;white-space:nowrap;flex:none;width:48px;aspect-ratio:1;
-  --macro-trilho:color-mix(in srgb,var(--macro-cor) 22%,var(--sup));
-  border:4px solid transparent;border-radius:50%;
-  background:linear-gradient(var(--cal-macro-centro),var(--cal-macro-centro)) padding-box,
-    conic-gradient(var(--macro-cor) var(--macro-progresso),var(--macro-trilho) 0) border-box;
-  box-shadow:inset 0 0 0 2px var(--fundo),inset 0 0 0 3px var(--bfun);
-  color:var(--txt);font-size:var(--t-xs);line-height:1.05;font-variant-numeric:tabular-nums
-}
-.calmacro-valor b{font-size:var(--t-s)}
-.calmacro-nome{color:var(--txt);font-size:var(--t-s);line-height:1.2;overflow-wrap:anywhere}
+.calmacro-anel{display:block;width:clamp(38px,11vw,48px);height:auto;fill:none;stroke-linecap:round}
+.calmacro-trilho{stroke:color-mix(in srgb,var(--macro-cor) 19%,var(--borda))}
+.calmacro-texto{min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.calmacro-valor,.calmacro-nome{display:block;font-size:var(--t-s)}
+.calmacro-valor{font-variant-numeric:tabular-nums}
+.calmacro-valor small,.calmacro-nome{color:var(--txt2);font-size:var(--t-xs)}
 .caltr{fill:none;stroke:var(--suave);stroke-width:14}.calarc{fill:none;stroke-width:14;stroke-linecap:round}
 .calbo{fill:var(--sup);stroke:var(--bfun);stroke-width:1.5}
 .caln{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:36px;fill:var(--txt);text-anchor:middle}
@@ -2981,15 +2974,27 @@ function calTreino() {
 }
 const calMacTx = itens => { const [c, p, g] = calMacros(itens);
   return `<p class="calmac"><span><i style="background:var(--pote)"></i>Carbo ${c} g</span><span><i style="background:var(--calor)"></i>Prot ${p} g</span><span><i style="background:var(--dado)"></i>Gord ${g} g</span></p>`; };
+// Cada volta ocupa um raio próprio para manter a cor das voltas já completas.
+const CAL_VOLTAS = [[21, 4, 100], [16, 3, 78], [11.5, 3, 61], [7, 3, 47], [2.5, 2, 36]];
+function calMacroAnel(gramas, referencia) {
+  const voltas = gramas / referencia;
+  const arcos = CAL_VOLTAS.map(([raio, largura, cor], i) => {
+    const p = Math.min(100, Math.max(0, (voltas - i) * 100));
+    const tinta = i ? `color-mix(in srgb,var(--macro-cor) ${cor}%,#000)` : "var(--macro-cor)";
+    return p > 0 ? `<circle class="calmacro-volta" cx="24" cy="24" r="${raio}" stroke-width="${largura}" stroke="${tinta}" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
+  }).join("");
+  return `<svg class="calmacro-anel" viewBox="0 0 48 48" aria-hidden="true">
+    <circle class="calmacro-trilho" cx="24" cy="24" r="21" stroke-width="4"/>
+    <g transform="rotate(-90 24 24)">${arcos}</g>
+  </svg>`;
+}
 function calMacroCirculos(itens, meta) {
-  // Escalas dos anéis. Sem meta cadastrada, o painel usa 2.000 kcal como referência visual.
   const escala = meta || 2000;
   const [carbo, proteina, gordura] = calMacros(itens);
   const macros = [["Proteínas", proteina, 0.2, 4], ["Carboidratos", carbo, 0.5, 4], ["Gorduras", gordura, 0.3, 9]];
   return `<ul class="calmacro-lista" aria-label="Macronutrientes de hoje">${macros.map(([nome, gramas, parte, kcalPorGrama]) => {
     const referencia = Math.round(escala * parte / kcalPorGrama);
-    const progresso = Math.min(100, gramas / referencia * 100).toFixed(2);
-    return `<li style="--macro-progresso:${progresso}%"><span class="calmacro-valor"><b>${fmtK(gramas)}</b> g</span><span class="calmacro-nome">${nome}</span><span class="sr">. Referência do anel: ${fmtK(referencia)} g.</span></li>`;
+    return `<li>${calMacroAnel(gramas, referencia)}<span class="calmacro-texto"><span class="calmacro-valor"><b>${fmtK(gramas)}</b><small> / ${fmtK(referencia)} g</small></span><span class="calmacro-nome">${nome}</span></span></li>`;
   }).join("")}</ul>`;
 }
 /* o prato que enche: a borda é o anel do dia e o miolo mostra o que falta */
@@ -3098,7 +3103,7 @@ function caloriasTela() {
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>
-      <p class="s p2 calsub">${meta ? `${fmtK(comido)} comidas · meta ${fmtK(meta)}${tr ? ` · +${fmtK(tr)} do treino` : ""}` : "Ajuste sua meta em Perfil para ver quanto falta."}</p>`;
+      <p class="s p2 calsub">${meta ? `${fmtK(comido)} comidas · meta ${fmtK(meta)}${tr ? ` · +${fmtK(tr)} do treino` : ""}` : "Metas de macros de referência. Ajuste sua meta em Perfil."}</p>`;
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
     <div class="acbot mt2">
