@@ -1876,3 +1876,14 @@ test("Impacto · fica no Perfil e quem levava à aba Impacto abre o Perfil nessa
   a.rodar("S.tela = 'impacto'; desenhar(true)");   // estado salvo por uma versão antiga
   assert.equal(a.rodar("S.tela"), "perfil");
 });
+test("Câmera · a galeria mostra a foto mais recente só quando o app do celular manda uma miniatura válida", () => {
+  const a = novo();
+  assert.equal(a.rodar("T.fotoRecente || null"), null);
+  assert.match(a.rodar("galeriaMiolo()"), /<svg/);
+  a.rodar("poteFotoRecente('javascript:alert(1)')");
+  assert.equal(a.rodar("T.fotoRecente"), null);
+  a.rodar("poteFotoRecente('data:image/svg+xml;base64,PHN2Zz4=')");
+  assert.equal(a.rodar("T.fotoRecente"), null);
+  a.rodar("poteFotoRecente('data:image/jpeg;base64,/9j/4AAQ')");
+  assert.equal(a.rodar("galeriaMiolo()"), '<img src="data:image/jpeg;base64,/9j/4AAQ" alt="">');
+});
