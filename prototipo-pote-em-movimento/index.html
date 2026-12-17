@@ -777,7 +777,8 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .comida-fechar,.comida-base button,.comida-galeria{display:grid;place-items:center;min-width:48px;justify-self:start}
 .comida-base{min-height:68px}
 .comida-base #comida-flash{grid-column:3;justify-self:end}
-.comida-camera #comida-flash:disabled{opacity:.3}
+.comida-camera .comida-galeria.off{opacity:.3}
+.comida-galeria.off input{pointer-events:none}
 .comida-base #comida-captura,.comida-base #comida-manual{grid-column:2;justify-self:center}
 .comida-base button[hidden]{display:none}
 .comida-galeria{position:relative;overflow:hidden}
@@ -2696,7 +2697,7 @@ function pratoCameraTela(estado) {
       <p id="barra-status" role="status"></p>
     </div>
     <div class="comida-base">
-      <label class="comida-galeria${T.fotoRecente ? " foto" : ""}">${galeriaMiolo()}<input type="file" accept="image/*" data-f="comida-galeria" aria-label="Usar foto da galeria"></label>
+      <label class="comida-galeria${T.fotoRecente ? " foto" : ""}${foto ? "" : " off"}">${galeriaMiolo()}<input type="file" accept="image/*" data-f="comida-galeria" ${foto ? "" : "disabled"} aria-label="Usar foto da galeria"></label>
       <button id="comida-captura" data-a="comidaCapturar" aria-label="Capturar foto" ${foto ? "" : "hidden"} disabled></button>
       <button id="comida-manual" data-a="barraAbrir" ${foto ? "hidden" : ""}>Digitar código de barras</button>
       <button id="comida-flash" data-a="comidaFlash" aria-label="Flash" aria-pressed="false" disabled>${ic('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>')}</button>
@@ -2819,11 +2820,11 @@ window.poteFotoRecente = url => {
   if (g && inp && g.isConnected) { g.innerHTML = galeriaMiolo(); g.appendChild(inp); g.classList.toggle("foto", !!T.fotoRecente); }
 };
 const pedeFotoRecente = () => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ tipo: "fotoRecente" })); } catch (e) {} };
-/* flash só na foto do prato e só se a câmera tiver lanterna; no código de barras fica apagado */
-function flashAtualiza(estado) {
-  const b = $("#comida-flash"); if (!b) return;
-  b.disabled = estado.modo !== "foto" || !estado.camera?.track?.getCapabilities?.().torch;
-  if (b.disabled) b.setAttribute("aria-pressed", "false");
+/* galeria só na foto do prato; no código de barras fica apagada (sem sumir) */
+function galeriaAtualiza(estado) {
+  const g = $(".comida-galeria"), inp = g && g.querySelector("input"); if (!inp) return;
+  const off = estado.modo !== "foto";
+  g.classList.toggle("off", off); inp.disabled = off;
 }
 /* galeria: no app do celular, abre direto as fotos (sem o menu do iPhone com câmera e arquivos).
    O app avisa que sabe fazer isso com window.poteNativo.galeria e devolve a foto em poteGaleriaFoto */
@@ -2833,7 +2834,9 @@ window.poteGaleriaFoto = async url => {
 };
 document.addEventListener("click", e => {
   const g = e.target.closest && e.target.closest(".comida-galeria");
-  if (!g || !window.poteNativo?.galeria || !window.ReactNativeWebView) return;
+  if (!g) return;
+  if (g.classList.contains("off")) { e.preventDefault(); e.stopPropagation(); return; }
+  if (!window.poteNativo?.galeria || !window.ReactNativeWebView) return;
   e.preventDefault(); e.stopPropagation();
   window.ReactNativeWebView.postMessage(JSON.stringify({ tipo: "galeria" }));
 }, true);
@@ -2854,7 +2857,7 @@ async function comidaAbrirCamera(estado) {
     camera.pronta = true;
     camera.track = stream.getVideoTracks?.()[0];
     $("#comida-captura").disabled = false;
-    flashAtualiza(estado);
+    $("#comida-flash").disabled = !camera.track?.getCapabilities?.().torch;
     comidaStatus("");
     comidaLer(estado);
   } catch {
@@ -4907,8 +4910,7 @@ const AC = {
     $("#comida-manual").hidden = foto;
     $("#comida-mira").hidden = foto;
     $("#comida-captura").hidden = !foto;
-    if (!foto && estado.camera?.flash) { estado.camera.flash = false; estado.camera.track?.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); }
-    flashAtualiza(estado);
+    galeriaAtualiza(estado);
     if (estado.camera?.pronta) { comidaStatus(""); comidaLer(estado); }
   },
   comidaCapturar() {
