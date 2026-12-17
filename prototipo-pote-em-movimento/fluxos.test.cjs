@@ -1605,7 +1605,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
   assert.match(texto(a), /Descrever uma comida em texto[^]*Descrever uma comida em áudio/);
-  assert.doesNotMatch(texto(a), /Refeições|data-ref="|data-a="calMetaAbrir"/);
+  assert.doesNotMatch(texto(a), /data-ref="|data-a="calMetaAbrir"/);
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
@@ -1923,6 +1923,32 @@ test("Calorias · alimentos avulsos: o + pergunta a refeição e soma uma porç�
   a.clicar("calAvulsoRef", { v: "0", ref: "ceia" });
   assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
 });
+test("Calorias · cartões agrupam só os alimentos de hoje e respeitam calorias escondidas", () => {
+  const a = novo();
+  a.rodar(`S.cal = { dias: {
+    [diaLocal()]: [
+      { ref: "cafe", origem: "descricao", itens: [{ nome: "Banana", g0: 0, kcal0: 0, por: 1 }] },
+      { ref: "almoco", itens: [{ nome: "Arroz", g0: 80, kcal0: 110, por: 1.5 }] },
+      { ref: "almoco", itens: [{ nome: "Suco", g0: 100, kcal0: 45, por: 2, unidade: "mL" }] },
+      { ref: "lanche", origem: "descricao", itens: [{ nome: "Pão <caseiro>", g0: 50, kcal0: 130, por: 1 }] }
+    ],
+    "2020-01-01": [{ ref: "jantar", itens: [{ nome: "Registro antigo" }] }]
+  } }`);
+  a.clicar("ir", { v: "calorias" });
+  const cards = () => [...texto(a).matchAll(/<details name="calrefeicoes">([\s\S]*?)<\/details>/g)].map(m => m[1]);
+  const [cafe, almoco, jantar, livre] = cards();
+  assert.equal(cards().length, 4);
+  assert.match(cafe, /Café da manhã[^]*Calorias não informadas[^]*Banana/);
+  assert.doesNotMatch(cafe, /0 (g|kcal)/);
+  assert.match(almoco, /Almoço[^]*255 kcal[^]*Arroz[^]*120 g[^]*165 kcal[^]*Suco[^]*200 mL[^]*90 kcal/);
+  assert.match(jantar, /Jantar[^]*Sem registros/);
+  assert.doesNotMatch(jantar, /Registro antigo/);
+  assert.match(livre, /Refeição livre[^]*Pão &lt;caseiro&gt;/);
+  a.rodar("S.pratoSemKcal = true; desenhar(true)");
+  assert.doesNotMatch(cards().join(""), /\bkcal\b|Calorias não informadas/);
+  assert.match(cards()[1], /Arroz[^]*120 g/);
+});
+
 test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });

@@ -848,6 +848,18 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}
 .calsub{text-align:center}
 .calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
+.calrefeicoes details{margin-top:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
+.calrefeicoes summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e2);min-height:56px;padding:var(--e2) var(--e3);border-radius:inherit;color:var(--txt);text-decoration:none;list-style:none}
+.calrefeicoes summary::-webkit-details-marker{display:none}
+.calrefeicoes summary>svg{width:22px;height:22px}
+.calrefeicoes summary>.seta{color:var(--txt2)}
+.calrefeicoes details[open] summary>.seta{transform:rotate(180deg)}
+.calrefeicoes summary small,.calrefeicoes .refcomida small{display:block;color:var(--txt2);font-size:var(--t-xs);font-weight:400}
+.calrefeicoes ul{list-style:none;padding:0 var(--e3)}
+.calrefeicoes li,.calrefeicoes .refvazia{border-top:1px solid var(--borda);padding:var(--e2) 0}
+.calrefeicoes li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e2);font-size:var(--t-s);overflow-wrap:anywhere}
+.calrefeicoes .refvazia{margin:0 var(--e3)}
+.calrefeicoes .refkcal{white-space:nowrap;color:var(--txt2)}
 .calrefs{display:grid;gap:var(--e2)}
 .calrefb{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:0 var(--e3);border:1.5px solid var(--bfun);border-radius:var(--r-fino);background:var(--sup);color:var(--txt);text-align:left;font-weight:var(--p-medio)}
 .calrefb svg{width:26px;height:26px;flex:none}
@@ -2978,6 +2990,27 @@ function calAnel(comido, meta) {
   const tx = !meta ? `${fmtK(comido)} kcal hoje.` : `${fmtK(num)} ${rot}. Comeu ${fmtK(comido)} de ${fmtK(meta)}.`;
   return `<div class="calanel"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" class="caltr"/>${p > 0 ? `<circle cx="80" cy="80" r="${R}" class="calarc" style="stroke:${cor}" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>` : ""}<circle cx="80" cy="80" r="46" class="calbo"/><text x="80" y="84" class="caln">${fmtK(num)}</text><text x="80" y="104" class="calr">${rot}</text></svg><p class="sr">${tx}</p></div>`;
 }
+function calRefeicoes(regs, sem) {
+  return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
+    <h2 id="calrefeicoes-t">Refeições de hoje</h2>
+    ${REFS.map(([ref, nome, icn]) => {
+      const itens = regs.filter(r => r.ref === ref).flatMap(r => r.itens.map(item => ({
+        item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
+      })));
+      const comKcal = itens.filter(x => x.temKcal);
+      const resumo = !itens.length ? "Sem registros" : sem ? ""
+        : !comKcal.length ? "Calorias não informadas"
+        : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
+      return `<details name="calrefeicoes">
+        <summary>${I[icn]}<span>${ref === "lanche" ? "Refeição livre" : nome}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
+        ${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
+          <span class="refcomida">${esc(item.nome)}${item.g0 ? `<small>${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}</small>` : ""}</span>
+          ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
+        </li>`).join("")}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
+      </details>`;
+    }).join("")}
+  </section>`;
+}
 function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto" : "fotos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
@@ -2994,6 +3027,7 @@ function caloriasTela() {
     </div>
     ${r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
+    ${calRefeicoes(regs, sem)}
     <h2 class="calalh">Alimentos</h2>
     <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
     <ul class="calal">${ALIMENTOS.map(([nome, med, g, kc], i) => `<li data-n="${semAcento(nome)}"${calCasa(nome) ? "" : " hidden"}><span><b>${nome}</b><small>${med}</small></span>${sem ? "" : `<span class="kc">${kc} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}" aria-label="Adicionar ${nome}, ${med}">${I.mais}</button></li>`).join("")}</ul>
