@@ -36,6 +36,12 @@ node --test teste.test.mjs
 
 O modelo e a contagem são simulados; os testes conferem o limite por plano, o teto do dia e a leitura da resposta.
 
+## Consultar código de barras
+
+A rota GET de alimentos consulta o código exato no Open Food Facts. Ela envia só o código, identifica o Pote e não usa o limite de fotos. O app credita o Open Food Facts nos resultados. A base é licenciada em [ODbL](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api).
+
+Para usar na prévia local, mantenha o protótipo na porta 8766 e rode node servidor-prato/local.mjs na raiz do repositório. O servidor de consulta abre em 127.0.0.1:8767. Na versão publicada, a rota usa o mesmo endereço do Worker configurado em PRATO_URL.
+
 ## Termos
 
 - Gemma 4: Apache 2.0, uso comercial permitido. Seguir a política de usos proibidos do Gemma

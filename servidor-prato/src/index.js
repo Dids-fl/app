@@ -61,7 +61,7 @@ function cors(req, env) {
   const ok = (env.ORIGENS || "").split(",").map(s => s.trim()).filter(Boolean);
   return {
     "Access-Control-Allow-Origin": ok.includes(origem) ? origem : ok[0] || "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
@@ -70,13 +70,62 @@ function cors(req, env) {
 
 const json = (corpo, status, h) => new Response(JSON.stringify(corpo), { status, headers: { ...h, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
+const OFF = "https://world.openfoodfacts.org/api/v3/product/";
+const CAMPOS_OFF = [
+  "code", "product_name_pt", "product_name", "brands", "quantity", "product_quantity_unit",
+  "nutrition_data_per", "nutriments"
+].join(",");
+function gtinValido(codigo) {
+  if (!/^(?:\d{8}|\d{12,14})$/.test(codigo)) return false;
+  const soma = [...codigo.slice(0, -1)].reverse()
+    .reduce((total, digito, i) => total + Number(digito) * (i % 2 ? 1 : 3), 0);
+  return (10 - soma % 10) % 10 === Number(codigo.at(-1));
+}
+async function consultarAlimento(codigo, h) {
+  if (!gtinValido(codigo)) return json({ erro: "codigo" }, 400, h);
+  const url = new URL(codigo, OFF);
+  url.searchParams.set("fields", CAMPOS_OFF);
+  try {
+    const resp = await fetch(url, {
+      headers: { "User-Agent": "Pote/0.1 (https://github.com/Dids-fl/app)" },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (resp.status === 404) return json({ erro: "nao_encontrado" }, 404, h);
+    if (resp.status === 429) return json({ erro: "limite" }, 429, h);
+    if (!resp.ok) return json({ erro: "consulta" }, 502, h);
+    const { product: p } = await resp.json();
+    if (!p || typeof p.code !== "string" || p.code.padStart(14, "0") !== codigo.padStart(14, "0")) {
+      return json({ erro: "nao_encontrado" }, 404, h);
+    }
+    const curto = v => typeof v === "string" ? v.trim().slice(0, 120) : "";
+    const nome = curto(p.product_name_pt) || curto(p.product_name);
+    if (!nome) return json({ erro: "nao_encontrado" }, 404, h);
+    const rotulo = curto(p.quantity);
+    const medida = (curto(p.product_quantity_unit) || rotulo.match(/\b(kg|g|ml|cl|l)\b/i)?.[1] || "").toLowerCase();
+    const unidade = p.nutrition_data_per === "100ml" || ["ml", "cl", "l"].includes(medida) ? "mL"
+      : ["g", "kg"].includes(medida) ? "g" : null;
+    const nutriente = chave => {
+      const valor = p.nutriments?.[chave];
+      return Number.isFinite(valor) && valor >= 0 ? valor : null;
+    };
+    return json({ produto: { codigo, nome, marca: curto(p.brands), embalagem: rotulo, unidade,
+      kcal: nutriente("energy-kcal_100g"), carb: nutriente("carbohydrates_100g"),
+      prot: nutriente("proteins_100g"), gord: nutriente("fat_100g")
+    } }, 200, h);
+  } catch {
+    return json({ erro: "consulta" }, 502, h);
+  }
+}
+
 export default {
   async fetch(req, env) {
     const h = cors(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
-    if (req.method !== "POST") return json({ erro: "metodo" }, 405, h);
     const origem = req.headers.get("Origin") || "";
     if (env.ORIGENS && !env.ORIGENS.split(",").map(s => s.trim()).includes(origem)) return json({ erro: "origem" }, 403, h);
+    const url = new URL(req.url);
+    if (req.method === "GET" && url.pathname === "/alimento") return consultarAlimento(url.searchParams.get("codigo") || "", h);
+    if (req.method !== "POST") return json({ erro: "metodo" }, 405, h);
     if (Number(req.headers.get("Content-Length") || 0) > MAX_BYTES) return json({ erro: "grande" }, 413, h);
 
     let corpo;

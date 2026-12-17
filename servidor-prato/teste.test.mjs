@@ -89,3 +89,24 @@ test("o dia vira à meia-noite de Brasília", () => {
   assert.equal(diaBrasil(new Date("2026-12-17T02:30:00Z")), "2026-12-16");
   assert.equal(diaBrasil(new Date("2026-12-17T03:30:00Z")), "2026-12-17");
 });
+
+test("consulta por GTIN usa a identidade exata e normaliza o rótulo por 100 mL", async ({ mock }) => {
+  const requisicao = mock.method(globalThis, "fetch", async (url, opts) => {
+    assert.equal(url.hostname, "world.openfoodfacts.org");
+    assert.equal(url.pathname, "/api/v3/product/3017620422003");
+    assert.match(opts.headers["User-Agent"], /^Pote\//);
+    return Response.json({ product: { code: "3017620422003", product_name_pt: "Bebida", brands: "Marca", quantity: "500 ml",
+      product_quantity_unit: "ml", nutriments: { "energy-kcal_100g": 40, carbohydrates_100g: 10, proteins_100g: 0 } } });
+  });
+  const url = "https://pote-prato.exemplo.workers.dev/alimento?codigo=";
+  const options = { headers: { Origin: ORIGEM } };
+  const env = { ORIGENS: ORIGEM };
+  assert.equal((await srv.fetch(new Request(url + "3017620422004", options), env)).status, 400);
+  assert.equal(requisicao.mock.callCount(), 0);
+  const resp = await srv.fetch(new Request(url + "3017620422003", options), env);
+  assert.equal(resp.status, 200);
+  assert.deepEqual(await resp.json(), { produto: { codigo: "3017620422003", nome: "Bebida", marca: "Marca", embalagem: "500 ml",
+    unidade: "mL", kcal: 40, carb: 10, prot: 0, gord: null } });
+  requisicao.mock.mockImplementation(async () => Response.json({product: {code:"12345678", product_name:"Outro"}}));
+  assert.equal((await srv.fetch(new Request(url + "3017620422003", options), env)).status, 404);
+});
