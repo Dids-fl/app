@@ -38,6 +38,8 @@ O modelo e a contagem são simulados; os testes conferem o limite por plano, o t
 
 ## Consultar código de barras
 
+A rota POST /rotulo recebe a foto da tabela nutricional de uma embalagem e devolve os valores da coluna da porção (porção, medida, kcal, carboidratos, proteínas e gorduras). Ela não gasta as fotos do prato: tem limite próprio de 10 rótulos por aparelho e por dia, mas entra no teto diário de todos os aparelhos. A foto também não é guardada. O app sempre mostra os valores para a pessoa conferir antes de salvar.
+
 A rota GET de alimentos consulta o código exato no Open Food Facts. Ela envia só o código, identifica o Pote e não usa o limite de fotos. O app credita o Open Food Facts nos resultados. A base é licenciada em [ODbL](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api).
 
 Para usar na prévia local, mantenha o protótipo na porta 8766 e rode node servidor-prato/local.mjs na raiz do repositório. O servidor de consulta abre em 127.0.0.1:8767. Na versão publicada, a rota usa o mesmo endereço do Worker configurado em PRATO_URL.

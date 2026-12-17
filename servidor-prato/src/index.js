@@ -6,6 +6,7 @@
 
 export const MODELO = "@cf/google/gemma-4-26b-a4b-it";
 export const LIMITE = { basico: 1, pro: 3, solidario: 3 };
+export const LIMITE_ROTULO = 10;        // rótulos por aparelho e por dia, em qualquer plano; não gastam as fotos do prato
 const TOTAL_DIA_PADRAO = 350;          // teto do dia para todos os aparelhos juntos, para caber nos 10.000 neurons grátis
 const MAX_BYTES = 2_000_000;            // a foto chega reduzida (cerca de 768 px), bem abaixo disso
 const DOIS_DIAS = 2 * 24 * 60 * 60;     // a contagem de cada dia some sozinha depois de 2 dias
@@ -35,6 +36,38 @@ const ESQUEMA = {
   },
   required: ["comida", "itens"]
 };
+
+const PEDIDO_ROTULO = `Você lê tabelas nutricionais de embalagens brasileiras.
+Na foto, ache a tabela de informação nutricional e copie os valores da coluna da PORÇÃO (não a de 100 g e não o %VD):
+- porcao: tamanho da porção, número (ex.: 30);
+- unidade: "g" ou "mL";
+- kcal: valor energético da porção, em kcal (não em kJ);
+- carb, prot, gord: carboidratos, proteínas e gorduras totais da porção, em gramas, com até 1 casa decimal;
+- nome: nome do produto se aparecer na foto, senão texto vazio.
+Se não houver tabela nutricional legível, responda rotulo=false.
+Responda só com JSON.`;
+
+const ESQUEMA_ROTULO = {
+  type: "object",
+  properties: {
+    rotulo: { type: "boolean" }, nome: { type: "string" }, porcao: { type: "number" }, unidade: { type: "string", enum: ["g", "mL"] },
+    kcal: { type: "number" }, carb: { type: "number" }, prot: { type: "number" }, gord: { type: "number" }
+  },
+  required: ["rotulo", "porcao", "unidade", "kcal", "carb", "prot", "gord"]
+};
+
+/* lê a tabela devolvida pelo modelo; valores fora do razoável viram "não leu" */
+export function lerRotulo(texto) {
+  if (typeof texto !== "string") throw new Error("sem texto");
+  const limpo = texto.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const ini = limpo.indexOf("{"), fim = limpo.lastIndexOf("}");
+  const o = JSON.parse(ini >= 0 && fim > ini ? limpo.slice(ini, fim + 1) : limpo);
+  const num = (v, max) => { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n * 10) / 10 : null; };
+  const r = { nome: typeof o.nome === "string" ? o.nome.trim().slice(0, 40) : "", porcao: num(o.porcao, 2000), unidade: /^ml$/i.test(o.unidade) ? "mL" : "g",
+    kcal: num(o.kcal, 3000), carb: num(o.carb, 500), prot: num(o.prot, 500), gord: num(o.gord, 500) };
+  const ok = o.rotulo !== false && r.porcao > 0 && [r.kcal, r.carb, r.prot, r.gord].every(v => v !== null);
+  return ok ? { rotulo: true, ...r } : { rotulo: false };
+}
 
 /* data de hoje no Brasil (o limite vira à meia-noite de Brasília, não às 21h) */
 export function diaBrasil(agora = new Date()) {
@@ -117,6 +150,36 @@ async function consultarAlimento(codigo, h) {
   }
 }
 
+/* foto do rótulo: limite próprio por aparelho, mas entra no teto do dia de todos (custa o mesmo para o modelo) */
+async function lerFotoRotulo(img, aparelho, env, h) {
+  const dia = diaBrasil(), chave = `${dia}:${aparelho}:rotulo`, chaveTotal = `${dia}:total`;
+  const usadas = Number(await env.LIMITES.get(chave)) || 0, total = Number(await env.LIMITES.get(chaveTotal)) || 0;
+  if (usadas >= LIMITE_ROTULO) return json({ erro: "limite", limite: LIMITE_ROTULO, restantes: 0 }, 429, h);
+  if (total >= (Number(env.TOTAL_DIA) || TOTAL_DIA_PADRAO)) return json({ erro: "cheio" }, 503, h);
+  let resp;
+  try {
+    resp = await env.AI.run(MODELO, {
+      messages: [
+        { role: "system", content: PEDIDO_ROTULO },
+        { role: "user", content: [{ type: "text", text: "Quais são os valores desta tabela nutricional, por porção?" }, { type: "image_url", image_url: { url: img } }] }
+      ],
+      response_format: { type: "json_schema", json_schema: { name: "rotulo", schema: ESQUEMA_ROTULO } },
+      chat_template_kwargs: { enable_thinking: false },
+      max_completion_tokens: 300,
+      temperature: 0.1
+    });
+  } catch (e) {
+    if (String(e && e.message).includes("3036")) return json({ erro: "cheio" }, 503, h);
+    return json({ erro: "modelo" }, 502, h);
+  }
+  let res;
+  try { res = lerRotulo(resp && resp.choices && resp.choices[0] && resp.choices[0].message && resp.choices[0].message.content); }
+  catch { return json({ erro: "modelo" }, 502, h); }
+  await env.LIMITES.put(chave, String(usadas + 1), { expirationTtl: DOIS_DIAS });
+  await env.LIMITES.put(chaveTotal, String(total + 1), { expirationTtl: DOIS_DIAS });
+  return json({ ...res, limite: LIMITE_ROTULO, restantes: LIMITE_ROTULO - usadas - 1 }, 200, h);
+}
+
 export default {
   async fetch(req, env) {
     const h = cors(req, env);
@@ -133,6 +196,7 @@ export default {
     const img = corpo && corpo.img, aparelho = corpo && corpo.aparelho;
     if (typeof img !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > MAX_BYTES) return json({ erro: "invalido" }, 400, h);
     if (typeof aparelho !== "string" || !/^[\w-]{8,64}$/.test(aparelho)) return json({ erro: "invalido" }, 400, h);
+    if (url.pathname === "/rotulo") return lerFotoRotulo(img, aparelho, env, h);
     const plano = Object.hasOwn(LIMITE, corpo.plano) ? corpo.plano : "basico", lim = LIMITE[plano];
 
     const dia = diaBrasil(), chave = `${dia}:${aparelho}`, chaveTotal = `${dia}:total`;
