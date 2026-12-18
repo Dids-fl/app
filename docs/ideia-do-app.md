@@ -391,6 +391,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **18/12/2026 · Rótulos dos períodos de treino:** o eixo inferior mostra Últimos 7 dias, Últimas 4 semanas, Últimos 12 meses ou Anos. Mês a mês inclui o mês atual e os onze anteriores.
 - **18/12/2026 · Meses deste ano:** o gráfico Mês a mês começa em janeiro e termina no mês atual, com um rótulo para cada mês.
 - **18/12/2026 · Meses em números:** no eixo do gráfico mensal, janeiro a dezembro são rotulados de 1 a 12 em uma linha.
+- **18/12/2026 · Gráficos sem faixa de leitura:** os gráficos de treino deixam de repetir a data e o valor selecionados em uma faixa abaixo do eixo. Os pontos continuam selecionáveis.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

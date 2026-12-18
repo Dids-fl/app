@@ -768,7 +768,6 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .sem-detalhe th,.sem-detalhe td{padding:var(--e1);font-size:var(--t-xs)}
 .sem-detalhe td:not(:first-child),.sem-detalhe th:not(:first-child){text-align:right}
 .gb.mes button[aria-expanded=true]{border-color:var(--acao);background:var(--suave)}
-.lei{margin-top:var(--e2);padding:var(--e2) var(--e3);border-radius:var(--r-fino);background:var(--suave);font-size:var(--t-s);min-height:2.6rem}
 .gl{display:block;width:100%;height:auto;margin-top:var(--e3);overflow:visible}
 .dias.trava button{cursor:default;border-style:dashed;opacity:.6}
 .dias.trava button[aria-pressed=true]{background:var(--suave);color:var(--txt);border:1.5px solid var(--acao);opacity:1}
@@ -2279,7 +2278,6 @@ function gCarga() {
       ${h.map((p, i) => `<g data-a="pt" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${ptTx(p)}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
       <text class="ult" x="${Pt[Pt.length - 1][0]}" y="${Pt[Pt.length - 1][1] - 14}" text-anchor="middle">${kgf(u[2])} kg</text>
       ${h.map((p, i) => i === 0 || (i === h.length - 1 && p[0] !== h[0][0]) || (p[0] !== h[i - 1][0] && Pt[i][0] - Pt[i - 1][0] > 38 && Pt[Pt.length - 1][0] - Pt[i][0] > 38) ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p[0]}</text>` : "").join("")}</svg>
-    <p class="lei" id="lei">${ptTx(sel)}</p>
     </div>
     <div class="card"><h2>Máximo para 1 repetição</h2><p class="mt"><b>Cerca de ${um} kg</b>, estimativa</p><p class="s p2" style="margin-top:4px">Conta feita a partir de ${kgf(u[2])} kg × ${u[3]}. Não é uma carga que você levantou, nem uma meta.</p></div>`;
 }
@@ -2420,8 +2418,7 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
       return `<line x1="${x}" x2="${x}" y1="${base + 6}" y2="${base + 10}" stroke="var(--borda)"/><text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
     }).join("")
       : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
-    ${eixos ? `<p class="s evol-eixo-x">${eixos.x}</p>` : ""}
-    <p class="lei" id="lei">${sel.tx}</p>`;
+    ${eixos ? `<p class="s evol-eixo-x">${eixos.x}</p>` : ""}`;
 }
 function gCardio() {
   const ks = ativsUsadas(), k = ks.includes(S.cdK) ? S.cdK : ks[0], L = k ? sessoesCardio(k) : [], ms = k ? cardioMedidas(k) : [];
@@ -6493,8 +6490,6 @@ document.addEventListener("change", e => {
   if (f === "pratofoto") pratoArquivo(e.target.files && e.target.files[0], e.target.dataset.ref);
   if ((f === "acfoto" || f === "acplacaf") && T.ac) acadArquivo(f === "acfoto" ? "acfoto" : "acplaca", e.target.files && e.target.files[0]);
 });
-/* passar o mouse lê o valor do gráfico sem mudar a seleção */
-document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const b = e.target.closest(".gb button,g[data-a=pt],g[data-a=evolPonto]"), l = $("#lei"); if (b && l) l.textContent = b.getAttribute("aria-label"); });
 /* lado a lado: os dois temas acompanham a mesma tela e o mesmo estado */
 window.addEventListener("storage", e => { if (e.key === KEY) { ler(); desenhar(); } });
 

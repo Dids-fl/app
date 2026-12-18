@@ -1360,7 +1360,8 @@ test("Cardio · Progresso mostra a evolução de cada sessão e compara com a an
   assert.match(texto(a), /aria-label="Ritmo por sessão, em min\/km"/);
   assert.match(texto(a), /Mais alto no gráfico, mais rápido/);
   a.clicar("pt", { i: "0" });
-  assert.match(texto(a), /<p class="lei" id="lei">07\/11: 6:00 min\/km<\/p>/);
+  assert.match(texto(a), /aria-pressed="true" aria-label="07\/11: 6:00 min\/km"/);
+  assert.doesNotMatch(texto(a), /id="lei"/);
 });
 test("Cardio · treino registrado depois entra com o número informado; dança mostra só o tempo", () => {
   const a = novo();
@@ -2063,6 +2064,7 @@ test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas 
   const meses = [...svg.matchAll(/<text x="[^"]+" y="(\d+)" text-anchor="middle">(\d+)<\/text>/g)];
   assert.deepEqual(meses.map(m => Number(m[2])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.equal(new Set(meses.map(m => m[1])).size, 1);
+  assert.doesNotMatch(texto(a), /id="lei"/);
   assert.equal(a.rodar('evolRotPeriodo("2026-12-01", "mensal", true)'), "12");
   assert.match(texto(a), /evol-eixo-x">Meses deste ano</);
   assert.match(texto(a), /setembro 2026: 0/);
