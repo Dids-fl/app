@@ -2078,6 +2078,40 @@ test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas 
   assert.match(texto(a), /viewBox="0 0 326 168"/);
 });
 
+test("Demonstração · dois anos de treino em todas as modalidades ficam fora da meta e do pote", () => {
+  const a = abrirApp(undefined, "?demo=exemplo");
+  const antes = a.rodar("JSON.stringify([semN(), pote(), S.novos])");
+  igual(a, 'demoInicioHistorico(DATA_TREINO_ISO)', "2024-11-14");
+  for (const k of ["academia", "corrida", "bike", "pilates", "natacao", "funcional", "danca"]) {
+    const cobertura = a.rodar('new Set(evolSessoes("' + k + '").map(x => x.dia.slice(0, 7))).size');
+    assert.equal(cobertura, 25, k);
+    assert.ok(a.rodar('evolSessoes("' + k + '").every(x => x.t > 0)'), k);
+  }
+  igual(a, 'evolSessoes("corrida").filter(x => x.pk === "caminhada" && x.dia >= "2026-11-08").length > 0', true);
+  igual(a, 'evolSessoes("funcional").every(x => x.vol > 0)', true);
+  igual(a, 'historico().filter(h => h.demo).every(h => h.v === 0 && h.dia >= "2024-11-14" && h.dia < "2026-10-26")', true);
+  igual(a, "JSON.stringify([semN(), pote(), S.novos])", antes);
+  igual(a.recarregar(""), "historico().some(h => h.demo)", false);
+  igual(a.recarregar("?demo=cadastro"), "historico().some(h => h.demo)", false);
+});
+
+test("Demonstração · alimentação tem quatro refeições por dia e mantém edições da conta de exemplo", () => {
+  const a = abrirApp(undefined, "?demo=exemplo");
+  igual(a, 'calRegs("2024-11-13").length', 0);
+  igual(a, 'calRegs("2024-11-14").length', 4);
+  igual(a, 'calRegs(diaLocal()).length', 4);
+  igual(a, 'calRegs("2026-11-15").length', 0);
+  igual(a, 'evolDiasAlim(30, "macros").every(d => d.valores.every(v => v > 0))', true);
+  igual(a, 'Object.keys(calDados().dias).length', 0);
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "calorias" });
+  a.clicar("calDia", { v: "2025-02-01" });
+  assert.match(texto(a), /2025-02-01[^]*calhist-totais[^]*Café da manhã[^]*Almoço[^]*Jantar/);
+  a.rodar('calRegs().forEach(r => pratoGuardar({ id:r.id, dia:diaLocal(), itens:[] })); salvar()');
+  igual(a.recarregar(), 'calRegs().length', 0);
+  igual(a.recarregar(""), 'calRegs().length', 0);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);

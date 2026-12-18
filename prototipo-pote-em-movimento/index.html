@@ -1374,6 +1374,12 @@ const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { 
   { id: "s2", pk: "corrida", nome: "Longão de domingo", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
   { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
 let S = zero();
+const demoHistorico = () => modoDemo === "exemplo" && S.contaExemplo;
+function demoInicioHistorico(iso) {
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(ano - 2, mes, 0)).getUTCDate();
+  return new Date(Date.UTC(ano - 2, mes - 1, Math.min(dia, ultimo))).toISOString().slice(0, 10);
+}
 const DIAS_SILENCIO = 7;
 const silencioSemanal = () => ({
   silencioAte: Date.now() + DIAS_SILENCIO * 86400000,
@@ -2303,20 +2309,59 @@ function resumoSemana() {
 }
 /* ---------- histórico: todos os treinos, do mais novo ao mais antigo, com o que cada um valeu ---------- */
 const TIPO_K = t => t === "gym" ? "academia" : t === "run" ? "corrida" : t;
-const dataNum = d => { const [dia, m] = d.split("/").map(Number); return m * 100 + dia; };
-const diaSemTx = d => { const [dia, m] = d.split("/").map(Number); return ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][new Date(2026, m - 1, dia).getDay()]; };
+const DEMO_TREINOS = [
+  { tipo: "gym", nome: "Corpo todo", dias: [0, 3], min: 42, vol: 4300 },
+  { tipo: "run", nome: "Corrida leve", dias: [1], dist: 5000, ritmo: 398, pk: "corrida" },
+  { tipo: "run", nome: "Caminhada no parque", dias: [4], dist: 3500, ritmo: 680, pk: "caminhada" },
+  { tipo: "bike", nome: "Pedalada", dias: [2], dist: 20000, ritmo: 158 },
+  { tipo: "pilates", nome: "Pilates solo", dias: [1], min: 33 },
+  { tipo: "natacao", nome: "Técnica de crawl", dias: [5], dist: 1000, ritmo: 172 },
+  { tipo: "funcional", nome: "Circuito funcional", dias: [6], min: 30, vol: 900 },
+  { tipo: "danca", nome: "Aula de dança fitness", dias: [4], min: 43 }
+];
+let demoTreinosAntigos;
+function demoSessoesAntigas() {
+  if (!demoHistorico()) return [];
+  if (demoTreinosAntigos) return demoTreinosAntigos;
+  const inicio = demoInicioHistorico(DATA_TREINO_ISO);
+  const fim = evolData({ data: FEITOS[0]?.[0] || DATA_TREINO_ISO });
+  const semanaInicial = evolInicio(inicio, "semanal");
+  const L = [];
+  for (let sem = semanaInicial, i = 0; sem < fim; sem = evolInicio(sem, "diario", 7), i++) {
+    DEMO_TREINOS.forEach((m, j) => {
+      const variacao = ((i * 7 + j * 3) % 13 - 6) / 100;
+      const p = Math.min(1, i / 104);
+      m.dias.forEach((d, serie) => {
+        const dia = evolInicio(sem, "diario", d);
+        if (dia < inicio || dia >= fim || (i + j * 2 + serie) % 19 === 0) return;
+        const distancia = m.dist ? Math.round(m.dist * (0.87 + p * 0.15 + variacao) / 50) * 50 : 0;
+        const ritmo = (m.ritmo || 0) * (1 - p * 0.13 + variacao);
+        const unidade = m.tipo === "natacao" ? 100 : 1000;
+        const t = distancia ? Math.round(distancia / unidade * ritmo) : Math.round(m.min * (1 + variacao) * 60);
+        const vol = m.vol ? Math.round(m.vol * (0.84 + p * 0.29 + variacao) / 10) * 10 : 0;
+        L.push({ dia, data: evolDiaTx(dia), nome: m.nome, tipo: m.tipo, pk: m.pk,
+          t, m: distancia, vol, demo: true, v: 0, o: -L.length - 1 });
+      });
+    });
+  }
+  demoTreinosAntigos = L;
+  return L;
+}
+const diaSemTx = d => ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][new Date(d + "T00:00:00Z").getUTCDay()];
 function historico() {
   const v = new Map(lancs().map(l => [`${l.data}|${l.nome}|${l.tipo}`, l.v]));
   return (S.contaExemplo ? FEITOS : []).map((f, i) => ({ data: f[0], nome: f[1], tipo: f[2], v: v.get(`${f[0]}|${f[1]}|${f[2]}`) || 0, o: i }))
     .concat((S.novos || []).map((n, i) => ({ ...n, v: (n.centavos || 0) / 100, o: 1e5 + i })))
-    .sort((a, b) => dataNum(b.data) - dataNum(a.data) || b.o - a.o);
+    .concat(demoSessoesAntigas())
+    .map(h => ({ ...h, dia: evolData(h) }))
+    .sort((a, b) => b.dia.localeCompare(a.dia) || b.o - a.o);
 }
 const histConta = h => !h.parcial && !h.extra;
 /* de onde veio a medida do treino, como estava no extrato do pote */
 const dadosDoTreino = l => l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? "Distância estimada." : "";
 /* duas marcas: contou (com o valor, quando houver) ou não contou; o motivo aparece ao tocar */
-const histTag = h => !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
-const histMotivo = h => h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
+const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
+const histMotivo = h => h.demo ? "Sessão fictícia da demonstração." : h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
   : h.extra ? "Sessão extra: esta atividade já tinha sido feita no dia." : h.manual ? "Registrado depois: conta para a meta, sem valor no pote."
   : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : h.v > 0 ? `Contou para a meta e separou ${brl(h.v)} para a ONG.` : "Contou para a meta.";
 function gHist() {
@@ -2324,12 +2369,12 @@ function gHist() {
   if (!todos.length) return `<div class="card"><h2>Ainda sem treinos</h2><p class="mt">Cada treino feito ou registrado aparece aqui, com a data e o que valeu.</p></div>`;
   const ks = [...new Set(todos.map(h => TIPO_K(h.tipo)))], f = ks.includes(S.histK) ? S.histK : "", L = f ? todos.filter(h => TIPO_K(h.tipo) === f) : todos;
   const n = T.histN || 20, dias = [];
-  L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.data) g[1].push(h); else dias.push([h.data, [h]]); });
+  L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.dia) g[1].push(h); else dias.push([h.dia, [h]]); });
   const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
   const item = h => { const [tx, cl] = histTag(h), id = `${h.data}-${h.o}`, ab = T.histAb === id;
     return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button></li>`; };
   return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
-    ${dias.map(([d, hs]) => `<h3 class="hdia">${diaSemTx(d)}, ${d}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
+    ${dias.map(([d, hs]) => `<h3 class="hdia">${diaSemTx(d)}, ${evolDiaTx(d)}${d.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : "/" + d.slice(0, 4)}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
 }
 /* ---------- evolução do cardio: distância, ritmo e tempo de cada sessão ---------- */
@@ -2550,9 +2595,16 @@ function evolData(h) {
 function evolSessoes(k) {
   const exemplos = new Map(sessoesCardio(k).filter(x => x.exemplo).map(x => [x.data + "|" + x.nome, x]));
   return historico().filter(h => TIPO_K(h.tipo) === k && !h.parcial).map(h => {
-    const dia = evolData(h), ex = h.o < 1e5 ? exemplos.get(h.data + "|" + h.nome) : null;
+    const { dia } = h, ex = h.o >= 0 && h.o < 1e5 ? exemplos.get(h.data + "|" + h.nome) : null;
     const { t, m } = ex || medidasSessao(h);
-    return { dia, t, m, vol: ex?.vol || volDe(h), pk: ex?.pk || h.pk || (/caminh/i.test(h.nome) ? "caminhada" : "antigo") };
+    const vol = ex?.vol || volDe(h), pk = ex?.pk || h.pk || (/caminh/i.test(h.nome) ? "caminhada" : "antigo");
+    if (demoHistorico() && h.o >= 0 && h.o < 1e5) {
+      const d = +dia.slice(8);
+      if (k === "corrida" && d % 3 === 0) return { dia, t: (34 + d % 9) * 60, m: 3600 + d % 5 * 150, pk: "caminhada", vol: 0 };
+      const min = k === "academia" ? 44 : k === "funcional" ? 32 : 36;
+      return { dia, t: t || (min + d % 7) * 60, m: m || 0, vol: vol || (k === "funcional" ? 1060 + d % 8 * 30 : 0), pk };
+    }
+    return { dia, t, m, vol, pk };
   }).sort((a, b) => a.dia.localeCompare(b.dia));
 }
 const EVOL_SESSOES = { k: "sessoes", nome: "Sessões", un: "", fmt: fmtKg };
@@ -3227,7 +3279,9 @@ function calDados() {
   }
   return S.cal;
 }
-const calRegs = (d = diaLocal()) => calDados().dias[d] || [];
+function calRegs(d = diaLocal()) {
+  return calDados().dias[d] || (demoHistorico() ? demoRefeicoes(d) : []);
+}
 const calItens = d => calRegs(d).flatMap(r => r.itens);
 const calMacros = itens => itens.reduce((a, it) => [a[0] + it.c0 * it.por, a[1] + it.p0 * it.por, a[2] + it.gd0 * it.por], [0, 0, 0]).map(Math.round);
 /* guarda só os últimos 60 dias */
@@ -3432,7 +3486,9 @@ const ALIMENTOS = [
 ];
 const calChaveCatalogo = (nome, unidade) => JSON.stringify([semAcento(nome), unidade || "g"]);
 function calRecentes() {
-  const dias = calDados().dias, vistos = new Set(), recentes = [];
+  const D = calDados().dias, hoje = diaLocal();
+  const dias = demoHistorico() ? { ...D, [hoje]: calRegs(hoje) } : D;
+  const vistos = new Set(), recentes = [];
   for (const dia of Object.keys(dias).sort().reverse()) {
     const regs = [...dias[dia]].reverse().sort((a, b) => (b.at || 0) - (a.at || 0));
     for (const { origem, itens } of regs) {
@@ -3459,6 +3515,26 @@ function calCatalogo() {
 }
 function calItemAvulso([nome, , g0, kcal0, c0, p0, gd0, unidade]) {
   return { nome, g0, kcal0, c0, p0, gd0, por: 1, ...(unidade ? { unidade } : {}) };
+}
+const DEMO_REFEICOES = [
+  ["cafe", [[5, 9, 7], [4, 5, 8], [10, 7, 11]], 1],
+  ["almoco", [[0, 1, 2], [0, 1, 3], [6, 1, 2]], 1.6],
+  ["jantar", [[0, 1, 4], [6, 2, 11], [0, 3, 6]], 1.4],
+  ["lanche", [[10, 8], [9, 7], [5, 11]], 1]
+];
+function demoRefeicoes(dia) {
+  const hoje = diaLocal();
+  if (dia < demoInicioHistorico(hoje) || dia > hoje) return [];
+  const at = Date.parse(dia + "T12:00:00Z"), n = Math.floor(at / 86400000);
+  return DEMO_REFEICOES.map(([ref, opcoes, base], i) => {
+    const opcao = opcoes[(n + i) % opcoes.length];
+    const itens = opcao.map((id, j) => {
+      const item = calItemAvulso(ALIMENTOS[id]), qtd = base * (0.87 + ((n * 3 + i * 7 + j * 5) % 12) * 0.035);
+      return { ...item, g0: Math.round(item.g0 * qtd), kcal0: Math.round(item.kcal0 * qtd),
+        c0: item.c0 * qtd, p0: item.p0 * qtd, gd0: item.gd0 * qtd };
+    });
+    return { id: `demo-${dia}-${ref}`, ref, origem: "avulso", at: at + i * 3600000, itens };
+  });
 }
 const REF_PAGINA = 5;
 function refCatalogoLista(ed) {
@@ -3797,8 +3873,8 @@ function pratoTela() {
 /* grava o prato aberto na refeição dele; prato sem alimentos sai do dia */
 function pratoGuardar(P = T.prato) {
   if (!P || !P.itens || !P.id || !P.dia) return;
-  const D = calDados().dias, L = D[P.dia] = D[P.dia] || [], i = L.findIndex(r => r.id === P.id);
-  if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length) delete D[P.dia]; return; }
+  const D = calDados().dias, L = D[P.dia] = calRegs(P.dia), i = L.findIndex(r => r.id === P.id);
+  if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length && !demoHistorico()) delete D[P.dia]; return; }
   const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })), at: P.at ?? L[i]?.at ?? Date.now() };
   if (P.origem) r.origem = P.origem;
   if (i >= 0) L[i] = r; else L.push(r);
@@ -6153,7 +6229,7 @@ const AC = {
       if (JSON.stringify(refRegistros(ed.ref, L)) !== depois) return false;
       const dias = calDados().dias;
       dias[ed.dia] = L.filter(r => r.ref !== ed.ref).concat(JSON.parse(ed.base));
-      if (!dias[ed.dia].length) delete dias[ed.dia];
+      if (!dias[ed.dia].length && !demoHistorico()) delete dias[ed.dia];
       return true;
     }, null, CAL_DESFAZER_MS);
   },
