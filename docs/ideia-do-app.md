@@ -389,6 +389,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **18/12/2026 · Painel de treinos no Perfil:** cartões de métricas por modalidade alternam o gráfico. Mês a mês mostra totais comparáveis e usa o mesmo número de dias para o mês em andamento. Os novos registros guardam a data com ano.
 - **18/12/2026 · Períodos dos gráficos de treino:** Dia a dia reúne os últimos sete dias, Semana a semana reúne quatro semanas a partir de segunda-feira, Mês a mês mantém a comparação mensal e Ano a ano agrega os registros por ano. Os quatro usam o gráfico responsivo do Perfil.
 - **18/12/2026 · Rótulos dos períodos de treino:** o eixo inferior mostra Últimos 7 dias, Últimas 4 semanas, Últimos 12 meses ou Anos. Mês a mês inclui o mês atual e os onze anteriores.
+- **18/12/2026 · Meses deste ano:** o gráfico Mês a mês começa em janeiro e termina no mês atual, com um rótulo para cada mês.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

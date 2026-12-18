@@ -2053,22 +2053,24 @@ test("Perfil · cartões de treino trocam a métrica e comparam o mês em andame
   assert.match(texto(a), /evol-compara[^]*novembro 2026<\/dt><dd>5,00 km<\/dd>[^]*outubro 2026<\/dt><dd>4,00 km<\/dd>[^]*Comparação até o dia 14[^]*\+25%/);
 });
 
-test("Perfil · comparação mensal separa anos e distingue distância desconhecida de zero sessões", () => {
+test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas de distância", () => {
   const a = novo();
-  a.rodar('S.novos = [{data:"05/01", dia:"2026-01-05", tipo:"bike", nome:"Pedal antigo", m:50000, t:6000}, {data:"05/10", dia:"2026-10-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/12", dia:"2026-12-07", tipo:"bike", nome:"Pedal indoor", t:1200}, {data:"08/01", dia:"2027-01-08", tipo:"bike", nome:"Pedal", m:9000, t:1800}]');
+  a.rodar('S.novos = [{data:"05/12", dia:"2025-12-05", tipo:"bike", nome:"Pedal antigo", m:50000, t:6000}, {data:"05/10", dia:"2026-10-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/11", dia:"2026-11-07", tipo:"bike", nome:"Pedal indoor", t:1200}, {data:"08/12", dia:"2026-12-08", tipo:"bike", nome:"Pedal futuro", m:9000, t:1800}]');
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "bike" });
   a.clicar("evolVisao", { v: "mensal" });
   const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   const meses = [...svg.matchAll(/text-anchor="middle">([^<]+)</g)].map(m => m[1]);
-  assert.deepEqual(meses, ["fev/26", "mar/26", "abr/26", "mai/26", "jun/26", "jul/26", "ago/26", "set/26", "out/26", "nov/26", "dez/26", "jan/27"]);
-  assert.match(texto(a), /evol-eixo-x">Últimos 12 meses</);
+  assert.deepEqual(meses, ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov"]);
+  assert.match(texto(a), /evol-eixo-x">Meses deste ano</);
+  assert.match(texto(a), /setembro 2026: 0/);
+  assert.match(texto(a), /novembro 2026: 1/);
   a.rodar("T.evolPt = 0; desenhar()");
-  assert.match(texto(a), /evol-compara"><div><dt class="s">fevereiro 2026<\/dt><dd>0<\/dd><\/div><\/dl>/);
-  assert.match(texto(a), /novembro 2026: 0/);
+  assert.match(texto(a), /evol-compara"><div><dt class="s">janeiro 2026<\/dt><dd>0<\/dd><\/div><\/dl>/);
   a.clicar("evolMedida", { v: "dist" });
-  assert.match(texto(a), /dezembro 2026<\/dt><dd>Sem dados<\/dd>/);
-  assert.doesNotMatch(texto(a), /dezembro 2026: 0[,.]00 km/);
+  assert.match(texto(a), /outubro 2026: 5,00 km/);
+  assert.match(texto(a), /setembro 2026<\/dt><dd>Sem dados<\/dd>/);
+  assert.doesNotMatch(texto(a), /novembro 2026: 0[,.]00 km|dezembro 202[56]:/);
   assert.match(texto(a), /viewBox="0 0 326 168"/);
 });
 

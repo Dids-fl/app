@@ -2592,7 +2592,7 @@ function evolGraf(h, med, titulo, eixo) {
 const EVOL_PERIODOS = {
   diario: { nome: "Dia a dia", eixo: "Últimos 7 dias", por: "dia", n: 7 },
   semanal: { nome: "Semana a semana", eixo: "Últimas 4 semanas", por: "semana", n: 4 },
-  mensal: { nome: "Mês a mês", eixo: "Últimos 12 meses", por: "mês", n: 12 },
+  mensal: { nome: "Mês a mês", eixo: "Meses deste ano", por: "mês" },
   anual: { nome: "Ano a ano", eixo: "Anos", por: "ano" }
 };
 function evolInicio(iso, periodo, passo = 0) {
@@ -2605,11 +2605,11 @@ function evolInicio(iso, periodo, passo = 0) {
   return d.toISOString().slice(0, 10);
 }
 function evolIntervalo(sess, periodo) {
-  const fim = sess.at(-1)?.dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
+  const fim = periodo !== "mensal" && sess.at(-1)?.dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
   const inicio = evolInicio(sess[0]?.dia || fim, periodo);
   const atual = evolInicio(fim, periodo);
   const cfg = EVOL_PERIODOS[periodo];
-  const n = cfg.n || (+atual.slice(0, 4) - +inicio.slice(0, 4) + 1);
+  const n = periodo === "mensal" ? +fim.slice(5, 7) : cfg.n || (+atual.slice(0, 4) - +inicio.slice(0, 4) + 1);
   const periodos = Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1));
   return { fim, periodos };
 }
@@ -2617,10 +2617,10 @@ function evolNomeMes(d, estilo = "long") {
   return new Intl.DateTimeFormat("pt-BR", { month: estilo, timeZone: "UTC" })
     .format(new Date(d + "T00:00:00Z")).replace(".", "");
 }
-function evolRotPeriodo(d, periodo, mudaAno, curto = false) {
+function evolRotPeriodo(d, periodo, curto = false) {
   if (periodo === "anual") return d.slice(0, 4);
   if (periodo === "mensal") return curto
-    ? evolNomeMes(d, "short") + (mudaAno ? "/" + d.slice(2, 4) : "")
+    ? evolNomeMes(d, "short")
     : evolNomeMes(d) + " " + d.slice(0, 4);
   if (periodo === "semanal" && !curto) return evolDiaTx(d) + " a " + evolDiaTx(evolInicio(d, "diario", 6));
   return evolDiaTx(d);
@@ -2637,6 +2637,7 @@ function evolCorte(fim, atual, anterior, periodo) {
 function evolPainel(sess, k, periodo) {
   const cfg = EVOL_PERIODOS[periodo], { fim, periodos } = evolIntervalo(sess, periodo), grupos = new Map();
   sess.forEach(x => {
+    if (periodo === "mensal" && x.dia > fim) return;
     const d = evolInicio(x.dia, periodo);
     if (!grupos.has(d)) grupos.set(d, []);
     grupos.get(d).push(x);
@@ -2644,8 +2645,7 @@ function evolPainel(sess, k, periodo) {
   const grupo = d => grupos.get(d) || [];
   const ms = evolMedidas(k, periodos.flatMap(grupo));
   const med = ms.find(m => m.k === T.evolMedida) || (periodo === "diario" ? ms[0] : ms.at(-1));
-  const mudaAno = periodos[0].slice(0, 4) !== periodos.at(-1).slice(0, 4);
-  const rotulo = (d, curto) => evolRotPeriodo(d, periodo, mudaAno, curto);
+  const rotulo = (d, curto) => evolRotPeriodo(d, periodo, curto);
   const h = periodos.map(d => ({ d, v: evolValor(med, grupo(d)) })).filter(p => p.v != null)
     .map(p => ({ ...p, tx: `${rotulo(p.d)}: ${evolTexto(med, p.v)}` }));
   const atual = (h[T.evolPt] || h.at(-1))?.d || periodos.at(-1);
