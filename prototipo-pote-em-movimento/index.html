@@ -642,6 +642,8 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-eixo-x{text-align:center;color:var(--txt2)}
 .gl.evol-graf{margin-top:var(--e1)}
 .gl.evol-graf text{font-size:11px}
+.abas.evol-periodos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.abas.evol-periodos button{min-width:0;min-height:48px}
 .evol-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e1);margin-top:var(--e2)}
 .evol-metricas button{display:grid;gap:2px;align-content:center;min-height:60px;min-width:0;padding:var(--e2);text-align:left;background:var(--sup);color:var(--txt);border:1px solid var(--borda);border-radius:var(--r-folha);overflow-wrap:anywhere}
 .evol-metricas button[aria-pressed=true]{border-color:var(--acao);background:var(--bfun)}
@@ -2540,36 +2542,6 @@ function evolSeletor(acao, titulo, opcoes, selecionada) {
     `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
 }
 const EVOL_NOME_RITMO = { corrida: "Corrida", caminhada: "Caminhada", antigo: "Sem tipo registrado" };
-function evolCalendario(h) {
-  const data = d => new Date(evolData({ data: d }) + "T00:00:00Z");
-  const inicio = data(h[0].d), fim = data(h.at(-1).d);
-  const diaMs = 86400000, dias = (fim - inicio) / diaMs + 1;
-  if (dias <= 31) return {
-    x: "Data (dia/mês)",
-    pos: d => ((data(d) - inicio) / diaMs + 0.5) / dias,
-    marcas: Array.from({ length: dias }, (_, i) => {
-      const d = new Date(+inicio + i * diaMs);
-      return { label: dd(d.getUTCDate()) + "/" + dd(d.getUTCMonth() + 1), pos: (i + 0.5) / dias };
-    })
-  };
-  const mesDe = d => d.getUTCFullYear() * 12 + d.getUTCMonth();
-  const mesInicial = mesDe(inicio), meses = mesDe(fim) - mesInicial + 1;
-  const anoVisivel = inicio.getUTCFullYear() !== fim.getUTCFullYear();
-  const label = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
-  return {
-    x: "Mês",
-    pos: d => {
-      const dt = data(d), mes = dt.getUTCMonth();
-      const nDias = new Date(Date.UTC(dt.getUTCFullYear(), mes + 1, 0)).getUTCDate();
-      return (mesDe(dt) - mesInicial + (dt.getUTCDate() - 0.5) / nDias) / meses;
-    },
-    marcas: Array.from({ length: meses }, (_, i) => ({
-      label: label.format(new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + i, 1))).replace(".", "")
-        + (anoVisivel ? "/" + String(Math.floor((mesInicial + i) / 12)).slice(-2) : ""),
-      pos: (i + 0.5) / meses
-    }))
-  };
-}
 function evolData(h) {
   const d = h.dia || h.data;
   if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
@@ -2586,7 +2558,7 @@ function evolSessoes(k) {
   }).sort((a, b) => a.dia.localeCompare(b.dia));
 }
 const EVOL_SESSOES = { k: "sessoes", nome: "Sessões", un: "", fmt: fmtKg };
-function evolMedidas(k, sess, mensal) {
+function evolMedidas(k, sess) {
   const forca = EVOL_F.includes(k), ms = cardioMedidas(k);
   const ordem = forca ? (temPro() && k !== "pilates" ? ["vol", "tempo"] : ["tempo"])
     : k === "bike" ? ["vel", "dist", "tempo"] : k === "danca" ? ["tempo"] : ["ritmo", "dist", "tempo"];
@@ -2594,7 +2566,7 @@ function evolMedidas(k, sess, mensal) {
     const [, nome, val, texto, un, menor] = ms.find(m => m[0] === c) || ["tempo", "Tempo", x => x.t / 60, v => `${fmtKg(v)} min`, "min"];
     return { k: c, nome, val, un, fmt: v => texto(v).slice(0, -(un.length + 1)), menor };
   };
-  return ordem.filter(c => !mensal || (c !== "ritmo" && c !== "vel")).map(medida)
+  return ordem.map(medida)
     .filter(m => sess.some(x => m.val(x) > 0)).concat(EVOL_SESSOES);
 }
 function evolValor(m, sess) {
@@ -2605,10 +2577,10 @@ function evolValor(m, sess) {
   return m.k === "ritmo" || m.k === "vel" ? soma / vs.length : soma;
 }
 const evolTexto = (m, v) => v == null ? "Sem dados" : m.fmt(v) + (m.un ? " " + m.un : "");
-function evolMedCards(ms, med, sess, mensal) {
+function evolMedCards(ms, med, sess) {
   return `<div class="evol-metricas" role="group" aria-label="Métrica do gráfico">${[ms.at(-1), ...ms.slice(0, -1)].map(m => {
     const nome = m.k === "ritmo" ? "Ritmo médio" : m.k === "vel" ? "Velocidade média"
-      : m.nome + (mensal && m.k !== "sessoes" ? " total" : "");
+      : m.nome + (m.k !== "sessoes" ? " total" : "");
     return `<button data-a="evolMedida" data-v="${m.k}" aria-pressed="${m === med}"><span class="s">${nome}</span><strong>${evolTexto(m, evolValor(m, sess))}</strong></button>`;
   }).join("")}</div>`;
 }
@@ -2617,70 +2589,96 @@ const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
   return grafLinha(h, med.fmt, titulo, !!med.menor, "evolPonto", T.evolPt ?? -1, { ...eixo, y: evolEixoY(med), valor: med.fmt });
 }
-function evolGeral(sess, med) {
-  const diaria = med.k === "sessoes", dados = new Map();
-  if (diaria) sess.forEach(x => dados.set(x.dia, (dados.get(x.dia) || 0) + 1));
-  const valores = diaria ? [...dados].map(([d, v]) => ({ d, v }))
-    : sess.map(x => ({ d: x.dia, v: med.val(x) })).filter(x => x.v > 0);
-  const h = valores.slice(-12).map(p => ({ ...p, tx: `${evolDiaTx(p.d)}: ${evolTexto(med, p.v)}` }));
-  const titulo = diaria ? "Sessões por dia" : ["vol", "tempo"].includes(med.k) ? med.nome + " por treino" : med.nome + " por sessão";
-  const detalhe = med.k === "vol" ? "Soma de carga × repetições nas séries registradas."
-    : ["ritmo", "vel"].includes(med.k) ? "Sessões ao ar livre do protótipo usam distância estimada." : "";
-  return `<div class="card"><h4>${titulo}</h4>${detalhe ? `<p class="s p2">${detalhe}</p>` : ""}
-    ${evolGraf(h, med, titulo, evolCalendario(h))}</div>`;
+const EVOL_PERIODOS = {
+  diario: { nome: "Dia a dia", eixo: "Data (dia/mês)", por: "dia", n: 7 },
+  semanal: { nome: "Semana a semana", eixo: "Semana (início)", por: "semana", n: 4 },
+  mensal: { nome: "Mês a mês", eixo: "Mês", por: "mês", n: 6 },
+  anual: { nome: "Ano a ano", eixo: "Ano", por: "ano" }
+};
+function evolInicio(iso, periodo, passo = 0) {
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  if (periodo === "anual") return `${ano + passo}-01-01`;
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  if (periodo === "mensal") d.setUTCMonth(mes - 1 + passo, 1);
+  else if (periodo === "semanal") d.setUTCDate(dia - (d.getUTCDay() + 6) % 7 + passo * 7);
+  else d.setUTCDate(dia + passo);
+  return d.toISOString().slice(0, 10);
 }
-function evolMeses(sess) {
-  const inicio = sess[0].dia.slice(0, 7), fim = sess.at(-1).dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
-  const [a, m] = fim.split("-").map(Number), seguidos = Array.from({ length: 6 }, (_, i) =>
-    new Date(Date.UTC(a, m - 6 + i, 1)).toISOString().slice(0, 7));
-  // Pelo menos dois meses no eixo para que o anterior esteja acessível.
-  return { fim, meses: seguidos.filter((d, i) => i >= 4 || d >= inicio) };
+function evolIntervalo(sess, periodo) {
+  const fim = sess.at(-1)?.dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
+  const inicio = evolInicio(sess[0]?.dia || fim, periodo);
+  const atual = evolInicio(fim, periodo);
+  const cfg = EVOL_PERIODOS[periodo];
+  const n = cfg.n || (+atual.slice(0, 4) - +inicio.slice(0, 4) + 1);
+  const periodos = Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1))
+    .filter((d, i) => periodo !== "mensal" || i >= n - 2 || d >= inicio);
+  return { fim, periodos };
 }
-const evolNomeMes = (d, estilo = "long") => new Intl.DateTimeFormat("pt-BR", { month: estilo, timeZone: "UTC" })
-  .format(new Date(d + "-01T00:00:00Z")).replace(".", "");
-function evolMensal(sess, ms, med, meses, fim) {
-  const soMes = d => sess.filter(x => x.dia.startsWith(d));
-  const porMes = meses.map(d => ({ d, v: evolValor(med, soMes(d)) }));
-  const h = porMes.filter(p => p.v != null).map(p => ({ ...p, tx: `${evolNomeMes(p.d)} de ${p.d.slice(0, 4)}: ${evolTexto(med, p.v)}` }));
-  const atual = (h[T.evolPt] || h.at(-1))?.d || meses.at(-1);
-  const [ano, mes] = atual.split("-").map(Number);
-  const anterior = new Date(Date.UTC(ano, mes - 2, 1)).toISOString().slice(0, 7);
-  const corte = fim.startsWith(atual) ? +fim.slice(8) : 0;
-  const v = evolValor(med, soMes(atual));
-  const va = evolValor(med, soMes(anterior).filter(x => !corte || +x.dia.slice(8) <= corte));
+function evolNomeMes(d, estilo = "long") {
+  return new Intl.DateTimeFormat("pt-BR", { month: estilo, timeZone: "UTC" })
+    .format(new Date(d + "T00:00:00Z")).replace(".", "");
+}
+function evolRotPeriodo(d, periodo, mudaAno, curto = false) {
+  if (periodo === "anual") return d.slice(0, 4);
+  if (periodo === "mensal") return curto
+    ? evolNomeMes(d, "short") + (mudaAno ? "/" + d.slice(2, 4) : "")
+    : evolNomeMes(d) + " " + d.slice(0, 4);
+  if (periodo === "semanal" && !curto) return evolDiaTx(d) + " a " + evolDiaTx(evolInicio(d, "diario", 6));
+  return evolDiaTx(d);
+}
+function evolCorte(fim, atual, anterior, periodo) {
+  if (periodo === "diario" || evolInicio(fim, periodo) !== atual) return {};
+  if (periodo === "semanal") {
+    const dia = (new Date(fim + "T00:00:00Z").getUTCDay() + 6) % 7;
+    return { limite: evolInicio(anterior, "diario", dia), nota: "Comparação até o mesmo dia da semana." };
+  }
+  if (periodo === "mensal") return { limite: anterior.slice(0, 7) + fim.slice(7), nota: `Comparação até o dia ${+fim.slice(8)} de cada mês.` };
+  return { limite: anterior.slice(0, 4) + fim.slice(4), nota: `Comparação até ${evolDiaTx(fim)} de cada ano.` };
+}
+function evolPainel(sess, k, periodo) {
+  const cfg = EVOL_PERIODOS[periodo], { fim, periodos } = evolIntervalo(sess, periodo), grupos = new Map();
+  sess.forEach(x => {
+    const d = evolInicio(x.dia, periodo);
+    if (!grupos.has(d)) grupos.set(d, []);
+    grupos.get(d).push(x);
+  });
+  const grupo = d => grupos.get(d) || [];
+  const ms = evolMedidas(k, periodos.flatMap(grupo));
+  const med = ms.find(m => m.k === T.evolMedida) || (periodo === "diario" ? ms[0] : ms.at(-1));
+  const mudaAno = periodos[0].slice(0, 4) !== periodos.at(-1).slice(0, 4);
+  const rotulo = (d, curto) => evolRotPeriodo(d, periodo, mudaAno, curto);
+  const h = periodos.map(d => ({ d, v: evolValor(med, grupo(d)) })).filter(p => p.v != null)
+    .map(p => ({ ...p, tx: `${rotulo(p.d)}: ${evolTexto(med, p.v)}` }));
+  const atual = (h[T.evolPt] || h.at(-1))?.d || periodos.at(-1);
+  const anterior = evolInicio(atual, periodo, -1), { limite, nota } = evolCorte(fim, atual, anterior, periodo);
+  const v = evolValor(med, grupo(atual)), va = evolValor(med, grupo(anterior).filter(x => !limite || x.dia <= limite));
   const delta = v != null && va > 0 ? Math.round((v / va - 1) * 100) : null;
-  const titulo = med.k === "sessoes" ? "Sessões por mês" : med.nome + " total por mês";
-  const pos = d => (meses.indexOf(d) + 0.5) / meses.length;
-  const mudaAno = meses[0].slice(0, 4) !== meses.at(-1).slice(0, 4);
-  const eixo = { x: "Mês", pos, liga: (a, b) => meses.indexOf(b) - meses.indexOf(a) === 1, marcas: meses.map(d => ({
-    label: evolNomeMes(d, "short") + (mudaAno ? "/" + d.slice(2, 4) : ""), pos: pos(d)
-  })) };
-  const compara = (d, valor) => `<div><dt class="s">${evolNomeMes(d)} ${d.slice(0, 4)}</dt><dd>${evolTexto(med, valor)}</dd></div>`;
-  return evolMedCards(ms, med, soMes(atual), true) + `<div class="card"><h4>${titulo}</h4>
-    ${h.length ? evolGraf(h, med, titulo, eixo) : '<p class="s p2 mt">Sem medidas nos meses exibidos.</p>'}
+  const media = med.k === "ritmo" ? " médio" : med.k === "vel" ? " média" : "";
+  const titulo = med.nome + (media || (med.k === "sessoes" ? "" : " total")) + " por " + cfg.por;
+  const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
+  const eixo = { x: cfg.eixo, pos, liga: (a, b) => periodos.indexOf(b) - periodos.indexOf(a) === 1,
+    marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
+  const compara = (d, valor) => `<div><dt class="s">${rotulo(d)}</dt><dd>${evolTexto(med, valor)}</dd></div>`;
+  const detalhe = media && sess.length ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
+  return evolMedCards(ms, med, grupo(atual)) + `<div class="card"><h4>${titulo}</h4>${detalhe}
+    ${h.length ? evolGraf(h, med, titulo, eixo) : '<p class="s p2 mt">Sem medidas neste intervalo.</p>'}
     <dl class="evol-compara">${compara(atual, v)}${compara(anterior, va)}</dl>
-    ${corte ? `<p class="s p2 mt">Comparação até o dia ${corte} de cada mês.</p>` : ""}
-    ${delta == null ? "" : `<p class="s p2 mt">${delta > 0 ? "+" : ""}${delta}% em relação ao mês anterior.</p>`}
+    ${nota ? `<p class="s p2 mt">${nota}</p>` : ""}
+    ${delta == null ? "" : `<p class="s p2 mt">${delta > 0 ? "+" : ""}${delta}% em relação ao período anterior.</p>`}
   </div>`;
 }
 function evolTreino(k) {
-  const todos = evolSessoes(k), mensal = !!T.evolMensal;
-  if (!todos.length) return `<div class="card"><h4>${ativNome(k)}</h4><p class="s p2 mt">Ainda sem treinos registrados nesta modalidade.</p></div>`;
+  const todos = evolSessoes(k), periodo = T.evolPeriodo || "diario";
   const tipos = k === "corrida" ? Object.keys(EVOL_NOME_RITMO).filter(t => todos.some(x => x.pk === t)) : [];
   const modo = tipos.includes(T.evolRitmo) ? T.evolRitmo : tipos[0];
   const sess = modo ? todos.filter(x => x.pk === modo) : todos;
   const controles = tipos.length > 1 ? `<div class="abas" role="group" aria-label="Tipo de corrida ou caminhada">${tipos.map(t =>
     `<button data-a="evolRitmo" data-v="${t}" aria-pressed="${t === modo}">${EVOL_NOME_RITMO[t]}</button>`).join("")}</div>` : "";
-  const calendario = mensal ? evolMeses(sess) : null;
-  const janela = mensal ? sess.filter(x => x.dia.slice(0, 7) >= calendario.meses[0]) : sess;
-  const ms = evolMedidas(k, janela, mensal), med = ms.find(m => m.k === T.evolMedida) || (mensal ? ms.at(-1) : ms[0]);
-  const abas = `<div class="abas mt" role="group" aria-label="Visão de treino">
-    <button data-a="evolVisao" data-v="geral" aria-pressed="${!mensal}">Visão geral</button>
-    <button data-a="evolVisao" data-v="mensal" aria-pressed="${mensal}">Mês a mês</button>
+  const abas = `<div class="abas evol-periodos mt" role="group" aria-label="Intervalo dos gráficos de treino">
+    ${Object.entries(EVOL_PERIODOS).map(([v, cfg]) =>
+      `<button data-a="evolVisao" data-v="${v}" aria-pressed="${v === periodo}">${cfg.nome}</button>`).join("")}
   </div>`;
-  return abas + controles + (mensal
-    ? evolMensal(sess, ms, med, calendario.meses, calendario.fim)
-    : evolMedCards(ms, med, sess, false) + evolGeral(sess, med));
+  return abas + controles + evolPainel(sess, k, periodo);
 }
 const EVOL_MACROS = [["Proteínas", "prot"], ["Carboidratos", "carbo"], ["Gorduras", "gord"]];
 function evolDiasAlim(n, modo) {
@@ -5545,7 +5543,7 @@ const AC = {
   pt(d) { S.ptG = +d.i; desenhar(); },
   evolAtiv(d) { if (ativsUsadas().includes(d.v)) { T.evolK = d.v; T.evolRitmo = T.evolPt = T.evolMedida = null; desenhar(); } },
   evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolPt = T.evolMedida = null; desenhar(); } },
-  evolVisao(d) { T.evolMensal = d.v === "mensal"; T.evolPt = T.evolMedida = null; desenhar(); },
+  evolVisao(d) { if (Object.hasOwn(EVOL_PERIODOS, d.v)) { T.evolPeriodo = d.v; T.evolPt = null; desenhar(); } },
   evolMedida(d) { T.evolMedida = d.v; T.evolPt = null; desenhar(); },
   evolPonto(d) {
     T.evolPt = +d.i;
