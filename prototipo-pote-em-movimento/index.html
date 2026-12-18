@@ -846,6 +846,10 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calfracao-meta{font-family:var(--f-placar);font-weight:var(--p-placar);fill:var(--txt2);text-anchor:middle}
 .calfracao-unidade{font:500 11px system-ui,sans-serif}
 .calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
+.calhist-totais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2);margin-top:var(--e2)}
+.calhist-totais div{background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino);padding:var(--e2) var(--e3)}
+.calhist-totais dt{font-size:var(--t-xs);color:var(--txt2)}
+.calhist-totais dd{margin:0;font-weight:var(--p-medio);font-variant-numeric:tabular-nums}
 .calrefeicoes details{margin-top:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
 .calrefeicoes summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e2);min-height:56px;padding:var(--e2) var(--e3);border-radius:inherit;color:var(--txt);text-decoration:none;list-style:none}
 .calrefeicoes summary::-webkit-details-marker{display:none}
@@ -3087,12 +3091,12 @@ function refEdicaoHtml(ed) {
       <button class="btn" data-a="refSalva">Salvar</button>
     </div>`;
 }
-function calRefeicoes(regs, sem) {
-  if (T.calEd && T.calEd.dia !== diaLocal()) T.calEd = null;
-  const aberta = T.calEd?.ref || T.calRefAberta;
-  T.calRefAberta = null;
+function calRefeicoes(regs, sem, consulta = false) {
+  if (!consulta && T.calEd && T.calEd.dia !== diaLocal()) T.calEd = null;
+  const aberta = consulta ? null : T.calEd?.ref || T.calRefAberta;
+  if (!consulta) T.calRefAberta = null;
   return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
-    <h2 id="calrefeicoes-t">Refeições de hoje</h2>
+    <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : "Refeições de hoje"}</h2>
     ${REFS.map(([ref, , icn]) => {
       const itens = refAgrupa(refRegistros(ref, regs)).flatMap(r => r.itens.map(item => ({
         item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
@@ -3101,14 +3105,14 @@ function calRefeicoes(regs, sem) {
       const resumo = !itens.length ? "Sem registros" : sem ? ""
         : !comKcal.length ? "Calorias não informadas"
         : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
-      const ed = T.calEd?.ref === ref ? T.calEd : null;
+      const ed = !consulta && T.calEd?.ref === ref ? T.calEd : null;
       return `<details name="calrefeicoes"${aberta === ref ? " open" : ""}>
         <summary>${I[icn]}<span>${refNomeCartao(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
         ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
           <span class="refcomida">${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
         </li>`).join("")}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
-        <div class="refed-acoes"><button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}
+        ${consulta ? "" : `<div class="refed-acoes"><button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
       </details>`;
     }).join("")}
   </section>`;
@@ -3118,6 +3122,7 @@ function caloriasTela() {
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>`;
+  const catalogo = calCatalogo();
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
     <div class="acbot mt2">
@@ -3131,9 +3136,9 @@ function caloriasTela() {
     ${calRefeicoes(regs, sem)}
     <h2 class="calalh">Alimentos</h2>
     <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
-    <ul class="calal">${ALIMENTOS.map(([nome, med, g, kc], i) => `<li data-n="${semAcento(nome)}"${calCasa(nome) ? "" : " hidden"}><span><b>${nome}</b><small>${med}</small></span>${sem ? "" : `<span class="kc">${kc} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}" aria-label="Adicionar ${nome}, ${med}">${I.mais}</button></li>`).join("")}</ul>
-    <p id="calnada" class="nota mt2" role="status"${ALIMENTOS.some(([n]) => calCasa(n)) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
-    <p class="s p2 mt">Valores médios por porção. Cada toque no + soma uma porção à refeição da hora.</p>`;
+    <ul class="calal">${catalogo.map(({ nome, med, kcal, i, rec }) => `<li data-n="${esc(semAcento(nome))}"${calCasa(nome) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`).join("")}</ul>
+    <p id="calnada" class="nota mt2" role="status"${catalogo.some(({ nome }) => calCasa(nome)) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
+    <p class="s p2 mt">Toque no + para escolher em qual refeição registrar.</p>`;
 }
 /* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
 const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -3159,6 +3164,33 @@ const ALIMENTOS = [
   ["Iogurte natural", "1 pote (170 g)", 170, 87, 6.6, 6.5, 4.9],
   ["Queijo minas", "1 fatia (30 g)", 30, 79, 1, 5.2, 6]
 ];
+const calChaveCatalogo = (nome, unidade) => JSON.stringify([semAcento(nome), unidade || "g"]);
+function calRecentes() {
+  const dias = calDados().dias, vistos = new Set(), recentes = [];
+  for (const dia of Object.keys(dias).sort().reverse()) {
+    const regs = [...dias[dia]].reverse().sort((a, b) => (b.at || 0) - (a.at || 0));
+    for (const { origem, itens } of regs) {
+      for (const item of itens) {
+        const chave = calChaveCatalogo(item.nome, item.unidade);
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        recentes.push({ item, origem });
+        if (recentes.length === 5) return recentes;
+      }
+    }
+  }
+  return recentes;
+}
+function calCatalogo() {
+  const recentes = calRecentes(), chaves = new Set(recentes.map(({ item }) => calChaveCatalogo(item.nome, item.unidade)));
+  return [
+    ...recentes.map(({ item, origem }, i) => ({ i, rec: true, nome: item.nome,
+      med: item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção",
+      kcal: origem === "descricao" && !item.kcal0 ? null : kcalDe(item) })),
+    ...ALIMENTOS.flatMap(([nome, med, , kcal, , , , unidade], i) =>
+      chaves.has(calChaveCatalogo(nome, unidade)) ? [] : [{ nome, med, kcal, i }])
+  ];
+}
 function calItemAvulso([nome, , g0, kcal0, c0, p0, gd0, unidade]) {
   return { nome, g0, kcal0, c0, p0, gd0, por: 1, ...(unidade ? { unidade } : {}) };
 }
@@ -3392,13 +3424,28 @@ function barraConfirmacao(estado) {
       <div class="acbot mt2"><button class="btn" data-a="barraRegistrar">Confirmar e registrar</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>`
     : '<p class="nota mt">O cadastro está incompleto. Preencha os valores conforme o rótulo.</p><div class="acbot mt2"><button class="btn" data-a="pratoDescrever" data-rotulo="1">Preencher pelo rótulo</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>'}`);
 }
+function calHistoricoHtml(dia, sem) {
+  const regs = calRegs(dia), itens = regs.flatMap(r => r.itens);
+  if (!itens.length) return '<p class="p2 mt">Nenhuma comida registrada neste dia.</p>';
+  const [c, p, g] = calMacros(itens);
+  const totais = [["Calorias", pratoKcal(itens), "kcal"], ["Proteínas", p, "g"], ["Carboidratos", c, "g"], ["Gorduras", g, "g"]];
+  return `${sem ? "" : `<dl class="calhist-totais">${totais.map(([nome, valor, unidade]) =>
+    `<div><dt>${nome}</dt><dd>${fmtK(valor)} ${unidade}</dd></div>`).join("")}</dl>`}
+    ${calRefeicoes(regs, sem, true)}`;
+}
 function calPreferencias() {
+  const hoje = diaLocal(), dia = T.calHistorico && T.calHistorico <= hoje ? T.calHistorico : hoje;
   const regs = calRegs(), meta = calMeta(), sem = S.pratoSemKcal;
   return `<div class="acbot mt2">
       <button class="btn b2" data-a="calMetaAbrir">${meta ? "Ajustar meta" : "Calcular minha meta"}</button>
       <button class="btn b2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
     </div>
-    <section class="mt2" aria-labelledby="refh"><h2 id="refh">Registros de hoje</h2>
+    <section class="mt2" aria-labelledby="calhist-t"><h2 id="calhist-t">Histórico alimentar</h2>
+      <label class="rot" for="calhist-data">Data</label>
+      <input class="campo" type="date" id="calhist-data" data-f="calhistorico" max="${hoje}" value="${dia}">
+      ${dia === hoje ? '<p class="s p2 mt">Escolha uma data anterior para consultar os registros.</p>' : calHistoricoHtml(dia, sem)}
+    </section>
+    <section class="mt2" aria-labelledby="refh"${dia === hoje ? "" : " hidden"}><h2 id="refh">Registros de hoje</h2>
       ${regs.length ? `<ul class="calref">${REFS.map(([k, n, icn]) => {
         const rs = regs.filter(x => x.ref === k);
         return rs.length ? `<li><div class="calrh">${I[icn]}<b>${n}</b>${sem ? "" : `<span class="p2">${fmtK(pratoKcal(rs.flatMap(x => x.itens)))} kcal</span>`}</div>${rs.map(x => `<button class="calit" data-a="pratoVer" data-v="${esc(x.id)}"><span>${esc(x.itens.map(i => i.nome).join(", "))}</span>${I.seta}</button>`).join("")}</li>` : "";
@@ -3486,9 +3533,22 @@ function pratoGuardar(P = T.prato) {
   if (!P || !P.itens || !P.id || !P.dia) return;
   const D = calDados().dias, L = D[P.dia] = D[P.dia] || [], i = L.findIndex(r => r.id === P.id);
   if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length) delete D[P.dia]; return; }
-  const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })) };
+  const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })), at: P.at ?? L[i]?.at ?? Date.now() };
   if (P.origem) r.origem = P.origem;
   if (i >= 0) L[i] = r; else L.push(r);
+  return r;
+}
+function calAvisarAdicao(dia, salvo, antes, nome) {
+  const qtd = salvo.itens.length;
+  const msg = nome || qtd === 1 ? `${nome || salvo.itens[0].nome} entrou ${refNa(salvo.ref)}`
+    : `${qtd} alimentos entraram ${refNa(salvo.ref)}`;
+  const esperado = JSON.stringify(salvo);
+  toastDesf(msg, () => {
+    const atual = calRegs(dia).find(r => r.id === salvo.id);
+    if (JSON.stringify(atual) !== esperado) return false;
+    pratoGuardar(antes ? { ...antes, dia } : { dia, id: salvo.id, itens: [] });
+    return true;
+  });
 }
 /* ---------- rótulo nutricional: a IA lê a coluna da porção e a pessoa confere antes de salvar ---------- */
 const IC_PRATO = '<svg class="talheres" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4v4.5a1.75 1.75 0 0 0 3.5 0V4M4.25 4v16"/><circle cx="18" cy="12" r="8"/><circle cx="18" cy="12" r="4.2"/><path d="M33 20V4c-2.2 1.6-2.8 4.4-2.8 7.5H33"/></svg>';
@@ -3572,7 +3632,7 @@ async function pratoEnviar() {
   if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
   const dia = diaLocal(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
   S.pratoDia = { d: dia, n: pratoUsadas() + 1 };
-  T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens };
+  T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
   pratoGuardar(); calPoda(); desenhar(true); gravar();
   dizer(itens.length ? `${itens.length} alimentos encontrados. Vão para ${refNome(T.prato.ref)}` : "Não encontrei comida nesta foto");
 }
@@ -5703,10 +5763,14 @@ const AC = {
   },
   /* o + pergunta em qual refeição o alimento entra; a da hora vem marcada como sugestão */
   calAvulso(d) {
-    const a = ALIMENTOS[+d.v]; if (!a) return;
-    const agora = refAgora();
-    abrir(`Adicionar ${a[0].toLowerCase()}`, `<p class="s p2 mt">${a[1]}${S.pratoSemKcal ? "" : ` · ${a[3]} kcal`}</p>
-      <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}" data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>agora</small>' : ""}</button>`).join("")}</div>
+    const a = ALIMENTOS[+d.v], recente = d.rec ? calRecentes()[+d.v] : null;
+    if (d.rec ? !recente : !a) return;
+    T.calEscolha = recente;
+    const item = recente?.item || calItemAvulso(a), nome = esc(item.nome.toLowerCase());
+    const medida = recente ? (item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção") : a[1];
+    const agora = refAgora(), mostraKcal = !S.pratoSemKcal && !(recente?.origem === "descricao" && !item.kcal0);
+    abrir(`Adicionar ${nome}`, `<p class="s p2 mt">${medida}${mostraKcal ? ` · ${kcalDe(item)} kcal` : ""}</p>
+      <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}"${d.rec ? ' data-rec="1"' : ""} data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>agora</small>' : ""}</button>`).join("")}</div>
       <button class="btn b2 mt2" data-a="fechar">Cancelar</button>`);
   },
   rotuloSalvar() {
@@ -5720,8 +5784,9 @@ const AC = {
     if (erro) { const p = dlg.querySelector("#rerr"); p.textContent = erro[1]; p.hidden = false; dlg.querySelector("#" + erro[0]).focus(); dizer(erro[1]); return; }
     const k = REFS.some(([r]) => r === ref) ? ref : refAgora();
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    pratoGuardar({ dia: diaLocal(), id, ref: k, origem: "rotulo", itens: [{ nome: nome.slice(0, 40), ...(unid === "mL" ? { unidade: "mL" } : {}), g0: porcao, kcal0: kcal, c0: mac[0], p0: mac[1], gd0: mac[2], por: qtd }] });
-    calPoda(); fechaE(); desenhar(); toast(`${nome} entrou ${refNa(k)}`);
+    const dia = diaLocal();
+    const salvo = pratoGuardar({ dia, id, ref: k, origem: "rotulo", itens: [{ nome: nome.slice(0, 40), ...(unid === "mL" ? { unidade: "mL" } : {}), g0: porcao, kcal0: kcal, c0: mac[0], p0: mac[1], gd0: mac[2], por: qtd }] });
+    calPoda(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
   },
   refEdita(d) {
     if (T.calEd || !REFS.some(([ref]) => ref === d.v)) return;
@@ -5801,22 +5866,36 @@ const AC = {
       desenhar(); return;
     }
     regs.forEach(r => pratoGuardar({ ...r, dia: ed.dia, itens: r.itens.map(linha => linha.item) }));
-    calPoda(); AC.refCancela(); toast("Refeição salva.");
+    const depois = JSON.stringify(refRegistros(ed.ref));
+    calPoda(); AC.refCancela();
+    if (depois === ed.base) { toast("Refeição salva."); return; }
+    toastDesf(`Alterações salvas ${refNa(ed.ref)}`, () => {
+      const L = calRegs(ed.dia);
+      if (JSON.stringify(refRegistros(ed.ref, L)) !== depois) return false;
+      const dias = calDados().dias;
+      dias[ed.dia] = L.filter(r => r.ref !== ed.ref).concat(JSON.parse(ed.base));
+      if (!dias[ed.dia].length) delete dias[ed.dia];
+      return true;
+    });
   },
   calAvulsoRef(d) {
-    const a = ALIMENTOS[+d.v]; if (!a || !REFS.some(([k]) => k === d.ref)) return;
-    const item = calItemAvulso(a), ref = d.ref, chave = refChaveItem(item, "avulso");
+    const a = ALIMENTOS[+d.v], recente = d.rec ? T.calEscolha : null;
+    if ((d.rec ? !recente : !a) || !REFS.some(([k]) => k === d.ref)) return;
+    const item = recente ? recente.item : calItemAvulso(a), origem = recente ? recente.origem : "avulso";
+    const dia = diaLocal(), ref = d.ref, chave = refChaveItem(item, origem);
     const registros = refRegistros(ref);
     const registro = registros.find(r => r.itens.some(x => refChaveItem(x, r.origem) === chave));
+    let salvo;
     if (registro) {
       const i = registro.itens.findIndex(x => refChaveItem(x, registro.origem) === chave);
       const itens = registro.itens.map((x, j) => j === i ? refSomaItem(x, item) : x);
-      pratoGuardar({ ...registro, dia: diaLocal(), itens });
+      salvo = pratoGuardar({ ...registro, dia, itens, at: Date.now() });
     } else {
       const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      pratoGuardar({ dia: diaLocal(), id, ref, origem: "avulso", itens: [item] });
+      salvo = pratoGuardar({ dia, id, ref, origem, itens: [item] });
     }
-    calPoda(); fechaE(); desenhar(); toast(`${item.nome} entrou ${refNa(ref)}`);
+    T.calEscolha = null;
+    calPoda(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, registro, item.nome);
   },
   barraRegistrar() {
     const p = T.barras?.produto;
@@ -5829,10 +5908,11 @@ const AC = {
     }
     const ref = $("#barra-ref")?.value, fator = porcao / 100;
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    pratoGuardar({ dia: diaLocal(), id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "codigo",
+    const dia = diaLocal();
+    const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "codigo",
       itens: [{ nome: p.nome, codigo: p.codigo, unidade: p.unidade, g0: porcao,
         kcal0: p.kcal * fator, c0: p.carb * fator, p0: p.prot * fator, gd0: p.gord * fator, por: 1 }] });
-    calPoda(); barraFechar(); fechaE(); desenhar(); dizer("Comida registrada.");
+    calPoda(); barraFechar(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
   },
   pratoEnviar() { pratoEnviar(); },
   pratoDescrever(d) {
@@ -5860,14 +5940,29 @@ const AC = {
     const { gramas, kcal, carb, prot, gord } = valores;
     const ref = campo("ref").value;
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    pratoGuardar({ dia: diaLocal(), id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "descricao",
+    const dia = diaLocal();
+    const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "descricao",
       itens: [{ nome, g0: gramas, kcal0: kcal, c0: carb, p0: prot, gd0: gord, por: 1 }] });
-    calPoda(); pararDitado(); fechaE(); desenhar(); dizer("Comida registrada.");
+    calPoda(); pararDitado(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
   },
   pratoVer(d) { const dia = diaLocal(), r = calRegs(dia).find(x => x.id === d.v); if (!r) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia, id: r.id, ref: r.ref, origem: r.origem, itens: r.itens.map(x => ({ ...x })) }; desenhar(true); },
-  pratoBack() { if (T.prato && T.prato.st === "resultado") pratoGuardar(); T.prato = null; if (voltarDaSubTela("prato")) return; S.tela = T.pratoFrom && T.pratoFrom !== "prato" ? T.pratoFrom : "calorias"; desenhar(true); },
+  pratoBack() {
+    const P = T.prato, salvo = P?.st === "resultado" ? pratoGuardar() : null;
+    T.prato = null;
+    if (!voltarDaSubTela("prato")) {
+      S.tela = T.pratoFrom && T.pratoFrom !== "prato" ? T.pratoFrom : "calorias";
+      desenhar(true);
+    }
+    if (P?.novo && salvo) calAvisarAdicao(P.dia, salvo, null);
+  },
   pratoPor(d) { const x = T.prato && T.prato.itens && T.prato.itens[+d.v], p = PORCOES[+d.p]; if (!x || !p) return; x.por = p[0]; pratoGuardar(); desenhar(); dizer(`${x.nome}: ${PORCAO_FALA[p[0]]}, ${gDe(x)} ${x.unidade === "mL" ? "mililitros" : "gramas"}`); },
   pratoRef(d) { if (!T.prato || !REFS.some(r => r[0] === d.v)) return; T.prato.ref = d.v; pratoGuardar(); desenhar(); dizer(`Vai para ${refNome(d.v)}`); },
+  calDia(d) {
+    const dia = d.v || diaLocal();
+    if (S.tela !== "perfil" || T.ps !== "calorias" || !/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia > diaLocal()) return;
+    T.calHistorico = dia;
+    desenhar();
+  },
   calMetaAbrir() { abrir("Sua meta de calorias", calMetaForm()); },
   calMetaOk() {
     const l = calMetaLer(dlg);
@@ -6101,6 +6196,7 @@ document.addEventListener("focusout", e => {
   dizer(semReordTx(r.d, r.v));
 });
 document.addEventListener("change", e => {
+  if (e.target.dataset.f === "calhistorico") AC.calDia({ v: e.target.value });
   const f = e.target.dataset.f;
   if (f === "revItem") {
     const vazio = !dlg.querySelector('[data-f="revItem"]:checked');

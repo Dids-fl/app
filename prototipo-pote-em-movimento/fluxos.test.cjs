@@ -1939,6 +1939,49 @@ test("Calorias · alimentos avulsos: o + pergunta a refeição e soma uma porç�
   a.clicar("calAvulsoRef", { v: "0", ref: "ceia" });
   assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
 });
+test("Calorias · recentes ficam no topo e desfazer restaura a quantidade anterior", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  a.clicar("calAvulsoRef", { v: "7", ref: "cafe" });
+  a.avancar(1000);
+  a.clicar("calAvulsoRef", { v: "8", ref: "almoco" });
+  assert.match(texto(a), /class="calal"><li data-n="maca"[^]*<li data-n="banana"[^]*<li data-n="arroz branco cozido"/);
+  assert.equal((texto(a).match(/<li data-n="banana"/g) || []).length, 1);
+  assert.match(a.no("#toast").innerHTML, /Maçã entrou no almoço/);
+  a.clicar("desfazer");
+  assert.equal(a.rodar("refRegistros('almoco').length"), 0);
+  const anterior = a.rodar("JSON.stringify(calRegs())");
+  a.clicar("calAvulso", { v: "0", rec: "1" });
+  assert.match(modal(a), /Adicionar banana[^]*70 g/);
+  a.clicar("calAvulsoRef", { v: "0", rec: "1", ref: "cafe" });
+  assert.equal(a.rodar("gDe(calItens()[0])"), 140);
+  assert.match(a.no("#toast").innerHTML, /Banana entrou no café da manhã[^]*Desfazer/);
+  a.clicar("desfazer");
+  assert.equal(a.rodar("JSON.stringify(calRegs())"), anterior);
+});
+
+test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
+  const a = novo();
+  a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
+  a.clicar("ir", { v: "calorias" });
+  assert.doesNotMatch(texto(a), /Histórico alimentar|calhist-data/);
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("psAbre", { v: "calorias" });
+  assert.match(texto(a), /Histórico alimentar/);
+  a.clicar("calDia", { v: "2026-11-13" });
+  assert.match(texto(a), /<dt>Calorias<\/dt><dd>128 kcal<\/dd>/);
+  assert.match(texto(a), /<dt>Carboidratos<\/dt><dd>28 g<\/dd>/);
+  assert.match(texto(a), /Refeições do dia[^]*Jantar[^]*Arroz branco cozido/);
+  assert.doesNotMatch(texto(a), /data-a="refEdita"/);
+  a.clicar("pratoKcal");
+  assert.doesNotMatch(texto(a), /128 kcal|28 g/);
+  assert.match(texto(a), /Arroz branco cozido/);
+  a.clicar("calDia", { v: "2026-11-12" });
+  assert.match(texto(a), /Nenhuma comida registrada neste dia/);
+  a.clicar("calDia", { v: "2026-11-15" });
+  assert.equal(a.rodar("T.calHistorico"), "2026-11-12");
+});
+
 test("Calorias · cartões agrupam só os alimentos de hoje e respeitam calorias escondidas", () => {
   const a = novo();
   a.rodar(`S.cal = { dias: {
