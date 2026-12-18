@@ -1594,6 +1594,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.rodar("S.plano = 'pro'");
   a.clicar("ir", { v: "calorias" });
   assert.match(texto(a), /<h1 tabindex="-1">Calorias<\/h1>/);
+  assert.doesNotMatch(texto(a), /calsub|Metas de macros de referência/);
   assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> \/ 100 g[^]*Proteínas[^]*<b>0<\/b><small> \/ 250 g[^]*Carboidratos[^]*<b>0<\/b><small> \/ 67 g[^]*Gorduras/);
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /id="calfoto-t">[^]*Fotografar<\/p>[^]*data-modo="foto"[^]*class="talheres"[^]*Prato de comida[^]*data-modo="codigo"[^]*Código de barras[^]*data-modo="rotulo"[^]*Rótulo nutricional/);
@@ -1817,7 +1818,7 @@ test("Calorias · meta inclui metade do gasto do treino e vira denominador do an
   assert.match(vazio, /class="caln"[^>]*>0<tspan[^>]*>kcal/);
   assert.doesNotMatch(vazio, /class="calarc"/);
   assert.match(a.rodar("calAnel(300, 0)"), /class="calr">kcal hoje/);
-  assert.match(c, new RegExp(`300 comidas · meta ${f(meta)} · \\+${f(a.rodar("calTreino()"))} do treino`));
+  assert.doesNotMatch(c, /calsub|comidas · meta/);
   assert.match(c, /<b>12<\/b><small> \/ 104 g<\/small><\/span><span class="calmacro-nome">Proteínas[^]*<b>30<\/b><small> \/ 260 g<\/small><\/span><span class="calmacro-nome">Carboidratos[^]*<b>10<\/b><small> \/ 69 g<\/small><\/span><span class="calmacro-nome">Gorduras/);
   assert.match(c, /class="calarc"[^>]*r="66"[^>]*stroke="var\(--ok\)"[^>]*stroke-dasharray=/);
   a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 50}; desenhar(true)`);

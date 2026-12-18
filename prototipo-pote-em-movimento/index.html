@@ -842,7 +842,6 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calfracao-linha{stroke:var(--bfun);stroke-width:1}
 .calfracao-meta{font-family:var(--f-placar);font-weight:var(--p-placar);fill:var(--txt2);text-anchor:middle}
 .calfracao-unidade{font:500 11px system-ui,sans-serif}
-.calsub{text-align:center}
 .calalh{margin-top:var(--e6);font-size:var(--t-s);font-weight:var(--p-medio);color:var(--txt2)}
 .calrefeicoes details{margin-top:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
 .calrefeicoes summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e2);min-height:56px;padding:var(--e2) var(--e3);border-radius:inherit;color:var(--txt);text-decoration:none;list-style:none}
@@ -3115,8 +3114,7 @@ function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto" : "fotos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
-    : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>
-      <p class="s p2 calsub">${meta ? `${fmtK(comido)} comidas · meta ${fmtK(meta)}${tr ? ` · +${fmtK(tr)} do treino` : ""}` : "Metas de macros de referência. Ajuste sua meta em Perfil."}</p>`;
+    : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>`;
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
     <div class="acbot mt2">

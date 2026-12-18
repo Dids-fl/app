@@ -378,6 +378,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **17/12/2026 · Ajuste do centro de calorias:** mais espaço para a fração, com voltas de excedente mais finas para preservar a separação.
 - **17/12/2026 · Raio interno de calorias:** o centro passou a ter raio 51, com as voltas de excedente ajustadas ao redor.
 - **17/12/2026 · Centro do anel de calorias:** raio interno 55, com o tamanho externo preservado.
+- **17/12/2026 · Resumo de Calorias:** removida a linha abaixo dos anéis, com e sem meta definida.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
