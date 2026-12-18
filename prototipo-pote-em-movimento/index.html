@@ -636,8 +636,13 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .abas.grade{display:flex;flex-wrap:wrap;justify-content:center}
 .abas.grade button{flex:0 0 calc((100% - 3 * var(--e1)) / 4);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:6px 2px;font-size:var(--t-xs);line-height:1.15}
 .abas.grade svg{width:22px;height:22px;flex:none}
-.evol-perfil{display:grid;gap:var(--e4);margin-top:var(--e3)}
+.evol-perfil{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4);margin-top:var(--e3)}
 .evol-perfil .card{margin-top:var(--e2)}
+.evol-eixo-y{margin-top:var(--e3);color:var(--txt2)}
+.evol-eixo-x{text-align:center;color:var(--txt2)}
+.evol-graf-rolo{overflow-x:auto}
+.evol-graf-rolo .gl{margin-top:var(--e1)}
+.evol-graf-rolo .gl text{font-size:11px}
 .evol-ali .abas.grade button{flex-basis:calc((100% - var(--e1))/2)}
 .evol-divisor{border:0;border-top:1px solid var(--borda);margin:var(--e5) 0 var(--e4)}
 .evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e2)}
@@ -2365,14 +2370,24 @@ const cardioMedidas = k => {
   return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 1000) : null, v => `${mmss(v)} min/km`, "min/km", true], tempo];
 };
 /* gráfico de linha simples, com um ponto tocável por sessão */
-function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG) {
+function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
   const lo = Math.max(0, mn - folga), hi = mx + folga, Y = v => inverte ? 30 + (v - lo) / (hi - lo) * 108 : 138 - (v - lo) / (hi - lo) * 108;
-  const Pt = h.map((p, i) => [h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
-  return `<svg class="gl" viewBox="0 0 326 168" role="group" aria-label="${rot}">${[lo, (lo + hi) / 2, hi].map(v => `<line x1="34" x2="300" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>`).join("")}
+  const largura = eixos ? Math.max(326, 80 + eixos.marcas.length * 34) : 326;
+  const esq = eixos ? 52 : 34, dir = eixos ? largura - 18 : 300;
+  const X = p => esq + (dir - esq) * p;
+  const Pt = h.map((p, i) => [eixos ? X(eixos.pos(p.d)) : h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
+  const niveis = [lo, (lo + hi) / 2, hi];
+  return `${eixos ? '<p class="s evol-eixo-y">' + eixos.y + '</p><div class="evol-graf-rolo"' + (largura > 326 ? ' tabindex="0" role="region" aria-label="Gráfico com rolagem horizontal"' : '') + '>' : ""}
+    <svg class="gl" viewBox="0 0 ${largura} 168" ${largura > 326 ? 'style="min-width:' + largura + 'px"' : ""} role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ' por ' + eixos.x.toLowerCase() : ""}">
+    ${niveis.map(v => `<line x1="${esq}" x2="${dir}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>
+      ${eixos ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
+    ${eixos ? `<path d="M${esq} 24V144H${dir}" fill="none" stroke="var(--borda)"/>` : ""}
     <polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     ${h.map((p, i) => `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
-    ${h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
+    ${eixos ? eixos.marcas.map(({ label, pos }) => `<line x1="${X(pos)}" x2="${X(pos)}" y1="144" y2="148" stroke="var(--borda)"/><text x="${X(pos)}" y="162" text-anchor="middle">${label}</text>`).join("")
+      : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
+    ${eixos ? `</div><p class="s evol-eixo-x">${eixos.x}</p>` : ""}
     <p class="lei" id="lei">${sel.tx}</p>`;
 }
 function gCardio() {
@@ -2495,6 +2510,36 @@ function evolSeletor(acao, titulo, opcoes, selecionada) {
     `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
 }
 const EVOL_NOME_RITMO = { corrida: "Corrida", caminhada: "Caminhada", antigo: "Sem tipo registrado" };
+function evolCalendario(h) {
+  const data = d => {
+    const [dia, mes] = d.split("/").map(Number);
+    return new Date(Date.UTC(2026, mes - 1, dia));
+  };
+  const inicio = data(h[0].d), fim = data(h.at(-1).d);
+  const diaMs = 86400000, dias = (fim - inicio) / diaMs + 1;
+  if (dias <= 31) return {
+    x: "Data (dia/mês)",
+    pos: d => ((data(d) - inicio) / diaMs + 0.5) / dias,
+    marcas: Array.from({ length: dias }, (_, i) => {
+      const d = new Date(+inicio + i * diaMs);
+      return { label: dd(d.getUTCDate()) + "/" + dd(d.getUTCMonth() + 1), pos: (i + 0.5) / dias };
+    })
+  };
+  const mesInicial = inicio.getUTCMonth(), meses = fim.getUTCMonth() - mesInicial + 1;
+  const label = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
+  return {
+    x: "Mês",
+    pos: d => {
+      const dt = data(d), mes = dt.getUTCMonth();
+      const nDias = new Date(Date.UTC(2026, mes + 1, 0)).getUTCDate();
+      return (mes - mesInicial + (dt.getUTCDate() - 0.5) / nDias) / meses;
+    },
+    marcas: Array.from({ length: meses }, (_, i) => ({
+      label: label.format(new Date(Date.UTC(2026, mesInicial + i, 1))).replace(".", ""),
+      pos: (i + 0.5) / meses
+    }))
+  };
+}
 function evolTreino(k) {
   const sess = historico().filter(h => TIPO_K(h.tipo) === k && !h.parcial);
   const duracoes = sess.map(h => ({
@@ -2514,26 +2559,32 @@ function evolTreino(k) {
 
   const ms = cardioMedidas(k);
   const medida = prioridade.map(p => ms.find(m => m[0] === p)).find(m => m && dados.some(x => m[2](x) > 0));
-  let titulo, valores, fmt, detalhe;
+  let titulo, valores, fmt, detalhe, eixoY, unidade;
   if (medida) {
-    const [un, rotulo, valor, texto] = medida;
+    const [un, rotulo, valor, texto, u] = medida;
+    unidade = u;
+    eixoY = rotulo + " (" + unidade + ")";
     titulo = un === "vol" ? "Volume por treino" : un === "tempo" ? "Tempo por treino" : rotulo + " por sessão";
     fmt = texto;
     valores = dados.map(x => ({ d: x.data, v: valor(x) })).filter(x => x.v > 0);
     detalhe = un === "vol" ? "Soma de carga × repetições nas séries registradas." : ["ritmo", "vel"].includes(un) ? "Sessões ao ar livre do protótipo usam distância estimada." : "";
   } else if (duracoes.length && k !== "corrida") {
-    titulo = "Tempo por treino"; fmt = v => `${fmtK(v)} min`;
+    titulo = "Tempo por treino"; eixoY = "Tempo (min)"; unidade = "min"; fmt = v => `${fmtK(v)} min`;
     valores = duracoes.map(x => ({ d: x.data, v: x.t / 60 }));
   } else {
-    titulo = "Sessões por dia"; fmt = v => `${v} ${v === 1 ? "sessão" : "sessões"}`;
+    titulo = "Sessões por dia"; eixoY = "Sessões"; fmt = v => `${v} ${v === 1 ? "sessão" : "sessões"}`;
     const dias = new Map();
     sess.forEach(x => dias.set(x.data, (dias.get(x.data) || 0) + 1));
     valores = [...dias].map(([d, v]) => ({ d, v }));
   }
   const h = valores.sort((a, b) => dataNum(a.d) - dataNum(b.d)).slice(-12).map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` }));
+  const eixos = h.length ? {
+    ...evolCalendario(h), y: eixoY,
+    valor: v => unidade ? fmt(v).slice(0, -(unidade.length + 1)) : fmtK(v)
+  } : null;
   return `${controles}<div class="card">
     <h4>${h.length ? titulo : ativNome(k)}</h4>
-    ${h.length ? `${detalhe ? `<p class="s p2">${detalhe}</p>` : ""}${grafLinha(h, fmt, titulo, !!medida?.[5], "evolPonto", T.evolPt ?? -1)}`
+    ${h.length ? `${detalhe ? `<p class="s p2">${detalhe}</p>` : ""}${grafLinha(h, fmt, titulo, !!medida?.[5], "evolPonto", T.evolPt ?? -1, eixos)}`
       : '<p class="s p2 mt">Ainda sem treinos registrados nesta modalidade.</p>'}
   </div>`;
 }
@@ -5400,7 +5451,13 @@ const AC = {
   pt(d) { S.ptG = +d.i; desenhar(); },
   evolAtiv(d) { if (ativsUsadas().includes(d.v)) { T.evolK = d.v; T.evolRitmo = T.evolPt = null; desenhar(); } },
   evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolPt = null; desenhar(); } },
-  evolPonto(d) { T.evolPt = +d.i; desenhar(); },
+  evolPonto(d) {
+    const rolagem = $(".evol-graf-rolo").scrollLeft;
+    T.evolPt = +d.i;
+    desenhar();
+    $(".evol-graf-rolo").scrollLeft = rolagem;
+    $("[data-a=evolPonto][aria-pressed=true]")?.focus({ preventScroll: true });
+  },
   evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; desenhar(); },
   evolDias(d) { T.evolDias = +d.v === 30 ? 30 : 7; desenhar(); },
   histK(d) { S.histK = d.v; T.histN = 20; desenhar(); },

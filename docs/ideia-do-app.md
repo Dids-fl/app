@@ -384,6 +384,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **17/12/2026 · Histórico alimentar:** os alimentos recentes aparecem no topo da lista em Calorias. O Perfil permite consultar macros, calorias e refeições por data. O aviso ao registrar informa a refeição e permite desfazer.
 - **17/12/2026 · Avisos de Calorias:** a opção de desfazer um registro ou uma edição fica visível por quatro segundos.
 - **17/12/2026 · Minha evolução no Perfil:** seletor das modalidades praticadas com gráfico por atividade, e seletor de calorias ou macros por dia com períodos de 7 e 30 dias. Os cartões do Perfil ficam abaixo do divisor.
+- **18/12/2026 · Eixos dos gráficos de treino:** datas no eixo horizontal, com todos os dias em intervalos de até 31 dias e todos os meses em intervalos mais longos. O eixo vertical mostra a medida da modalidade e sua unidade.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

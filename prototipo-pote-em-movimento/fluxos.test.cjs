@@ -2005,6 +2005,22 @@ test("Perfil · evolução começa no topo e alterna treinos e alimentação", (
   assert.doesNotMatch(texto(a), /Macros por dia nos últimos/);
 });
 
+test("Perfil · gráfico de treino nomeia os eixos e inclui dias e meses sem sessão", () => {
+  const a = novo();
+  const eixos = (inicio, fim) => JSON.parse(a.rodar('JSON.stringify(evolCalendario([{d:"' + inicio + '"},{d:"' + fim + '"}]))'));
+  const dias = eixos("29/10", "02/11");
+  assert.equal(dias.x, "Data (dia/mês)");
+  assert.deepEqual(dias.marcas.map(m => m.label), ["29/10", "30/10", "31/10", "01/11", "02/11"]);
+  assert.deepEqual(eixos("12/11", "12/11").marcas, [{ label: "12/11", pos: 0.5 }]);
+  const meses = eixos("28/08", "02/11");
+  assert.equal(meses.x, "Mês");
+  assert.deepEqual(meses.marcas.map(m => m.label), ["ago", "set", "out", "nov"]);
+  a.rodar('S.novos = [{data:"01/11", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1500}, {data:"04/11", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1800}]');
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("evolAtiv", { v: "corrida" });
+  assert.match(texto(a), /evol-eixo-y">Ritmo \(min\/km\)<[^]*>02\/11<[^]*>03\/11<[^]*evol-eixo-x">Data \(dia\/mês\)</);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
