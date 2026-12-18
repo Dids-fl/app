@@ -1877,7 +1877,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   const a = novo();
   a.clicar("ir", { v: "perfil" });
   const t = texto(a);
-  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<div class="painel">/);
+  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>[^]*Minha evolução[^]*<hr class="evol-divisor">\s*<div class="painel">/);
   for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "mais", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
   assert.ok(t.includes(`<b>${a.rodar("brl(pote())")}</b><small>No pote em novembro`));
   a.clicar("psAbre", { v: "impacto" });
@@ -1970,6 +1970,39 @@ test("Calorias · o aviso para desfazer expira em quatro segundos", () => {
   assert.equal(a.no("#toast").hidden, true);
   a.clicar("desfazer");
   assert.equal(a.rodar("calRegs().length"), 1);
+});
+
+test("Perfil · evolução começa no topo e alterna treinos e alimentação", () => {
+  const a = novo();
+  a.rodar(`S.plano = "pro"; S.mods = { pilates: 2 };
+    S.novos = [
+      { data:"10/11", tipo:"gym", nome:"Academia", vol:1200, dur:2400 },
+      { data:"11/11", tipo:"run", nome:"Corrida no parque", pk:"corrida", m:5000, t:1500 },
+      { data:"12/11", tipo:"run", nome:"Caminhada no parque", pk:"caminhada", m:3000, t:1800 },
+      { data:"13/11", tipo:"pilates", nome:"Pilates", dur:1800 }
+    ];
+    pratoGuardar({ id:"diaEvol", ref:"jantar", dia:diaLocal(), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
+  a.clicar("ir", { v: "perfil" });
+  assert.match(texto(a), /Minha evolução[^]*Treinos[^]*Volume por treino[^]*1\.200 kg[^]*Alimentação[^]*Calorias por dia[^]*evol-divisor[^]*class="painel"/);
+  assert.doesNotMatch(texto(a), /data-a="evolAtiv" data-v="bike"/);
+  a.clicar("evolAtiv", { v: "corrida" });
+  assert.match(texto(a), /Ritmo por sessão[^]*5:00 min\/km/);
+  assert.doesNotMatch(texto(a), /10:00 min\/km/);
+  a.clicar("evolRitmo", { v: "caminhada" });
+  assert.match(texto(a), /Ritmo por sessão[^]*10:00 min\/km/);
+  a.clicar("evolAtiv", { v: "pilates" });
+  assert.match(texto(a), /Tempo por treino[^]*30 min/);
+  a.clicar("evolAlim", { v: "macros" });
+  assert.match(texto(a), /Macros por dia[^]*Proteínas \(g\)[^]*Carboidratos \(g\)[^]*Gorduras \(g\)/);
+  const dias = n => a.rodar(`evolDiasAlim(${n}, "macros").length`);
+  assert.equal(dias(7), 7);
+  assert.equal(a.rodar("JSON.stringify(evolDiasAlim(7, 'macros').at(-1).valores)"), "[3,28,0]");
+  assert.equal(a.rodar("evolDiasAlim(7, 'calorias')[0].valores"), null);
+  a.clicar("evolDias", { v: "30" });
+  assert.match(texto(a), /Macros por dia nos últimos 30 dias/);
+  a.clicar("pratoKcal");
+  assert.match(texto(a), /dados nutricionais estão escondidos/);
+  assert.doesNotMatch(texto(a), /Macros por dia nos últimos/);
 });
 
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {

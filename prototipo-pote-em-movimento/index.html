@@ -636,6 +636,16 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .abas.grade{display:flex;flex-wrap:wrap;justify-content:center}
 .abas.grade button{flex:0 0 calc((100% - 3 * var(--e1)) / 4);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:6px 2px;font-size:var(--t-xs);line-height:1.15}
 .abas.grade svg{width:22px;height:22px;flex:none}
+.evol-perfil{display:grid;gap:var(--e4);margin-top:var(--e3)}
+.evol-perfil .card{margin-top:var(--e2)}
+.evol-ali .abas.grade button{flex-basis:calc((100% - var(--e1))/2)}
+.evol-divisor{border:0;border-top:1px solid var(--borda);margin:var(--e5) 0 var(--e4)}
+.evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e2)}
+.evol-legenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.evol-dados table{font-size:var(--t-xs);table-layout:fixed}
+.evol-dados td,.evol-dados th{padding:6px 2px;overflow-wrap:anywhere}
+.evol-perfil{--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
+:root[data-tema=escuro] .evol-perfil{--evol-prot:#f87183;--evol-carbo:#60a5fa;--evol-gord:#fbbf24}
 .abas button[aria-pressed=true]{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--acao)}
 @media(hover:hover){.abas button:hover:not([aria-pressed=true]){color:var(--txt)}}
 .seqb{margin-top:var(--e4);padding-bottom:var(--e4);border-bottom:1px solid var(--borda)}
@@ -2321,7 +2331,7 @@ const cardioKs = () => EVOL_F.filter(k => k === "academia" && ativsK().includes(
 /* conta de exemplo: medidas de exemplo para os treinos já feitos, melhorando aos poucos */
 function exemploCardio(k, f, i, n) {
   const p = n > 1 ? i / (n - 1) : 1, longo = /Longão/.test(f[1]);
-  if (k === "corrida") { const m = longo ? 10000 : 5000, ritmo = (longo ? 410 : 390) - p * 40; return { data: f[0], nome: f[1], t: Math.round(m / 1000 * ritmo), m }; }
+  if (k === "corrida") { const m = longo ? 10000 : 5000, ritmo = (longo ? 410 : 390) - p * 40; return { data: f[0], nome: f[1], t: Math.round(m / 1000 * ritmo), m, pk: "corrida" }; }
   if (k === "bike") { const m = 18000 + Math.round(p * 6) * 1000, v = 23 + p * 4; return { data: f[0], nome: f[1], t: Math.round(m / 1000 / v * 3600), m }; }
   if (k === "natacao") { const m = 800 + Math.round(p * 4) * 100, r = 165 - p * 20; return { data: f[0], nome: f[1], t: Math.round(m / 100 * r), m }; }
   return { data: f[0], nome: f[1], t: (40 + Math.round(p * 2) * 5) * 60, m: 0 };
@@ -2339,7 +2349,8 @@ function sessoesCardio(k) {
   (S.novos || []).filter(n => n.tipo === tipo && !n.parcial).forEach(n => {
     let t = n.t || 0, m = n.m || 0;
     if (n.manual && !t && !m) { const [v, un] = String(n.medida || "").split(" "), x = num(v || ""); if (Number.isFinite(x)) { if (un === "min") t = x * 60; else if (un === "km") m = x * 1000; else if (un === "m") m = x; } }
-    if (t || m) L.push({ data: n.data, nome: n.nome, t, m, manual: !!n.manual });
+    if (t || m) L.push({ data: n.data, nome: n.nome, t, m, manual: !!n.manual,
+      pk: k === "corrida" ? n.pk || (/caminh/i.test(n.nome) ? "caminhada" : null) : undefined });
   });
   return L;
 }
@@ -2354,13 +2365,13 @@ const cardioMedidas = k => {
   return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 1000) : null, v => `${mmss(v)} min/km`, "min/km", true], tempo];
 };
 /* gráfico de linha simples, com um ponto tocável por sessão */
-function grafLinha(h, fmt, rot, inverte) {
+function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
   const lo = Math.max(0, mn - folga), hi = mx + folga, Y = v => inverte ? 30 + (v - lo) / (hi - lo) * 108 : 138 - (v - lo) / (hi - lo) * 108;
-  const Pt = h.map((p, i) => [h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[S.ptG] || h[h.length - 1];
+  const Pt = h.map((p, i) => [h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
   return `<svg class="gl" viewBox="0 0 326 168" role="group" aria-label="${rot}">${[lo, (lo + hi) / 2, hi].map(v => `<line x1="34" x2="300" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>`).join("")}
     <polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    ${h.map((p, i) => `<g data-a="pt" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
+    ${h.map((p, i) => `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
     ${h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
     <p class="lei" id="lei">${sel.tx}</p>`;
 }
@@ -2479,6 +2490,116 @@ function alMotivo(c = S) {
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
 const PSEC = { impacto: "Impacto", mais: "Mais ajustes", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+function evolSeletor(acao, titulo, opcoes, selecionada) {
+  return `<div class="abas grade" role="group" aria-label="${titulo}">${opcoes.map(([k, nome, ico]) =>
+    `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
+}
+const EVOL_NOME_RITMO = { corrida: "Corrida", caminhada: "Caminhada", antigo: "Sem tipo registrado" };
+function evolTreino(k) {
+  const sess = historico().filter(h => TIPO_K(h.tipo) === k && !h.parcial);
+  const duracoes = sess.map(h => ({
+    data: h.data, t: h.dur || h.t || (h.manual && / min$/.test(h.medida || "") ? 60 * num(h.medida.split(" ")[0]) : 0)
+  })).filter(x => x.t > 0);
+  let dados = sessoesCardio(k), controles = "", prioridade = [];
+  if (k === "corrida") {
+    const tipos = Object.keys(EVOL_NOME_RITMO).filter(t => dados.some(x => (x.pk || "antigo") === t));
+    const modo = tipos.includes(T.evolRitmo) ? T.evolRitmo : tipos[0];
+    if (tipos.length > 1) controles = `<div class="abas" role="group" aria-label="Tipo de corrida ou caminhada">${tipos.map(t =>
+      `<button data-a="evolRitmo" data-v="${t}" aria-pressed="${t === modo}">${EVOL_NOME_RITMO[t]}</button>`).join("")}</div>`;
+    dados = dados.filter(x => (x.pk || "antigo") === modo);
+    prioridade = ["ritmo", "dist", "tempo"];
+  } else if (k === "bike" || k === "natacao") prioridade = [k === "bike" ? "vel" : "ritmo", "dist", "tempo"];
+  else if (k === "danca") prioridade = ["tempo"];
+  else if (k !== "pilates" && temPro()) prioridade = ["vol"];
+
+  const ms = cardioMedidas(k);
+  const medida = prioridade.map(p => ms.find(m => m[0] === p)).find(m => m && dados.some(x => m[2](x) > 0));
+  let titulo, valores, fmt, detalhe;
+  if (medida) {
+    const [un, rotulo, valor, texto] = medida;
+    titulo = un === "vol" ? "Volume por treino" : un === "tempo" ? "Tempo por treino" : rotulo + " por sessão";
+    fmt = texto;
+    valores = dados.map(x => ({ d: x.data, v: valor(x) })).filter(x => x.v > 0);
+    detalhe = un === "vol" ? "Soma de carga × repetições nas séries registradas." : ["ritmo", "vel"].includes(un) ? "Sessões ao ar livre do protótipo usam distância estimada." : "";
+  } else if (duracoes.length && k !== "corrida") {
+    titulo = "Tempo por treino"; fmt = v => `${fmtK(v)} min`;
+    valores = duracoes.map(x => ({ d: x.data, v: x.t / 60 }));
+  } else {
+    titulo = "Sessões por dia"; fmt = v => `${v} ${v === 1 ? "sessão" : "sessões"}`;
+    const dias = new Map();
+    sess.forEach(x => dias.set(x.data, (dias.get(x.data) || 0) + 1));
+    valores = [...dias].map(([d, v]) => ({ d, v }));
+  }
+  const h = valores.sort((a, b) => dataNum(a.d) - dataNum(b.d)).slice(-12).map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` }));
+  return `${controles}<div class="card">
+    <h4>${h.length ? titulo : ativNome(k)}</h4>
+    ${h.length ? `${detalhe ? `<p class="s p2">${detalhe}</p>` : ""}${grafLinha(h, fmt, titulo, !!medida?.[5], "evolPonto", T.evolPt ?? -1)}`
+      : '<p class="s p2 mt">Ainda sem treinos registrados nesta modalidade.</p>'}
+  </div>`;
+}
+const EVOL_MACROS = [["Proteínas", "prot"], ["Carboidratos", "carbo"], ["Gorduras", "gord"]];
+function evolDiasAlim(n, modo) {
+  const fim = new Date(diaLocal() + "T12:00:00Z");
+  return Array.from({ length: n }, (_, i) => {
+    const data = new Date(fim.getTime() - (n - 1 - i) * 86400000).toISOString().slice(0, 10);
+    const regs = calRegs(data), itens = regs.flatMap(r => r.itens), dia = data.slice(8) + "/" + data.slice(5, 7);
+    if (!itens.length) return { dia, valores: null };
+    if (modo === "calorias") {
+      const conhecidos = regs.flatMap(r => r.itens.filter(x => r.origem !== "descricao" || x.kcal0 > 0));
+      return { dia, valores: conhecidos.length ? [pratoKcal(conhecidos)] : null };
+    }
+    const [c, p, g] = calMacros(itens);
+    return { dia, valores: regs.some(r => r.origem !== "descricao") || c || p || g ? [p, c, g] : null };
+  });
+}
+function evolAlimentacao(modo, n) {
+  if (S.pratoSemKcal) return '<div class="card"><p class="s p2">Os dados nutricionais estão escondidos nas Preferências de calorias.</p></div>';
+  const dias = evolDiasAlim(n, modo), macros = modo === "macros", titulo = macros ? "Macros por dia" : "Calorias por dia";
+  if (!dias.some(d => d.valores)) return `<div class="card"><h4>${titulo}</h4><p class="s p2 mt">Ainda sem dados nutricionais neste período.</p></div>`;
+  const max = Math.max(1, ...dias.map(d => (d.valores || []).reduce((a, b) => a + b, 0)));
+  const nomes = macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"];
+  const cores = macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"];
+  const unidade = macros ? "g" : "kcal", passo = 270 / n, largura = Math.min(26, passo * 0.72);
+  const barras = dias.map(({ valores }, i) => {
+    let y = 138;
+    return (valores || []).map((v, j) => {
+      const h = v / max * 103;
+      y -= h;
+      return `<rect x="${(43 + i * passo).toFixed(2)}" y="${y.toFixed(2)}" width="${largura.toFixed(2)}" height="${h.toFixed(2)}" fill="${cores[j]}"/>`;
+    }).join("");
+  }).join("");
+  return `<div class="card">
+    <h4>${titulo}</h4>
+    <svg class="gl" viewBox="0 0 326 166" role="img" aria-label="${titulo} nos últimos ${n} dias">
+      <line x1="39" x2="314" y1="138" y2="138" stroke="var(--borda)"/>
+      <line x1="39" x2="314" y1="35" y2="35" stroke="var(--borda)"/>
+      <text x="35" y="39" text-anchor="end">${fmtK(max)}</text><text x="35" y="142" text-anchor="end">0</text>
+      ${barras}<text x="43" y="158">${dias[0].dia}</text><text x="315" y="158" text-anchor="end">${dias.at(-1).dia}</text>
+    </svg>
+    ${macros ? `<ul class="evol-legenda s">${nomes.map((nome, i) => `<li><i style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : ""}
+    <details class="evol-dados"><summary>Ver valores por dia</summary><table>
+      <thead><tr><th>Data</th>${nomes.map(nome => `<th>${nome} (${unidade})</th>`).join("")}</tr></thead>
+      <tbody>${dias.slice().reverse().map(({ dia, valores }) => `<tr><th scope="row">${dia}</th>${valores ? valores.map(v => `<td>${fmtK(v)}</td>`).join("") : `<td colspan="${nomes.length}">Sem dados</td>`}</tr>`).join("")}</tbody>
+    </table></details>
+  </div>`;
+}
+function minhaEvolucao() {
+  const ks = ativsUsadas(), k = ks.includes(T.evolK) ? T.evolK : ks[0];
+  const modo = T.evolAlim === "macros" ? "macros" : "calorias", n = T.evolDias === 30 ? 30 : 7;
+  return `<section class="evol-perfil" aria-labelledby="evol-t">
+    <h2 id="evol-t">Minha evolução</h2>
+    <section aria-labelledby="evol-treinos"><h3 id="evol-treinos">Treinos</h3>
+      ${k ? `${evolSeletor("evolAtiv", "Modalidade", ks.map(q => [q, ativNome(q), ativIco(q)]), k)}${evolTreino(k)}`
+        : '<p class="s p2 mt">Escolha uma atividade para acompanhar sua evolução.</p>'}
+    </section>
+    <section class="evol-ali" aria-labelledby="evol-ali"><h3 id="evol-ali">Alimentação</h3>
+      ${evolSeletor("evolAlim", "Gráfico de alimentação", [["calorias", "Calorias ao longo do tempo", I.calorias], ["macros", "Macros ao longo do tempo", I.progresso]], modo)}
+      ${S.pratoSemKcal ? "" : `<div class="abas" role="group" aria-label="Período">${[7, 30].map(d =>
+        `<button data-a="evolDias" data-v="${d}" aria-pressed="${d === n}">${d} dias</button>`).join("")}</div>`}
+      ${evolAlimentacao(modo, n)}
+    </section>
+  </section>`;
+}
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano];
   const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
@@ -2520,6 +2641,8 @@ function perfil() {
   const pc = (k, ico, v, rot, cls = "") => `<button class="pc${cls}" data-a="psAbre" data-v="${k}">${ico}<b>${v}</b><small>${rot}</small></button>`;
   const nMeta = metaSem(), kc = calMeta();
   return `<h1 tabindex="-1">Perfil</h1>
+  ${minhaEvolucao()}
+  <hr class="evol-divisor">
   <div class="painel">
     ${pc("impacto", I.potinho, brl(pote()), "No pote em novembro", " pote")}
     ${pc("metas", I.meta, nMeta, nMeta === 1 ? "Treino por semana" : "Treinos por semana")}
@@ -5224,6 +5347,7 @@ const AC = {
       : `${k === "natacao" ? Math.round(m) + " m" : km2(m) + " km"} em ${mmss(tempo)}`;
     const medicao = { medida, t: Math.floor(tempo), etapas: S.run.etapa || 0 };
     if (modo) medicao.modo = modo;
+    if (k === "corrida") medicao.pk = tipoDaSessao();
     if (!C.tempo) medicao.m = Math.round(m);
     T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial, medicao };
     const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? TETO_SEM_VALOR : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
@@ -5274,6 +5398,11 @@ const AC = {
   met(d) { S.sub.progresso = d.v; S.ptG = null; desenhar(); }, exg(d) { S.exG = d.v; S.ptG = null; desenhar(); },
   sem(d) { const i = +d.i; S.semG = S.semG === i ? null : i; desenhar(); },
   pt(d) { S.ptG = +d.i; desenhar(); },
+  evolAtiv(d) { if (ativsUsadas().includes(d.v)) { T.evolK = d.v; T.evolRitmo = T.evolPt = null; desenhar(); } },
+  evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolPt = null; desenhar(); } },
+  evolPonto(d) { T.evolPt = +d.i; desenhar(); },
+  evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; desenhar(); },
+  evolDias(d) { T.evolDias = +d.v === 30 ? 30 : 7; desenhar(); },
   histK(d) { S.histK = d.v; T.histN = 20; desenhar(); },
   histAb(d) { T.histAb = T.histAb === d.v ? null : d.v; desenhar(); },
   histMais() { T.histN = (T.histN || 20) + 20; desenhar(); },
@@ -6213,7 +6342,7 @@ document.addEventListener("change", e => {
   if ((f === "acfoto" || f === "acplacaf") && T.ac) acadArquivo(f === "acfoto" ? "acfoto" : "acplaca", e.target.files && e.target.files[0]);
 });
 /* passar o mouse lê o valor do gráfico sem mudar a seleção */
-document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const b = e.target.closest(".gb button,g[data-a=pt]"), l = $("#lei"); if (b && l) l.textContent = b.getAttribute("aria-label"); });
+document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const b = e.target.closest(".gb button,g[data-a=pt],g[data-a=evolPonto]"), l = $("#lei"); if (b && l) l.textContent = b.getAttribute("aria-label"); });
 /* lado a lado: os dois temas acompanham a mesma tela e o mesmo estado */
 window.addEventListener("storage", e => { if (e.key === KEY) { ler(); desenhar(); } });
 
