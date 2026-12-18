@@ -2394,7 +2394,8 @@ const cardioMedidas = k => {
 function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
   const esq = eixos ? 52 : 34, dir = eixos ? 308 : 300;
-  const linhas = eixos ? Math.max(1, Math.ceil(eixos.marcas.length * 30 / (dir - esq))) : 1;
+  const larguraRotulo = eixos?.larguraRotulo ?? 30;
+  const linhas = eixos ? Math.max(1, Math.ceil(eixos.marcas.length * larguraRotulo / (dir - esq))) : 1;
   const entreRotulos = 16;
   const base = 138 - (linhas - 1) * entreRotulos;
   const lo = Math.max(0, mn - folga), hi = mx + folga;
@@ -2613,14 +2614,14 @@ function evolIntervalo(sess, periodo) {
   const periodos = Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1));
   return { fim, periodos };
 }
-function evolNomeMes(d, estilo = "long") {
-  return new Intl.DateTimeFormat("pt-BR", { month: estilo, timeZone: "UTC" })
-    .format(new Date(d + "T00:00:00Z")).replace(".", "");
+function evolNomeMes(d) {
+  return new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" })
+    .format(new Date(d + "T00:00:00Z"));
 }
 function evolRotPeriodo(d, periodo, curto = false) {
   if (periodo === "anual") return d.slice(0, 4);
   if (periodo === "mensal") return curto
-    ? evolNomeMes(d, "short")
+    ? String(+d.slice(5, 7))
     : evolNomeMes(d) + " " + d.slice(0, 4);
   if (periodo === "semanal" && !curto) return evolDiaTx(d) + " a " + evolDiaTx(evolInicio(d, "diario", 6));
   return evolDiaTx(d);
@@ -2657,7 +2658,8 @@ function evolPainel(sess, k, periodo) {
   const media = med.k === "ritmo" ? " médio" : med.k === "vel" ? " média" : "";
   const titulo = med.nome + (media || (med.k === "sessoes" ? "" : " total")) + " por " + cfg.por;
   const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
-  const eixo = { x: cfg.eixo, pos, liga: (a, b) => periodos.indexOf(b) - periodos.indexOf(a) === 1,
+  const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : undefined,
+    liga: (a, b) => periodos.indexOf(b) - periodos.indexOf(a) === 1,
     marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
   const compara = (d, valor) => `<div><dt class="s">${rotulo(d)}</dt><dd>${evolTexto(med, valor)}</dd></div>`;
   const detalhe = media && sess.length ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
