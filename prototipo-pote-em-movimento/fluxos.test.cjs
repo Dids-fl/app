@@ -2021,6 +2021,21 @@ test("Perfil · gráfico de treino nomeia os eixos e inclui dias e meses sem ses
   assert.match(texto(a), /evol-eixo-y">Ritmo \(min\/km\)<[^]*>02\/11<[^]*>03\/11<[^]*evol-eixo-x">Data \(dia\/mês\)</);
 });
 
+test("Perfil · 31 datas cabem nas dimensões originais do gráfico de treino", () => {
+  const a = novo();
+  a.rodar('S.novos = [{data:"01/10", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1500}, {data:"31/10", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1800}]');
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("evolAtiv", { v: "corrida" });
+  const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+  assert.match(svg, /viewBox="0 0 326 168"/);
+  assert.doesNotMatch(svg, /min-width/);
+  const datas = [...svg.matchAll(/<text x="[^"]+" y="(\d+)" text-anchor="middle">(\d{2}\/10)<\/text>/g)];
+  assert.equal(datas.length, 31);
+  assert.equal(datas[0][2], "01/10");
+  assert.equal(datas.at(-1)[2], "31/10");
+  assert.equal(new Set(datas.map(d => d[1])).size, 4);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
