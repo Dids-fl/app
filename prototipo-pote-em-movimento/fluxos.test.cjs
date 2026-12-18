@@ -2036,6 +2036,36 @@ test("Perfil · 31 datas cabem nas dimensões originais do gráfico de treino", 
   assert.equal(new Set(datas.map(d => d[1])).size, 4);
 });
 
+test("Perfil · cartões de treino trocam a métrica e comparam o mês em andamento", () => {
+  const a = novo();
+  a.rodar('S.novos = [{data:"03/10", tipo:"run", nome:"Corrida", pk:"corrida", m:4000, t:1200}, {data:"25/10", tipo:"run", nome:"Corrida", pk:"corrida", m:10000, t:3000}, {data:"04/11", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1500, extra:true}, {data:"05/11", tipo:"run", nome:"Corrida parcial", pk:"corrida", m:1000, t:300, parcial:true}]');
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("evolAtiv", { v: "corrida" });
+  assert.match(texto(a), /Ritmo médio[^]*5:00 min\/km/);
+  assert.match(texto(a), /Sessões<\/span><strong>3<\/strong>/);
+  a.clicar("evolMedida", { v: "dist" });
+  assert.match(texto(a), /Distância por sessão/);
+  a.clicar("evolVisao", { v: "mensal" });
+  assert.match(texto(a), /Sessões por mês/);
+  a.clicar("evolMedida", { v: "dist" });
+  assert.match(texto(a), /Distância total por mês/);
+  assert.match(texto(a), /evol-compara[^]*novembro 2026<\/dt><dd>5,00 km<\/dd>[^]*outubro 2026<\/dt><dd>4,00 km<\/dd>[^]*Comparação até o dia 14[^]*\+25%/);
+});
+
+test("Perfil · comparação mensal separa anos e distingue distância desconhecida de zero sessões", () => {
+  const a = novo();
+  a.rodar('S.novos = [{data:"05/10", dia:"2026-10-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/12", dia:"2026-12-07", tipo:"bike", nome:"Pedal indoor", t:1200}, {data:"08/01", dia:"2027-01-08", tipo:"bike", nome:"Pedal", m:9000, t:1800}]');
+  a.clicar("ir", { v: "perfil" });
+  a.clicar("evolAtiv", { v: "bike" });
+  a.clicar("evolVisao", { v: "mensal" });
+  assert.match(texto(a), />out\/26<[^]*>nov\/26<[^]*>dez\/26<[^]*>jan\/27</);
+  assert.match(texto(a), /novembro de 2026: 0/);
+  a.clicar("evolMedida", { v: "dist" });
+  assert.match(texto(a), /dezembro 2026<\/dt><dd>Sem dados<\/dd>/);
+  assert.doesNotMatch(texto(a), /dezembro de 2026: 0[,.]00 km/);
+  assert.match(texto(a), /viewBox="0 0 326 168"/);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);

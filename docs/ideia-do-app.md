@@ -386,6 +386,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **17/12/2026 · Minha evolução no Perfil:** seletor das modalidades praticadas com gráfico por atividade, e seletor de calorias ou macros por dia com períodos de 7 e 30 dias. Os cartões do Perfil ficam abaixo do divisor.
 - **18/12/2026 · Eixos dos gráficos de treino:** datas no eixo horizontal, com todos os dias em intervalos de até 31 dias e todos os meses em intervalos mais longos. O eixo vertical mostra a medida da modalidade e sua unidade.
 - **18/12/2026 · Gráficos de treino sem rolagem:** a área do gráfico acompanha a largura do cartão. Quando há muitas datas, os rótulos ocupam mais de uma linha dentro do tamanho original.
+- **18/12/2026 · Painel de treinos no Perfil:** cartões de métricas por modalidade alternam o gráfico. Mês a mês mostra totais comparáveis e usa o mesmo número de dias para o mês em andamento. Os novos registros guardam a data com ano.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
