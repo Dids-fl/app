@@ -2408,7 +2408,7 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     segmentos.at(-1).push(p);
   });
   return `${eixos ? `<p class="s evol-eixo-y">${eixos.y}</p>` : ""}
-    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168" role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ' por ' + eixos.x.toLowerCase() : ""}">
+    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168" role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}">
     ${niveis.map(v => `<line x1="${esq}" x2="${dir}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>
       ${eixos ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
     ${eixos ? `<path d="M${esq} 24V${base + 6}H${dir}" fill="none" stroke="var(--borda)"/>` : ""}
@@ -2590,10 +2590,10 @@ function evolGraf(h, med, titulo, eixo) {
   return grafLinha(h, med.fmt, titulo, !!med.menor, "evolPonto", T.evolPt ?? -1, { ...eixo, y: evolEixoY(med), valor: med.fmt });
 }
 const EVOL_PERIODOS = {
-  diario: { nome: "Dia a dia", eixo: "Data (dia/mês)", por: "dia", n: 7 },
-  semanal: { nome: "Semana a semana", eixo: "Semana (início)", por: "semana", n: 4 },
-  mensal: { nome: "Mês a mês", eixo: "Mês", por: "mês", n: 6 },
-  anual: { nome: "Ano a ano", eixo: "Ano", por: "ano" }
+  diario: { nome: "Dia a dia", eixo: "Últimos 7 dias", por: "dia", n: 7 },
+  semanal: { nome: "Semana a semana", eixo: "Últimas 4 semanas", por: "semana", n: 4 },
+  mensal: { nome: "Mês a mês", eixo: "Últimos 12 meses", por: "mês", n: 12 },
+  anual: { nome: "Ano a ano", eixo: "Anos", por: "ano" }
 };
 function evolInicio(iso, periodo, passo = 0) {
   const [ano, mes, dia] = iso.split("-").map(Number);
@@ -2610,8 +2610,7 @@ function evolIntervalo(sess, periodo) {
   const atual = evolInicio(fim, periodo);
   const cfg = EVOL_PERIODOS[periodo];
   const n = cfg.n || (+atual.slice(0, 4) - +inicio.slice(0, 4) + 1);
-  const periodos = Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1))
-    .filter((d, i) => periodo !== "mensal" || i >= n - 2 || d >= inicio);
+  const periodos = Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1));
   return { fim, periodos };
 }
 function evolNomeMes(d, estilo = "long") {
@@ -2651,7 +2650,9 @@ function evolPainel(sess, k, periodo) {
     .map(p => ({ ...p, tx: `${rotulo(p.d)}: ${evolTexto(med, p.v)}` }));
   const atual = (h[T.evolPt] || h.at(-1))?.d || periodos.at(-1);
   const anterior = evolInicio(atual, periodo, -1), { limite, nota } = evolCorte(fim, atual, anterior, periodo);
-  const v = evolValor(med, grupo(atual)), va = evolValor(med, grupo(anterior).filter(x => !limite || x.dia <= limite));
+  const comparaAnterior = periodo !== "mensal" || anterior >= periodos[0];
+  const v = evolValor(med, grupo(atual));
+  const va = comparaAnterior ? evolValor(med, grupo(anterior).filter(x => !limite || x.dia <= limite)) : null;
   const delta = v != null && va > 0 ? Math.round((v / va - 1) * 100) : null;
   const media = med.k === "ritmo" ? " médio" : med.k === "vel" ? " média" : "";
   const titulo = med.nome + (media || (med.k === "sessoes" ? "" : " total")) + " por " + cfg.por;
@@ -2662,7 +2663,7 @@ function evolPainel(sess, k, periodo) {
   const detalhe = media && sess.length ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
   return evolMedCards(ms, med, grupo(atual)) + `<div class="card"><h4>${titulo}</h4>${detalhe}
     ${h.length ? evolGraf(h, med, titulo, eixo) : '<p class="s p2 mt">Sem medidas neste intervalo.</p>'}
-    <dl class="evol-compara">${compara(atual, v)}${compara(anterior, va)}</dl>
+    <dl class="evol-compara">${compara(atual, v)}${comparaAnterior ? compara(anterior, va) : ""}</dl>
     ${nota ? `<p class="s p2 mt">${nota}</p>` : ""}
     ${delta == null ? "" : `<p class="s p2 mt">${delta > 0 ? "+" : ""}${delta}% em relação ao período anterior.</p>`}
   </div>`;

@@ -2016,12 +2016,12 @@ test("Perfil · Dia a dia contém os sete dias e Semana a semana as quatro segun
     assert.doesNotMatch(svg, /min-width/);
     return [...svg.matchAll(/<text [^>]*text-anchor="middle">([^<]+)<\/text>/g)].map(d => d[1]);
   };
-  assert.match(texto(a), /evol-eixo-y">Ritmo \(min\/km\)<[^]*evol-eixo-x">Data \(dia\/mês\)</);
+  assert.match(texto(a), /evol-eixo-y">Ritmo \(min\/km\)<[^]*evol-eixo-x">Últimos 7 dias</);
   assert.deepEqual(marcas(), ["08/11", "09/11", "10/11", "11/11", "12/11", "13/11", "14/11"]);
   assert.match(texto(a), /Ritmo médio por dia[^]*09\/11: 6:00 min\/km/);
   assert.doesNotMatch(texto(a), /5:00 min\/km/);
   a.clicar("evolVisao", { v: "semanal" });
-  assert.match(texto(a), /Sessões por semana[^]*evol-eixo-x">Semana \(início\)<\/p>/);
+  assert.match(texto(a), /Sessões por semana[^]*evol-eixo-x">Últimas 4 semanas<\/p>/);
   assert.deepEqual(marcas(), ["19/10", "26/10", "02/11", "09/11"]);
   assert.match(texto(a), /19\/10 a 25\/10: 1[^]*26\/10 a 01\/11: 0[^]*09\/11 a 15\/11: 1/);
   assert.equal(a.rodar('evolInicio("2027-01-01", "semanal")'), "2026-12-28");
@@ -2034,7 +2034,7 @@ test("Perfil · Ano a ano agrupa os registros por ano e inclui o ano sem sessõe
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "bike" });
   a.clicar("evolVisao", { v: "anual" });
-  assert.match(texto(a), /Ano a ano[^]*Sessões por ano[^]*2024: 1[^]*2025: 0[^]*2026: 1[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Ano</);
+  assert.match(texto(a), /Ano a ano[^]*Sessões por ano[^]*2024: 1[^]*2025: 0[^]*2026: 1[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /Distância total por ano[^]*2024: 5,00 km[^]*2026: 8,00 km[^]*2025<\/dt><dd>Sem dados/);
 });
@@ -2055,11 +2055,16 @@ test("Perfil · cartões de treino trocam a métrica e comparam o mês em andame
 
 test("Perfil · comparação mensal separa anos e distingue distância desconhecida de zero sessões", () => {
   const a = novo();
-  a.rodar('S.novos = [{data:"05/10", dia:"2026-10-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/12", dia:"2026-12-07", tipo:"bike", nome:"Pedal indoor", t:1200}, {data:"08/01", dia:"2027-01-08", tipo:"bike", nome:"Pedal", m:9000, t:1800}]');
+  a.rodar('S.novos = [{data:"05/01", dia:"2026-01-05", tipo:"bike", nome:"Pedal antigo", m:50000, t:6000}, {data:"05/10", dia:"2026-10-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/12", dia:"2026-12-07", tipo:"bike", nome:"Pedal indoor", t:1200}, {data:"08/01", dia:"2027-01-08", tipo:"bike", nome:"Pedal", m:9000, t:1800}]');
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "bike" });
   a.clicar("evolVisao", { v: "mensal" });
-  assert.match(texto(a), />out\/26<[^]*>nov\/26<[^]*>dez\/26<[^]*>jan\/27</);
+  const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+  const meses = [...svg.matchAll(/text-anchor="middle">([^<]+)</g)].map(m => m[1]);
+  assert.deepEqual(meses, ["fev/26", "mar/26", "abr/26", "mai/26", "jun/26", "jul/26", "ago/26", "set/26", "out/26", "nov/26", "dez/26", "jan/27"]);
+  assert.match(texto(a), /evol-eixo-x">Últimos 12 meses</);
+  a.rodar("T.evolPt = 0; desenhar()");
+  assert.match(texto(a), /evol-compara"><div><dt class="s">fevereiro 2026<\/dt><dd>0<\/dd><\/div><\/dl>/);
   assert.match(texto(a), /novembro 2026: 0/);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /dezembro 2026<\/dt><dd>Sem dados<\/dd>/);
