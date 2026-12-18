@@ -1960,6 +1960,18 @@ test("Calorias · recentes ficam no topo e desfazer restaura a quantidade anteri
   assert.equal(a.rodar("JSON.stringify(calRegs())"), anterior);
 });
 
+test("Calorias · o aviso para desfazer expira em quatro segundos", () => {
+  const a = novo();
+  a.clicar("ir", { v: "calorias" });
+  a.clicar("calAvulsoRef", { v: "7", ref: "cafe" });
+  a.avancar(3999);
+  assert.equal(a.no("#toast").hidden, false);
+  a.avancar(1);
+  assert.equal(a.no("#toast").hidden, true);
+  a.clicar("desfazer");
+  assert.equal(a.rodar("calRegs().length"), 1);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);

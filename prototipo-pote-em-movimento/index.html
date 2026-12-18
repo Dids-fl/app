@@ -3538,6 +3538,7 @@ function pratoGuardar(P = T.prato) {
   if (i >= 0) L[i] = r; else L.push(r);
   return r;
 }
+const CAL_DESFAZER_MS = 4000;
 function calAvisarAdicao(dia, salvo, antes, nome) {
   const qtd = salvo.itens.length;
   const msg = nome || qtd === 1 ? `${nome || salvo.itens[0].nome} entrou ${refNa(salvo.ref)}`
@@ -3548,7 +3549,7 @@ function calAvisarAdicao(dia, salvo, antes, nome) {
     if (JSON.stringify(atual) !== esperado) return false;
     pratoGuardar(antes ? { ...antes, dia } : { dia, id: salvo.id, itens: [] });
     return true;
-  });
+  }, null, CAL_DESFAZER_MS);
 }
 /* ---------- rótulo nutricional: a IA lê a coluna da porção e a pessoa confere antes de salvar ---------- */
 const IC_PRATO = '<svg class="talheres" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4v4.5a1.75 1.75 0 0 0 3.5 0V4M4.25 4v16"/><circle cx="18" cy="12" r="8"/><circle cx="18" cy="12" r="4.2"/><path d="M33 20V4c-2.2 1.6-2.8 4.4-2.8 7.5H33"/></svg>';
@@ -4409,8 +4410,8 @@ function limparDesfazer(escopo) {
   $("#toast").hidden = true;
   T.desf = T.desfEscopo = null;
 }
-const toastDesf = (t, volta, escopo = null) => { const el = $("#toast"); el.innerHTML = `<span>${esc(t)}</span><button data-a="desfazer">Desfazer</button>`; el.hidden = false; T.desf = volta; T.desfEscopo = escopo;
-  clearTimeout(toastT); clearTimeout(desfT); desfT = setTimeout(limparDesfazer, 6000); dizer(`${t}. Desfazer disponível por alguns segundos.`); };
+const toastDesf = (t, volta, escopo = null, duracao = 6000) => { const el = $("#toast"); el.innerHTML = `<span>${esc(t)}</span><button data-a="desfazer">Desfazer</button>`; el.hidden = false; T.desf = volta; T.desfEscopo = escopo;
+  clearTimeout(toastT); clearTimeout(desfT); desfT = setTimeout(limparDesfazer, duracao); dizer(`${t}. Desfazer disponível por alguns segundos.`); };
 function acad() {
   const A = T.ac || (T.ac = { st: "lista" }), st = A.st;
   if (st === "carregando") return `<h1 tabindex="-1">Minha academia</h1><p role="status">Carregando seu cadastro…</p>`;
@@ -5876,7 +5877,7 @@ const AC = {
       dias[ed.dia] = L.filter(r => r.ref !== ed.ref).concat(JSON.parse(ed.base));
       if (!dias[ed.dia].length) delete dias[ed.dia];
       return true;
-    });
+    }, null, CAL_DESFAZER_MS);
   },
   calAvulsoRef(d) {
     const a = ALIMENTOS[+d.v], recente = d.rec ? T.calEscolha : null;

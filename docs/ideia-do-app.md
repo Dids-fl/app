@@ -382,6 +382,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **17/12/2026 · Alinhamento dos anéis:** a altura do anel de calorias acompanha a coluna de macros. O divisor é mais curto, e os três valores começam na mesma coluna.
 - **17/12/2026 · Contraste dos anéis:** o aro das calorias ficou mais fino e o fundo central mais discreto. Os aros e números dos macros ganharam destaque.
 - **17/12/2026 · Histórico alimentar:** os alimentos recentes aparecem no topo da lista em Calorias. O Perfil permite consultar macros, calorias e refeições por data. O aviso ao registrar informa a refeição e permite desfazer.
+- **17/12/2026 · Avisos de Calorias:** a opção de desfazer um registro ou uma edição fica visível por quatro segundos.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
