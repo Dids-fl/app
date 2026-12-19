@@ -404,6 +404,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **19/12/2026 · Linhas de referência nos gráficos:** grade horizontal em todos os gráficos de evolução, com linhas brancas suaves no escuro e contraste no claro.
 - **19/12/2026 · Referências verticais nos gráficos:** cada marca do eixo horizontal tem uma linha vertical discreta, no mesmo estilo da grade horizontal.
 - **19/12/2026 · Marcas do eixo horizontal:** fica um único eixo vertical à esquerda. As datas têm traços curtos ligados à base, sem linhas verticais na área das barras.
+- **19/12/2026 · Gráficos ocupam a altura disponível:** os cartões continuam padronizados, com o gráfico centralizado na largura e ampliado para aproveitar o espaço vertical de cada cabeçalho.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

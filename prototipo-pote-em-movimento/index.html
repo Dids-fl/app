@@ -638,12 +638,12 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .abas.grade svg{width:22px;height:22px;flex:none}
 .evol-perfil{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4);margin-top:var(--e3)}
 .evol-perfil .card{margin-top:var(--e2)}
-.evol-graf-card{width:100%;min-width:0}
-.evol-graf-cab{display:grid;min-width:0}
-.evol-graf-cab>*{grid-area:1/1;min-width:0}
+.evol-graf-card{display:grid;width:100%;min-width:0}
+.evol-graf-card>*{grid-area:1/1;min-width:0}
 .evol-graf-referencia{visibility:hidden;pointer-events:none}
 .evol-graf-vazio{width:100%;aspect-ratio:326/168;margin-top:var(--e1)}
-.evol-graf-vazio+span{display:block}
+.evol-graf-conteudo{display:flex;flex-direction:column}
+.evol-graf-conteudo>.evol-graf{align-self:center;flex:1 0 auto;max-width:100%}
 .evol-eixo-y{margin-top:var(--e3);color:var(--txt2)}
 .evol-escala{display:block;font-weight:var(--p-forte);color:var(--nomex)}
 .evol-eixo-x{text-align:center;color:var(--txt2)}
@@ -2462,19 +2462,18 @@ function escalaDoGrafico(valores, passo = 1, baseZero = false) {
   return { lo, hi, ampliada };
 }
 const evolMarcaEscala = txt => `<span class="evol-escala">${txt}</span>`;
-function evolCabGraf(conteudo) {
+function evolCartaoGraf(conteudo) {
   const referencia = `<div class="evol-graf-referencia" aria-hidden="true">
     <h4>Distribuição das medidas por semana</h4>
     <ul class="evol-legenda s"><li><i></i>Proteínas</li><li><i></i>Carboidratos</li><li><i></i>Gorduras</li></ul>
     <p class="s p2 mt">Média por dia com registro.</p>
     <p class="s evol-eixo-y">Ritmo (min/100 m)${evolMarcaEscala("Escalas por nutriente")}</p>
+    <div class="evol-graf-vazio"></div><p class="s evol-eixo-x">&nbsp;</p>
   </div>`;
-  return `<div class="evol-graf-cab">${referencia}<div>${conteudo}</div></div>`;
+  return `<div class="card evol-graf-card">${referencia}<div class="evol-graf-conteudo">${conteudo}</div></div>`;
 }
 function evolGrafVazio(msg, titulo = "") {
-  return `<div class="card evol-graf-card">${evolCabGraf(`${titulo ? `<h4>${titulo}</h4>` : ""}<p class="s p2">${msg}</p>`)}
-    <div class="evol-graf-vazio" aria-hidden="true"></div><span class="s evol-eixo-x" aria-hidden="true">&nbsp;</span>
-  </div>`;
+  return evolCartaoGraf(`${titulo ? `<h4>${titulo}</h4>` : ""}<p class="s p2">${msg}</p>`);
 }
 /* gráfico com um ponto tocável por sessão ou período */
 function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
@@ -2491,8 +2490,8 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const Pt = h.map((p, i) => [eixos ? X(eixos.pos(p.d)) : h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
   const niveis = [lo, (lo + hi) / 2, hi];
   const larguraBarra = barras ? Math.min(48, (dir - esq) / eixos.marcas.length * 0.66) : 0;
-  return `${eixos ? evolCabGraf(`${eixos.cabecalho}<p class="s evol-eixo-y">${eixos.y}${ampliada ? evolMarcaEscala("Escala ampliada") : ""}</p>`) : ""}
-    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168" role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}${ampliada ? ", escala ampliada" : ""}">
+  return `${eixos ? `${eixos.cabecalho}<p class="s evol-eixo-y">${eixos.y}${ampliada ? evolMarcaEscala("Escala ampliada") : ""}</p>` : ""}
+    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168"${eixos ? ' preserveAspectRatio="none"' : ""} role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}${ampliada ? ", escala ampliada" : ""}">
     ${niveis.map((v, i) => `${linhaGradeGraf(esq, dir, Y(v))}
       ${eixos && (i !== 1 || ![lo, hi].some(n => eixos.valor(n) === eixos.valor(v))) ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
     ${verticalGradeGraf(esq, 30, base)}
@@ -2750,9 +2749,7 @@ function evolPainel(sess, k, periodo) {
     marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
   const detalhe = media && sess.length ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
   const cabecalho = `<h4>${titulo}</h4>${detalhe}`;
-  return evolMedCards(ms, med, grupo(atual)) + `<div class="card evol-graf-card">
-    ${evolGraf(h, med, titulo, { ...eixo, cabecalho })}
-  </div>`;
+  return evolMedCards(ms, med, grupo(atual)) + evolCartaoGraf(evolGraf(h, med, titulo, { ...eixo, cabecalho }));
 }
 function evolTreino(k) {
   const todos = evolSessoes(k), periodo = T.evolPeriodo || "diario";
@@ -2855,13 +2852,12 @@ function evolAlimentacao(modo, periodo) {
     ${legenda}
     ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
     <p class="s evol-eixo-y">${macros ? "Macros (g)" : "Calorias (kcal)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>`;
-  return `<div class="card evol-graf-card">${evolCabGraf(cabecalho)}
-    <svg class="gl evol-graf" viewBox="0 0 326 168" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
+  return evolCartaoGraf(`${cabecalho}
+    <svg class="gl evol-graf" viewBox="0 0 326 168" preserveAspectRatio="none" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
       ${grades}${verticalGradeGraf(39, pistas ? 32 : 35, baseEixoX)}
       ${barras}${datas}
     </svg>
-    <p class="s evol-eixo-x">${cfg.eixo}</p>
-  </div>`;
+    <p class="s evol-eixo-x">${cfg.eixo}</p>`);
 }
 function minhaEvolucao() {
   const ks = ativsUsadas(), k = ks.includes(T.evolK) ? T.evolK : ks[0];
