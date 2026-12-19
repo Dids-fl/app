@@ -639,6 +639,9 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-perfil{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4);margin-top:var(--e3)}
 .evol-perfil .card{margin-top:var(--e2)}
 .evol-eixo-y{margin-top:var(--e3);color:var(--txt2)}
+.evol-escala{display:block;font-weight:var(--p-forte);color:var(--nomex)}
+.evol-graf .evol-ponto-zoom{fill:var(--txt2)}
+.evol-graf [aria-pressed=true] .evol-ponto-zoom{fill:var(--acao)}
 .evol-eixo-x{text-align:center;color:var(--txt2)}
 .gl.evol-graf{margin-top:var(--e1)}
 .gl.evol-graf text{font-size:11px}
@@ -2441,7 +2444,18 @@ const cardioMedidas = k => {
   if (k === "natacao") return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 100) : null, v => `${mmss(v)} min/100 m`, "min/100 m", true], tempo];
   return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 1000) : null, v => `${mmss(v)} min/km`, "min/km", true], tempo];
 };
-/* gráfico de linha simples, com um ponto tocável por sessão */
+/* Só amplia diferenças que a unidade exibida consegue representar. */
+function escalaDoGrafico(valores, passo = 1, baseZero = false) {
+  const minimo = Math.min(...valores), maximo = Math.max(...valores), faixa = maximo - minimo;
+  const ampliada = faixa >= passo * (1 - 1e-9) && faixa <= maximo * .22;
+  if (baseZero && !ampliada) return { lo: 0, hi: Math.max(passo * 2, maximo * 1.08), ampliada };
+  const folga = Math.max(passo, faixa * .2, faixa ? 0 : maximo * .08);
+  const lo = Math.max(0, Math.floor((minimo - folga) / passo) * passo);
+  const hi = Math.max(lo + passo * 2, Math.ceil((maximo + folga) / passo) * passo);
+  return { lo, hi, ampliada };
+}
+const evolMarcaEscala = txt => `<span class="evol-escala">${txt}</span>`;
+/* gráfico com um ponto tocável por sessão ou período */
 function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
   const esq = eixos ? 52 : 34, dir = eixos ? 308 : 300;
@@ -2449,8 +2463,8 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const linhas = eixos ? Math.max(1, Math.ceil(eixos.marcas.length * larguraRotulo / (dir - esq))) : 1;
   const entreRotulos = 16;
   const base = 138 - (linhas - 1) * entreRotulos;
-  const barras = !!eixos?.barras;
-  const lo = barras ? 0 : Math.max(0, mn - folga), hi = barras ? Math.max(1, mx * 1.08) : mx + folga;
+  const escala = eixos ? escalaDoGrafico(vs, eixos.precisao, eixos.barras) : { lo: Math.max(0, mn - folga), hi: mx + folga };
+  const { lo, hi, ampliada } = escala, barras = eixos?.barras && !ampliada;
   const Y = v => 30 + (inverte ? v - lo : hi - v) / (hi - lo) * (base - 30);
   const X = p => esq + (dir - esq) * p;
   const Pt = h.map((p, i) => [eixos ? X(eixos.pos(p.d)) : h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
@@ -2461,8 +2475,8 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     if (i > 0 && eixos?.liga && !eixos.liga(h[i - 1].d, h[i].d)) segmentos.push([]);
     segmentos.at(-1).push(p);
   });
-  return `${eixos ? `<p class="s evol-eixo-y">${eixos.y}</p>` : ""}
-    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168" role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}">
+  return `${eixos ? `<p class="s evol-eixo-y">${eixos.y}${ampliada ? evolMarcaEscala("Escala ampliada") : ""}</p>` : ""}
+    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168" role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}${ampliada ? ", escala ampliada" : ""}">
     ${niveis.map(v => `<line x1="${esq}" x2="${dir}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>
       ${eixos ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
     ${eixos ? `<path d="M${esq} 24V${base}H${dir}" fill="none" stroke="var(--borda)"/>` : ""}
@@ -2471,7 +2485,7 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
       const marca = barras
         ? `<rect x="${x - larguraBarra / 2}" y="24" width="${larguraBarra}" height="${base - 24}" fill="transparent"/><rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2"/>`
-        : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/>`;
+        : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)"${ampliada && eixos.barras ? ' class="evol-ponto-zoom"' : ""} stroke="var(--sup)" stroke-width="2"/>`;
       return `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
     }).join("")}
     ${eixos ? eixos.marcas.map(({ label, pos }, i) => {
@@ -2653,7 +2667,8 @@ const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
   const barras = med.k !== "ritmo" && med.k !== "vel";
   return grafLinha(h, med.fmt, titulo, !!med.menor, "evolPonto", T.evolPt ?? -1, {
-    ...eixo, barras, y: evolEixoY(med), valor: med.fmt
+    ...eixo, barras, precisao: med.un === "km" ? .01 : med.un === "km/h" ? .1 : 1,
+    y: evolEixoY(med), valor: med.fmt
   });
 }
 const EVOL_PERIODOS = {
@@ -2793,14 +2808,39 @@ function evolAlimentacao(modo, periodo) {
   const unidade = macros ? "g" : "kcal", passo = 270 / dias.length, largura = Math.min(40, passo * 0.73);
   const foco = macros ? EVOL_MACROS.findIndex(([, k]) => k === T.evolMacro) : -1;
   const serie = valores => foco < 0 ? valores : valores.map((v, j) => j === foco ? v : 0);
-  const max = Math.max(1, ...dias.map(d => serie(d.valores || []).reduce((a, b) => a + b, 0)));
+  const preenchidos = dias.filter(d => d.valores);
+  const total = v => serie(v).reduce((a, b) => a + b, 0);
+  const escala = escalaDoGrafico(preenchidos.map(d => total(d.valores)), 1, true);
+  const separa = macros && foco < 0;
+  const escalasMacro = separa ? nomes.map((_, i) => escalaDoGrafico(preenchidos.map(d => d.valores[i]))) : [];
+  const pistas = escalasMacro.some(e => e.ampliada);
+  const ampliada = separa ? pistas : escala.ampliada;
+  const max = separa ? Math.max(1, ...preenchidos.map(d => total(d.valores))) : escala.hi;
   const indice = dias[T.evolAlimPt]?.valores ? T.evolAlimPt : dias.findLastIndex(d => d.valores);
   const escolhido = dias[indice];
+  const X = i => 43 + (i + .5) * passo;
+  const Y = (v, j) => {
+    const { lo, hi } = pistas ? escalasMacro[j] : escala;
+    const base = pistas ? 56 + j * 40 : 138, altura = pistas ? 24 : 103;
+    return base - (v - lo) / (hi - lo) * altura;
+  };
+  const series = pistas ? [0, 1, 2] : [Math.max(0, foco)];
+  const trilhas = ampliada ? series.map(j => {
+    let anterior = false;
+    const d = dias.map(({ valores }, i) => {
+      const comando = anterior ? "L" : "M";
+      anterior = !!valores;
+      return valores ? `${comando}${X(i)},${Y(valores[j], j)}` : "";
+    }).filter(Boolean).join(" ");
+    return `<path d="${d}" fill="none" stroke="${cores[j]}" stroke-width="2"/>`;
+  }).join("") : "";
   const barras = dias.map(({ dia, valores }, i) => {
     if (!valores) return "";
-    const x = 43 + i * passo + (passo - largura) / 2;
+    const x = X(i) - largura / 2;
     let y = 138;
-    const segmentos = serie(valores).map((v, j) => {
+    const marcas = ampliada ? series.map(j =>
+      `<circle cx="${X(i)}" cy="${Y(valores[j], j)}" r="${i === indice ? 5 : 3.5}" fill="${cores[j]}" stroke="var(--sup)" stroke-width="1.5"/>`
+    ).join("") : serie(valores).map((v, j) => {
       if (!v) return "";
       const h = v / max * 103;
       y -= h;
@@ -2808,10 +2848,14 @@ function evolAlimentacao(modo, periodo) {
     }).join("");
     const rotulo = valores.map((v, j) => `${nomes[j]} ${fmtK(v)} ${unidade}`).join(", ");
     return `<g class="evol-alim-ponto" data-a="evolAlimPonto" data-i="${i}" tabindex="0" role="button" aria-pressed="${i === indice}" aria-label="${dia}: ${rotulo}">
-      <rect x="${43 + i * passo}" y="31" width="${passo}" height="115" fill="transparent"/>
-      ${segmentos}<line class="evol-alim-base" x1="${x}" x2="${x + largura}" y1="139" y2="139" stroke="${segmentos ? "transparent" : cores[Math.max(0, foco)]}"/>
+      <rect x="${43 + i * passo}" y="23" width="${passo}" height="123" fill="transparent"/>
+      ${marcas}<line class="evol-alim-base" x1="${x}" x2="${x + largura}" y1="139" y2="139" stroke="${marcas ? "transparent" : cores[Math.max(0, foco)]}"/>
     </g>`;
   }).join("");
+  const grade = (v, y, cor) => `<line x1="39" x2="314" y1="${y}" y2="${y}" stroke="var(--borda)"/>
+    <text x="35" y="${y + 3}" text-anchor="end"${cor ? ` style="fill:${cor}"` : ""}>${fmtK(v)}</text>`;
+  const grades = pistas ? escalasMacro.map(({ lo, hi }, j) => grade(hi, Y(hi, j), cores[j]) + grade(lo, Y(lo, j), cores[j])).join("")
+    : grade(max, 35) + grade(ampliada ? escala.lo : 0, 138);
   const datas = dias.map(({ marca }, i) =>
     `<text x="${43 + (i + .5) * passo}" y="158" text-anchor="middle">${marca}</text>`).join("");
   const legenda = macros ? `<div class="evol-legenda" role="group" aria-label="Destacar macronutriente">
@@ -2819,12 +2863,9 @@ function evolAlimentacao(modo, periodo) {
       <i aria-hidden="true" style="background:${cores[i]}"></i>${nome}<strong>${fmtK(escolhido.valores[i])} g</strong>
     </button>`).join("")}</div>` : "";
   return `<div class="card">
-    <h4>${titulo}</h4><p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}</p>
+    <h4>${titulo}</h4><p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>
     <svg class="gl evol-graf" viewBox="0 0 326 166" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
-      <line x1="39" x2="314" y1="138" y2="138" stroke="var(--borda)"/>
-      <line x1="39" x2="314" y1="35" y2="35" stroke="var(--borda)"/>
-      <text x="35" y="39" text-anchor="end">${fmtK(max)}</text><text x="35" y="142" text-anchor="end">0</text>
-      ${barras}${datas}
+      ${grades}${trilhas}${barras}${datas}
     </svg>
     <p class="s evol-eixo-x">${cfg.eixo}</p>
     ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}

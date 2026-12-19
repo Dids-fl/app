@@ -2168,6 +2168,38 @@ test("Perfil · alimentação agrega os quatro períodos pela média dos dias co
   assert.match(texto(a), /Macros por ano[^]*Proteínas \(g\)[^]*Média por dia com registro/);
 });
 
+test("Perfil · escala automática amplia diferenças pequenas e mensuráveis nos treinos", () => {
+  const a = novo();
+  const escala = (v, passo) => JSON.parse(a.rodar('JSON.stringify(escalaDoGrafico(' + JSON.stringify(v) + ',' + passo + ',true))'));
+  assert.deepEqual(escala([100, 102], 1), {lo:99, hi:103, ampliada:true});
+  assert.deepEqual(escala([100, 100], 1), {lo:0, hi:108, ampliada:false});
+  assert.equal(escala([100, 100.01], 1).ampliada, false);
+  assert.equal(escala([0, 100], 1).ampliada, false);
+  assert.equal(escala([5.01, 5.02], .01).ampliada, true);
+  a.rodar('S.novos = [{data:"12/11",tipo:"gym",nome:"Academia",vol:1200},{data:"14/11",tipo:"gym",nome:"Academia",vol:1210}]');
+  a.clicar("ir",{v:"perfil"});
+  assert.match(texto(a), /Volume \(kg\)<span class="evol-escala">Escala ampliada/);
+  const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+  assert.match(svg, /aria-label="12\/11: 1\.200 kg"[^]*aria-label="14\/11: 1\.210 kg"/);
+  assert.doesNotMatch(svg, /class="evol-barra"/);
+  const pontos = [...svg.matchAll(/cy="([^"]+)" r="(?:5|7)"/g)].map(m => Number(m[1]));
+  assert.ok(Math.abs(pontos[0] - pontos[1]) > 45);
+});
+
+test("Perfil · escala alimentar preserva valores e amplia macros em eixos separados", () => {
+  const a = novo();
+  a.rodar('for (const [i,dia] of ["2026-11-12","2026-11-14"].entries()) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[{nome:"Exemplo",g0:100,por:1,kcal0:900+i*4,c0:100+i,p0:60+i,gd0:25}]})');
+  a.clicar("ir",{v:"perfil"});
+  assert.match(texto(a), /Calorias \(kcal\)<span class="evol-escala">Escala ampliada/);
+  assert.match(texto(a), /M[\d.]+,[\d.]+ M[\d.]+,[\d.]+/); // O intervalo sem dados interrompe a linha.
+  a.clicar("evolAlim",{v:"macros"});
+  assert.match(texto(a), /Macros \(g\)<span class="evol-escala">Escalas por nutriente/);
+  a.clicar("evolMacro",{v:"prot"});
+  assert.match(texto(a), /Proteínas \(g\)<span class="evol-escala">Escala ampliada/);
+  a.clicar("evolAlimPonto",{i:"4"});
+  assert.match(texto(a), /Proteínas<strong>60 g/);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
