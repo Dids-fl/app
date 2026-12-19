@@ -405,6 +405,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **19/12/2026 · Referências verticais nos gráficos:** cada marca do eixo horizontal tem uma linha vertical discreta, no mesmo estilo da grade horizontal.
 - **19/12/2026 · Marcas do eixo horizontal:** fica um único eixo vertical à esquerda. As datas têm traços curtos ligados à base, sem linhas verticais na área das barras.
 - **19/12/2026 · Gráficos ocupam a altura disponível:** os cartões continuam padronizados, com o gráfico centralizado na largura e ampliado para aproveitar o espaço vertical de cada cabeçalho.
+- **19/12/2026 · Rótulos e eixos dos gráficos:** números mantêm a proporção normal em gráficos ampliados, os três eixos de macros ficam separados e sai a frase de média.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

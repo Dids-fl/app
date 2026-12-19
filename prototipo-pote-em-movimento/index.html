@@ -648,7 +648,7 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-escala{display:block;font-weight:var(--p-forte);color:var(--nomex)}
 .evol-eixo-x{text-align:center;color:var(--txt2)}
 .gl.evol-graf{margin-top:var(--e1)}
-.gl.evol-graf text{font-size:11px}
+.gl.evol-graf text{font-size:11px;transform-box:fill-box;transform-origin:center;transform:scaleY(var(--evol-rotulo-y,1))}
 .abas.evol-periodos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .abas.evol-periodos button{min-width:0;min-height:48px}
 .evol-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e1);margin-top:var(--e2)}
@@ -2466,7 +2466,7 @@ function evolCartaoGraf(conteudo) {
   const referencia = `<div class="evol-graf-referencia" aria-hidden="true">
     <h4>Distribuição das medidas por semana</h4>
     <ul class="evol-legenda s"><li><i></i>Proteínas</li><li><i></i>Carboidratos</li><li><i></i>Gorduras</li></ul>
-    <p class="s p2 mt">Média por dia com registro.</p>
+    <p class="s p2 mt">&nbsp;</p>
     <p class="s evol-eixo-y">Ritmo (min/100 m)${evolMarcaEscala("Escalas por nutriente")}</p>
     <div class="evol-graf-vazio"></div><p class="s evol-eixo-x">&nbsp;</p>
   </div>`;
@@ -2799,7 +2799,7 @@ function evolPeriodosAlim(periodo, modo) {
 function evolAlimentacao(modo, periodo) {
   if (S.pratoSemKcal) return evolGrafVazio("Os dados nutricionais estão escondidos nas Preferências de calorias.");
   const cfg = EVOL_PERIODOS[periodo], dias = evolPeriodosAlim(periodo, modo), macros = modo === "macros";
-  const diario = periodo === "diario", titulo = (macros ? "Macros" : "Calorias") + " por " + cfg.por;
+  const titulo = (macros ? "Macros" : "Calorias") + " por " + cfg.por;
   if (!dias.some(d => d.valores)) return evolGrafVazio("Ainda sem dados nutricionais neste período.", titulo);
   const nomes = macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"];
   const cores = macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"];
@@ -2844,17 +2844,19 @@ function evolAlimentacao(modo, periodo) {
       return grade(max, 35) + centro + grade(lo, 138);
     })();
   const baseEixoX = baseBarra(pistas ? 2 : 0);
+  const eixoVertical = pistas
+    ? escalasMacro.map(({ hi, lo }, j) => verticalGradeGraf(39, Y(hi, j), Y(lo, j))).join("")
+    : verticalGradeGraf(39, 35, baseEixoX);
   const datas = dias.map(({ marca }, i) =>
     `${marcaEixoGraf(X(i), baseEixoX)}<text x="${X(i)}" y="158" text-anchor="middle">${marca}</text>`).join("");
   const legenda = macros ? `<ul class="evol-legenda s" aria-label="Macronutrientes">
     ${nomes.map((nome, i) => `<li><i aria-hidden="true" style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : "";
   const cabecalho = `<h4>${titulo}</h4>
     ${legenda}
-    ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
     <p class="s evol-eixo-y">${macros ? "Macros (g)" : "Calorias (kcal)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>`;
   return evolCartaoGraf(`${cabecalho}
     <svg class="gl evol-graf" viewBox="0 0 326 168" preserveAspectRatio="none" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
-      ${grades}${verticalGradeGraf(39, pistas ? 32 : 35, baseEixoX)}
+      ${grades}${eixoVertical}
       ${barras}${datas}
     </svg>
     <p class="s evol-eixo-x">${cfg.eixo}</p>`);
@@ -4991,6 +4993,15 @@ function protegerSaidaFicha(e) {
   e.preventDefault();
   e.returnValue = "";
 }
+// O SVG pode crescer na vertical. Compensa apenas a escala dos rótulos.
+const observaGraficosEvolucao = typeof ResizeObserver === "function" ? new ResizeObserver(entradas => {
+  entradas.forEach(({ target, contentRect: { width, height } }) => {
+    if (!width || !height) return;
+    const caixa = target.viewBox.baseVal;
+    const proporcao = (width / caixa.width) / (height / caixa.height);
+    target.style.setProperty("--evol-rotulo-y", proporcao);
+  });
+}) : null;
 function desenhar(topo) {
   const emEdicao = S.tela === "pers" && !S.q;
   if (emEdicao !== !!T.protegeSaidaFicha && window.removeEventListener) {
@@ -5010,6 +5021,10 @@ function desenhar(topo) {
   $("#cenario").innerHTML = semTopo || conta ? "" : faixa;
   const mes = !qz && precisaDiasMes();
   m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : V[S.tela]();
+  if (observaGraficosEvolucao) {
+    observaGraficosEvolucao.disconnect();
+    m.querySelectorAll("svg.evol-graf").forEach(g => observaGraficosEvolucao.observe(g));
+  }
   const nv = $("nav"); nv.hidden = !!qz || mes;
   nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${abaDe(k) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   if (NATIVO_ABAS && !window.poteInativo) {

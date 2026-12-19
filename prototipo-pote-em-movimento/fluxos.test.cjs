@@ -2164,7 +2164,8 @@ test("Perfil · alimentação agrega os quatro períodos pela média dos dias co
     assert.doesNotMatch(html, /Ver valores por/);
   }
   a.clicar("evolAlim", {v:"macros"});
-  assert.match(texto(a), /Macros por ano[^]*Média por dia com registro[^]*Macros \(g\)/);
+  assert.match(texto(a), /Macros por ano[^]*Macros \(g\)/);
+  assert.doesNotMatch(texto(a), /Média por dia com registro/);
 });
 
 test("Perfil · escala automática amplia diferenças pequenas e mensuráveis nos treinos", () => {
@@ -2199,6 +2200,9 @@ test("Perfil · escala alimentar preserva valores e amplia macros em eixos separ
   assert.equal([...svg().matchAll(/class="evol-alim-segmento"/g)].length, 6);
   assert.doesNotMatch(svg(), /<circle|<polyline|<path/);
   assert.match(svg(), /12\/11: Proteínas 60 g/);
+  const eixos = [...svg().matchAll(/x1="39" x2="39" y1="([^"]+)" y2="([^"]+)"/g)];
+  assert.equal(eixos.length, 3);
+  assert.ok(eixos.every((e, i) => i === 0 || +eixos[i - 1][2] < +e[1]));
   assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"/);
 });
 
