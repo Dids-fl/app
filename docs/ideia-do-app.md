@@ -397,6 +397,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **18/12/2026 · Períodos em Alimentação:** os gráficos de calorias e macros agora têm Dia a dia, Semana a semana, Mês a mês e Ano a ano. As visões agrupadas usam a média por dia com registro. Em Treinos, saíram a métrica Sessões e as frases de comparação.
 - **18/12/2026 · Gráficos de alimentação:** removido o link Ver valores dos quatro períodos. Os valores continuam disponíveis ao tocar nas barras.
 - **18/12/2026 · Escala automática na evolução:** quando medidas próximas variam o suficiente para aparecer na unidade exibida, o gráfico amplia o eixo vertical e usa pontos para comparar os valores. No gráfico conjunto de macros, diferenças pequenas podem aparecer em três escalas com as cores dos nutrientes.
+- **19/12/2026 · Minha evolução em barras:** Treinos e Alimentação usam barras inclusive com a escala ampliada. Ritmo e velocidade mantêm suas unidades e os macros podem aparecer em barras com uma escala por nutriente.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

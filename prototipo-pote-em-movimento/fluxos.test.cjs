@@ -2115,8 +2115,8 @@ test("Perfil · totais usam barras com zero e o ano anterior usa o mesmo corte d
   a.clicar("ir", {v:"perfil"});
   a.clicar("evolAtiv", {v:"bike"});
   const grafico = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
-  assert.match(grafico(), /<polyline/);
-  assert.doesNotMatch(grafico(), /08\/11:|class="evol-barra"/);
+  assert.match(grafico(), /Velocidade \(km\/h\)[^]*class="evol-barra"/);
+  assert.doesNotMatch(grafico(), /08\/11:|<polyline|<circle/);
   a.clicar("evolMedida", {v:"dist"});
   assert.match(grafico(), /13\/11: 8,00 km[^]*class="evol-barra"/);
   assert.doesNotMatch(grafico(), /08\/11:|<polyline/);
@@ -2181,9 +2181,10 @@ test("Perfil · escala automática amplia diferenças pequenas e mensuráveis no
   assert.match(texto(a), /Volume \(kg\)<span class="evol-escala">Escala ampliada/);
   const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   assert.match(svg, /aria-label="12\/11: 1\.200 kg"[^]*aria-label="14\/11: 1\.210 kg"/);
-  assert.doesNotMatch(svg, /class="evol-barra"/);
-  const pontos = [...svg.matchAll(/cy="([^"]+)" r="(?:5|7)"/g)].map(m => Number(m[1]));
-  assert.ok(Math.abs(pontos[0] - pontos[1]) > 45);
+  assert.doesNotMatch(svg, /<polyline|<circle/);
+  const barras = [...svg.matchAll(/class="evol-barra"[^>]*height="([^"]+)"/g)].map(m => Number(m[1]));
+  assert.equal(barras.length, 2);
+  assert.ok(Math.abs(barras[0] - barras[1]) > 45);
 });
 
 test("Perfil · escala alimentar preserva valores e amplia macros em eixos separados", () => {
@@ -2191,9 +2192,13 @@ test("Perfil · escala alimentar preserva valores e amplia macros em eixos separ
   a.rodar('for (const [i,dia] of ["2026-11-12","2026-11-14"].entries()) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[{nome:"Exemplo",g0:100,por:1,kcal0:900+i*4,c0:100+i,p0:60+i,gd0:25}]})');
   a.clicar("ir",{v:"perfil"});
   assert.match(texto(a), /Calorias \(kcal\)<span class="evol-escala">Escala ampliada/);
-  assert.match(texto(a), /M[\d.]+,[\d.]+ M[\d.]+,[\d.]+/); // O intervalo sem dados interrompe a linha.
+  const svg = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+  assert.equal([...svg().matchAll(/class="evol-alim-segmento"/g)].length, 2);
+  assert.doesNotMatch(svg(), /13\/11:|<circle|<polyline|<path/);
   a.clicar("evolAlim",{v:"macros"});
   assert.match(texto(a), /Macros \(g\)<span class="evol-escala">Escalas por nutriente/);
+  assert.equal([...svg().matchAll(/class="evol-alim-segmento"/g)].length, 6);
+  assert.doesNotMatch(svg(), /<circle|<polyline|<path/);
   a.clicar("evolMacro",{v:"prot"});
   assert.match(texto(a), /Proteínas \(g\)<span class="evol-escala">Escala ampliada/);
   a.clicar("evolAlimPonto",{i:"4"});
