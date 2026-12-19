@@ -400,6 +400,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **19/12/2026 · Minha evolução em barras:** Treinos e Alimentação usam barras inclusive com a escala ampliada. Ritmo e velocidade mantêm suas unidades e os macros podem aparecer em barras com uma escala por nutriente.
 - **19/12/2026 · Gráficos mais limpos:** barras verdes e sem seleção em Treinos. Tempo aparece diretamente onde é a única medida. As três visualizações terminam no rótulo do eixo horizontal.
 - **19/12/2026 · Gráficos informativos:** as barras da evolução são estáticas. Em Alimentação, ficam só os nomes e as cores dos macros na legenda.
+- **19/12/2026 · Tamanho dos cartões de evolução:** Treinos, Calorias e Macros usam o mesmo espaço, com proporção comum de gráfico e cabeçalho dimensionado pela versão mais alta.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
