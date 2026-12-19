@@ -650,15 +650,13 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-metricas button[aria-pressed=true]{border-color:var(--acao);background:var(--bfun)}
 .evol-metricas span{color:var(--txt2)}
 .evol-metricas strong{font-variant-numeric:tabular-nums}
-.evol-compara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2);padding-top:var(--e2);margin-top:var(--e2);border-top:1px solid var(--borda)}
-.evol-compara dd{margin:0;font-weight:var(--p-forte);font-variant-numeric:tabular-nums}
-.evol-compara dt{color:var(--txt2)}
 .evol-ali .abas.grade button{flex-basis:calc((100% - var(--e1))/2)}
 .evol-divisor{border:0;border-top:1px solid var(--borda);margin:var(--e5) 0 var(--e4)}
 .evol-graf [data-a]{cursor:pointer}
-.evol-barra{fill:var(--txt2)}
-.evol-graf [aria-pressed=true] .evol-barra{fill:var(--acao)}
-.evol-graf [data-a]:focus-visible .evol-barra{stroke:var(--foco);stroke-width:2}
+.evol-barra{fill:var(--acao)}
+.evol-metricas .evol-metrica-unica{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:var(--e1);padding:var(--e1) 0}
+.evol-alim-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--e1)}
+.evol-alim-h .evol-alim-data{margin-top:0}
 .evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e1);margin-top:var(--e1)}
 .evol-legenda button{flex:1;min-height:48px;min-width:fit-content;padding:4px var(--e1);border:1px solid var(--borda);border-radius:var(--r-fino);color:var(--txt);background:var(--sup);text-align:left}
 .evol-legenda button[aria-pressed=true]{border-color:var(--acao);background:var(--suave)}
@@ -2476,9 +2474,8 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     ${barras ? "" : `<polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
     ${h.map((p, i) => {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
-      const marca = barras
-        ? `<rect x="${x - larguraBarra / 2}" y="24" width="${larguraBarra}" height="${base - 24}" fill="transparent"/><rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2"/>`
-        : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/>`;
+      if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"><title>${p.tx}</title></rect>`;
+      const marca = `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/>`;
       return `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
     }).join("")}
     ${eixos ? eixos.marcas.map(({ label, pos }, i) => {
@@ -2638,8 +2635,8 @@ function evolMedidas(k, sess) {
     const [, nome, val, texto, un] = ms.find(m => m[0] === c) || ["tempo", "Tempo", x => x.t / 60, v => `${fmtKg(v)} min`, "min"];
     return { k: c, nome, val, un, fmt: v => texto(v).slice(0, -(un.length + 1)) };
   };
-  return ordem.map(medida)
-    .filter(m => sess.some(x => m.val(x) > 0));
+  const medidas = ordem.map(medida).filter(m => sess.some(x => m.val(x) > 0));
+  return medidas.length > 1 ? medidas.filter(m => m.k !== "tempo") : medidas;
 }
 function evolValor(m, sess) {
   const vs = sess.map(m.val).filter(v => v > 0);
@@ -2652,13 +2649,15 @@ function evolMedCards(ms, med, sess) {
   return `<div class="evol-metricas" role="group" aria-label="Métrica do gráfico">${ms.map(m => {
     const nome = m.k === "ritmo" ? "Ritmo médio" : m.k === "vel" ? "Velocidade média"
       : m.nome + " total";
-    return `<button data-a="evolMedida" data-v="${m.k}" aria-pressed="${m === med}"><span class="s">${nome}</span><strong>${evolTexto(m, evolValor(m, sess))}</strong></button>`;
+    const info = `<span class="s">${nome}</span><strong>${evolTexto(m, evolValor(m, sess))}</strong>`;
+    return ms.length === 1 ? `<div class="evol-metrica-unica">${info}</div>`
+      : `<button data-a="evolMedida" data-v="${m.k}" aria-pressed="${m === med}">${info}</button>`;
   }).join("")}</div>`;
 }
 const evolDiaTx = d => d.slice(8) + "/" + d.slice(5, 7);
 const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
-  return grafLinha(h, med.fmt, titulo, false, "evolPonto", T.evolPt ?? -1, {
+  return grafLinha(h, med.fmt, titulo, false, undefined, undefined, {
     ...eixo, precisao: med.un === "km" ? .01 : med.un === "km/h" ? .1 : 1,
     y: evolEixoY(med), valor: med.fmt
   });
@@ -2701,14 +2700,6 @@ function evolRotPeriodo(d, periodo, curto = false) {
   if (periodo === "semanal" && !curto) return evolDiaTx(d) + " a " + evolDiaTx(evolInicio(d, "diario", 6));
   return evolDiaTx(d);
 }
-function evolCorte(fim, atual, anterior, periodo) {
-  if (evolInicio(fim, periodo) !== atual) return null;
-  if (periodo === "semanal") {
-    const dia = (new Date(fim + "T00:00:00Z").getUTCDay() + 6) % 7;
-    return evolInicio(anterior, "diario", dia);
-  }
-  return periodo === "mensal" ? anterior.slice(0, 7) + fim.slice(7) : null;
-}
 function evolPainel(sess, k, periodo) {
   const fim = periodo !== "mensal" && sess.at(-1)?.dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
   const cfg = EVOL_PERIODOS[periodo], periodos = evolPeriodos(periodo, fim, sess[0]?.dia), grupos = new Map();
@@ -2726,22 +2717,15 @@ function evolPainel(sess, k, periodo) {
   const rotulo = (d, curto) => evolRotPeriodo(d, periodo, curto);
   const h = periodos.map(d => ({ d, v: evolValor(med, grupo(d)) })).filter(p => p.v != null)
     .map(p => ({ ...p, tx: `${rotulo(p.d)}: ${evolTexto(med, p.v)}` }));
-  const atual = (h[T.evolPt] || h.at(-1))?.d || periodos.at(-1);
-  const anterior = evolInicio(atual, periodo, -1);
-  const limite = evolCorte(fim, atual, anterior, periodo);
-  const comparaAnterior = periodo !== "mensal" || anterior >= periodos[0];
-  const v = evolValor(med, grupo(atual));
-  const va = comparaAnterior ? evolValor(med, grupo(anterior).filter(x => !limite || x.dia <= limite)) : null;
+  const atual = h.at(-1).d;
   const media = med.k === "ritmo" ? " médio" : med.k === "vel" ? " média" : "";
   const titulo = med.nome + (media || " total") + " por " + cfg.por;
   const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
   const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : undefined,
     marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
-  const compara = (d, valor) => `<div><dt class="s">${rotulo(d)}</dt><dd>${evolTexto(med, valor)}</dd></div>`;
   const detalhe = media && sess.length ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
   return evolMedCards(ms, med, grupo(atual)) + `<div class="card"><h4>${titulo}</h4>${detalhe}
-    ${h.length ? evolGraf(h, med, titulo, eixo) : '<p class="s p2 mt">Sem medidas neste intervalo.</p>'}
-    <dl class="evol-compara">${compara(atual, v)}${comparaAnterior ? compara(anterior, va) : ""}</dl>
+    ${evolGraf(h, med, titulo, eixo)}
   </div>`;
 }
 function evolTreino(k) {
@@ -2847,14 +2831,14 @@ function evolAlimentacao(modo, periodo) {
       <i aria-hidden="true" style="background:${cores[i]}"></i>${nome}<strong>${fmtK(escolhido.valores[i])} g</strong>
     </button>`).join("")}</div>` : "";
   return `<div class="card">
-    <h4>${titulo}</h4><p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>
+    <div class="evol-alim-h"><h4>${titulo}</h4><p class="s evol-alim-data"><span>${escolhido.dia}</span>${macros ? "" : `<strong>${fmtK(escolhido.valores[0])} kcal</strong>`}</p></div>
+    ${legenda}
+    ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
+    <p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>
     <svg class="gl evol-graf" viewBox="0 0 326 166" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
       ${grades}${barras}${datas}
     </svg>
     <p class="s evol-eixo-x">${cfg.eixo}</p>
-    ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
-    <p class="s evol-alim-data"><span>${escolhido.dia}</span>${macros ? "" : `<strong>${fmtK(escolhido.valores[0])} kcal</strong>`}</p>
-    ${legenda}
   </div>`;
 }
 function minhaEvolucao() {
@@ -5695,15 +5679,10 @@ const AC = {
   met(d) { S.sub.progresso = d.v; S.ptG = null; desenhar(); }, exg(d) { S.exG = d.v; S.ptG = null; desenhar(); },
   sem(d) { const i = +d.i; S.semG = S.semG === i ? null : i; desenhar(); },
   pt(d) { S.ptG = +d.i; desenhar(); },
-  evolAtiv(d) { if (ativsUsadas().includes(d.v)) { T.evolK = d.v; T.evolRitmo = T.evolPt = T.evolMedida = null; desenhar(); } },
-  evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolPt = T.evolMedida = null; desenhar(); } },
-  evolVisao(d) { if (Object.hasOwn(EVOL_PERIODOS, d.v)) { T.evolPeriodo = d.v; T.evolPt = null; desenhar(); } },
-  evolMedida(d) { T.evolMedida = d.v; T.evolPt = null; desenhar(); },
-  evolPonto(d) {
-    T.evolPt = +d.i;
-    desenhar();
-    $("[data-a=evolPonto][aria-pressed=true]")?.focus({ preventScroll: true });
-  },
+  evolAtiv(d) { if (ativsUsadas().includes(d.v)) { T.evolK = d.v; T.evolRitmo = T.evolMedida = null; desenhar(); } },
+  evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolMedida = null; desenhar(); } },
+  evolVisao(d) { if (Object.hasOwn(EVOL_PERIODOS, d.v)) { T.evolPeriodo = d.v; desenhar(); } },
+  evolMedida(d) { T.evolMedida = d.v; desenhar(); },
   evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; T.evolAlimPt = null; desenhar(); },
   evolAlimVisao(d) {
     if (!Object.hasOwn(EVOL_PERIODOS, d.v)) return;
