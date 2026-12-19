@@ -403,6 +403,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **19/12/2026 · Tamanho dos cartões de evolução:** Treinos, Calorias e Macros usam o mesmo espaço, com proporção comum de gráfico e cabeçalho dimensionado pela versão mais alta.
 - **19/12/2026 · Linhas de referência nos gráficos:** grade horizontal em todos os gráficos de evolução, com linhas brancas suaves no escuro e contraste no claro.
 - **19/12/2026 · Referências verticais nos gráficos:** cada marca do eixo horizontal tem uma linha vertical discreta, no mesmo estilo da grade horizontal.
+- **19/12/2026 · Marcas do eixo horizontal:** fica um único eixo vertical à esquerda. As datas têm traços curtos ligados à base, sem linhas verticais na área das barras.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

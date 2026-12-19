@@ -2091,13 +2091,15 @@ function resumoTreinoHtml(r) {
 }
 const linhaGradeGraf = (x1, x2, y) => `<line class="graf-grade" x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" aria-hidden="true"/>`;
 const verticalGradeGraf = (x, y1, y2) => `<line class="graf-grade" x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" aria-hidden="true"/>`;
+const marcaEixoGraf = (x, base) => verticalGradeGraf(x, base, base + 5);
 /* gráfico simples da evolução de um exercício */
 function grafEx(h, fmt) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), f = (mx - mn) * .15 || Math.max(1, mx * .1), lo = Math.max(0, mn - f), hi = mx + f;
   const P = h.map((p, i) => [h.length === 1 ? 163 : 24 + i / (h.length - 1) * 278, 120 - (p.v - lo) / (hi - lo) * 96]);
   return `<svg class="gl" viewBox="0 0 326 146" role="img" aria-label="De ${fmt(vs[0])} em ${h[0].d} para ${fmt(vs[vs.length - 1])} em ${h[h.length - 1].d}">
     ${[24, 72, 120].map(y => linhaGradeGraf(24, 302, y)).join("")}
-    ${[...new Set([24, P[0][0], P.at(-1)[0]])].map(x => verticalGradeGraf(x, 24, 120)).join("")}
+    ${verticalGradeGraf(24, 24, 120)}
+    ${[...new Set([P[0][0], P.at(-1)[0]])].map(x => marcaEixoGraf(x, 120)).join("")}
     <polyline points="${P.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--dado)"/>`).join("")}
     <text x="${P[0][0]}" y="142" text-anchor="start">${h[0].d}</text>${h.length > 1 ? `<text x="${P[P.length - 1][0]}" y="142" text-anchor="end">${h[h.length - 1].d}</text>` : ""}</svg>`;
@@ -2294,7 +2296,8 @@ function gCarga() {
   const um = Math.round(u[2] * (1 + u[3] / 30));
   return `${ch}<div class="card"><h2>${x.nome}: ${kgf(u[2])} kg</h2><p class="s p2">Série mais pesada de cada treino, em kg, na ordem dos treinos. A escala começa em ${lo} kg.</p>
     <svg class="gl" viewBox="0 0 326 168" role="group" aria-label="Carga por treino, em kg">${tk.map(k => `${linhaGradeGraf(34, 300, Y(k))}<text x="28" y="${Y(k) + 4}" text-anchor="end">${k}</text>`).join("")}
-      ${[34, ...marcas.map(m => m.x)].map(x => verticalGradeGraf(x, 30, 138)).join("")}
+      ${verticalGradeGraf(34, 30, 138)}
+      ${marcas.map(({ x }) => marcaEixoGraf(x, 138)).join("")}
       <polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${h.map((p, i) => `<g data-a="pt" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${ptTx(p)}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
       <text class="ult" x="${Pt[Pt.length - 1][0]}" y="${Pt[Pt.length - 1][1] - 14}" text-anchor="middle">${kgf(u[2])} kg</text>
@@ -2493,8 +2496,6 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     ${niveis.map((v, i) => `${linhaGradeGraf(esq, dir, Y(v))}
       ${eixos && (i !== 1 || ![lo, hi].some(n => eixos.valor(n) === eixos.valor(v))) ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
     ${verticalGradeGraf(esq, 30, base)}
-    ${(eixos ? eixos.marcas.map(m => X(m.pos)) : [...new Set([Pt[0][0], Pt.at(-1)[0]])])
-      .map(x => verticalGradeGraf(x, 30, base)).join("")}
     ${barras ? "" : `<polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
     ${h.map((p, i) => {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
@@ -2504,9 +2505,9 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     }).join("")}
     ${eixos ? eixos.marcas.map(({ label, pos }, i) => {
       const x = X(pos), y = base + 24 + (i % linhas) * entreRotulos;
-      return `${verticalGradeGraf(x, base, base + 5)}<text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
+      return `${marcaEixoGraf(x, base)}<text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
     }).join("")
-      : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
+      : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `${marcaEixoGraf(Pt[i][0], base)}<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
     ${eixos ? `<p class="s evol-eixo-x">${eixos.x}</p>` : ""}`;
 }
 function gCardio() {
@@ -2845,8 +2846,9 @@ function evolAlimentacao(modo, periodo) {
       const centro = fmtK(meio) === fmtK(lo) || fmtK(meio) === fmtK(max) ? linhaGradeGraf(39, 314, 86.5) : grade(meio, 86.5);
       return grade(max, 35) + centro + grade(lo, 138);
     })();
+  const baseEixoX = baseBarra(pistas ? 2 : 0);
   const datas = dias.map(({ marca }, i) =>
-    `<text x="${43 + (i + .5) * passo}" y="158" text-anchor="middle">${marca}</text>`).join("");
+    `${marcaEixoGraf(X(i), baseEixoX)}<text x="${X(i)}" y="158" text-anchor="middle">${marca}</text>`).join("");
   const legenda = macros ? `<ul class="evol-legenda s" aria-label="Macronutrientes">
     ${nomes.map((nome, i) => `<li><i aria-hidden="true" style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : "";
   const cabecalho = `<h4>${titulo}</h4>
@@ -2855,8 +2857,7 @@ function evolAlimentacao(modo, periodo) {
     <p class="s evol-eixo-y">${macros ? "Macros (g)" : "Calorias (kcal)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>`;
   return `<div class="card evol-graf-card">${evolCabGraf(cabecalho)}
     <svg class="gl evol-graf" viewBox="0 0 326 168" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
-      ${grades}${verticalGradeGraf(39, pistas ? 32 : 35, 138)}
-      ${dias.map((_, i) => verticalGradeGraf(X(i), pistas ? 32 : 35, 138)).join("")}
+      ${grades}${verticalGradeGraf(39, pistas ? 32 : 35, baseEixoX)}
       ${barras}${datas}
     </svg>
     <p class="s evol-eixo-x">${cfg.eixo}</p>
