@@ -666,8 +666,6 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-alim-ponto[aria-pressed=false] .evol-alim-segmento{opacity:.75}
 .evol-alim-ponto[aria-pressed=true] .evol-alim-base,.evol-alim-ponto:focus-visible .evol-alim-base{stroke:var(--foco);stroke-width:2}
 .evol-alim-data{display:flex;justify-content:space-between;gap:var(--e1);margin-top:var(--e1);font-variant-numeric:tabular-nums}
-.evol-dados table{font-size:var(--t-xs);table-layout:fixed}
-.evol-dados td,.evol-dados th{padding:6px 2px;overflow-wrap:anywhere}
 .evol-perfil{--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
 :root[data-tema=escuro] .evol-perfil{--evol-prot:#f87183;--evol-carbo:#60a5fa;--evol-gord:#fbbf24}
 .abas button[aria-pressed=true]{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--acao)}
@@ -2832,10 +2830,6 @@ function evolAlimentacao(modo, periodo) {
     ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
     <p class="s evol-alim-data"><span>${escolhido.dia}</span>${macros ? "" : `<strong>${fmtK(escolhido.valores[0])} kcal</strong>`}</p>
     ${legenda}
-    <details class="evol-dados"><summary>Ver valores por ${cfg.por}</summary><table>
-      <thead><tr><th>${diario ? "Data" : "Período"}</th>${nomes.map(nome => `<th>${nome} (${unidade})</th>`).join("")}</tr></thead>
-      <tbody>${dias.slice().reverse().map(({ dia, valores }) => `<tr><th scope="row">${dia}</th>${valores ? valores.map(v => `<td>${fmtK(v)}</td>`).join("") : `<td colspan="${nomes.length}">Sem dados</td>`}</tr>`).join("")}</tbody>
-    </table></details>
   </div>`;
 }
 function minhaEvolucao() {

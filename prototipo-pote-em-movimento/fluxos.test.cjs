@@ -1994,7 +1994,7 @@ test("Perfil · evolução começa no topo e alterna treinos e alimentação", (
   a.clicar("evolAtiv", { v: "pilates" });
   assert.match(texto(a), /Tempo total por dia[^]*30 min/);
   a.clicar("evolAlim", { v: "macros" });
-  assert.match(texto(a), /Macros por dia[^]*Proteínas \(g\)[^]*Carboidratos \(g\)[^]*Gorduras \(g\)/);
+  assert.match(texto(a), /Macros por dia[^]*Proteínas<strong>3 g[^]*Carboidratos<strong>28 g[^]*Gorduras<strong>0 g/);
   assert.equal(a.rodar('evolPeriodosAlim("diario", "macros").length'), 7);
   assert.equal(a.rodar("JSON.stringify(evolPeriodosAlim('diario', 'macros').at(-1).valores)"), "[3,28,0]");
   assert.equal(a.rodar("evolPeriodosAlim('diario', 'calorias')[0].valores"), null);
@@ -2161,6 +2161,7 @@ test("Perfil · alimentação agrega os quatro períodos pela média dos dias co
   for (const [v, eixo] of [["diario","Últimos 7 dias"],["semanal","Últimas 4 semanas"],["mensal","Meses deste ano"],["anual","Anos"]]) {
     a.clicar("evolAlimVisao", {v});
     assert.ok(texto(a).includes('<p class="s evol-eixo-x">' + eixo + '</p>'));
+    assert.doesNotMatch(texto(a), /Ver valores por/);
   }
   a.clicar("evolAlim", {v:"macros"});
   a.clicar("evolMacro", {v:"prot"});

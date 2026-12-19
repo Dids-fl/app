@@ -395,6 +395,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **18/12/2026 · Dois anos na conta de exemplo:** treinos das sete modalidades, incluindo corrida e caminhada, aparecem no histórico e na evolução. A alimentação de exemplo inclui quatro refeições por dia e pode ser consultada no Perfil. Os registros históricos fictícios não mudam as metas, a sequência nem o pote.
 - **18/12/2026 · Leitura dos gráficos de evolução:** totais de treino usam barras com base zero, ritmo e velocidade usam linhas, e anos em andamento são comparados até a mesma data. Em Alimentação, tocar em um dia mostra os valores exatos e tocar em um macro destaca sua série.
 - **18/12/2026 · Períodos em Alimentação:** os gráficos de calorias e macros agora têm Dia a dia, Semana a semana, Mês a mês e Ano a ano. As visões agrupadas usam a média por dia com registro. Em Treinos, saíram a métrica Sessões e as frases de comparação.
+- **18/12/2026 · Gráficos de alimentação:** removido o link Ver valores dos quatro períodos. Os valores continuam disponíveis ao tocar nas barras.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
