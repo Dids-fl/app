@@ -655,16 +655,8 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-graf [data-a]{cursor:pointer}
 .evol-barra{fill:var(--acao)}
 .evol-metricas .evol-metrica-unica{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:var(--e1);padding:var(--e1) 0}
-.evol-alim-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--e1)}
-.evol-alim-h .evol-alim-data{margin-top:0}
-.evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e1);margin-top:var(--e1)}
-.evol-legenda button{flex:1;min-height:48px;min-width:fit-content;padding:4px var(--e1);border:1px solid var(--borda);border-radius:var(--r-fino);color:var(--txt);background:var(--sup);text-align:left}
-.evol-legenda button[aria-pressed=true]{border-color:var(--acao);background:var(--suave)}
+.evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e1);color:var(--txt2)}
 .evol-legenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-.evol-legenda strong{display:block;padding-left:13px}
-.evol-alim-ponto[aria-pressed=false] .evol-alim-segmento{opacity:.75}
-.evol-alim-ponto[aria-pressed=true] .evol-alim-base,.evol-alim-ponto:focus-visible .evol-alim-base{stroke:var(--foco);stroke-width:2}
-.evol-alim-data{display:flex;justify-content:space-between;gap:var(--e1);margin-top:var(--e1);font-variant-numeric:tabular-nums}
 .evol-perfil{--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
 :root[data-tema=escuro] .evol-perfil{--evol-prot:#f87183;--evol-carbo:#60a5fa;--evol-gord:#fbbf24}
 .abas button[aria-pressed=true]{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--acao)}
@@ -2474,7 +2466,7 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     ${barras ? "" : `<polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
     ${h.map((p, i) => {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
-      if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"><title>${p.tx}</title></rect>`;
+      if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"/>`;
       const marca = `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/>`;
       return `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
     }).join("")}
@@ -2781,25 +2773,20 @@ function evolAlimentacao(modo, periodo) {
   const nomes = macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"];
   const cores = macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"];
   const unidade = macros ? "g" : "kcal", passo = 270 / dias.length, largura = Math.min(40, passo * 0.73);
-  const foco = macros ? EVOL_MACROS.findIndex(([, k]) => k === T.evolMacro) : -1;
-  const serie = valores => foco < 0 ? valores : valores.map((v, j) => j === foco ? v : 0);
   const preenchidos = dias.filter(d => d.valores);
-  const total = v => serie(v).reduce((a, b) => a + b, 0);
+  const total = v => v.reduce((a, b) => a + b, 0);
   const escala = escalaDoGrafico(preenchidos.map(d => total(d.valores)), 1, true);
-  const separa = macros && foco < 0;
-  const escalasMacro = separa ? nomes.map((_, i) => escalaDoGrafico(preenchidos.map(d => d.valores[i]))) : [];
+  const escalasMacro = macros ? nomes.map((_, i) => escalaDoGrafico(preenchidos.map(d => d.valores[i]))) : [];
   const pistas = escalasMacro.some(e => e.ampliada);
-  const ampliada = separa ? pistas : escala.ampliada;
-  const max = separa ? Math.max(1, ...preenchidos.map(d => total(d.valores))) : escala.hi;
-  const indice = dias[T.evolAlimPt]?.valores ? T.evolAlimPt : dias.findLastIndex(d => d.valores);
-  const escolhido = dias[indice];
+  const ampliada = macros ? pistas : escala.ampliada;
+  const max = macros ? Math.max(1, ...preenchidos.map(d => total(d.valores))) : escala.hi;
   const X = i => 43 + (i + .5) * passo;
   const baseBarra = j => pistas ? 56 + j * 40 : 138;
   const Y = (v, j) => {
     const { lo, hi } = pistas ? escalasMacro[j] : escala;
     return baseBarra(j) - (v - lo) / (hi - lo) * (pistas ? 24 : 103);
   };
-  const series = pistas ? [0, 1, 2] : [Math.max(0, foco)];
+  const series = pistas ? [0, 1, 2] : [0];
   const barras = dias.map(({ dia, valores }, i) => {
     if (!valores) return "";
     const x = X(i) - largura / 2;
@@ -2808,17 +2795,14 @@ function evolAlimentacao(modo, periodo) {
     const marcas = ampliada ? series.map(j => {
       const topo = Y(valores[j], j);
       return segmento(topo, baseBarra(j) - topo, j);
-    }).join("") : serie(valores).map((v, j) => {
+    }).join("") : valores.map((v, j) => {
       if (!v) return "";
       const h = v / max * 103;
       y -= h;
       return segmento(y, h, j);
     }).join("");
     const rotulo = valores.map((v, j) => `${nomes[j]} ${fmtK(v)} ${unidade}`).join(", ");
-    return `<g class="evol-alim-ponto" data-a="evolAlimPonto" data-i="${i}" tabindex="0" role="button" aria-pressed="${i === indice}" aria-label="${dia}: ${rotulo}">
-      <rect x="${43 + i * passo}" y="23" width="${passo}" height="123" fill="transparent"/>
-      ${marcas}<line class="evol-alim-base" x1="${x}" x2="${x + largura}" y1="139" y2="139" stroke="${marcas ? "transparent" : cores[Math.max(0, foco)]}"/>
-    </g>`;
+    return `<g role="img" aria-label="${dia}: ${rotulo}">${marcas}</g>`;
   }).join("");
   const grade = (v, y, cor) => `<line x1="39" x2="314" y1="${y}" y2="${y}" stroke="var(--borda)"/>
     <text x="35" y="${y + 3}" text-anchor="end"${cor ? ` style="fill:${cor}"` : ""}>${fmtK(v)}</text>`;
@@ -2826,15 +2810,13 @@ function evolAlimentacao(modo, periodo) {
     : grade(max, 35) + grade(ampliada ? escala.lo : 0, 138);
   const datas = dias.map(({ marca }, i) =>
     `<text x="${43 + (i + .5) * passo}" y="158" text-anchor="middle">${marca}</text>`).join("");
-  const legenda = macros ? `<div class="evol-legenda" role="group" aria-label="Destacar macronutriente">
-    ${EVOL_MACROS.map(([nome, k], i) => `<button class="s" data-a="evolMacro" data-v="${k}" aria-pressed="${foco === i}">
-      <i aria-hidden="true" style="background:${cores[i]}"></i>${nome}<strong>${fmtK(escolhido.valores[i])} g</strong>
-    </button>`).join("")}</div>` : "";
+  const legenda = macros ? `<ul class="evol-legenda s" aria-label="Macronutrientes">
+    ${nomes.map((nome, i) => `<li><i aria-hidden="true" style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : "";
   return `<div class="card">
-    <div class="evol-alim-h"><h4>${titulo}</h4><p class="s evol-alim-data"><span>${escolhido.dia}</span>${macros ? "" : `<strong>${fmtK(escolhido.valores[0])} kcal</strong>`}</p></div>
+    <h4>${titulo}</h4>
     ${legenda}
     ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
-    <p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>
+    <p class="s evol-eixo-y">${macros ? "Macros (g)" : "Calorias (kcal)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>
     <svg class="gl evol-graf" viewBox="0 0 326 166" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
       ${grades}${barras}${datas}
     </svg>
@@ -5683,20 +5665,10 @@ const AC = {
   evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolMedida = null; desenhar(); } },
   evolVisao(d) { if (Object.hasOwn(EVOL_PERIODOS, d.v)) { T.evolPeriodo = d.v; desenhar(); } },
   evolMedida(d) { T.evolMedida = d.v; desenhar(); },
-  evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; T.evolAlimPt = null; desenhar(); },
+  evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; desenhar(); },
   evolAlimVisao(d) {
     if (!Object.hasOwn(EVOL_PERIODOS, d.v)) return;
-    T.evolAlimPeriodo = d.v; T.evolAlimPt = null; desenhar();
-  },
-  evolMacro(d) {
-    if (!EVOL_MACROS.some(([, k]) => k === d.v)) return;
-    T.evolMacro = T.evolMacro === d.v ? null : d.v;
-    desenhar();
-  },
-  evolAlimPonto(d) {
-    T.evolAlimPt = +d.i;
-    desenhar();
-    $("[data-a=evolAlimPonto][aria-pressed=true]")?.focus({ preventScroll: true });
+    T.evolAlimPeriodo = d.v; desenhar();
   },
   histK(d) { S.histK = d.v; T.histN = 20; desenhar(); },
   histAb(d) { T.histAb = T.histAb === d.v ? null : d.v; desenhar(); },

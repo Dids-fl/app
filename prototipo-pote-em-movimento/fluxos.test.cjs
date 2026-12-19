@@ -1995,7 +1995,7 @@ test("Perfil · evolução começa no topo e alterna treinos e alimentação", (
   assert.match(texto(a), /Tempo total por dia[^]*30 min/);
   assert.doesNotMatch(texto(a), /data-v="tempo"/);
   a.clicar("evolAlim", { v: "macros" });
-  assert.match(texto(a), /Macros por dia[^]*Proteínas<strong>3 g[^]*Carboidratos<strong>28 g[^]*Gorduras<strong>0 g/);
+  assert.match(texto(a), /Macros por dia[^]*14\/11: Proteínas 3 g, Carboidratos 28 g, Gorduras 0 g/);
   assert.equal(a.rodar('evolPeriodosAlim("diario", "macros").length'), 7);
   assert.equal(a.rodar("JSON.stringify(evolPeriodosAlim('diario', 'macros').at(-1).valores)"), "[3,28,0]");
   assert.equal(a.rodar("evolPeriodosAlim('diario', 'calorias')[0].valores"), null);
@@ -2131,20 +2131,18 @@ test("Perfil · totais usam barras com zero e o ano anterior usa o mesmo corte d
   assert.doesNotMatch(texto(a), /id="lei"/);
 });
 
-test("Perfil · barras de alimentação atualizam o valor exato e os macros têm destaque reversível", () => {
+test("Perfil · barras de alimentação são estáticas e a legenda identifica as cores", () => {
   const a = novo();
   a.rodar('pratoGuardar({id:"ontem", ref:"almoco", dia:evolInicio(diaLocal(),"diario",-1), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])]}); pratoGuardar({id:"hoje", ref:"almoco", dia:diaLocal(), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[2])]})');
   a.clicar("ir", {v:"perfil"});
-  a.clicar("evolAlimPonto", {i:"5"});
-  assert.match(texto(a), /evol-alim-data"><span>13\/11<\/span><strong>128 kcal/);
+  const svg = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+  assert.match(svg(), /13\/11: Calorias 128 kcal/);
+  assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"|<title>/);
   a.clicar("evolAlim", {v:"macros"});
-  a.clicar("evolAlimPonto", {i:"5"});
-  assert.match(texto(a), /Carboidratos<strong>28 g/);
-  a.clicar("evolMacro", {v:"carbo"});
-  assert.match(texto(a), /evol-eixo-y">Carboidratos \(g\)/);
-  assert.match(texto(a), /data-v="carbo" aria-pressed="true"/);
-  a.clicar("evolMacro", {v:"carbo"});
-  assert.match(texto(a), /evol-eixo-y">Macros \(g\)/);
+  assert.match(texto(a), /aria-label="Macronutrientes"[^]*Proteínas<\/li>[^]*Carboidratos<\/li>[^]*Gorduras<\/li>/);
+  assert.match(svg(), /13\/11: Proteínas 3 g, Carboidratos 28 g/);
+  assert.doesNotMatch(texto(a), /evol-alim-data|data-a="evolMacro"|data-a="evolAlimPonto"/);
+  assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"|<title>/);
 });
 
 test("Perfil · alimentação agrega os quatro períodos pela média dos dias com dados", () => {
@@ -2166,8 +2164,7 @@ test("Perfil · alimentação agrega os quatro períodos pela média dos dias co
     assert.doesNotMatch(html, /Ver valores por/);
   }
   a.clicar("evolAlim", {v:"macros"});
-  a.clicar("evolMacro", {v:"prot"});
-  assert.match(texto(a), /Macros por ano[^]*Média por dia com registro[^]*Proteínas \(g\)/);
+  assert.match(texto(a), /Macros por ano[^]*Média por dia com registro[^]*Macros \(g\)/);
 });
 
 test("Perfil · escala automática amplia diferenças pequenas e mensuráveis nos treinos", () => {
@@ -2201,10 +2198,8 @@ test("Perfil · escala alimentar preserva valores e amplia macros em eixos separ
   assert.match(texto(a), /Macros \(g\)<span class="evol-escala">Escalas por nutriente/);
   assert.equal([...svg().matchAll(/class="evol-alim-segmento"/g)].length, 6);
   assert.doesNotMatch(svg(), /<circle|<polyline|<path/);
-  a.clicar("evolMacro",{v:"prot"});
-  assert.match(texto(a), /Proteínas \(g\)<span class="evol-escala">Escala ampliada/);
-  a.clicar("evolAlimPonto",{i:"4"});
-  assert.match(texto(a), /Proteínas<strong>60 g/);
+  assert.match(svg(), /12\/11: Proteínas 60 g/);
+  assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"/);
 });
 
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
