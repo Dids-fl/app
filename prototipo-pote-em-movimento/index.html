@@ -654,8 +654,18 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-compara dt{color:var(--txt2)}
 .evol-ali .abas.grade button{flex-basis:calc((100% - var(--e1))/2)}
 .evol-divisor{border:0;border-top:1px solid var(--borda);margin:var(--e5) 0 var(--e4)}
-.evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e2)}
+.evol-graf [data-a]{cursor:pointer}
+.evol-barra{fill:var(--txt2)}
+.evol-graf [aria-pressed=true] .evol-barra{fill:var(--acao)}
+.evol-graf [data-a]:focus-visible .evol-barra{stroke:var(--foco);stroke-width:2}
+.evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e1);margin-top:var(--e1)}
+.evol-legenda button{flex:1;min-height:48px;min-width:fit-content;padding:4px var(--e1);border:1px solid var(--borda);border-radius:var(--r-fino);color:var(--txt);background:var(--sup);text-align:left}
+.evol-legenda button[aria-pressed=true]{border-color:var(--acao);background:var(--suave)}
 .evol-legenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.evol-legenda strong{display:block;padding-left:13px}
+.evol-alim-ponto[aria-pressed=false] .evol-alim-segmento{opacity:.75}
+.evol-alim-ponto[aria-pressed=true] .evol-alim-base,.evol-alim-ponto:focus-visible .evol-alim-base{stroke:var(--foco);stroke-width:2}
+.evol-alim-data{display:flex;justify-content:space-between;gap:var(--e1);margin-top:var(--e1);font-variant-numeric:tabular-nums}
 .evol-dados table{font-size:var(--t-xs);table-layout:fixed}
 .evol-dados td,.evol-dados th{padding:6px 2px;overflow-wrap:anywhere}
 .evol-perfil{--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
@@ -2441,11 +2451,13 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const linhas = eixos ? Math.max(1, Math.ceil(eixos.marcas.length * larguraRotulo / (dir - esq))) : 1;
   const entreRotulos = 16;
   const base = 138 - (linhas - 1) * entreRotulos;
-  const lo = Math.max(0, mn - folga), hi = mx + folga;
+  const barras = !!eixos?.barras;
+  const lo = barras ? 0 : Math.max(0, mn - folga), hi = barras ? Math.max(1, mx * 1.08) : mx + folga;
   const Y = v => 30 + (inverte ? v - lo : hi - v) / (hi - lo) * (base - 30);
   const X = p => esq + (dir - esq) * p;
   const Pt = h.map((p, i) => [eixos ? X(eixos.pos(p.d)) : h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
   const niveis = [lo, (lo + hi) / 2, hi].filter((v, i, todos) => !eixos || i !== 1 || ![todos[0], todos[2]].some(n => eixos.valor(n) === eixos.valor(v)));
+  const larguraBarra = barras ? Math.min(48, (dir - esq) / eixos.marcas.length * 0.66) : 0;
   const segmentos = [[]];
   Pt.forEach((p, i) => {
     if (i > 0 && eixos?.liga && !eixos.liga(h[i - 1].d, h[i].d)) segmentos.push([]);
@@ -2455,12 +2467,18 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168" role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}">
     ${niveis.map(v => `<line x1="${esq}" x2="${dir}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--borda)"/>
       ${eixos ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
-    ${eixos ? `<path d="M${esq} 24V${base + 6}H${dir}" fill="none" stroke="var(--borda)"/>` : ""}
-    ${segmentos.map(ps => `<polyline points="${ps.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}
-    ${h.map((p, i) => `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
+    ${eixos ? `<path d="M${esq} 24V${base}H${dir}" fill="none" stroke="var(--borda)"/>` : ""}
+    ${barras ? "" : segmentos.map(ps => `<polyline points="${ps.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}
+    ${h.map((p, i) => {
+      const [x, y] = Pt[i], altura = Math.max(2, base - y);
+      const marca = barras
+        ? `<rect x="${x - larguraBarra / 2}" y="24" width="${larguraBarra}" height="${base - 24}" fill="transparent"/><rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2"/>`
+        : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/>`;
+      return `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
+    }).join("")}
     ${eixos ? eixos.marcas.map(({ label, pos }, i) => {
       const x = X(pos), y = base + 24 + (i % linhas) * entreRotulos;
-      return `<line x1="${x}" x2="${x}" y1="${base + 6}" y2="${base + 10}" stroke="var(--borda)"/><text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
+      return `<line x1="${x}" x2="${x}" y1="${base}" y2="${base + 5}" stroke="var(--borda)"/><text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
     }).join("")
       : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
     ${eixos ? `<p class="s evol-eixo-x">${eixos.x}</p>` : ""}`;
@@ -2637,7 +2655,10 @@ function evolMedCards(ms, med, sess) {
 const evolDiaTx = d => d.slice(8) + "/" + d.slice(5, 7);
 const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
-  return grafLinha(h, med.fmt, titulo, !!med.menor, "evolPonto", T.evolPt ?? -1, { ...eixo, y: evolEixoY(med), valor: med.fmt });
+  const barras = med.k !== "ritmo" && med.k !== "vel";
+  return grafLinha(h, med.fmt, titulo, !!med.menor, "evolPonto", T.evolPt ?? -1, {
+    ...eixo, barras, y: evolEixoY(med), valor: med.fmt
+  });
 }
 const EVOL_PERIODOS = {
   diario: { nome: "Dia a dia", eixo: "Últimos 7 dias", por: "dia", n: 7 },
@@ -2682,12 +2703,13 @@ function evolCorte(fim, atual, anterior, periodo) {
     return { limite: evolInicio(anterior, "diario", dia), nota: "Comparação até o mesmo dia da semana." };
   }
   if (periodo === "mensal") return { limite: anterior.slice(0, 7) + fim.slice(7), nota: `Comparação até o dia ${+fim.slice(8)} de cada mês.` };
-  return { limite: anterior.slice(0, 4) + fim.slice(4), nota: `Comparação até ${evolDiaTx(fim)} de cada ano.` };
+  return {};
 }
 function evolPainel(sess, k, periodo) {
   const cfg = EVOL_PERIODOS[periodo], { fim, periodos } = evolIntervalo(sess, periodo), grupos = new Map();
+  const corteAnual = periodo === "anual" && fim.slice(5) !== "12-31" ? fim.slice(5) : null;
   sess.forEach(x => {
-    if (periodo === "mensal" && x.dia > fim) return;
+    if (periodo === "mensal" && x.dia > fim || corteAnual && x.dia.slice(5) > corteAnual) return;
     const d = evolInicio(x.dia, periodo);
     if (!grupos.has(d)) grupos.set(d, []);
     grupos.get(d).push(x);
@@ -2699,7 +2721,10 @@ function evolPainel(sess, k, periodo) {
   const h = periodos.map(d => ({ d, v: evolValor(med, grupo(d)) })).filter(p => p.v != null)
     .map(p => ({ ...p, tx: `${rotulo(p.d)}: ${evolTexto(med, p.v)}` }));
   const atual = (h[T.evolPt] || h.at(-1))?.d || periodos.at(-1);
-  const anterior = evolInicio(atual, periodo, -1), { limite, nota } = evolCorte(fim, atual, anterior, periodo);
+  const anterior = evolInicio(atual, periodo, -1);
+  const { limite, nota } = periodo === "anual"
+    ? { nota: corteAnual ? `Comparação até ${evolDiaTx(fim)} de cada ano.` : "" }
+    : evolCorte(fim, atual, anterior, periodo);
   const comparaAnterior = periodo !== "mensal" || anterior >= periodos[0];
   const v = evolValor(med, grupo(atual));
   const va = comparaAnterior ? evolValor(med, grupo(anterior).filter(x => !limite || x.dia <= limite)) : null;
@@ -2751,27 +2776,49 @@ function evolAlimentacao(modo, n) {
   if (S.pratoSemKcal) return '<div class="card"><p class="s p2">Os dados nutricionais estão escondidos nas Preferências de calorias.</p></div>';
   const dias = evolDiasAlim(n, modo), macros = modo === "macros", titulo = macros ? "Macros por dia" : "Calorias por dia";
   if (!dias.some(d => d.valores)) return `<div class="card"><h4>${titulo}</h4><p class="s p2 mt">Ainda sem dados nutricionais neste período.</p></div>`;
-  const max = Math.max(1, ...dias.map(d => (d.valores || []).reduce((a, b) => a + b, 0)));
   const nomes = macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"];
   const cores = macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"];
-  const unidade = macros ? "g" : "kcal", passo = 270 / n, largura = Math.min(26, passo * 0.72);
-  const barras = dias.map(({ valores }, i) => {
+  const unidade = macros ? "g" : "kcal", passo = 270 / n, largura = Math.min(26, passo * 0.73);
+  const foco = macros ? EVOL_MACROS.findIndex(([, k]) => k === T.evolMacro) : -1;
+  const serie = valores => foco < 0 ? valores : valores.map((v, j) => j === foco ? v : 0);
+  const max = Math.max(1, ...dias.map(d => serie(d.valores || []).reduce((a, b) => a + b, 0)));
+  const indice = dias[T.evolAlimPt]?.valores ? T.evolAlimPt : dias.findLastIndex(d => d.valores);
+  const escolhido = dias[indice];
+  const barras = dias.map(({ dia, valores }, i) => {
+    if (!valores) return "";
+    const x = 43 + i * passo + (passo - largura) / 2;
     let y = 138;
-    return (valores || []).map((v, j) => {
+    const segmentos = serie(valores).map((v, j) => {
+      if (!v) return "";
       const h = v / max * 103;
       y -= h;
-      return `<rect x="${(43 + i * passo).toFixed(2)}" y="${y.toFixed(2)}" width="${largura.toFixed(2)}" height="${h.toFixed(2)}" fill="${cores[j]}"/>`;
+      return `<rect class="evol-alim-segmento" x="${x}" y="${y}" width="${largura}" height="${h}" fill="${cores[j]}"/>`;
     }).join("");
+    const rotulo = valores.map((v, j) => `${nomes[j]} ${fmtK(v)} ${unidade}`).join(", ");
+    return `<g class="evol-alim-ponto" data-a="evolAlimPonto" data-i="${i}" tabindex="0" role="button" aria-pressed="${i === indice}" aria-label="${dia}: ${rotulo}">
+      <rect x="${43 + i * passo}" y="31" width="${passo}" height="115" fill="transparent"/>
+      ${segmentos}<line class="evol-alim-base" x1="${x}" x2="${x + largura}" y1="139" y2="139" stroke="${segmentos ? "transparent" : cores[Math.max(0, foco)]}"/>
+    </g>`;
   }).join("");
+  const datas = dias.map(({ dia }, i) => {
+    if (n > 7 && ![0, 7, 14, 21, n - 1].includes(i)) return "";
+    return `<text x="${i === n - 1 && n > 7 ? 314 : 43 + (i + .5) * passo}" y="158" text-anchor="${i === n - 1 && n > 7 ? "end" : "middle"}">${dia}</text>`;
+  }).join("");
+  const legenda = macros ? `<div class="evol-legenda" role="group" aria-label="Destacar macronutriente">
+    ${EVOL_MACROS.map(([nome, k], i) => `<button class="s" data-a="evolMacro" data-v="${k}" aria-pressed="${foco === i}">
+      <i aria-hidden="true" style="background:${cores[i]}"></i>${nome}<strong>${fmtK(escolhido.valores[i])} g</strong>
+    </button>`).join("")}</div>` : "";
   return `<div class="card">
-    <h4>${titulo}</h4>
-    <svg class="gl" viewBox="0 0 326 166" role="img" aria-label="${titulo} nos últimos ${n} dias">
+    <h4>${titulo}</h4><p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}</p>
+    <svg class="gl evol-graf" viewBox="0 0 326 166" role="group" aria-label="${titulo} nos últimos ${n} dias">
       <line x1="39" x2="314" y1="138" y2="138" stroke="var(--borda)"/>
       <line x1="39" x2="314" y1="35" y2="35" stroke="var(--borda)"/>
       <text x="35" y="39" text-anchor="end">${fmtK(max)}</text><text x="35" y="142" text-anchor="end">0</text>
-      ${barras}<text x="43" y="158">${dias[0].dia}</text><text x="315" y="158" text-anchor="end">${dias.at(-1).dia}</text>
+      ${barras}${datas}
     </svg>
-    ${macros ? `<ul class="evol-legenda s">${nomes.map((nome, i) => `<li><i style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : ""}
+    <p class="s evol-eixo-x">Últimos ${n} dias</p>
+    <p class="s evol-alim-data"><span>${escolhido.dia}</span>${macros ? "" : `<strong>${fmtK(escolhido.valores[0])} kcal</strong>`}</p>
+    ${legenda}
     <details class="evol-dados"><summary>Ver valores por dia</summary><table>
       <thead><tr><th>Data</th>${nomes.map(nome => `<th>${nome} (${unidade})</th>`).join("")}</tr></thead>
       <tbody>${dias.slice().reverse().map(({ dia, valores }) => `<tr><th scope="row">${dia}</th>${valores ? valores.map(v => `<td>${fmtK(v)}</td>`).join("") : `<td colspan="${nomes.length}">Sem dados</td>`}</tr>`).join("")}</tbody>
@@ -5626,8 +5673,18 @@ const AC = {
     desenhar();
     $("[data-a=evolPonto][aria-pressed=true]")?.focus({ preventScroll: true });
   },
-  evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; desenhar(); },
-  evolDias(d) { T.evolDias = +d.v === 30 ? 30 : 7; desenhar(); },
+  evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; T.evolAlimPt = null; desenhar(); },
+  evolDias(d) { T.evolDias = +d.v === 30 ? 30 : 7; T.evolAlimPt = null; desenhar(); },
+  evolMacro(d) {
+    if (!EVOL_MACROS.some(([, k]) => k === d.v)) return;
+    T.evolMacro = T.evolMacro === d.v ? null : d.v;
+    desenhar();
+  },
+  evolAlimPonto(d) {
+    T.evolAlimPt = +d.i;
+    desenhar();
+    $("[data-a=evolAlimPonto][aria-pressed=true]")?.focus({ preventScroll: true });
+  },
   histK(d) { S.histK = d.v; T.histN = 20; desenhar(); },
   histAb(d) { T.histAb = T.histAb === d.v ? null : d.v; desenhar(); },
   histMais() { T.histN = (T.histN || 20) + 20; desenhar(); },

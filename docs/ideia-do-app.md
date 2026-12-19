@@ -393,6 +393,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **18/12/2026 · Meses em números:** no eixo do gráfico mensal, janeiro a dezembro são rotulados de 1 a 12 em uma linha.
 - **18/12/2026 · Gráficos sem faixa de leitura:** os gráficos de treino deixam de repetir a data e o valor selecionados em uma faixa abaixo do eixo. Os pontos continuam selecionáveis.
 - **18/12/2026 · Dois anos na conta de exemplo:** treinos das sete modalidades, incluindo corrida e caminhada, aparecem no histórico e na evolução. A alimentação de exemplo inclui quatro refeições por dia e pode ser consultada no Perfil. Os registros históricos fictícios não mudam as metas, a sequência nem o pote.
+- **18/12/2026 · Leitura dos gráficos de evolução:** totais de treino usam barras com base zero, ritmo e velocidade usam linhas, e anos em andamento são comparados até a mesma data. Em Alimentação, tocar em um dia mostra os valores exatos e tocar em um macro destaca sua série.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

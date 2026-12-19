@@ -2112,6 +2112,43 @@ test("Demonstração · alimentação tem quatro refeições por dia e mantém e
   igual(a.recarregar(""), 'calRegs().length', 0);
 });
 
+test("Perfil · totais usam barras com zero e o ano anterior usa o mesmo corte do atual", () => {
+  const a = novo();
+  a.rodar('S.novos = [{data:"05/11", dia:"2025-11-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"15/11", dia:"2025-11-15", tipo:"bike", nome:"Pedal", m:90000, t:18000}, {data:"13/11", tipo:"bike", nome:"Pedal", m:8000, t:1200}]');
+  a.clicar("ir", {v:"perfil"});
+  a.clicar("evolAtiv", {v:"bike"});
+  const grafico = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+  assert.match(grafico(), /<polyline/);
+  assert.doesNotMatch(grafico(), /08\/11:|class="evol-barra"/);
+  a.clicar("evolMedida", {v:"sessoes"});
+  assert.match(grafico(), /08\/11: 0[^]*class="evol-barra"/);
+  assert.doesNotMatch(grafico(), /<polyline/);
+  a.clicar("evolVisao", {v:"anual"});
+  a.clicar("evolMedida", {v:"dist"});
+  assert.match(grafico(), /2025: 5,00 km[^]*2026: 8,00 km/);
+  assert.match(texto(a), /2025<\/dt><dd>5,00 km/);
+  a.clicar("evolPonto", {i:"0"});
+  assert.match(texto(a), /Distância total<\/span><strong>5,00 km/);
+  assert.match(texto(a), /Comparação até 14\/11 de cada ano/);
+  assert.doesNotMatch(texto(a), /id="lei"/);
+});
+
+test("Perfil · barras de alimentação atualizam o valor exato e os macros têm destaque reversível", () => {
+  const a = novo();
+  a.rodar('pratoGuardar({id:"ontem", ref:"almoco", dia:evolInicio(diaLocal(),"diario",-1), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])]}); pratoGuardar({id:"hoje", ref:"almoco", dia:diaLocal(), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[2])]})');
+  a.clicar("ir", {v:"perfil"});
+  a.clicar("evolAlimPonto", {i:"5"});
+  assert.match(texto(a), /evol-alim-data"><span>13\/11<\/span><strong>128 kcal/);
+  a.clicar("evolAlim", {v:"macros"});
+  a.clicar("evolAlimPonto", {i:"5"});
+  assert.match(texto(a), /Carboidratos<strong>28 g/);
+  a.clicar("evolMacro", {v:"carbo"});
+  assert.match(texto(a), /evol-eixo-y">Carboidratos \(g\)/);
+  assert.match(texto(a), /data-v="carbo" aria-pressed="true"/);
+  a.clicar("evolMacro", {v:"carbo"});
+  assert.match(texto(a), /evol-eixo-y">Macros \(g\)/);
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
