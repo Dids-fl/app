@@ -1995,15 +1995,14 @@ test("Perfil · evolução começa no topo e alterna treinos e alimentação", (
   assert.match(texto(a), /Tempo total por dia[^]*30 min/);
   a.clicar("evolAlim", { v: "macros" });
   assert.match(texto(a), /Macros por dia[^]*Proteínas \(g\)[^]*Carboidratos \(g\)[^]*Gorduras \(g\)/);
-  const dias = n => a.rodar(`evolDiasAlim(${n}, "macros").length`);
-  assert.equal(dias(7), 7);
-  assert.equal(a.rodar("JSON.stringify(evolDiasAlim(7, 'macros').at(-1).valores)"), "[3,28,0]");
-  assert.equal(a.rodar("evolDiasAlim(7, 'calorias')[0].valores"), null);
-  a.clicar("evolDias", { v: "30" });
-  assert.match(texto(a), /Macros por dia nos últimos 30 dias/);
+  assert.equal(a.rodar('evolPeriodosAlim("diario", "macros").length'), 7);
+  assert.equal(a.rodar("JSON.stringify(evolPeriodosAlim('diario', 'macros').at(-1).valores)"), "[3,28,0]");
+  assert.equal(a.rodar("evolPeriodosAlim('diario', 'calorias')[0].valores"), null);
+  a.clicar("evolAlimVisao", { v: "semanal" });
+  assert.match(texto(a), /Macros por semana, últimas 4 semanas/);
   a.clicar("pratoKcal");
   assert.match(texto(a), /dados nutricionais estão escondidos/);
-  assert.doesNotMatch(texto(a), /Macros por dia nos últimos/);
+  assert.doesNotMatch(texto(a), /Macros por semana, últimas/);
 });
 
 test("Perfil · Dia a dia contém os sete dias e Semana a semana as quatro segundas", () => {
@@ -2022,20 +2021,21 @@ test("Perfil · Dia a dia contém os sete dias e Semana a semana as quatro segun
   assert.match(texto(a), /Ritmo médio por dia[^]*09\/11: 6:00 min\/km/);
   assert.doesNotMatch(texto(a), /5:00 min\/km/);
   a.clicar("evolVisao", { v: "semanal" });
-  assert.match(texto(a), /Sessões por semana[^]*evol-eixo-x">Últimas 4 semanas<\/p>/);
+  assert.match(texto(a), /Ritmo médio por semana[^]*evol-eixo-x">Últimas 4 semanas<\/p>/);
   assert.deepEqual(marcas(), ["19/10", "26/10", "02/11", "09/11"]);
-  assert.match(texto(a), /19\/10 a 25\/10: 1[^]*26\/10 a 01\/11: 0[^]*09\/11 a 15\/11: 1/);
+  assert.match(texto(a), /19\/10 a 25\/10: 5:00 min\/km[^]*09\/11 a 15\/11: 6:00 min\/km/);
   assert.equal(a.rodar('evolInicio("2027-01-01", "semanal")'), "2026-12-28");
-  assert.equal(a.rodar('evolCorte("2027-01-02", "2026-12-28", "2026-12-21", "semanal").limite'), "2026-12-26");
+  assert.equal(a.rodar('evolCorte("2027-01-02", "2026-12-28", "2026-12-21", "semanal")'), "2026-12-26");
 });
 
-test("Perfil · Ano a ano agrupa os registros por ano e inclui o ano sem sessões", () => {
+test("Perfil · Ano a ano agrupa as medidas e mantém o ano sem registros no eixo", () => {
   const a = novo();
   a.rodar('S.novos = [{data:"05/11", dia:"2024-11-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/11", dia:"2026-11-07", tipo:"bike", nome:"Pedal", m:8000, t:1200}]');
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "bike" });
   a.clicar("evolVisao", { v: "anual" });
-  assert.match(texto(a), /Ano a ano[^]*Sessões por ano[^]*2024: 1[^]*2025: 0[^]*2026: 1[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
+  assert.match(texto(a), /Ano a ano[^]*Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
+  assert.doesNotMatch(texto(a), /data-v="sessoes"|2025: 0/);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /Distância total por ano[^]*2024: 5,00 km[^]*2026: 8,00 km[^]*2025<\/dt><dd>Sem dados/);
 });
@@ -2046,12 +2046,13 @@ test("Perfil · cartões de treino trocam a métrica e comparam o mês em andame
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "corrida" });
   assert.match(texto(a), /Ritmo médio[^]*5:00 min\/km/);
-  assert.match(texto(a), /Sessões<\/span><strong>1<\/strong>/);
+  assert.doesNotMatch(texto(a), /data-v="sessoes"/);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /Distância total por dia/);
   a.clicar("evolVisao", { v: "mensal" });
   assert.match(texto(a), /Distância total por mês/);
-  assert.match(texto(a), /evol-compara[^]*novembro 2026<\/dt><dd>5,00 km<\/dd>[^]*outubro 2026<\/dt><dd>4,00 km<\/dd>[^]*Comparação até o dia 14[^]*\+25%/);
+  assert.match(texto(a), /evol-compara[^]*novembro 2026<\/dt><dd>5,00 km<\/dd>[^]*outubro 2026<\/dt><dd>4,00 km<\/dd>/);
+  assert.doesNotMatch(texto(a), /Comparação até|em relação ao período anterior/);
 });
 
 test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas de distância", () => {
@@ -2060,6 +2061,7 @@ test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas 
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "bike" });
   a.clicar("evolVisao", { v: "mensal" });
+  a.clicar("evolMedida", { v: "dist" });
   const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   const meses = [...svg.matchAll(/<text x="[^"]+" y="(\d+)" text-anchor="middle">(\d+)<\/text>/g)];
   assert.deepEqual(meses.map(m => Number(m[2])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
@@ -2067,11 +2069,6 @@ test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas 
   assert.doesNotMatch(texto(a), /id="lei"/);
   assert.equal(a.rodar('evolRotPeriodo("2026-12-01", "mensal", true)'), "12");
   assert.match(texto(a), /evol-eixo-x">Meses deste ano</);
-  assert.match(texto(a), /setembro 2026: 0/);
-  assert.match(texto(a), /novembro 2026: 1/);
-  a.rodar("T.evolPt = 0; desenhar()");
-  assert.match(texto(a), /evol-compara"><div><dt class="s">janeiro 2026<\/dt><dd>0<\/dd><\/div><\/dl>/);
-  a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /outubro 2026: 5,00 km/);
   assert.match(texto(a), /setembro 2026<\/dt><dd>Sem dados<\/dd>/);
   assert.doesNotMatch(texto(a), /novembro 2026: 0[,.]00 km|dezembro 202[56]:/);
@@ -2101,7 +2098,7 @@ test("Demonstração · alimentação tem quatro refeições por dia e mantém e
   igual(a, 'calRegs("2024-11-14").length', 4);
   igual(a, 'calRegs(diaLocal()).length', 4);
   igual(a, 'calRegs("2026-11-15").length', 0);
-  igual(a, 'evolDiasAlim(30, "macros").every(d => d.valores.every(v => v > 0))', true);
+  igual(a, 'evolPeriodosAlim("semanal", "macros").every(d => d.valores.every(v => v > 0))', true);
   igual(a, 'Object.keys(calDados().dias).length', 0);
   a.clicar("ir", { v: "perfil" });
   a.clicar("psAbre", { v: "calorias" });
@@ -2120,16 +2117,16 @@ test("Perfil · totais usam barras com zero e o ano anterior usa o mesmo corte d
   const grafico = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   assert.match(grafico(), /<polyline/);
   assert.doesNotMatch(grafico(), /08\/11:|class="evol-barra"/);
-  a.clicar("evolMedida", {v:"sessoes"});
-  assert.match(grafico(), /08\/11: 0[^]*class="evol-barra"/);
-  assert.doesNotMatch(grafico(), /<polyline/);
+  a.clicar("evolMedida", {v:"dist"});
+  assert.match(grafico(), /13\/11: 8,00 km[^]*class="evol-barra"/);
+  assert.doesNotMatch(grafico(), /08\/11:|<polyline/);
   a.clicar("evolVisao", {v:"anual"});
   a.clicar("evolMedida", {v:"dist"});
   assert.match(grafico(), /2025: 5,00 km[^]*2026: 8,00 km/);
   assert.match(texto(a), /2025<\/dt><dd>5,00 km/);
   a.clicar("evolPonto", {i:"0"});
   assert.match(texto(a), /Distância total<\/span><strong>5,00 km/);
-  assert.match(texto(a), /Comparação até 14\/11 de cada ano/);
+  assert.doesNotMatch(texto(a), /Comparação até|em relação ao período anterior/);
   assert.doesNotMatch(texto(a), /id="lei"/);
 });
 
@@ -2147,6 +2144,27 @@ test("Perfil · barras de alimentação atualizam o valor exato e os macros têm
   assert.match(texto(a), /data-v="carbo" aria-pressed="true"/);
   a.clicar("evolMacro", {v:"carbo"});
   assert.match(texto(a), /evol-eixo-y">Macros \(g\)/);
+});
+
+test("Perfil · alimentação agrega os quatro períodos pela média dos dias com dados", () => {
+  const a = novo();
+  a.rodar('for (const [dia, i] of [["2025-11-05",0],["2025-11-15",3],["2026-11-12",0],["2026-11-14",2]]) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[calItemAvulso(ALIMENTOS[i])]})');
+  const dados = p => JSON.parse(a.rodar('JSON.stringify(evolPeriodosAlim("' + p + '", "calorias"))'));
+  assert.equal(dados("diario").length, 7);
+  assert.deepEqual(dados("diario").at(-1).valores, [159]);
+  assert.equal(dados("semanal").length, 4);
+  assert.deepEqual(dados("semanal").at(-1).valores, [143.5]);
+  assert.deepEqual(dados("mensal").map(m => m.marca), ["1","2","3","4","5","6","7","8","9","10","11"]);
+  assert.deepEqual(dados("anual").map(x => [x.dia, x.valores]), [["2025",[128]],["2026",[143.5]]]);
+  a.clicar("ir", {v:"perfil"});
+  assert.match(texto(a), /Sem medidas de treino neste período/);
+  for (const [v, eixo] of [["diario","Últimos 7 dias"],["semanal","Últimas 4 semanas"],["mensal","Meses deste ano"],["anual","Anos"]]) {
+    a.clicar("evolAlimVisao", {v});
+    assert.ok(texto(a).includes('<p class="s evol-eixo-x">' + eixo + '</p>'));
+  }
+  a.clicar("evolAlim", {v:"macros"});
+  a.clicar("evolMacro", {v:"prot"});
+  assert.match(texto(a), /Macros por ano[^]*Proteínas \(g\)[^]*Média por dia com registro/);
 });
 
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {

@@ -2625,7 +2625,6 @@ function evolSessoes(k) {
     return { dia, t, m, vol, pk };
   }).sort((a, b) => a.dia.localeCompare(b.dia));
 }
-const EVOL_SESSOES = { k: "sessoes", nome: "Sessões", un: "", fmt: fmtKg };
 function evolMedidas(k, sess) {
   const forca = EVOL_F.includes(k), ms = cardioMedidas(k);
   const ordem = forca ? (temPro() && k !== "pilates" ? ["vol", "tempo"] : ["tempo"])
@@ -2635,10 +2634,9 @@ function evolMedidas(k, sess) {
     return { k: c, nome, val, un, fmt: v => texto(v).slice(0, -(un.length + 1)), menor };
   };
   return ordem.map(medida)
-    .filter(m => sess.some(x => m.val(x) > 0)).concat(EVOL_SESSOES);
+    .filter(m => sess.some(x => m.val(x) > 0));
 }
 function evolValor(m, sess) {
-  if (m.k === "sessoes") return sess.length;
   const vs = sess.map(m.val).filter(v => v > 0);
   if (!vs.length) return null;
   const soma = vs.reduce((a, b) => a + b, 0);
@@ -2646,9 +2644,9 @@ function evolValor(m, sess) {
 }
 const evolTexto = (m, v) => v == null ? "Sem dados" : m.fmt(v) + (m.un ? " " + m.un : "");
 function evolMedCards(ms, med, sess) {
-  return `<div class="evol-metricas" role="group" aria-label="Métrica do gráfico">${[ms.at(-1), ...ms.slice(0, -1)].map(m => {
+  return `<div class="evol-metricas" role="group" aria-label="Métrica do gráfico">${ms.map(m => {
     const nome = m.k === "ritmo" ? "Ritmo médio" : m.k === "vel" ? "Velocidade média"
-      : m.nome + (m.k !== "sessoes" ? " total" : "");
+      : m.nome + " total";
     return `<button data-a="evolMedida" data-v="${m.k}" aria-pressed="${m === med}"><span class="s">${nome}</span><strong>${evolTexto(m, evolValor(m, sess))}</strong></button>`;
   }).join("")}</div>`;
 }
@@ -2675,14 +2673,16 @@ function evolInicio(iso, periodo, passo = 0) {
   else d.setUTCDate(dia + passo);
   return d.toISOString().slice(0, 10);
 }
-function evolIntervalo(sess, periodo) {
-  const fim = periodo !== "mensal" && sess.at(-1)?.dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
-  const inicio = evolInicio(sess[0]?.dia || fim, periodo);
-  const atual = evolInicio(fim, periodo);
+function evolPeriodos(periodo, fim, inicio = fim) {
   const cfg = EVOL_PERIODOS[periodo];
-  const n = periodo === "mensal" ? +fim.slice(5, 7) : cfg.n || (+atual.slice(0, 4) - +inicio.slice(0, 4) + 1);
-  const periodos = Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1));
-  return { fim, periodos };
+  const n = periodo === "mensal" ? +fim.slice(5, 7) : cfg.n || (+fim.slice(0, 4) - +inicio.slice(0, 4) + 1);
+  return Array.from({ length: n }, (_, i) => evolInicio(fim, periodo, i - n + 1));
+}
+function evolAbasPeriodo(acao, secao, periodo) {
+  return `<div class="abas evol-periodos mt" role="group" aria-label="Intervalo dos gráficos de ${secao}">
+    ${Object.entries(EVOL_PERIODOS).map(([v, cfg]) =>
+      `<button data-a="${acao}" data-v="${v}" aria-pressed="${v === periodo}">${cfg.nome}</button>`).join("")}
+  </div>`;
 }
 function evolNomeMes(d) {
   return new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" })
@@ -2697,16 +2697,16 @@ function evolRotPeriodo(d, periodo, curto = false) {
   return evolDiaTx(d);
 }
 function evolCorte(fim, atual, anterior, periodo) {
-  if (periodo === "diario" || evolInicio(fim, periodo) !== atual) return {};
+  if (evolInicio(fim, periodo) !== atual) return null;
   if (periodo === "semanal") {
     const dia = (new Date(fim + "T00:00:00Z").getUTCDay() + 6) % 7;
-    return { limite: evolInicio(anterior, "diario", dia), nota: "Comparação até o mesmo dia da semana." };
+    return evolInicio(anterior, "diario", dia);
   }
-  if (periodo === "mensal") return { limite: anterior.slice(0, 7) + fim.slice(7), nota: `Comparação até o dia ${+fim.slice(8)} de cada mês.` };
-  return {};
+  return periodo === "mensal" ? anterior.slice(0, 7) + fim.slice(7) : null;
 }
 function evolPainel(sess, k, periodo) {
-  const cfg = EVOL_PERIODOS[periodo], { fim, periodos } = evolIntervalo(sess, periodo), grupos = new Map();
+  const fim = periodo !== "mensal" && sess.at(-1)?.dia > DATA_TREINO_ISO ? sess.at(-1).dia : DATA_TREINO_ISO;
+  const cfg = EVOL_PERIODOS[periodo], periodos = evolPeriodos(periodo, fim, sess[0]?.dia), grupos = new Map();
   const corteAnual = periodo === "anual" && fim.slice(5) !== "12-31" ? fim.slice(5) : null;
   sess.forEach(x => {
     if (periodo === "mensal" && x.dia > fim || corteAnual && x.dia.slice(5) > corteAnual) return;
@@ -2716,21 +2716,19 @@ function evolPainel(sess, k, periodo) {
   });
   const grupo = d => grupos.get(d) || [];
   const ms = evolMedidas(k, periodos.flatMap(grupo));
-  const med = ms.find(m => m.k === T.evolMedida) || (periodo === "diario" ? ms[0] : ms.at(-1));
+  const med = ms.find(m => m.k === T.evolMedida) || ms[0];
+  if (!med) return '<div class="card"><p class="s p2">Sem medidas de treino neste período.</p></div>';
   const rotulo = (d, curto) => evolRotPeriodo(d, periodo, curto);
   const h = periodos.map(d => ({ d, v: evolValor(med, grupo(d)) })).filter(p => p.v != null)
     .map(p => ({ ...p, tx: `${rotulo(p.d)}: ${evolTexto(med, p.v)}` }));
   const atual = (h[T.evolPt] || h.at(-1))?.d || periodos.at(-1);
   const anterior = evolInicio(atual, periodo, -1);
-  const { limite, nota } = periodo === "anual"
-    ? { nota: corteAnual ? `Comparação até ${evolDiaTx(fim)} de cada ano.` : "" }
-    : evolCorte(fim, atual, anterior, periodo);
+  const limite = evolCorte(fim, atual, anterior, periodo);
   const comparaAnterior = periodo !== "mensal" || anterior >= periodos[0];
   const v = evolValor(med, grupo(atual));
   const va = comparaAnterior ? evolValor(med, grupo(anterior).filter(x => !limite || x.dia <= limite)) : null;
-  const delta = v != null && va > 0 ? Math.round((v / va - 1) * 100) : null;
   const media = med.k === "ritmo" ? " médio" : med.k === "vel" ? " média" : "";
-  const titulo = med.nome + (media || (med.k === "sessoes" ? "" : " total")) + " por " + cfg.por;
+  const titulo = med.nome + (media || " total") + " por " + cfg.por;
   const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
   const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : undefined,
     liga: (a, b) => periodos.indexOf(b) - periodos.indexOf(a) === 1,
@@ -2740,8 +2738,6 @@ function evolPainel(sess, k, periodo) {
   return evolMedCards(ms, med, grupo(atual)) + `<div class="card"><h4>${titulo}</h4>${detalhe}
     ${h.length ? evolGraf(h, med, titulo, eixo) : '<p class="s p2 mt">Sem medidas neste intervalo.</p>'}
     <dl class="evol-compara">${compara(atual, v)}${comparaAnterior ? compara(anterior, va) : ""}</dl>
-    ${nota ? `<p class="s p2 mt">${nota}</p>` : ""}
-    ${delta == null ? "" : `<p class="s p2 mt">${delta > 0 ? "+" : ""}${delta}% em relação ao período anterior.</p>`}
   </div>`;
 }
 function evolTreino(k) {
@@ -2751,34 +2747,52 @@ function evolTreino(k) {
   const sess = modo ? todos.filter(x => x.pk === modo) : todos;
   const controles = tipos.length > 1 ? `<div class="abas" role="group" aria-label="Tipo de corrida ou caminhada">${tipos.map(t =>
     `<button data-a="evolRitmo" data-v="${t}" aria-pressed="${t === modo}">${EVOL_NOME_RITMO[t]}</button>`).join("")}</div>` : "";
-  const abas = `<div class="abas evol-periodos mt" role="group" aria-label="Intervalo dos gráficos de treino">
-    ${Object.entries(EVOL_PERIODOS).map(([v, cfg]) =>
-      `<button data-a="evolVisao" data-v="${v}" aria-pressed="${v === periodo}">${cfg.nome}</button>`).join("")}
-  </div>`;
-  return abas + controles + evolPainel(sess, k, periodo);
+  return evolAbasPeriodo("evolVisao", "treino", periodo) + controles + evolPainel(sess, k, periodo);
 }
 const EVOL_MACROS = [["Proteínas", "prot"], ["Carboidratos", "carbo"], ["Gorduras", "gord"]];
-function evolDiasAlim(n, modo) {
-  const fim = new Date(diaLocal() + "T12:00:00Z");
-  return Array.from({ length: n }, (_, i) => {
-    const data = new Date(fim.getTime() - (n - 1 - i) * 86400000).toISOString().slice(0, 10);
-    const regs = calRegs(data), itens = regs.flatMap(r => r.itens), dia = data.slice(8) + "/" + data.slice(5, 7);
-    if (!itens.length) return { dia, valores: null };
-    if (modo === "calorias") {
-      const conhecidos = regs.flatMap(r => r.itens.filter(x => r.origem !== "descricao" || x.kcal0 > 0));
-      return { dia, valores: conhecidos.length ? [pratoKcal(conhecidos)] : null };
-    }
-    const [c, p, g] = calMacros(itens);
-    return { dia, valores: regs.some(r => r.origem !== "descricao") || c || p || g ? [p, c, g] : null };
+function evolValoresAlim(data, modo) {
+  const regs = calRegs(data), itens = regs.flatMap(r => r.itens);
+  if (!itens.length) return null;
+  if (modo === "calorias") {
+    const conhecidos = regs.flatMap(r => r.itens.filter(x => r.origem !== "descricao" || x.kcal0 > 0));
+    return conhecidos.length ? [pratoKcal(conhecidos)] : null;
+  }
+  const [c, p, g] = calMacros(itens);
+  return regs.some(r => r.origem !== "descricao") || c || p || g ? [p, c, g] : null;
+}
+function evolPeriodosAlim(periodo, modo) {
+  const hoje = diaLocal(), demo = demoHistorico() ? demoInicioHistorico(hoje) : null;
+  const datas = Object.keys(calDados().dias).filter(d => d <= hoje).sort();
+  const inicio = demo && (!datas.length || demo < datas[0]) ? demo : datas[0];
+  const periodos = evolPeriodos(periodo, hoje, inicio), grupos = new Map();
+  const dias = new Set(datas.filter(d => d >= periodos[0]));
+  if (demo) {
+    for (let d = demo > periodos[0] ? demo : periodos[0]; d <= hoje; d = evolInicio(d, "diario", 1)) dias.add(d);
+  }
+  dias.forEach(d => {
+    if (periodo === "anual" && d.slice(5) > hoje.slice(5)) return;
+    const valores = evolValoresAlim(d, modo);
+    if (!valores) return;
+    const chave = evolInicio(d, periodo);
+    const g = grupos.get(chave) || { soma: valores.map(() => 0), dias: 0 };
+    valores.forEach((v, i) => { g.soma[i] += v; });
+    g.dias++;
+    grupos.set(chave, g);
+  });
+  return periodos.map(d => {
+    const g = grupos.get(d);
+    return { dia: evolRotPeriodo(d, periodo), marca: evolRotPeriodo(d, periodo, true),
+      valores: g ? g.soma.map(v => v / g.dias) : null };
   });
 }
-function evolAlimentacao(modo, n) {
+function evolAlimentacao(modo, periodo) {
   if (S.pratoSemKcal) return '<div class="card"><p class="s p2">Os dados nutricionais estão escondidos nas Preferências de calorias.</p></div>';
-  const dias = evolDiasAlim(n, modo), macros = modo === "macros", titulo = macros ? "Macros por dia" : "Calorias por dia";
+  const cfg = EVOL_PERIODOS[periodo], dias = evolPeriodosAlim(periodo, modo), macros = modo === "macros";
+  const diario = periodo === "diario", titulo = (macros ? "Macros" : "Calorias") + " por " + cfg.por;
   if (!dias.some(d => d.valores)) return `<div class="card"><h4>${titulo}</h4><p class="s p2 mt">Ainda sem dados nutricionais neste período.</p></div>`;
   const nomes = macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"];
   const cores = macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"];
-  const unidade = macros ? "g" : "kcal", passo = 270 / n, largura = Math.min(26, passo * 0.73);
+  const unidade = macros ? "g" : "kcal", passo = 270 / dias.length, largura = Math.min(40, passo * 0.73);
   const foco = macros ? EVOL_MACROS.findIndex(([, k]) => k === T.evolMacro) : -1;
   const serie = valores => foco < 0 ? valores : valores.map((v, j) => j === foco ? v : 0);
   const max = Math.max(1, ...dias.map(d => serie(d.valores || []).reduce((a, b) => a + b, 0)));
@@ -2800,34 +2814,33 @@ function evolAlimentacao(modo, n) {
       ${segmentos}<line class="evol-alim-base" x1="${x}" x2="${x + largura}" y1="139" y2="139" stroke="${segmentos ? "transparent" : cores[Math.max(0, foco)]}"/>
     </g>`;
   }).join("");
-  const datas = dias.map(({ dia }, i) => {
-    if (n > 7 && ![0, 7, 14, 21, n - 1].includes(i)) return "";
-    return `<text x="${i === n - 1 && n > 7 ? 314 : 43 + (i + .5) * passo}" y="158" text-anchor="${i === n - 1 && n > 7 ? "end" : "middle"}">${dia}</text>`;
-  }).join("");
+  const datas = dias.map(({ marca }, i) =>
+    `<text x="${43 + (i + .5) * passo}" y="158" text-anchor="middle">${marca}</text>`).join("");
   const legenda = macros ? `<div class="evol-legenda" role="group" aria-label="Destacar macronutriente">
     ${EVOL_MACROS.map(([nome, k], i) => `<button class="s" data-a="evolMacro" data-v="${k}" aria-pressed="${foco === i}">
       <i aria-hidden="true" style="background:${cores[i]}"></i>${nome}<strong>${fmtK(escolhido.valores[i])} g</strong>
     </button>`).join("")}</div>` : "";
   return `<div class="card">
     <h4>${titulo}</h4><p class="s evol-eixo-y">${foco < 0 ? (macros ? "Macros (g)" : "Calorias (kcal)") : nomes[foco] + " (g)"}</p>
-    <svg class="gl evol-graf" viewBox="0 0 326 166" role="group" aria-label="${titulo} nos últimos ${n} dias">
+    <svg class="gl evol-graf" viewBox="0 0 326 166" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
       <line x1="39" x2="314" y1="138" y2="138" stroke="var(--borda)"/>
       <line x1="39" x2="314" y1="35" y2="35" stroke="var(--borda)"/>
       <text x="35" y="39" text-anchor="end">${fmtK(max)}</text><text x="35" y="142" text-anchor="end">0</text>
       ${barras}${datas}
     </svg>
-    <p class="s evol-eixo-x">Últimos ${n} dias</p>
+    <p class="s evol-eixo-x">${cfg.eixo}</p>
+    ${diario ? "" : '<p class="s p2 mt">Média por dia com registro.</p>'}
     <p class="s evol-alim-data"><span>${escolhido.dia}</span>${macros ? "" : `<strong>${fmtK(escolhido.valores[0])} kcal</strong>`}</p>
     ${legenda}
-    <details class="evol-dados"><summary>Ver valores por dia</summary><table>
-      <thead><tr><th>Data</th>${nomes.map(nome => `<th>${nome} (${unidade})</th>`).join("")}</tr></thead>
+    <details class="evol-dados"><summary>Ver valores por ${cfg.por}</summary><table>
+      <thead><tr><th>${diario ? "Data" : "Período"}</th>${nomes.map(nome => `<th>${nome} (${unidade})</th>`).join("")}</tr></thead>
       <tbody>${dias.slice().reverse().map(({ dia, valores }) => `<tr><th scope="row">${dia}</th>${valores ? valores.map(v => `<td>${fmtK(v)}</td>`).join("") : `<td colspan="${nomes.length}">Sem dados</td>`}</tr>`).join("")}</tbody>
     </table></details>
   </div>`;
 }
 function minhaEvolucao() {
   const ks = ativsUsadas(), k = ks.includes(T.evolK) ? T.evolK : ks[0];
-  const modo = T.evolAlim === "macros" ? "macros" : "calorias", n = T.evolDias === 30 ? 30 : 7;
+  const modo = T.evolAlim === "macros" ? "macros" : "calorias", periodo = T.evolAlimPeriodo || "diario";
   return `<section class="evol-perfil" aria-labelledby="evol-t">
     <h2 id="evol-t">Minha evolução</h2>
     <section aria-labelledby="evol-treinos"><h3 id="evol-treinos">Treinos</h3>
@@ -2836,9 +2849,8 @@ function minhaEvolucao() {
     </section>
     <section class="evol-ali" aria-labelledby="evol-ali"><h3 id="evol-ali">Alimentação</h3>
       ${evolSeletor("evolAlim", "Gráfico de alimentação", [["calorias", "Calorias ao longo do tempo", I.calorias], ["macros", "Macros ao longo do tempo", I.progresso]], modo)}
-      ${S.pratoSemKcal ? "" : `<div class="abas" role="group" aria-label="Período">${[7, 30].map(d =>
-        `<button data-a="evolDias" data-v="${d}" aria-pressed="${d === n}">${d} dias</button>`).join("")}</div>`}
-      ${evolAlimentacao(modo, n)}
+      ${S.pratoSemKcal ? "" : evolAbasPeriodo("evolAlimVisao", "alimentação", periodo)}
+      ${evolAlimentacao(modo, periodo)}
     </section>
   </section>`;
 }
@@ -5674,7 +5686,10 @@ const AC = {
     $("[data-a=evolPonto][aria-pressed=true]")?.focus({ preventScroll: true });
   },
   evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; T.evolAlimPt = null; desenhar(); },
-  evolDias(d) { T.evolDias = +d.v === 30 ? 30 : 7; T.evolAlimPt = null; desenhar(); },
+  evolAlimVisao(d) {
+    if (!Object.hasOwn(EVOL_PERIODOS, d.v)) return;
+    T.evolAlimPeriodo = d.v; T.evolAlimPt = null; desenhar();
+  },
   evolMacro(d) {
     if (!EVOL_MACROS.some(([, k]) => k === d.v)) return;
     T.evolMacro = T.evolMacro === d.v ? null : d.v;
