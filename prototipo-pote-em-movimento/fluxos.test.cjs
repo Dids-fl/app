@@ -2750,7 +2750,7 @@ test("Calendário · teste grátis, renovação, troca e cancelamento seguem as 
   a = vaiPara(ap, meioDia(2027, 1, 9)); igual(a, "renova()", "08/02/2027");
   a.clicar("cancelOk"); a.rodar("salvar()"); assert.match(a.rodar("acessoTx()"), /continua até 08\/02\/2027/);
   a = vaiPara(ap, meioDia(2027, 3, 1)); assert.match(a.rodar("acessoTx()"), /terminou em 08\/02\/2027/);
-  a.clicar("reativar"); igual(a, "renova()", "01/04/2027");
+  a.clicar("reativar"); a.clicar("reativarOk"); igual(a, "renova()", "01/04/2027");
 });
 
 test("Calendário · conta criada no dia fixo passa para o dia real do cadastro", () => {
@@ -2787,4 +2787,53 @@ test("Calendário · na última semana do mês, quem não repete as metas pode e
   assert.doesNotMatch(texto(a), /Escolher as metas/);
   a = vaiPara(ap, meioDia(2026, 12, 22)); assert.match(texto(a), /Dezembro termina neste domingo[^]*data-a="refazer"[^]*metas de janeiro/);
   a.clicar("refazer"); igual(a, "S.q.modo", "prox");
+});
+
+/* ---------- cancelamento: depois do fim do acesso, o pote para ---------- */
+function cancelada(extra = "") {   // conta de 01/12, paga; cancela em 02/12 e o acesso vai até 01/01
+  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.pagoDe = '2026-12-01'; S.tela = 'inicio'; " + extra);
+  treinar(a); a.clicar("cancelar"); assert.match(modal(a), /o pote para de encher/);
+  a.clicar("cancelOk"); a.rodar("salvar()");
+  return [a, ap];
+}
+test("Cancelamento · enquanto o acesso pago vale, o pote continua enchendo", () => {
+  let [a, ap] = cancelada();
+  igual(a, "S.cancelAte", "2027-01-01");
+  a = vaiPara(ap, meioDia(2026, 12, 29)); igual(a, "semAcesso()", false);
+  treinar(a); assert.ok(a.rodar("pote()") > 0); assert.doesNotMatch(texto(a), /pote está parado/);
+});
+test("Cancelamento · depois do fim, o treino conta para a meta e a sequência, sem valor no pote", () => {
+  let [a, ap] = cancelada();
+  a = vaiPara(ap, meioDia(2027, 1, 5)); igual(a, "semAcesso()", true); igual(a, "proxValor()", 0);
+  assert.match(texto(a), /O pote está parado[^]*terminou em 01\/01\/2027[^]*data-a="reativar"/);
+  assert.match(a.rodar('registraTreino("A", "gym", S.ong)'), /O pote está parado até você reativar/);
+  a.rodar("desenhar(true); salvar()");
+  igual(a, "pote()", 0); igual(a, "nivelPote()", 0); igual(a, "semN()", 1); igual(a, "lancs().length", 0);
+  assert.match(texto(a), /fala-treino[^]*O pote está parado/); assert.doesNotMatch(texto(a), /teto do mês/);
+  assert.match(a.rodar("histMotivo(historico()[0])"), /Plano encerrado/);
+  a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
+  assert.match(texto(a), /O pote está parado/); assert.match(texto(a), /ao reativar/); assert.match(texto(a), /Meses anteriores/);
+  a.rodar("T.ps = 'plano'; desenhar(true)"); assert.match(texto(a), /terminou em 01\/01\/2027/); assert.match(texto(a), /Reativar o plano/);
+});
+test("Cancelamento · reativar confirma o preço, renova a partir de hoje e o pote volta", () => {
+  let [a, ap] = cancelada();
+  a = vaiPara(ap, meioDia(2027, 1, 5)); treinar(a);
+  a.clicar("reativar"); assert.match(modal(a), /29,90[^]*a partir de hoje/); igual(a, "semAcesso()", true);
+  a.clicar("reativarOk"); igual(a, "semAcesso()", false); igual(a, "renova()", "05/02/2027");
+  igual(a, "pote()", 0);   // o treino feito sem plano não ganha valor depois
+  a = vaiPara(ap, meioDia(2027, 1, 6)); treinar(a); igual(a, "lancs().length", 1); assert.ok(a.rodar("pote()") > 0);
+});
+test("Cancelamento · troca agendada entra ao reativar, e escolher outro plano também reativa", () => {
+  let [a, ap] = cancelada("S.troca = { plano: 'basico', ciclo: 'mensal' };");
+  a = vaiPara(ap, meioDia(2027, 1, 5)); igual(a, "S.plano", "pro");
+  a.clicar("reativar"); assert.match(modal(a), /Básico mensal[^]*19,90/); a.clicar("reativarOk");
+  igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "05/02/2027");
+  [a, ap] = cancelada(); a = vaiPara(ap, meioDia(2027, 1, 5));
+  a.clicar("planos"); a.clicar("plSel", { v: "solidario" }); a.clicar("plTroca"); assert.match(modal(a), /39,90[^]*a partir de hoje/);
+  a.clicar("plTrocaOk"); igual(a, "S.plano", "solidario"); igual(a, "semAcesso()", false); igual(a, "S.cancel", false);
+});
+test("Cancelamento · no teste grátis, o pote para quando o teste acaba", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.testeAte = Date.now() + 7 * 86400000");
+  a.clicar("cancelOk"); a.rodar("salvar()"); igual(a, "semAcesso()", false);
+  a = vaiPara(ap, meioDia(2026, 12, 9)); igual(a, "semAcesso()", true); treinar(a); igual(a, "pote()", 0);
 });

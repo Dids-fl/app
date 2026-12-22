@@ -1226,7 +1226,9 @@ const renovaIso = () => {
   return mesMais(base, n * passo);
 };
 const renova = () => dataBr(S.cancel && S.cancelAte ? S.cancelAte : renovaIso());
-const acessoTx = () => S.cancel && S.cancelAte && S.cancelAte <= DATA_TREINO_ISO ? `O acesso pago terminou em ${renova()}.` : `O acesso continua até ${renova()}.`;
+/* quem cancelou continua usando o app depois do fim do acesso pago, mas o pote para de encher até reativar */
+const semAcesso = () => !!S.ob && !!S.cancel && !!S.cancelAte && S.cancelAte <= DATA_TREINO_ISO && !emTeste();
+const acessoTx = () => semAcesso() ? `O acesso terminou em ${renova()}.` : `O acesso continua até ${renova()}.`;
 const ONGS = {
   patas: { nome: "Patas Felizes", para: "para a Patas Felizes", causa: "Causa animal", faz: "Resgata, trata e encaminha para adoção cães e gatos abandonados." },
   prato: { nome: "Prato Cheio", para: "para o Prato Cheio", causa: "Combate à fome", faz: "Distribui refeições e cestas básicas para famílias em situação de fome." },
@@ -1537,9 +1539,11 @@ const metaSem = () => metasAtuais().g + metasAtuais().r + modsTot(), nMes = () =
 const emTeste = () => S.testeAte !== null && Date.now() < S.testeAte;
 const TESTE_SEM_VALOR = "No teste grátis, o treino conta para a meta e o pote fica igual.";
 const TETO_SEM_VALOR = "O treino conta para a meta. O pote já atingiu o teto do mês.";
+const ACESSO_SEM_VALOR = "O treino conta para a meta. O pote está parado até você reativar o plano.";
+const semValorTx = () => semAcesso() ? ACESSO_SEM_VALOR : TETO_SEM_VALOR;
 const centavosAte = k => Math.round(TETO() * 100 * k / Math.max(1, nMes()));
 const parcelaEmCentavos = k => centavosAte(k) - centavosAte(k - 1);
-const novosComLancamento = () => novosMes().filter(n => !n.teste && !n.extra && !n.manual);
+const novosComLancamento = () => novosMes().filter(n => !n.teste && !n.extra && !n.manual && !n.semAcesso);
 const exemplosDoPote = () => S.contaExemplo ? FEITOS : [];
 const centavosAntigos = i => i < nMes() ? parcelaEmCentavos(i + 1) : 0;
 function fixarLancamentos() {
@@ -1563,7 +1567,7 @@ const lancamentosDoMes = () => exemplosDoPote().map((f, i) => ({
 })));
 const lancs = () => lancamentosDoMes().filter(l => l.centavos > 0).map(l => ({ ...l, v: l.centavos / 100 }));
 /* quanto o pote está cheio (0 a 1): treinos do mês que contaram para a meta, sobre a meta do mês */
-const nivelPote = () => Math.min(1, (exemplosDoPote().length + novosMes().filter(n => !n.extra && !n.parcial && !n.emPausa).length) / Math.max(1, nMes()));
+const nivelPote = () => Math.min(1, (exemplosDoPote().length + novosMes().filter(n => !n.extra && !n.parcial && !n.emPausa && !n.semAcesso).length) / Math.max(1, nMes()));
 const pote = k => lancamentosDoMes().reduce((a, l) => a + (!k || l.ong === k ? l.centavos : 0), 0) / 100;
 const feitosSem = (tipo, extras = true) => exSem(tipo) + novosSem().filter(n => n.tipo === tipo && (extras || !n.extra)).length;
 const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
@@ -1609,6 +1613,7 @@ const seqAnt = () => S.contaExemplo ? (P().prot ? 5 : 0) : semHist().reduce((a, 
 const seq = () => seqAnt() + (S.ob && !S.pausa && semN() >= metaSemAtual() && metaSemAtual() > 0 ? 1 : 0);
 const ptsSem = () => 50 * (exSem() + novosSem().filter(n => !n.extra).length);
 const proxValor = () => {
+  if (semAcesso()) return 0;
   const lancamentos = lancamentosDoMes();
   const saldo = lancamentos.reduce((a, l) => a + l.centavos, 0);
   const disponivel = Math.max(0, Math.round(TETO() * 100) - saldo);
@@ -1617,8 +1622,9 @@ const proxValor = () => {
 const ongDoTreino = treino => treino?.ong || S.ong;
 const metaDaAtivCumprida = k => ativFeitas(k) >= ativMeta(k);
 const META_ATIV_CUMPRIDA = "A meta da modalidade já foi atingida.";
-function impactoDoTreino(teste, valor, ong, metaCumprida) {
+function impactoDoTreino(teste, valor, ong, metaCumprida, parado = semAcesso()) {
   const impacto = teste ? (metaCumprida ? "O pote fica igual no teste grátis." : TESTE_SEM_VALOR)
+    : parado ? (metaCumprida ? "O pote está parado até você reativar o plano." : ACESSO_SEM_VALOR)
     : valor === 0 ? (metaCumprida ? "O pote já atingiu o teto do mês." : TETO_SEM_VALOR)
     : `${brl(valor)} ${ONGS[ong].para}.`;
   return metaCumprida ? `${META_ATIV_CUMPRIDA} ${impacto}` : impacto;
@@ -1643,8 +1649,8 @@ function registraTreino(nome, tipo, ong, teste = emTeste(), medicao = {}) {
   fixarLancamentos();
   const valor = teste ? 0 : proxValor(), metaCumprida = metaDaAtivCumprida(k);
   S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo, ong, teste, emPausa: !!S.pausa,
-    centavos: Math.round(valor * 100), ...medicao });
-  S.ultimoTreino = { nome, valor, ong, teste, metaCumprida };
+    centavos: Math.round(valor * 100), ...(semAcesso() ? { semAcesso: true } : {}), ...medicao });
+  S.ultimoTreino = { nome, valor, ong, teste, metaCumprida, semAcesso: semAcesso() };
   return `Treino registrado. ${impactoDoTreino(teste, valor, ong, metaCumprida)}`;
 }
 const temPro = () => S.plano !== "basico";
@@ -2027,7 +2033,7 @@ const sub = (k, ops) => `<div class="abas${ops.length > 4 ? " muitas" : ""}" rol
 const ORDEM_PLANO = { basico: 0, pro: 1, solidario: 2 };
 const sobe = plano => ORDEM_PLANO[plano] > ORDEM_PLANO[S.plano];
 const planosOrigem = () => S.planosDe === "progresso" ? "progresso" : "perfil";
-const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo} em ${emTeste() ? fimTeste() : renova()}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
+const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}${semAcesso() ? "" : ` em ${emTeste() ? fimTeste() : renova()}`}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
 const V = {
   inicio() {
     const ch = semN() >= metaSemAtual(), f = gymHoje();
@@ -2037,7 +2043,7 @@ const V = {
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     <ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>
     ${falaPosTreino()}
-    ${semTreinos() ? primeiroTreinoCard() : hojeCard()}${pedeMetas()}
+    ${semTreinos() ? primeiroTreinoCard() : hojeCard()}${potePara()}${pedeMetas()}
     <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
     ${semanaLista()}`;
   },
@@ -2281,7 +2287,7 @@ const rMeta = (t, m) => {
   const tempo = tempoNoModo(k, t);
   if (!S.run || !S.run.vale) return `<p class="s p2">${S.run && S.run.extra ? `${cExtra(k)}. Se atingir ${cMinTx(k)}, esta sessão entra no histórico como extra.` : ""}</p>`;
   if (ritmoImpossivel(k, t, m) && m >= C.min) return `<p class="s aviso" role="note">${RITMO_IMPOSSIVEL} A sessão só conta com um ritmo possível.</p>`;
-  return cConta(k, t, m) ? `<p class="est co">${I.certo}${emTeste() ? TESTE_SEM_VALOR : proxValor() === 0 ? TETO_SEM_VALOR : `Já conta na semana: ${brl(proxValor())} ${ONGS[ongDoTreino(S.run)].para}`}</p>`
+  return cConta(k, t, m) ? `<p class="est co">${I.certo}${emTeste() ? TESTE_SEM_VALOR : proxValor() === 0 ? semValorTx() : `Já conta na semana: ${brl(proxValor())} ${ONGS[ongDoTreino(S.run)].para}`}</p>`
     : `<p class="s"><b>${C.tempo ? Math.ceil((C.min - tempo) / 60) + " min" : k === "natacao" ? Math.ceil(C.min - m) + " m" : km2(C.min - m) + " km"}</b> para contar na semana</p><div class="meter" aria-hidden="true"><i style="width:${(C.tempo ? tempo : m) / C.min * 100}%"></i></div>`;
 };
 const ROTA = "M40 150C20 110 30 60 80 44S170 20 214 40 300 46 318 90 290 156 240 168 150 176 104 170 56 176 40 150z";
@@ -2487,7 +2493,7 @@ const dadosDoTreino = l => l.modo === "piscina" ? "Piscinas registradas." : l.mo
 const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
 const histMotivo = h => h.demo ? "Sessão fictícia da demonstração." : h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
   : h.extra ? "Sessão extra: esta atividade já tinha sido feita no dia." : h.manual ? "Registrado depois: conta para a meta, sem valor no pote."
-  : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : h.v > 0 ? `Contou para a meta e separou ${brl(h.v)} para a ONG.` : "Contou para a meta.";
+  : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.semAcesso ? "Plano encerrado: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : h.v > 0 ? `Contou para a meta e separou ${brl(h.v)} para a ONG.` : "Contou para a meta.";
 function gHist() {
   const todos = historico();
   if (!todos.length) return `<div class="card"><h2>Ainda sem treinos</h2><p class="mt">Cada treino feito ou registrado aparece aqui, com a data e o que valeu.</p></div>`;
@@ -2665,6 +2671,7 @@ function mesesAnteriores() {
   const L = Object.entries(M).sort((a, b) => b[0].localeCompare(a[0]));
   return L.length ? `<section class="card mt2" aria-labelledby="mant"><h2 id="mant">Meses anteriores</h2><ul class="cmp mt">${L.map(([m, c]) => `<li><span class="nm"><b>${cap(MESES[+m.slice(5) - 1])}</b><small>${m.slice(0, 4)}</small></span><span class="r"><b>${brl(c / 100)}</b></span></li>`).join("")}</ul></section>` : "";
 }
+const potePara = () => semAcesso() ? `<div class="nota mt"><b>O pote está parado.</b> ${acessoTx()} Seus treinos continuam contando para a meta.<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : "";
 const pedeMetas = () => !S.fixo && !S.contaExemplo && dataCurta(DOMINGO) === FECHA ? `<p class="nota mt">${I.info} ${cap(MES_N)} termina neste domingo. <button class="lk" data-a="refazer">Escolher as metas de ${MES_P}</button></p>` : "";
 function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
@@ -2672,8 +2679,8 @@ function seuPote() {
   return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">${cap(MES_N)}</h2>
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
-      <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${(v => `<p class="s p2">${v > 0 ? `${emTeste() ? "Depois do teste, cada treino da meta separa" : "O próximo treino da meta separa"} <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
-      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Separado", "", "Separado: feito"] : ["", I.vazio, "Separado", q, `Separado: aguardando, ${q}`], ["", I.vazio, "Conferência", FECHA, `Conferência em ${FECHA}: ainda não feita`], ["", I.vazio, "Repasse", MES_P, `Repasse em ${MES_P}: ainda não feito`]])(emTeste() ? "depois do teste" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
+      <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${semAcesso() ? potePara() : (v => `<p class="s p2">${v > 0 ? `${emTeste() ? "Depois do teste, cada treino da meta separa" : "O próximo treino da meta separa"} <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
+      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Separado", "", "Separado: feito"] : ["", I.vazio, "Separado", q, `Separado: aguardando, ${q}`], ["", I.vazio, "Conferência", FECHA, `Conferência em ${FECHA}: ainda não feita`], ["", I.vazio, "Repasse", MES_P, `Repasse em ${MES_P}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
     ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino separou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
@@ -3048,7 +3055,7 @@ function perfil() {
     plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="s p2">No protótipo, nenhuma cobrança é feita.</p><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
-    <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">Reativar renovação</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
+    <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
     metas: () => `<p class="mt">${cap(MES_N)}: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você se cadastrou em ${dataCurta(S.cadastro)}: até ${dataCurta(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, `treinos de academia em ${MES_N}`)}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>
@@ -3078,7 +3085,7 @@ function perfil() {
   <div class="painel">
     ${pc("impacto", I.potinho, brl(pote()), `No pote em ${MES_N}`, " pote")}
     ${pc("metas", I.meta, nMeta, nMeta === 1 ? "Treino por semana" : "Treinos por semana")}
-    ${pc("plano", IC_PLANO, p.nome, S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Renova em ${renova()}`)}
+    ${pc("plano", IC_PLANO, p.nome, semAcesso() ? `Terminou em ${renova()}` : S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Renova em ${renova()}`)}
     ${pc("time", IC_ONG, ONGS[S.ong].nome, "ONG (seu time)")}
     ${pc("pausa", IC_PAUSA, S.pausa ? "Ligada" : "Desligada", "Pausa", S.pausa ? " liga" : "")}
     ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
@@ -3128,7 +3135,7 @@ function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano), ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo), meta = qTot(ob ? S.q : S.prox);
   const igual = !ob && sel === S.plano && ci === S.ciclo, x = PLANOS[sel];
   const preco = precoPlano(x, ci);
-  const vigenciaAtual = emTeste() ? ` Teste grátis até ${fimTeste()}.` : ` Renovação em ${renova()}.`;
+  const vigenciaAtual = emTeste() ? ` Teste grátis até ${fimTeste()}.` : semAcesso() ? ` ${acessoTx()}` : ` Renovação em ${renova()}.`;
   const vigencia = sobe(sel)
     ? emTeste() ? ` Os recursos do ${x.nome} liberam na hora. O teste grátis continua até ${fimTeste()}, quando começa a cobrança.`
       : ` Os recursos do ${x.nome} liberam na hora.`
@@ -4868,7 +4875,7 @@ function falaPosTreino() {
       ? `Encerramos <b>${nome}</b>. ${esc(treino.motivo)}`
       : treino.manual ? `Anotei <b>${nome}</b>. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.${S.pausa ? " Com a pausa ligada, a sequência fica parada." : ""}`
       : treino.extra ? `Registrei <b>${nome}</b> como sessão ${treino.parcial ? "parcial" : "extra"}.${treino.fora ? " Hoje não estava combinado para essa atividade." : ""} A meta e o pote ficam iguais.`
-      : treino.teste || treino.valor === 0 || treino.metaCumprida ? `Registrei <b>${nome}</b>. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida)}`
+      : treino.teste || treino.valor === 0 || treino.metaCumprida ? `Registrei <b>${nome}</b>. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida, !!treino.semAcesso)}`
       : `Registrei <b>${nome}</b> e separei <b>${brl(treino.valor)}</b> ${ONGS[treino.ong].para}.`}</p>
   </div>`;
 }
@@ -5669,7 +5676,7 @@ const AC = {
   potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir(`Pote de ${MES_N}`, `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
-      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
+      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
   irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
   irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto" }); },
   finalizar() {
@@ -5838,7 +5845,7 @@ const AC = {
     if (k === "corrida") medicao.pk = tipoDaSessao();
     if (!C.tempo) medicao.m = Math.round(m);
     T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial, medicao };
-    const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? TETO_SEM_VALOR : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
+    const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? semValorTx() : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
     abrir(`Finalizar ${k === "corrida" ? `a ${tipoDaSessao()}` : C.nome.toLowerCase()}?`, `
       <p class="mt">${medida}. ${msg}</p>
       ${outro ? `<p class="s p2 mt">Também há dados em ${outro[1]}. O registro guarda a medição do modo escolhido.</p><button class="btn b2 mt" data-a="runReverModo" data-v="${outro[0]}">Rever ${outro[1]}</button>`
@@ -5917,6 +5924,7 @@ const AC = {
   ciclo(d) { if (S.q) S.q.ciclo = d.v; else S.cicloSel = d.v; desenhar(); },
   plTroca() {
     const x = PLANOS[S.planoSel], ciclo = S.cicloSel;
+    if (semAcesso()) return confirmar(`Voltar com o ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos. Este protótipo não faz cobranças.`, "plTrocaOk", "Reativar");
     if (sobe(S.planoSel)) return confirmar(`Mudar para ${x.nome} ${ciclo} agora?`, `Os recursos do ${x.nome} liberam na hora. ${emTeste() ? `O teste grátis continua até ${fimTeste()}; depois, <b>${precoPlano(x, ciclo)}</b>.` : `<b>${precoPlano(x, ciclo)}</b>, com a diferença deste mês cobrada na loja.`} O pote de ${MES_N} fica igual. Este protótipo não faz cobranças.`, "plTrocaOk", "Mudar agora");
     confirmar(`Trocar para ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b> ${emTeste() ? `a partir do fim do teste grátis, em ${fimTeste()}` : `na renovação, em ${renova()}`}. Até lá, continua o ${P().nome}. O pote de ${MES_N} fica igual. Este protótipo não faz cobranças.`, "plTrocaOk", "Confirmar troca");
   },
@@ -5933,6 +5941,7 @@ const AC = {
     dizer("Troca agendada cancelada. Plano atual mantido.");
   },
   plTrocaOk() {
+    if (semAcesso()) { S.troca = { plano: S.planoSel, ciclo: S.cicloSel }; S.tela = planosOrigem(); return AC.reativarOk(); }
     fechaE();
     if (sobe(S.planoSel)) { fixarLancamentos(); S.plano = S.planoSel; S.ciclo = S.cicloSel; S.troca = null; S.tela = planosOrigem(); desenhar(true); dizer(`Agora você está no ${P().nome}. Os recursos novos já estão liberados.`); return; }
     S.troca = S.planoSel === S.plano && S.cicloSel === S.ciclo ? null : { plano: S.planoSel, ciclo: S.cicloSel }; S.tela = planosOrigem(); desenhar(true); dizer("Troca agendada");
@@ -5940,10 +5949,20 @@ const AC = {
   restaurar() { abrir("Restaurar compra", `<p class="mt">No app real, procura na loja uma assinatura já paga nesta conta.</p>${FECHAR}`); },
   cancelar() {
     const acesso = emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx();
-    confirmar("Cancelar a renovação?", `${acesso}${emTeste() ? "" : " O saldo da ONG é preservado."} No protótipo, nada muda na loja de aplicativos.`, "cancelOk", "Confirmar cancelamento", true);
+    confirmar("Cancelar a renovação?", `${acesso}${emTeste() ? "" : " O saldo da ONG é preservado."} Depois disso, você continua treinando no app, mas o pote para de encher. No protótipo, nada muda na loja de aplicativos.`, "cancelOk", "Confirmar cancelamento", true);
   },
   cancelOk() { fechaE(); S.cancel = true; desenhar(); dizer("Renovação cancelada"); },
-  reativar() { if (S.cancelAte && S.cancelAte <= DATA_TREINO_ISO && !emTeste()) S.pagoDe = DATA_TREINO_ISO; S.cancelAte = null; S.cancel = false; desenhar(); dizer("Renovação reativada"); },
+  reativar() {
+    if (!semAcesso()) return AC.reativarOk();
+    const x = PLANOS[S.troca?.plano || S.plano], ciclo = S.troca?.ciclo || S.ciclo;
+    confirmar(`Voltar com o ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos. Este protótipo não faz cobranças.`, "reativarOk", "Reativar");
+  },
+  reativarOk() {
+    const voltou = semAcesso(); fechaE();
+    /* acesso já encerrado: o período pago recomeça hoje, já com a troca de plano que estava agendada */
+    if (voltou) { if (S.troca) { fixarLancamentos(); S.plano = S.troca.plano; S.ciclo = S.troca.ciclo; S.troca = null; } S.pagoDe = DATA_TREINO_ISO; }
+    S.cancelAte = null; S.cancel = false; desenhar(voltou); dizer(voltou ? "Plano reativado. O pote volta a encher." : "Renovação reativada");
+  },
   metaAtual(d) {
     if (!carencia()) return;
     const m = { g: metasAtuais().g, r: metasAtuais().r }, x = { ...S.mods };
