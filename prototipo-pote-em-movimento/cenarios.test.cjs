@@ -448,7 +448,7 @@ test("Regressão · descartar ficha criada pela semana e continuar editando a se
   const a = novo();
   a.clicar("semOpen");
   a.clicar("semDia", { d: "6" });
-  a.clicar("semAtalho", { i: "6", k: "bike", v: "criar" });
+  a.clicar("semAtalho", { i: "6", k: "natacao", v: "criar" });
   assert.equal(r(a, "S.tela"), "pers");
   a.clicar("pAddAbre");
   a.clicar("ir", { v: "impacto" });
@@ -705,7 +705,7 @@ test("P2-19 · conta nova começa sem treinos salvos; o Refazer de quem já usa 
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "S.treinos.length"), 0);
-  assert.equal(r(a, "trsDe('academia').length + trsDe('corrida').length + trsDe('caminhada').length"), 0);
+  assert.equal(r(a, "trsDe('academia').length"), 0);
   assert.equal(r(a, "salvar(); JSON.parse(localStorage.getItem('pote-movimento-v2')).treinos.length"), 0, "recarregar não cria treino");
   a.clicar("refazer");
   assert.equal(r(a, "S.q.exp"), "nunca", "Refazer traz as respostas");
@@ -730,14 +730,12 @@ test("P2-20 · uma aula de funcional de 50 min conta; 20 min ainda não", () => 
   assert.equal(r(a, "ativFeitas('funcional')"), 1);
   assert.match(r(a, "regrasContagem()"), /aula guiada, com 30 min/);
 });
-test("P2-21 · Caminhada firme e caminhadas aparecem no Explorar de corrida / caminhada", () => {
+test("P2-21 · caminhada e corrida ficam na mesma aba, a um toque", () => {
   const a = novo();
   a.clicar("expOpen", { v: "corrida" });
-  assert.match(tela(a), /Caminhada firme/);
-  assert.match(tela(a), /Caminhada com subidas/);
-  a.clicar("expAdd", { v: "r-caminhada-0" });
-  assert.equal(r(a, "trsDe('caminhada').some(t => t.orig === 'r-caminhada-0')"), true);
-  assert.equal(r(a, "S.tipoRun"), "caminhada");
+  assert.match(tela(a), /data-a="livreIni"/);
+  a.clicar("tipoRun", { v: "caminhada" });
+  assert.match(tela(a), /Iniciar caminhada/);
 });
 
 /* ---------- P3 ---------- */
@@ -871,8 +869,8 @@ test("P3-18 · a duração estimada depende das séries", () => {
 });
 test("P3-19 · adicionar no Explorar pergunta os dias", () => {
   const a = novo();
-  a.clicar("expOpen", { v: "corrida" });
-  a.clicar("expAdd", { v: "r-corrida-0" });
+  a.clicar("expOpen", { v: "natacao" });
+  a.clicar("expAdd", { v: "r-natacao-0" });
   assert.match(modal(a), /Em quais dias você faz este treino\?/);
 });
 test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
@@ -1061,14 +1059,14 @@ test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mos
 });
 test("A2 P2-03 · no Básico, os treinos prontos intermediários ficam travados", () => {
   const a = novo("S.plano = 'basico'");
-  a.clicar("expOpen", { v: "corrida" });
+  a.clicar("expOpen", { v: "academia" });
   assert.match(tela(a), /Intermediário/);
   assert.match(tela(a), /No Básico, os treinos prontos são os de iniciante/);
-  a.clicar("expAdd", { v: "r-corrida-0" });
-  assert.equal(r(a, "trsDe('corrida').some(t => t.orig === 'r-corrida-0')"), false);
-  a.clicar("expOpen", { v: "caminhada" });
-  a.clicar("expAdd", { v: "r-caminhada-0" });
-  assert.equal(r(a, "trsDe('caminhada').some(t => t.orig === 'r-caminhada-0')"), true);
+  a.clicar("expAdd", { v: "r-academia-0" });
+  assert.equal(r(a, "trsDe('academia').some(t => t.orig === 'r-academia-0')"), false);
+  a.clicar("expOpen", { v: "academia" });
+  a.clicar("expAdd", { v: "r-academia-1" });
+  assert.equal(r(a, "trsDe('academia').some(t => t.orig === 'r-academia-1')"), true);
   assert.equal(r(a, "JSON.stringify(recomenda({g:5,r:2,exp:'mais',obj:'correr',plano:'basico'}))").includes('"g":"Corpo todo A/B","r":"Do zero aos 5 km"'), true);
   assert.equal(r(a, "recomenda({g:5,r:2,exp:'mais',obj:'correr',plano:'pro'}).g"), "Push·Pull·Legs");
 });
@@ -1551,7 +1549,7 @@ test("Dados exportados · semana traz ordem, fichas e alarmes com nomes legívei
   const dia = JSON.parse(r(a, "JSON.stringify(dadosLegiveis().minhaSemana[DIAS_L[HOJE_D]])"));
   assert.deepEqual(dia, [
     { atividade: "Pilates", treino: "Pilates solo", alarme: "18:30" },
-    { atividade: "Corrida / caminhada", treino: "Corrida leve", alarme: null }
+    { atividade: "Corrida / caminhada", treino: "Corrida", alarme: null }
   ]);
 });
 

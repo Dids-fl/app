@@ -101,28 +101,28 @@ test("Agenda · Pular exige confirmação e pode trazer a modalidade de volta", 
 });
 test("Agenda · Cancelar descarta a recomendação, inclusive após recarregar", () => {
   let a = novo();
-  agenda(a, {6:["bike"]});
+  agenda(a, {6:["natacao"]});
   a.clicar("semOpen");
-  a.clicar("semAtalho", { i: "6", k: "bike", v: "recs" });
-  a.clicar("expAdd", { v: "r-bike-0" });
+  a.clicar("semAtalho", { i: "6", k: "natacao", v: "recs" });
+  a.clicar("expAdd", { v: "r-natacao-0" });
   igual(a, "semRascunho().fichas.length", 1);
   a = a.recarregar();
   a.clicar("semCancel");
-  igual(a, "trsDe('bike').length", 1);
-  igual(a, "trDoDia('bike',6).nome", "Pedal contínuo");
+  igual(a, "trsDe('natacao').length", 1);
+  igual(a, "trDoDia('natacao',6).nome", "Nado contínuo");
 });
 test("Agenda · Salvar confirma só a recomendação escolhida para o dia", () => {
   const a = novo();
-  agenda(a, {6:["bike"]});
+  agenda(a, {6:["natacao"]});
   a.clicar("semOpen");
-  for (const v of ["r-bike-0","r-bike-1"]) {
+  for (const v of ["r-natacao-0","r-natacao-1"]) {
     a.avancar(100);
-    a.clicar("semAtalho", { i: "6", k: "bike", v: "recs" });
+    a.clicar("semAtalho", { i: "6", k: "natacao", v: "recs" });
     a.clicar("expAdd", { v });
   }
   a.clicar("semSalva");
-  igual(a, "trsDe('bike').length", 2);
-  igual(a, "trDoDia('bike',6).orig", "r-bike-1");
+  igual(a, "trsDe('natacao').length", 2);
+  igual(a, "trDoDia('natacao',6).orig", "r-natacao-1");
 });
 test("Agenda · desmarcar e remarcar preserva o alarme ainda em edição", () => {
   const a = novo();
@@ -195,55 +195,55 @@ test("Agenda · ultrapassar a meta de academia não preenche a meta de bicicleta
 });
 test("Agenda · criar primeira ficha para sábado conserva segunda planejada e seu alarme", () => {
   const a = novo();
-  agenda(a, {0:["bike"],5:["bike"]}, {0:{bike:"07:00"}});
-  a.rodar("S.treinos = S.treinos.filter(t => t.pk !== 'bike')");
-  a.clicar("tNovoZero", { v: "bike" });
-  a.rodar("edTr().l = persPadrao('bike')");
+  agenda(a, {0:["natacao"],5:["natacao"]}, {0:{natacao:"07:00"}});
+  a.rodar("S.treinos = S.treinos.filter(t => t.pk !== 'natacao')");
+  a.clicar("tNovoZero", { v: "natacao" });
+  a.rodar("edTr().l = persPadrao('natacao')");
   a.clicar("persBack");
   a.clicar("tdTog", { v: "5" });
   a.clicar("tdSalva");
-  igual(a, "semPlano()[0].join()", "bike");
-  igual(a, "alDe(0,'bike')", "07:00");
-  igual(a, "trDoDia('bike',0) === undefined", true);
-  igual(a, "trDoDia('bike',5).nome", "Meu treino 1");
+  igual(a, "semPlano()[0].join()", "natacao");
+  igual(a, "alDe(0,'natacao')", "07:00");
+  igual(a, "trDoDia('natacao',0) === undefined", true);
+  igual(a, "trDoDia('natacao',5).nome", "Meu treino 1");
 });
 test("Agenda · alternar o catálogo entre corrida e caminhada não muda ficha escolhida", () => {
   const a = novo();
   agenda(a, {5:["corrida"]}, {}, {5:{corrida:"t-caminhada"}});
   a.clicar("tipoRun", { v: "corrida" });
-  igual(a, "trDoDia('corrida',5).id", "t-caminhada");
+  igual(a, "trDoDia('corrida',5).pk", "caminhada");
 });
 test("Agenda · remover ficha agendada avisa da substituição e Desfazer restaura", () => {
   const a = novo();
-  agenda(a, {5:["bike"]}, {5:{bike:"09:20"}}, {5:{bike:"t-bike"}});
-  a.clicar("tDup", { v: "t-bike" });
-  a.clicar("tDel", { v: "t-bike" });
-  assert.match(modal(a), /Pedal contínuo \(cópia\)/);
-  a.clicar("tDelOk", { v: "t-bike" });
-  igual(a, "trDoDia('bike',5).nome", "Pedal contínuo (cópia)");
+  agenda(a, {5:["natacao"]}, {5:{natacao:"09:20"}}, {5:{natacao:"t-natacao"}});
+  a.clicar("tDup", { v: "t-natacao" });
+  a.clicar("tDel", { v: "t-natacao" });
+  assert.match(modal(a), /Nado contínuo \(cópia\)/);
+  a.clicar("tDelOk", { v: "t-natacao" });
+  igual(a, "trDoDia('natacao',5).nome", "Nado contínuo (cópia)");
   a.clicar("desfazer");
-  igual(a, "trDoDia('bike',5).id", "t-bike");
-  igual(a, "alDe(5,'bike')", "09:20");
+  igual(a, "trDoDia('natacao',5).id", "t-natacao");
+  igual(a, "alDe(5,'natacao')", "09:20");
 });
 test("Treino · remover a última ficha permite escolher outra pelo Início", () => {
   const a = novo();
-  agenda(a, {5:["bike"]});
-  a.clicar("tDelOk", { v: "t-bike" });
+  agenda(a, {5:["natacao"]});
+  a.clicar("tDelOk", { v: "t-natacao" });
   render(a, "hojeCard()", /Escolher treino/);
-  a.clicar("hojeIr", { v: "bike" });
+  a.clicar("hojeIr", { v: "natacao" });
   igual(a, "S.tela", "treino");
-  igual(a, "S.sub.treino", "bike");
+  igual(a, "S.sub.treino", "natacao");
 });
 
 test("Editor · novo treino vazio continua no editor e Cancelar limpa o rascunho", () => {
   const a = novo();
-  a.clicar("tNovo", { v: "bike" });
-  a.clicar("tNovoZero", { v: "bike" });
+  a.clicar("tNovo", { v: "natacao" });
+  a.clicar("tNovoZero", { v: "natacao" });
   a.clicar("persBack");
   igual(a, "S.tela", "pers");
   assert.match(texto(a), /pelo menos uma etapa/);
   a.clicar("persCancel");
-  igual(a, "trsDe('bike').length", 1);
+  igual(a, "trsDe('natacao').length", 1);
 });
 for (const [pk, c, valor, mensagem] of [
   ["academia", "r", "0", /1 a 999 repetições/],
@@ -313,14 +313,14 @@ test("Editor · Desfazer não reaplica mudanças de uma edição cancelada", () 
 });
 test("Explorar · cartão apresenta a mesma ficha editada que o botão inicia", () => {
   const a = novo();
-  editar(a, "bike");
-  a.preencher({ f: "tnome" }, "Meu pedal ajustado");
+  editar(a, "danca");
+  a.preencher({ f: "tnome" }, "Minha aula ajustada");
   a.campoSerie("t", "06:00");
   a.clicar("persBack");
-  a.clicar("expOpen", { v: "bike" });
-  assert.match(texto(a), /Meu pedal ajustado[\s\S]*36 min/);
-  treino(a, "bike");
-  igual(a, "S.run.nome", "Meu pedal ajustado");
+  a.clicar("expOpen", { v: "danca" });
+  assert.match(texto(a), /Minha aula ajustada[\s\S]*31 min/);
+  treino(a, "danca");
+  igual(a, "S.run.nome", "Minha aula ajustada");
 });
 test("Explorar · Voltar aos seus treinos leva à lista da modalidade", () => {
   const a = novo("S.sub.treino = 'natacao'");
@@ -332,14 +332,14 @@ test("Explorar · Voltar aos seus treinos leva à lista da modalidade", () => {
 });
 test("Básico · três fichas próprias bloqueiam outra cópia sem bloquear recomendados", () => {
   const a = novo("S.plano = 'basico'");
-  for (let i = 0; i < 3; i++) { a.avancar(10); a.clicar("tDup", { v: "t-bike" }); }
-  a.clicar("tDup", { v: "t-bike" });
+  for (let i = 0; i < 3; i++) { a.avancar(10); a.clicar("tDup", { v: "t-danca" }); }
+  a.clicar("tDup", { v: "t-danca" });
   assert.match(modal(a), /Limite do plano Básico/);
-  igual(a, "trsDe('bike').filter(t=>!t.orig).length", 3);
+  igual(a, "trsDe('danca').filter(t=>!t.orig).length", 3);
   a.clicar("fechar");
-  a.clicar("expOpen", { v: "bike" });
-  a.clicar("expAdd", { v: "r-bike-1" });
-  igual(a, "trsDe('bike').some(t=>t.orig==='r-bike-1')", true);
+  a.clicar("expOpen", { v: "danca" });
+  a.clicar("expAdd", { v: "r-danca-1" });
+  igual(a, "trsDe('danca').some(t=>t.orig==='r-danca-1')", true);
 });
 test("Progresso · voltar da oferta de planos retoma Evolução no Básico", () => {
   const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'evol'");
@@ -535,9 +535,9 @@ test("Minha academia · edição manual pede proteção ao sair e se recupera ap
 
 test("Agenda · Desfazer a ficha agendada preserva outro horário salvo depois", () => {
   const a = novo();
-  agenda(a, {5:["bike"],6:["pilates"]}, {6:{pilates:"09:00"}});
-  a.clicar("tDup", { v: "t-bike" });
-  a.clicar("tDias", { v: a.rodar("trsDe('bike')[1].id") });
+  agenda(a, {5:["natacao"],6:["pilates"]}, {6:{pilates:"09:00"}});
+  a.clicar("tDup", { v: "t-natacao" });
+  a.clicar("tDias", { v: a.rodar("trsDe('natacao')[1].id") });
   a.clicar("tdTog", { v: "6" });
   a.clicar("tdSalva");
   a.clicar("semOpen");
@@ -605,17 +605,17 @@ test("Ficha · novo nome automático é único mesmo depois de remover uma ficha
   const a = novo();
   for (const _ of [1, 2]) {
     a.avancar(100);
-    a.clicar("tNovo", { v: "bike" });
-    a.clicar("tNovoZero", { v: "bike" });
-    a.rodar("edTr().l = persPadrao('bike')");
+    a.clicar("tNovo", { v: "natacao" });
+    a.clicar("tNovoZero", { v: "natacao" });
+    a.rodar("edTr().l = persPadrao('natacao')");
     a.clicar("persBack");
     a.clicar("tdDepois");
   }
-  a.clicar("tDelOk", { v: a.rodar("trsDe('bike').find(t=>t.nome==='Meu treino 1').id") });
+  a.clicar("tDelOk", { v: a.rodar("trsDe('natacao').find(t=>t.nome==='Meu treino 1').id") });
   a.avancar(100);
-  a.clicar("tNovo", { v: "bike" });
-  a.clicar("tNovoZero", { v: "bike" });
-  igual(a, "trsDe('bike').some(t=>t.nome===edTr().nome)", false);
+  a.clicar("tNovo", { v: "natacao" });
+  a.clicar("tNovoZero", { v: "natacao" });
+  igual(a, "trsDe('natacao').some(t=>t.nome===edTr().nome)", false);
 });
 
 for (const sair of ["salvar","descartar"]) {
@@ -634,11 +634,11 @@ for (const sair of ["salvar","descartar"]) {
 }
 test("Treino · migração mantém ficha antiga, treino salvo e escolha por dia", () => {
   const a = novo();
-  agenda(a, {5:["bike"]});
-  a.rodar("delete S.treinos; S.pers = {bike:{nome:'Pedal antigo', todos:persPadrao('bike'), porDia:true, dias:{5:persPadrao('bike').slice(1)}}}; S.salvos=[{id:'extra',pk:'bike',nome:'Pedal salvo',l:persPadrao('bike')}]; trGarante()");
-  igual(a, "trsDe('bike').length", 3);
-  igual(a, "trDoDia('bike',5).nome", "Pedal antigo (sáb)");
-  igual(a, "trsDe('bike').some(t=>t.nome==='Pedal salvo')", true);
+  agenda(a, {5:["natacao"]});
+  a.rodar("delete S.treinos; S.pers = {natacao:{nome:'Nado antigo', todos:persPadrao('natacao'), porDia:true, dias:{5:persPadrao('natacao').slice(1)}}}; S.salvos=[{id:'extra',pk:'natacao',nome:'Nado salvo',l:persPadrao('natacao')}]; trGarante()");
+  igual(a, "trsDe('natacao').length", 3);
+  igual(a, "trDoDia('natacao',5).nome", "Nado antigo (sáb)");
+  igual(a, "trsDe('natacao').some(t=>t.nome==='Nado salvo')", true);
 });
 test("Impacto · certificado e compartilhamento mostram o saldo da ONG selecionada", () => {
   const a = novo();
@@ -705,14 +705,14 @@ test("Início e Treino · Pular tira da ficha a indicação Hoje até trazer a a
 });
 test("Treino e agenda · duplicar duas vezes cria fichas que o seletor distingue", () => {
   const a = novo();
-  agenda(a, {6:["bike"]});
+  agenda(a, {6:["natacao"]});
   for (const _ of [1, 2]) {
     a.avancar(100);
-    a.clicar("tDup", { v: "t-bike" });
+    a.clicar("tDup", { v: "t-natacao" });
   }
-  igual(a, "new Set(trsDe('bike').map(t=>t.nome)).size", 3);
-  render(a, "semTrOp(6,'bike')", /Pedal contínuo \(cópia\)/);
-  render(a, "semTrOp(6,'bike')", /Pedal contínuo \(cópia 2\)/);
+  igual(a, "new Set(trsDe('natacao').map(t=>t.nome)).size", 3);
+  render(a, "semTrOp(6,'natacao')", /Nado contínuo \(cópia\)/);
+  render(a, "semTrOp(6,'natacao')", /Nado contínuo \(cópia 2\)/);
 });
 test("Agenda · remarcar várias atividades conserva a ordem e o efeito das setas", () => {
   let a = novo();
@@ -3019,4 +3019,94 @@ test("Cópia · a nuvem recebe só dados criptografados, e outro aparelho recupe
 test("Cópia · arquivo estranho ou de dados simulados é recusado", () => {
   const [a] = contaEm(meioDia(2026, 12, 22));
   assert.match(a.rodar("copiaErro({ a: 1 })"), /não é uma cópia/); assert.match(a.rodar("copiaErro({ ...S, simDia: '2026-12-22' })"), /simulados/); igual(a, "copiaErro(S)", "");
+});
+
+/* ---------- corrida, caminhada e bicicleta sem ficha ---------- */
+test("Corrida simples · a aba tem só o tipo, Iniciar e as últimas, sem treino para montar", () => {
+  const a = novo();
+  for (const k of ["corrida", "bike"]) {
+    a.rodar(`S.tela = "treino"; S.sub.treino = "${k}"; desenhar()`);
+    assert.match(texto(a), /data-a="livreIni"/);
+    assert.doesNotMatch(texto(a), /Novo treino|Explorar|Descrever um exercício|Meus treinos|etapas/);
+  }
+  a.clicar("livreIni", { v: "bike" });
+  igual(a, "S.run.k + S.run.nome + S.run.lista.length", "bikeBicicleta0");
+  assert.doesNotMatch(texto(a), /Etapas do treino/);
+});
+test("Corrida simples · caminhada e bike parada começam no modo escolhido", () => {
+  let a = novo("S.tela = 'treino'; S.sub.treino = 'corrida'");
+  a.clicar("tipoRun", { v: "caminhada" });
+  a.clicar("livreIni", { v: "caminhada" });
+  igual(a, "S.run.pk", "caminhada");
+  a = novo("S.tela = 'treino'; S.sub.treino = 'bike'");
+  a.clicar("bikeModo", { v: "indoor" });
+  assert.match(texto(a), /Conta a partir de 20&nbsp;min/);
+  a.clicar("livreIni", { v: "bike" });
+  igual(a, "cModo('bike')", "indoor");
+});
+test("Corrida simples · fichas antigas ficam guardadas, fora da tela e do limite do Básico", () => {
+  const a = novo("S.plano = 'basico'");
+  a.rodar("trGarante(); for (let i = 0; i < 4; i++) S.treinos.push({ id: 'x' + i, pk: 'corrida', nome: 'Meu ' + i, l: persPadrao('corrida') })");
+  igual(a, "limiteDeFichas()", false);
+  igual(a, "S.treinos.filter(t => t.pk === 'corrida').length > 4", true);
+  for (const [f, d] of [["expAdd", { v: "r-bike-0" }], ["tNovo", { v: "corrida" }], ["tNovoZero", { v: "bike" }], ["expOpen", { v: "corrida" }]]) assert.doesNotThrow(() => a.clicar(f, d), f);
+  igual(a, "S.tela", "treino");
+  assert.match(texto(a), /data-a="livreIni"/);
+});
+test("Corrida simples · a semana deixa escolher corrida ou caminhada em cada dia", () => {
+  const a = novo();
+  agenda(a, { 5: ["corrida", "bike"] });
+  a.clicar("semOpen");
+  const op = a.rodar("semTrOp(5, 'corrida')");
+  assert.match(op, /Corrida[^]*Caminhada/);
+  assert.doesNotMatch(op, /Criar treino|recomendados/);
+  igual(a, "semTrSel(5, 'bike', semRascunho())", "");
+  a.clicar("semEscolhe", { i: "5", k: "corrida", v: "livre-caminhada" });
+  a.clicar("semSalva");
+  igual(a, "trDoDia('corrida', 5).pk", "caminhada");
+});
+
+/* ---------- o trajeto segue as ruas ---------- */
+const RUA_TESTE = `const mt = (x, y) => [-23.5 + y / 111320, -46.6 + x / (111320 * Math.cos(23.5 * Math.PI / 180))];
+  const xy = p => [(p[1] + 46.6) * 111320 * Math.cos(23.5 * Math.PI / 180), (p[0] + 23.5) * 111320];
+  const reta = (a, b, bal = 0) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10); return Array.from({ length: n }, (_, i) => mt(a[0] + (b[0] - a[0]) * i / n + bal * Math.sin(i), a[1] + (b[1] - a[1]) * i / n + bal * Math.cos(i * 1.3))); };
+  const quadra = [{ p: [mt(-50, 0), mt(400, 0)] }, { p: [mt(300, -50), mt(300, 400)] }, { p: [mt(150, -50), mt(150, 400)] }];`;
+const naProva = (a, js) => JSON.parse(a.rodar(`(() => { ${RUA_TESTE} return JSON.stringify((() => { ${js} })()); })()`));
+test("Ruas · perto da rua, a linha fica em cima dela e vira na esquina", () => {
+  const L = naProva(novo(), "return encaixaRuas([reta([0, 9], [291, 9], 4).concat(reta([291, 9], [291, 300], 4))], quadra)[0].map(xy);");
+  assert.ok(L.length > 10);
+  assert.ok(L.every(([x, y]) => Math.abs(y) < 1 || Math.abs(x - 300) < 1), JSON.stringify(L.filter(([x, y]) => Math.abs(y) >= 1 && Math.abs(x - 300) >= 1)));
+  assert.ok(L.some(([x, y]) => Math.hypot(x - 300, y) < 2), "passa pela esquina");
+});
+test("Ruas · longe das ruas, como num parque, fica o que o GPS desenhou", () => {
+  const L = naProva(novo(), "return encaixaRuas([reta([600, 200], [900, 260], 3)], quadra)[0].map(xy);");
+  assert.ok(L.every(([x, y]) => Math.abs(y - (200 + (x - 600) * .2)) < 6));
+  const c = naProva(novo(), "return encaixaRuas([reta([-40, 120], [130, 120]).concat(reta([130, 120], [180, 120]), reta([180, 120], [280, 120]))], quadra)[0].map(xy);");
+  assert.ok(c.every(([, y]) => Math.abs(y - 120) < 6), "só atravessar uma rua não puxa a linha para ela");
+});
+test("Ruas · sai da rua para o parque e volta sem perder pontos, e sem ruas nada muda", () => {
+  const L = naProva(novo(), "return encaixaRuas([reta([0, 6], [200, 6]).concat(reta([200, 6], [230, -200]), reta([230, -200], [500, -200]))], quadra)[0].map(xy);");
+  assert.ok(L.some(([x, y]) => x < 150 && Math.abs(y) < 1));
+  assert.ok(L.some(([x, y]) => x > 400 && Math.abs(y + 200) < 2));
+  assert.equal(naProva(novo(), "const t = [reta([0, 0], [100, 0])]; return encaixaRuas(t, []) === t;"), true);
+});
+test("Ruas · natação não segue rua, e a rota guardada continua a do GPS", () => {
+  const a = novo();
+  a.rodar("mapaHtml('hx', [[[-23.5,-46.6],[-23.501,-46.6],[-23.502,-46.6]]], 'natacao')");
+  igual(a, "mapaSolto.has('hx')", true);
+  a.rodar("mapaHtml('hx', [[[-23.5,-46.6],[-23.501,-46.6],[-23.502,-46.6]]], 'corrida')");
+  igual(a, "mapaSolto.has('hx')", false);
+});
+test("Corrida simples · quem fechou o app no editor ou no Explorar antigo volta na tela nova", () => {
+  for (const [tela, campo] of [["pers", "persK"], ["explorar", "expK"], ["novo", "novoK"]]) {
+    let a = novo("S.sub.treino = 'bike'");
+    a.rodar(`S.tela = "${tela}"; S.${campo} = "bike"; S.edId = "t-bike"; salvar()`);
+    a = a.recarregar();
+    igual(a, "S.tela", "treino");
+    assert.match(texto(a), /data-a="livreIni"/);
+    a = novo();
+    a.rodar(`S.tela = "${tela}"; S.${campo} = "academia"; S.edId = "t-academia"; salvar()`);
+    a = a.recarregar();
+    igual(a, "S.tela", tela);
+  }
 });

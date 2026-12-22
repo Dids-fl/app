@@ -117,13 +117,15 @@ window.POTE_SIM = (() => {
       })
     }));
   }
-  /* percurso fictício em volta do Parque Ibirapuera: a posição depois de m metros numa volta fechada */
-  const volta = esc => { const P = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * 2 * Math.PI, r = 430 * esc * (1 + .22 * Math.sin(2 * a + .6) + .1 * Math.sin(5 * a)); return [-23.5874 + r * Math.sin(a) / 111320, -46.6576 + r * 1.25 * Math.cos(a) / 102020]; }), D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + metrosEntre(P[i - 1], P[i])); return { P, D }; };
-  const voltas = {};
-  function percurso(m, esc = 1) {
-    const { P, D } = voltas[esc] ||= volta(esc), q = m % D.at(-1), i = Math.max(1, D.findIndex(d => d >= q)), f = (q - D[i - 1]) / (D[i] - D[i - 1] || 1);
-    return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f];
+  /* percurso fictício: vai pelas avenidas a oeste do Parque Ibirapuera e volta por dentro dele. O balanço imita o erro do GPS */
+  const VOLTA = [[5800, 6618], [5807, 6628], [5815, 6636], [5841, 6681], [5851, 6685], [5853, 6681], [5871, 6654], [5873, 6648], [5873, 6642], [5877, 6641], [5933, 6648], [5943, 6647], [5954, 6643], [5966, 6632],
+    [5945, 6612], [5918, 6603], [5894, 6583], [5868, 6576], [5841, 6588], [5818, 6598], [5800, 6618]].map(([a, b]) => [-(23 + a / 1e4), -(46 + b / 1e4)]);
+  let marcos = null;
+  function percurso(m) {
+    marcos ||= VOLTA.reduce((D, p, i) => D.concat(i ? D[i - 1] + metrosEntre(VOLTA[i - 1], p) : 0), []);
+    const q = m % marcos.at(-1), i = Math.max(1, marcos.findIndex(d => d >= q)), f = (q - marcos[i - 1]) / (marcos[i] - marcos[i - 1] || 1), e = 5e-5;
+    return [VOLTA[i - 1][0] + (VOLTA[i][0] - VOLTA[i - 1][0]) * f + e * Math.sin(m / 47), VOLTA[i - 1][1] + (VOLTA[i][1] - VOLTA[i - 1][1]) * f + e * Math.cos(m / 61)];
   }
-  const trajeto = ({ m, tipo }) => { const esc = tipo === "bike" ? 2.4 : 1, n = Math.min(300, Math.ceil(m / 30)); return [Array.from({ length: n + 1 }, (_, i) => percurso(m * i / n, esc))]; };
+  const trajeto = ({ m }) => { const n = Math.min(400, Math.ceil(m / 25)); return [Array.from({ length: n + 1 }, (_, i) => percurso(m * i / n))]; };
   return { inicio: INICIO, estado, refeicoes, percurso, trajeto };
 })();
