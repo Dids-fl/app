@@ -2900,3 +2900,10 @@ test("Evolução · histórico do exercício tem o ano nas datas antigas e lista
   a.rodar("T.grafTudo = true; T.tabN = 999");
   assert.equal((h().match(/<circle/g) || []).length, 37); assert.match(h(), /Melhor de cada mês/); assert.match(h(), /<td>18\/12\/23<\/td>/); assert.doesNotMatch(h(), /tabMais/);
 });
+
+test("Evolução · rótulos do gráfico não dependem de transform do CSS, que o Safari posiciona errado", () => {
+  const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+  assert.doesNotMatch(css, /\.evol-graf text\{[^}]*transform/);
+  const [, d, f] = novo().rodar("rotuloSemEsticar(158, 0.75)").match(/^matrix\(1 0 0 (\S+) 0 (\S+)\)$/).map(Number);
+  assert.equal(154 * d + f, 154);   // o meio do texto fica no lugar
+});

@@ -648,7 +648,7 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-escala{display:block;font-weight:var(--p-forte);color:var(--nomex)}
 .evol-eixo-x{text-align:center;color:var(--txt2)}
 .gl.evol-graf{margin-top:var(--e1)}
-.gl.evol-graf text{font-size:11px;transform-box:fill-box;transform-origin:center;transform:scaleY(var(--evol-rotulo-y,1))}
+.gl.evol-graf text{font-size:11px}
 .abas.evol-periodos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .abas.evol-periodos button{min-width:0;min-height:48px}
 .evol-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e1);margin-top:var(--e2)}
@@ -5193,13 +5193,15 @@ function protegerSaidaFicha(e) {
   e.preventDefault();
   e.returnValue = "";
 }
-// O SVG pode crescer na vertical. Compensa apenas a escala dos rótulos.
+/* O SVG pode crescer na vertical. Compensa apenas a escala dos rótulos, em torno do meio de cada texto.
+   É um atributo do SVG, e não CSS: o Safari erra o transform-origin de texto e levava as datas para dentro do gráfico */
+const rotuloSemEsticar = (y, escala) => `matrix(1 0 0 ${escala} 0 ${(y - 4) * (1 - escala)})`;
 const observaGraficosEvolucao = typeof ResizeObserver === "function" ? new ResizeObserver(entradas => {
   entradas.forEach(({ target, contentRect: { width, height } }) => {
     if (!width || !height) return;
     const caixa = target.viewBox.baseVal;
     const proporcao = (width / caixa.width) / (height / caixa.height);
-    target.style.setProperty("--evol-rotulo-y", proporcao);
+    target.querySelectorAll("text").forEach(t => t.setAttribute("transform", rotuloSemEsticar(+t.getAttribute("y"), proporcao)));
   });
 }) : null;
 function desenhar(topo) {
