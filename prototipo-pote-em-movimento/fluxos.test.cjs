@@ -1606,7 +1606,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
-  assert.match(texto(a), /Descrever uma comida em texto[^]*Descrever uma comida em áudio/);
+  assert.match(texto(a), /class="calfoto dois"[^]*Descrever uma comida<\/p>[^]*data-voz="1"[^]*Áudio[^]*Texto/);
   assert.doesNotMatch(texto(a), /data-ref="|data-a="calMetaAbrir"/);
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
@@ -2553,4 +2553,45 @@ test("Treino · coluna do último kg mostra a carga da mesma série no treino pa
   const h = a.rodar(`exercicio(XS()[${e}], ${e})`);
   assert.match(h, /<span class="thu">Último<br>kg<\/span>/);
   assert.match(h, /<span class="ult" aria-label="Última vez: 150 kg">150<\/span>[^]*<span class="ult" aria-label="Última vez: 170 kg">170<\/span>/);
+});
+
+test("Conta de exemplo · alimentação usa o mesmo dia do cenário", () => {
+  const a = abrirApp({ ...{ armazenamento: new Map(), banco: { inv: new Map(), rascunho: new Map() } }, agora: Date.UTC(2026, 11, 22, 17) }, "?demo=exemplo");
+  igual(a, "diaLocal()", "2026-11-14");
+  igual(a, "diaReal()", "2026-12-22");
+  igual(a, "calRegs().length", 4);
+  // o limite de fotos continua contando pelo dia real
+  a.rodar('S.pratoDia = { d: "2026-12-22", n: 1 }');
+  igual(a, "pratoUsadas()", 1);
+});
+
+test("Conta própria · alimentação usa o dia real", () => {
+  const a = novo();
+  igual(a, "diaLocal() === diaReal()", true);
+});
+
+test("Salvar · a faixa aparece quando o aparelho não grava e some quando volta", () => {
+  const a = novo();
+  a.rodar("var guarda = localStorage.setItem; localStorage.setItem = () => { throw new Error('cheio'); }");
+  igual(a, "salvar()", false);
+  assert.equal(a.no("#semsalvar").hidden, false);
+  a.clicar("tentaSalvar");
+  assert.match(a.no("#toast").textContent, /Ainda não deu para salvar/);
+  a.rodar("localStorage.setItem = guarda");
+  a.clicar("tentaSalvar");
+  assert.equal(a.no("#semsalvar").hidden, true);
+  assert.match(a.no("#toast").textContent, /Salvo/);
+});
+
+test("Voltar do Android · fecha a folha, vai ao Início e depois sai", () => {
+  const a = novo();
+  a.rodar("var msgs = []; window.ReactNativeWebView = { postMessage: m => msgs.push(JSON.parse(m)) }; S.tela = 'calorias'; desenhar(true); abrir('Teste', '<p>oi</p>')");
+  igual(a, "dlg.open", true);
+  a.no("#dlg").querySelector = () => null;
+  a.rodar("poteVoltar()");
+  igual(a, "dlg.open", false);
+  a.rodar("poteVoltar(); poteVoltar()");
+  igual(a, "JSON.stringify(msgs)", JSON.stringify([{ tipo: "aba", t: "inicio" }, { tipo: "aba", t: "inicio" }]));
+  a.rodar("S.tela = 'inicio'; msgs.length = 0; poteVoltar()");
+  igual(a, "msgs[0].tipo", "sair");
 });

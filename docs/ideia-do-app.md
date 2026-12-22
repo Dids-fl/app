@@ -406,6 +406,8 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **19/12/2026 · Marcas do eixo horizontal:** fica um único eixo vertical à esquerda. As datas têm traços curtos ligados à base, sem linhas verticais na área das barras.
 - **19/12/2026 · Gráficos ocupam a altura disponível:** os cartões continuam padronizados, com o gráfico centralizado na largura e ampliado para aproveitar o espaço vertical de cada cabeçalho.
 - **19/12/2026 · Rótulos e eixos dos gráficos:** números mantêm a proporção normal em gráficos ampliados, os três eixos de macros ficam separados e sai a frase de média.
+- **22/12/2026 · Correções na demonstração e ao salvar:** na conta de exemplo, a alimentação usa o mesmo dia dos treinos e do plano (14/11). O limite de fotos continua no dia real. Quando o aparelho não consegue gravar, uma faixa no topo avisa e oferece Tentar de novo; ela some quando volta a salvar. No Android, o Voltar fecha a folha aberta, volta uma tela, vai para o Início e só então sai do app.
+- **22/12/2026 · Descrever uma comida:** em Calorias, texto e áudio ficam num bloco só, com dois botões, no mesmo estilo de Fotografar.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

@@ -1135,12 +1135,19 @@ dialog{border-radius:var(--r-folha) var(--r-folha) 0 0;transition-timing-functio
 #desc .bs .pr{background:var(--acao)}
 .hj{border-color:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acao) 45%,transparent)}
 h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !important;letter-spacing:-.02em !important}
+/* faixa de falha ao gravar no aparelho */
+#semsalvar{display:flex;align-items:center;gap:var(--e2);flex:none;padding:var(--e2) var(--e4);padding-top:calc(var(--e2) + env(safe-area-inset-top));background:var(--erro-fundo);color:var(--txt);font-size:var(--t-s);line-height:1.25}
+#semsalvar[hidden]{display:none}#semsalvar svg{flex:none;width:22px;height:22px;color:var(--erro)}#semsalvar span{flex:1;min-width:0}
+#semsalvar button{flex:none;min-height:48px;padding:0 var(--e3);border-radius:var(--r-medio);background:var(--fill);font-weight:var(--p-medio)}
+/* descrever comida: mesmo bloco de Fotografar, com dois botões */
+.calfoto.dois>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 </head>
 <body>
 <div id="demo" role="group" aria-label="Controles da demonstração"></div>
 <div id="app">
-  <header></header>
+  <div id="semsalvar" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/></svg><span>Este celular não está salvando. Libere espaço.</span><button data-a="tentaSalvar">Tentar de novo</button></div>
+<header></header>
   <div class="cenario" id="cenario"></div>
   <main id="tela"></main>
   <div id="desc" role="group" aria-label="Descanso" hidden></div>
@@ -1420,7 +1427,10 @@ const ler = () => {
 const salvar = () => {
   if (window.poteInativo) return;
   const dados = S.q && !S.q.limOk ? { ...S, q: { ...S.q, lim: [], limOutra: undefined } } : S;
-  try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {}
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) { ok = false; }
+  $("#semsalvar").hidden = ok;   // a faixa some sozinha quando volta a gravar
+  return ok;
 };
 const P = () => PLANOS[S.plano], TETO = () => P().pote;
 /* A parcela usa as condições atuais. Valores registrados ficam congelados no lançamento. */
@@ -3327,9 +3337,11 @@ function acProgUI() {
 const PRATO_URL = "";   // endereço do Worker publicado (….workers.dev). Vazio: o app mostra um resultado de exemplo
 const PRATO_LIM = { basico: 1, pro: 3, solidario: 3 };
 const PRATO_EXEMPLO = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190, carb: 42, prot: 4, gord: 0 }, { nome: "feijão carioca", gramas: 100, kcal: 76, carb: 14, prot: 5, gord: 1 }, { nome: "frango grelhado", gramas: 120, kcal: 190, carb: 0, prot: 38, gord: 4 }, { nome: "salada de alface e tomate", gramas: 60, kcal: 12, carb: 2, prot: 1, gord: 0 }] };
-const diaLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+/* a conta de exemplo vive no dia do cenário, para treinos, alimentação e plano falarem da mesma data; o limite de fotos segue o dia real */
+const diaLocal = () => demoHistorico() ? DATA_TREINO_ISO : diaReal();
+const diaReal = (d = new Date()) => { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const pratoLim = () => PRATO_LIM[S.plano] || 1;
-const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaLocal() ? S.pratoDia.n : 0;
+const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaReal() ? S.pratoDia.n : 0;
 const pratoRestam = () => Math.max(0, pratoLim() - pratoUsadas());
 /* porção em toques: 1× é a quantidade que a IA viu na foto */
 const PORCOES = [[0.25, "¼"], [0.5, "½"], [1, "1×"], [1.5, "1½"], [2, "2×"]];
@@ -3530,8 +3542,8 @@ function caloriasTela() {
     <div class="acbot mt2">
       <div class="calfoto" role="group" aria-labelledby="calfoto-t"><p id="calfoto-t">${I.camera}Fotografar</p>
         <div><button data-a="pratoCamera" data-modo="foto" ${r === 0 ? "disabled" : ""}>${IC_PRATO}<span>Prato de comida</span></button><button data-a="pratoCamera" data-modo="codigo">${IC_BARRAS}<span>Código de barras</span></button><button data-a="pratoCamera" data-modo="rotulo">${IC_ROTULO}<span>Rótulo nutricional</span></button></div></div>
-      <button class="btn ic" data-a="pratoDescrever">${I.teclado}Descrever uma comida em texto</button>
-      <button class="btn ic" data-a="pratoDescrever" data-voz="1">${I.mic}Descrever uma comida em áudio</button>
+      <div class="calfoto dois" role="group" aria-labelledby="caldesc-t"><p id="caldesc-t">${IC_LAPIS}Descrever uma comida</p>
+        <div><button data-a="pratoDescrever" data-voz="1" aria-label="Descrever uma comida em áudio">${I.mic}<span>Áudio</span></button><button data-a="pratoDescrever" aria-label="Descrever uma comida em texto">${I.teclado}<span>Texto</span></button></div></div>
     </div>
     ${r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
@@ -4049,14 +4061,14 @@ async function pratoEnviar() {
     else {
       const r = await fetch(PRATO_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img: P.img, plano: S.plano, aparelho: aparelhoId() }) });
       o = await r.json().catch(() => ({}));
-      if (r.status === 429) { S.pratoDia = { d: diaLocal(), n: pratoLim() }; gravar(); return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false); }
+      if (r.status === 429) { S.pratoDia = { d: diaReal(), n: pratoLim() }; gravar(); return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false); }
       if (r.status === 503) return pratoErro("O serviço de fotos atingiu o limite de hoje. Tente amanhã.", false);
       if (!r.ok) return pratoErro("A IA não conseguiu analisar a foto agora. Tente de novo em instantes.", true);
     }
   } catch (e) { return pratoErro("Sem conexão com o servidor. Confira a internet e tente de novo.", true); }
   if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
   const dia = diaLocal(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
-  S.pratoDia = { d: dia, n: pratoUsadas() + 1 };
+  S.pratoDia = { d: diaReal(), n: pratoUsadas() + 1 };
   T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
   pratoGuardar(); calPoda(); desenhar(true); gravar();
   dizer(itens.length ? `${itens.length} alimentos encontrados. Vão para ${refNome(T.prato.ref)}` : "Não encontrei comida nesta foto");
@@ -4980,13 +4992,25 @@ const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
    ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */
 const NATIVO_ABAS = !!window.poteNativo?.abas;
 let ultAviso = {};
-function avisaApp(m) { const k = JSON.stringify(m); if (ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
+function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
 window.poteAba = (t, ativa) => {
   window.poteNativo.aba = t;
   if (!ativa) { window.poteInativo = true; return; }
   window.poteInativo = false; ultAviso = {};
   ler();
   if (!S.q && abaAtual() !== t) AC.ir({ v: t, historico: false }); else desenhar();
+};
+/* botão Voltar do Android: fecha a folha, volta uma tela, vai ao Início e só então sai do app */
+window.poteVoltar = () => {
+  if (dlg.open) { const f = $('[data-a="fechar"]', dlg); if (f) f.click(); else dlg.close(); return; }
+  const visivel = e => e.getClientRects().length > 0;
+  const b = $$('#tela button[aria-label^="Voltar"], #tela .rtopo button[data-a$="Cancel"]').find(visivel);
+  if (b) return b.click();
+  if (S.ob && !S.q) {
+    if (!ABAS.some(([k]) => k === S.tela)) return window.history.back();
+    if (S.tela !== "inicio") return avisaApp({ tipo: "aba", t: "inicio" }, true);
+  }
+  avisaApp({ tipo: "sair" }, true);
 };
 function protegerSaidaFicha(e) {
   if (S.tela !== "pers" || S.q) return;
@@ -5488,6 +5512,8 @@ const AC = {
   tocar(d) { A.on ? parar() : tocar(d.v); },
   pos(d) { parar(); A.p = +d.k ? CICLO / 2 : 0; quadro(d.v); botaoT(); },
   fechar() { dlg.close(); },
+  tentaSalvar() { toast(salvar() ? "Salvo" : "Ainda não deu para salvar"); },
+  lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },
   porco() {
     const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
     reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);
