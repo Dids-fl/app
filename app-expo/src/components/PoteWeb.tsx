@@ -36,6 +36,12 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const carregada = useRef(false);
   const [erro, setErro] = useState(false);
   const [chave, setChave] = useState(0);
+  /* a aba aberta carrega primeiro; as outras entram depois, uma de cada vez, para não disputar a internet e o processador */
+  const [montada, setMontada] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMontada(true), 2500 + 1200 * ABAS.findIndex(a => a.t === aba));
+    return () => clearTimeout(t);
+  }, [aba]);
   const { barra, setBarra, demo, setDemo } = useBarra();
   const insets = useSafeAreaInsets();
   const escuro = useColorScheme() === "dark";
@@ -56,6 +62,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   useFocusEffect(
     useCallback(() => {
       focada.current = true;
+      setMontada(true);
       sincronizaAba();
       // O Voltar do Android é da página: ela fecha a folha, volta uma tela ou avisa para sair.
       const voltar = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -127,6 +134,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
       </Pressable>
     </View>
   );
+  if (!montada) return <View style={{ flex: 1, backgroundColor: fundo }} />;
   return (
     <View style={{ flex: 1, backgroundColor: fundo }}>
       <WebView
