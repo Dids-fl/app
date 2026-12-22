@@ -1,6 +1,8 @@
+import * as Notifications from "expo-notifications";
+import { router } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "react-native";
 import { ABAS, BarraCtx } from "../components/pote";
 
@@ -8,6 +10,11 @@ export default function Layout() {
   const [barra, setBarra] = useState(true);
   const ctx = useMemo(() => ({ barra, setBarra }), [barra]);
   const escuro = useColorScheme() === "dark";
+  // Tocar no lembrete abre o Início, onde está o treino do dia.
+  useEffect(() => {
+    const toque = Notifications.addNotificationResponseReceivedListener(() => router.navigate("/"));
+    return () => toque.remove();
+  }, []);
   // Mesmas cores da aba selecionada no protótipo (--foco/--acao e --suave).
   const corAba = escuro ? "#A3E635" : "#3F6212";
   const fundoAba = escuro ? "#1C2614" : "#ECFCCB";

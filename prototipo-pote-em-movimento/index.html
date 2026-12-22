@@ -2616,12 +2616,51 @@ function salvaMetaProx(metas) {
   desenhar();
   dizer("Alterações salvas para dezembro");
 }
+/* Lembretes no celular: a página monta a lista e o app do Expo agenda as notificações.
+   O protótipo tem um "hoje" fixo, mas o lembrete toca no calendário real. São os próximos 28 dias,
+   no máximo 60 avisos (o iPhone guarda 64), renovados a cada abertura do app. */
+const LEMB_NATIVO = !!window.poteNativo?.lembretes, LEMB_DIAS = 28, LEMB_MAX = 60;
+let lembPerm = "";
+window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!window.poteInativo && ["semana", "perfil"].includes(S.tela)) desenhar(); };
+/* dia real em que o treino foi visto como feito ou a meta como cumprida: vale para aquele dia ou até a segunda seguinte */
+function lembMarcas() {
+  const hoje = diaReal(), v = S.lembVisto || {}, plano = [...new Set(Object.values(semPlano()).flat())];
+  const marca = (antes, ks) => Object.fromEntries(ks.map(k => [k, antes?.[k] || hoje]));
+  const novo = { hoje: marca(v.hoje, plano.filter(k => !pendenteHoje(k))), sem: marca(v.sem, plano.filter(metaDaAtivCumprida)), meta: semN() >= metaSemAtual() ? v.meta || hoje : null };
+  if (JSON.stringify(novo) === JSON.stringify(S.lembVisto)) return;
+  S.lembVisto = novo; salvar();
+}
+function lembretesLista(c = S) {
+  if (!S.ob || S.pausa) return [];
+  const agora = new Date(), pl = semPlano(c), v = S.lembVisto || {}, L = [];
+  const segunda = iso => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + 7 - (d.getDay() + 6) % 7); return diaReal(d); };
+  const cumprida = (desde, iso) => !!desde && iso >= desde && iso < segunda(desde);
+  for (let j = 0; j < LEMB_DIAS; j++) {
+    const base = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + j), d = (base.getDay() + 6) % 7, iso = diaReal(base);
+    if (cumprida(v.meta, iso)) continue;
+    pl[d].forEach(k => {
+      const hora = alDe(d, k, c); if (!hora) return;
+      const [h, m] = hora.split(":").map(Number), em = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m).getTime();
+      if (em <= agora.getTime() || c.lemb?.silencioAte > em || v.hoje?.[k] === iso || cumprida(v.sem?.[k], iso)) return;
+      L.push({ em, k, titulo: `${ativNome(k)} às ${hora}`, corpo: `${trDoDia(k, d)?.nome || "Treino de hoje"}. Bora encher o pote!` });
+    });
+  }
+  return L.sort((a, b) => a.em - b.em).slice(0, LEMB_MAX);
+}
+const lembAviso = c => !nAl(c) ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alarmes tocam no app do celular.</p>'
+  : modoDemo ? '<p class="s p2 mt">Na conta de exemplo, os alarmes não tocam.</p>'
+  : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>` : "";
 /* próximo alarme da semana, ou por que nenhum vai tocar */
 const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && semN() < metaSemAtual();
 function alMotivo(c = S) {
   if (S.pausa) return "Pausa ligada: nenhum alarme.";
   if (alarmesSilenciados(c)) return `Alarmes silenciados até ${c.lemb.silencioData}.`;
   if (semN() >= metaSemAtual()) return "Semana cumprida: os alarmes voltam na segunda.";
+  if (LEMB_NATIVO && !modoDemo) {
+    const p = lembretesLista(c)[0], d = p && new Date(p.em);
+    if (p) return `Próximo alarme: ${diaReal(d) === diaReal() ? "hoje" : DIAS_L[(d.getDay() + 6) % 7]}, ${dd(d.getDate())}/${dd(d.getMonth() + 1)}, às ${dd(d.getHours())}:${dd(d.getMinutes())} (${ativCurto(p.k).toLowerCase()}).`;
+    return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
+  }
   const pl = semPlano(c);
   const agora = new Date(), horaAtual = `${dd(agora.getHours())}:${dd(agora.getMinutes())}`;
   for (let j = 0; j <= DIAS.length; j++) {
@@ -4792,7 +4831,7 @@ function semanaTela() {
     ${S.diasFixos ? "" : '<button class="lk mt" data-a="simMes">Protótipo: simular o começo do próximo mês</button>'}
     <h2 class="sech">O que fazer em cada dia</h2>
     ${semEditor(c)}
-    <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>
+    <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>${lembAviso(c)}
     <button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>
     <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana. Só conta o treino feito no dia combinado. Mudar o dia de hoje vale a partir da próxima semana.</p>`;
 }
@@ -5054,6 +5093,7 @@ function desenhar(topo) {
   if (NATIVO_ABAS && !window.poteInativo) {
     avisaApp({ tipo: "barra", vis: !nv.hidden });
     const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
+    if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista() }); }
   }
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;

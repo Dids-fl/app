@@ -2583,6 +2583,48 @@ test("Salvar · a faixa aparece quando o aparelho não grava e some quando volta
   assert.match(a.no("#toast").textContent, /Salvo/);
 });
 
+test("Lembretes · seguem o calendário real, na hora marcada", () => {
+  const a = novo();   // relógio do teste: 14/11/2026, sábado
+  agenda(a, [["bike"], [], [], [], [], ["bike"], []], { 0: { bike: "07:30" }, 5: { bike: "23:50" } });
+  const L = JSON.parse(a.rodar("JSON.stringify(lembretesLista().map(x => { const d = new Date(x.em); return [d.getDay(), d.getHours(), d.getMinutes(), x.titulo]; }))"));
+  assert.equal(L.length, 8);
+  assert.deepEqual(L[0], [6, 23, 50, "Bicicleta às 23:50"]);
+  assert.deepEqual(L[1], [1, 7, 30, "Bicicleta às 07:30"]);
+  igual(a, "lembretesLista().every((x, i, l) => x.em > Date.now() && (!i || l[i - 1].em <= x.em))", true);
+});
+
+test("Lembretes · pausa, silêncio, treino feito e meta cumprida", () => {
+  const a = novo();
+  agenda(a, [["bike"], [], [], [], [], ["bike"], []], { 0: { bike: "07:30" }, 5: { bike: "23:50" } });
+  a.rodar("S.pausa = true"); igual(a, "lembretesLista().length", 0); a.rodar("S.pausa = false");
+  a.rodar("S.lemb = silencioSemanal()");
+  igual(a, "lembretesLista()[0].em > S.lemb.silencioAte", true);
+  a.rodar("S.lemb = {}; S.lembVisto = { hoje: { bike: diaReal() }, sem: {}, meta: null }");
+  igual(a, "new Date(lembretesLista()[0].em).getDay()", 1);
+  // semana cumprida: volta na segunda, e não some para sempre
+  a.rodar("S.lembVisto = { hoje: {}, sem: {}, meta: diaReal() }");
+  igual(a, "new Date(lembretesLista()[0].em).getDay()", 1);
+  igual(a, "lembretesLista().length", 7);
+});
+
+test("Lembretes · a marca de feito guarda só o primeiro dia", () => {
+  const a = novo();
+  agenda(a, [["bike"], [], [], [], [], ["bike"], []], { 5: { bike: "23:50" } });
+  a.rodar('S.pulHoje = ["bike"]; lembMarcas(); var dia1 = S.lembVisto.hoje.bike');
+  min(a, 24 * 60);
+  a.rodar("lembMarcas()");
+  igual(a, "S.lembVisto.hoje.bike === dia1", true);
+  a.rodar("S.pulHoje = []; lembMarcas()");
+  igual(a, '"bike" in S.lembVisto.hoje', false);
+});
+
+test("Lembretes · nunca passam de 60, abaixo do limite do iPhone", () => {
+  const a = novo();
+  const dia = ["bike", "natacao", "danca", "funcional", "pilates"], hora = Object.fromEntries(dia.map(k => [k, "19:00"]));
+  agenda(a, Array(7).fill(dia), Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, hora])));
+  igual(a, "lembretesLista().length", 60);
+});
+
 test("Voltar do Android · fecha a folha, vai ao Início e depois sai", () => {
   const a = novo();
   a.rodar("var msgs = []; window.ReactNativeWebView = { postMessage: m => msgs.push(JSON.parse(m)) }; S.tela = 'calorias'; desenhar(true); abrir('Teste', '<p>oi</p>')");

@@ -33,6 +33,12 @@
       "expo-router",
       "expo-status-bar",
       [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "O Pote abre suas fotos para identificar aparelhos e pratos."

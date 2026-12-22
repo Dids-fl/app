@@ -408,6 +408,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **19/12/2026 · Rótulos e eixos dos gráficos:** números mantêm a proporção normal em gráficos ampliados, os três eixos de macros ficam separados e sai a frase de média.
 - **22/12/2026 · Correções na demonstração e ao salvar:** na conta de exemplo, a alimentação usa o mesmo dia dos treinos e do plano (14/11). O limite de fotos continua no dia real. Quando o aparelho não consegue gravar, uma faixa no topo avisa e oferece Tentar de novo; ela some quando volta a salvar. No Android, o Voltar fecha a folha aberta, volta uma tela, vai para o Início e só então sai do app.
 - **22/12/2026 · Descrever uma comida:** em Calorias, texto e áudio ficam num bloco só, com dois botões, no mesmo estilo de Fotografar.
+- **22/12/2026 · Lembretes que tocam no celular:** os alarmes de Minha semana viram notificações locais no app do Expo, sem servidor. Seguem o calendário real do celular, mesmo com o dia simulado do protótipo. São agendados os próximos 28 dias, no máximo 60 avisos, renovados a cada abertura. Param na pausa, no silêncio de 7 dias, no dia em que o treino foi feito e quando a meta da semana é cumprida, até a segunda seguinte. Se as notificações estiverem desligadas, Minha semana mostra o atalho para os ajustes. Na conta de exemplo e no navegador eles não tocam.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

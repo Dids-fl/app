@@ -41,10 +41,18 @@ npx expo start
 
 O contrato está no `index.html` do protótipo e no `src/components/PoteWeb.tsx`:
 
-- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria }`;
+- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes }`;
 - quando uma aba aparece ou sai de cena, o app chama `window.poteAba(aba, ativa)`;
+- no Android, o botão Voltar chama `window.poteVoltar()`: a página fecha a folha aberta, volta uma tela ou vai para o Início;
 - a página manda mensagens:
   - `barra`: mostra ou esconde a barra de abas, que some no questionário e durante o treino;
   - `aba`: troca a aba nativa, por exemplo ao começar um treino pelo Início;
   - `galeria`: o app abre as fotos e devolve a escolhida em `window.poteGaleriaFoto`;
   - `fotoRecente`: o app devolve uma miniatura da última foto em `window.poteFotoRecente`, se a pessoa der acesso.
+  - `lembretes`: a lista dos próximos avisos de treino, que o app agenda como notificações locais. O app responde em `window.poteLembretes` com `ok`, `negado`, `vazio` ou `erro`;
+  - `ajustes`: abre os ajustes do celular, para ligar as notificações;
+  - `sair`: fecha o app no Android, quando o Voltar é tocado no Início.
+
+## Lembretes de treino
+
+São notificações locais (`expo-notifications`), sem servidor e sem conta. A página calcula os avisos dos próximos 28 dias, no máximo 60, e o app agenda. A lista é renovada sempre que o app abre. Quem passar 28 dias sem abrir o app deixa de receber. Na conta de exemplo os lembretes não tocam.
