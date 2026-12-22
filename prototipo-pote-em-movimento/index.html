@@ -1162,6 +1162,10 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 <script src="equipamentos-emb.js" onerror="void 0"></script>
 <script src="minha-academia.js"></script>
 <script>
+/* 3 anos de dados fictícios, só para teste: fora do app final (veja dados-simulados.js) */
+if (/[?&]demo=anos(&|$)/.test(location.search) && (!window.poteNativo || window.poteNativo.dev)) document.write('<script src="dados-simulados.js"><\/script>');
+</script>
+<script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const brl = v => "R$ " + v.toFixed(2).replace(".", ",");
@@ -1169,7 +1173,8 @@ const kgf = v => String(v).replace(".", ",");
 const km2 = m => (m / 1000).toFixed(2).replace(".", ",");
 const mmss = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
 const qs = new URLSearchParams(location.search), temaFixo = qs.get("tema");
-const modoDemo = ["exemplo", "cadastro"].includes(qs.get("demo")) ? qs.get("demo") : "";
+const modoDemo = ["exemplo", "cadastro"].concat(window.POTE_SIM ? "anos" : []).includes(qs.get("demo")) ? qs.get("demo") : "";
+const simAnos = modoDemo === "anos";
 document.body.classList.toggle("moldura-demo", self === top && (!!modoDemo || qs.has("lado")));
 const chaveNoModo = nome => modoDemo ? nome + "-demo-" + modoDemo : nome;
 const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -1421,7 +1426,7 @@ const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { 
   { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
 let S = zero();
 /* só a conta de exemplo e as demonstrações ficam no dia fixo */
-const calFixo = () => !!modoDemo || DIA_FORCADO || !!(S.ob && S.contaExemplo);
+const calFixo = () => (!!modoDemo && !simAnos) || DIA_FORCADO || !!(S.ob && S.contaExemplo);
 const diaDe = n => n.dia || n.data ? evolData(n) : DATA_TREINO_ISO;
 const novosHoje = () => S.novos.filter(n => diaDe(n) === DATA_TREINO_ISO);
 const novosSem = () => S.novos.filter(n => domDe(diaDe(n)) === DOMINGO);
@@ -1484,6 +1489,9 @@ function aplicaTroca(dia) {
   fixarLancamentos(); S.plano = x.plano; S.ciclo = x.ciclo; S.pagoDe = x.em; S.troca = null;
 }
 const demoHistorico = () => modoDemo === "exemplo" && S.contaExemplo;
+/* refeições fictícias: calculadas na hora, só nas demonstrações */
+const demoComida = () => demoHistorico() || simAnos;
+const demoComidaDe = hoje => simAnos ? window.POTE_SIM.inicio : demoHistorico() ? demoInicioHistorico(hoje) : null;
 function demoInicioHistorico(iso) {
   const [ano, mes, dia] = iso.split("-").map(Number);
   const ultimo = new Date(Date.UTC(ano - 2, mes, 0)).getUTCDate();
@@ -1503,7 +1511,7 @@ function migraSilencio(lemb) {
 }
 const ler = () => {
   try {
-    const r = localStorage.getItem(KEY), o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : {};
+    const r = localStorage.getItem(KEY), o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
     const limparPendente = o.q && !o.q.limOk && o.q.lim?.length;
     if (limparPendente) o.q.lim = [];
     if (r && !o.paleta2 && o.tema === "sistema") o.tema = "escuro";
@@ -2760,7 +2768,7 @@ function lembretesLista(c = S) {
   return L.sort((a, b) => a.em - b.em).slice(0, LEMB_MAX);
 }
 const lembAviso = c => !nAl(c) ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alarmes tocam no app do celular.</p>'
-  : modoDemo ? '<p class="s p2 mt">Na conta de exemplo, os alarmes não tocam.</p>'
+  : modoDemo ? '<p class="s p2 mt">Na demonstração, os alarmes não tocam.</p>'
   : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>` : "";
 /* próximo alarme da semana, ou por que nenhum vai tocar */
 const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && semN() < metaSemAtual();
@@ -2934,7 +2942,7 @@ function evolValoresAlim(data, modo) {
   return regs.some(r => r.origem !== "descricao") || c || p || g ? [p, c, g] : null;
 }
 function evolPeriodosAlim(periodo, modo) {
-  const hoje = diaLocal(), demo = demoHistorico() ? demoInicioHistorico(hoje) : null;
+  const hoje = diaLocal(), demo = demoComidaDe(hoje);
   const datas = Object.keys(calDados().dias).filter(d => d <= hoje).sort();
   const inicio = demo && (!datas.length || demo < datas[0]) ? demo : datas[0];
   const periodos = evolPeriodos(periodo, hoje, inicio), grupos = new Map();
@@ -3526,7 +3534,7 @@ function calDados() {
   return S.cal;
 }
 function calRegs(d = diaLocal()) {
-  return calDados().dias[d] || (demoHistorico() ? demoRefeicoes(d) : []);
+  return calDados().dias[d] || (simAnos ? window.POTE_SIM.refeicoes(d, S.simDia) : demoHistorico() ? demoRefeicoes(d) : []);
 }
 const calItens = d => calRegs(d).flatMap(r => r.itens);
 const calMacros = itens => itens.reduce((a, it) => [a[0] + it.c0 * it.por, a[1] + it.p0 * it.por, a[2] + it.gd0 * it.por], [0, 0, 0]).map(Math.round);
@@ -3732,7 +3740,7 @@ const ALIMENTOS = [
 const calChaveCatalogo = (nome, unidade) => JSON.stringify([semAcento(nome), unidade || "g"]);
 function calRecentes() {
   const D = calDados().dias, hoje = diaLocal();
-  const dias = demoHistorico() ? { ...D, [hoje]: calRegs(hoje) } : D;
+  const dias = demoComida() ? { ...D, [hoje]: calRegs(hoje) } : D;
   const vistos = new Set(), recentes = [];
   for (const dia of Object.keys(dias).sort().reverse()) {
     const regs = [...dias[dia]].reverse().sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -4119,7 +4127,7 @@ function pratoTela() {
 function pratoGuardar(P = T.prato) {
   if (!P || !P.itens || !P.id || !P.dia) return;
   const D = calDados().dias, L = D[P.dia] = calRegs(P.dia), i = L.findIndex(r => r.id === P.id);
-  if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length && !demoHistorico()) delete D[P.dia]; return; }
+  if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length && !demoComida()) delete D[P.dia]; return; }
   const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })), at: P.at ?? L[i]?.at ?? Date.now() };
   if (P.origem) r.origem = P.origem;
   if (i >= 0) L[i] = r; else L.push(r);
@@ -5189,8 +5197,8 @@ function desenhar(topo) {
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
   const alternarConta = conta ? `<button class="conta-alterna" data-a="contaModo" data-v="${T.entrarConta ? "criar" : "entrar"}">${T.entrarConta ? "Criar conta" : "Entrar"}</button>` : "";
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? alternarConta : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
-  const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</span>'
-    + (modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
+  const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</span>'
+    + (simAnos ? '<button class="lk" data-a="simZera">Recomeçar</button><button class="lk" data-a="sairDemo">Sair</button>' : modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
   const semTopo = !qz && S.tela !== "perfil";   // logo, ONG e dia simulado só no Perfil
   $("#app").classList.toggle("sem-topo", semTopo);
   $("#app").classList.toggle("em-conta", conta);
@@ -5243,7 +5251,7 @@ function barra() {
   const b = (a, v, l, on) => `<button data-a="${a}" data-v="${v}" aria-pressed="${on}">${l}</button>`, duo = qs.has("lado");
   $("#demo").innerHTML = (duo ? "" : b("tema", "sistema", "Tema do aparelho", S.tema === "sistema") + b("tema", "claro", "Claro", S.tema === "claro") + b("tema", "escuro", "Escuro", S.tema === "escuro"))
     + b("fonte", S.fonte === 100 ? 150 : 100, "Texto 150%", S.fonte === 150) + b("duo", "", "Lado a lado", duo)
-    + '<button data-a="contaNova">Questionário de demonstração</button><button data-a="reiniciar">Conta de exemplo</button>'
+    + '<button data-a="contaNova">Questionário de demonstração</button><button data-a="reiniciar">Conta de exemplo</button><button data-a="simAbre">3 anos de dados</button>'
     + (modoDemo ? '<button data-a="sairDemo">Sair da demonstração</button>' : "");
 }
 let kmAntes = -1;
@@ -6515,7 +6523,7 @@ const AC = {
       if (JSON.stringify(refRegistros(ed.ref, L)) !== depois) return false;
       const dias = calDados().dias;
       dias[ed.dia] = L.filter(r => r.ref !== ed.ref).concat(JSON.parse(ed.base));
-      if (!dias[ed.dia].length && !demoHistorico()) delete dias[ed.dia];
+      if (!dias[ed.dia].length && !demoComida()) delete dias[ed.dia];
       return true;
     }, null, CAL_DESFAZER_MS);
   },
@@ -6741,9 +6749,14 @@ const AC = {
   },
   reiniciar() { abrirModoDemo("exemplo"); },
   contaNova() { abrirModoDemo("cadastro"); },
-  sairDemo() { abrirModoDemo(""); }
+  sairDemo() { abrirModoDemo(""); },
+  simAbre() { abrirModoDemo("anos"); },
+  simZera() { if (simAnos) confirmar("Recomeçar os dados simulados?", "O que você mudou nesta simulação será apagado. Sua conta de verdade não muda.", "simZeraOk", "Recomeçar", true); },
+  simZeraOk() { if (!simAnos) return; localStorage.removeItem(KEY); fechaE(); ler(); salvar(); desenhar(true); dizer("Dados simulados de novo"); }
 };
 function abrirModoDemo(modo) {
+  /* no Expo Go, quem troca de modo é o app: vale para as cinco abas */
+  if (window.poteNativo?.dev) return avisaApp({ tipo: "demo", modo });
   const destino = new URLSearchParams(qs);
   if (modo) destino.set("demo", modo);
   else { destino.delete("demo"); destino.delete("lado"); }

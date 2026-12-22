@@ -4,11 +4,12 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "react-native";
-import { ABAS, BarraCtx } from "../components/pote";
+import { ABAS, BarraCtx, DEMO_INICIAL } from "../components/pote";
 
 export default function Layout() {
   const [barra, setBarra] = useState(true);
-  const ctx = useMemo(() => ({ barra, setBarra }), [barra]);
+  const [demo, setDemo] = useState(DEMO_INICIAL);
+  const ctx = useMemo(() => ({ barra, setBarra, demo, setDemo }), [barra, demo]);
   const escuro = useColorScheme() === "dark";
   // Tocar no lembrete abre o Início, onde está o treino do dia.
   useEffect(() => {

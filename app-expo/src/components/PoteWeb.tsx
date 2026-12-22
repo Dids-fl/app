@@ -9,13 +9,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
 import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete } from "./lembretes";
-import { ABAS, POTE_URL, useBarra, type Aba } from "./pote";
+import { ABAS, DEV, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria, fotoRecente,
-     lembretes (lista para agendar), ajustes (abrir os do celular) e sair;
+     lembretes (lista para agendar), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular) e sair;
    - respostas do app: window.poteGaleriaFoto(dataURL), window.poteFotoRecente(dataURL) e window.poteLembretes(estado);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
@@ -36,7 +36,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const carregada = useRef(false);
   const [erro, setErro] = useState(false);
   const [chave, setChave] = useState(0);
-  const { barra, setBarra } = useBarra();
+  const { barra, setBarra, demo, setDemo } = useBarra();
   const insets = useSafeAreaInsets();
   const escuro = useColorScheme() === "dark";
 
@@ -82,7 +82,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -92,10 +92,11 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     true;`;
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[] };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
+    else if (m.tipo === "demo" && DEV) setDemo(m.modo || "");
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista));
@@ -129,9 +130,9 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   return (
     <View style={{ flex: 1, backgroundColor: fundo }}>
       <WebView
-        key={chave}
+        key={`${chave}-${demo}`}
         {...({ ref: web } as object)}
-        source={{ uri: POTE_URL }}
+        source={{ uri: urlDo(demo) }}
         style={{ flex: 1, backgroundColor: fundo }}
         injectedJavaScriptBeforeContentLoaded={antes}
         onLoadStart={() => { carregada.current = false; }}

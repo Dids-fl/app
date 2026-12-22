@@ -7,7 +7,8 @@ const vm = require("node:vm");
 const arquivo = nome => fs.readFileSync(path.join(__dirname, nome), "utf8");
 const html = arquivo("index.html").replaceAll("\r\n", "\n");
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
-const script = scripts.join("\n");
+const carregadores = scripts.filter(s => s.includes("document.write("));
+const script = scripts.filter(s => !carregadores.includes(s)).join("\n");
 const inicio = script.lastIndexOf('\nif (!S.ob && !S.q) S.q = novoQ("ob");');
 if (inicio < 0) throw new Error("A inicialização do protótipo mudou. Revise o carregador dos testes.");
 const dependencias = ["exercicios.js", "equipamentos.js", "minha-academia.js"].map(nome => new vm.Script(arquivo(nome), { filename: nome }));
@@ -88,6 +89,10 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   });
   context.window = context.self = context.top = context;
   for (const dependencia of dependencias) dependencia.runInContext(context);
+  /* a página pede os dados simulados com document.write; aqui o arquivo entra do mesmo jeito */
+  if (dispositivo.nativo) context.poteNativo = dispositivo.nativo;
+  document.write = tag => { const nome = /src="([^"]+)"/.exec(tag)[1]; new vm.Script(arquivo(nome), { filename: nome }).runInContext(context); };
+  for (const s of carregadores) vm.runInContext(s, context);
   app.runInContext(context);
   const rodar = codigo => vm.runInContext(codigo, context, { timeout: 2000 });
   rodar('if (!S.ob && !S.q) S.q = novoQ("ob"); ACAD.db = __db; ACAD.ready = true; desenhar(true)');

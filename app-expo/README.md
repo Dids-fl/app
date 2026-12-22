@@ -37,11 +37,22 @@ $env:EXPO_PUBLIC_POTE_URL = 'http://IP-DO-PC:8766/index.html'
 npx expo start
 ```
 
+## Dados simulados (3 anos)
+
+No Expo Go, o app abre com 3 anos de dados fictícios, os mesmos de `index.html?demo=anos` no navegador. Eles ficam separados da conta de verdade. Em Perfil, no topo, **Sair** abre a conta de verdade até recarregar o app, e **Recomeçar** desfaz o que foi mudado na simulação. Para já abrir na conta de verdade:
+
+```powershell
+$env:EXPO_PUBLIC_POTE_DEMO = 'nao'
+npx expo start
+```
+
+**No app final eles não aparecem:** o modo depende de `__DEV__`, que é falso em qualquer versão gerada para as lojas, e a página recusa o modo num celular sem essa marca. Na versão final da página, apague também `dados-simulados.js`.
+
 ## Como o app conversa com a página
 
 O contrato está no `index.html` do protótipo e no `src/components/PoteWeb.tsx`:
 
-- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes }`;
+- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes, dev }`;
 - quando uma aba aparece ou sai de cena, o app chama `window.poteAba(aba, ativa)`;
 - no Android, o botão Voltar chama `window.poteVoltar()`: a página fecha a folha aberta, volta uma tela ou vai para o Início;
 - a página manda mensagens:

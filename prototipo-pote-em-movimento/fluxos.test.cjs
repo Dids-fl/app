@@ -2837,3 +2837,38 @@ test("Cancelamento · no teste grátis, o pote para quando o teste acaba", () =>
   a.clicar("cancelOk"); a.rodar("salvar()"); igual(a, "semAcesso()", false);
   a = vaiPara(ap, meioDia(2026, 12, 9)); igual(a, "semAcesso()", true); treinar(a); igual(a, "pote()", 0);
 });
+
+/* ---------- 3 anos de dados simulados: só para teste, fora do app final ---------- */
+const abreAnos = (agora, nativo) => { const ap = aparelhoEm(agora); if (nativo) ap.nativo = nativo; return [abrirApp(ap, "?demo=anos"), ap]; };
+test("Dados simulados · 3 anos no calendário real, iguais em dois aparelhos", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22)), [b] = abreAnos(meioDia(2026, 12, 22), { dev: true });
+  igual(a, "DATA_CENARIO", "22/12/2026"); igual(a, "calFixo()", false); igual(a, "S.cadastro", "2023-12-18");
+  assert.equal(a.rodar("JSON.stringify(S)"), b.rodar("JSON.stringify(S)"));
+  assert.ok(a.rodar("S.novos.length") > 700); igual(a, "S.novos.some(n => n.dia >= DATA_TREINO_ISO)", false);
+  igual(a, "[...new Set(S.novos.map(n => n.dia.slice(0, 4)))].join()", "2023,2024,2025,2026");
+  igual(a, "[0, 1, 2].every(n => evolPeriodosAlim('anual', 'calorias')[n].valores[0] > 1000)", true);
+  igual(a, "Object.keys(S.cargas).every(id => FICHAS.academia.exs.some(x => x.id === id) || !!daBase(id))", true);
+});
+test("Dados simulados · valores, semanas e sequência seguem as regras do app", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22));
+  igual(a, "semHist().length", 157); igual(a, "semHist().every(w => Object.values(w.k).every(([m, f]) => f <= m) && w.n <= w.m)", true);
+  const meses = JSON.parse(a.rodar("JSON.stringify(S.novos.reduce((M, n) => (M[mesDe(n)] = (M[mesDe(n)] || 0) + (n.centavos || 0), M), {}))"));
+  assert.equal(Object.keys(meses).length, 37); assert.ok(Object.values(meses).every(c => c <= 1000));
+  /* os lançamentos do mês batem com a conta que o app faria */
+  igual(a, "novosComLancamento().every((n, i) => n.centavos === parcelaEmCentavos(i + 1))", true);
+  igual(a, "S.semHist.some(w => w.e === 'pausa') && S.semHist.some(w => w.e === 'prot') && S.semHist.some(w => w.n < w.m && !w.e)", true);
+});
+test("Dados simulados · ficam numa chave própria, seguem os dias e recomeçam", () => {
+  let [a, ap] = abreAnos(meioDia(2026, 12, 22));
+  a.rodar('registraTreino("Teste", "run", S.ong); salvar()');
+  assert.deepEqual([...ap.armazenamento.keys()].filter(k => /movimento-v2/.test(k)), ["pote-movimento-v2-demo-anos"]);
+  ap.agora = meioDia(2026, 12, 28); a = abrirApp(ap, "?demo=anos");
+  igual(a, "S.novos.at(-1).nome", "Teste"); igual(a, "semHist().length", 158); igual(a, "S.novos.length > 700", true);
+  a.clicar("simZera"); a.clicar("simZeraOk"); igual(a, "S.novos.some(n => n.nome === 'Teste')", false); igual(a, "S.calDia", "2026-12-28");
+  igual(abrirApp(ap), "S.novos.length", 0);
+});
+test("Dados simulados · o app final não abre este modo", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22), { abas: true });   // celular sem a marca de desenvolvimento
+  igual(a, "typeof POTE_SIM", "undefined"); igual(a, "modoDemo", ""); igual(a, "KEY", "pote-movimento-v2"); igual(a, "S.novos.length", 0);
+  igual(abrirApp(aparelhoEm(meioDia(2026, 12, 22))), "typeof POTE_SIM", "undefined");
+});
