@@ -1,0 +1,13 @@
+name = "pote-nuvem"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Banco das cópias. Troque o id pelo que "npx wrangler d1 create pote-nuvem" mostrar (veja o README).
+[[d1_databases]]
+binding = "DB"
+database_name = "pote-nuvem"
+database_id = "COLOQUE_AQUI_O_ID_DO_D1"
+
+[vars]
+ORIGENS = "https://dids-fl.github.io"
+NOVAS_DIA = "500"
