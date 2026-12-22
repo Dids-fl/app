@@ -147,6 +147,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         originWhitelist={["*"]}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
+        geolocationEnabled
         mediaCapturePermissionGrantType="grant"
         allowsBackForwardNavigationGestures={false}
         contentInsetAdjustmentBehavior="never"

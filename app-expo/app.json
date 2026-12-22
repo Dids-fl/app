@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O Pote usa a localização durante corridas, caminhadas e pedaladas para medir a distância e desenhar o trajeto.",
         "NSCameraUsageDescription": "O Pote usa a câmera para fotografar aparelhos, pratos e códigos de barras.",
         "NSPhotoLibraryUsageDescription": "O Pote abre suas fotos para identificar aparelhos e pratos."
       }
@@ -23,6 +24,8 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.READ_MEDIA_IMAGES"
       ]
     },
