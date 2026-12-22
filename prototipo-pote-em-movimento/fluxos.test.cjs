@@ -3110,3 +3110,13 @@ test("Corrida simples · quem fechou o app no editor ou no Explorar antigo volta
     igual(a, "S.tela", tela);
   }
 });
+
+test("Fluidez · o domingo guardado é igual ao calculado, em qualquer dia de três anos", () => {
+  const a = novo();
+  igual(a, `(() => { let d = "2023-12-18", ruins = 0; for (let i = 0; i < 1200; i++) { const c = isoMais(d, 6 - diaSem(d)); if (domDe(d) !== c || domDe(d) !== c) ruins++; d = isoMais(d, 1); } return ruins; })()`, 0);
+});
+test("Fluidez · página escondida do app não monta mapa nem redesenha quando outra aba grava", () => {
+  const fonte = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+  assert.match(fonte, /async function mapaAcerta\(\) \{\s+if \(window\.poteInativo \|\| mapaNao\) return;/);
+  assert.match(fonte, /addEventListener\("storage", e => \{ if \(e\.key !== KEY \|\| window\.poteInativo\) return;/);
+});

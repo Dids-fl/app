@@ -11,7 +11,7 @@
 <link rel="icon" href="icone/icone-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="icone/icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Caveat:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* paleta v2 (09/12/2026): grafite, verde-cítrico na ação, ciano nos dados. O escuro é o padrão; o Perfil ou a barra de demonstração podem trocar */
 :root{
@@ -1175,10 +1175,14 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 <div class="toast" id="toast" hidden></div>
 <div id="aviso" role="status" style="position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 
-<script src="exercicios.js"></script>
-<script src="equipamentos.js"></script>
+<script>
+/* conexão ruim: se um arquivo do app não chega, a página tenta de novo sozinha, até 2 vezes, em vez de abrir pela metade */
+function poteFalta() { try { const n = +sessionStorage.getItem("pote-falta") || 0; if (n >= 2 || window.poteTenta) return; window.poteTenta = true; sessionStorage.setItem("pote-falta", n + 1); setTimeout(() => location.reload(), 800 * (n + 1)); } catch (e) {} }
+</script>
+<script src="exercicios.js" onerror="poteFalta()"></script>
+<script src="equipamentos.js" onerror="poteFalta()"></script>
 <script src="equipamentos-emb.js" onerror="void 0"></script>
-<script src="minha-academia.js"></script>
+<script src="minha-academia.js" onerror="poteFalta()"></script>
 <script>
 /* 3 anos de dados fictícios, só para teste: fora do app final (veja dados-simulados.js) */
 if (/[?&]demo=anos(&|$)/.test(location.search) && (!window.poteNativo || window.poteNativo.dev)) document.write('<script src="dados-simulados.js"><\/script>');
@@ -1224,7 +1228,9 @@ const diaReal = (d = new Date()) => `${d.getFullYear()}-${dd(d.getMonth() + 1)}-
 /* contas com datas ISO (aaaa-mm-dd) em UTC, para o horário de verão não mexer no dia */
 const isoMais = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const diaSem = iso => (new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7;
-const domDe = iso => isoMais(iso, 6 - diaSem(iso));
+/* o domingo de cada dia é pedido milhares de vezes por tela (todos os treinos, em cada conta): fica guardado */
+const domGuarda = new Map();
+const domDe = iso => { let d = domGuarda.get(iso); if (d === undefined) { d = isoMais(iso, 6 - diaSem(iso)); if (domGuarda.size > 5000) domGuarda.clear(); domGuarda.set(iso, d); } return d; };
 const mesMais = (iso, n) => { const [a, m, d] = iso.split("-").map(Number), f = new Date(Date.UTC(a, m + n, 0)); return `${f.getUTCFullYear()}-${dd(f.getUTCMonth() + 1)}-${dd(Math.min(d, f.getUTCDate()))}`; };
 const dataBr = iso => iso.split("-").reverse().join("/"), dataCurta = iso => dataBr(iso).slice(0, 5);
 const domingosDe = mes => { let d = domDe(mes + "-01"), n = 0, ult = d; while (d.slice(0, 7) === mes) { ult = d; n++; d = isoMais(d, 7); } return [n, ult]; };
@@ -2501,7 +2507,7 @@ function gpsPonto(pos) {
     while (Math.floor(g.m / 1000) > g.sp.length) { g.sp.push(Math.round(t - g.km)); g.km = t; }
   }
   gpsSujo = true;
-  if (Date.now() - gpsSalvo > 3000) gpsGuarda();
+  if (Date.now() - gpsSalvo > 8000) gpsGuarda();
   mapaTrajeto("run", g.tr);
 }
 function gpsGuarda() { if (!gpsSujo) return; gpsSujo = false; gpsSalvo = Date.now(); salvar(); }
@@ -2533,7 +2539,8 @@ function gpsAcerta() {
 }
 /* a tela acesa mantém o GPS: com o celular bloqueado, a página para de receber a localização */
 async function telaAcesa() { try { telaLock = await navigator.wakeLock?.request("screen") || null; } catch (e) { telaLock = null; } }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && gpsVigia !== null) telaAcesa(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) gpsGuarda(); else if (gpsVigia !== null) telaAcesa(); });
+window.addEventListener?.("pagehide", () => gpsGuarda());
 
 /* rota no histórico: menos pontos (o desenho muda no máximo 6 m) e o formato compacto de polilinha */
 function simplificaTrecho(L, tol = 6) {
@@ -2645,13 +2652,31 @@ async function ruasPerto(tr) {
   const N = 2 ** RUA_Z, chaves = new Set();
   tr.forEach(L => L.forEach((p, i) => { const a = L[i - 1] || p, n = Math.max(1, Math.ceil(metrosEntre(a, p) / 400)); for (let j = 0; j <= n; j++) { const la = (a[0] + (p[0] - a[0]) * j / n) * Math.PI / 180, lo = a[1] + (p[1] - a[1]) * j / n; chaves.add(Math.floor((lo + 180) / 360 * N) + "/" + Math.floor((1 - Math.asinh(Math.tan(la)) / Math.PI) / 2 * N)); } }));
   if (!chaves.size || chaves.size > 60) return [];
-  ruaFonte ||= fetch(RUA_FONTE).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => j.tiles[0]); ruaFonte.catch(() => { ruaFonte = null; });
+  const busca = u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(u, { signal: c.signal }).finally(() => clearTimeout(t)); };
+  if (ruaBlocos.size > 120) ruaBlocos.clear();
+  ruaFonte ||= busca(RUA_FONTE).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => j.tiles[0]); ruaFonte.catch(() => { ruaFonte = null; });
   const url = await ruaFonte;
-  const L = await Promise.all([...chaves].map(c => { if (!ruaBlocos.has(c)) { const [x, y] = c.split("/"), q = fetch(url.replace("{z}", RUA_Z).replace("{x}", x).replace("{y}", y)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => ruasDoBloco(b, +x, +y)); q.catch(() => ruaBlocos.delete(c)); ruaBlocos.set(c, q); } return ruaBlocos.get(c); }));
+  const L = await Promise.all([...chaves].map(c => { if (!ruaBlocos.has(c)) { const [x, y] = c.split("/"), q = busca(url.replace("{z}", RUA_Z).replace("{x}", x).replace("{y}", y)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => ruasDoBloco(b, +x, +y)); q.catch(() => ruaBlocos.delete(c)); ruaBlocos.set(c, q); } return ruaBlocos.get(c); }));
   return L.flat();
 }
+/* a conta das ruas roda em outra linha de execução (Worker), para não travar a tela. Sem Worker, roda aqui mesmo */
+let ruaObra = null, ruaSemObra = typeof Worker !== "function" || typeof Blob !== "function", ruaN = 0; const ruaEspera = new Map();
+const ruaAqui = async tr => { const L = await ruasPerto(tr), t = Date.now(); return { tr: encaixaRuas(tr, L), ms: Date.now() - t }; };
+function ruaCalcula(tr) {
+  if (!ruaSemObra && !ruaObra) try {
+    const fonte = `const RUA_FONTE = ${JSON.stringify(RUA_FONTE)}, RUA_Z = ${RUA_Z}, RUA_PASSO = ${RUA_PASSO}, RUA_RAIO = ${RUA_RAIO}, RUA_CLASSES = new Set(${JSON.stringify([...RUA_CLASSES])}), metrosEntre = ${metrosEntre}, ruaBlocos = new Map(); let ruaFonte = null;
+${ruasDoBloco}\n${encaixaRuas}\n${ruasPerto}\nconst ruaAqui = ${ruaAqui};
+onmessage = e => ruaAqui(e.data.tr).then(r => postMessage({ n: e.data.n, r }), () => postMessage({ n: e.data.n }));`;
+    const url = URL.createObjectURL(new Blob([fonte], { type: "text/javascript" }));
+    ruaObra = new Worker(url);
+    ruaObra.onmessage = ({ data }) => { const q = ruaEspera.get(data.n); ruaEspera.delete(data.n); if (q) data.r ? q.ok(data.r) : q.no(); };
+    ruaObra.onerror = () => { ruaSemObra = true; ruaObra = null; for (const q of ruaEspera.values()) ruaAqui(q.tr).then(q.ok, q.no); ruaEspera.clear(); };
+  } catch (e) { ruaSemObra = true; ruaObra = null; }
+  if (ruaSemObra) return ruaAqui(tr);
+  return new Promise((ok, no) => { ruaEspera.set(++ruaN, { ok, no, tr }); ruaObra.postMessage({ n: ruaN, tr }); });
+}
 /* o que desenhar agora: o trajeto já encaixado, ou o do GPS enquanto as ruas não chegam */
-let ruaRun = null; const mapaSolto = new Set();
+let ruaRun = null; const ruaIndo = new Set(); const mapaSolto = new Set();
 function ruaDe(chave, tr) {
   if (mapaSolto.has(chave)) return tr;
   if (chave !== "run") return ruaFeitas.get(rotaTexto(tr)) || tr;
@@ -2661,22 +2686,22 @@ function ruaDe(chave, tr) {
 async function ruaPede(chave, tr) {
   if (mapaSolto.has(chave) || !tr.some(L => L.length > 2)) return;
   const vivo = chave === "run", id = vivo ? "" : rotaTexto(tr), vez = Date.now();
-  if (vivo ? vez < ruaVez : ruaFeitas.has(id)) return;
+  if (vivo ? vez < ruaVez || ruaIndo.has(id) : ruaFeitas.has(id) || ruaIndo.has(id)) return;
   if (vivo) ruaVez = vez + 8000;
-  const copiaTr = tr.map(L => L.slice()), ini = tr[0][0];
+  const copiaTr = tr.map(L => L.slice()), ini = tr[0][0]; ruaIndo.add(id);
   try {
-    const linhas = await ruasPerto(copiaTr), t0 = Date.now(), feito = encaixaRuas(copiaTr, linhas);
-    if (vivo) { ruaRun = { ini, n: copiaTr.map(L => L.length), tr: feito }; ruaVez = Date.now() + Math.max(8000, 20 * (Date.now() - t0)); if (!S.run?.gps || S.run.gps.tr[0]?.[0] !== ini) return; }
+    const { tr: feito, ms } = await ruaCalcula(copiaTr);
+    if (vivo) { ruaRun = { ini, n: copiaTr.map(L => L.length), tr: feito }; ruaVez = Date.now() + Math.max(8000, 20 * ms); if (!S.run?.gps || S.run.gps.tr[0]?.[0] !== ini) return; }
     else ruaFeitas.set(id, feito);
     if (mapaVaga()?.dataset?.mapa === chave) mapaPinta(chave, ruaDe(chave, vivo ? S.run.gps.tr : tr));
-  } catch (e) { /* sem internet: fica o trajeto do GPS */ }
+  } catch (e) { /* sem internet: fica o trajeto do GPS */ } finally { ruaIndo.delete(id); }
 }
 
 /* ---------- mapa: MapLibre com o OpenFreeMap (grátis, sem chave, com crédito ao OpenStreetMap) ----------
    Um mapa só, que muda de lugar na página. Embaixo dele fica o mesmo trajeto em SVG, para quando não há internet. */
 const MAPA_LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl";
 const mapaEstilo = () => `https://tiles.openfreemap.org/styles/${document.documentElement.dataset.tema === "claro" ? "positron" : "dark"}`;
-let mapaCarga = null, mapa = null, mapaEl = null, mapaChave = "", mapaTemaAt = "", mapaDados = {}, mapaMexeu = 0;
+let mapaCarga = null, mapaNao = false, mapaFolga = 0, mapa = null, mapaEl = null, mapaChave = "", mapaTemaAt = "", mapaDados = {}, mapaMexeu = 0;
 function trajetoSvg(tr) {
   const L = tr.flat(); if (!L.length) return "";
   const cx = Math.cos(L[0][0] * Math.PI / 180), xs = L.map(p => p[1] * cx), ys = L.map(p => -p[0]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
@@ -2705,43 +2730,59 @@ function mapaCamadas() {
 }
 function mapaEnquadra(anima) {
   const L = (mapaDados[mapaChave] || []).flat(); if (!mapa || !L.length) return;
-  if (mapaChave === "run") { if (Date.now() - mapaMexeu > 10000) mapa[anima ? "easeTo" : "jumpTo"]({ center: [L.at(-1)[1], L.at(-1)[0]], zoom: Math.max(15, mapa.getZoom()) }); return; }
+  if (mapaChave === "run") {
+    if (Date.now() - mapaMexeu < 10000) return;
+    /* ao vivo, o mapa só anda quando a posição sai do meio da tela: animar a cada ponto do GPS gastava bateria e travava */
+    const c = [L.at(-1)[1], L.at(-1)[0]], q = mapa.project(c), w = mapaEl.clientWidth, h = mapaEl.clientHeight;
+    if (anima && mapa.getZoom() >= 15 && Math.abs(q.x - w / 2) < w * .25 && Math.abs(q.y - h / 2) < h * .22) return;
+    mapa[anima ? "easeTo" : "jumpTo"]({ center: c, zoom: Math.max(15, mapa.getZoom()) }); return;
+  }
   const la = L.map(p => p[0]), lo = L.map(p => p[1]);
   mapa.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: { top: 28, left: 28, right: 28, bottom: 60 }, maxZoom: 16, animate: false });
 }
+/* devolve a memória do mapa: aba escondida do app, ou quando o celular derruba o desenho */
+function mapaSolta() { const m = mapa, e = mapaEl; mapa = mapaEl = null; mapaChave = mapaTemaAt = ""; try { m?.remove(); } catch (x) {} e?.remove(); }
+/* montar o mapa é pesado: primeiro a tela aparece e responde ao toque, depois ele entra */
+const mapaPausa = () => new Promise(ok => setTimeout(() => typeof requestIdleCallback === "function" ? requestIdleCallback(ok, { timeout: 500 }) : ok(), 120));
 async function mapaAcerta() {
+  if (window.poteInativo || mapaNao) return;
   const vaga = mapaVaga(); if (!vaga || !vaga.dataset.mapa || !vaga.appendChild) return;
   const chave = vaga.dataset.mapa, tr = mapaDados[chave] || []; if (!tr.length) return;
   try {
+    if (!mapa) { await mapaPausa(); if (mapaVaga() !== vaga || window.poteInativo) return; }
     mapaCarga ||= new Promise((ok, no) => {
-      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = MAPA_LIB + ".css"; document.head.appendChild(css);
-      const js = document.createElement("script"); js.src = MAPA_LIB + ".js"; js.onload = () => ok(window.maplibregl); js.onerror = no; document.head.appendChild(js);
+      if (!$("#mapa-css")) { const css = document.createElement("link"); css.id = "mapa-css"; css.rel = "stylesheet"; css.href = MAPA_LIB + ".css"; document.head.appendChild(css); }
+      const js = document.createElement("script"); js.src = MAPA_LIB + ".js"; js.onload = () => ok(window.maplibregl); js.onerror = () => { js.remove(); mapaCarga = null; no(); }; document.head.appendChild(js);
     });
-    const lib = await mapaCarga; if (mapaVaga() !== vaga) return;
+    const lib = await mapaCarga; if (mapaVaga() !== vaga || window.poteInativo) return;
     const estilo = mapaEstilo(), outro = mapaChave !== chave; mapaChave = chave;
     if (!mapa) {
       mapaEl = document.createElement("div"); mapaEl.className = "mapa-gl"; vaga.appendChild(mapaEl); mapaTemaAt = estilo;
       const p = tr.flat().at(-1);
       mapa = new lib.Map({ container: mapaEl, style: estilo, center: [p[1], p[0]], zoom: 15, attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
+        pixelRatio: Math.min(2, window.devicePixelRatio || 1), validateStyle: false, refreshExpiredTiles: false, renderWorldCopies: false,
         locale: { "CooperativeGesturesHandler.MobileHelpText": "Use dois dedos para mover o mapa", "CooperativeGesturesHandler.WindowsHelpText": "Use Ctrl e a rolagem para aproximar", "CooperativeGesturesHandler.MacHelpText": "Use ⌘ e a rolagem para aproximar", "AttributionControl.ToggleAttribution": "Créditos do mapa", "Map.Title": "Mapa" } });
       mapa.touchZoomRotate.disableRotation();
       mapa.on("style.load", mapaCamadas);
       mapa.on("dragstart", () => { mapaMexeu = Date.now(); });
       mapa.on("error", () => {});
+      const este = mapa; mapa.on("webglcontextlost", () => setTimeout(() => { if (mapa === este && este.getCanvas().getContext("webgl2")?.isContextLost()) { mapaSolta(); mapaAcerta(); } }, 1500));
       mapaEnquadra();
       return;
     }
-    if (mapaEl.parentNode !== vaga) { vaga.appendChild(mapaEl); mapa.resize(); }
+    if (mapaEl.parentNode !== vaga) { vaga.appendChild(mapaEl); if (mapa.getCanvas().style.width !== mapaEl.clientWidth + "px") mapa.resize(); }
     if (mapaTemaAt !== estilo) { mapaTemaAt = estilo; mapaEl.classList.remove("mapa-ok"); mapa.setStyle(estilo, { diff: false }); }
     mapa.getSource("trajeto")?.setData(mapaGeo(tr));
     if (outro) { mapaMexeu = 0; mapaEnquadra(); }
-  } catch (e) { mapaCarga = null; if (mapaEl && !mapa) { mapaEl.remove(); mapaEl = null; } }   // sem mapa, fica o desenho do trajeto
+  } catch (e) { if (mapaEl && !mapa) { mapaEl.remove(); mapaEl = null; mapaNao = true; } }   // sem mapa, fica o desenho do trajeto
 }
+window.addEventListener?.("online", () => { if (S.run) ruaVez = 0; mapaAcerta(); });
 function mapaTrajeto(chave, tr) { ruaPede(chave, tr); mapaPinta(chave, ruaDe(chave, tr)); }
 function mapaPinta(chave, tr) {
   mapaDados[chave] = tr;
   const vaga = mapaVaga(); if (!vaga || vaga.dataset.mapa !== chave) return;
-  const svg = $("svg", vaga); if (svg) svg.innerHTML = trajetoSvg(tr);
+  /* o desenho simples fica embaixo do mapa: só vale refazer quando o mapa não está na frente */
+  if (!mapa || mapaEl.parentNode !== vaga || !mapaEl.classList.contains("mapa-ok")) { const svg = $("svg", vaga); if (svg) svg.innerHTML = trajetoSvg(tr); }
   if (!mapa || mapaEl.parentNode !== vaga) return void mapaAcerta();
   mapa.getSource("trajeto")?.setData(mapaGeo(tr)); if (chave === "run") mapaEnquadra(true);
 }
@@ -5656,7 +5697,8 @@ let ultAviso = {};
 function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
 window.poteAba = (t, ativa) => {
   window.poteNativo.aba = t;
-  if (!ativa) { gpsGuarda(); window.poteInativo = true; gpsAcerta(); return; }
+  clearTimeout(mapaFolga);
+  if (!ativa) { gpsGuarda(); window.poteInativo = true; gpsAcerta(); mapaFolga = setTimeout(mapaSolta, 20000); return; }
   window.poteInativo = false; ultAviso = {};
   ler();
   if (!S.q && abaAtual() !== t) AC.ir({ v: t, historico: false }); else desenhar();
@@ -7425,7 +7467,11 @@ document.addEventListener("change", e => {
   if ((f === "acfoto" || f === "acplacaf") && T.ac) acadArquivo(f === "acfoto" ? "acfoto" : "acplaca", e.target.files && e.target.files[0]);
 });
 /* lado a lado: os dois temas acompanham a mesma tela e o mesmo estado */
-window.addEventListener("storage", e => { if (e.key === KEY) { ler(); desenhar(); } });
+/* outra aba gravou. Página escondida não redesenha a cada gravação: atualiza uma vez, ao voltar a aparecer (no app, poteAba faz isso) */
+let guardouFora = false;
+const releFora = () => { guardouFora = false; ler(); desenhar(); };
+window.addEventListener("storage", e => { if (e.key !== KEY || window.poteInativo) return; if (document.hidden) guardouFora = true; else releFora(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && guardouFora && !window.poteInativo) releFora(); });
 
 if (!S.ob && !S.q) S.q = novoQ("ob");
 /* questionário salvo quando ainda havia o passo dos dias: segue para a confirmação */
@@ -7492,7 +7538,8 @@ if (qs.has("lado") && self === top) {
     if (window.poteInativo && !S.q && abaAtual() !== window.poteNativo.aba) S.tela = window.poteNativo.aba;
   }
   desenhar(true);
-  acadLoad().then(async () => {
+  if (!window.poteTenta) try { sessionStorage.removeItem("pote-falta"); } catch (e) {}
+  if (typeof acadLoad === "function") acadLoad().then(async () => {
     await rascunhoRetomar();
     if (S.tela === "acad" && T.ac?.st === "carregando") await acadRestaurarCadastro();
     else if (["acad", "treino"].includes(S.tela)) desenhar();
