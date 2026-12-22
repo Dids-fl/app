@@ -1188,15 +1188,45 @@ const exNomeBase = id => {
 };
 
 /* ---------- dados fixos, com as regras do protótipo atual ----------
-   hoje: sábado, 14/11/2026 (ou o dia de ?hoje=0..6, de segunda 09/11 a domingo 15/11). Novembro tem 5 semanas (a semana entra no mês em que termina) e fecha em 29/11; dezembro tem 4 */
+   conta própria: o calendário é o do aparelho. Conta de exemplo, demonstração e ?hoje=0..6: dia fixo, sábado 14/11/2026 (ou de segunda 09/11 a domingo 15/11).
+   A semana vai de segunda a domingo e entra no mês em que termina; o mês fecha no último domingo */
 /* ?hoje=0..6 muda o dia da semana do cenário (segunda 09/11 a domingo 15/11), para testar cadastros em qualquer dia */
-const HOJE_D = (h => Number.isInteger(h) && h >= 0 && h <= 6 ? h : 5)(qs.get("hoje") === null ? NaN : Number(qs.get("hoje")));
+const DIA_CEN = (h => Number.isInteger(h) && h >= 0 && h <= 6 ? h : 5)(qs.get("hoje") === null ? NaN : Number(qs.get("hoje")));
+const DIA_FORCADO = /^[0-6]$/.test(qs.get("hoje") || "");
 const dd = n => String(n).padStart(2, "0");
-const DATA_CENARIO = `${dd(9 + HOJE_D)}/11/2026`, DIA_ANO = 313 + HOJE_D;
-const DATA_TREINO_ISO = DATA_CENARIO.split("/").reverse().join("-");
-const SEMS = 5, SEMS_DEZ = 4, FECHA = "29/11", RENOVA = `${DATA_CENARIO.slice(0, 3)}12/2026`, FIM_TESTE = `${dd(16 + HOJE_D)}/11/2026`;
-/* fim do período pago atual: quem fez o cadastro hoje tem a 1ª cobrança no fim do teste (21/11) e renova um mês ou um ano depois dela; a conta de exemplo já pagava antes */
-const renova = () => S.testeAte !== null ? (S.ciclo === "anual" ? FIM_TESTE.slice(0, 6) + "2027" : FIM_TESTE.slice(0, 3) + "12/2026") : S.ciclo === "anual" ? DATA_CENARIO.slice(0, 6) + "2027" : RENOVA;
+const ISO_CENARIO = `2026-11-${dd(9 + DIA_CEN)}`;
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const cap = x => x[0].toUpperCase() + x.slice(1);
+const diaReal = (d = new Date()) => `${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}`;
+/* contas com datas ISO (aaaa-mm-dd) em UTC, para o horário de verão não mexer no dia */
+const isoMais = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diaSem = iso => (new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7;
+const domDe = iso => isoMais(iso, 6 - diaSem(iso));
+const mesMais = (iso, n) => { const [a, m, d] = iso.split("-").map(Number), f = new Date(Date.UTC(a, m + n, 0)); return `${f.getUTCFullYear()}-${dd(f.getUTCMonth() + 1)}-${dd(Math.min(d, f.getUTCDate()))}`; };
+const dataBr = iso => iso.split("-").reverse().join("/"), dataCurta = iso => dataBr(iso).slice(0, 5);
+const domingosDe = mes => { let d = domDe(mes + "-01"), n = 0, ult = d; while (d.slice(0, 7) === mes) { ult = d; n++; d = isoMais(d, 7); } return [n, ult]; };
+/* hoje no app: dia da semana (0 = segunda), datas da semana, semanas do mês e nomes dos meses */
+let HOJE_D, DATA_CENARIO, DATA_TREINO_ISO, DIA_ANO, SEGUNDA, DOMINGO, MES_ISO, MES_CENARIO, SEMS, SEMS_DEZ, FECHA, DIAS_ENTRADA, MES_N, MES_P, MES_D;
+function poeCalendario(iso) {
+  if (iso === DATA_TREINO_ISO) return;
+  DATA_TREINO_ISO = iso; DATA_CENARIO = dataBr(iso); HOJE_D = diaSem(iso); DIAS_ENTRADA = 7 - HOJE_D;
+  DIA_ANO = Math.round((Date.parse(iso) - Date.parse("2025-12-31")) / 86400000);   // segue contando depois de 2026, para o gráfico não voltar
+  DOMINGO = domDe(iso); SEGUNDA = isoMais(DOMINGO, -6); MES_ISO = DOMINGO.slice(0, 7); MES_CENARIO = MES_ISO.split("-").reverse().join("/");
+  const ultimo = domingosDe(MES_ISO); SEMS = ultimo[0]; FECHA = dataCurta(ultimo[1]);
+  SEMS_DEZ = domingosDe(mesMais(MES_ISO + "-01", 1).slice(0, 7))[0];
+  const m = +MES_ISO.slice(5) - 1; MES_N = MESES[m]; MES_P = MESES[(m + 1) % 12]; MES_D = MESES[(m + 2) % 12];
+}
+poeCalendario(ISO_CENARIO);
+/* fim do teste grátis: 7 dias depois do cadastro */
+const fimTesteIso = () => S.testeAte === null || calFixo() ? isoMais(DATA_TREINO_ISO, 7) : diaReal(new Date(S.testeAte)), fimTeste = () => dataBr(fimTesteIso());
+/* próxima renovação: conta um mês (ou um ano) a partir da 1ª cobrança, no fim do teste, ou da última mudança de ciclo; a conta de exemplo já pagava antes */
+const renovaIso = () => {
+  const passo = S.ciclo === "anual" ? 12 : 1, base = S.pagoDe || (S.testeAte === null ? DATA_TREINO_ISO : fimTesteIso());
+  let n = 1; while (mesMais(base, n * passo) <= DATA_TREINO_ISO) n++;
+  return mesMais(base, n * passo);
+};
+const renova = () => dataBr(S.cancel && S.cancelAte ? S.cancelAte : renovaIso());
+const acessoTx = () => S.cancel && S.cancelAte && S.cancelAte <= DATA_TREINO_ISO ? `O acesso pago terminou em ${renova()}.` : `O acesso continua até ${renova()}.`;
 const ONGS = {
   patas: { nome: "Patas Felizes", para: "para a Patas Felizes", causa: "Causa animal", faz: "Resgata, trata e encaminha para adoção cães e gatos abandonados." },
   prato: { nome: "Prato Cheio", para: "para o Prato Cheio", causa: "Combate à fome", faz: "Distribui refeições e cestas básicas para famílias em situação de fome." },
@@ -1241,7 +1271,7 @@ const FEITOS = (() => {
   const semana = (dias, faltou) => dias.flatMap((d, i) => A.filter(([t], j) => (i + j) % 7 !== 6 && !(faltou[t] === i)).map(([t, ns]) => [d, ns[i % ns.length], t]));
   return semana(["26/10", "27/10", "28/10", "29/10", "30/10", "31/10", "01/11"], {})
     .concat(semana(["02/11", "03/11", "04/11", "05/11", "06/11", "07/11", "08/11"], { natacao: 0, danca: 3 }))
-    .concat(semana(Array.from({ length: HOJE_D }, (_, i) => `${dd(9 + i)}/11`), {}));
+    .concat(semana(Array.from({ length: DIA_CEN }, (_, i) => `${dd(9 + i)}/11`), {}));
 })();
 /* [semana até, feitos, meta, marca]. n = null: sem dados (ainda não usava o app) */
 const SEMANAS = [["27/09", null, null], ["04/10", 2, 2, "teste"], ["11/10", 2, 2], ["18/10", 0, 2, "pausa"], ["25/10", 2, 2], ["01/11", 42, 42], ["08/11", 40, 42, "prot"], ["15/11", 0, 42, "atual"]];
@@ -1388,6 +1418,69 @@ const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { 
   { id: "s2", pk: "corrida", nome: "Longão de domingo", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
   { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
 let S = zero();
+/* só a conta de exemplo e as demonstrações ficam no dia fixo */
+const calFixo = () => !!modoDemo || DIA_FORCADO || !!(S.ob && S.contaExemplo);
+const diaDe = n => n.dia || n.data ? evolData(n) : DATA_TREINO_ISO;
+const novosHoje = () => S.novos.filter(n => diaDe(n) === DATA_TREINO_ISO);
+const novosSem = () => S.novos.filter(n => domDe(diaDe(n)) === DOMINGO);
+const mesDe = n => domDe(diaDe(n)).slice(0, 7);
+const novosMes = () => S.novos.filter(n => mesDe(n) === MES_ISO);
+/* semanas encerradas da conta própria: { ate, n, m, k: { atividade: [meta, feitos] }, e: teste | pausa | prot } */
+const semHist = () => S.semHist || [];
+const histSem = d => S.contaExemplo ? null : semHist().find(w => dataCurta(w.ate) === d);
+const protUsadas = () => S.contaExemplo ? 1 : semHist().filter(w => w.e === "prot" && w.ate.slice(0, 7) === MES_ISO).length;
+/* treino que atravessa a meia-noite fica no dia em que começou */
+function diaDoApp() {
+  if (calFixo()) return ISO_CENARIO;
+  const real = diaReal(), t = S.wk?.dia || S.run?.dia;
+  return t && t === isoMais(real, -1) ? t : real;
+}
+/* conta feita antes de o app seguir o calendário real: os treinos do dia fixo passam para o dia do cadastro */
+function migraCadastro() {
+  if (!Number.isInteger(S.cadastroD)) return;
+  S.cadastro = calFixo() ? `2026-11-${dd(S.cadastroD)}` : S.testeAte ? diaReal(new Date(S.testeAte - 7 * 86400000)) : diaDoApp();
+  delete S.cadastroD;
+  if (calFixo()) return;
+  if (S.cadastro > diaDoApp()) S.cadastro = diaDoApp();
+  S.novos.forEach(n => { if (n.dia === "2026-11-14" && n.dia !== S.cadastro) { n.dia = S.cadastro; n.data = dataCurta(S.cadastro); } });
+}
+function fechaSemana() {
+  const k = Object.fromEntries(ATIV_KS().map(a => [a, [ativMeta(a), ativFeitas(a)]]).filter(([, [m, f]]) => m || f));
+  const n = semN(), m = metaSemAtual(), w = { ate: DOMINGO, n, m, k };
+  if (S.pausa) w.e = "pausa";
+  else if (n < m) { if (seqAnt() > 0 && protUsadas() < P().prot) w.e = "prot"; }
+  else if (S.testeAte && DOMINGO <= fimTesteIso()) w.e = "teste";
+  (S.semHist ||= []).push(w);
+  S.entrada = null; S.perdasVistas = [];
+  if (S.pausa === "semana") S.pausa = null;
+}
+/* passa os dias um a um até hoje: fecha semanas, troca as metas no mês novo e aplica a troca de plano na renovação */
+function acertaCalendario() {
+  const hoje = diaDoApp();
+  if (S.ob) migraCadastro();
+  if (calFixo() || !S.ob) return poeCalendario(hoje);
+  if (S.wk && !S.wk.dia) S.wk.dia = DATA_TREINO_ISO;
+  if (S.run && !S.run.dia) S.run.dia = DATA_TREINO_ISO;
+  const antes = S.calDia || S.cadastro || hoje;
+  if (antes < hoje) {
+    poeCalendario(antes); fixarLancamentos();
+    while (DOMINGO < hoje) {
+      const mes = MES_ISO; aplicaTroca(DOMINGO); fechaSemana(); poeCalendario(isoMais(DOMINGO, 1));
+      if (mes !== MES_ISO) { S.metasAtuais = { g: S.prox.g || 0, r: S.prox.r || 0 }; S.mods = { ...S.prox.x }; }
+    }
+    S.semG = semHist().length; S.pulHoje = [];
+  }
+  poeCalendario(hoje); aplicaTroca(hoje);
+  if (S.cancel && !S.cancelAte) S.cancelAte = emTeste() ? fimTesteIso() : renovaIso();
+  if (S.troca && !S.troca.em) S.troca.em = emTeste() ? fimTesteIso() : renovaIso();
+  /* a fala sobre o último treino vale até o fim do dia em que apareceu */
+  if (S.ultimoTreino) { if (S.ultimoTreino.visto && S.ultimoTreino.visto !== hoje) S.ultimoTreino = null; else S.ultimoTreino.visto = hoje; }
+  if (S.calDia !== hoje) { S.calDia = hoje; salvar(); }
+}
+function aplicaTroca(dia) {
+  const x = S.troca; if (!x?.em || S.cancel || x.em > dia || emTeste()) return;
+  fixarLancamentos(); S.plano = x.plano; S.ciclo = x.ciclo; S.pagoDe = x.em; S.troca = null;
+}
 const demoHistorico = () => modoDemo === "exemplo" && S.contaExemplo;
 function demoInicioHistorico(iso) {
   const [ano, mes, dia] = iso.split("-").map(Number);
@@ -1397,7 +1490,7 @@ function demoInicioHistorico(iso) {
 const DIAS_SILENCIO = 7;
 const silencioSemanal = () => ({
   silencioAte: Date.now() + DIAS_SILENCIO * 86400000,
-  silencioData: `${dd(9 + HOJE_D + DIAS_SILENCIO)}/11`
+  silencioData: dataCurta(isoMais(calFixo() ? DATA_TREINO_ISO : diaReal(), DIAS_SILENCIO))
 });
 const alarmesSilenciados = c => c.lemb?.silencioAte > Date.now();
 function migraSilencio(lemb) {
@@ -1417,6 +1510,9 @@ const ler = () => {
       const atuais = { ...metasAtuais(), x: { ...S.mods } };
       S.prox = qTot(atuais) >= META_MINIMA ? atuais : zero().prox;
     }
+    /* aqui só abre no último dia usado; as viradas de semana e mês ficam para acertaCalendario, no primeiro desenho */
+    if (S.ob) migraCadastro();
+    poeCalendario(calFixo() ? ISO_CENARIO : S.ob && (S.calDia || S.cadastro) || diaDoApp());
     const valoresFixados = S.ob && fixarLancamentos();
     const silencioMigrado = migraSilencio(S.lemb);
     const silencioRascunhoMigrado = migraSilencio(S.semRasc?.lemb);
@@ -1436,14 +1532,14 @@ const P = () => PLANOS[S.plano], TETO = () => P().pote;
 /* A parcela usa as condições atuais. Valores registrados ficam congelados no lançamento. */
 const metasAtuais = () => S.metasAtuais || META_EXEMPLO;
 /* nos 7 primeiros dias depois do cadastro, as metas do mês ainda podem ser corrigidas */
-const carencia = () => !!S.ob && !S.contaExemplo && Number.isInteger(S.cadastroD);
+const carencia = () => !!S.ob && !S.contaExemplo && !!S.cadastro && DATA_TREINO_ISO <= isoMais(S.cadastro, 7);
 const metaSem = () => metasAtuais().g + metasAtuais().r + modsTot(), nMes = () => metaSem() * SEMS;
 const emTeste = () => S.testeAte !== null && Date.now() < S.testeAte;
 const TESTE_SEM_VALOR = "No teste grátis, o treino conta para a meta e o pote fica igual.";
 const TETO_SEM_VALOR = "O treino conta para a meta. O pote já atingiu o teto do mês.";
 const centavosAte = k => Math.round(TETO() * 100 * k / Math.max(1, nMes()));
 const parcelaEmCentavos = k => centavosAte(k) - centavosAte(k - 1);
-const novosComLancamento = () => S.novos.filter(n => !n.teste && !n.extra && !n.manual);
+const novosComLancamento = () => novosMes().filter(n => !n.teste && !n.extra && !n.manual);
 const exemplosDoPote = () => S.contaExemplo ? FEITOS : [];
 const centavosAntigos = i => i < nMes() ? parcelaEmCentavos(i + 1) : 0;
 function fixarLancamentos() {
@@ -1467,12 +1563,12 @@ const lancamentosDoMes = () => exemplosDoPote().map((f, i) => ({
 })));
 const lancs = () => lancamentosDoMes().filter(l => l.centavos > 0).map(l => ({ ...l, v: l.centavos / 100 }));
 /* quanto o pote está cheio (0 a 1): treinos do mês que contaram para a meta, sobre a meta do mês */
-const nivelPote = () => Math.min(1, (exemplosDoPote().length + S.novos.filter(n => !n.extra && !n.parcial && !n.emPausa).length) / Math.max(1, nMes()));
+const nivelPote = () => Math.min(1, (exemplosDoPote().length + novosMes().filter(n => !n.extra && !n.parcial && !n.emPausa).length) / Math.max(1, nMes()));
 const pote = k => lancamentosDoMes().reduce((a, l) => a + (!k || l.ong === k ? l.centavos : 0), 0) / 100;
-const feitosSem = (tipo, extras = true) => exSem(tipo) + S.novos.filter(n => n.tipo === tipo && (extras || !n.extra)).length;
+const feitosSem = (tipo, extras = true) => exSem(tipo) + novosSem().filter(n => n.tipo === tipo && (extras || !n.extra)).length;
 const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
-const gymHoje = () => S.novos.some(n => n.tipo === "gym" && !n.parcial), runFeita = () => S.novos.some(n => n.tipo === "run" && !n.parcial);
-const semanas = () => (S.contaExemplo ? SEMANAS.slice(0, -1) : []).concat([["15/11", semN(), metaSemAtual(), "atual"]]);
+const gymHoje = () => novosHoje().some(n => n.tipo === "gym" && !n.parcial), runFeita = () => novosHoje().some(n => n.tipo === "run" && !n.parcial);
+const semanas = () => (S.contaExemplo ? SEMANAS.slice(0, -1) : []).concat(S.contaExemplo ? [] : semHist().map(w => [dataCurta(w.ate), w.n, w.m, w.e])).concat([[dataCurta(DOMINGO), semN(), metaSemAtual(), "atual"]]);
 // Os dados antigos guardavam só a melhor série da última sessão.
 const cargasSalvas = () => S.cargas || Object.fromEntries(
   Object.entries(S.fim?.top || {}).map(([id, [kg, reps]]) => [id, [[DATA_CENARIO.slice(0, 5), DIA_ANO, kg, reps]]])
@@ -1508,10 +1604,10 @@ const novasQuedas = () => [{ kg: "", reps: "" }, { kg: "", reps: "" }];
 const quedaSug = (q, n) => { const k = num(q.kg); return k > 0 ? kgf(Math.max(2.5, Math.round(k * Math.max(.2, 1 - .2 * (n + 1)) / 2.5) * 2.5)) : ""; };
 const volQuedas = () => S.wk ? S.wk.ser.reduce((t, ss, e) => t + (XS()[e]?.so ? 0 : ss.filter(q => q.tp === "d" && q.ok && q.dr).reduce((a, q) => a + q.dr.reduce((b, r) => b + ((num(r.kg) || 0) * (num(r.reps) || 0)), 0), 0)), 0) : 0;
 /* sequência: semanas com a meta cumprida. A pausa congela; a proteção do plano cobre a semana até 08/11. No Básico, essa semana zerou */
-const seqAnt = () => S.contaExemplo && P().prot ? 5 : 0;
+const seqAnt = () => S.contaExemplo ? (P().prot ? 5 : 0) : semHist().reduce((a, w) => w.e === "pausa" ? a : w.e === "prot" || w.m > 0 && w.n >= w.m ? a + 1 : 0, 0);
 /* a semana atual entra na sequência quando a meta dela é cumprida */
 const seq = () => seqAnt() + (S.ob && !S.pausa && semN() >= metaSemAtual() && metaSemAtual() > 0 ? 1 : 0);
-const ptsSem = () => 50 * (exSem() + S.novos.filter(n => !n.extra).length);
+const ptsSem = () => 50 * (exSem() + novosSem().filter(n => !n.extra).length);
 const proxValor = () => {
   const lancamentos = lancamentosDoMes();
   const saldo = lancamentos.reduce((a, l) => a + l.centavos, 0);
@@ -1648,7 +1744,7 @@ const potinho = (h, h0) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118
   <text class="etq" x="294" y="101.5" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* No histórico de exemplo, os treinos das semanas encerradas ocorreram em dias distintos. */
 const diasTreinados = () => {
-  const datas = new Set(S.novos.filter(t => !t.emPausa && !t.parcial).map(t => t.data));
+  const datas = new Set(novosSem().filter(t => !t.emPausa && !t.parcial).map(t => dataCurta(diaDe(t))));
   if (S.contaExemplo) FEITOS.forEach(f => { if (SEM_ATUAL.has(f[0])) datas.add(f[0]); });
   return datas.size;
 };
@@ -1678,7 +1774,7 @@ const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais
 /* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : ""}" viewBox="${o.toque ? "0 -18 358 168" : "0 26 358 124"}" aria-hidden="true">
   <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--acao)" opacity=".22"/>
-  ${o.toque ? lousa() : ""}${porco(112, 34, .95, feliz)}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de novembro: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
+  ${o.toque ? lousa() : ""}${porco(112, 34, .95, feliz)}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
   { k: "bike", n: "Bicicleta", d: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3.5 7.5M8 6h3M15.5 9l-1-3h2.5"/>' },
@@ -1713,7 +1809,7 @@ function aro(x, d, n, f) {
   return `${ok ? `<circle cx="${x}" cy="12" r="8.6" fill="var(--acao)"/>` : ""}${c}<g transform="translate(${x - 6.6} 5.4) scale(.55)" fill="none" stroke="${ok ? "var(--txacao)" : "var(--txt2)"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
 }
 function aneisSem(mg, fg, mr, fr, atual, apagada, d) {
-  const dm = S.contaExemplo && DIVISAO_MODS[d];
+  const dm = S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k;
   const l = [[ICO_G, mg, fg], [ICO_R, mr, fr]].concat(atual ? MODS.filter(m => S.mods[m.k]).map(m => [m.d, ativMeta(m.k), modSem(m)]) : dm ? MODS.filter(m => dm[m.k]).map(m => [m.d, ...dm[m.k]]) : []).filter(a => a[1] > 0);
   return `<svg class="mm" viewBox="0 0 ${l.length * 26 - 2} 24" aria-hidden="true"${apagada ? ' opacity=".45"' : ""}>${l.map((a, j) => aro(12 + j * 26, a[0], a[1], Math.min(a[2], a[1]))).join("")}</svg>`;
 }
@@ -1931,7 +2027,7 @@ const sub = (k, ops) => `<div class="abas${ops.length > 4 ? " muitas" : ""}" rol
 const ORDEM_PLANO = { basico: 0, pro: 1, solidario: 2 };
 const sobe = plano => ORDEM_PLANO[plano] > ORDEM_PLANO[S.plano];
 const planosOrigem = () => S.planosDe === "progresso" ? "progresso" : "perfil";
-const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo} em ${emTeste() ? FIM_TESTE : renova()}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
+const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo} em ${emTeste() ? fimTeste() : renova()}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
 const V = {
   inicio() {
     const ch = semN() >= metaSemAtual(), f = gymHoje();
@@ -1941,7 +2037,7 @@ const V = {
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     <ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>
     ${falaPosTreino()}
-    ${semTreinos() ? primeiroTreinoCard() : hojeCard()}
+    ${semTreinos() ? primeiroTreinoCard() : hojeCard()}${pedeMetas()}
     <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
     ${semanaLista()}`;
   },
@@ -1953,7 +2049,7 @@ const V = {
     const futuras = MODS.filter(m => S.prox.x?.[m.k] && !S.mods[m.k]).map(m => m.n);
     if (S.prox.g && !metasAtuais().g) futuras.unshift("Academia");
     if (S.prox.r && !metasAtuais().r) futuras.unshift("Corrida / caminhada");
-    const avisoMetas = !S.wk && !S.run && futuras.length ? `<p class="s p2 mt">No planejamento de dezembro: ${futuras.join(", ")}.</p>` : "";
+    const avisoMetas = !S.wk && !S.run && futuras.length ? `<p class="s p2 mt">No planejamento de ${MES_P}: ${futuras.join(", ")}.</p>` : "";
     return `${avisoMetas}${S.wk || S.run || ops.length < 2 ? "" : `<div class="abas grade" role="group" aria-label="Atividade">${ops.map(([v, l, d]) => `<button data-a="sub" data-k="treino" data-v="${v}" aria-pressed="${k === v}">${d}<span>${l}</span></button>`).join("")}</div>`}${FICHAS[k] ? academia(k) : corrida()}`;
   },
   progresso() {
@@ -1964,7 +2060,7 @@ const V = {
       ${S.sub.progresso === "semana" ? `${porAtividade()}<section class="seqb mt2" aria-label="Sequência">
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
-      ${P().prot ? `<p class="s mt">Proteções em novembro: ${P().prot - (S.contaExemplo ? 1 : 0)} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
+      ${P().prot ? `<p class="s mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
   },
   calorias() { return caloriasTela(); },
   perfil() { return perfil(); },
@@ -1979,7 +2075,7 @@ const V = {
   planos() { const origem = planosOrigem(); return `<div class="qtopo"><button data-a="ir" data-v="${origem}" aria-label="Voltar ao ${origem}">${I.voltar}</button></div>${planosHtml("perfil")}`; }
 };
 const val = (x, kg, r) => x.tempo ? `${r} segundos` : x.so ? `${r} repetições` : `${kgf(kg)} kg × ${r}`;
-const descansoAviso = () => gymHoje() || runFeita() ? `<div class="nota" role="note"><b>Você já treinou hoje.</b> Descansar também faz parte do treino, e nada se perde se o próximo ficar para outro dia.${S.novos.length > 1 ? " Se sentir dor que não passa, tontura ou cansaço fora do normal, pare e procure um profissional de saúde." : ""}</div>` : "";
+const descansoAviso = () => gymHoje() || runFeita() ? `<div class="nota" role="note"><b>Você já treinou hoje.</b> Descansar também faz parte do treino, e nada se perde se o próximo ficar para outro dia.${novosHoje().length > 1 ? " Se sentir dor que não passa, tontura ou cansaço fora do normal, pare e procure um profissional de saúde." : ""}</div>` : "";
 
 /* ---------- academia ---------- */
 function academia(k) {
@@ -2136,7 +2232,7 @@ const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome
 const cK = () => S.run ? S.run.k || "corrida" : CARDIO[S.sub.treino] ? S.sub.treino : "corrida";
 const tipoDaSessao = () => S.run?.pk || S.tipoRun;
 const cNome = k => k === "corrida" ? (tipoDaSessao() === "corrida" ? "Corrida" : "Caminhada") : CARDIO[k].nome;
-const cFeitaHoje = k => !!CARDIO[k] && S.novos.some(n => n.tipo === CARDIO[k].tipo && !n.parcial);
+const cFeitaHoje = k => !!CARDIO[k] && novosHoje().some(n => n.tipo === CARDIO[k].tipo && !n.parcial);
 const cFeita = k => cFeitaHoje(k) || !vale(k);
 /* modo de medição: natação na piscina (contando piscinas) ou em águas abertas; bicicleta na rua ou parada (spinning, conta por tempo) */
 const MODOS_C = { natacao: [["piscina", "Piscina"], ["aberta", "Águas abertas"]], bike: [["rua", "Na rua"], ["indoor", "Bike parada"]] };
@@ -2258,8 +2354,8 @@ const rota = m => `<svg class="rota" viewBox="0 0 358 200" aria-hidden="true"><p
   <path id="rf" d="${ROTA}" pathLength="100" fill="none" stroke="var(--dado)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.min(100, m / LAP * 100)} 200"/><circle cx="40" cy="150" r="9" fill="var(--acao)"/></svg>`;
 
 /* ---------- progresso ---------- */
-const semTx = ([d, n, m, k]) => n === null ? `Semana até ${d}: sem dados. Você ainda não usava o app.` : k === "pausa" ? `Semana até ${d}: pausada (viagem). A sequência ficou guardada.`
-  : `Semana até ${d}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
+const semTx = ([d, n, m, k]) => n === null ? `Semana até ${d}: sem dados. Você ainda não usava o app.` : k === "pausa" ? `Semana até ${d}: pausada${S.contaExemplo ? " (viagem)" : ""}. A sequência ficou guardada.`
+  : `Semana até ${d}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot || !S.contaExemplo ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
 function semDetalhe(q) {
   const [d, n, , estado] = q;
   if (n === null || estado === "pausa") return `<p class="s p2">${semTx(q)}</p>`;
@@ -2269,10 +2365,10 @@ function semDetalhe(q) {
       const tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k;
       return [k, ativMeta(k), feitosSem(tipo), ativFeitas(k)];
     }).filter(([, meta, feitos]) => meta > 0 || feitos > 0)
-    : [["academia", mg, fg], ["corrida", mr, fr]].concat(Object.entries((S.contaExemplo && DIVISAO_MODS[d]) || {}).map(([k, [m, f]]) => [k, m, f]));
+    : [["academia", mg, fg], ["corrida", mr, fr]].filter(l => S.contaExemplo || l[1] || l[2]).concat(Object.entries((S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k) || {}).filter(([k]) => k !== "academia" && k !== "corrida").map(([k, [m, f]]) => [k, m, f]));
   return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p><table aria-label="Treinos por modalidade até ${d}"><thead><tr><th>Modalidade</th><th>Meta</th><th>Feitos</th><th>Pendentes</th></tr></thead>
     <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>
-    ${estado === "atual" && S.novos.some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
+    ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
 }
 function gSemana() {
   const todas = semanas(), inicio = Math.max(0, todas.length - 5);
@@ -2286,7 +2382,7 @@ function gSemana() {
 const DIVISAO = { "04/10": [1, 1, 1, 1], "11/10": [1, 1, 1, 1], "18/10": [1, 1, 0, 0], "25/10": [1, 1, 1, 1], "01/11": [6, 6, 6, 6], "08/11": [6, 6, 6, 6] };
 /* outras atividades nas semanas de novembro: [meta, feitos] */
 const DIVISAO_MODS = { "01/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 6], funcional: [6, 6], danca: [6, 6] }, "08/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 5], funcional: [6, 6], danca: [6, 5] } };
-const divisao = d => DIVISAO[d] || [ativMeta("academia"), ativMeta("corrida"), gymSem(), runSem()];
+const divisao = d => (w => w ? [w.k.academia?.[0] || 0, w.k.corrida?.[0] || 0, w.k.academia?.[1] || 0, w.k.corrida?.[1] || 0] : S.contaExemplo && DIVISAO[d])(histSem(d)) || [ativMeta("academia"), ativMeta("corrida"), gymSem(), runSem()];
 const ptTx = p => `${p[0]}: ${kgf(p[2])} kg × ${p[3]} repetições`;
 function gCarga() {
   if (!temPro()) return `<div class="card"><h2>Progressão de carga está no Pro</h2><p class="mt">No plano Básico, a carga de cada série fica no histórico do exercício, dentro do treino.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
@@ -2326,7 +2422,7 @@ function porAtividade() {
 /* ---------- resumo do Progresso: os dias combinados desta semana, a sequência e o pote ---------- */
 function resumoSemana() {
   const pl = semPlano(), ds = dispDe(), perd = perdas(), meta = metaSemAtual(), feitos = Math.min(semN(), meta), sq = seq();
-  const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastroD && 9 + d < S.cadastroD ? "antes"
+  const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastro && isoMais(SEGUNDA, d) < S.cadastro ? "antes"
     : d === HOJE_D ? (hojeFila().length ? "hoje" : "ok") : d > HOJE_D ? "vem" : (m => !m ? "ok" : m >= pl[d].length ? "perdeu" : "parte")(perd.filter(p => p.d === d).length);
   const parte = d => `${pl[d].length - perd.filter(p => p.d === d).length}/${pl[d].length}`;
   const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro" };
@@ -2553,7 +2649,7 @@ function liga() {
   const lin = (p, i) => `<tr class="${p[2] ? "eu" : ""}"><td>${i + 1}º</td><td>${p[0]}</td><td>${p[1]}</td></tr>`;
   const zona = `<tr class="zona"><td colspan="3">${I.sobe}Até o 5º sobem para a Liga Bronze</td></tr>`;
   const perto = eu > 6 ? `<tr class="zona"><td colspan="3">…</td></tr>${l.slice(eu - 2, eu + 1).map((p, j) => lin(p, eu - 2 + j)).join("")}` : eu === 6 ? lin(l[5], 5) : "";
-  return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">${ptsSem()} pontos nesta semana · 50 por treino que conta · termina domingo, 15/11</p>
+  return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">${ptsSem()} pontos nesta semana · 50 por treino que conta · termina domingo, ${dataCurta(DOMINGO)}</p>
     <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${l.slice(0, 5).map(lin).join("")}${zona}${perto}</tbody></table>
     <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
     <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
@@ -2562,21 +2658,30 @@ function liga() {
 const ongsComSaldo = (ls = lancs()) => Object.keys(ONGS).filter(k => ls.some(l => l.ong === k && l.v > 0));
 const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `separados ${ONGS[ks[0]].para}` : "separados no mês"}</p>
   ${ks.length > 1 ? ks.map(k => `<p class="s">${brl(pote(k))} ${ONGS[k].para}</p>`).join("") : ""}`;
+/* meses já fechados da conta própria: o valor separado continua à vista depois que o pote do mês recomeça */
+function mesesAnteriores() {
+  if (S.contaExemplo) return "";
+  const M = {}; S.novos.forEach(n => { const m = mesDe(n); if (n.centavos > 0 && m < MES_ISO) M[m] = (M[m] || 0) + n.centavos; });
+  const L = Object.entries(M).sort((a, b) => b[0].localeCompare(a[0]));
+  return L.length ? `<section class="card mt2" aria-labelledby="mant"><h2 id="mant">Meses anteriores</h2><ul class="cmp mt">${L.map(([m, c]) => `<li><span class="nm"><b>${cap(MESES[+m.slice(5) - 1])}</b><small>${m.slice(0, 4)}</small></span><span class="r"><b>${brl(c / 100)}</b></span></li>`).join("")}</ul></section>` : "";
+}
+const pedeMetas = () => !S.fixo && !S.contaExemplo && dataCurta(DOMINGO) === FECHA ? `<p class="nota mt">${I.info} ${cap(MES_N)} termina neste domingo. <button class="lk" data-a="refazer">Escolher as metas de ${MES_P}</button></p>` : "";
 function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
   const cert = ks.includes(S.certOng) ? S.certOng : ks.includes(S.ong) ? S.ong : ks[0];
-  return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">Novembro</h2>
+  return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">${cap(MES_N)}</h2>
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
       <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${(v => `<p class="s p2">${v > 0 ? `${emTeste() ? "Depois do teste, cada treino da meta separa" : "O próximo treino da meta separa"} <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
-      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Separado", "", "Separado: feito"] : ["", I.vazio, "Separado", q, `Separado: aguardando, ${q}`], ["", I.vazio, "Conferência", FECHA, `Conferência em ${FECHA}: ainda não feita`], ["", I.vazio, "Repasse", "dezembro", "Repasse em dezembro: ainda não feito"]])(emTeste() ? "depois do teste" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
+      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Separado", "", "Separado: feito"] : ["", I.vazio, "Separado", q, `Separado: aguardando, ${q}`], ["", I.vazio, "Conferência", FECHA, `Conferência em ${FECHA}: ainda não feita`], ["", I.vazio, "Repasse", MES_P, `Repasse em ${MES_P}: ainda não feito`]])(emTeste() ? "depois do teste" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
     ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino separou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
-    <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de novembro</h2>
+    <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
-      ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">Novembro de 2026</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">PRÉVIA</span></div>
+      ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">PRÉVIA</span></div>
         <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar prévia</button>` : '<p class="s p2 mt">A prévia aparece depois que houver valor separado para uma ONG.</p>'}</section>
+    ${mesesAnteriores()}
     <details class="mais"><summary>Ver detalhes</summary>
-      <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A conferência é em ${FECHA} e o repasse à ONG sai em dezembro, com comprovante. O certificado final sai depois do repasse.</p>
+      <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A conferência é em ${FECHA} e o repasse à ONG sai em ${MES_P}, com comprovante. O certificado final sai depois do repasse.</p>
       ${S.contaExemplo ? `<h3 class="mt2">Outubro</h3><p class="mt"><b class="din">${brl(TETO() / 2)}</b> conferidos. <span class="est pe">${I.relogio}Repasse em processamento</span></p>
       <p class="s p2 mt">Os 2 treinos do teste grátis não geraram valor, e a semana pausada não separou dinheiro.</p>` : ""}
       <h3 class="mt2">Para onde vai o dinheiro</h3><p class="mt">Você paga a assinatura à empresa Pote. A cada treino cumprido, a Pote separa uma parte para a sua ONG, até o teto do plano.</p><p class="mt"><b>O valor dos treinos não feitos fica com a empresa Pote.</b></p></details>`;
@@ -2585,8 +2690,8 @@ const brlRepasse = valor => "R$ " + valor.toLocaleString("pt-BR", { minimumFract
 function times() {
   const t = Object.keys(TIMES).map(k => [k, TIMES[k][0] + pote(k), TIMES[k][1]]).sort((a, b) => b[1] - a[1]);
   const repasses = REPASSES_EXEMPLO[S.ong] || [];
-  const fd = 68400 + S.novos.filter(n => !n.extra).length;
-  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de novembro</h2><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. Não há repasses reais no protótipo.</p>
+  const fd = 68400 + novosMes().filter(n => !n.extra).length;
+  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. Não há repasses reais no protótipo.</p>
     <ol class="cmp mt">${t.map((x, i) => `<li class="${x[0] === S.ong ? "eu" : ""}"><span class="nm"><b>${i + 1}º ${ONGS[x[0]].nome}</b><small>${x[0] === S.ong ? "Seu time · " : ""}${x[2]} pessoas</small></span><span class="r"><b>${brlRepasse(x[1])}</b></span></li>`).join("")}</ol></section>
     <section class="resumo" aria-labelledby="tdes"><h2 id="tdes">Desafio da comunidade</h2>
       <div class="lin"><span class="cx"><span class="v">${fd.toLocaleString("pt-BR")} de 100.000 treinos</span><div class="meter" aria-hidden="true"><i style="width:${fd / 1000}%"></i></div><span class="x">Meta de todo o app até ${FECHA}</span></span></div><p class="s p2 mt">Meta coletiva, só para acompanhar: todo treino que conta entra sozinho, não muda o pote de ninguém e não precisa de inscrição.</p></section>
@@ -2614,17 +2719,17 @@ function salvaMetaProx(metas) {
   }
   S.prox = metas;
   desenhar();
-  dizer("Alterações salvas para dezembro");
+  dizer(`Alterações salvas para ${MES_P}`);
 }
 /* Lembretes no celular: a página monta a lista e o app do Expo agenda as notificações.
-   O protótipo tem um "hoje" fixo, mas o lembrete toca no calendário real. São os próximos 28 dias,
+   São os próximos 28 dias do calendário real,
    no máximo 60 avisos (o iPhone guarda 64), renovados a cada abertura do app. */
 const LEMB_NATIVO = !!window.poteNativo?.lembretes, LEMB_DIAS = 28, LEMB_MAX = 60;
 let lembPerm = "";
 window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!window.poteInativo && ["semana", "perfil"].includes(S.tela)) desenhar(); };
 /* dia real em que o treino foi visto como feito ou a meta como cumprida: vale para aquele dia ou até a segunda seguinte */
 function lembMarcas() {
-  const hoje = diaReal(), v = S.lembVisto || {}, plano = [...new Set(Object.values(semPlano()).flat())];
+  const hoje = DATA_TREINO_ISO, v = S.lembVisto || {}, plano = [...new Set(Object.values(semPlano()).flat())];
   const marca = (antes, ks) => Object.fromEntries(ks.map(k => [k, antes?.[k] || hoje]));
   const novo = { hoje: marca(v.hoje, plano.filter(k => !pendenteHoje(k))), sem: marca(v.sem, plano.filter(metaDaAtivCumprida)), meta: semN() >= metaSemAtual() ? v.meta || hoje : null };
   if (JSON.stringify(novo) === JSON.stringify(S.lembVisto)) return;
@@ -2668,7 +2773,7 @@ function alMotivo(c = S) {
     const alarmes = pl[d].filter(k => pendenteNoDia(k, j))
       .map(k => ({ k, hora: alDe(d, k, c) })).filter(a => a.hora && (j > 0 || a.hora >= horaAtual));
     const primeiro = alarmes.sort((a, b) => a.hora.localeCompare(b.hora))[0];
-    if (primeiro) return `Próximo alarme: ${j ? DIAS_L[d] : "hoje"}, ${dd(9 + HOJE_D + j)}/11, às ${primeiro.hora} (${ativCurto(primeiro.k).toLowerCase()}).`;
+    if (primeiro) return `Próximo alarme: ${j ? DIAS_L[d] : "hoje"}, ${dataCurta(isoMais(DATA_TREINO_ISO, j))}, às ${primeiro.hora} (${ativCurto(primeiro.k).toLowerCase()}).`;
   }
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
@@ -2681,9 +2786,10 @@ const EVOL_NOME_RITMO = { corrida: "Corrida", caminhada: "Caminhada", antigo: "S
 function evolData(h) {
   const d = h.dia || h.data;
   if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
-  // O histórico anterior ao campo ISO pertence ao calendário fixo do protótipo.
+  // O histórico anterior ao campo ISO só tem dia e mês: vale a data mais recente que já passou.
   const [dia, mes] = d.split("/");
-  return DATA_TREINO_ISO.slice(0, 4) + "-" + mes.padStart(2, "0") + "-" + dia.padStart(2, "0");
+  const ano = +DATA_TREINO_ISO.slice(0, 4), iso = "-" + mes.padStart(2, "0") + "-" + dia.padStart(2, "0");
+  return (ano + iso > DATA_TREINO_ISO && !S.contaExemplo ? ano - 1 : ano) + iso;
 }
 function evolSessoes(k) {
   const exemplos = new Map(sessoesCardio(k).filter(x => x.exemplo).map(x => [x.data + "|" + x.nome, x]));
@@ -2940,15 +3046,15 @@ function perfil() {
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div>
   <p class="s p2 mt">No protótipo, tudo fica só neste aparelho. Contato de privacidade: a definir antes do lançamento.</p>`,
     plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="s p2">No protótipo, nenhuma cobrança é feita.</p><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
-    <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${FIM_TESTE}.` : `O acesso continua até ${renova()}.`}` : emTeste() ? `Teste grátis até ${FIM_TESTE}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
+    <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
     <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">Reativar renovação</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
-    metas: () => `<p class="mt">Novembro: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você se cadastrou em ${dd(S.cadastroD)}/11: até ${dd(S.cadastroD + 7)}/11, dá para corrigir as metas de novembro.` : "As metas não mudam no meio do mês."}</p>
-    ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, "treinos de academia em novembro")}</div>
-    <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, "corridas ou caminhadas em novembro")}</div>
-    ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em novembro`)}</div>`).join("")}</div>` : ""}
+    metas: () => `<p class="mt">${cap(MES_N)}: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você se cadastrou em ${dataCurta(S.cadastro)}: até ${dataCurta(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
+    ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, `treinos de academia em ${MES_N}`)}</div>
+    <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>
+    ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em ${MES_N}`)}</div>`).join("")}</div>` : ""}
     <div class="cfg mt"><span>Repetir as mesmas metas todo mês</span><button class="sw" role="switch" aria-checked="${S.fixo}" data-a="fixo" aria-label="Repetir as mesmas metas todo mês" aria-describedby="fixo-tx"></button></div>
-    <p class="s p2" id="fixo-tx">${S.fixo ? "Ligado: em janeiro, as metas de dezembro continuam iguais." : "Desligado: no fim de dezembro, o app pede para você escolher as metas de janeiro. Se você não escolher, ficam as de dezembro."}</p>
+    <p class="s p2" id="fixo-tx">${S.fixo ? `Ligado: em ${MES_D}, as metas de ${MES_P} continuam iguais.` : `Desligado: no fim de ${MES_N}, o app pede para você escolher as metas de ${MES_P}. Se você não escolher, ficam as que já estão salvas.`}</p>
     <button class="lk" data-a="refazer">Refazer o questionário</button>`,
     pausa: () => `<p class="mt">${S.pausa ? `<b>Ligada${S.pausa === "aberta" ? " até você voltar" : " nesta semana"}.</b>` : "Doença, lesão ou viagem: pause sem precisar explicar o motivo."}</p>
     <button class="btn b2 mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button>`,
@@ -2970,9 +3076,9 @@ function perfil() {
   ${minhaEvolucao()}
   <hr class="evol-divisor">
   <div class="painel">
-    ${pc("impacto", I.potinho, brl(pote()), "No pote em novembro", " pote")}
+    ${pc("impacto", I.potinho, brl(pote()), `No pote em ${MES_N}`, " pote")}
     ${pc("metas", I.meta, nMeta, nMeta === 1 ? "Treino por semana" : "Treinos por semana")}
-    ${pc("plano", IC_PLANO, p.nome, S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${FIM_TESTE}` : `Renova em ${renova()}`)}
+    ${pc("plano", IC_PLANO, p.nome, S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Renova em ${renova()}`)}
     ${pc("time", IC_ONG, ONGS[S.ong].nome, "ONG (seu time)")}
     ${pc("pausa", IC_PAUSA, S.pausa ? "Ligada" : "Desligada", "Pausa", S.pausa ? " liga" : "")}
     ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
@@ -2999,7 +3105,7 @@ const dadosLegiveis = () => {
   const pl = S.ob ? semPlano() : {};
   return {
     conta: { objetivo: rotuloQ("obj", S.obj), experiencia: rotuloQ("exp", S.exp), contaDeExemplo: !!S.contaExemplo },
-    plano: S.ob ? { nome: P().nome, ciclo: S.ciclo, testeGratisAte: emTeste() ? FIM_TESTE : null, trocaAgendada: S.troca ? `${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : null, renovacaoCancelada: !!S.cancel } : null,
+    plano: S.ob ? { nome: P().nome, ciclo: S.ciclo, testeGratisAte: emTeste() ? fimTeste() : null, trocaAgendada: S.troca ? `${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : null, renovacaoCancelada: !!S.cancel } : null,
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
     minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(k => ({
@@ -3022,11 +3128,11 @@ function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano), ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo), meta = qTot(ob ? S.q : S.prox);
   const igual = !ob && sel === S.plano && ci === S.ciclo, x = PLANOS[sel];
   const preco = precoPlano(x, ci);
-  const vigenciaAtual = emTeste() ? ` Teste grátis até ${FIM_TESTE}.` : ` Renovação em ${renova()}.`;
+  const vigenciaAtual = emTeste() ? ` Teste grátis até ${fimTeste()}.` : ` Renovação em ${renova()}.`;
   const vigencia = sobe(sel)
-    ? emTeste() ? ` Os recursos do ${x.nome} liberam na hora. O teste grátis continua até ${FIM_TESTE}, quando começa a cobrança.`
+    ? emTeste() ? ` Os recursos do ${x.nome} liberam na hora. O teste grátis continua até ${fimTeste()}, quando começa a cobrança.`
       : ` Os recursos do ${x.nome} liberam na hora.`
-    : emTeste() ? ` A troca vale no fim do teste grátis, em ${FIM_TESTE}, quando começa a cobrança.`
+    : emTeste() ? ` A troca vale no fim do teste grátis, em ${fimTeste()}, quando começa a cobrança.`
       : ` A troca vale na renovação, em ${renova()}.`;
   return `<h1 tabindex="-1">${ob ? "Escolha seu plano" : "Planos"}</h1><p class="p2 mt">${ob ? "O teste grátis dura 7 dias. Os treinos do teste contam para a meta e não geram valor para a ONG." : `Hoje: ${P().nome} ${S.ciclo}.${igual ? vigenciaAtual : vigencia}`}</p>
     ${ob ? "" : avisoTrocaAgendada()}
@@ -3040,7 +3146,7 @@ function planosHtml(ctx) {
       <ul class="inc">${BENEF.map(b => { const v = b[{ basico: 1, pro: 2, solidario: 3 }[sel]], nome = b[0] === "ATIVIDADES" ? atividadesDoPlano(ob) : b[0], gl = GLOSSARIO[b[0] === "ATIVIDADES" ? "pote, times e liga" : b[0]];
         const tx = `${nome}${v && v !== "sim" ? `: ${v}` : v ? "" : ": não inclui"}`;
         return `<li${v ? "" : ' class="nao"'}>${v ? `<span style="color:var(--ok)">${I.check}</span>` : I.traco}${gl ? `<details class="gl"><summary>${tx}</summary><p class="s p2">${gl}</p></details>` : `<span>${tx}</span>`}</li>`; }).join("")}</ul></section>
-    <p class="s mt2">${valorTx(x, meta, ob ? SEMS : SEMS_DEZ, ob ? "" : "Em dezembro, ")} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
+    <p class="s mt2">${valorTx(x, meta, ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
     <div class="qrod">${ob ? `<p class="s" style="text-align:center"><b>${x.nome}</b> · 7 dias grátis, depois ${preco}</p>
       <button class="btn" data-a="qNext">Começar o teste grátis</button>` : igual ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}</div>
       <p class="s p2 mt" style="text-align:center">Valores de exemplo. Este protótipo não faz cobranças.</p>
@@ -3198,11 +3304,11 @@ function questionario() {
   if (st === "rec") { const r = recomenda(q), pl = PLANOS[S.troca?.plano || S.plano];
     const ag = [r.g, r.r].filter(Boolean).flatMap(n => progTreinos(n).filter(t => !trsDe(PROGS[n][0]).some(x => x.nome === t)));
     return `${topo}<h1 tabindex="-1">Seu plano de treino</h1><p class="p2 mt">${r.pq}. Dá para trocar depois.</p>
-    <div class="nota mt"><b>O que muda agora:</b> ${ag.length ? `os treinos ${ag.join(", ")} entram em Meus treinos` : "os treinos deste programa já estão em Meus treinos"}${q.limOk && q.lim.length ? ", e a revisão da ficha passa a valer" : ""}.<br><b>O que muda em dezembro:</b> as metas, ${metasTx(q.g, q.r, q.x)} por semana.</div>
+    <div class="nota mt"><b>O que muda agora:</b> ${ag.length ? `os treinos ${ag.join(", ")} entram em Meus treinos` : "os treinos deste programa já estão em Meus treinos"}${q.limOk && q.lim.length ? ", e a revisão da ficha passa a valer" : ""}.<br><b>O que muda em ${MES_P}:</b> as metas, ${metasTx(q.g, q.r, q.x)} por semana.</div>
     ${r.g ? `<div class="card"><p class="s p2">Academia · ${q.g} por semana</p><h2>${r.g}</h2><p class="s mt">Treinos: ${progTreinos(r.g).join(", ")}. Cerca de 45 min cada${q.lim.length && q.limOk ? ", com revisão dos exercícios antes de começar" : ""}.</p></div>` : ""}
     ${r.r ? `<div class="card"><p class="s p2">Corrida / caminhada · ${q.r} por semana</p><h2>${r.r}</h2><p class="s mt">Treinos: ${progTreinos(r.r).join(", ")}.</p></div>` : ""}
     ${MODS.filter(m => q.x[m.k]).map(m => `<div class="card"><p class="s p2">${m.n} · ${q.x[m.k]} por semana</p><p class="s mt">Antes de começar, abra Treino, escolha a modalidade e toque em Iniciar treino.</p></div>`).join("")}
-    <p class="mt2">Em dezembro, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, até ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>
+    <p class="mt2">Em ${MES_P}, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, até ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>
     ${rod("Usar este plano")}`; }
   if (st === "planos") return `${topo}${planosHtml("ob")}`;
   if (st === "lemb" && !Array.isArray(q.disp)) q.disp = []; /* questionário salvo antes desta etapa */
@@ -3226,7 +3332,7 @@ function questionario() {
   const eQ = HOJE_D ? { dias: DIAS_ENTRADA } : null, mQ = [q.g, q.r, ...Object.values(q.x || {})], totQ = mQ.reduce((a, m) => a + (m || 0), 0), entQ = metasEntrada(mQ.map(m => m || 0), eQ).reduce((a, b) => a + b, 0);
   return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Sua meta de calorias</h1><p class="p2">Opcional. Com estes dados, a aba Calorias mostra quanto falta no dia. Pode deixar em branco e preencher depois.</p></div></div>
     ${calMetaCampos(q.cal || { obj: q.obj === "forca" ? "ganhar" : undefined })}
-    <p class="nota mt2">${p.nome} ${q.ciclo}: 7 dias grátis, depois <span style="white-space:nowrap">${brl(q.ciclo === "anual" ? p.a : p.m)}</span> por ${q.ciclo === "anual" ? "ano" : "mês"}. Primeira cobrança em ${FIM_TESTE.slice(0, 5)}.</p>
+    <p class="nota mt2">${p.nome} ${q.ciclo}: 7 dias grátis, depois <span style="white-space:nowrap">${brl(q.ciclo === "anual" ? p.a : p.m)}</span> por ${q.ciclo === "anual" ? "ano" : "mês"}. Primeira cobrança em ${fimTeste().slice(0, 5)}.</p>
     ${eQ ? `<p class="nota mt">${I.info} <b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, entQ, totQ, eQ.dias)}</p>` : ""}
     ${q.ong ? "" : '<p class="erro mt">Escolha uma ONG para começar.</p>'}${rod("Começar", !q.ong)}`;
 }
@@ -3234,11 +3340,11 @@ function concluirQ() {
   const q = S.q, r = recomenda(q), keep = { tema: S.tema, fonte: S.fonte };
   if (q.modo === "prox") { S.prox = { g: q.g, r: q.r, x: { ...q.x } }; S.progDez = r.g; S.obj = q.obj; S.exp = q.exp; if (q.limOk && q.lim.length) S.saude = { lim: q.lim, em: DATA_CENARIO };
     const novos = [r.g, r.r].filter(Boolean).flatMap(aplicaPrograma); S.q = null; S.tela = "perfil";
-    dizer(`Metas de dezembro salvas${novos.length ? `. ${novos.length === 1 ? "Novo treino" : "Novos treinos"} em Meus treinos: ${novos.join(", ")}` : ""}`); return; }
+    dizer(`Metas de ${MES_P} salvas${novos.length ? `. ${novos.length === 1 ? "Novo treino" : "Novos treinos"} em Meus treinos: ${novos.join(", ")}` : ""}`); return; }
   S = Object.assign(zero(), keep, { ob: true, contaExemplo: false, testeAte: Date.now() + 7 * 86400000, semG: 0, entrada: HOJE_D ? { dias: DIAS_ENTRADA } : null,
     metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, ciclo: q.ciclo, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
     lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), disp: q.disp.slice(), diasFixos: !!q.diasFixos, dispMes: MES_CENARIO, semanaAdiada: null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
-    obj: q.obj, exp: q.exp, cadastroD: 9 + HOJE_D, treinos: [], semTr: {} });
+    obj: q.obj, exp: q.exp, cadastro: DATA_TREINO_ISO, calDia: DATA_TREINO_ISO, semHist: [], treinos: [], semTr: {} });
   if (q.cal) S.cal = { dias: {}, perfil: q.cal };
 }
 
@@ -3377,8 +3483,8 @@ const PRATO_URL = "";   // endereço do Worker publicado (….workers.dev). Vazi
 const PRATO_LIM = { basico: 1, pro: 3, solidario: 3 };
 const PRATO_EXEMPLO = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190, carb: 42, prot: 4, gord: 0 }, { nome: "feijão carioca", gramas: 100, kcal: 76, carb: 14, prot: 5, gord: 1 }, { nome: "frango grelhado", gramas: 120, kcal: 190, carb: 0, prot: 38, gord: 4 }, { nome: "salada de alface e tomate", gramas: 60, kcal: 12, carb: 2, prot: 1, gord: 0 }] };
 /* a conta de exemplo vive no dia do cenário, para treinos, alimentação e plano falarem da mesma data; o limite de fotos segue o dia real */
-const diaLocal = () => demoHistorico() ? DATA_TREINO_ISO : diaReal();
-const diaReal = (d = new Date()) => { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const diaLocal = () => calFixo() ? DATA_TREINO_ISO : diaReal();
+/* diaReal fica junto do calendário */
 const pratoLim = () => PRATO_LIM[S.plano] || 1;
 const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaReal() ? S.pratoDia.n : 0;
 const pratoRestam = () => Math.max(0, pratoLim() - pratoUsadas());
@@ -3430,8 +3536,7 @@ function calMeta() {
 }
 function calTreino() {
   const p = S.cal && S.cal.perfil; if (!p) return 0;
-  const hoje = DATA_CENARIO.slice(0, 5);
-  const g = S.novos.filter(n => n.data === hoje).reduce((a, n) => a + (CAL_MET[n.tipo] || 5) * p.peso * ((n.t || 45 * 60) / 3600), 0);
+  const g = novosHoje().reduce((a, n) => a + (CAL_MET[n.tipo] || 5) * p.peso * ((n.t || 45 * 60) / 3600), 0);
   return Math.round(g / 2 / 10) * 10;
 }
 const calMacTx = itens => { const [c, p, g] = calMacros(itens);
@@ -4622,10 +4727,10 @@ const entradaTx = (comeco, ent, tot, dias) => ent < tot
   ? `${comeco}, então esta semana vale ${ent} ${ent === 1 ? "treino" : "treinos"} até domingo, proporcional ${dias === 1 ? "ao único dia que falta" : `aos ${dias} dias que faltam`}. A partir de segunda, a meta é de ${tot} por semana.`
   : `${comeco}. Esta semana já vale a meta cheia, de ${tot} ${tot === 1 ? "treino" : "treinos"}, porque cada atividade escolhida conta pelo menos 1 vez.`;
 const metaSemAtual = () => ativsK().reduce((a, k) => a + ativMeta(k), 0);
-const DIAS_ENTRADA = 7 - HOJE_D;
-const notaEntrada = () => S.entrada ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`você começou ${naDia(HOJE_D)}`, metaSemAtual(), metaSem(), S.entrada.dias)}</p>` : "";
+/* o dia do cadastro sai dos dias que faltavam até domingo */
+const notaEntrada = () => S.entrada ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`você começou ${naDia(7 - S.entrada.dias)}`, metaSemAtual(), metaSem(), S.entrada.dias)}</p>` : "";
 const ativFeitas = k => k === "academia" ? gymSem() : k === "corrida" ? runSem() : modSem(MODS.find(m => m.k === k));
-const feitoHoje = k => S.novos.some(n => !n.parcial && n.data === DATA_CENARIO.slice(0, 5) && n.tipo === (k === "academia" ? "gym" : k === "corrida" ? "run" : k));
+const feitoHoje = k => novosHoje().some(n => !n.parcial && n.tipo === (k === "academia" ? "gym" : k === "corrida" ? "run" : k));
 /* sem plano salvo, espalha a meta de cada atividade pela semana, começando em dias diferentes */
 const ORD_D = [0, 2, 4, 1, 3, 5, 6];
 /* a semana pode ser a do app (S) ou a do questionário (S.q), que ainda não tem metas gravadas */
@@ -4633,7 +4738,7 @@ const semK = c => c === S.q ? ["academia", "corrida"].filter(k => (k === "academ
 const semMeta = (c, k) => c === S.q ? (k === "academia" ? c.g : k === "corrida" ? c.r : c.x[k] || 0) : ativMetaPadrao(k);
 const semDados = () => ({ semana: semPlano(), semAl: S.semAl || {}, semTr: S.semTr || {}, lemb: { ...S.lemb }, disp: dispDe().slice(), diasFixos: !!S.diasFixos });
 /* dias de treino por mês: escolhidos no cadastro e no começo de cada mês, a não ser que fiquem fixos */
-const MES_CENARIO = "11/2026";
+/* MES_CENARIO é o mês da semana atual, junto do calendário */
 const CADEADO = ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const precisaDiasMes = () => !!S.dispMes && S.dispMes !== MES_CENARIO && !S.diasFixos;
 const fixoSw = (on, acao) => `<div class="cfg mt"><span>Manter estes dias todo mês</span><button class="sw" role="switch" aria-checked="${!!on}" data-a="${acao}" aria-label="Manter estes dias todo mês" aria-describedby="dfx-tx"></button></div>
@@ -4653,9 +4758,9 @@ function perdas() {
   if (S.pausa || !S.ob && !S.contaExemplo) return [];
   const pl = semPlano(), L = [];
   for (let d = 0; d < HOJE_D; d++) {
-    const data = `${dd(9 + d)}/11`; if (S.cadastroD && 9 + d < S.cadastroD) continue;
+    const dia = isoMais(SEGUNDA, d), data = dataCurta(dia); if (S.cadastro && dia < S.cadastro) continue;
     pl[d].forEach(k => { const t = tipoDe(k);
-      if (!(S.contaExemplo ? FEITOS : []).some(f => f[0] === data && f[2] === t) && !(S.novos || []).some(n => n.data === data && n.tipo === t && !n.parcial)) L.push({ d, data, k }); });
+      if (!(S.contaExemplo ? FEITOS : []).some(f => f[0] === data && f[2] === t) && !(S.novos || []).some(n => diaDe(n) === dia && n.tipo === t && !n.parcial)) L.push({ d, data, k }); });
   }
   return L;
 }
@@ -4961,7 +5066,7 @@ function acad() {
       <h2 class="mt2">Exercícios possíveis (${(x.exercicios || []).length})</h2><p class="s p2">Toque num exercício para colocar num treino de academia.</p>${exBotoes(x.exercicios || [])}
       ${x.observacoes ? `<div class="card"><h3>Observações</h3><p class="mt" style="white-space:pre-wrap">${esc(x.observacoes)}</p></div>` : ""}
       ${x.textoPlaca ? `<details><summary>Texto lido da placa</summary><pre class="placa">${esc(x.textoPlaca)}</pre></details>` : ""}
-      <p class="s p2 mt2">Protótipo · calendário em ${DATA_CENARIO}</p>
+      <p class="s p2 mt2">Protótipo${calFixo() ? ` · calendário em ${DATA_CENARIO}` : ""}</p>
       <div class="duas"><button class="btn b2" data-a="acEdit" data-v="${x.id}">Editar</button><button class="btn er" data-a="acDel" data-v="${x.id}">Excluir</button></div>`;
   }
   return "";
@@ -5073,10 +5178,11 @@ function desenhar(topo) {
     T.protegeSaidaFicha = emEdicao;
   }
   if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
+  acertaCalendario();
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
   const alternarConta = conta ? `<button class="conta-alterna" data-a="contaModo" data-v="${T.entrarConta ? "criar" : "entrar"}">${T.entrarConta ? "Criar conta" : "Entrar"}</button>` : "";
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? alternarConta : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
-  const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) + '</span>'
+  const faixa = '<span>' + (modoDemo === "exemplo" ? "Conta de exemplo" : modoDemo ? "Cadastro de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</span>'
     + (modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
   const semTopo = !qz && S.tela !== "perfil";   // logo, ONG e dia simulado só no Perfil
   $("#app").classList.toggle("sem-topo", semTopo);
@@ -5136,6 +5242,8 @@ function barra() {
 let kmAntes = -1;
 setInterval(() => {
   if (window.poteInativo) return;
+  /* virou o dia com o app aberto: redesenha, sem atrapalhar quem está digitando ou com uma folha aberta */
+  if (diaDoApp() !== DATA_TREINO_ISO && !dlg.open && !campoDeTexto(document.activeElement)) desenhar();
   if (T.crono?.t0) { const c = T.crono, sg = Math.floor((Date.now() - c.t0) / 1000), el = $("#crn"); if (el) el.textContent = mmss(sg); if (c.meta && sg >= c.meta && !c.vib) { c.vib = true; vibrar([30, 80, 30]); dizer(`Meta de ${c.meta} segundos`); } }
   if (S.wk && S.tela === "treino") { const r = $("#rel"); if (r) r.textContent = mmss(tempoWk()); if (S.wk.aula) { const st = $("#aula-st"), tx = aulaFalta(); if (st && st.textContent !== tx) st.textContent = tx; } if (S.rest) descanso(); }
   if (S.run?.cont) {
@@ -5560,7 +5668,7 @@ const AC = {
     encheDeNovo(); dizer(`Pote: ${brl(pote())} este mês`); },
   potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
-    abrir("Pote de novembro", `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
+    abrir(`Pote de ${MES_N}`, `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
       <p class="mt">${emTeste() ? TESTE_SEM_VALOR : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
   irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
   irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto" }); },
@@ -5809,8 +5917,8 @@ const AC = {
   ciclo(d) { if (S.q) S.q.ciclo = d.v; else S.cicloSel = d.v; desenhar(); },
   plTroca() {
     const x = PLANOS[S.planoSel], ciclo = S.cicloSel;
-    if (sobe(S.planoSel)) return confirmar(`Mudar para ${x.nome} ${ciclo} agora?`, `Os recursos do ${x.nome} liberam na hora. ${emTeste() ? `O teste grátis continua até ${FIM_TESTE}; depois, <b>${precoPlano(x, ciclo)}</b>.` : `<b>${precoPlano(x, ciclo)}</b>, com a diferença deste mês cobrada na loja.`} O pote de novembro fica igual. Este protótipo não faz cobranças.`, "plTrocaOk", "Mudar agora");
-    confirmar(`Trocar para ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b> ${emTeste() ? `a partir do fim do teste grátis, em ${FIM_TESTE}` : `na renovação, em ${renova()}`}. Até lá, continua o ${P().nome}. O pote de novembro fica igual. Este protótipo não faz cobranças.`, "plTrocaOk", "Confirmar troca");
+    if (sobe(S.planoSel)) return confirmar(`Mudar para ${x.nome} ${ciclo} agora?`, `Os recursos do ${x.nome} liberam na hora. ${emTeste() ? `O teste grátis continua até ${fimTeste()}; depois, <b>${precoPlano(x, ciclo)}</b>.` : `<b>${precoPlano(x, ciclo)}</b>, com a diferença deste mês cobrada na loja.`} O pote de ${MES_N} fica igual. Este protótipo não faz cobranças.`, "plTrocaOk", "Mudar agora");
+    confirmar(`Trocar para ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b> ${emTeste() ? `a partir do fim do teste grátis, em ${fimTeste()}` : `na renovação, em ${renova()}`}. Até lá, continua o ${P().nome}. O pote de ${MES_N} fica igual. Este protótipo não faz cobranças.`, "plTrocaOk", "Confirmar troca");
   },
   plCancelaTroca() {
     if (!S.troca) return;
@@ -5831,11 +5939,11 @@ const AC = {
   },
   restaurar() { abrir("Restaurar compra", `<p class="mt">No app real, procura na loja uma assinatura já paga nesta conta.</p>${FECHAR}`); },
   cancelar() {
-    const acesso = emTeste() ? `Seu teste grátis continua ativo até ${FIM_TESTE}.` : `O acesso continua até ${renova()}.`;
+    const acesso = emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx();
     confirmar("Cancelar a renovação?", `${acesso}${emTeste() ? "" : " O saldo da ONG é preservado."} No protótipo, nada muda na loja de aplicativos.`, "cancelOk", "Confirmar cancelamento", true);
   },
   cancelOk() { fechaE(); S.cancel = true; desenhar(); dizer("Renovação cancelada"); },
-  reativar() { S.cancel = false; desenhar(); dizer("Renovação reativada"); },
+  reativar() { if (S.cancelAte && S.cancelAte <= DATA_TREINO_ISO && !emTeste()) S.pagoDe = DATA_TREINO_ISO; S.cancelAte = null; S.cancel = false; desenhar(); dizer("Renovação reativada"); },
   metaAtual(d) {
     if (!carencia()) return;
     const m = { g: metasAtuais().g, r: metasAtuais().r }, x = { ...S.mods };
@@ -5844,7 +5952,7 @@ const AC = {
     const erro = totalErr(m.g + m.r + Object.values(x).reduce((a, b) => a + b, 0));
     if (erro) return abrir("Sua meta continua igual", `<p class="mt">${erro}</p>${FECHAR}`);
     fixarLancamentos();
-    S.metasAtuais = m; S.mods = x; desenhar(); dizer(`Metas de novembro: ${metasTx(m.g, m.r, x)} por semana`);
+    S.metasAtuais = m; S.mods = x; desenhar(); dizer(`Metas de ${MES_N}: ${metasTx(m.g, m.r, x)} por semana`);
   },
   meta(d) {
     const metas = { ...S.prox, x: { ...S.prox.x } };
@@ -5870,7 +5978,7 @@ const AC = {
   refazer() { S.q = novoQ("prox"); marcarPassoQ(null); desenhar(true); },
   pausar() {
     abrir("Pausar o compromisso", `<p class="mt">Para doença, lesão ou viagem. Não precisa explicar o motivo, e não há limite de uso.</p>
-      <ul style="padding-left:20px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li>${emTeste() ? `<li>O teste grátis continua correndo durante a pausa: termina em ${FIM_TESTE}.</li>` : ""}</ul>
+      <ul style="padding-left:20px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li>${emTeste() ? `<li>O teste grátis continua correndo durante a pausa: termina em ${fimTeste()}.</li>` : ""}</ul>
       <button class="btn" data-a="pausaOk" data-v="semana">Pausar só esta semana</button><button class="btn b2" data-a="pausaOk" data-v="aberta">Pausar até eu voltar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
   pausaOk(d) { fechaE(); S.pausa = d.v; desenhar(); dizer("Pausa ligada"); },

@@ -492,7 +492,7 @@ test("Impacto · sessão mantém a ONG de início mesmo após trocar de time", (
 });
 test("Impacto · lançamento para no teto de cada plano sem bloquear histórico", () => {
   const a = novo("S.plano = 'basico'");
-  a.rodar("for(let i=0;i<nMes()+5;i++) { registraTreino('X','gym','patas',false); S.novos[S.novos.length-1].data = '0' + (i % 9 + 1) + '/11'; }");
+  a.rodar("for(let i=0;i<nMes()+5;i++) { registraTreino('X','gym','patas',false); Object.assign(S.novos[S.novos.length-1], { data: '0' + (i % 9 + 1) + '/11', dia: '2026-11-0' + (i % 9 + 1) }); }");
   igual(a, "pote()", 5);
   igual(a, "S.novos.length - nMes()", 5);
 });
@@ -1150,7 +1150,8 @@ test("Início sem topo fixo · nem a faixa do protótipo aparece no Início", ()
   assert.equal(a.no("#cenario").innerHTML, "");
   assert.doesNotMatch(texto(a), /dia simulado/);
   a.clicar("ir", { v: "perfil" });
-  assert.match(a.no("#cenario").innerHTML, /dia simulado/);
+  assert.match(a.no("#cenario").innerHTML, /Protótipo/);
+  assert.doesNotMatch(a.no("#cenario").innerHTML, /dia simulado/);
   assert.doesNotMatch(texto(a), /class="cenario"/);
 });
 test("Minha semana · sem as dicas de toque e de alarme; o modelo semanal fica embaixo", () => {
@@ -1419,7 +1420,7 @@ test("Dias por mês · Minha semana trava os dias; no começo do mês o app perg
   assert.doesNotMatch(texto(a), /data-a="simMes"/);
 });
 test("Treino perdido · pop-up com os treinos combinados que passaram, uma vez só", () => {
-  const a = novo("S.cadastroD = 9; S.testeAte = null");
+  const a = novo("S.cadastro = '2026-11-09'; S.testeAte = null");
   agenda(a, {0:["academia"],2:["corrida"],5:["academia"]});
   a.rodar("S.novos.push({ data: '11/11', nome: 'Corrida leve', tipo: 'run', ong: S.ong, t: 1800, m: 5000 }); S.tela = 'inicio'; desenhar(true)");
   igual(a, "dlg.open", true);
@@ -1493,7 +1494,7 @@ test("Histórico · conta de exemplo mostra os treinos antigos aos poucos", () =
   assert.match(texto(b), /Sexta, 13\/11/);
 });
 test("Progresso · resumo da semana no topo, três abas e a Liga no Impacto", () => {
-  const a = novo("S.cadastroD = 9; S.testeAte = null; S.plano = 'pro'");
+  const a = novo("S.cadastro = '2026-11-09'; S.testeAte = null; S.plano = 'pro'");
   agenda(a, {0:["academia"],2:["corrida"],5:["academia"]});
   a.rodar("S.novos.push({ data: '11/11', nome: 'Corrida leve', tipo: 'run', ong: S.ong, t: 1800, m: 5000 }); S.perdasVistas = ['09/11:academia']");
   a.clicar("ir", { v: "progresso" });
@@ -2384,7 +2385,8 @@ test("Faixa do topo só no Perfil", () => {
   const a = novo();
   for (const v of ["inicio", "treino", "progresso", "calorias"]) { a.clicar("ir", { v }); assert.equal(a.no("#cenario").innerHTML, "", v); }
   a.clicar("ir", { v: "perfil" });
-  assert.match(a.no("#cenario").innerHTML, /dia simulado/);
+  assert.match(a.no("#cenario").innerHTML, /Protótipo/);
+  assert.doesNotMatch(a.no("#cenario").innerHTML, /dia simulado/);
 });
 test("Perfil · Metas não mostra mais o editor de dezembro", () => {
   const a = novo();
@@ -2636,4 +2638,153 @@ test("Voltar do Android · fecha a folha, vai ao Início e depois sai", () => {
   igual(a, "JSON.stringify(msgs)", JSON.stringify([{ tipo: "aba", t: "inicio" }, { tipo: "aba", t: "inicio" }]));
   a.rodar("S.tela = 'inicio'; msgs.length = 0; poteVoltar()");
   igual(a, "msgs[0].tipo", "sair");
+});
+
+/* ---------- calendário real nas contas próprias ---------- */
+const meioDia = (y, m, d, h = 15) => Date.UTC(y, m - 1, d, h);
+const aparelhoEm = agora => ({ armazenamento: new Map(), banco: { inv: new Map(), rascunho: new Map() }, agora });
+/* conta própria criada em uma data, com academia todos os dias, 2 por semana */
+function contaEm(agora, extra = "") {
+  const ap = aparelhoEm(agora), a = abrirApp(ap);
+  a.rodar(`S = Object.assign(zero(), { ob: true, contaExemplo: false, semG: 0, metasAtuais: { g: 2, r: 0 }, prox: { g: 2, r: 0, x: {} }, mods: {}, plano: "pro", cadastro: diaReal(), diasFixos: true,
+    semana: { 0: ["academia"], 1: ["academia"], 2: ["academia"], 3: ["academia"], 4: ["academia"], 5: ["academia"], 6: ["academia"] } }); trGarante(); ${extra}; desenhar(true); salvar()`);
+  return [a, ap];
+}
+const treinar = a => a.rodar('registraTreino("A", "gym", S.ong); desenhar(true); salvar()');
+const vaiPara = (ap, agora) => { ap.agora = agora; return abrirApp(ap); };
+
+test("Calendário · conta própria usa o dia do aparelho; exemplo e demonstração ficam em 14/11", () => {
+  const [a] = contaEm(meioDia(2026, 12, 22));
+  igual(a, "DATA_CENARIO", "22/12/2026");
+  igual(a, "HOJE_D", 1);
+  igual(a, "MES_N + SEMS + FECHA", "dezembro427/12");
+  a.rodar("S.tela = 'inicio'; desenhar(true)");
+  assert.match(texto(a), /Hoje · terça/);
+  a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
+  assert.match(texto(a), /Dezembro/); assert.match(texto(a), /Repasse em janeiro/);
+  assert.doesNotMatch(texto(a), /[Nn]ovembro|undefined|NaN/);
+  for (const q of ["?demo=exemplo", "?demo=cadastro", "?hoje=5"]) igual(abrirApp(aparelhoEm(meioDia(2026, 12, 22)), q), "DATA_CENARIO", "14/11/2026");
+});
+
+test("Calendário · semanas do mês contam pelo domingo, inclusive na virada do ano", () => {
+  const a = novo();
+  const em = iso => JSON.parse(a.rodar(`poeCalendario("${iso}"); JSON.stringify([HOJE_D, SEGUNDA, DOMINGO, MES_N, MES_P, SEMS, SEMS_DEZ, FECHA])`));
+  assert.deepEqual(em("2026-11-14"), [5, "2026-11-09", "2026-11-15", "novembro", "dezembro", 5, 4, "29/11"]);
+  assert.deepEqual(em("2026-11-30"), [0, "2026-11-30", "2026-12-06", "dezembro", "janeiro", 4, 5, "27/12"]);
+  assert.deepEqual(em("2026-12-31"), [3, "2026-12-28", "2027-01-03", "janeiro", "fevereiro", 5, 4, "31/01"]);
+  igual(a, 'mesMais("2026-01-31", 1)', "2026-02-28");
+  igual(a, 'mesMais("2026-12-15", 1)', "2027-01-15");
+});
+
+test("Calendário · no dia seguinte o treino pode contar de novo, e na segunda a semana recomeça", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 7));   // segunda
+  treinar(a); igual(a, "feitoHoje('academia')", true); igual(a, "semN()", 1);
+  a = vaiPara(ap, meioDia(2026, 12, 8));
+  igual(a, "feitoHoje('academia')", false); igual(a, "semN()", 1);
+  treinar(a); igual(a, "semN()", 2); igual(a, "seq()", 1);
+  const saldo = a.rodar("pote()"); assert.ok(saldo > 0);
+  a = vaiPara(ap, meioDia(2026, 12, 14));
+  igual(a, "semN()", 0); igual(a, "seq()", 1); igual(a, "pote()", saldo); igual(a, "semHist().length", 1);
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'semana'; S.semG = 0; desenhar(true)");
+  assert.match(texto(a), /Semana até 13\/12: 2 de 2 treinos/);
+  assert.match(texto(a), /<td>Academia<\/td><td>2<\/td><td>2<\/td>/);
+});
+
+test("Calendário · vira o dia com o app aberto, sem recarregar", () => {
+  const [a, ap] = contaEm(meioDia(2026, 12, 13));
+  treinar(a);
+  ap.agora = meioDia(2026, 12, 14); a.rodar("desenhar()");
+  igual(a, "DATA_CENARIO", "14/12/2026"); igual(a, "semN()", 0); igual(a, "S.calDia", "2026-12-14");
+});
+
+test("Calendário · sequência: proteção cobre uma semana no mês, a segunda falta zera", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1));   // terça
+  treinar(a); a = vaiPara(ap, meioDia(2026, 12, 2)); treinar(a);
+  a = vaiPara(ap, meioDia(2026, 12, 14));   // a semana até 13/12 ficou sem treino
+  igual(a, "seq()", 2); igual(a, "semHist().at(-1).e", "prot"); igual(a, "protUsadas()", 1);
+  a = vaiPara(ap, meioDia(2026, 12, 21));
+  igual(a, "seq()", 0); igual(a, "semHist().at(-1).e", undefined);
+});
+
+test("Calendário · pausa congela a sequência, e a pausa de uma semana termina sozinha", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.plano = 'basico'");
+  treinar(a); a = vaiPara(ap, meioDia(2026, 12, 2)); treinar(a);
+  a = vaiPara(ap, meioDia(2026, 12, 8)); a.rodar("S.pausa = 'semana'; salvar()");
+  a = vaiPara(ap, meioDia(2026, 12, 15));
+  igual(a, "S.pausa", null); igual(a, "seq()", 1); igual(a, "semHist().at(-1).e", "pausa");
+});
+
+test("Calendário · mês novo: pote recomeça, valor anterior continua à vista e as metas do mês entram", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 26), "S.prox = { g: 3, r: 1, x: { bike: 1 } }; S.diasFixos = false; S.dispMes = MES_CENARIO");
+  treinar(a); const saldo = a.rodar("brl(pote())");
+  a = vaiPara(ap, meioDia(2026, 12, 28));   // semana que termina em 03/01
+  igual(a, "MES_N", "janeiro"); igual(a, "pote()", 0); igual(a, "metaSem()", 5); igual(a, "precisaDiasMes()", true);
+  assert.match(texto(a), /Seus dias deste mês/);
+  a.clicar("mesOk"); igual(a, "precisaDiasMes()", false);
+  a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
+  assert.match(texto(a), /Meses anteriores[^]*Dezembro[^]*2026/); assert.ok(texto(a).includes(saldo));
+  treinar(a); igual(a, "S.novos.length", 2); igual(a, "lancs().length", 1);
+});
+
+test("Calendário · semanas longe do app entram no histórico sem travar", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1)); treinar(a);
+  a = vaiPara(ap, meioDia(2028, 1, 12));
+  igual(a, "semHist().length", 58); igual(a, "seq()", 0); igual(a, "pote()", 0);
+  for (const t of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.rodar(`T.ps = null; S.tela = "${t}"; desenhar(true)`); assert.doesNotMatch(texto(a), /undefined|NaN|Invalid/); }
+});
+
+test("Calendário · treino que passa da meia-noite conta no dia em que começou", () => {
+  const [a, ap] = contaEm(new Date(2026, 11, 13, 23, 40).getTime());   // domingo à noite
+  a.clicar("tComeca", { v: a.rodar("trsDe('academia')[0].id") });
+  a.clicar("dmSer"); ap.agora = new Date(2026, 11, 14, 0, 20).getTime(); a.rodar("desenhar()");
+  igual(a, "DATA_CENARIO", "13/12/2026");
+  a.clicar("finalizar");
+  igual(a, "S.novos[0].dia", "2026-12-13"); igual(a, "DATA_CENARIO", "14/12/2026"); igual(a, "semHist()[0].n", 1); igual(a, "semN()", 0);
+});
+
+test("Calendário · teste grátis, renovação, troca e cancelamento seguem as datas", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.testeAte = Date.now() + 7 * 86400000; S.troca = { plano: 'basico', ciclo: 'mensal' }");
+  igual(a, "fimTeste()", "08/12/2026"); igual(a, "renova()", "08/01/2027");
+  a = vaiPara(ap, meioDia(2026, 12, 7)); igual(a, "S.plano", "pro"); igual(a, "fimTeste()", "08/12/2026");
+  a = vaiPara(ap, meioDia(2026, 12, 9)); igual(a, "emTeste()", false); igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "08/01/2027");
+  a = vaiPara(ap, meioDia(2027, 1, 9)); igual(a, "renova()", "08/02/2027");
+  a.clicar("cancelOk"); a.rodar("salvar()"); assert.match(a.rodar("acessoTx()"), /continua até 08\/02\/2027/);
+  a = vaiPara(ap, meioDia(2027, 3, 1)); assert.match(a.rodar("acessoTx()"), /terminou em 08\/02\/2027/);
+  a.clicar("reativar"); igual(a, "renova()", "01/04/2027");
+});
+
+test("Calendário · conta criada no dia fixo passa para o dia real do cadastro", () => {
+  const ap = aparelhoEm(meioDia(2026, 12, 22)), a = abrirApp(ap);
+  a.rodar(`localStorage.setItem(KEY, JSON.stringify(Object.assign(zero(), { ob: true, contaExemplo: false, paleta2: true, semG: 0, cadastroD: 14, testeAte: ${meioDia(2026, 12, 17)}, metasAtuais: { g: 2, r: 0 }, prox: { g: 2, r: 0, x: {} },
+    novos: [{ data: "14/11", dia: "2026-11-14", nome: "A", tipo: "gym", ong: "patas", centavos: 100 }] })))`);
+  const b = abrirApp(ap);
+  igual(b, "S.cadastro", "2026-12-10"); igual(b, "S.novos[0].dia", "2026-12-10"); igual(b, "S.novos[0].data", "10/12");
+  igual(b, "pote()", 1); igual(b, "'cadastroD' in S", false); igual(b, "semHist().length", 2);
+});
+
+test("Calendário · 200 dias seguidos: pote no teto, datas certas e telas inteiras", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.metasAtuais.g = 6; S.prox.g = 6");
+  for (let i = 0; i < 200; i++) {
+    ap.agora = meioDia(2026, 12, 1 + i); a.rodar("desenhar()");
+    igual(a, "DATA_TREINO_ISO === diaReal()", true);
+    if (i % 7 !== 3) treinar(a);
+    assert.ok(a.rodar("pote() <= TETO() + 1e-9 && semN() <= metaSemAtual()"), "dia " + i);
+  }
+  const porMes = JSON.parse(a.rodar("JSON.stringify(S.novos.reduce((m, n) => (m[mesDe(n)] = (m[mesDe(n)] || 0) + n.centavos, m), {}))"));
+  // dezembro começou numa terça: 23 dos 24 treinos do mês
+  assert.deepEqual(Object.values(porMes).slice(0, -1), [958, 1000, 1000, 1000, 1000, 1000]);
+  // só a primeira semana, com 5 de 6, ficou fora da sequência
+  igual(a, "[0, 1].includes(semHist().length - seq())", true);
+});
+
+test("Calendário · a fala do último treino some no dia seguinte", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 22));
+  a.rodar("S.tela = 'inicio'"); treinar(a); assert.match(texto(a), /fala-treino/);
+  a = vaiPara(ap, meioDia(2026, 12, 23)); assert.doesNotMatch(texto(a), /fala-treino/);
+});
+test("Calendário · na última semana do mês, quem não repete as metas pode escolher as do próximo", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 14), "S.fixo = false; S.tela = 'inicio'");
+  assert.doesNotMatch(texto(a), /Escolher as metas/);
+  a = vaiPara(ap, meioDia(2026, 12, 22)); assert.match(texto(a), /Dezembro termina neste domingo[^]*data-a="refazer"[^]*metas de janeiro/);
+  a.clicar("refazer"); igual(a, "S.q.modo", "prox");
 });

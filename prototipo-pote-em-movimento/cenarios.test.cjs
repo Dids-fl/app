@@ -470,7 +470,7 @@ for (let d = 0; d <= 6; d++) {
     const a = abrirApp(undefined, `?hoje=${d}`);
     assert.equal(r(a, "HOJE_D"), d);
     assert.equal(r(a, "DATA_CENARIO"), `${dd2(9 + d)}/11/2026`);
-    assert.equal(r(a, "FIM_TESTE"), `${dd2(16 + d)}/11/2026`);
+    assert.equal(r(a, "fimTeste()"), `${dd2(16 + d)}/11/2026`);
     r(a, `S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{pilates:1}}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})`);
     a.clicar("qMonta");
     r(a, "S.q.i = passos().length - 1; desenhar(true)");
@@ -484,7 +484,7 @@ for (let d = 0; d <= 6; d++) {
     assert.equal(r(a, "metaSem()"), 6);
     assert.equal(r(a, "S.entrada ? S.entrada.dias : 0"), d ? dias : 0);
     assert.equal(r(a, "renova()"), `${dd2(16 + d)}/12/2026`);
-    assert.equal(r(a, "S.cadastroD"), 9 + d);
+    assert.equal(r(a, "S.cadastro"), `2026-11-${dd2(9 + d)}`);
     /* a semana montada no cadastro vira o compromisso, com os dias escolhidos */
     const plano = JSON.parse(r(a, "JSON.stringify(DIAS.map((_, i) => semPlano()[i]))"));
     assert.equal(plano.flat().length, 6, "semana montada");
