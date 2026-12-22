@@ -774,6 +774,7 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .sem-detalhe td:not(:first-child),.sem-detalhe th:not(:first-child){text-align:right}
 .gb.mes button[aria-expanded=true]{border-color:var(--acao);background:var(--suave)}
 .gl{display:block;width:100%;height:auto;margin-top:var(--e3);overflow:visible}
+.gl .fino:focus{outline:none} .gl .fino:focus-visible circle{stroke:var(--txt);stroke-width:2.5}
 .gl .graf-grade{stroke:rgba(26,28,31,.22);vector-effect:non-scaling-stroke}
 :root[data-tema=escuro] .gl .graf-grade{stroke:rgba(255,255,255,.24)}
 .dias.trava button{cursor:default;border-style:dashed;opacity:.6}
@@ -2213,6 +2214,18 @@ const linhaGradeGraf = (x1, x2, y) => `<line class="graf-grade" x1="${x1}" x2="$
 const verticalGradeGraf = (x, y1, y2) => `<line class="graf-grade" x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" aria-hidden="true"/>`;
 const marcaEixoGraf = (x, base) => verticalGradeGraf(x, base, base + 5);
 /* gráfico simples da evolução de um exercício */
+/* gráficos de evolução: os últimos 12 treinos ou tudo. Com mais de 40, "Tudo" junta por mês (ou por semana, se o período for curto) */
+const GRAF_N = 12, GRAF_JUNTA = 40;
+const dataAno = iso => dataCurta(iso) + (iso.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : "/" + iso.slice(2, 4));
+function pontosGraf(h, junta) {
+  const um = p => ({ ...p, d: dataAno(p.dia) });
+  if (h.length <= GRAF_N || !T.grafTudo) return { pts: h.slice(-GRAF_N).map(um), por: "" };
+  if (h.length <= GRAF_JUNTA) return { pts: h.map(um), por: "" };
+  const meses = new Set(h.map(p => p.dia.slice(0, 7))).size >= 6, G = new Map();
+  h.forEach(p => { const c = meses ? p.dia.slice(0, 7) : domDe(p.dia); G.set(c, (G.get(c) || []).concat(p.v)); });
+  return { por: meses ? "mês" : "semana", pts: [...G].map(([c, vs]) => ({ dia: c, v: junta(vs), d: meses ? `${MESES[+c.slice(5) - 1].slice(0, 3)}/${c.slice(2, 4)}` : dataAno(c) })) };
+}
+const grafAbas = (n, e = "") => n > GRAF_N ? `<div class="abas mt" role="group" aria-label="Período do gráfico">${[["", `Últimos ${GRAF_N}`], ["1", "Tudo"]].map(([v, l]) => `<button data-a="grafTudo" data-v="${v}" data-e="${e}" aria-pressed="${!!v === !!T.grafTudo}">${l}</button>`).join("")}</div>` : "";
 function grafEx(h, fmt) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), f = (mx - mn) * .15 || Math.max(1, mx * .1), lo = Math.max(0, mn - f), hi = mx + f;
   const P = h.map((p, i) => [h.length === 1 ? 163 : 24 + i / (h.length - 1) * 278, 120 - (p.v - lo) / (hi - lo) * 96]);
@@ -2221,18 +2234,18 @@ function grafEx(h, fmt) {
     ${verticalGradeGraf(24, 24, 120)}
     ${[...new Set([P[0][0], P.at(-1)[0]])].map(x => marcaEixoGraf(x, 120)).join("")}
     <polyline points="${P.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--dado)"/>`).join("")}
+    ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${h.length > GRAF_N ? 2 : 4}" fill="var(--dado)"/>`).join("")}
     <text x="${P[0][0]}" y="142" text-anchor="start">${h[0].d}</text>${h.length > 1 ? `<text x="${P[P.length - 1][0]}" y="142" text-anchor="end">${h[h.length - 1].d}</text>` : ""}</svg>`;
 }
 const rm1 = (kg, r) => kg * (1 + r / 30);
 function histHtml(x) {
   const H = histDe(x), carga = !x.so && !x.tempo, med = carga ? [["carga", "Carga máx."], ["rm", "1RM estimado"], ["vol", "Volume"]] : [["carga", x.tempo ? "Maior tempo" : "Mais repetições"]];
   const ok = med.filter(([m]) => m !== "vol" || (temPro() && H.filter(p => p[4] > 0).length > 0)), m = ok.find(q => q[0] === T.hm) ? T.hm : "carga";
-  const pts = H.filter(p => m !== "vol" || p[4] > 0).map(p => ({ d: p[0], v: m === "rm" ? Math.round(rm1(p[2], p[3]) * 10) / 10 : m === "vol" ? p[4] : x.so ? p[3] : p[2] }));
+  const pts = H.filter(p => m !== "vol" || p[4] > 0).map(p => ({ dia: isoMais("2025-12-31", p[1]), v: m === "rm" ? Math.round(rm1(p[2], p[3]) * 10) / 10 : m === "vol" ? p[4] : x.so ? p[3] : p[2] }));
   const fmt = v => m === "vol" ? `${Math.round(v).toLocaleString("pt-BR")} kg` : x.tempo ? `${v} s` : x.so ? `${v} reps` : `${kgf(v)} kg`;
-  const b = melhorSer(x, H.map(p => [p[2], p[3]]));
+  const b = melhorSer(x, H.map(p => [p[2], p[3]])), g = pontosGraf(pts, vs => Math.max(...vs));
   return `${ok.length > 1 ? `<div class="esc mt" role="group" aria-label="Medida do gráfico">${ok.map(([k, l]) => `<button data-a="histM" data-v="${k}" data-e="${T.histE}" aria-pressed="${k === m}">${l}</button>`).join("")}</div>` : ""}
-    ${pts.length > 1 ? grafEx(pts, fmt) : '<p class="s p2 mt">O gráfico aparece a partir do segundo treino com este exercício.</p>'}
+    ${pts.length > 1 ? grafAbas(pts.length, T.histE) + (g.por ? `<p class="s p2 mt">Melhor de cada ${g.por}.</p>` : "") + grafEx(g.pts, fmt) : '<p class="s p2 mt">O gráfico aparece a partir do segundo treino com este exercício.</p>'}
     <div class="stats mt"><div><small>Melhor série</small><b>${val(x, b[0], b[1])}</b></div>${carga ? `<div><small>1RM estimado</small><b>${kgf(Math.round(rm1(b[0], b[1]) * 10) / 10)} kg</b></div>` : ""}</div>
     ${carga ? '<p class="s p2 mt">1RM estimado: a carga que você levantaria uma vez, calculada pela melhor série.</p>' : ""}
     <h3 class="mt2">Treinos</h3>${tabHist(x)}`;
@@ -2538,13 +2551,13 @@ function sessoesCardio(k) {
     if (S.contaExemplo && k === "academia") { const fs = FEITOS.filter(f => f[2] === "gym");
       fs.forEach((f, i) => { const p = fs.length > 1 ? i / (fs.length - 1) : 1, base = /Pernas/.test(f[1]) ? 5300 : /B$/.test(f[1]) ? 5100 : 4900;
         L.push({ data: f[0], nome: f[1], exemplo: true, vol: Math.round(base * (1 + 0.12 * p) / 10) * 10 }); }); }
-    (S.novos || []).filter(n => n.tipo === t && !n.parcial).forEach(n => { const vol = volDe(n); if (vol > 0) L.push({ data: n.data, nome: n.nome, vol, manual: !!n.manual }); });
+    (S.novos || []).filter(n => n.tipo === t && !n.parcial).forEach(n => { const vol = volDe(n); if (vol > 0) L.push({ data: n.data, dia: diaDe(n), nome: n.nome, vol, manual: !!n.manual }); });
     return L; }
   const tipo = CTIPO[k], L = [];
   if (S.contaExemplo) { const fs = FEITOS.filter(f => f[2] === tipo); fs.forEach((f, i) => L.push({ ...exemploCardio(k, f, i, fs.length), exemplo: true })); }
   (S.novos || []).filter(n => n.tipo === tipo && !n.parcial).forEach(n => {
     const medidas = medidasSessao(n);
-    if (medidas.t || medidas.m) L.push({ data: n.data, nome: n.nome, ...medidas, manual: !!n.manual,
+    if (medidas.t || medidas.m) L.push({ data: n.data, dia: diaDe(n), nome: n.nome, ...medidas, manual: !!n.manual,
       pk: k === "corrida" ? n.pk || (/caminh/i.test(n.nome) ? "caminhada" : null) : undefined });
   });
   return L;
@@ -2619,8 +2632,9 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     ${h.map((p, i) => {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
       if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"/>`;
-      const marca = `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/>`;
-      return `<g data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
+      const passo = Pt.length > GRAF_N && 246 / (Pt.length - 1);   // muitos pontos: bolinhas menores e uma faixa de toque para cada um
+      const marca = `${passo ? `<rect x="${x - passo / 2}" y="20" width="${passo}" height="${base - 10}" fill="transparent"/>` : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/>`}<circle cx="${x}" cy="${y}" r="${sel === p ? 7 : passo ? 3 : 5}" fill="var(--dado)"${passo && sel !== p ? "" : ' stroke="var(--sup)" stroke-width="2"'}/>`;
+      return `<g${passo ? ' class="fino"' : ""} data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
     }).join("")}
     ${eixos ? eixos.marcas.map(({ label, pos }, i) => {
       const x = X(pos), y = base + 24 + (i % linhas) * entreRotulos;
@@ -2637,7 +2651,9 @@ function gCardio() {
   if (!k) return `<div class="card"><h2>Ainda sem treinos para comparar</h2><p class="mt">A evolução aparece aqui depois dos primeiros treinos com carga, distância ou tempo.</p></div>`;
   if (EVOL_F.includes(k) && !temPro()) return `${ch}<div class="card"><h2>Volume de treino está no Pro</h2><p class="mt">No Básico, a carga de cada série fica no histórico do exercício, dentro do treino. A evolução do cardio está liberada.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
   if (!L.length) return `${ch}<div class="card"><h2>${ativNome(k)}</h2><p class="mt">Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.</p></div>`;
-  const h = L.map(x => ({ x, d: x.data, v: val(x) })).filter(p => p.v != null).map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` }));
+  L.forEach(x => { x.dia ||= evolData(x); });
+  const todos = L.map(x => ({ dia: x.dia, v: val(x) })).filter(p => p.v != null), g = pontosGraf(todos, vs => vs.reduce((a, b) => a + b, 0) / vs.length);
+  const h = g.pts.map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` })), sel = h[S.ptG] || h.at(-1);
   const mch = ms.length > 1 ? `<div class="abas" role="group" aria-label="Medida">${ms.map(m => `<button data-a="cdM" data-v="${m[0]}" aria-pressed="${m === md}" ${L.some(x => m[2](x) != null) ? "" : "disabled"}>${m[1]}</button>`).join("")}</div>` : "";
   const u = L[L.length - 1], ant = L.length > 1 ? L[L.length - 2] : null;
   const resumo = x => [x.m ? (k === "natacao" ? `${Math.round(x.m)} m` : `${km2(x.m)} km`) : "", x.t ? mmss(x.t) : "", ...ms.filter(m => m[0] !== "dist" && m[0] !== "tempo" && m[2](x) != null).map(m => m[3](m[2](x)))].filter(Boolean).join(" · ");
@@ -2648,14 +2664,15 @@ function gCardio() {
     return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
   const rec = ms.map(m => { const c = L.filter(x => m[2](x) != null); if (!c.length) return "";
     const b = c.reduce((p, x) => (m[5] ? m[2](x) < m[2](p) : m[2](x) > m[2](p)) ? x : p);
-    return `<tr><td>${m[0] === "vol" ? "Maior volume" : m[0] === "ritmo" ? "Melhor ritmo" : m[0] === "vel" ? "Maior velocidade" : m[0] === "tempo" ? "Treino mais longo" : "Maior distância"}</td><td>${m[3](m[2](b))} · ${b.data}</td></tr>`; }).join("");
-  return `${ch}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(h[h.length - 1].v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
-    ${grafLinha(h, fmt, `${nomeM} por sessão, em ${un}`, menor)}</div>
-    <div class="card"><h2>Última sessão · ${u.data}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${ant.data}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
+    return `<tr><td>${m[0] === "vol" ? "Maior volume" : m[0] === "ritmo" ? "Melhor ritmo" : m[0] === "vel" ? "Maior velocidade" : m[0] === "tempo" ? "Treino mais longo" : "Maior distância"}</td><td>${m[3](m[2](b))} · ${dataAno(b.dia)}</td></tr>`; }).join("");
+  return `${ch}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
+    ${grafAbas(todos.length)}<p class="mt" role="status"><b>${sel.tx}</b>${g.por ? ` <span class="s p2">média ${g.por === "mês" ? "do mês" : "da semana"}</span>` : ""}</p>
+    ${grafLinha(h, fmt, `${nomeM} por ${g.por || "sessão"}, em ${un}`, menor)}</div>
+    <div class="card"><h2>Última sessão · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
     ${L.length > 1 ? `<div class="card"><h2>Seus recordes</h2><table class="mt"><tbody>${rec}</tbody></table></div>` : ""}
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}`;
 }
-const tabHist = x => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${histDe(x).slice().reverse().map(p => `<tr><td>${p[0]}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>`;
+const tabHist = (x, L = histDe(x), n = T.tabN || 20) => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${L.slice(-n).reverse().map(p => `<tr><td>${dataAno(isoMais("2025-12-31", p[1]))}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>${L.length > n ? `<button class="btn b2 mt" data-a="tabMais" data-e="${T.histE}">Mostrar mais</button>` : ""}`;
 const ligaLista = () => { const base = Math.max(ptsSem(), 300);
   return PESSOAS.map(p => [p[0], Math.round(base * p[1] / 50) * 50, false]).concat([["Você", ptsSem(), true]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); };
 function liga() {
@@ -5666,7 +5683,13 @@ const AC = {
   certo(d) { fechaE(); registrar(+d.e, +d.i, true); },
   rs(d) { S.rest = +d.v ? S.rest + d.v * 1000 : null; if (S.rest) S.restTot = Math.max(S.restTot || 0, S.rest - Date.now()); descanso(); if (!S.rest) { const b = $("[data-a=registrar]"); if (b) b.focus({ preventScroll: true }); } },
   histM(d) { T.hm = d.v; AC.hist({ e: d.e }); const b = dlg.querySelector(`[data-a=histM][data-v="${d.v}"]`); if (b) b.focus(); },
-  hist(d) { const x = XS()[d.e]; T.histE = +d.e; abrir(`Evolução: ${x.nome}`, `${histDe(x).length ? histHtml(x) : `<p class="mt">${antDe(x) ? "Na sessão anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : "Sem registro anterior. Comece com uma carga que você controle bem."}</p>`}${FECHAR}`); },
+  grafTudo(d) {
+    T.grafTudo = !!d.v; S.ptG = null;
+    if (!d.e) return desenhar();
+    AC.hist({ e: d.e }); const b = dlg.querySelector(`[data-a=grafTudo][data-v="${d.v}"]`); if (b) b.focus();
+  },
+  tabMais(d) { const y = dlg.scrollTop, n = (T.tabN || 20) + 20; AC.hist({ e: d.e, n }); dlg.scrollTop = y; },
+  hist(d) { const x = XS()[d.e]; T.histE = +d.e; T.tabN = d.n || 20; abrir(`Evolução: ${x.nome}`, `${histDe(x).length ? histHtml(x) : `<p class="mt">${antDe(x) ? "Na sessão anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : "Sem registro anterior. Comece com uma carga que você controle bem."}</p>`}${FECHAR}`); },
   demo(d) {
     const x = XS()[d.e], tem = CORPO[x.id]; A = { on: false, t0: 0, p: 0, raf: 0 };
     abrir(x.nome, `${tem ? `<svg class="palco" viewBox="0 0 320 204" role="img" aria-label="Desenho do movimento. A descrição está nos passos abaixo."></svg><div class="ctl"><button data-a="tocar" data-v="${x.id}">Reproduzir</button><button data-a="pos" data-v="${x.id}" data-k="0">Em cima</button><button data-a="pos" data-v="${x.id}" data-k="1">Embaixo</button></div>` : '<p class="s p2 mt">A animação deste exercício ainda não foi feita.</p>'}<ol class="pas">${x.passos.map(p => `<li>${p}</li>`).join("")}</ol>${FECHAR}`);

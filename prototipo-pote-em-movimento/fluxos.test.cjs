@@ -2872,3 +2872,31 @@ test("Dados simulados · o app final não abre este modo", () => {
   igual(a, "typeof POTE_SIM", "undefined"); igual(a, "modoDemo", ""); igual(a, "KEY", "pote-movimento-v2"); igual(a, "S.novos.length", 0);
   igual(abrirApp(aparelhoEm(meioDia(2026, 12, 22))), "typeof POTE_SIM", "undefined");
 });
+
+/* ---------- gráficos de evolução com muitos treinos ---------- */
+const nPontos = a => (texto(a).match(/data-a="pt"/g) || []).length;
+test("Evolução · mostra os últimos 12 treinos e, em Tudo, a média de cada mês", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22));
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'academia'; desenhar(true)");
+  assert.equal(nPontos(a), 12); assert.match(texto(a), /Últimos 12/);
+  a.clicar("pt", { i: "0" }); a.clicar("grafTudo", { v: "1", e: "" });
+  assert.equal(nPontos(a), 37); assert.match(texto(a), />dez\/23</); assert.match(texto(a), />dez\/26</); assert.match(texto(a), /média do mês/); igual(a, "S.ptG", null);
+  a.clicar("pt", { i: "1" }); assert.match(texto(a), /<b>jan\/24: /);
+  a.clicar("cdK", { v: "corrida" }); assert.match(texto(a), /média do mês/); assert.doesNotMatch(texto(a), /NaN|undefined/);
+  a.clicar("grafTudo", { v: "", e: "" }); assert.equal(nPontos(a), 12);
+});
+test("Evolução · com poucos treinos não há escolha de período; entre 13 e 40, Tudo mostra cada um", () => {
+  const [a] = contaEm(meioDia(2026, 12, 22));
+  const poe = n => a.rodar(`T.grafTudo = false; S.novos = Array.from({ length: ${n} }, (_, i) => { const dia = isoMais("2026-12-21", i - ${n}); return { dia, data: dataCurta(dia), nome: "A", tipo: "gym", ong: S.ong, vol: 1000 + i, centavos: 0 }; }); S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'academia'; desenhar(true)`);
+  poe(12); assert.equal(nPontos(a), 12); assert.doesNotMatch(texto(a), /data-a="grafTudo"/);
+  poe(30); assert.equal(nPontos(a), 12); a.clicar("grafTudo", { v: "1", e: "" }); assert.equal(nPontos(a), 30);
+  poe(60); a.clicar("grafTudo", { v: "1", e: "" }); assert.match(texto(a), /média da semana/); assert.ok(nPontos(a) <= 10);
+});
+test("Evolução · histórico do exercício tem o ano nas datas antigas e lista de 20 em 20", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22));
+  a.rodar("S.wk = null; T.histE = 0; T.grafTudo = false");
+  const h = () => a.rodar("histHtml(FICHAS.academia.exs[0])");
+  assert.equal((h().match(/<circle/g) || []).length, 12); assert.equal((h().match(/<tr><td>/g) || []).length, 20); assert.match(h(), /data-a="tabMais"/);
+  a.rodar("T.grafTudo = true; T.tabN = 999");
+  assert.equal((h().match(/<circle/g) || []).length, 37); assert.match(h(), /Melhor de cada mês/); assert.match(h(), /<td>18\/12\/23<\/td>/); assert.doesNotMatch(h(), /tabMais/);
+});
