@@ -77,7 +77,8 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   };
   const context = vm.createContext({
     document, localStorage: dataLocal, URLSearchParams, URL, Blob, performance, console,
-    location: { search: consulta, pathname: "/index.html" }, navigator: {},
+    location: { search: consulta, pathname: "/index.html", hostname: dispositivo.fetch ? "127.0.0.1" : "" }, navigator: dispositivo.navigator || {},
+    crypto, TextEncoder, TextDecoder, btoa, atob, AbortSignal, Response, CompressionStream, DecompressionStream, fetch: dispositivo.fetch,
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [dispositivo.agora])); }
       static now() { return dispositivo.agora; }
@@ -96,6 +97,8 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   app.runInContext(context);
   const rodar = codigo => vm.runInContext(codigo, context, { timeout: 2000 });
   rodar('if (!S.ob && !S.q) S.q = novoQ("ob"); ACAD.db = __db; ACAD.ready = true; desenhar(true)');
+  /* sem um GPS de teste, a distância sai do relógio (como na conta de exemplo), para os testes das regras de meta e pote */
+  if (!dispositivo.navigator) rodar('{ const ini = AC.runIni; AC.runIni = t => { ini(t); delete S.run.gps; }; }');
   function clicar(acao, dados = {}) {
     const el = { dataset: { a: acao, ...dados }, disabled: false };
     return eventos.get("click")({ target: { closest: () => el } });

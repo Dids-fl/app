@@ -663,7 +663,7 @@ test("P2-14 · a mesma regra no Início e na aba Treino, escrita nos Termos", ()
 test("P2-15 · o teto mensal vem antes da divisão por treino", () => {
   const a = novo();
   const h = r(a, "planosHtml('perfil')");
-  assert.match(h, /separa até <b>R\$ \d+,\d\d por mês<\/b> para a ONG, com qualquer meta\. Esse teto é dividido pelos treinos da meta/);
+  assert.match(h, /soma até <b>R\$ \d+,\d\d por mês<\/b> na doação da Pote para a ONG, com qualquer meta\. Esse teto é dividido pelos treinos da meta/);
 });
 test("P2-16 · subir de plano vale na hora e a aba Carga abre", () => {
   const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'carga';");
@@ -826,10 +826,10 @@ test("P3-10 · o mínimo aparece ao iniciar a sessão", () => {
   treino(a, "academia");
   assert.match(tela(a), /Para contar: todas as \d+ séries e \d+ min de treino/);
 });
-test("P3-11 · Separado aguarda quando o pote ainda está vazio", () => {
+test("P3-11 · o pote aguarda quando o pote ainda está vazio", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000;");
   a.clicar("ir", { v: "impacto" });
-  assert.match(tela(a), /<span class="sr">Separado: aguardando, depois do teste<\/span>/);
+  assert.match(tela(a), /<span class="sr">Treinos: aguardando, depois do teste<\/span>/);
 });
 test("P3-12, P3-13 e P3-23 · tom Leve, tema do celular e Refazer com as respostas", () => {
   const a = novo("S.obj = 'forca'; S.exp = 'exp';");
@@ -989,12 +989,12 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
   assert.match(tela(a), /<td>Natação<\/td><td>6<\/td><td>5<\/td><td>1<\/td>/);
 });
 
-test("Progresso · mostra a semana atual e até quatro semanas anteriores", () => {
+test("Progresso · mostra as últimas quatro semanas, com a atual", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
   a.clicar("ir", { v: "progresso" });
   const datas = [...tela(a).matchAll(/<span class="d" aria-hidden="true">(\d\d\/\d\d)<\/span>/g)].map(m => m[1]);
-  assert.deepEqual(datas, ["15/11", "08/11", "01/11", "25/10", "18/10"]);
-  const antiga = String(r(a, "semanas().findIndex(s => s[0] === '18/10')"));
+  assert.deepEqual(datas, ["15/11", "08/11", "01/11", "25/10"]);
+  const antiga = String(r(a, "semanas().findIndex(s => s[0] === '25/10')"));
   a.clicar("sem", { i: antiga });
   assert.ok(tela(a).includes('id="sem-detalhe-' + antiga + '"><p'));
 

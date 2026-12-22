@@ -408,6 +408,19 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .dist{display:flex;align-items:baseline;gap:var(--e2);margin-top:var(--e3)}
 .rmeta{margin-top:var(--e4)}
 .rmeta .meter{margin-top:var(--e2)}
+.mapa{position:relative;height:260px;margin-top:var(--e3);overflow:hidden;background:var(--suave);border-radius:var(--r-medio)}
+.mapa>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa>.mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.mapa>.mapa-gl.mapa-ok{opacity:1}
+.mapa .maplibregl-ctrl-attrib.maplibregl-compact{margin:8px;padding-top:0;padding-bottom:0;background:var(--sup);border-radius:12px}
+.mapa .maplibregl-ctrl-attrib.maplibregl-compact,.mapa .maplibregl-ctrl-attrib a{color:var(--txt2);font-size:.6875rem}
+.mapa .maplibregl-ctrl-attrib-button{display:block;min-height:24px;background-repeat:no-repeat;background-position:center;background-color:#fff;border-radius:12px}
+.mapa .maplibregl-cooperative-gesture-screen{font-size:var(--t-m)}
+.gps-st{display:flex;align-items:center;flex-wrap:wrap;gap:var(--e1) var(--e2);margin-top:var(--e2)}
+.voltas-km{list-style:none;margin-top:var(--e2)}
+.voltas-km li{display:grid;grid-template-columns:48px 1fr 52px;align-items:center;gap:var(--e2);min-height:32px}
+.voltas-km i{display:block;height:12px;border-radius:6px;background:var(--dado)}
+.voltas-km b{text-align:right;font-variant-numeric:tabular-nums}
 .rota.baixa{height:140px}
 .rota{display:block;width:100%;height:auto;background:var(--suave);border-radius:var(--r-medio);margin-top:var(--e3)}
 
@@ -663,8 +676,9 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-metricas .evol-metrica-unica{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:var(--e1);padding:var(--e1) 0}
 .evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e1);color:var(--txt2)}
 .evol-legenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-.evol-perfil{--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
-:root[data-tema=escuro] .evol-perfil{--evol-prot:#f87183;--evol-carbo:#60a5fa;--evol-gord:#fbbf24}
+.pctot{display:block;margin-top:2px;color:var(--pote);font-weight:var(--p-medio)}
+.evol-perfil{--evol-sup:var(--lima-800);--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
+:root[data-tema=escuro] .evol-perfil{--evol-sup:var(--lima-400);--evol-prot:#f87183;--evol-carbo:#60a5fa;--evol-gord:#fbbf24}
 .abas button[aria-pressed=true]{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--acao)}
 @media(hover:hover){.abas button:hover:not([aria-pressed=true]){color:var(--txt)}}
 .seqb{margin-top:var(--e4);padding-bottom:var(--e4);border-bottom:1px solid var(--borda)}
@@ -1265,8 +1279,8 @@ const GLOSSARIO = {
   "Progressão de carga e estimativas": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
   "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar.",
   "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera.",
-  "Certificado": "Um comprovante mensal do valor separado para a ONG. O padrão traz o valor e a ONG; o do Solidário leva um selo extra.",
-  "pote, times e liga": "Pote: o valor separado para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."
+  "Certificado": "Um comprovante mensal do valor que os seus treinos somaram na doação da Pote. O padrão traz o valor e a ONG; o do Solidário leva um selo extra.",
+  "pote, times e liga": "Pote: quanto os seus treinos somam na doação da empresa Pote para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."
 };
 /* treinos de novembro antes de hoje; cada um guarda a ONG do momento */
 /* a conta de exemplo tem 6 de cada uma das 7 atividades por semana em todo o mês de novembro (42):
@@ -1291,8 +1305,8 @@ const PESSOAS = [["Marina S.", 1.18], ["Rafa Lima", 1.07], ["Júlia M.", .98], [
 const TIMES = { prato: [2633.70, 812], patas: [2412.30, 768], mar: [2340.10, 741], livro: [1905.50, 590] };
 const REPASSES_EXEMPLO = {
   patas: [
-    { mes: "Outubro", valor: 4912.40 },
-    { mes: "Setembro", valor: 4377.10, data: "08/10" }
+    { mes: "Outubro", valor: 4912.40, data: "31/10" },
+    { mes: "Setembro", valor: 4377.10, data: "30/09" }
   ]
 };
 /* ant = séries da última vez; hist = [data, dia do ano, kg, reps] da série mais pesada */
@@ -1456,7 +1470,7 @@ function fechaSemana() {
   const k = Object.fromEntries(ATIV_KS().map(a => [a, [ativMeta(a), ativFeitas(a)]]).filter(([, [m, f]]) => m || f));
   const n = semN(), m = metaSemAtual(), w = { ate: DOMINGO, n, m, k };
   if (S.pausa) w.e = "pausa";
-  else if (n < m) { if (seqAnt() > 0 && protUsadas() < P().prot) w.e = "prot"; }
+  else if (n < m) { if (seqAnt() > 0 && protUsadas() < protPlano()) w.e = "prot"; }
   else if (S.testeAte && DOMINGO <= fimTesteIso()) w.e = "teste";
   (S.semHist ||= []).push(w);
   S.entrada = null; S.perdasVistas = [];
@@ -1537,8 +1551,97 @@ const salvar = () => {
   let ok = true;
   try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) { ok = false; }
   $("#semsalvar").hidden = ok;   // a faixa some sozinha quando volta a gravar
+  if (ok) nuvemMarca(JSON.stringify(dados).length);
   return ok;
 };
+/* ---------- cópia dos dados: arquivo ou nuvem ----------
+   A nuvem recebe um pacote criptografado aqui. A chave sai do código de recuperação, que nunca é enviado (veja servidor-nuvem) */
+const NUVEM_URL = "";   // endereço do Worker publicado (….workers.dev). Vazio: a tela avisa que a nuvem ainda não foi ligada
+const nuvemUrl = () => NUVEM_URL || (location.hostname === "127.0.0.1" || location.hostname === "localhost" ? "http://127.0.0.1:8768" : "");
+const NUVEM_KEY = KEY + "-nuvem", ALFABETO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const nuvemLe = () => { try { return JSON.parse(localStorage.getItem(NUVEM_KEY) || "null"); } catch (e) { return null; } };
+const nuvemPoe = n => { try { if (n) localStorage.setItem(NUVEM_KEY, JSON.stringify(n)); else localStorage.removeItem(NUVEM_KEY); } catch (e) {} };
+const codigoLimpo = t => String(t || "").toUpperCase().replace(/^\s*POTE/, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+const codigoVale = c => c.length === 24 && [...c].every(x => ALFABETO.includes(x));
+const codigoTx = c => "POTE-" + c.match(/.{4}/g).join("-");
+const novoCodigo = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => ALFABETO[b & 31]).join("");
+async function nuvemChaves(codigo) {
+  const te = new TextEncoder(), base = await crypto.subtle.importKey("raw", te.encode(codigo), "HKDF", false, ["deriveBits", "deriveKey"]);
+  const alg = info => ({ name: "HKDF", hash: "SHA-256", salt: te.encode("pote-copia-1"), info: te.encode(info) });
+  const hx = async (info, n) => [...new Uint8Array(await crypto.subtle.deriveBits(alg(info), base, n))].map(b => b.toString(16).padStart(2, "0")).join("");
+  return { id: await hx("id", 128), prova: await hx("prova", 256), chave: await crypto.subtle.deriveKey(alg("chave"), base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]) };
+}
+const passaFluxo = async (b, f) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(f)).arrayBuffer());
+async function nuvemFecha(txt, chave) {
+  let b = new TextEncoder().encode(txt), z = 0;
+  if (typeof CompressionStream === "function") { b = await passaFluxo(b, new CompressionStream("gzip")); z = 1; }
+  const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, chave, b)), t = new Uint8Array(12 + c.length);
+  t.set(iv); t.set(c, 12);
+  let bin = ""; for (let i = 0; i < t.length; i += 8192) bin += String.fromCharCode(...t.subarray(i, i + 8192));
+  return `1.${z}.${btoa(bin)}`;
+}
+async function nuvemAbre(dados, chave) {
+  const [, z, b64] = dados.split("."), t = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  let b = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: t.subarray(0, 12) }, chave, t.subarray(12)));
+  if (z === "1") b = await passaFluxo(b, new DecompressionStream("gzip"));
+  return JSON.parse(new TextDecoder().decode(b));
+}
+async function nuvemPede(rota, corpo) {
+  const r = await fetch(`${nuvemUrl()}/${rota}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(20000) });
+  const o = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(o.erro || "servidor"), { cod: o.erro, versao: o.versao, em: o.em });
+  return o;
+}
+/* o treino em andamento fica fora da cópia: ele só existe neste aparelho */
+const estadoCopia = () => ({ ...S, wk: null, run: null, rest: null });
+let nuvemT = 0, nuvemIndo = null, nuvemTam = 0;
+function nuvemMarca(tam) {
+  if (!S.ob || S.q || S.run || (tam === nuvemTam && nuvemT)) return;
+  const n = nuvemLe(); if (!n?.codigo || n.st === "conflito" || !nuvemUrl()) return;
+  nuvemTam = tam; clearTimeout(nuvemT); nuvemT = setTimeout(() => { nuvemT = 0; nuvemEnvia(); }, 20000);
+}
+function nuvemEnvia(forca) {
+  if (nuvemIndo) return nuvemIndo;
+  return nuvemIndo = (async () => {
+    const n = nuvemLe(); if (!n?.codigo || window.poteInativo) return false;
+    try {
+      const { id, prova, chave } = await nuvemChaves(n.codigo), txt = JSON.stringify(estadoCopia());
+      const r = await nuvemPede("guardar", { id, prova, base: forca ?? n.versao ?? 0, dados: await nuvemFecha(txt, chave) });
+      nuvemPoe({ codigo: n.codigo, versao: r.versao, em: r.em, st: "ok" }); return true;
+    } catch (e) {
+      nuvemPoe({ ...n, st: e.cod === "conflito" ? "conflito" : "erro", ...(e.cod === "conflito" ? { outra: e.versao, outraEm: e.em } : {}) }); return false;
+    } finally { nuvemIndo = null; if (T.ps === "copia" && S.tela === "perfil" && !dlg.open) desenhar(); }
+  })();
+}
+/* confere se o conteúdo é mesmo uma cópia do Pote, e se não mistura dados simulados com os de verdade */
+function copiaErro(o) {
+  if (!o || typeof o !== "object" || o.ob !== true || !Array.isArray(o.novos) || !o.prox || !PLANOS[o.plano] || !ONGS[o.ong]) return "Esta não é uma cópia do Pote.";
+  if (!!o.simDia !== !!simAnos || calFixo()) return "Cópias de dados simulados não se misturam com a sua conta.";
+  return "";
+}
+function copiaConfirma(o, volta = null) {
+  const er = copiaErro(o); if (er) return abrir("Não deu para usar esta cópia", `<p class="mt">${er}</p>${FECHAR}`);
+  T.copia = { o, volta };
+  const n = o.novos.length, u = o.novos.map(diaDe).sort().at(-1);
+  abrir("Usar esta cópia?", `<p class="mt"><b>${n} ${n === 1 ? "treino" : "treinos"}</b>${u ? `, até ${dataAno(u)}` : ""}.</p>${S.ob ? "<p class=\"mt\">Os dados deste aparelho serão trocados pelos da cópia.</p>" : ""}
+    <button class="btn" data-a="copiaUsa">Usar a cópia</button><button class="btn b2" data-a="fechar">Voltar</button>`);
+}
+const NUVEM_ERRO = { nao_encontrada: "Não há cópia com este código. Confira cada letra.", codigo: "Este código não abre a cópia.", grande: "A cópia ficou grande demais.", cheio: "O servidor chegou ao limite de hoje. Tente amanhã." };
+const nuvemErroTx = e => NUVEM_ERRO[e.cod] || "Não deu para falar com o servidor. Confira a internet e tente de novo.";
+const quandoTx = em => { const d = new Date(em); return `${dd(d.getDate())}/${dd(d.getMonth() + 1)} às ${dd(d.getHours())}:${dd(d.getMinutes())}`; };
+const copiaRecupera = () => `${nuvemUrl() ? `<label class="rot mt" for="copia-cod">Código de recuperação</label><input id="copia-cod" class="campo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="POTE-0000-0000"><p id="copia-er" class="erro" role="alert" hidden></p><button class="btn" data-a="nuvemLer">Recuperar da nuvem</button>` : ""}
+  <label class="btn b2 filebtn">Abrir arquivo de cópia<input type="file" accept="application/json,.json" data-f="copiaArq" aria-label="Abrir arquivo de cópia"></label>`;
+function copiaTela() {
+  const n = nuvemLe(), liga = n?.codigo, st = !nuvemUrl() ? ["pe", "Ainda não ligada"] : !liga ? ["pe", "Desligada"] : n.st === "conflito" ? ["pe", "Outro aparelho gravou depois"] : n.st === "erro" ? ["pe", "Sem conexão com a nuvem"] : n.em ? ["co", `Guardada em ${quandoTx(n.em)}`] : ["pe", "Guardando"];
+  return `<section class="card" aria-labelledby="cp-n"><h2 id="cp-n">Na nuvem</h2><p class="est ${st[0]} mt" role="status">${st[0] === "co" ? I.certo : I.relogio}${st[1]}</p>
+      ${!nuvemUrl() ? `<p class="s p2 mt">Falta publicar o servidor do Pote. Até lá, use a cópia em arquivo.</p>` : !liga ? `<p class="s p2 mt">Seus dados saem deste aparelho já criptografados. Só o seu código abre a cópia.</p><button class="btn" data-a="nuvemLiga">Ligar</button><button class="btn b2" data-a="copiaRec">Já tenho um código</button>`
+      : n.st === "conflito" ? `<p class="s mt">A nuvem tem uma cópia de ${quandoTx(n.outraEm)}, feita por outro aparelho.</p><button class="btn" data-a="nuvemPega">Ver a cópia da nuvem</button><button class="btn b2" data-a="nuvemForca">Manter os dados daqui</button>`
+      : `<button class="btn" data-a="nuvemJa">Guardar agora</button><button class="btn b2" data-a="nuvemCodigo">Ver meu código</button>`}
+      ${liga ? '<button class="lk mt" style="color:var(--erro)" data-a="nuvemDesliga">Desligar e apagar da nuvem</button>' : ""}</section>
+    <section class="card mt2" aria-labelledby="cp-a"><h2 id="cp-a">Em arquivo</h2><p class="s p2 mt">Guarde o arquivo e abra no outro celular. Ele não é criptografado.</p>
+      <button class="btn b2" data-a="exportar">Salvar arquivo</button><label class="btn b2 filebtn">Abrir arquivo de cópia<input type="file" accept="application/json,.json" data-f="copiaArq" aria-label="Abrir arquivo de cópia"></label></section>
+    <p class="s p2 mt">As fotos da Minha Academia não entram na nuvem nem voltam pelo arquivo.</p>`;
+}
 const P = () => PLANOS[S.plano], TETO = () => P().pote;
 /* A parcela usa as condições atuais. Valores registrados ficam congelados no lançamento. */
 const metasAtuais = () => S.metasAtuais || META_EXEMPLO;
@@ -1662,7 +1765,11 @@ function registraTreino(nome, tipo, ong, teste = emTeste(), medicao = {}) {
   S.ultimoTreino = { nome, valor, ong, teste, metaCumprida, semAcesso: semAcesso() };
   return `Treino registrado. ${impactoDoTreino(teste, valor, ong, metaCumprida)}`;
 }
-const temPro = () => S.plano !== "basico";
+/* plano encerrado: a pessoa segue registrando treinos e refeições, sem nenhum benefício dos planos */
+const temPro = () => S.plano !== "basico" && !semAcesso();
+const protPlano = () => semAcesso() ? 0 : P().prot;
+const SO_COM_PLANO = "Seu plano terminou. Este recurso volta quando você reativar.";
+const avisoSemPlano = oq => abrir(`${oq} faz parte dos planos`, `<p class="mt">${SO_COM_PLANO}</p><button class="btn" data-a="reativar">Reativar o plano</button>${FECHAR}`);
 /* treino feito fora do app: só hoje, só atividade que ainda falta, sem valor para a ONG */
 const REGRA_MANUAL = "Registrar depois vale só para treinos feitos hoje e para atividades que ainda faltam na semana. Conta para a meta e para a sequência, mas não separa valor para a ONG: o pote só recebe treinos acompanhados pelo app.";
 const regPendentes = () => ativsK().filter(k => vale(k) && !feitoHoje(k) && ativFeitas(k) < ativMeta(k));
@@ -1807,7 +1914,7 @@ const tetoPorTreino = (plano, total, semanas) => {
   return brl(Math.ceil(centavos / Math.max(1, total * semanas)) / 100);
 };
 /* o total do mês vem primeiro: o teto é o mesmo com qualquer meta, e cada treino é uma fatia dele */
-const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} separa até <b>${brl(plano.pote)} por mês</b> para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa até ${tetoPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
+const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} soma até <b>${brl(plano.pote)} por mês</b> na doação da Pote para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa até ${tetoPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
 const modsTot = () => MODS.reduce((a, m) => a + ((S.mods || {})[m.k] || 0), 0);
 ler();
 /* "2 de academia, 1 de corrida e 1 de pilates" */
@@ -2075,7 +2182,7 @@ const V = {
       ${S.sub.progresso === "semana" ? `${porAtividade()}<section class="seqb mt2" aria-label="Sequência">
       <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
         : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
-      ${P().prot ? `<p class="s mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
+      ${protPlano() ? `<p class="s mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : gCardio()}`;
   },
   calorias() { return caloriasTela(); },
   perfil() { return perfil(); },
@@ -2273,6 +2380,7 @@ const tempoNoModo = (k, t, r = S.run) => MODOS_C[k] && r?.temposModo
 const cDist = (k, t, r = S.run) => {
   if (cRegra(k, r).tempo) return 0;
   if (naPiscina(k, r)) return (r?.m0 || 0) + (r?.pisc || 25) * (r?.voltas || 0);
+  if (r?.gps) return r.gps.m;
   return runCalc(tempoNoModo(k, t, r)).m;
 };
 const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(tempoNoModo(k, t)) : k === "natacao" ? String(Math.round(m)) : km2(m);
@@ -2298,6 +2406,8 @@ const cMinTx = (k, C = cRegra(k)) => { return C.tempo ? `${C.min / 60} min` : C.
 const cExtra = k => !cFeitaHoje(k) ? "Hoje não está combinado para esta atividade" : k === "corrida" ? "A corrida / caminhada de hoje já foi registrada" : `${CARDIO[k].nome} de hoje já foi registrada`;
 const ritmo = t => (cK() === "corrida" ? (tipoDaSessao() === "corrida" ? 340 : 640) : CARDIO[cK()].ritmo || 400) + 22 * Math.sin(t / 140 + 1.3) + 10 * Math.sin(t / 37 + 2.1);
 function runCalc(t) { let m = 0; const sp = []; let last = 0; for (let s = 0; s < t; s += 2) { const d = Math.min(2, t - s); const a = m; m += d * 1000 / ritmo(s); if (Math.floor(m / 1000) > Math.floor(a / 1000)) { sp.push(s + d - last); last = s + d; } } return { m, sp, resto: t - last }; }
+/* distância total, tempo de cada km e tempo do km atual: do GPS ou, na conta de exemplo, da simulação */
+const runMedida = t => S.run?.gps ? { m: S.run.gps.m, sp: S.run.gps.sp, resto: Math.max(0, tempoNoModo(S.run.k, t) - S.run.gps.km) } : runCalc(t);
 const tempoRun = () => !S.run ? 0 : S.run.st === "gravando" ? Math.min(4 * 3600, S.run.t + Math.max(0, Date.now() - S.run.anc) / 1000 * S.run.vel) : S.run.t;
 /* segundos que faltam na contagem antes de gravar */
 const runCont = () => S.run?.cont && S.run.st === "gravando" ? Math.max(0, Math.ceil((S.run.anc - Date.now()) / 1000)) : 0;
@@ -2354,17 +2464,176 @@ function etapasEmCurso() {
   </section>`;
 }
 const temDistanciaSimulada = k => !!CARDIO[k] && !cRegra(k).tempo && !naPiscina(k);
-const MEDICAO_SIMULADA = "Distância e ritmo estimados pelo tempo: o protótipo não usa GPS.";
+/* só a conta de exemplo, parada no dia fixo, simula a distância. As outras usam o GPS do celular */
+const medicaoTx = () => calFixo() ? "Distância e ritmo estimados pelo tempo nesta demonstração." : "Distância, ritmo e trajeto medidos pelo GPS do celular.";
+
+/* ---------- GPS: o trajeto fica em S.run.gps durante o treino e vira um texto curto (rota) no histórico ----------
+   gps = { m: metros, sp: [segundos de cada km], km: tempo em que o km atual começou, tr: [trechos de [lat, lng, segundo]], novo: abrir outro trecho } */
+const GPS_VMAX = { corrida: 9, bike: 28, natacao: 4 };   // m/s: acima disso é salto do GPS (ou carona)
+const GPS_PREC = 35;                                    // metros: leitura pior que isso não entra
+const novoGps = () => ({ m: 0, sp: [], km: 0, tr: [], novo: true });
+function metrosEntre(a, b) {
+  const R = Math.PI / 180, x = Math.sin((b[0] - a[0]) * R / 2), y = Math.sin((b[1] - a[1]) * R / 2);
+  return 12742000 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a[0] * R) * Math.cos(b[0] * R) * y * y)));
+}
+let gpsLido = null, gpsVigia = null, gpsSt = "procura", gpsSaltos = 0, gpsSalvo = 0, gpsSujo = false, telaLock = null;
+function gpsPonto(pos) {
+  const r = S.run, c = pos?.coords; if (!r?.gps || !c || !temDistanciaSimulada(r.k)) return;
+  if (!(c.accuracy <= GPS_PREC)) return gpsEstado("fraco");
+  gpsEstado("ok");
+  if (r.st !== "gravando" || r.cont) return;
+  const g = r.gps, t = tempoNoModo(r.k, tempoRun()), p = [Math.round(c.latitude * 1e5) / 1e5, Math.round(c.longitude * 1e5) / 1e5, Math.round(t)];
+  const ult = g.novo ? null : g.tr.at(-1)?.at(-1);
+  if (!ult) { g.tr.push([p]); g.novo = false; gpsSaltos = 0; gpsLido = p; }
+  else {
+    const d = metrosEntre(ult, p), dt = Math.max(1, t - ult[2]), vmax = GPS_VMAX[r.k] || 9, li = gpsLido || ult;
+    /* vale a última leitura, e não só o último ponto: quem ficou parado 5 min não pode aparecer 1 km adiante */
+    if (metrosEntre(li, p) / Math.max(1, t - li[2]) > vmax || d / dt > vmax) { if (++gpsSaltos >= 5) g.novo = true; return; }
+    gpsSaltos = 0; gpsLido = p;
+    if (d < Math.max(5, c.accuracy * .4)) return;   // parado: o GPS balança sem a pessoa andar
+    g.tr.at(-1).push(p); g.m += d;
+    while (Math.floor(g.m / 1000) > g.sp.length) { g.sp.push(Math.round(t - g.km)); g.km = t; }
+  }
+  gpsSujo = true;
+  if (Date.now() - gpsSalvo > 3000) gpsGuarda();
+  mapaTrajeto("run", g.tr);
+}
+function gpsGuarda() { if (!gpsSujo) return; gpsSujo = false; gpsSalvo = Date.now(); salvar(); }
+const GPS_TX = { procura: ["pe", "Procurando o GPS"], ok: ["co", "GPS ligado"], fraco: ["pe", "Sinal fraco. Vá para um lugar aberto"], negado: ["pe", "Localização bloqueada"], sem: ["pe", "Este aparelho não informa a localização"], sim: ["pe", "Percurso simulado"] };
+const gpsHtml = () => { const st = S.run?.gps?.sim ? "sim" : gpsSt, [cl, tx] = GPS_TX[st];
+  return `<span class="est ${cl}">${st === "ok" ? I.certo : I.relogio}${tx}</span>${st === "negado" ? `<button class="lk" data-a="gpsTenta">Tentar de novo</button>${window.poteNativo ? '<button class="lk" data-a="lembAjustes">Abrir ajustes</button>' : ""}<span class="s p2">Permita a localização para medir a distância. Sem ela, este treino não conta para a meta.</span>` : ""}`; };
+function gpsEstado(st) { if (st === gpsSt) return; gpsSt = st; const e = $("#gps-st"); if (e) e.innerHTML = gpsHtml(); if (st === "negado") dizer("Localização bloqueada"); }
+/* liga o GPS só enquanto grava ao ar livre, e só na aba visível do app */
+function gpsAcerta() {
+  const r = S.run, quer = !!r?.gps && !r.gps.sim && r.st === "gravando" && temDistanciaSimulada(r.k) && !window.poteInativo;
+  if (r?.gps?.sim && r.st === "gravando" && !r.cont && window.POTE_SIM && !window.poteInativo) {
+    const [latitude, longitude] = window.POTE_SIM.percurso(runCalc(tempoRun()).m, r.k === "bike" ? 2.4 : 1);
+    gpsPonto({ coords: { latitude, longitude, accuracy: 5 } });
+  }
+  if (!quer) {
+    if (gpsVigia !== null) { navigator.geolocation.clearWatch(gpsVigia); gpsVigia = null; gpsGuarda(); }
+    if (telaLock) { telaLock.release?.().catch?.(() => {}); telaLock = null; }
+    if (!r) gpsSt = "procura";
+    return;
+  }
+  if (gpsVigia !== null || gpsSt === "negado") return;
+  const geo = typeof navigator !== "undefined" && navigator.geolocation;
+  if (!geo) return gpsEstado("sem");
+  gpsVigia = geo.watchPosition(gpsPonto, e => {
+    if (e.code !== 1) return gpsEstado("fraco");
+    geo.clearWatch(gpsVigia); gpsVigia = null; gpsEstado("negado");
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  telaAcesa();
+}
+/* a tela acesa mantém o GPS: com o celular bloqueado, a página para de receber a localização */
+async function telaAcesa() { try { telaLock = await navigator.wakeLock?.request("screen") || null; } catch (e) { telaLock = null; } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && gpsVigia !== null) telaAcesa(); });
+
+/* rota no histórico: menos pontos (o desenho muda no máximo 6 m) e o formato compacto de polilinha */
+function simplificaTrecho(L, tol = 6) {
+  if (L.length < 3) return L;
+  const k = 111320, cx = Math.cos(L[0][0] * Math.PI / 180) * k, P = L.map(p => [p[1] * cx, p[0] * k]), fica = new Set([0, L.length - 1]), pilha = [[0, L.length - 1]];
+  while (pilha.length) {
+    const [a, b] = pilha.pop(), [ax, ay] = P[a], dx = P[b][0] - ax, dy = P[b][1] - ay, q = dx * dx + dy * dy; let mx = 0, im = -1;
+    for (let i = a + 1; i < b; i++) { const u = q ? Math.max(0, Math.min(1, ((P[i][0] - ax) * dx + (P[i][1] - ay) * dy) / q)) : 0, d = Math.hypot(P[i][0] - ax - u * dx, P[i][1] - ay - u * dy); if (d > mx) { mx = d; im = i; } }
+    if (mx > tol) { fica.add(im); pilha.push([a, im], [im, b]); }
+  }
+  return L.filter((_, i) => fica.has(i));
+}
+const rotaTexto = tr => tr.map(L => { let a = 0, b = 0; const n = v => { v = v < 0 ? ~(v << 1) : v << 1; let o = ""; while (v >= 32) { o += String.fromCharCode((32 | v & 31) + 63); v >>= 5; } return o + String.fromCharCode(v + 63); };
+  return simplificaTrecho(L).map(p => { const x = Math.round(p[0] * 1e5), y = Math.round(p[1] * 1e5), o = n(x - a) + n(y - b); a = x; b = y; return o; }).join(""); }).filter(Boolean).join(" ");
+const rotaTrechos = txt => String(txt || "").split(" ").filter(Boolean).map(L => { const v = []; let x = 0, d = 0; for (const c of L) { const q = c.charCodeAt(0) - 63; x |= (q & 31) << d; d += 5; if (q < 32) { v.push(x & 1 ? ~(x >> 1) : x >> 1); x = d = 0; } }
+  const P = []; let a = 0, b = 0; for (let i = 0; i + 1 < v.length; i += 2) { a += v[i]; b += v[i + 1]; P.push([a / 1e5, b / 1e5]); } return P; });
+
+/* ---------- mapa: MapLibre com o OpenFreeMap (grátis, sem chave, com crédito ao OpenStreetMap) ----------
+   Um mapa só, que muda de lugar na página. Embaixo dele fica o mesmo trajeto em SVG, para quando não há internet. */
+const MAPA_LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl";
+const mapaEstilo = () => `https://tiles.openfreemap.org/styles/${document.documentElement.dataset.tema === "claro" ? "positron" : "dark"}`;
+let mapaCarga = null, mapa = null, mapaEl = null, mapaChave = "", mapaTemaAt = "", mapaDados = {}, mapaMexeu = 0;
+function trajetoSvg(tr) {
+  const L = tr.flat(); if (!L.length) return "";
+  const cx = Math.cos(L[0][0] * Math.PI / 180), xs = L.map(p => p[1] * cx), ys = L.map(p => -p[0]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+  const e = Math.min(310 / (w || 1e-9), 212 / (h || 1e-9), 4e5), P = p => [(179 + (p[1] * cx - x0 - w / 2) * e).toFixed(1), (130 + (-p[0] - y0 - h / 2) * e).toFixed(1)], f = P(L.at(-1)), i = P(L[0]);
+  return `${tr.map(q => `<polyline points="${q.map(p => P(p).join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}<circle cx="${i[0]}" cy="${i[1]}" r="6" fill="var(--sup)" stroke="var(--dado)" stroke-width="3"/><circle cx="${f[0]}" cy="${f[1]}" r="8" fill="var(--acao)" stroke="var(--sup)" stroke-width="3"/>`;
+}
+function mapaHtml(chave, tr) {
+  mapaDados = { ...(chave === "run" ? {} : { run: mapaDados.run }), [chave]: tr };
+  return `<div class="mapa" data-mapa="${chave}" role="img" aria-label="Mapa com o trajeto"><svg viewBox="0 0 358 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${trajetoSvg(tr)}</svg></div>`;
+}
+const mapaVaga = () => dlg.open && $(".mapa", dlg) || $("#tela .mapa");
+const mapaGeo = tr => { const c = p => [p[1], p[0]], L = tr.flat(), pt = (p, k) => ({ type: "Feature", properties: { k }, geometry: { type: "Point", coordinates: c(p) } });
+  return { type: "FeatureCollection", features: [{ type: "Feature", properties: { k: "linha" }, geometry: { type: "MultiLineString", coordinates: tr.filter(q => q.length > 1).map(q => q.map(c)) } }].concat(L.length ? [pt(L[0], "ini"), pt(L.at(-1), "fim")] : []) }; };
+function mapaCamadas() {
+  const est = getComputedStyle(document.documentElement), cor = v => est.getPropertyValue(v).trim(), so = k => ["==", ["get", "k"], k], tr = mapaDados[mapaChave] || [];
+  if (mapa.getSource("trajeto")) return;
+  mapa.addSource("trajeto", { type: "geojson", data: mapaGeo(tr) });
+  const junta = { "line-join": "round", "line-cap": "round" };
+  mapa.addLayer({ id: "tr-borda", type: "line", source: "trajeto", filter: so("linha"), layout: junta, paint: { "line-color": cor("--fundo"), "line-width": 8, "line-opacity": .7 } });
+  mapa.addLayer({ id: "tr-linha", type: "line", source: "trajeto", filter: so("linha"), layout: junta, paint: { "line-color": cor("--dado"), "line-width": 5 } });
+  mapa.addLayer({ id: "tr-ini", type: "circle", source: "trajeto", filter: so("ini"), paint: { "circle-radius": 6, "circle-color": cor("--fundo"), "circle-stroke-width": 3, "circle-stroke-color": cor("--dado") } });
+  mapa.addLayer({ id: "tr-fim", type: "circle", source: "trajeto", filter: so("fim"), paint: { "circle-radius": 8, "circle-color": cor("--acao"), "circle-stroke-width": 3, "circle-stroke-color": cor("--fundo") } });
+  mapaEl.classList.add("mapa-ok");
+}
+function mapaEnquadra(anima) {
+  const L = (mapaDados[mapaChave] || []).flat(); if (!mapa || !L.length) return;
+  if (mapaChave === "run") { if (Date.now() - mapaMexeu > 10000) mapa[anima ? "easeTo" : "jumpTo"]({ center: [L.at(-1)[1], L.at(-1)[0]], zoom: Math.max(15, mapa.getZoom()) }); return; }
+  const la = L.map(p => p[0]), lo = L.map(p => p[1]);
+  mapa.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: 32, maxZoom: 16, animate: false });
+}
+async function mapaAcerta() {
+  const vaga = mapaVaga(); if (!vaga || !vaga.dataset.mapa || !vaga.appendChild) return;
+  const chave = vaga.dataset.mapa, tr = mapaDados[chave] || []; if (!tr.length) return;
+  try {
+    mapaCarga ||= new Promise((ok, no) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = MAPA_LIB + ".css"; document.head.appendChild(css);
+      const js = document.createElement("script"); js.src = MAPA_LIB + ".js"; js.onload = () => ok(window.maplibregl); js.onerror = no; document.head.appendChild(js);
+    });
+    const lib = await mapaCarga; if (mapaVaga() !== vaga) return;
+    const estilo = mapaEstilo(), outro = mapaChave !== chave; mapaChave = chave;
+    if (!mapa) {
+      mapaEl = document.createElement("div"); mapaEl.className = "mapa-gl"; vaga.appendChild(mapaEl); mapaTemaAt = estilo;
+      const p = tr.flat().at(-1);
+      mapa = new lib.Map({ container: mapaEl, style: estilo, center: [p[1], p[0]], zoom: 15, attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
+        locale: { "CooperativeGesturesHandler.MobileHelpText": "Use dois dedos para mover o mapa", "CooperativeGesturesHandler.WindowsHelpText": "Use Ctrl e a rolagem para aproximar", "CooperativeGesturesHandler.MacHelpText": "Use ⌘ e a rolagem para aproximar", "AttributionControl.ToggleAttribution": "Créditos do mapa", "Map.Title": "Mapa" } });
+      mapa.touchZoomRotate.disableRotation();
+      mapa.on("style.load", mapaCamadas);
+      mapa.on("dragstart", () => { mapaMexeu = Date.now(); });
+      mapa.on("error", () => {});
+      mapaEnquadra();
+      return;
+    }
+    if (mapaEl.parentNode !== vaga) { vaga.appendChild(mapaEl); mapa.resize(); }
+    if (mapaTemaAt !== estilo) { mapaTemaAt = estilo; mapaEl.classList.remove("mapa-ok"); mapa.setStyle(estilo, { diff: false }); }
+    mapa.getSource("trajeto")?.setData(mapaGeo(tr));
+    if (outro) { mapaMexeu = 0; mapaEnquadra(); }
+  } catch (e) { mapaCarga = null; if (mapaEl && !mapa) { mapaEl.remove(); mapaEl = null; } }   // sem mapa, fica o desenho do trajeto
+}
+function mapaTrajeto(chave, tr) {
+  mapaDados[chave] = tr;
+  const vaga = mapaVaga(); if (!vaga || vaga.dataset.mapa !== chave) return;
+  const svg = $("svg", vaga); if (svg) svg.innerHTML = trajetoSvg(tr);
+  if (!mapa || mapaEl.parentNode !== vaga) return void mapaAcerta();
+  mapa.getSource("trajeto")?.setData(mapaGeo(tr)); mapaEnquadra(true);
+}
+/* trajeto de um treino do histórico; nos dados simulados, um percurso fictício */
+const trajetoDe = h => h.rota ? rotaTrechos(h.rota) : simAnos && !h.gps && !h.manual && h.m > 0 && (h.tipo === "run" || h.tipo === "bike") ? window.POTE_SIM.trajeto(h) : [];
+function sessaoGpsHtml(h, msg = "") {
+  const k = TIPO_K(h.tipo), sp = h.sp || [], pior = Math.max(1, ...sp);
+  return `${mapaHtml("h" + (h.o ?? "fim"), trajetoDe(h))}
+    <div class="kpi"><div><span class="s p2">Distância</span><b>${k === "natacao" ? h.m : km2(h.m)}</b><span class="s p2">${k === "natacao" ? "m" : "km"}</span></div><div><span class="s p2">Tempo</span><b>${mmss(h.t)}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade" : "Ritmo"}</span><b>${k === "bike" ? (h.m / 1000 / (h.t / 3600 || 1)).toFixed(1).replace(".", ",") : k === "natacao" ? mmss(h.t / (h.m / 100 || 1)) : ritmoV(h.t, h.m)}</b><span class="s p2">${cRitmoUn(k)}</span></div></div>
+    ${sp.length ? `<h3 class="mt2">Cada km</h3><ol class="voltas-km">${sp.map((q, i) => `<li><span class="s p2">Km ${i + 1}</span><i style="width:${Math.max(8, q / pior * 100)}%"></i><b>${mmss(q)}</b></li>`).join("")}</ol>` : ""}
+    ${msg ? `<p class="s mt2">${msg}</p>` : ""}${FECHAR}`;
+}
 function corrida() {
   const k = cK(), C = CARDIO[k];
   if (!S.run) {
     return treinosAba(k);
   }
-  const t = tempoRun(), c = runCalc(t), m = cDist(k, t), R = cRegra(k), g = S.run.st === "gravando", pisc = S.run.pisc || 25, voltas = S.run.voltas || 0;
+  const t = tempoRun(), c = runMedida(t), m = cDist(k, t), R = cRegra(k), g = S.run.st === "gravando", pisc = S.run.pisc || 25, voltas = S.run.voltas || 0;
   return `<div class="linha mt"><h1 tabindex="-1" style="font-size:1.25rem">${cNome(k)}</h1><span class="est ${g ? "co" : "pe"}" id="rst">${runCont() ? `${I.relogio}Começa em ${runCont()}` : g ? I.marcado + "Gravando" : I.relogio + "Pausada"}</span></div>
     ${runCont() ? '<button class="lk" data-a="runJa">Começar agora</button>' : ""}
     ${MODOS_C[k] ? `<div class="abas" role="group" aria-label="Onde você ${k === "natacao" ? "nada" : "pedala"}">${MODOS_C[k].map(([v, l]) => `<button data-a="runModo" data-v="${v}" aria-pressed="${cModo(k) === v}">${l}</button>`).join("")}</div>` : ""}
-    ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}
+    ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `<div class="gps-st s" id="gps-st" role="status">${gpsHtml()}</div>` : `<p class="s p2 mt">${medicaoTx()}</p>`}
     ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
     <div class="kpi"><div><span class="s p2">${S.run.temposModo ? "Tempo no modo" : "Tempo"}</span><b id="rt">${mmss(tempoNoModo(k, t))}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
@@ -2372,10 +2641,10 @@ function corrida() {
       <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m${S.run?.m0 ? `, mais ${S.run.m0} m antes da troca de piscina` : ""}. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
     <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>
     ${etapasEmCurso()}
-    ${R.tempo || k === "natacao" ? "" : rota(m)}
+    ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `${mapaHtml("run", S.run.gps.tr)}<p class="s p2 mt">Deixe o app aberto e a tela acesa: com o celular bloqueado, o GPS para.</p>` : k === "natacao" ? "" : rota(m)}
     ${S.run.auto ? `<p class="erro" role="alert">A gravação pausou sozinha depois de 4 horas.</p>` : ""}
     <div class="duas"><button class="btn" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="runFim">Finalizar</button></div>
-    <details ${V.dmr ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl"><button data-a="runVel" aria-pressed="${S.run.vel > 1}">${S.run.vel > 1 ? "Tempo normal" : "Acelerar 20 vezes"}</button>${naPiscina(k) ? '<button data-a="runPis" data-v="10">Somar 10 piscinas</button>' : ""}</div></details>`;
+    ${S.run.gps && !modoDemo ? "" : `<details ${V.dmr ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl">${S.run.gps && !S.run.gps.sim && temDistanciaSimulada(k) ? '<button data-a="gpsSimula">Simular percurso</button>' : `<button data-a="runVel" aria-pressed="${S.run.vel > 1}">${S.run.vel > 1 ? "Tempo normal" : "Acelerar 20 vezes"}</button>`}${naPiscina(k) ? '<button data-a="runPis" data-v="10">Somar 10 piscinas</button>' : ""}</div></details>`}`;
 }
 const rota = m => `<svg class="rota" viewBox="0 0 358 200" aria-hidden="true"><path d="${ROTA}" fill="none" stroke="var(--bfun)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
   <path id="rf" d="${ROTA}" pathLength="100" fill="none" stroke="var(--dado)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.min(100, m / LAP * 100)} 200"/><circle cx="40" cy="150" r="9" fill="var(--acao)"/></svg>`;
@@ -2398,7 +2667,7 @@ function semDetalhe(q) {
     ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
 }
 function gSemana() {
-  const todas = semanas(), inicio = Math.max(0, todas.length - 5);
+  const todas = semanas(), inicio = Math.max(0, todas.length - 4);
   const w = todas.slice(inicio);
   return `<div class="card"><h2>Últimas semanas</h2>${notaEntrada()}
     <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, posicao) => { const i = inicio + posicao, [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[1] >= q[2];
@@ -2509,7 +2778,7 @@ function historico() {
 }
 const histConta = h => !h.parcial && !h.extra;
 /* de onde veio a medida do treino, como estava no extrato do pote */
-const dadosDoTreino = l => l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? "Distância estimada." : "";
+const dadosDoTreino = l => l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.gps === "sim" ? "Percurso simulado." : l.gps ? "Distância medida pelo GPS." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? simAnos ? "Percurso fictício." : "Distância estimada." : "";
 /* duas marcas: contou (com o valor, quando houver) ou não contou; o motivo aparece ao tocar */
 const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
 const histMotivo = h => h.demo ? "Sessão fictícia da demonstração." : h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
@@ -2523,7 +2792,7 @@ function gHist() {
   L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.dia) g[1].push(h); else dias.push([h.dia, [h]]); });
   const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
   const item = h => { const [tx, cl] = histTag(h), id = `${h.data}-${h.o}`, ab = T.histAb === id;
-    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button></li>`; };
+    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button>${ab && trajetoDe(h).length ? `<button class="btn b2" data-a="verRota" data-v="${id}">Ver no mapa</button>` : ""}</li>`; };
   return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
     ${dias.map(([d, hs]) => `<h3 class="hdia">${diaSemTx(d)}, ${evolDiaTx(d)}${d.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : "/" + d.slice(0, 4)}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
@@ -2535,6 +2804,27 @@ const EVOL_F = ["academia", "funcional", "pilates"];
 const fmtKg = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 /* volume do treino: soma de kg × repetições de todas as séries */
 const volDe = n => n.vol || (n.exs || []).reduce((a, x) => a + (x.kg || 0) * (x.reps || 0), 0);
+/* volume por região do corpo: [superiores, inferiores, outros (abdômen, lombar, corpo todo e exercícios sem grupo)] */
+const REGIOES = [["Superiores", "sup", "pe co om tr bi tc an"], ["Inferiores", "carbo", "qu po gl ad ab pa"], ["Outros", "gord", ""]];
+const regiaoDe = id => { const g = (EX[id] || EX[FICHA_BASE[id]])?.grupo, i = REGIOES.findIndex(r => g && r[2].split(" ").includes(g)); return i < 0 ? 2 : i; };
+const volDaSerie = (x, q, [kg, r]) => kg * r + (!x.so && q.tp === "d" && q.dr ? q.dr.reduce((b, d) => b + (num(d.kg) || 0) * (num(d.reps) || 0), 0) : 0);
+const volPorRegiao = () => XS().reduce((v, x, e) => {
+  if (regDe(x) !== "tempo") S.wk.ser[e].forEach(q => { if (serieFeita(x, q)) v[regiaoDe(x.id)] += volDaSerie(x, q, numerosDaSerie(x, q)); });
+  return v;
+}, [0, 0, 0]).map(Math.round);
+/* treinos de antes desta divisão: a proporção sai das cargas guardadas no mesmo dia */
+function regioesPorDia() {
+  const M = {};
+  Object.entries(cargasSalvas()).forEach(([id, L]) => { const r = regiaoDe(id); L.forEach(p => { if (p[4] > 0) { const d = isoMais("2025-12-31", p[1]); (M[d] ||= [0, 0, 0])[r] += p[4]; } }); });
+  return M;
+}
+function volRegioes(h, vol, dias) {
+  if (!vol) return [0, 0, 0];
+  const base = h.vg || dias[h.dia] || (S.contaExemplo || h.demo ? /Pernas/.test(h.nome) ? [0, 1, 0] : [.55, .45, 0] : [0, 0, 1]);
+  const soma = base.reduce((a, b) => a + b, 0) || 1, v = base.map(x => Math.round(vol * x / soma));
+  v[v.indexOf(Math.max(...v))] += vol - v.reduce((a, b) => a + b, 0);
+  return v;
+}
 const cardioKs = () => EVOL_F.filter(k => k === "academia" && ativsK().includes(k) || sessoesCardio(k).length)
   .concat(Object.keys(CTIPO).filter(k => ativsK().includes(k) || sessoesCardio(k).length));
 /* conta de exemplo: medidas de exemplo para os treinos já feitos, melhorando aos poucos */
@@ -2670,7 +2960,7 @@ function gCardio() {
     ${grafLinha(h, fmt, `${nomeM} por ${g.por || "sessão"}, em ${un}`, menor)}</div>
     <div class="card"><h2>Última sessão · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
     ${L.length > 1 ? `<div class="card"><h2>Seus recordes</h2><table class="mt"><tbody>${rec}</tbody></table></div>` : ""}
-    ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}`;
+    ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}`;
 }
 const tabHist = (x, L = histDe(x), n = T.tabN || 20) => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${L.slice(-n).reverse().map(p => `<tr><td>${dataAno(isoMais("2025-12-31", p[1]))}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>${L.length > n ? `<button class="btn b2 mt" data-a="tabMais" data-e="${T.histE}">Mostrar mais</button>` : ""}`;
 const ligaLista = () => { const base = Math.max(ptsSem(), 300);
@@ -2686,17 +2976,25 @@ function liga() {
     <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
 }
 /* ---------- impacto ---------- */
+/* quem doa é a empresa Pote, no último dia do mês; os treinos só definem o valor */
+const diaDoacao = () => dataCurta(isoMais(isoMais(MES_ISO + "-01", 32).slice(0, 7) + "-01", -1));
+const QUEM_DOA = "Quem doa é a empresa Pote, no último dia de cada mês. Os treinos de quem apoia a ONG definem quanto ela recebe.";
 const ongsComSaldo = (ls = lancs()) => Object.keys(ONGS).filter(k => ls.some(l => l.ong === k && l.v > 0));
-const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `separados ${ONGS[ks[0]].para}` : "separados no mês"}</p>
+const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `definidos ${ONGS[ks[0]].para}` : "definidos no mês"}</p>
   ${ks.length > 1 ? ks.map(k => `<p class="s">${brl(pote(k))} ${ONGS[k].para}</p>`).join("") : ""}`;
 /* meses já fechados da conta própria: o valor separado continua à vista depois que o pote do mês recomeça */
+const centavosPorMes = () => {
+  const M = {}; S.novos.forEach(n => { const m = mesDe(n); if (n.centavos > 0 && m < MES_ISO) M[m] = (M[m] || 0) + n.centavos; });
+  return M;
+};
+/* tudo o que os treinos da pessoa já definiram de doação, desde o começo; na conta de exemplo, outubro entra como nos detalhes do Impacto */
+const poteTotal = () => (Math.round(pote() * 100) + (S.contaExemplo ? TETO() * 50 : Object.values(centavosPorMes()).reduce((a, b) => a + b, 0))) / 100;
 function mesesAnteriores() {
   if (S.contaExemplo) return "";
-  const M = {}; S.novos.forEach(n => { const m = mesDe(n); if (n.centavos > 0 && m < MES_ISO) M[m] = (M[m] || 0) + n.centavos; });
-  const L = Object.entries(M).sort((a, b) => b[0].localeCompare(a[0]));
+  const L = Object.entries(centavosPorMes()).sort((a, b) => b[0].localeCompare(a[0]));
   return L.length ? `<section class="card mt2" aria-labelledby="mant"><h2 id="mant">Meses anteriores</h2><ul class="cmp mt">${L.map(([m, c]) => `<li><span class="nm"><b>${cap(MESES[+m.slice(5) - 1])}</b><small>${m.slice(0, 4)}</small></span><span class="r"><b>${brl(c / 100)}</b></span></li>`).join("")}</ul></section>` : "";
 }
-const potePara = () => semAcesso() ? `<div class="nota mt"><b>O pote está parado.</b> ${acessoTx()} Seus treinos continuam contando para a meta.<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : "";
+const potePara = () => semAcesso() ? `<div class="nota mt"><b>O pote está parado.</b> ${acessoTx()} Você continua registrando treinos e refeições, sem os recursos dos planos.<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : "";
 const pedeMetas = () => !S.fixo && !S.contaExemplo && dataCurta(DOMINGO) === FECHA ? `<p class="nota mt">${I.info} ${cap(MES_N)} termina neste domingo. <button class="lk" data-a="refazer">Escolher as metas de ${MES_P}</button></p>` : "";
 function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
@@ -2705,34 +3003,34 @@ function seuPote() {
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
       <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${semAcesso() ? potePara() : (v => `<p class="s p2">${v > 0 ? `${emTeste() ? "Depois do teste, cada treino da meta separa" : "O próximo treino da meta separa"} <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
-      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Separado", "", "Separado: feito"] : ["", I.vazio, "Separado", q, `Separado: aguardando, ${q}`], ["", I.vazio, "Conferência", FECHA, `Conferência em ${FECHA}: ainda não feita`], ["", I.vazio, "Repasse", MES_P, `Repasse em ${MES_P}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
-    ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino separou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
+      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Treinos", "", "Treinos: já somam valor"] : ["", I.vazio, "Treinos", q, `Treinos: aguardando, ${q}`], ["", I.vazio, "Soma final", FECHA, `Soma final em ${FECHA}: ainda não feita`], ["", I.vazio, "Pote doa", diaDoacao(), `A Pote doa em ${diaDoacao()}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
+    ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino somou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
       ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">PRÉVIA</span></div>
-        <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar prévia</button>` : '<p class="s p2 mt">A prévia aparece depois que houver valor separado para uma ONG.</p>'}</section>
+        <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar prévia</button>` : '<p class="s p2 mt">A prévia aparece depois do primeiro treino que somar valor para uma ONG.</p>'}</section>
     ${mesesAnteriores()}
     <details class="mais"><summary>Ver detalhes</summary>
-      <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A conferência é em ${FECHA} e o repasse à ONG sai em ${MES_P}, com comprovante. O certificado final sai depois do repasse.</p>
-      ${S.contaExemplo ? `<h3 class="mt2">Outubro</h3><p class="mt"><b class="din">${brl(TETO() / 2)}</b> conferidos. <span class="est pe">${I.relogio}Repasse em processamento</span></p>
-      <p class="s p2 mt">Os 2 treinos do teste grátis não geraram valor, e a semana pausada não separou dinheiro.</p>` : ""}
-      <h3 class="mt2">Para onde vai o dinheiro</h3><p class="mt">Você paga a assinatura à empresa Pote. A cada treino cumprido, a Pote separa uma parte para a sua ONG, até o teto do plano.</p><p class="mt"><b>O valor dos treinos não feitos fica com a empresa Pote.</b></p></details>`;
+      <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A soma do mês fecha em ${FECHA} e a Pote doa em ${diaDoacao()}, com comprovante. O certificado final sai depois da doação.</p>
+      ${S.contaExemplo ? `<h3 class="mt2">Outubro</h3><p class="mt"><b class="din">${brl(TETO() / 2)}</b> doados em 31/10. <span class="est co">${I.certo}Doação feita</span></p>
+      <p class="s p2 mt">Os 2 treinos do teste grátis não geraram valor, e a semana pausada não somou dinheiro.</p>` : ""}
+      <h3 class="mt2">Para onde vai o dinheiro</h3><p class="mt">${QUEM_DOA} Você paga só a assinatura. Cada treino cumprido aumenta a doação da Pote para a sua ONG, até o teto do plano.</p><p class="mt"><b>O valor dos treinos não feitos fica com a empresa Pote.</b></p></details>`;
 }
 const brlRepasse = valor => "R$ " + valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function times() {
   const t = Object.keys(TIMES).map(k => [k, TIMES[k][0] + pote(k), TIMES[k][1]]).sort((a, b) => b[1] - a[1]);
   const repasses = REPASSES_EXEMPLO[S.ong] || [];
   const fd = 68400 + novosMes().filter(n => !n.extra).length;
-  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. Não há repasses reais no protótipo.</p>
+  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">${QUEM_DOA}</p><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. Não há doações reais no protótipo.</p>
     <ol class="cmp mt">${t.map((x, i) => `<li class="${x[0] === S.ong ? "eu" : ""}"><span class="nm"><b>${i + 1}º ${ONGS[x[0]].nome}</b><small>${x[0] === S.ong ? "Seu time · " : ""}${x[2]} pessoas</small></span><span class="r"><b>${brlRepasse(x[1])}</b></span></li>`).join("")}</ol></section>
     <section class="resumo" aria-labelledby="tdes"><h2 id="tdes">Desafio da comunidade</h2>
       <div class="lin"><span class="cx"><span class="v">${fd.toLocaleString("pt-BR")} de 100.000 treinos</span><div class="meter" aria-hidden="true"><i style="width:${fd / 1000}%"></i></div><span class="x">Meta de todo o app até ${FECHA}</span></span></div><p class="s p2 mt">Meta coletiva, só para acompanhar: todo treino que conta entra sozinho, não muda o pote de ninguém e não precisa de inscrição.</p></section>
-    <section class="resumo" aria-labelledby="trep"><h2 id="trep">Repasses do time ${ONGS[S.ong].nome} · exemplos</h2>
+    <section class="resumo" aria-labelledby="trep"><h2 id="trep">Doações da Pote ${ONGS[S.ong].para} · exemplos</h2>
       ${repasses.length ? `<ul class="et mt">${repasses.map(r => `<li>
         <span class="${r.data ? 'est co' : 'p2'}">${r.data ? I.certo : I.relogio}</span><b>${r.mes}: ${brlRepasse(r.valor)}</b><br>
-        ${r.data ? `<span class="s p2">Repassado em ${r.data}, com comprovante</span><br><button class="lk s" data-a="comprovante" data-k="${S.ong}" data-v="${r.mes}">Ver comprovante</button>`
+        ${r.data ? `<span class="s p2">Doado em ${r.data}, com comprovante</span><br><button class="lk s" data-a="comprovante" data-k="${S.ong}" data-v="${r.mes}">Ver comprovante</button>`
           : '<span class="s p2">Em processamento, ainda não confirmado</span>'}</li>`).join("")}</ul>`
-        : '<p class="s p2 mt">Ainda não há repasses exibidos para este time.</p>'}</section>`;
+        : '<p class="s p2 mt">Ainda não há doações exibidas para esta ONG.</p>'}</section>`;
 }
 
 /* ---------- perfil ---------- */
@@ -2809,7 +3107,7 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
-const PSEC = { impacto: "Impacto", mais: "Mais ajustes", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+const PSEC = { copia: "Cópia dos dados", impacto: "Impacto", mais: "Mais ajustes", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function evolSeletor(acao, titulo, opcoes, selecionada) {
   return `<div class="abas grade" role="group" aria-label="${titulo}">${opcoes.map(([k, nome, ico]) =>
     `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
@@ -2824,6 +3122,7 @@ function evolData(h) {
   return (ano + iso > DATA_TREINO_ISO && !S.contaExemplo ? ano - 1 : ano) + iso;
 }
 function evolSessoes(k) {
+  const regioes = EVOL_F.includes(k) ? regioesPorDia() : {};
   const exemplos = new Map(sessoesCardio(k).filter(x => x.exemplo).map(x => [x.data + "|" + x.nome, x]));
   return historico().filter(h => TIPO_K(h.tipo) === k && !h.parcial).map(h => {
     const { dia } = h, ex = h.o >= 0 && h.o < 1e5 ? exemplos.get(h.data + "|" + h.nome) : null;
@@ -2833,9 +3132,10 @@ function evolSessoes(k) {
       const d = +dia.slice(8);
       if (k === "corrida" && d % 3 === 0) return { dia, t: (34 + d % 9) * 60, m: 3600 + d % 5 * 150, pk: "caminhada", vol: 0 };
       const min = k === "academia" ? 44 : k === "funcional" ? 32 : 36;
-      return { dia, t: t || (min + d % 7) * 60, m: m || 0, vol: vol || (k === "funcional" ? 1060 + d % 8 * 30 : 0), pk };
+      const v = vol || (k === "funcional" ? 1060 + d % 8 * 30 : 0);
+      return { dia, t: t || (min + d % 7) * 60, m: m || 0, vol: v, vg: volRegioes(h, v, regioes), pk };
     }
-    return { dia, t, m, vol, pk };
+    return { dia, t, m, vol, vg: volRegioes(h, vol, regioes), pk };
   }).sort((a, b) => a.dia.localeCompare(b.dia));
 }
 function evolMedidas(k, sess) {
@@ -2934,7 +3234,13 @@ function evolPainel(sess, k, periodo) {
   const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
   const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : undefined,
     marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
-  const detalhe = media && sess.length ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
+  const detalhe = media && sess.length && calFixo() ? '<p class="s p2">Sessões ao ar livre do protótipo usam distância estimada.</p>' : "";
+  if (med.k === "vol") {
+    const dias = periodos.map(d => { const g = grupo(d), v = REGIOES.map((_, i) => g.reduce((a, x) => a + x.vg[i], 0)); return { dia: rotulo(d), marca: rotulo(d, true), valores: v.some(x => x > 0) ? v : null }; });
+    const usa = REGIOES.map((_, i) => i).filter(i => dias.some(x => x.valores?.[i] > 0));
+    return evolMedCards(ms, med, grupo(atual)) + grafPilhas({ titulo, cfg, dias: dias.map(x => ({ ...x, valores: x.valores && usa.map(i => x.valores[i]) })),
+      nomes: usa.join() === "2" ? ["Volume"] : usa.map(i => REGIOES[i][0]), cores: usa.map(i => usa.length > 1 ? `var(--evol-${REGIOES[i][1]})` : "var(--acao)"), unidade: "kg", eixoY: "Volume (kg)", legenda: usa.join() === "2" ? "" : "Partes do corpo", porPista: "Escalas por região", fmt: fmtKg, esq: 52 });
+  }
   const cabecalho = `<h4>${titulo}</h4>${detalhe}`;
   return evolMedCards(ms, med, grupo(atual)) + evolCartaoGraf(evolGraf(h, med, titulo, { ...eixo, cabecalho }));
 }
@@ -2988,9 +3294,14 @@ function evolAlimentacao(modo, periodo) {
   const cfg = EVOL_PERIODOS[periodo], dias = evolPeriodosAlim(periodo, modo), macros = modo === "macros";
   const titulo = (macros ? "Macros" : "Calorias") + " por " + cfg.por;
   if (!dias.some(d => d.valores)) return evolGrafVazio("Ainda sem dados nutricionais neste período.", titulo);
-  const nomes = macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"];
-  const cores = macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"];
-  const unidade = macros ? "g" : "kcal", passo = 270 / dias.length, largura = Math.min(40, passo * 0.73);
+  return grafPilhas({ titulo, cfg, dias, nomes: macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"],
+    cores: macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"], unidade: macros ? "g" : "kcal",
+    eixoY: macros ? "Macros (g)" : "Calorias (kcal)", legenda: macros ? "Macronutrientes" : "", porPista: "Escalas por nutriente", fmt: fmtK, esq: 39 });
+}
+/* barras empilhadas; quando as diferenças são pequenas, cada série ganha a sua pista e a sua escala */
+function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: rotLegenda, porPista, fmt, esq }) {
+  const macros = nomes.length > 1, n = nomes.length;
+  const passo = (309 - esq) / dias.length, largura = Math.min(40, passo * 0.73);
   const preenchidos = dias.filter(d => d.valores);
   const total = v => v.reduce((a, b) => a + b, 0);
   const escala = escalaDoGrafico(preenchidos.map(d => total(d.valores)), 1, true);
@@ -2998,13 +3309,13 @@ function evolAlimentacao(modo, periodo) {
   const pistas = escalasMacro.some(e => e.ampliada);
   const ampliada = macros ? pistas : escala.ampliada;
   const max = macros ? Math.max(1, ...preenchidos.map(d => total(d.valores))) : escala.hi;
-  const X = i => 43 + (i + .5) * passo;
-  const baseBarra = j => pistas ? 56 + j * 40 : 138;
+  const X = i => esq + 4 + (i + .5) * passo;
+  const altPista = n === 2 ? 42 : 24, baseBarra = j => pistas ? n === 2 ? 76 + j * 60 : 56 + j * 40 : 138;
   const Y = (v, j) => {
     const { lo, hi } = pistas ? escalasMacro[j] : escala;
-    return baseBarra(j) - (v - lo) / (hi - lo) * (pistas ? 24 : 103);
+    return baseBarra(j) - (v - lo) / (hi - lo) * (pistas ? altPista : 103);
   };
-  const series = pistas ? [0, 1, 2] : [0];
+  const series = pistas ? nomes.map((_, j) => j) : [0];
   const barras = dias.map(({ dia, valores }, i) => {
     if (!valores) return "";
     const x = X(i) - largura / 2;
@@ -3019,28 +3330,29 @@ function evolAlimentacao(modo, periodo) {
       y -= h;
       return segmento(y, h, j);
     }).join("");
-    const rotulo = valores.map((v, j) => `${nomes[j]} ${fmtK(v)} ${unidade}`).join(", ");
+    const rotulo = valores.map((v, j) => `${nomes[j]} ${fmt(v)} ${unidade}`).join(", ");
     return `<g role="img" aria-label="${dia}: ${rotulo}">${marcas}</g>`;
   }).join("");
-  const grade = (v, y, cor) => `${linhaGradeGraf(39, 314, y)}
-    <text x="35" y="${y + 3}" text-anchor="end"${cor ? ` style="fill:${cor}"` : ""}>${fmtK(v)}</text>`;
-  const grades = pistas ? escalasMacro.map(({ lo, hi }, j) => grade(hi, Y(hi, j), cores[j]) + linhaGradeGraf(39, 314, Y((lo + hi) / 2, j)) + grade(lo, Y(lo, j), cores[j])).join("")
+  const linhaG = y => linhaGradeGraf(esq, 314, y);
+  const grade = (v, y, cor) => `${linhaG(y)}
+    <text x="${esq - 4}" y="${y + 3}" text-anchor="end"${cor ? ` style="fill:${cor}"` : ""}>${fmt(v)}</text>`;
+  const grades = pistas ? escalasMacro.map(({ lo, hi }, j) => grade(hi, Y(hi, j), cores[j]) + linhaG(Y((lo + hi) / 2, j)) + grade(lo, Y(lo, j), cores[j])).join("")
     : (() => {
       const lo = ampliada ? escala.lo : 0, meio = (lo + max) / 2;
-      const centro = fmtK(meio) === fmtK(lo) || fmtK(meio) === fmtK(max) ? linhaGradeGraf(39, 314, 86.5) : grade(meio, 86.5);
+      const centro = fmt(meio) === fmt(lo) || fmt(meio) === fmt(max) ? linhaG(86.5) : grade(meio, 86.5);
       return grade(max, 35) + centro + grade(lo, 138);
     })();
-  const baseEixoX = baseBarra(pistas ? 2 : 0);
+  const baseEixoX = baseBarra(pistas ? n - 1 : 0);
   const eixoVertical = pistas
-    ? escalasMacro.map(({ hi, lo }, j) => verticalGradeGraf(39, Y(hi, j), Y(lo, j))).join("")
-    : verticalGradeGraf(39, 35, baseEixoX);
+    ? escalasMacro.map(({ hi, lo }, j) => verticalGradeGraf(esq, Y(hi, j), Y(lo, j))).join("")
+    : verticalGradeGraf(esq, 35, baseEixoX);
   const datas = dias.map(({ marca }, i) =>
     `${marcaEixoGraf(X(i), baseEixoX)}<text x="${X(i)}" y="158" text-anchor="middle">${marca}</text>`).join("");
-  const legenda = macros ? `<ul class="evol-legenda s" aria-label="Macronutrientes">
+  const legenda = rotLegenda ? `<ul class="evol-legenda s" aria-label="${rotLegenda}">
     ${nomes.map((nome, i) => `<li><i aria-hidden="true" style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : "";
   const cabecalho = `<h4>${titulo}</h4>
     ${legenda}
-    <p class="s evol-eixo-y">${macros ? "Macros (g)" : "Calorias (kcal)"}${ampliada ? evolMarcaEscala(pistas ? "Escalas por nutriente" : "Escala ampliada") : ""}</p>`;
+    <p class="s evol-eixo-y">${eixoY}${ampliada ? evolMarcaEscala(pistas ? porPista : "Escala ampliada") : ""}</p>`;
   return evolCartaoGraf(`${cabecalho}
     <svg class="gl evol-graf" viewBox="0 0 326 168" preserveAspectRatio="none" role="group" aria-label="${titulo}, ${cfg.eixo.toLowerCase()}">
       ${grades}${eixoVertical}
@@ -3075,8 +3387,9 @@ function perfil() {
     ${lin("tom", tomL)}
     ${lin("tema", temaL)}
     ${lin("saude", S.saude ? "Guardados" : "Nenhum guardado", S.saude ? `Autorizado em ${S.saude.em}.` : "Permitem revisar a ficha antes de começar.")}</div>`,
+    copia: copiaTela,
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div>
-  <p class="s p2 mt">No protótipo, tudo fica só neste aparelho. Contato de privacidade: a definir antes do lançamento.</p>`,
+  <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. Contato de privacidade: a definir antes do lançamento.</p>`,
     plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="s p2">No protótipo, nenhuma cobrança é feita.</p><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
@@ -3108,7 +3421,7 @@ function perfil() {
   ${minhaEvolucao()}
   <hr class="evol-divisor">
   <div class="painel">
-    ${pc("impacto", I.potinho, brl(pote()), `No pote em ${MES_N}`, " pote")}
+    ${pc("impacto", I.potinho, brl(pote()), `No pote em ${MES_N}<span class="pctot">Total: ${brl(poteTotal())}</span>`, " pote")}
     ${pc("metas", I.meta, nMeta, nMeta === 1 ? "Treino por semana" : "Treinos por semana")}
     ${pc("plano", IC_PLANO, p.nome, semAcesso() ? `Terminou em ${renova()}` : S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Renova em ${renova()}`)}
     ${pc("time", IC_ONG, ONGS[S.ong].nome, "ONG (seu time)")}
@@ -3117,6 +3430,7 @@ function perfil() {
   </div>
   <div class="resumo" style="margin-top:var(--e4)">
     ${lin("mais", "Semana, porquinho, aparência e saúde")}
+    ${lin("copia", nuvemLe()?.codigo ? "Nuvem ligada" : "Nuvem ou arquivo, para trocar de celular")}
     ${lin("priv", "Política, termos, exportar e excluir")}
   </div>`;
 }
@@ -3304,6 +3618,7 @@ function contaTela() {
         <div class="conta-divisor">ou</div>
         <div class="conta-sociais">${botao("google", true)}${botao("apple", true)}</div>
       </div>
+      <button class="lk" style="min-height:48px" data-a="copiaRec">Recuperar meus dados</button>
       <p class="conta-nota s p2">Versão de demonstração. Contas online indisponíveis.</p>
     </div>
     <div class="conta-porco" aria-hidden="true">
@@ -3316,7 +3631,7 @@ function questionario() {
   const topo = `<div class="qtopo">${q.i || q.modo !== "ob" ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" aria-hidden="true"><i style="width:${(q.i + 1) / n * 100}%"></i></div><span class="s p2 n">${q.i + 1} de ${n}</span></div>`;
   const rod = (txt, dis) => `<div class="qrod"><button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">O Pote é para maiores de 18 anos</h1><p class="mt">O app tem assinatura, ranking e dinheiro para ONGs, e não está preparado para menores de idade. Nenhum dado seu foi guardado.</p>${rod("Corrigir minha resposta")}`;
-  const abre = q.i === 0 && q.modo === "ob" ? `<p class="frase mt">${FRASE}</p><p class="p2 mt">Depois do teste grátis, cada treino que conta para a sua meta separa um valor para a ONG que você escolher. No teste, os treinos contam só para a meta.</p><div class="sep" aria-hidden="true"></div>` : "";
+  const abre = q.i === 0 && q.modo === "ob" ? `<p class="frase mt">${FRASE}</p><p class="p2 mt">Depois do teste grátis, cada treino que conta para a sua meta aumenta a doação da empresa Pote para a ONG que você escolher. No teste, os treinos contam só para a meta.</p><div class="sep" aria-hidden="true"></div>` : "";
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}${abre}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Vale treino em qualquer dia. Mínimo de 2 por semana.</p><p class="s p2 mt">Depois do cadastro, dá para ajustar estas metas por 7 dias.</p>
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
@@ -3329,7 +3644,7 @@ function questionario() {
       ${q.limOutra !== undefined ? `<label class="rot" for="qlimo">Qual limitação?</label><input id="qlimo" class="campo" data-f="qLimOutra" value="${esc(q.limOutra)}" placeholder="Ex.: punho, tornozelo" autocomplete="off">` : ""}</div>
     ${tem ? `<div class="card"><h2>Posso guardar esse dado de saúde?</h2><p class="s mt">Se você autorizar, guardaremos <b id="qlimtx">${esc(limTx(q))}</b> para abrir a revisão da ficha antes de você treinar. Fica neste aparelho até você apagar no Perfil.</p></div>
     <div class="qrod"><button class="btn" data-a="qLimOk" data-v="1">Autorizar e continuar</button><button class="btn b2 mt" data-a="qLimOk" data-v="0">Continuar sem guardar</button></div>` : rod("Pular")}`; }
-  if (st === "time") return `${topo}<h1 tabindex="-1">Para qual ONG vai o seu pote?</h1><p class="s mt">Você paga a assinatura à empresa Pote. A cada treino cumprido, a Pote separa uma parte para a ONG, até um limite por mês que depende do plano, escolhido no próximo passo. <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
+  if (st === "time") return `${topo}<h1 tabindex="-1">Para qual ONG vai o seu pote?</h1><p class="s mt">Quem doa é a empresa Pote, no último dia de cada mês. Cada treino cumprido aumenta essa doação, até um limite por mês que depende do plano, escolhido no próximo passo. <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
     <div class="mt2">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
     <p class="s p2 mt2">Saiba mais sobre cada ONG:</p><div class="saiba">${Object.keys(ONGS).map(k => `<button class="lk" data-a="ongInfo" data-v="${k}">${ONGS[k].nome}</button>`).join("")}</div>
     ${rod(q.ong ? "Confirmar " + ONGS[q.ong].nome : "Escolha uma ONG", !q.ong)}`;
@@ -3517,7 +3832,7 @@ const PRATO_EXEMPLO = { comida: true, itens: [{ nome: "arroz branco", gramas: 15
 /* a conta de exemplo vive no dia do cenário, para treinos, alimentação e plano falarem da mesma data; o limite de fotos segue o dia real */
 const diaLocal = () => calFixo() ? DATA_TREINO_ISO : diaReal();
 /* diaReal fica junto do calendário */
-const pratoLim = () => PRATO_LIM[S.plano] || 1;
+const pratoLim = () => semAcesso() ? 0 : PRATO_LIM[S.plano] || 1;
 const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaReal() ? S.pratoDia.n : 0;
 const pratoRestam = () => Math.max(0, pratoLim() - pratoUsadas());
 /* porção em toques: 1× é a quantidade que a IA viu na foto */
@@ -3721,8 +4036,8 @@ function caloriasTela() {
       <div class="calfoto dois" role="group" aria-labelledby="caldesc-t"><p id="caldesc-t">${IC_LAPIS}Descrever uma comida</p>
         <div><button data-a="pratoDescrever" data-voz="1" aria-label="Descrever uma comida em áudio">${I.mic}<span>Áudio</span></button><button data-a="pratoDescrever" aria-label="Descrever uma comida em texto">${I.teclado}<span>Texto</span></button></div></div>
     </div>
-    ${r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
-    <p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>
+    ${lim === 0 ? `<div class="nota mt2">A foto do prato faz parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
+    ${lim ? `<p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}
     ${calRefeicoes(regs, sem)}
     <h2 class="calalh">Alimentos</h2>
     <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
@@ -4529,12 +4844,13 @@ function nomeLivreDaFicha(pk, nomePara) {
 }
 const LIMITE_FICHAS_BASICAS = 3;
 function limiteDeFichas() {
+  if (semAcesso()) return true;
   if (temPro()) return false;
   trGarante();
   return nProprios() >= LIMITE_FICHAS_BASICAS;
 }
 const nProprios = () => { trGarante(); return S.treinos.filter(t => !t.orig && !treinoEmRascunho(t)).length; };
-const avisoLimiteDeFichas = () => abrir("Limite do plano Básico", `<p class="mt">Você pode manter até ${LIMITE_FICHAS_BASICAS} treinos próprios, contando os criados e os duplicados. Para criar outro, remova um treino seu ou mude de plano. Os recomendados continuam disponíveis.</p><button class="btn" data-a="limPlanos">Ver planos</button>${FECHAR}`);
+const avisoLimiteDeFichas = () => semAcesso() ? avisoSemPlano("Criar treinos") : abrir("Limite do plano Básico", `<p class="mt">Você pode manter até ${LIMITE_FICHAS_BASICAS} treinos próprios, contando os criados e os duplicados. Para criar outro, remova um treino seu ou mude de plano. Os recomendados continuam disponíveis.</p><button class="btn" data-a="limPlanos">Ver planos</button>${FECHAR}`);
 const trsAtiv = k => k === "corrida" ? trsDe("corrida").concat(trsDe("caminhada")) : trsDe(k);
 const trPadrao = pk => ({ id: "p-" + pk, pk, nome: nomePadrao(pk).replace(/ [AB]$/, ""), por: "Treino base do app", l: persPadrao(pk) });
 /* Um dia sem escolha explícita usa o primeiro treino. Null preserva um dia planejado sem ficha. */
@@ -4637,7 +4953,7 @@ function treinosAba(k) {
   const ord = hid ? ts.filter(t => t.id === hid).concat(ts.filter(t => t.id !== hid)) : ts;
   const aviso = gym ? (k === "academia" ? runFeita() : da) : (k === "corrida" ? gymHoje() : da);
   return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1></div>
-    ${temDistanciaSimulada(k) ? `<p class="s p2">${MEDICAO_SIMULADA}</p>` : ""}
+    ${temDistanciaSimulada(k) ? `<p class="s p2">${medicaoTx()}</p>` : ""}
     ${!vale(k) && !feitoHoje(k) ? `<p class="p2">${FORA_TX}</p>` : gym ? (feitoHoje(k) ? `<p class="p2">${EXTRA_TX}</p>` : "") : `<p class="p2">${!cFeita(k) ? `Conta a partir de ${cMinTodos(k).replace(" ", "&nbsp;")}` : EXTRA_TX}</p>`}
     ${aviso ? `<div class="mt">${da}</div>` : ""}
     ${k !== "corrida" ? "" : `<div class="esc" role="radiogroup" aria-label="Tipo de atividade" style="margin-top:var(--e3)">${[["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => `<button ${attrsRadio(S.tipoRun === v)} aria-pressed="${S.tipoRun === v}" data-a="tipoRun" data-v="${v}">${l}</button>`).join("")}</div>`}
@@ -4661,7 +4977,7 @@ function novoOpcoes(pk, de = "novo") {
   return `<div class="nops">
       <button class="nop" data-a="expOpen" data-v="${pk}" data-de="${de}" aria-label="Treinos recomendados, ${n} opções. Escolha um pronto e ajuste depois."><span class="nic">${I.estrela}</span><span class="ntx"><b>Treinos recomendados</b><small>Escolha um pronto e ajuste depois</small></span><b class="bdg2" aria-hidden="true">${n}</b></button>
       <button class="nop" data-a="tNovoZero" data-v="${pk}" aria-label="Criar do zero. Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}."><span class="nic">${I.editar}</span><span class="ntx"><b>Criar do zero</b><small>Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}</small></span>${I.seta}</button></div>
-    ${temPro() ? "" : `<p class="s p2 mt">Plano Básico: ${nProprios()} de ${LIMITE_FICHAS_BASICAS} treinos seus${limiteDeFichas() ? ". Para criar outro, remova um ou mude de plano." : "."} <button class="lk" data-a="planos">Ver planos</button></p>`}`;
+    ${temPro() ? "" : semAcesso() ? `<p class="s p2 mt">Criar treinos faz parte dos planos. Os que você já tem continuam aqui. <button class="lk" data-a="reativar">Reativar</button></p>` : `<p class="s p2 mt">Plano Básico: ${nProprios()} de ${LIMITE_FICHAS_BASICAS} treinos seus${limiteDeFichas() ? ". Para criar outro, remova um ou mude de plano." : "."} <button class="lk" data-a="planos">Ver planos</button></p>`}`;
 }
 /* Treinei essa atividade: escolher o treino feito entre os seus, os recomendados ou um avulso.
    Nada aqui entra nos seus treinos: só fica anotado como o treino feito hoje */
@@ -4716,7 +5032,7 @@ function explorarTela() {
   const semana = dia !== undefined;
   return `<div class="qtopo"><button data-a="expVolta" aria-label="${semana ? "Voltar à Minha semana" : "Voltar aos seus treinos"}">${I.voltar}</button></div>
     <h1 tabindex="-1">${semana ? "Treinos recomendados" : "Explorar"}</h1><p class="p2">${semana ? `${persNome(pk)} · ${capD(dia)}` : `Ideias de treino de ${persNome(pk).toLowerCase()}`}</p>
-    ${temDistanciaSimulada(ativDe(pk)) ? `<p class="s p2 mt">${MEDICAO_SIMULADA}</p>` : ""}
+    ${temDistanciaSimulada(ativDe(pk)) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}
     ${expPks(pk, semana).map((gk, _, gs) => `${gs.length > 1 ? `<h2 class="sech">${persNome(gk)}</h2>` : ""}${expOps(gk).map(r => {
       const pk = gk, ts = trsDe(gk), salvo = ts.find(t => t.orig === r.id);
       const pendente = semana && semRascunho().fichas?.find(t => t.orig === r.id);
@@ -4887,7 +5203,7 @@ const botaoHoje = (k, t = trDoDia(k, HOJE_D), destaque = false) => {
   const acao = ativo ? "Retomar treino" : !t ? "Escolher treino" : extra ? "Iniciar treino extra" : "Iniciar treino";
   const nome = ativo ? S.wk?.nome || S.run?.nome : t?.nome;
   const contexto = destaque ? "Hoje" : "Sua semana";
-  return `${temDistanciaSimulada(k) ? `<p class="s p2 mt">Distância e ritmo estimados pelo tempo</p>` : ""}${extra ? `<p class="s p2 mt">${feitoHoje(k) ? "Já contou hoje." : "Hoje não está combinado."} Uma sessão extra não muda o pote.</p>` : ""}
+  return `${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}${extra ? `<p class="s p2 mt">${feitoHoje(k) ? "Já contou hoje." : "Hoje não está combinado."} Uma sessão extra não muda o pote.</p>` : ""}
     <button class="btn" data-a="hojeIr" data-v="${k}" aria-label="${acao} · ${esc(nome || ativNome(k))} · ${contexto}">${acao}</button>`;
 };
 function falaPosTreino() {
@@ -5115,18 +5431,18 @@ function acadDepois() {
 /* ---------- textos legais: rascunhos, precisam de revisão jurídica ---------- */
 const DOCS = {
   priv: ["Política de privacidade", [
-    ["O que guardamos", "Faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Em Calorias, os alimentos e porções de cada refeição e, se você calcular a meta, peso, altura, idade e sexo. A foto do prato em si não é guardada."],
-    ["Para quê", "Montar e registrar seus treinos, calcular o valor separado para a ONG e mostrar seu progresso. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
-    ["Onde fica", "No protótipo, só neste aparelho. Não há conta. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
-    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA."],
-    ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho."],
+    ["O que guardamos", "Faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Em Calorias, os alimentos e porções de cada refeição e, se você calcular a meta, peso, altura, idade e sexo. A foto do prato em si não é guardada."],
+    ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
+    ["Onde fica", "No protótipo, só neste aparelho. O trajeto dos treinos ao ar livre também. Se você ligar a cópia na nuvem, os dados vão para um servidor da Cloudflare já criptografados: só o seu código abre. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
+    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. O mapa vem do OpenFreeMap, com dados do OpenStreetMap: ele recebe seu IP e a região do mapa que aparece na tela, sem o trajeto. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA."],
+    ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho e a cópia da nuvem."],
     ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, e retirar a autorização das limitações físicas quando quiser."],
     ["Contato", "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
   termos: ["Termos de uso", [
     ["Quem pode usar", "Pessoas com 18 anos ou mais."],
     ["Treino registrado depois", REGRA_MANUAL],
     ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Reembolsos são decididos pela loja."],
-    ["Dinheiro para a ONG", "Cada treino cumprido separa um valor, até o teto do plano no mês. O valor é conferido no fechamento e repassado no mês seguinte, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
+    ["Dinheiro para a ONG", "Quem doa é a empresa Pote, e não cada usuário. Os treinos cumpridos de quem apoia uma ONG definem quanto ela recebe, até o teto do plano de cada pessoa no mês. A doação é feita no último dia do mês, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
     ["Quando um treino conta", regrasContagem()],
     ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."],
     ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. O Básico tem 1 foto por dia; o Pro e o Solidário, 3."]]]
@@ -5134,7 +5450,7 @@ const DOCS = {
 
 /* ---------- janelas ---------- */
 const dlg = $("#dlg"); let volta = null;
-function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); }
+function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); mapaAcerta(); }
 dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
 let dlgY = null;
 dlg.addEventListener("touchstart", e => { dlgY = dlg.scrollTop <= 0 && e.touches?.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
@@ -5171,7 +5487,7 @@ let ultAviso = {};
 function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
 window.poteAba = (t, ativa) => {
   window.poteNativo.aba = t;
-  if (!ativa) { window.poteInativo = true; return; }
+  if (!ativa) { gpsGuarda(); window.poteInativo = true; gpsAcerta(); return; }
   window.poteInativo = false; ultAviso = {};
   ler();
   if (!S.q && abaAtual() !== t) AC.ir({ v: t, historico: false }); else desenhar();
@@ -5235,6 +5551,7 @@ function desenhar(topo) {
     const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
     if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista() }); }
   }
+  gpsAcerta(); mapaAcerta();
   descanso(); barra();
   m.scrollTop = topo ? 0 : y;
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
@@ -5285,7 +5602,8 @@ setInterval(() => {
     else { const st = $("#rst"), tx = `Começa em ${runCont()}`; if (st && !st.textContent.endsWith(tx)) st.innerHTML = I.relogio + tx; }
   }
   if (S.run) {
-    const t = tempoRun(), c = runCalc(t), kc = cK(), m = cDist(kc, t), k = Math.floor(c.m / 1000);
+    gpsAcerta();
+    const t = tempoRun(), c = runMedida(t), kc = cK(), m = cDist(kc, t), k = Math.floor(c.m / 1000);
     if (S.run.st === "gravando" && t >= 4 * 3600) { S.run.t = t; S.run.st = "pausado"; S.run.auto = true; salvar(); if (S.tela === "treino") desenhar(); return; }
     const et = $("#etapa-tempo"); if (et) { const tx = etapaTempoTx(); if (tx && et.textContent !== tx) { if (/concluído/.test(tx) && !/concluído/.test(et.textContent)) dizer(tx); et.textContent = tx; } }
     if (kmAntes >= 0 && k > kmAntes && !cRegra(kc).tempo && kc !== "natacao") dizer(`Km ${k} concluído em ${mmss(c.sp[k - 1])}`); kmAntes = k;
@@ -5726,7 +6044,7 @@ const AC = {
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
     const resumo = { nome, data: DATA_CENARIO.slice(0, 5), dur, vol, ser: feitasAgora, rec, ant, tid: S.wk.tid, mudou: !!S.wk.mudou, lista: copia(S.wk.lista) };
-    const msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste(), { ...(vol > 0 ? { vol } : {}), dur });
+    const msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste(), { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), dur });
     if (k === "academia" && !extra) T.novoG = gymSem() - 1;
     encerraFicha(msg);
     T.resumo = { ...resumo, msg }; abrir("Treino concluído", resumoTreinoHtml(T.resumo));
@@ -5759,7 +6077,7 @@ const AC = {
   /* corrida */
   tipoRun(d) { S.tipoRun = d.v; desenhar(); },
   aulaIni() { if (S.wk || S.run) return; S.wk = { k: "funcional", aula: true, ong: S.ong, nome: "Aula de funcional", lista: [], ini: Date.now(), mais: 0, ab: 0, at: -1, er: "", ser: [] }; S.rest = null; S.tela = "treino"; S.sub.treino = "funcional"; desenhar(true); dizer("Aula começou"); },
-  runIni(treino) { const k = cK(); S.run = { k, pk: treino.pk, ong: S.ong, nome: treino.nome, lista: copia(treino.l), etapa: 0, etIni: 0, st: "gravando", t: 0, anc: Date.now() + 3000, cont: true, vel: 1, vale: !cFeita(k), extra: cFeita(k) }; kmAntes = 0; desenhar(true); dizer("Começa em 3 segundos"); },
+  runIni(treino) { const k = cK(); S.run = { k, pk: treino.pk, ong: S.ong, nome: treino.nome, lista: copia(treino.l), etapa: 0, etIni: 0, st: "gravando", t: 0, anc: Date.now() + 3000, cont: true, vel: 1, vale: !cFeita(k), extra: cFeita(k), ...(calFixo() || CARDIO[k].tempo ? {} : { gps: novoGps() }) }; kmAntes = 0; gpsSt = "procura"; gpsAcerta(); desenhar(true); dizer("Começa em 3 segundos"); },
   runJa() { if (!S.run?.cont) return; S.run.anc = Date.now(); delete S.run.cont; salvar(); desenhar(); dizer("Gravando"); },
   runEtapa(d) {
     const r = S.run, i = (r?.etapa || 0) + Number(d.v);
@@ -5778,7 +6096,8 @@ const AC = {
     r.temposModo[anterior] = tempo;
     r.inicioModo = t;
     r.modo = d.v;
-    desenhar();
+    if (r.gps) r.gps.novo = true;
+    gpsAcerta(); desenhar();
     dizer(modo[1] + ". Cada modo tem sua própria medição.");
   },
   runPis(d) { const r = S.run; if (!naPiscina(r?.k, r)) return;
@@ -5856,8 +6175,11 @@ const AC = {
     const t = d.t && d.t !== "avulso" ? treineiAchar(k, d.t) : null;
     regGrava(k, t ? t.nome : d.t === "avulso" ? "Treino avulso" : `${ativCurto(k)} (registrado depois)`, `${String(v).replace(".", ",")} ${c.un}`);
   },
-  runPausa() { S.run.t = tempoRun(); delete S.run.cont; S.run.st = "pausado"; desenhar(); dizer("Pausada"); },
-  runVolta() { delete S.run.cont; S.run.anc = Date.now(); S.run.st = "gravando"; S.run.auto = false; desenhar(); dizer("Gravando"); },
+  gpsTenta() { gpsSt = "procura"; gpsAcerta(); desenhar(); },
+  gpsSimula() { const r = S.run; if (!r?.gps || !simAnos) return; r.t = tempoRun(); delete r.cont; r.anc = Date.now(); r.st = "gravando"; r.gps = { ...novoGps(), sim: true, km: tempoNoModo(r.k, r.t) }; V.dmr = true; gpsAcerta(); desenhar(); },
+  verRota(d) { const h = historico().find(x => `${x.data}-${x.o}` === d.v); if (h) abrir(esc(h.nome), sessaoGpsHtml(h, `${diaSemTx(h.dia)}, ${dataAno(h.dia)}. ${dadosDoTreino(h)}`)); },
+  runPausa() { S.run.t = tempoRun(); delete S.run.cont; S.run.st = "pausado"; if (S.run.gps) S.run.gps.novo = true; gpsAcerta(); desenhar(); dizer("Pausada"); },
+  runVolta() { delete S.run.cont; S.run.anc = Date.now(); S.run.st = "gravando"; S.run.auto = false; gpsAcerta(); desenhar(); dizer("Gravando"); },
   runVel() { S.run.t = tempoRun(); delete S.run.cont; S.run.anc = Date.now(); S.run.vel = S.run.vel > 1 ? 1 : 20; V.dmr = true; desenhar(); },
   runFim() {
     const t = tempoRun(), k = cK(), m = cDist(k, t), C = cRegra(k), pisc = S.run.pisc || 25;
@@ -5877,6 +6199,7 @@ const AC = {
     if (modo) medicao.modo = modo;
     if (k === "corrida") medicao.pk = tipoDaSessao();
     if (!C.tempo) medicao.m = Math.round(m);
+    if (S.run.gps && temDistanciaSimulada(k)) Object.assign(medicao, { gps: S.run.gps.sim ? "sim" : true, sp: S.run.gps.sp.slice(), ...(m > 0 ? { rota: rotaTexto(S.run.gps.tr) } : {}) });
     T.runFim = { sessao: S.run, k, ong, teste, valor, conta, extra, parcial, medicao };
     const msg = conta ? (teste ? TESTE_SEM_VALOR : valor === 0 ? semValorTx() : `Conta no compromisso e separa ${brl(valor)} ${ONGS[ong].para}.`) : motivo;
     abrir(`Finalizar ${k === "corrida" ? `a ${tipoDaSessao()}` : C.nome.toLowerCase()}?`, `
@@ -5920,7 +6243,8 @@ const AC = {
       msg = "Sessão encerrada sem registro. A meta e o pote ficam iguais.";
       S.ultimoTreino = { nome, valor: 0, ong, motivo: "A sessão não foi registrada e a meta e o pote ficam iguais." };
     }
-    S.run = null; kmAntes = -1; S.tela = "inicio"; desenhar(true); dizer(msg);
+    S.run = null; kmAntes = -1; gpsAcerta(); S.tela = "inicio"; desenhar(true); dizer(msg);
+    if (medicao.rota && (conta || extra || d.v === "parcial")) abrir(`${cNome(k)} ${/a$/.test(cNome(k)) ? "concluída" : "concluído"}`, sessaoGpsHtml({ ...medicao, tipo: CARDIO[k].tipo }, msg));
   },
   /* progresso e impacto */
   met(d) { S.sub.progresso = d.v; S.ptG = null; desenhar(); }, exg(d) { S.exG = d.v; S.ptG = null; desenhar(); },
@@ -5943,12 +6267,12 @@ const AC = {
   certOng(d) { if (ongsComSaldo().includes(d.v)) { S.certOng = d.v; desenhar(); } },
   compartilhar(d) {
     if (!ongsComSaldo().includes(d.v)) return;
-    abrir("Compartilhar prévia", `<p class="mt"><b>${brl(pote(d.v))}</b> ${ONGS[d.v].para}. Valor separado, aguardando repasse.</p><p class="s p2 mt">No protótipo, o compartilhamento não é enviado.</p>${FECHAR}`);
+    abrir("Compartilhar prévia", `<p class="mt"><b>${brl(pote(d.v))}</b> ${ONGS[d.v].para}. Valor somado pelos seus treinos, aguardando a doação da Pote.</p><p class="s p2 mt">No protótipo, o compartilhamento não é enviado.</p>${FECHAR}`);
   },
   comprovante(d) {
     const repasse = REPASSES_EXEMPLO[d.k]?.find(r => r.mes === d.v && r.data);
     if (!repasse) return;
-    abrir(`Comprovante de ${repasse.mes.toLowerCase()}`, `<p class="mt">Repasse de <b>${brlRepasse(repasse.valor)}</b> ${ONGS[d.k].para}, em ${repasse.data}.</p><p class="s p2 mt">Comprovante de exemplo.</p>${FECHAR}`);
+    abrir(`Comprovante de ${repasse.mes.toLowerCase()}`, `<p class="mt">A Pote doou <b>${brlRepasse(repasse.valor)}</b> ${ONGS[d.k].para}, em ${repasse.data}.</p><p class="s p2 mt">Comprovante de exemplo.</p>${FECHAR}`);
   },
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
@@ -5982,7 +6306,7 @@ const AC = {
   restaurar() { abrir("Restaurar compra", `<p class="mt">No app real, procura na loja uma assinatura já paga nesta conta.</p>${FECHAR}`); },
   cancelar() {
     const acesso = emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx();
-    confirmar("Cancelar a renovação?", `${acesso}${emTeste() ? "" : " O saldo da ONG é preservado."} Depois disso, você continua treinando no app, mas o pote para de encher. No protótipo, nada muda na loja de aplicativos.`, "cancelOk", "Confirmar cancelamento", true);
+    confirmar("Cancelar a renovação?", `${acesso}${emTeste() ? "" : " O saldo da ONG é preservado."} Depois disso, você continua registrando treinos e refeições, mas sem os recursos dos planos, e o pote para de encher. No protótipo, nada muda na loja de aplicativos.`, "cancelOk", "Confirmar cancelamento", true);
   },
   cancelOk() { fechaE(); S.cancel = true; desenhar(); dizer("Renovação cancelada"); },
   reativar() {
@@ -6067,16 +6391,52 @@ const AC = {
   saudeDel() { confirmar("Apagar os dados de saúde?", "As limitações físicas serão apagadas deste aparelho. Os treinos já montados continuam iguais.", "saudeOk", "Apagar", true); },
   saudeOk() { fechaE(); S.saude = null; desenhar(); dizer("Dados de saúde apagados"); },
   doc(d) { const [t, ps] = DOCS[d.v]; abrir(t, `<p class="nota mt">Rascunho do protótipo. Precisa de revisão jurídica antes do lançamento.</p>${ps.map(([h, p]) => `<h3>${h}</h3><p class="s">${p}</p>`).join("")}${FECHAR}`); },
+  copiaRec() { abrir("Recuperar meus dados", copiaRecupera() + FECHAR); },
+  copiaUsa() {
+    const c = T.copia; if (!c || copiaErro(c.o)) return;
+    T.copia = null; fechaE();
+    try { localStorage.setItem(KEY, JSON.stringify({ ...c.o, q: null, wk: null, run: null, rest: null, tela: "inicio" })); } catch (e) { return abrir("Não deu para guardar", `<p class="mt">Falta espaço neste aparelho.</p>${FECHAR}`); }
+    if (c.volta) nuvemPoe(c.volta);
+    ler(); T.ps = null; S.tela = "inicio"; desenhar(true); toast("Dados recuperados");
+  },
+  async nuvemLer() {
+    const c = codigoLimpo($("#copia-cod", dlg)?.value), er = tx => { const e = $("#copia-er", dlg); if (e) { e.textContent = tx; e.hidden = !tx; } };
+    if (!codigoVale(c)) return er("O código tem 6 blocos de 4 letras ou números.");
+    er("");
+    try { const { id, prova, chave } = await nuvemChaves(c), r = await nuvemPede("ler", { id, prova }); copiaConfirma(await nuvemAbre(r.dados, chave), { codigo: c, versao: r.versao, em: r.em, st: "ok" }); }
+    catch (e) { er(nuvemErroTx(e)); }
+  },
+  async nuvemLiga() {
+    if (!nuvemUrl() || nuvemLe()?.codigo) return;
+    nuvemPoe({ codigo: novoCodigo(), versao: 0 });
+    if (await nuvemEnvia()) AC.nuvemCodigo(); else { nuvemPoe(null); desenhar(); abrir("A nuvem não foi ligada", `<p class="mt">Não deu para falar com o servidor. Confira a internet e tente de novo.</p>${FECHAR}`); }
+  },
+  nuvemCodigo() { const n = nuvemLe(); if (n?.codigo) abrir("Seu código de recuperação", `<p class="mt" style="font-size:var(--t-l);font-weight:var(--p-forte);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">${codigoTx(n.codigo)}</p><p class="mt">Guarde fora deste celular. Sem ele, ninguém recupera a cópia, nem o Pote. Não mostre a ninguém.</p><button class="btn" data-a="nuvemCopia">Copiar código</button>${FECHAR}`); },
+  async nuvemCopia() { const n = nuvemLe(); try { await navigator.clipboard.writeText(codigoTx(n.codigo)); toast("Código copiado"); } catch (e) { toast("Não deu para copiar. Anote o código."); } },
+  async nuvemJa() { toast(await nuvemEnvia() ? "Cópia guardada" : "Não deu para guardar agora"); },
+  async nuvemPega() { const n = nuvemLe(); try { const { id, prova, chave } = await nuvemChaves(n.codigo), r = await nuvemPede("ler", { id, prova }); copiaConfirma(await nuvemAbre(r.dados, chave), { codigo: n.codigo, versao: r.versao, em: r.em, st: "ok" }); } catch (e) { toast(nuvemErroTx(e)); } },
+  nuvemForca() { confirmar("Manter os dados daqui?", "A cópia que está na nuvem será trocada pelos dados deste aparelho.", "nuvemForcaOk", "Trocar a cópia", true); },
+  async nuvemForcaOk() { fechaE(); const n = nuvemLe(); toast(await nuvemEnvia(n.outra) ? "Cópia guardada" : "Não deu para guardar agora"); },
+  nuvemDesliga() { confirmar("Desligar a cópia na nuvem?", "A cópia será apagada do servidor e o código deixa de valer. Os dados deste aparelho continuam aqui.", "nuvemDesligaOk", "Desligar e apagar", true); },
+  async nuvemDesligaOk() { fechaE(); const n = nuvemLe(); try { const { id, prova } = await nuvemChaves(n.codigo); await nuvemPede("apagar", { id, prova }); clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); desenhar(); toast("Cópia apagada da nuvem"); } catch (e) { toast(nuvemErroTx(e)); } },
   async exportar() {
     try { const url = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }), acad = [];
       for (const x of ACAD.list) { const c = {}; const v = y => y instanceof Blob ? url(y) : y; for (const k of Object.keys(x)) c[k] = Array.isArray(x[k]) ? await Promise.all(x[k].map(v)) : await v(x[k]); acad.push(c); }
-      const u = URL.createObjectURL(new Blob([JSON.stringify({ app: "Pote (protótipo)", geradoEm: new Date().toISOString(), ...dadosLegiveis(), minhaAcademia: acad, copiaTecnica: S }, null, 2)], { type: "application/json" })), a = document.createElement("a");
+      const pacote = new Blob([JSON.stringify({ app: "Pote (protótipo)", geradoEm: new Date().toISOString(), ...dadosLegiveis(), minhaAcademia: acad, copiaTecnica: S }, null, 2)], { type: "application/json" });
+      if (window.poteNativo) {   // dentro do app não há pasta de downloads: vai pela folha de compartilhar do celular
+        const arq = new File([pacote], "pote-meus-dados.json", { type: "application/json" });
+        if (!navigator.canShare?.({ files: [arq] })) return abrir("Não deu para exportar", `<p class="mt">Este celular não salva arquivos por aqui. Use a versão do navegador.</p>${FECHAR}`);
+        try { await navigator.share({ files: [arq] }); } catch (e) { if (e.name !== "AbortError") throw e; }
+        return;
+      }
+      const u = URL.createObjectURL(pacote), a = document.createElement("a");
       a.href = u; a.download = "pote-meus-dados.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
       abrir("Dados exportados", `<p class="mt">O arquivo <b>pote-meus-dados.json</b> foi salvo na pasta de downloads do aparelho. Ele traz seus treinos, metas, plano, ONG, semana e dados de saúde com nomes legíveis.</p>${FECHAR}`);
     } catch (e) { abrir("Não deu para exportar", `<p class="mt">Tente de novo.</p>${FECHAR}`); }
   },
   excluir() { confirmar("Excluir conta e dados?", "Se você assina pela loja do celular, cancele a assinatura lá: excluir a conta não cancela a cobrança. Apaga deste aparelho treinos, metas, extrato, semana e alarmes, dados de saúde e o inventário da Minha Academia, com as fotos. Não dá para desfazer. Isso também apaga o estado local da assinatura. Este protótipo não cobra nem altera assinaturas em lojas.", "excluiOk", "Excluir tudo", true); },
-  async excluiOk() { fechaE(); for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
+  async excluiOk() { fechaE(); const nu = nuvemLe();
+    if (nu?.codigo) { try { const { id, prova } = await nuvemChaves(nu.codigo); await nuvemPede("apagar", { id, prova }); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para apagar a cópia da nuvem. Confira a internet e tente de novo.</p>${FECHAR}`); } clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); } for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
   persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
     T.pm = T.pd = T.pn = T.padd = T.tm = T.perr = null; S.tela = "pers"; protegerHistoricoFicha(); desenhar(true); },
@@ -6881,6 +7241,10 @@ document.addEventListener("change", e => {
     const vazio = !dlg.querySelector('[data-f="revItem"]:checked');
     dlg.querySelector('[data-a="tRevisado"]').disabled = vazio;
     $("#rev-erro").hidden = !vazio;
+  }
+  if (f === "copiaArq") {
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (file) file.text().then(tx => { const o = JSON.parse(tx); copiaConfirma(o.copiaTecnica || o); }).catch(() => abrir("Não deu para abrir", `<p class="mt">Este arquivo não é uma cópia do Pote.</p>${FECHAR}`));
   }
   if (f === "comida-galeria") {
     const file = e.target.files?.[0];

@@ -117,5 +117,13 @@ window.POTE_SIM = (() => {
       })
     }));
   }
-  return { inicio: INICIO, estado, refeicoes };
+  /* percurso fictício em volta do Parque Ibirapuera: a posição depois de m metros numa volta fechada */
+  const volta = esc => { const P = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * 2 * Math.PI, r = 430 * esc * (1 + .22 * Math.sin(2 * a + .6) + .1 * Math.sin(5 * a)); return [-23.5874 + r * Math.sin(a) / 111320, -46.6576 + r * 1.25 * Math.cos(a) / 102020]; }), D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + metrosEntre(P[i - 1], P[i])); return { P, D }; };
+  const voltas = {};
+  function percurso(m, esc = 1) {
+    const { P, D } = voltas[esc] ||= volta(esc), q = m % D.at(-1), i = Math.max(1, D.findIndex(d => d >= q)), f = (q - D[i - 1]) / (D[i] - D[i - 1] || 1);
+    return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f];
+  }
+  const trajeto = ({ m, tipo }) => { const esc = tipo === "bike" ? 2.4 : 1, n = Math.min(300, Math.ceil(m / 30)); return [Array.from({ length: n + 1 }, (_, i) => percurso(m * i / n, esc))]; };
+  return { inicio: INICIO, estado, refeicoes, percurso, trajeto };
 })();

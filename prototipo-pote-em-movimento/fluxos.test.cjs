@@ -498,8 +498,8 @@ test("Impacto · lançamento para no teto de cada plano sem bloquear histórico"
 });
 test("Impacto · comprovantes exibem exclusivamente o time selecionado", () => {
   const a = novo("S.ong='mar'");
-  render(a, "times()", /Repasses do time Mar Limpo/);
-  assert.doesNotMatch(a.rodar("times()"), /Repasses do time Patas Felizes/);
+  render(a, "times()", /Doações da Pote para o Mar Limpo/);
+  assert.doesNotMatch(a.rodar("times()"), /Doações da Pote para a Patas Felizes/);
 });
 test("Pausa · oculta alarmes e congela os dias da sequência", () => {
   const a = novo();
@@ -2181,9 +2181,9 @@ test("Perfil · escala automática amplia diferenças pequenas e mensuráveis no
   a.clicar("ir",{v:"perfil"});
   assert.match(texto(a), /Volume \(kg\)<span class="evol-escala">Escala ampliada/);
   const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
-  assert.match(svg, /aria-label="12\/11: 1\.200 kg"[^]*aria-label="14\/11: 1\.210 kg"/);
+  assert.match(svg, /aria-label="12\/11: Volume 1\.200 kg"[^]*aria-label="14\/11: Volume 1\.210 kg"/);
   assert.doesNotMatch(svg, /<polyline|<circle/);
-  const barras = [...svg.matchAll(/class="evol-barra"[^>]*height="([^"]+)"/g)].map(m => Number(m[1]));
+  const barras = [...svg.matchAll(/class="evol-alim-segmento"[^>]*height="([^"]+)"/g)].map(m => Number(m[1]));
   assert.equal(barras.length, 2);
   assert.ok(Math.abs(barras[0] - barras[1]) > 45);
 });
@@ -2661,7 +2661,7 @@ test("Calendário · conta própria usa o dia do aparelho; exemplo e demonstraç
   a.rodar("S.tela = 'inicio'; desenhar(true)");
   assert.match(texto(a), /Hoje · terça/);
   a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
-  assert.match(texto(a), /Dezembro/); assert.match(texto(a), /Repasse em janeiro/);
+  assert.match(texto(a), /Dezembro/); assert.match(texto(a), /Soma final em 27\/12[^]*A Pote doa em 31\/12/);
   assert.doesNotMatch(texto(a), /[Nn]ovembro|undefined|NaN/);
   for (const q of ["?demo=exemplo", "?demo=cadastro", "?hoje=5"]) igual(abrirApp(aparelhoEm(meioDia(2026, 12, 22)), q), "DATA_CENARIO", "14/11/2026");
 });
@@ -2906,4 +2906,101 @@ test("Evolução · rótulos do gráfico não dependem de transform do CSS, que 
   assert.doesNotMatch(css, /\.evol-graf text\{[^}]*transform/);
   const [, d, f] = novo().rodar("rotuloSemEsticar(158, 0.75)").match(/^matrix\(1 0 0 (\S+) 0 (\S+)\)$/).map(Number);
   assert.equal(154 * d + f, 154);   // o meio do texto fica no lugar
+});
+
+/* ---------- GPS, músculos, doação, plano encerrado e cópia ---------- */
+function comGps(hoje = meioDia(2026, 12, 22)) {
+  const [a0, ap] = contaEm(hoje); void a0;
+  const g = { ligado: 0, desligado: 0 };
+  ap.navigator = { geolocation: { watchPosition(ok, no) { g.ok = ok; g.no = no; return ++g.ligado; }, clearWatch() { g.desligado++; } } };
+  const a = abrirApp(ap);
+  a.rodar("S.mods = {}; S.sub.treino = 'corrida'; S.tela = 'treino'; AC.runIni({ pk: 'corrida', nome: 'Corrida leve', l: [] }); AC.runJa()");
+  /* anda para o norte: 1 grau de latitude = 111,19 km */
+  let lat = -23.58; const anda = (m, s, accuracy = 6) => { a.avancar(s * 1000); lat += m / 111194.93; g.ok({ coords: { latitude: lat, longitude: -46.65, accuracy } }); };
+  anda(0, 1);
+  return { a, ap, g, anda };
+}
+const perto = (v, alvo, f) => assert.ok(Math.abs(v - alvo) <= f, `${v} longe de ${alvo}`);
+test("GPS · a distância vem das posições, com o tempo de cada km", () => {
+  const { a, g, anda } = comGps();
+  for (let i = 0; i < 100; i++) anda(24, 8);
+  perto(a.rodar("cDist('corrida', tempoRun())"), 2400, 6);
+  const sp = JSON.parse(a.rodar("JSON.stringify(S.run.gps.sp)")); assert.equal(sp.length, 2); sp.forEach(x => perto(x, 333, 12));
+  igual(a, "cConta('corrida', tempoRun(), cDist('corrida', tempoRun()))", true);
+  a.clicar("runFim"); a.clicar("runOk"); assert.equal(g.desligado, 1);
+  const n = JSON.parse(a.rodar("JSON.stringify(S.novos.at(-1))")); perto(n.m, 2400, 6); assert.equal(n.gps, true); assert.ok(n.rota.length < 60);
+  assert.match(a.no("#dlg").innerHTML, /data-mapa="hfim"[^]*Km 1[^]*Km 2/);
+  a.rodar("dlg.open = false; S.tela = 'progresso'; S.sub.progresso = 'hist'; desenhar(true)");
+  a.clicar("histAb", { v: a.rodar("(h => h.data + '-' + h.o)(historico()[0])") });
+  assert.match(texto(a), /Distância medida pelo GPS\.[^]*Ver no mapa/);
+});
+test("GPS · parado, sem precisão ou em salto não soma distância; o tempo sozinho também não", () => {
+  const { a, anda } = comGps();
+  for (let i = 0; i < 20; i++) anda(i % 2 ? 3 : -3, 5);
+  igual(a, "S.run.gps.m", 0);
+  anda(200, 60, 80); igual(a, "S.run.gps.m", 0);
+  anda(900, 5); igual(a, "S.run.gps.m", 0);
+  a.avancar(1800000); igual(a, "cDist('corrida', tempoRun())", 0); igual(a, "cConta('corrida', tempoRun(), 0)", false);
+});
+test("GPS · andar durante a pausa não conta, e o trajeto abre outro trecho", () => {
+  const { a, anda } = comGps();
+  for (let i = 0; i < 10; i++) anda(20, 6);
+  a.clicar("runPausa"); for (let i = 0; i < 10; i++) anda(20, 6);
+  a.clicar("runVolta"); for (let i = 0; i < 10; i++) anda(20, 6);
+  perto(a.rodar("S.run.gps.m"), 380, 3); igual(a, "S.run.gps.tr.length", 2);
+});
+test("GPS · localização negada avisa, desliga e deixa tentar de novo", () => {
+  const { a, g } = comGps(); g.no({ code: 1 });
+  assert.match(a.rodar("corrida()"), /Localização bloqueada[^]*data-a="gpsTenta"/); assert.equal(g.ligado, 1);
+  a.clicar("gpsTenta"); assert.equal(g.ligado, 2);
+});
+test("GPS · a rota compacta volta igual, com vários trechos", () => {
+  const a = novo();
+  const L = JSON.parse(a.rodar("JSON.stringify(rotaTrechos(rotaTexto([[[-23.58, -46.65], [-23.581, -46.652], [-23.579, -46.655]], [[0.00001, -0.00001], [10, 179.99999]]])))"));
+  assert.deepEqual(L, [[[-23.58, -46.65], [-23.581, -46.652], [-23.579, -46.655]], [[0.00001, -0.00001], [10, 179.99999]]]);
+});
+test("GPS · a conta de exemplo segue simulada, e só os dados simulados têm Simular percurso", () => {
+  const e = abrirApp({ ...aparelhoEm(meioDia(2026, 12, 22)), navigator: {} }, "?demo=exemplo");
+  e.rodar("S.sub.treino = 'corrida'; AC.runIni({ pk: 'corrida', nome: 'X', l: [] })"); igual(e, "!!S.run.gps", false);
+  assert.doesNotMatch(comGps().a.rodar("corrida()"), /gpsSimula|runVel/);
+});
+test("Evolução · volume dividido entre superiores e inferiores, somando o total do treino", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22));
+  a.rodar("S.tela = 'perfil'; T.evolK = 'academia'; T.evolPeriodo = 'mensal'; desenhar(true)");
+  assert.match(texto(a), /Partes do corpo[^]*Superiores[^]*Inferiores/); assert.match(texto(a), /Superiores [\d.]+ kg, Inferiores [\d.]+ kg/);
+  igual(a, "evolSessoes('academia').every(x => x.vg.reduce((p, q) => p + q, 0) === x.vol)", true);
+  igual(a, "['supreto', 'agacha', 'prancha'].map(regiaoDe).join()", "0,1,2");
+});
+test("Pote · o cartão do Perfil mostra o mês e o total desde o começo", () => {
+  const [a] = abreAnos(meioDia(2026, 12, 22));
+  igual(a, "Math.round(poteTotal() * 100) === S.novos.reduce((t, n) => t + (n.centavos || 0), 0)", true);
+  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /No pote em dezembro<span class="pctot">Total: R\$ \d+,\d\d/);
+});
+test("Plano encerrado · sem progressão, foto do prato, treino novo ou proteção; registrar continua", () => {
+  const [a] = contaEm(meioDia(2026, 12, 22));
+  a.rodar("S.plano = 'solidario'; S.testeAte = 0; S.cancel = true; S.cancelAte = '2026-12-01'; S.pratoDia = null");
+  igual(a, "semAcesso()", true); igual(a, "temPro()", false); igual(a, "pratoRestam()", 0); igual(a, "limiteDeFichas()", true); igual(a, "protPlano()", 0); igual(a, "proxValor()", 0);
+  a.rodar("S.tela = 'calorias'; desenhar(true)"); assert.match(texto(a), /foto do prato faz parte dos planos[^]*data-a="reativar"/);
+  const n = a.rodar("S.novos.length"); a.rodar("registraTreino('X', 'gym', S.ong)"); igual(a, "S.novos.length", n + 1);
+  a.rodar("S.cancel = false; S.cancelAte = null"); igual(a, "temPro()", true); igual(a, "pratoRestam()", 3);
+});
+test("Cópia · a nuvem recebe só dados criptografados, e outro aparelho recupera com o código", async () => {
+  const { default: srv } = await import("../servidor-nuvem/src/index.js"), { bancoTeste } = await import("../servidor-nuvem/banco-teste.mjs");
+  const env = { DB: bancoTeste(), ORIGENS: "http://127.0.0.1:8766" }, enviados = [];
+  const rede = (u, o) => { enviados.push(o.body); return srv.fetch(new Request(u, { ...o, signal: undefined, headers: { ...o.headers, Origin: "http://127.0.0.1:8766" } }), env); };
+  const [, ap] = contaEm(meioDia(2026, 12, 22)); ap.fetch = rede; const a = abrirApp(ap);
+  a.rodar("registraTreino('Treino secreto', 'gym', S.ong)"); await a.rodar("AC.nuvemLiga()");
+  const cod = a.rodar("codigoTx(nuvemLe().codigo)"); assert.match(cod, /^POTE(-[0-9A-Z]{4}){6}$/);
+  assert.ok(enviados.every(x => !x.includes("secreto") && !x.includes(a.rodar("nuvemLe().codigo"))));
+  const apB = aparelhoEm(meioDia(2026, 12, 22)); apB.fetch = rede; const b = abrirApp(apB);
+  b.no("#copia-cod").value = cod.toLowerCase(); await b.rodar("AC.nuvemLer()"); assert.match(b.no("#dlg").innerHTML, /Usar esta cópia/);
+  b.clicar("copiaUsa"); igual(b, "S.novos.at(-1).nome", "Treino secreto"); igual(b, "S.ob", true);
+  /* B grava; A, que partiu da versão antiga, não apaga a cópia de B */
+  assert.equal(await b.rodar("nuvemEnvia()"), true); assert.equal(await a.rodar("nuvemEnvia()"), false); igual(a, "nuvemLe().st", "conflito");
+  await a.rodar("AC.nuvemForcaOk()"); igual(a, "nuvemLe().st", "ok");
+  await a.rodar("AC.nuvemDesligaOk()"); igual(a, "nuvemLe()", null); assert.equal(env.DB.db.prepare("SELECT count(*) n FROM copias").get().n, 0);
+});
+test("Cópia · arquivo estranho ou de dados simulados é recusado", () => {
+  const [a] = contaEm(meioDia(2026, 12, 22));
+  assert.match(a.rodar("copiaErro({ a: 1 })"), /não é uma cópia/); assert.match(a.rodar("copiaErro({ ...S, simDia: '2026-12-22' })"), /simulados/); igual(a, "copiaErro(S)", "");
 });
