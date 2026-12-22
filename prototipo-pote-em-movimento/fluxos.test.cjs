@@ -2207,6 +2207,22 @@ test("Perfil · escala alimentar preserva valores e amplia macros em eixos separ
   assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"/);
 });
 
+test("Perfil · macros ficam sempre em três faixas, com base zero quando variam muito", () => {
+  const a = novo();
+  a.rodar('for (const [i,dia] of ["2026-11-12","2026-11-14"].entries()) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[{nome:"Exemplo",g0:100,por:1,kcal0:900,c0:40+i*160,p0:20+i*60,gd0:10+i*50}]})');
+  a.clicar("ir",{v:"perfil"});
+  a.clicar("evolAlim",{v:"macros"});
+  for (const v of ["diario","semanal","mensal","anual"]) {
+    a.clicar("evolAlimVisao", {v});
+    const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
+    const eixos = [...svg.matchAll(/x1="39" x2="39" y1="([^"]+)" y2="([^"]+)"/g)];
+    assert.equal(eixos.length, 3, v);
+    const h = [...svg.matchAll(/class="evol-alim-segmento"[^>]*height="([^"]+)"/g)].map(m => +m[1]);
+    assert.equal(h.length % 3, 0, v);
+    if (v === "diario") assert.ok(Math.abs(h[0] / h[3] - 20 / 80) < .01 && Math.abs(h[1] / h[4] - 40 / 200) < .01);
+  }
+});
+
 test("Perfil · histórico exibe macros, calorias e refeições da data selecionada", () => {
   const a = novo();
   a.rodar(`pratoGuardar({ id: "historico", ref:"jantar", dia:"2026-11-13", origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);

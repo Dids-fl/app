@@ -3296,17 +3296,17 @@ function evolAlimentacao(modo, periodo) {
   if (!dias.some(d => d.valores)) return evolGrafVazio("Ainda sem dados nutricionais neste período.", titulo);
   return grafPilhas({ titulo, cfg, dias, nomes: macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"],
     cores: macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--acao)"], unidade: macros ? "g" : "kcal",
-    eixoY: macros ? "Macros (g)" : "Calorias (kcal)", legenda: macros ? "Macronutrientes" : "", porPista: "Escalas por nutriente", fmt: fmtK, esq: 39 });
+    eixoY: macros ? "Macros (g)" : "Calorias (kcal)", legenda: macros ? "Macronutrientes" : "", porPista: "Escalas por nutriente", fmt: fmtK, esq: 39, separa: macros });
 }
-/* barras empilhadas; quando as diferenças são pequenas, cada série ganha a sua pista e a sua escala */
-function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: rotLegenda, porPista, fmt, esq }) {
+/* macros: sempre uma pista por nutriente. As outras séries empilham, e só se separam quando as diferenças são pequenas */
+function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: rotLegenda, porPista, fmt, esq, separa }) {
   const macros = nomes.length > 1, n = nomes.length;
   const passo = (309 - esq) / dias.length, largura = Math.min(40, passo * 0.73);
   const preenchidos = dias.filter(d => d.valores);
   const total = v => v.reduce((a, b) => a + b, 0);
   const escala = escalaDoGrafico(preenchidos.map(d => total(d.valores)), 1, true);
-  const escalasMacro = macros ? nomes.map((_, i) => escalaDoGrafico(preenchidos.map(d => d.valores[i]))) : [];
-  const pistas = escalasMacro.some(e => e.ampliada);
+  const escalasMacro = macros ? nomes.map((_, i) => escalaDoGrafico(preenchidos.map(d => d.valores[i]), 1, true)).map(e => ({ ...e, hi: Math.ceil(e.hi) })) : [];
+  const pistas = macros && (separa || escalasMacro.some(e => e.ampliada));
   const ampliada = macros ? pistas : escala.ampliada;
   const max = macros ? Math.max(1, ...preenchidos.map(d => total(d.valores))) : escala.hi;
   const X = i => esq + 4 + (i + .5) * passo;
