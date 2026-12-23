@@ -2,14 +2,14 @@
 // Recebe a foto do prato inteiro, pede ao Gemma 4 (Workers AI) a lista de alimentos com gramas, calorias e macros
 // e devolve só essa lista. A foto não é guardada: o Worker não grava a imagem em lugar nenhum.
 // Limite por aparelho e por dia, conforme o plano: Básico 1, Pro e Solidário 3.
-// No protótipo o plano vem do app e não é conferido; com contas de verdade, o plano deve vir do servidor de assinaturas.
+// O plano que o app informa só vale com PLANO_DO_APP=sim, para testes. Sem isso, todos têm o limite do Básico,
+// até o plano vir do servidor de assinaturas.
 
 export const MODELO = "@cf/google/gemma-4-26b-a4b-it";
 export const LIMITE = { basico: 1, pro: 3, solidario: 3 };
 export const LIMITE_ROTULO = 10;        // rótulos por aparelho e por dia, em qualquer plano; não gastam as fotos do prato
 const TOTAL_DIA_PADRAO = 350;          // teto do dia para todos os aparelhos juntos, para caber nos 10.000 neurons grátis
 const MAX_BYTES = 2_000_000;            // a foto chega reduzida (cerca de 768 px), bem abaixo disso
-const DOIS_DIAS = 2 * 24 * 60 * 60;     // a contagem de cada dia some sozinha depois de 2 dias
 
 const PEDIDO = `Você analisa fotos de refeições para um app de treino no Brasil.
 Liste cada alimento visível no prato, com:
@@ -150,12 +150,23 @@ async function consultarAlimento(codigo, h) {
   }
 }
 
+/* A vaga é reservada antes de chamar a IA, numa instrução só do banco: dois envios juntos não passam do limite.
+   Se a IA falhar, a vaga volta. */
+const soma = (env, chave, dia, max) => env.DB.prepare("INSERT INTO usos (chave, dia, n) VALUES (?, ?, 1) ON CONFLICT(chave) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n").bind(chave, dia, max).first();
+const tira = (env, chave) => env.DB.prepare("UPDATE usos SET n = n - 1 WHERE chave = ? AND n > 0").bind(chave).run();
+async function reserva(env, chave, dia, lim, h) {
+  const total = `${dia}:total`, meu = await soma(env, chave, dia, lim);
+  if (!meu) return { erro: json({ erro: "limite", limite: lim, restantes: 0 }, 429, h) };
+  const geral = await soma(env, total, dia, Number(env.TOTAL_DIA) || TOTAL_DIA_PADRAO);
+  if (!geral) { await tira(env, chave); return { erro: json({ erro: "cheio" }, 503, h) }; }
+  if (geral.n === 1) await env.DB.prepare("DELETE FROM usos WHERE dia < ?").bind(dia).run();   // a contagem dos dias anteriores sai
+  return { restantes: lim - meu.n, devolve: async () => { await tira(env, chave); await tira(env, total); } };
+}
+
 /* foto do rótulo: limite próprio por aparelho, mas entra no teto do dia de todos (custa o mesmo para o modelo) */
 async function lerFotoRotulo(img, aparelho, env, h) {
-  const dia = diaBrasil(), chave = `${dia}:${aparelho}:rotulo`, chaveTotal = `${dia}:total`;
-  const usadas = Number(await env.LIMITES.get(chave)) || 0, total = Number(await env.LIMITES.get(chaveTotal)) || 0;
-  if (usadas >= LIMITE_ROTULO) return json({ erro: "limite", limite: LIMITE_ROTULO, restantes: 0 }, 429, h);
-  if (total >= (Number(env.TOTAL_DIA) || TOTAL_DIA_PADRAO)) return json({ erro: "cheio" }, 503, h);
+  const dia = diaBrasil(), vaga = await reserva(env, `${dia}:${aparelho}:rotulo`, dia, LIMITE_ROTULO, h);
+  if (vaga.erro) return vaga.erro;
   let resp;
   try {
     resp = await env.AI.run(MODELO, {
@@ -169,15 +180,14 @@ async function lerFotoRotulo(img, aparelho, env, h) {
       temperature: 0.1
     });
   } catch (e) {
+    await vaga.devolve();
     if (String(e && e.message).includes("3036")) return json({ erro: "cheio" }, 503, h);
     return json({ erro: "modelo" }, 502, h);
   }
   let res;
   try { res = lerRotulo(resp && resp.choices && resp.choices[0] && resp.choices[0].message && resp.choices[0].message.content); }
-  catch { return json({ erro: "modelo" }, 502, h); }
-  await env.LIMITES.put(chave, String(usadas + 1), { expirationTtl: DOIS_DIAS });
-  await env.LIMITES.put(chaveTotal, String(total + 1), { expirationTtl: DOIS_DIAS });
-  return json({ ...res, limite: LIMITE_ROTULO, restantes: LIMITE_ROTULO - usadas - 1 }, 200, h);
+  catch { await vaga.devolve(); return json({ erro: "modelo" }, 502, h); }
+  return json({ ...res, limite: LIMITE_ROTULO, restantes: vaga.restantes }, 200, h);
 }
 
 export default {
@@ -198,12 +208,10 @@ export default {
     if (typeof img !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > MAX_BYTES) return json({ erro: "invalido" }, 400, h);
     if (typeof aparelho !== "string" || !/^[\w-]{8,64}$/.test(aparelho)) return json({ erro: "invalido" }, 400, h);
     if (url.pathname === "/rotulo") return lerFotoRotulo(img, aparelho, env, h);
-    const plano = Object.hasOwn(LIMITE, corpo.plano) ? corpo.plano : "basico", lim = LIMITE[plano];
+    const plano = env.PLANO_DO_APP === "sim" && Object.hasOwn(LIMITE, corpo.plano) ? corpo.plano : "basico", lim = LIMITE[plano];
 
-    const dia = diaBrasil(), chave = `${dia}:${aparelho}`, chaveTotal = `${dia}:total`;
-    const usadas = Number(await env.LIMITES.get(chave)) || 0, total = Number(await env.LIMITES.get(chaveTotal)) || 0;
-    if (usadas >= lim) return json({ erro: "limite", limite: lim, restantes: 0 }, 429, h);
-    if (total >= (Number(env.TOTAL_DIA) || TOTAL_DIA_PADRAO)) return json({ erro: "cheio" }, 503, h);
+    const dia = diaBrasil(), vaga = await reserva(env, `${dia}:${aparelho}`, dia, lim, h);
+    if (vaga.erro) return vaga.erro;
 
     let resp;
     try {
@@ -218,6 +226,7 @@ export default {
         temperature: 0.2
       });
     } catch (e) {
+      await vaga.devolve();   // só conta a foto que deu certo
       // 3036: acabaram os 10.000 neurons grátis do dia
       if (String(e && e.message).includes("3036")) return json({ erro: "cheio" }, 503, h);
       return json({ erro: "modelo" }, 502, h);
@@ -225,11 +234,7 @@ export default {
 
     let res;
     try { res = lerItens(resp && resp.choices && resp.choices[0] && resp.choices[0].message && resp.choices[0].message.content); }
-    catch { return json({ erro: "modelo" }, 502, h); }
-
-    // só conta a foto quando deu certo
-    await env.LIMITES.put(chave, String(usadas + 1), { expirationTtl: DOIS_DIAS });
-    await env.LIMITES.put(chaveTotal, String(total + 1), { expirationTtl: DOIS_DIAS });
-    return json({ ...res, limite: lim, restantes: lim - usadas - 1 }, 200, h);
+    catch { await vaga.devolve(); return json({ erro: "modelo" }, 502, h); }
+    return json({ ...res, limite: lim, restantes: vaga.restantes }, 200, h);
   }
 };

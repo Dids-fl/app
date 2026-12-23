@@ -1,18 +1,20 @@
-// Testes do servidor da foto do prato, sem Cloudflare: o modelo e o KV são simulados.
+// Testes do servidor da foto do prato, sem Cloudflare: o modelo é simulado e o banco é o SQLite do Node.
 // Rodar com: node --test teste.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
 import srv, { lerItens, lerRotulo, diaBrasil, LIMITE, LIMITE_ROTULO } from "./src/index.js";
 
 const ORIGEM = "https://dids-fl.github.io";
 const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD";
 function amb(resposta = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190, carb: 42, prot: 4, gord: 0 }] }, falha) {
-  const kv = new Map(), chamadas = [];
+  const db = new DatabaseSync(":memory:"), chamadas = []; db.exec(readFileSync(new URL("./esquema.sql", import.meta.url), "utf8"));
   return {
-    kv, chamadas,
+    chamadas, usos: chave => db.prepare("SELECT n FROM usos WHERE chave = ?").get(chave)?.n ?? 0, poe: (chave, dia, n) => db.prepare("INSERT INTO usos VALUES (?, ?, ?)").run(chave, dia, n),
     env: {
-      ORIGENS: `${ORIGEM},http://127.0.0.1:8766`, TOTAL_DIA: "350",
-      LIMITES: { get: async k => kv.has(k) ? kv.get(k) : null, put: async (k, v) => { kv.set(k, v); } },
+      ORIGENS: `${ORIGEM},http://127.0.0.1:8766`, TOTAL_DIA: "350", PLANO_DO_APP: "sim",
+      DB: { prepare: sql => ({ bind: (...v) => ({ first: async () => db.prepare(sql).get(...v) ?? null, run: async () => db.prepare(sql).run(...v) }) }) },
       AI: { run: async (m, p) => { chamadas.push([m, p]); if (falha) throw new Error(falha); return { choices: [{ message: { content: JSON.stringify(resposta) } }] }; } }
     }
   };
@@ -54,17 +56,37 @@ test("falha do modelo não gasta a foto do dia", async () => {
   const a = amb(undefined, "erro qualquer");
   const r = await srv.fetch(pedido({ img: IMG, plano: "basico", aparelho: "aparelho-f12345" }), a.env);
   assert.equal(r.status, 502);
-  assert.equal(a.kv.size, 0);
+  assert.equal(a.usos(`${diaBrasil()}:aparelho-f12345`), 0); assert.equal(a.usos(`${diaBrasil()}:total`), 0);
   const c = amb(undefined, "AiError: 3036: You have used up your daily free allocation");
   assert.equal((await srv.fetch(pedido({ img: IMG, plano: "basico", aparelho: "aparelho-f12345" }), c.env)).status, 503);
 });
 
 test("teto do dia para todos os aparelhos", async () => {
   const a = amb();
-  a.kv.set(`${diaBrasil()}:total`, "350");
+  a.poe(`${diaBrasil()}:total`, diaBrasil(), 350);
   const r = await srv.fetch(pedido({ img: IMG, plano: "pro", aparelho: "aparelho-t12345" }), a.env);
   assert.equal(r.status, 503);
   assert.equal(a.chamadas.length, 0);
+  assert.equal(a.usos(`${diaBrasil()}:aparelho-t12345`), 0, "a vaga do aparelho volta");
+});
+
+test("envios ao mesmo tempo não passam do limite", async () => {
+  const a = amb(), r = await Promise.all(Array.from({ length: 8 }, () => srv.fetch(pedido({ img: IMG, plano: "pro", aparelho: "aparelho-j12345" }), a.env)));
+  assert.equal(r.filter(x => x.status === 200).length, 3);
+  assert.equal(a.chamadas.length, 3, "a IA só roda para quem tem vaga");
+});
+
+test("sem PLANO_DO_APP, dizer que é Pro não dá mais fotos", async () => {
+  const a = amb(); delete a.env.PLANO_DO_APP;
+  const manda = () => srv.fetch(pedido({ img: IMG, plano: "pro", aparelho: "aparelho-m12345" }), a.env);
+  assert.equal((await (await manda()).json()).limite, 1);
+  assert.equal((await manda()).status, 429);
+});
+
+test("a contagem dos dias anteriores sai do banco", async () => {
+  const a = amb(); a.poe("2020-01-01:total", "2020-01-01", 9);
+  await srv.fetch(pedido({ img: IMG, plano: "pro", aparelho: "aparelho-v12345" }), a.env);
+  assert.equal(a.usos("2020-01-01:total"), 0);
 });
 
 test("recusa origem estranha, corpo inválido e outros métodos", async () => {
@@ -123,9 +145,9 @@ test("rótulo: lê a coluna da porção, tem limite próprio e não gasta as fot
   assert.equal(p.response_format.json_schema.name, "rotulo");
   assert.match(p.messages[0].content, /coluna da PORÇÃO/);
   const dia = diaBrasil();
-  assert.equal(a.kv.get(`${dia}:aparelho-r12345:rotulo`), "1");
-  assert.equal(a.kv.has(`${dia}:aparelho-r12345`), false, "a foto do prato continua livre");
-  assert.equal(a.kv.get(`${dia}:total`), "1");
+  assert.equal(a.usos(`${dia}:aparelho-r12345:rotulo`), 1);
+  assert.equal(a.usos(`${dia}:aparelho-r12345`), 0, "a foto do prato continua livre");
+  assert.equal(a.usos(`${dia}:total`), 1);
   for (let i = 1; i < LIMITE_ROTULO; i++) await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r12345" }), a.env);
   const fim = await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r12345" }), a.env);
   assert.equal(fim.status, 429);

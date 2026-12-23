@@ -12,12 +12,13 @@ São dois: `servidor-prato` (foto da comida, rótulo e código de barras) e `ser
 ```powershell
 cd servidor-prato
 npx wrangler login
-npx wrangler kv namespace create LIMITES
+npx wrangler d1 create pote-prato
 ```
 
-Copie o `id` que aparecer para o `wrangler.toml` e publique:
+Copie o `database_id` que aparecer para o `wrangler.toml` e siga:
 
 ```powershell
+npx wrangler d1 execute pote-prato --remote --file esquema.sql
 npx wrangler deploy
 ```
 
@@ -50,6 +51,6 @@ Abra o endereço de cada servidor com `/up` no fim. Tem que aparecer `ok`.
 
 ## Limites que continuam
 
-- O servidor acredita no plano que o app informa. Sem contas de verdade, alguém pode burlar o limite de fotos. O teto diário protege o gasto.
+- Sem contas de verdade, o servidor trata todos como Básico: 1 foto por dia. Para testar os outros limites, use `PLANO_DO_APP = "sim"` no `wrangler.toml`. O código do aparelho vem do app e pode ser trocado, então quem protege o gasto é o teto diário.
 - O teto é de 350 fotos por dia, somando todo mundo. Dá para testar, não para lançar.
 - Antes de abrir ao público, a política de privacidade precisa citar a Cloudflare.

@@ -8,7 +8,8 @@ e devolve só essa lista. A foto não é guardada.
 - **Limite por aparelho e por dia:** Básico 1 foto; Pro e Solidário 3 fotos. O dia vira à meia-noite de Brasília.
 - **Teto geral:** 350 fotos por dia somando todos os aparelhos (`TOTAL_DIA` em `wrangler.toml`).
 - **Sem chave de API:** o Worker usa o Workers AI pela ligação interna da Cloudflare.
-- **Protótipo:** o plano vem do app e não é conferido. Com contas de verdade, o plano deve vir do servidor de assinaturas.
+- **Plano:** o que o app informa não é confiável, então todos têm o limite do Básico. Para testar os outros limites, use `PLANO_DO_APP = "sim"`. Com contas de verdade, o plano deve vir do servidor de assinaturas.
+- **Envios juntos:** a vaga é reservada no banco antes de chamar a IA, então dois envios ao mesmo tempo não passam do limite. O código do aparelho vem do app e pode ser trocado: quem protege o gasto é o teto geral.
 
 ## Publicar (feito por você, na sua conta)
 
@@ -17,9 +18,10 @@ e devolve só essa lista. A foto não é guardada.
    ```
    npx wrangler login
    ```
-3. Crie o espaço que guarda a contagem de fotos e copie o `id` que aparecer para o `wrangler.toml`:
+3. Crie o banco que guarda a contagem de fotos, copie o `database_id` que aparecer para o `wrangler.toml` e crie a tabela:
    ```
-   npx wrangler kv namespace create LIMITES
+   npx wrangler d1 create pote-prato
+   npx wrangler d1 execute pote-prato --remote --file esquema.sql
    ```
 4. Publique:
    ```

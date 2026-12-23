@@ -7,13 +7,16 @@ compatibility_date = "2026-12-01"
 binding = "AI"
 
 # Contagem de fotos por aparelho e por dia. Troque o id pelo que o comando
-# "npx wrangler kv namespace create LIMITES" mostrar (veja o README).
-[[kv_namespaces]]
-binding = "LIMITES"
-id = "COLOQUE_AQUI_O_ID_DO_KV"
+# "npx wrangler d1 create pote-prato" mostrar (veja o README).
+[[d1_databases]]
+binding = "DB"
+database_name = "pote-prato"
+database_id = "COLOQUE_AQUI_O_ID_DO_D1"
 
 [vars]
 # Endereços que podem chamar o servidor, separados por vírgula.
 ORIGENS = "https://dids-fl.github.io,http://127.0.0.1:8766,http://localhost:8766"
 # Teto de fotos por dia somando todos os aparelhos (para caber nos 10.000 neurons grátis).
 TOTAL_DIA = "350"
+# Só para testes: com "sim", o servidor acredita no plano que o app informa. No lançamento, deixe "nao".
+PLANO_DO_APP = "nao"
