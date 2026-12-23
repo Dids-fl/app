@@ -429,6 +429,10 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **22/12/2026 · Aviso de cobrança:** 2 dias antes do fim do teste e de cada renovação, no Início e por notificação do celular (se a pessoa permitir), mesmo com a pausa ligada ou os alarmes silenciados. Quem cancelou é avisado de que nada será cobrado.
 - **22/12/2026 · Fim de treino:** antes do Início, uma tela mostra volume ou distância, tempo, ritmo, mapa, recordes, pote, semana e sequência. Meta da semana cumprida e pote cheio têm cada um a sua tela. A nota do app vem por último, numa conquista ou a partir do 3º treino; quem adia só vê de novo em 60 dias. No protótipo, a nota fica no aparelho.
 - **22/12/2026 · Cantos e destaque:** o raio de dentro é o de fora menos o espaço entre eles (24 com 16 de espaço leva 8). Nas telas novas, só uma coisa chama a atenção de cada vez. O open-ui serviu só de inspiração: o repositório não tem licença, então nada foi copiado.
+- **22/12/2026 · Segurar para confirmar:** no cadastro, a semana é confirmada segurando o botão por 1,1 segundo. Quem só toca vê como fazer e ganha a opção de confirmar com um toque. Teclado e leitor de tela confirmam direto.
+- **22/12/2026 · Recibo do treino:** uma imagem com números, exercícios ou quilômetros e o valor do pote, aberta no fim do treino e no histórico. Não leva o nome da pessoa, e o trajeto só entra se ela ligar, porque pode revelar onde mora. Onde o celular não compartilha imagens por aqui, a tela pede um print.
+- **22/12/2026 · Comparação dos planos:** a lista do que o plano inclui virou uma tabela com os três lado a lado. A coluna escolhida fica marcada, o nome no topo escolhe o plano e cada linha explica o termo ao toque.
+- **22/12/2026 · Marcos da sequência:** com 4, 12, 26 e 52 semanas, e a cada ano depois, uma moeda com orelhas de porquinho entra no lugar da tela da meta. A semana coberta pela proteção não faz perder o marco.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
