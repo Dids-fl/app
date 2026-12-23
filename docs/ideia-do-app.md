@@ -433,6 +433,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **22/12/2026 · Recibo do treino:** uma imagem com números, exercícios ou quilômetros e o valor do pote, aberta no fim do treino e no histórico. Não leva o nome da pessoa, e o trajeto só entra se ela ligar, porque pode revelar onde mora. Onde o celular não compartilha imagens por aqui, a tela pede um print.
 - **22/12/2026 · Comparação dos planos:** a lista do que o plano inclui virou uma tabela com os três lado a lado. A coluna escolhida fica marcada, o nome no topo escolhe o plano e cada linha explica o termo ao toque.
 - **22/12/2026 · Marcos da sequência:** com 4, 12, 26 e 52 semanas, e a cada ano depois, uma moeda com orelhas de porquinho entra no lugar da tela da meta. A semana coberta pela proteção não faz perder o marco.
+- **22/12/2026 · Recibo no app do celular:** com o `expo-sharing`, o botão Compartilhar do recibo abre a folha de compartilhar do próprio celular, sem depender do navegador interno. A imagem passa por um arquivo temporário do app.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
