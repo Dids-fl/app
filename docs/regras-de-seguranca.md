@@ -27,7 +27,7 @@ Este repositório é público. Falhas de segurança encontradas não entram aqui
 | Um arquivo de cópia só é aceito depois de conferido (`copiaErro`) | Feito para os campos principais. Falta conferir todos os campos e tamanhos |
 | Bibliotecas de fora têm versão fixa | Feito: MapLibre 5.24.2 e barcode-detector 3.2.6 |
 | Bibliotecas de fora ficam hospedadas junto do app, ou têm a integridade conferida | Falta |
-| Política de conteúdo (CSP) que lista de onde a página pode carregar coisas | Falta |
+| Política de conteúdo (CSP) que lista de onde a página pode carregar coisas | Em parte: existe no Docker (`docker/web.mjs`). Falta na página publicada |
 | Só HTTPS. HTTP apenas em `127.0.0.1`, para testar | Feito |
 | Modos de demonstração não existem na versão final | Falta retirar. No app nativo, os dados simulados só abrem em desenvolvimento |
 
@@ -57,7 +57,7 @@ Este repositório é público. Falhas de segurança encontradas não entram aqui
 
 ## 5. Mudanças no código
 
-1. Os testes `fluxos.test.cjs` e `cenarios.test.cjs`, e os dos servidores, passam antes de cada envio.
+1. Os testes `fluxos.test.cjs` e `cenarios.test.cjs`, e os dos servidores, passam antes de cada envio. O GitHub roda todos de novo a cada envio.
 2. Biblioteca nova só entra com motivo, licença conferida e versão fixa.
 3. Mudança em login, criptografia, pagamento ou exclusão de dados é revisada por uma segunda pessoa.
 4. As dependências são conferidas uma vez por mês (`npm audit` e `npx expo-doctor`).

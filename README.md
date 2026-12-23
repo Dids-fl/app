@@ -16,6 +16,10 @@ O documento completo da ideia (modelo de negócio, regras, pesquisa e decisões)
 | [`docs/ideia-do-app.md`](docs/ideia-do-app.md) | Documento da ideia, com o registro de cada mudança no protótipo. |
 | [`docs/regras-de-seguranca.md`](docs/regras-de-seguranca.md), [`regras-de-autenticacao.md`](docs/regras-de-autenticacao.md), [`regras-de-dados.md`](docs/regras-de-dados.md) | Regras do projeto, com o que já existe e o que falta. |
 | [`docs/mapa-de-ameacas.md`](docs/mapa-de-ameacas.md), [`checklist-de-lancamento.md`](docs/checklist-de-lancamento.md) | Riscos por prioridade e o que precisa estar pronto para lançar. |
+| [`docs/open-saas.md`](docs/open-saas.md) | O que aproveitamos do Open SaaS, agora e quando houver assinatura. |
+| [`compose.yml`](compose.yml) e [`docker/`](docker/README.md) | Sobe o protótipo e os dois servidores com um comando. |
+| [`servidor-nuvem/`](servidor-nuvem/) e [`servidor-prato/`](servidor-prato/) | Servidores da cópia criptografada e da foto do prato. |
+| [`AGENTS.md`](AGENTS.md) | Regras para quem mexe no código. |
 | [`Pote-Resumo-da-Auditoria-v1.3.0.md`](Pote-Resumo-da-Auditoria-v1.3.0.md) | Resumo da auditoria de 08/12/2026: 630 critérios de UX, visual, acessibilidade, ciência comportamental e salvaguardas, com a lista de problemas por prioridade. |
 | [`Pote-Matriz-de-Cobertura-Preenchida-v1.3.0.jsonl`](Pote-Matriz-de-Cobertura-Preenchida-v1.3.0.jsonl) | A matriz da auditoria, um critério por linha. |
 | [`referencias-design-de-produto.md`](referencias-design-de-produto.md) | Guia das principais referências de design de produto por área. |
@@ -30,9 +34,11 @@ cd prototipo-pote-em-movimento
 py -m http.server 8766 --bind 127.0.0.1
 ```
 
-Abra `http://127.0.0.1:8766/index.html` para usar o app em toda a janela. No PC, abra `http://127.0.0.1:8766/index.html?demo=exemplo` para ver a conta de exemplo com a moldura e os controles de demonstração. Use `?demo=cadastro` para testar o questionário de demonstração.
+Com Docker, `docker compose up --build` na raiz sobe também os servidores (veja [`docker/README.md`](docker/README.md)).
 
-Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apague a conta no Perfil.
+Abra `http://127.0.0.1:8766/index.html` para usar o app em toda a janela. No PC, abra `http://127.0.0.1:8766/index.html?demo=exemplo` para ver a conta de exemplo com a moldura e os controles de demonstração. Use `?demo=cadastro` para testar o começo de demonstração.
+
+Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a conta no Perfil.
 
 ## Protótipo atual: `prototipo-pote-em-movimento`
 
@@ -47,7 +53,7 @@ Na primeira vez, o app abre o questionário inicial. Para voltar ao começo, apa
 - **Progresso:** sequência em semanas, as últimas semanas desenhadas (anilhas, pista e as outras atividades), progressão de carga por exercício e liga.
 - **Impacto:** quanto foi separado para a ONG.
 - **Perfil:** plano, metas do mês e do mês seguinte, pausa, Minha semana com alarmes, tom do porquinho, aparência, ONG e dados de saúde.
-- **Questionário inicial:** idade (só para maiores de 18), objetivo, experiência, metas por semana (academia, corrida/caminhada e as outras atividades, todas no mesmo bloco), limitações físicas com consentimento, ONG, assinatura e a semana (o que fazer em cada dia, a ordem e um alarme opcional para cada treino). O plano de treino recomendado saiu da abertura e aparece só ao refazer o questionário pelo Perfil.
+- **Montar o plano (primeira abertura):** uma pergunta por tela: objetivo, idade (só para maiores de 18), nome, ponto de partida, o que treinar, vezes por semana, limitações (opcional, com consentimento), ONG e dias. Depois mostra o plano, a assinatura e, por último, a conta, que pode ficar para depois.
 
 ### Regras principais
 

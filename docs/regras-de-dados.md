@@ -32,7 +32,7 @@ Peso, refeições e trajetos também revelam hábitos e saúde. Eles recebem o m
 | Servidor do prato (Cloudflare Workers AI) | Foto reduzida, plano e um número sorteado do aparelho. A foto não é guardada pelo Pote | Só ao fotografar prato ou rótulo |
 | Open Food Facts | Só o código de barras | Só ao buscar um código |
 | OpenFreeMap (mapas) | Endereço de internet e a região do mapa mostrada. O trajeto não é enviado: o encaixe nas ruas é feito no aparelho | Ao abrir um treino com mapa |
-| jsDelivr e Google Fonts | Endereço de internet | Ao carregar mapa, leitor de código e fontes |
+| jsDelivr, Google Fonts e Hugging Face | Endereço de internet | Ao carregar mapa, leitor de código, fontes e o reconhecimento de aparelhos |
 | Reconhecimento de voz do sistema | O áudio pode ser processado pela Apple, pelo Google ou pelo navegador | Só ao descrever por voz |
 | Compartilhar recibo ou exportar dados | O arquivo que a pessoa escolheu | Só quando ela toca no botão |
 

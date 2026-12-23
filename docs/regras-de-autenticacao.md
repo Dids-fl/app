@@ -4,7 +4,7 @@ Atualizado em 22/12/2026.
 
 ## Como é hoje
 
-**Não existe conta online.** A tela "Crie sua conta" é uma demonstração: os botões de e-mail, telefone, Google e Apple não enviam nada e o app avisa isso. A conta vive só no aparelho.
+**Não existe conta online.** A tela "Salve seu plano" é uma demonstração: os botões de e-mail, telefone, Google e Apple não enviam nada e o app avisa isso. A conta vive só no aparelho.
 
 O que já funciona de verdade é o **código de recuperação** da cópia na nuvem:
 
@@ -21,6 +21,12 @@ O que já funciona de verdade é o **código de recuperação** da cópia na nuv
 - Desligar a nuvem apaga a cópia, e o código deixa de valer.
 - Hoje o código fica guardado no armazenamento do navegador, para a cópia ser automática. No app final, ele vai para o cofre do celular (Keychain e Keystore).
 - O código é diferente da conta. Entrar na conta não abre a cópia, e isso precisa estar claro na tela.
+
+## Quando pedir a conta
+
+- **No fim, e com saída.** Primeiro a pessoa monta o plano e vê aonde chega; depois a tela "Salve seu plano" oferece a conta, com "Agora não". Pedir antes faz a pessoa dar dados sem ter recebido nada.
+- **"Entrar"** fica no alto da primeira tela, para quem já tem conta, e em Perfil, Conta.
+- Nada é guardado antes de a pessoa dizer que tem 18 anos ou mais.
 
 ## Como deve ser com contas de verdade
 
