@@ -1,0 +1,46 @@
+// Uma pessoa nova monta o plano, pula a conta e passa pelas cinco abas. Falha se houver erro na página,
+// algo bloqueado pela política de conteúdo ou rolagem para o lado. Uso: node cadastro.cjs [endereço]
+const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
+const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
+
+async function pessoa(motor, navegador, aparelho, tema) {
+  const nome = `${motor} · ${aparelho} · ${tema}`, erros = [], telas = [];
+  const contexto = await navegador.newContext({ ...playwright.devices[aparelho], colorScheme: tema }), p = await contexto.newPage();
+  p.setDefaultTimeout(8000);
+  p.on("pageerror", e => erros.push(String(e)));
+  p.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) erros.push(m.text()); });
+  const toca = texto => p.locator("#tela .op, #tela label, #tela button").filter({ hasText: texto }).first().click();
+  const lado = async onde => assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollWidth - document.querySelector("#tela").clientWidth), 0, `${nome}: ${onde} rola para o lado`);
+  const passos = {
+    "Seu objetivo": () => toca("Ficar mais forte"), "Sua idade": () => toca("18 anos ou mais"), "Seu nome": () => p.fill("#tela input", "Ana"),
+    "Seu ponto de partida": () => toca("Estou voltando"), "Vezes por semana": () => toca(/^3$/), "Quem você ajuda": () => toca("Prato Cheio"),
+    "Montando seu plano": () => p.waitForFunction(() => !document.querySelector("#tela .qrod .btn").disabled, null, { timeout: 15000 }),
+  };
+  await p.goto(ENDERECO);
+  for (let i = 0; i < 20 && await p.evaluate(() => !!S.q); i++) {
+    const h = await p.evaluate(() => document.querySelector("#tela h1").textContent);
+    telas.push(h); await lado(h);
+    if (h === "Salve seu plano") await toca("Agora não");
+    else if (h === "Sua semana") { await p.locator("#tela .qrod .btn").click(); await toca("Confirmar com um toque"); }
+    else { await passos[h]?.(); await p.locator("#tela .qrod .btn").first().click(); }
+    await p.waitForFunction(a => !S.q || document.querySelector("#tela h1")?.textContent !== a, h);
+  }
+  assert.deepEqual(await p.evaluate(() => [S.ob, S.nome, S.tela]), [true, "Ana", "inicio"], `${nome}: parou em ${telas.at(-1)}`);
+  for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
+  await p.reload();
+  assert.equal(await p.evaluate(() => S.nome), "Ana", `${nome}: o plano não ficou guardado`);
+  assert.deepEqual(erros, [], nome);
+  await contexto.close();
+  console.log("ok", nome, `(${telas.length} telas)`);
+}
+
+(async () => {
+  const servidor = process.argv[2] ? null : spawn(process.execPath, ["docker/web.mjs"], { cwd: path.join(__dirname, ".."), env: { ...process.env, PORTA }, stdio: "inherit" });
+  try {
+    if (servidor) for (let i = 0; i < 50 && !await fetch(`http://127.0.0.1:${PORTA}/up`).then(r => r.ok, () => false); i++) await new Promise(r => setTimeout(r, 100));
+    await Promise.all(["chromium", "webkit"].map(async motor => {
+      const navegador = await playwright[motor].launch();
+      try { await Promise.all([pessoa(motor, navegador, "iPhone SE", "light"), pessoa(motor, navegador, "iPhone 13", "dark")]); } finally { await navegador.close(); }
+    }));
+  } finally { servidor?.kill(); }
+})().catch(e => { console.error(e.message || e); process.exit(1); });

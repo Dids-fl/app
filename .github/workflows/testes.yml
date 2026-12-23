@@ -7,6 +7,17 @@ env: { TZ: America/Sao_Paulo } # as datas dos testes contam no horário do Brasi
 concurrency: { group: "testes-${{ github.ref }}", cancel-in-progress: true }
 
 jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - name: Cadastro no Chrome e no WebKit
+        working-directory: testes-navegador
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium webkit && npm test
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 15
