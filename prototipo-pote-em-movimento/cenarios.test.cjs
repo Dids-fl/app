@@ -1783,6 +1783,13 @@ test("Recibo · traz os números e os exercícios do treino, sem o nome da pesso
   a.clicar("recibo", { v: r(a, "`${historico()[0].data}-${historico()[0].o}`") });
   assert.match(a.no("#dlg").innerHTML, /Recibo do treino[^]*Volume/); assert.doesNotMatch(a.no("#dlg").innerHTML, /Mostrar o trajeto/);
 });
+test("Recibo · dentro do app, vai pela folha de compartilhar do celular", () => {
+  const a = novo(); r(a, "var env = []; window.poteNativo = { compartilha: true }; window.ReactNativeWebView = { postMessage: t => env.push(JSON.parse(t)) }; T.recArq = {}; T.recUrl = 'data:image/png;base64,AA'");
+  a.clicar("recEnvia"); assert.equal(r(a, "JSON.stringify(env.filter(x => x.tipo === 'compartilhar'))"), '[{"tipo":"compartilhar","img":"data:image/png;base64,AA"}]');
+  a.clicar("recEnvia"); assert.equal(r(a, "env.filter(x => x.tipo === 'compartilhar').length"), 2, "dá para compartilhar o mesmo recibo de novo");
+  r(a, "poteCompartilhou(true)"); assert.notEqual(a.no("#toast").textContent, "Não deu para compartilhar");
+  r(a, "poteCompartilhou(false)"); assert.equal(a.no("#toast").textContent, "Não deu para compartilhar");
+});
 test("Recibo · corrida só mostra o trajeto se a pessoa ligar", () => {
   const a = novo("S.metasAtuais = { g: 1, r: 1 }"); cardio(a, "corrida", 20);
   r(a, "S.novos.at(-1).rota = '_ibE_ibE_ibE_ibE'"); a.clicar("recibo", { v: r(a, "`${historico()[0].data}-${historico()[0].o}`") });

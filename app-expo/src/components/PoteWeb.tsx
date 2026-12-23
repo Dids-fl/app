@@ -3,6 +3,7 @@ import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { router, useFocusEffect } from "expo-router";
+import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,11 +13,12 @@ import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete 
 import { ABAS, DEV, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria, fotoRecente,
-     lembretes (lista para agendar), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteFotoRecente(dataURL) e window.poteLembretes(estado);
+     lembretes (lista para agendar), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
+     compartilhar (o recibo do treino, em PNG) e sair;
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteFotoRecente(dataURL), window.poteLembretes(estado) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 const js = (v: unknown) => JSON.stringify(v);
@@ -28,6 +30,15 @@ async function dataURL(uri: string, largura: number, qualidade: number) {
   const img = await ctx.renderAsync();
   const r = await img.saveAsync({ base64: true, compress: qualidade, format: SaveFormat.JPEG });
   return r.base64 ? `data:image/jpeg;base64,${r.base64}` : null;
+}
+
+/* a imagem chega da página como texto: vira arquivo temporário e vai para a folha de compartilhar do celular */
+async function compartilhaImagem(url: string) {
+  if (!(await Sharing.isAvailableAsync())) return false;
+  const img = await ImageManipulator.manipulate(url).renderAsync();
+  const { uri } = await img.saveAsync({ format: SaveFormat.PNG });
+  await Sharing.shareAsync(uri, { mimeType: "image/png", UTI: "public.png", dialogTitle: "Compartilhar o recibo" });
+  return true;
 }
 
 export default function PoteWeb({ aba }: { aba: Aba }) {
@@ -89,7 +100,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -99,7 +110,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     true;`;
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -107,7 +118,10 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista));
-    else if (m.tipo === "galeria") {
+    else if (m.tipo === "compartilhar" && focada.current && m.img?.startsWith("data:image/png;base64,")) {
+      const ok = await compartilhaImagem(m.img).catch(() => false);
+      injeta(`window.poteCompartilhou && window.poteCompartilhou(${ok});`);
+    } else if (m.tipo === "galeria") {
       const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
       if (r.canceled || !r.assets?.[0]) return;
       const url = await dataURL(r.assets[0].uri, 1600, 0.85).catch(() => null);

@@ -4219,6 +4219,7 @@ function reciboDesenha(d, tr) {
   c.fillStyle = "#fff"; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, H - 10); for (let i = 0; i < 24; i++) c.lineTo(W - (i + .5) * W / 24, i % 1 ? H : H - 1), c.lineTo(W - (i + 1) * W / 24, H - 10); c.closePath(); c.fill();
   pinta(true); return cv;
 }
+window.poteCompartilhou = ok => { if (!ok) toast("Não deu para compartilhar"); };
 const reciboHtml = (h, id) => { const d = reciboDados(h), tr = trajetoDe(h).length;
   return `<div class="recf"><img id="recimg" alt="${esc(`Recibo do treino. ${reciboTx(d)}`)}"></div>
     ${tr ? `<div class="cfg mt"><span id="rectr">Mostrar o trajeto<small class="s p2" style="display:block">O desenho pode revelar onde você mora ou treina.</small></span><button class="sw" role="switch" aria-checked="${!!T.recTr}" data-a="recTr" data-v="${id}" aria-labelledby="rectr"></button></div>` : ""}
@@ -4231,7 +4232,7 @@ async function reciboMostra(h) {
     img.src = cv.toDataURL("image/png");
     const b = await new Promise(ok => cv.toBlob(ok, "image/png")); if (vez !== T.recN || !b || !$("#recacao")) return;
     const arq = new File([b], `pote-treino-${h.dia}.png`, { type: "image/png" }); T.recArq = arq;
-    const da = !!navigator.canShare?.({ files: [arq] });
+    T.recUrl = img.src; const da = !!window.poteNativo?.compartilha || !!navigator.canShare?.({ files: [arq] });
     $("#recacao").innerHTML = da ? '<button class="btn" data-a="recEnvia">Compartilhar</button>' : window.poteNativo ? '<p class="s p2 mt centro">Para compartilhar neste celular, tire um print desta tela.</p>' : '<button class="btn" data-a="recSalva">Salvar imagem</button>';
   } catch (e) { const a = vez === T.recN && $("#recacao"); if (a) a.innerHTML = '<p class="s p2 mt" role="status">Não deu para montar a imagem. Feche e tente de novo.</p>'; }
 }
@@ -6773,7 +6774,7 @@ const AC = {
   gpsSimula() { const r = S.run; if (!r?.gps || !simAnos) return; r.t = tempoRun(); delete r.cont; r.anc = Date.now(); r.st = "gravando"; r.gps = { ...novoGps(), sim: true, km: tempoNoModo(r.k, r.t) }; V.dmr = true; gpsAcerta(); desenhar(); },
   recibo(d) { const h = reciboDe(d.v); if (!h) return; T.recTr = false; abrir("Recibo do treino", reciboHtml(h, d.v)); reciboMostra(h); },
   recTr(d, e, b) { const h = reciboDe(d.v); if (!h) return; T.recTr = !T.recTr; if (b?.setAttribute) b.setAttribute("aria-checked", T.recTr); reciboMostra(h); },
-  async recEnvia() { if (!T.recArq) return; try { await navigator.share({ files: [T.recArq] }); } catch (e) { if (e.name !== "AbortError") toast("Não deu para compartilhar"); } },
+  async recEnvia() { if (!T.recArq) return; if (window.poteNativo?.compartilha) return avisaApp({ tipo: "compartilhar", img: T.recUrl }, true); try { await navigator.share({ files: [T.recArq] }); } catch (e) { if (e.name !== "AbortError") toast("Não deu para compartilhar"); } },
   recSalva() { if (!T.recArq) return; const u = URL.createObjectURL(T.recArq), a = document.createElement("a"); a.href = u; a.download = T.recArq.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast("Imagem salva nos downloads"); },
   verRota(d) { const h = historico().find(x => `${x.data}-${x.o}` === d.v); if (h) abrir(esc(h.nome), sessaoGpsHtml(h, `${diaSemTx(h.dia)}, ${dataAno(h.dia)}. ${dadosDoTreino(h)}`)); },
   runPausa() { S.run.t = tempoRun(); delete S.run.cont; S.run.st = "pausado"; if (S.run.gps) S.run.gps.novo = true; gpsAcerta(); desenhar(); dizer("Pausada"); },

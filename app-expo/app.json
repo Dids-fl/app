@@ -52,7 +52,8 @@
         {
           "photosPermission": "O Pote mostra a foto mais recente para você escolher rápido."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "scheme": "pote"
   }
