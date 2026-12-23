@@ -18,7 +18,7 @@ export default function Layout() {
   }, []);
   // Mesmas cores da aba selecionada no protótipo (--foco/--acao e --suave).
   const corAba = escuro ? "#A3E635" : "#3F6212";
-  const fundoAba = escuro ? "#1C2614" : "#ECFCCB";
+  const fundoAba = escuro ? "#2A2A2C" : "#ECECF1";
   return (
     <BarraCtx.Provider value={ctx}>
       <StatusBar style="auto" />

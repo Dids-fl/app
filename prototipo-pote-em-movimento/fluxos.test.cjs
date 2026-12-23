@@ -1071,7 +1071,7 @@ test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o 
 test("Apps · cartão do primeiro treino responde ao toque em qualquer parte", () => {
   const a = novo("S.treinos = []; S.semTr = {};");
   a.clicar("ir", { v: "inicio" });
-  assert.match(texto(a), /<div class="hl" data-a="hojeIr" data-v="[a-z]+"/);
+  assert.match(texto(a), /<div class="hl0" data-a="hojeIr" data-v="[a-z]+"/);
 });
 test("Apps · em Explorar, remover vira um link longe do lugar do Adicionar", () => {
   const a = novo("S.treinos = []; S.semTr = {};");
@@ -1382,7 +1382,7 @@ test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da a
   const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
   a.clicar("ir", { v: "progresso" });
   a.clicar("sub", { k: "progresso", v: "evol" });
-  assert.match(texto(a), /<h2>Pilates<\/h2><p class="mt">Ainda sem sessões/);
+  assert.match(texto(a), /<h2>Pilates<\/h2><p>Ainda sem sessões/);
   assert.doesNotMatch(texto(a), /data-a="cdK"/);
   const b = abrirApp(undefined, "?demo=exemplo");
   assert.match(b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; desenhar(true); document.querySelector('#tela').innerHTML"), /class="abas grade"[\s\S]*data-v="academia"[\s\S]*<span>Academia<\/span>/);
@@ -1548,7 +1548,7 @@ test("Minha academia em destaque · cartão no Treino com foto e descrição; o 
   assert.match(t, /Conte aqui os aparelhos e exercícios que você viu na sua academia\. Assim o app recomenda exercícios feitos para você\./);
   assert.doesNotMatch(t, /Fotografe uma máquina/);
   // os botões ficam no cartão, todos com a mesma cor (class="btn ic"); sem reconhecimento de voz, só os dois primeiros
-  assert.match(t, /<div class="acbot mt2"><button class="btn ic" data-a="acFoto">[\s\S]*?Fotografar máquina<\/button><button class="btn ic" data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto<\/button><\/div><\/section>/);
+  assert.match(t, /<div class="acbot mt2"><button class="btn ic" data-a="acFoto">[\s\S]*?Fotografar máquina<\/button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto<\/button><\/div><\/section>/);
   assert.equal((t.match(/data-a="qualAbre"/g) || []).length, 1);
   a.rodar("ACAD.list.push({ id: 'eqT', nome: 'Leg press da academia', idEquipamento: 'leg45', exercicios: POTE_EQ.porId.leg45.exercicios.slice(), thumb: null, atualizado: 1 }); desenhar(true)");
   assert.match(texto(a), /data-a="acVer" data-v="eqT"[\s\S]*Leg press da academia<\/b><small>Leg press 45°/);
@@ -1558,7 +1558,7 @@ test("Minha academia em destaque · cartão no Treino com foto e descrição; o 
   a.rodar("window.webkitSpeechRecognition = function () {}; desenhar(true)");
   assert.match(texto(a), /data-voz="1">[\s\S]*?Descrever um exercício em áudio</);
   a.clicar("sub", { k: "treino", v: "academia" });
-  assert.match(texto(a), /Descrever um exercício em texto<\/button><button class="btn ic" data-a="qualAbre" data-v="ex" data-voz="1">[\s\S]*?Descrever um exercício em áudio<\/button><\/div><\/section>/);
+  assert.match(texto(a), /Descrever um exercício em texto<\/button><button class="btn b2 ic" data-a="qualAbre" data-v="ex" data-voz="1">[\s\S]*?Descrever um exercício em áudio<\/button><\/div><\/section>/);
   assert.equal((texto(a).match(/data-a="qualAbre"/g) || []).length, 2);
   assert.doesNotMatch(texto(a), /Viu um exercício/);
 });
@@ -3121,4 +3121,35 @@ test("Fluidez · página escondida do app não monta mapa nem redesenha quando o
   const fonte = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
   assert.match(fonte, /async function mapaAcerta\(\) \{\s+if \(window\.poteInativo \|\| mapaNao\) return;/);
   assert.match(fonte, /addEventListener\("storage", e => \{ if \(e\.key !== KEY \|\| window\.poteInativo\) return;/);
+});
+
+test("Regras visuais · tokens só com Fibonacci, três tamanhos de texto e um raio para cartões e botões", () => {
+  const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8").match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+  const fib = [0, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+  for (const [, v] of css.matchAll(/--e\d+:(\d+)px/g)) assert.ok(fib.includes(+v), v);
+  for (const [, v] of css.matchAll(/(?<![\w-])(?:margin|padding|gap)[a-z-]*:([^;}]+)/g)) for (const [, n] of v.matchAll(/(?<![\w.])-?(\d+)px/g)) assert.ok(fib.includes(+n), v);
+  assert.deepEqual([...new Set([...css.matchAll(/--t-[a-z]+:([\d.]+)rem/g)].map(x => x[1]))], ["1", "1.3125", "2.125"]);
+  assert.deepEqual([...new Set([...css.matchAll(/--r-(?:fino|medio|grande|pilula):(\d+)px/g)].map(x => x[1]))], ["21"]);
+});
+test("Excluir conta · segurar confirma, toque curto só mostra o caminho de um toque e teclado confirma direto", () => {
+  const a = novo();
+  a.clicar("excluir");
+  const m = modal(a);
+  assert.match(m, /class="btn er segura longo" data-a="segToca" data-ok="excluiOk"/);
+  assert.match(m, /<div hidden>[\s\S]*data-a="excluiOk">Excluir com um toque/);
+  a.rodar('globalThis.__x = { hidden: true }; globalThis.__n = 0; AC.excluiOk = () => { __n++; }; AC.segToca({ ok: "excluiOk" }, { detail: 1 }, { nextElementSibling: __x })');
+  assert.deepEqual(JSON.parse(a.rodar("JSON.stringify([__x.hidden, __n])")), [false, 0]);
+  a.rodar('AC.segToca({ ok: "excluiOk" }, { detail: 0 }, {})');
+  assert.equal(a.rodar("__n"), 1);
+});
+test("Início · quem já treinou vê três cartões de relance; quem não treinou vê o que falta para começar", () => {
+  const a = novo();
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /<b>\d de 4<\/b> prontos para começar/);
+  assert.doesNotMatch(texto(a), /class="rel3"/);
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Teste', tipo: 'gym' }); desenhar(true)");
+  assert.equal((texto(a).match(/class="an"/g) || []).length, 3);
+  assert.doesNotMatch(texto(a), /prontos para começar/);
+  a.clicar("relSem");
+  assert.equal(a.rodar("S.sub.progresso"), "semana");
 });
