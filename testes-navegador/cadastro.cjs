@@ -3,6 +3,8 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
+const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "O que treinar", "Vezes por semana", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Salve seu plano"];
+
 async function pessoa(motor, navegador, aparelho, tema) {
   const nome = `${motor} · ${aparelho} · ${tema}`, erros = [], telas = [];
   const contexto = await navegador.newContext({ ...playwright.devices[aparelho], colorScheme: tema }), p = await contexto.newPage();
@@ -20,6 +22,8 @@ async function pessoa(motor, navegador, aparelho, tema) {
   for (let i = 0; i < 20 && await p.evaluate(() => !!S.q); i++) {
     const h = await p.evaluate(() => document.querySelector("#tela h1").textContent);
     telas.push(h); await lado(h);
+    // num celular comum, estas perguntas cabem inteiras: nada de rolar por alguns pontos
+    if (aparelho === "iPhone 13" && CABEM.includes(h)) assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: ${h} rola sem precisar`);
     if (h === "Salve seu plano") await toca("Agora não");
     else if (h === "Sua semana") { await p.locator("#tela .qrod .btn").click(); await toca("Confirmar com um toque"); }
     else { await passos[h]?.(); await p.locator("#tela .qrod .btn").first().click(); }
@@ -29,6 +33,8 @@ async function pessoa(motor, navegador, aparelho, tema) {
   for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
   await p.reload();
   assert.equal(await p.evaluate(() => S.nome), "Ana", `${nome}: o plano não ficou guardado`);
+  await p.locator('#tela .btn[data-a="primeiro"]').click();
+  assert.deepEqual(await p.evaluate(() => [S.treinos.length, hojeFila().length ? !!S.wk : !S.wk]), [2, true], `${nome}: o treino sugerido não ficou pronto`);
   assert.deepEqual(erros, [], nome);
   await contexto.close();
   console.log("ok", nome, `(${telas.length} telas)`);

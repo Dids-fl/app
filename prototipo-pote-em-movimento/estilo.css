@@ -721,7 +721,7 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .conta-divisor::before,.conta-divisor::after{content:"";height:1px;background:var(--borda);flex:1}
 .conta-sociais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2)}
 .conta-nota{margin-top:var(--e4)}
-.conta-porco{position:relative;flex:1 0 clamp(160px,34dvh,294px);overflow:hidden;}
+.conta-porco{position:relative;flex:1 0 89px;overflow:hidden;}
 .conta-porco>svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(116vw,580px);height:100%;max-height:420px}
 .conta-porco .pup{transform:translateY(-5.5px)}
 .conta-porco .olhos+path{transform:translateY(-3px)}
@@ -1187,7 +1187,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .criar circle{fill:none;stroke:var(--fill);stroke-width:14}.criar circle+circle{stroke:var(--dado);stroke-linecap:round;stroke-dasharray:100}
 .criar b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-placar);font-size:var(--t-xxl);font-weight:var(--p-placar)}
 .criali{list-style:none;margin:0;padding:0}
-.criali li{display:grid;grid-template-columns:28px auto minmax(0,1fr);align-items:center;gap:var(--e3);min-height:42px;color:var(--txt2);transition:color .3s}
+.criali li{display:grid;grid-template-columns:28px auto minmax(0,1fr);align-items:center;gap:var(--e3);min-height:34px;color:var(--txt2);transition:color .3s}
 .criali i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fill)}
 .criali i svg{width:18px;height:18px;opacity:0;transform:scale(.4);transition:transform .35s var(--curva),opacity .2s}
 .criali b{text-align:right;font-weight:var(--p-medio);opacity:0;transition:opacity .3s}
@@ -1331,3 +1331,5 @@ html.teclado .qrod{position:sticky;bottom:calc(-1 * var(--e6));z-index:3}
 html.teclado dialog{bottom:var(--teclado,0px);max-height:calc(100dvh - var(--teclado,0px) - var(--e4));padding-bottom:var(--e3)}
 html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (prefers-reduced-motion:no-preference){html.teclado #app{transition:height .18s var(--curva)}}
+/* listas longas do cadastro: opções mais juntas para a pergunta caber em uma tela */
+.juntas .op{min-height:48px;padding-block:var(--e2);margin-top:var(--e1)}

@@ -1072,7 +1072,44 @@ test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o 
 test("Apps · cartão do primeiro treino responde ao toque em qualquer parte", () => {
   const a = novo("S.treinos = []; S.semTr = {};");
   a.clicar("ir", { v: "inicio" });
-  assert.match(texto(a), /<div class="hl0" data-a="hojeIr" data-v="[a-z]+"/);
+  assert.match(texto(a), /<div class="hl0" data-a="primeiro"/);
+});
+test("Início · conta nova já vê o treino sugerido; ele só é salvo ao tocar, e começa na hora em dia combinado", () => {
+  const a = novo("S.treinos = []; S.semTr = {}; S.exp = 'volta'; S.metasAtuais = { g: 3, r: 0 }; S.mods = {};");
+  agenda(a, { 1: ["academia"], 3: ["academia"], 5: ["academia"] });
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /<h2 id="hjT">Corpo todo A<\/h2>/);
+  assert.match(texto(a), />Começar<\/button>/);
+  igual(a, "S.treinos.length", 0);
+  a.clicar("primeiro");
+  igual(a, "S.treinos.map(t => t.nome).join()", "Corpo todo A,Corpo todo B");
+  igual(a, "S.treinos.every(t => t.l.length > 2)", true);
+  igual(a, "[5, 1, 3].map(d => trDoDia('academia', d).nome.at(-1)).join('')", "ABA");
+  igual(a, "S.wk?.nome", "Corpo todo A");
+  a.clicar("primeiro");
+  igual(a, "S.treinos.length", 2);
+});
+test("Início · fora do dia combinado, o treino sugerido é guardado e não começa; quem só corre não vê sugestão", () => {
+  const a = novo("S.treinos = []; S.semTr = {}; S.exp = 'volta'; S.metasAtuais = { g: 2, r: 0 }; S.mods = {};");
+  agenda(a, { 1: ["academia"], 3: ["academia"] });
+  a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /Sugerido para você/);
+  assert.match(texto(a), />Usar este treino<\/button>/);
+  a.clicar("primeiro");
+  igual(a, "S.treinos.length", 2);
+  igual(a, "!!S.wk", false);
+  igual(a, "trDoDia('academia', 1).nome", "Corpo todo A");
+  const b = novo("S.treinos = []; S.semTr = {}; S.metasAtuais = { g: 0, r: 2 }; S.mods = {};");
+  agenda(b, { 1: ["corrida"] });
+  b.clicar("ir", { v: "inicio" });
+  assert.doesNotMatch(texto(b), /data-a="primeiro"/);
+});
+test("Pote · a etiqueta mostra o símbolo da ONG escolhida", () => {
+  const a = novo(), simb = new Set(["patas", "prato", "mar", "livro"].map(k => a.rodar(`S.ong = "${k}"; potinho(10).match(/<g fill="var\\(--calor\\)">.*<\\/g>/)[0]`)));
+  igual(a, "Object.keys(ONG_SIMB).join()", a.rodar("Object.keys(ONGS).join()"));
+  assert.equal(simb.size, 4);
+  a.rodar('S.q = novoQ("ob"); S.q.ong = "mar"');
+  igual(a, "ongSimb() === ONG_SIMB.mar", true);
 });
 test("Apps · em Explorar, remover vira um link longe do lugar do Adicionar", () => {
   const a = novo("S.treinos = []; S.semTr = {};");

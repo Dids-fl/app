@@ -92,6 +92,13 @@ const AC = {
     dizer(h ? `${ativNome(k)} pulada. Agora: ${ativNome(h).toLowerCase()}.` : `${ativNome(k)} pulada.`); const b = $(".hj .btn"); if (b) b.focus(); },
   pularVolta() { S.pulHoje = []; desenhar(); dizer("Atividades de hoje de volta"); },
   semIr(d) { S.tela = "treino"; S.sub.treino = d.v; desenhar(true); },
+  /* o treino sugerido da conta nova: salva e, se hoje é dia combinado, já começa */
+  primeiro() {
+    if (treinoAtivo() || !semTreinos()) return;
+    const hoje = !!hojeK(), t = salvaSugerido();
+    if (hoje) return AC.tComeca({ v: t.id });
+    desenhar(true); toast(`${t.nome} está em Meus treinos`);
+  },
   hojeIr(d) {
     const k = d.v;
     T.trAuto = true;

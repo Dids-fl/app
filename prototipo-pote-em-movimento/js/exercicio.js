@@ -56,15 +56,16 @@ const PROGS = {
   "Do zero aos 5 km": ["corrida", [["Corre e caminha", [["Caminhada para aquecer", 5, "min"], ["Corre 1 min e caminha 2", 8, "× 3 min"], ["Caminhada para soltar", 5, "min"]]]]],
   "Rumo aos 10 km": ["corrida", [["Rodagem longa", [["Caminhada para aquecer", 5, "min"], ["Corrida leve", 50, "min"], ["Caminhada para soltar", 5, "min"]]], ["Ritmo de prova", [["Caminhada para aquecer", 10, "min"], ["Ritmo de prova", 20, "min"], ["Caminhada para soltar", 5, "min"]]]]]
 };
-/* nomes dos treinos de um programa (o "B" do Corpo todo é a ficha padrão, que já existe) */
+/* itens de um treino do programa; sem lista própria (o "B" do Corpo todo), vale a ficha padrão da atividade */
+const progItens = (pk, l) => (!l ? persPadrao(pk) : FICHAS[pk] ? l.map(([id, s]) => ({ id, n: s })) : l.map(([nm, v, u]) => ({ nome: nm, v, u }))).map(it => itNormK(pk, it));
+/* nomes dos treinos de um programa */
 const progTreinos = nome => { const p = PROGS[nome]; return p ? p[1].map(([n]) => n) : []; };
 function aplicaPrograma(nome) {
   const p = PROGS[nome]; if (!p || LIVRES[p[0]]) return [];
   trGarante(); const [pk, lista] = p, novos = [];
   lista.forEach(([n, l], i) => {
-    if (!l || trsDe(pk).some(t => t.nome === n)) return;
-    const its = FICHAS[pk] ? l.map(([id, s]) => ({ id, n: s })) : l.map(([nm, v, u]) => ({ nome: nm, v, u }));
-    S.treinos.push({ id: `prog-${pk}-${Date.now()}-${i}`, pk, nome: n, de: DATA_CENARIO.slice(0, 5), l: its.map(it => itNormK(pk, it)), orig: "prog:" + nome });
+    if (trsDe(pk).some(t => t.nome === n)) return;
+    S.treinos.push({ id: `prog-${pk}-${Date.now()}-${i}`, pk, nome: n, de: DATA_CENARIO.slice(0, 5), l: progItens(pk, l), orig: "prog:" + nome });
     novos.push(n);
   });
   return novos;

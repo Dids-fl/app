@@ -202,12 +202,32 @@ function relance() {
 const vazioHtml = (t, tx, bt = "") => `<div class="vaz"><svg viewBox="-20 -6 150 122" aria-hidden="true"><ellipse cx="55" cy="108" rx="48" ry="5" fill="var(--fill)"/>${porco(0, 0, 1, true)}</svg><h2>${t}</h2><p>${tx}</p>${bt}</div>`;
 const BT_TREINAR = '<button class="btn" data-a="ir" data-v="treino">Escolher um treino</button>';
 /* conta nova: ainda não há treino, então o Início convida a escolher o primeiro */
-const semTreinos = () => { trGarante(); return !S.treinos.length && !treinoAtivo() && !LIVRES[hojeK()]; };
+const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.length && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };
+/* o treino que o app recomenda pelas respostas do cadastro. Nada é salvo aqui: só entra em Meus treinos quando a pessoa toca */
+function treinoSugerido() {
+  const k = hojeK() || ativsK().find(k => !LIVRES[k]) || "academia";
+  if (k !== "academia") { const r = treineiRecs(k)[0]; return { k, pk: r.pk, nome: r.nome, l: r.l, rec: r }; }
+  const prog = recomenda({ g: metasAtuais().g || 1, r: 0, exp: S.exp, obj: S.obj, plano: temPro() ? S.plano : "basico" }).g, [nome, l] = PROGS[prog][1][0];
+  return { k, pk: k, nome, l: progItens(k, l), prog };
+}
+/* salva o sugerido. Um programa com vários treinos alterna entre os dias combinados, a partir do próximo */
+function salvaSugerido() {
+  const s = treinoSugerido();
+  if (!s.prog) S.treinos.push({ id: "t" + Date.now(), pk: s.pk, nome: s.nome, de: DATA_CENARIO.slice(0, 5), l: copia(s.l).map(it => itNormK(s.pk, it)), orig: s.rec.id });
+  else {
+    aplicaPrograma(s.prog);
+    const pl = semPlano(), ids = S.treinos.filter(t => t.orig === "prog:" + s.prog).map(t => t.id); S.semTr ||= {};
+    DIAS.map((_, i) => (HOJE_D + i) % 7).filter(d => pl[d].includes(s.k)).forEach((d, i) => { (S.semTr[d] ||= {})[s.k] = ids[i % ids.length]; });
+  }
+  return S.treinos.find(t => t.nome === s.nome && t.pk === s.pk);
+}
 function primeiroTreinoCard() {
-  const k = ativsK()[0] || "academia";
-  return `<section class="hj" aria-labelledby="hjT"><h2 id="hjT" class="sr">Para começar</h2><div class="hl0" data-a="hojeIr" data-v="${k}" style="cursor:pointer">${comecoHtml()}</div>
-    
-    <button class="btn" data-a="hojeIr" data-v="${k}">Escolher treino</button></section>`;
+  const s = treinoSugerido(), hoje = hojeK() === s.k, n = s.prog ? progTreinos(s.prog).length : 1;
+  return `<section class="hj" aria-labelledby="hjT"><p class="s p2 hj-topo">${hoje ? `Hoje · ${DIAS_L[HOJE_D]}` : "Sugerido para você"}</p>
+    <div class="hl0" data-a="primeiro" style="cursor:pointer"><div class="hl"><span class="hic">${ativIco(s.k)}</span><div><h2 id="hjT">${esc(s.nome)}</h2><p class="s p2">${tResumo(s.pk, s.l)}</p></div></div>
+    ${n > 1 ? `<p class="s p2">Plano ${s.prog}, com ${n} treinos.</p>` : ""}</div>
+    <button class="btn mt" data-a="primeiro">${hoje ? "Começar" : "Usar este treino"}</button>
+    <div class="hj-links"><button class="lk" data-a="expOpen" data-v="${s.pk}">Escolher outro</button></div></section>`;
 }
 function hojeCard() {
   const fila = hojeFila(), ativo = treinoAtivo(), h = ativo || fila[0], pl = semPlano(), pul = (S.pulHoje || []).length;

@@ -1040,7 +1040,9 @@ test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mos
   a.clicar("qMonta");
   r(a, "concluirQ(); desenhar(true)");
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify([0,1,2,3,4].map(d => trDoDia('academia', d) || null))")), [null, null, null, null, null]);
-  assert.match(tela(a), /Escolher treino/);
+  assert.match(tela(a), /data-a="primeiro">Começar</);
+  a.clicar("expOpen", { v: "academia" });
+  assert.equal(r(a, "S.tela"), "explorar");
   a.clicar("hojeIr", { v: "academia" });
   assert.equal(r(a, "S.tela"), "treino");
   assert.match(tela(a), /Meus treinos \(0\)/);

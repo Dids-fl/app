@@ -70,7 +70,14 @@ const porco = (x, y, e, feliz) => `<g transform="translate(${x} ${y}) scale(${e}
     : '<path d="M47 86q9 3 16-3" fill="none" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/>'}</g></g>`;
 const halter = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><rect x="18" y="12" width="52" height="7" rx="3.500"/><rect x="10" width="11" height="31" rx="5"/><rect x="0" y="6" width="9" height="19" rx="4"/><rect x="67" width="11" height="31" rx="5"/><rect x="79" y="6" width="9" height="19" rx="4"/></g>`;
 const tenis = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><path d="M2 22c0-8 4-14 10-16l6 6c6 2 14 2 22 4 6 2 8 5 8 8v2H2z"/><rect x="0" y="26" width="50" height="5" rx="2.500" fill="var(--dado)"/></g>`;
-/* o pote é um pote de vidro: as moedas sobem conforme o valor do mês (h vai de 0 a 46). A etiqueta mostra a pata da ONG e o valor */
+/* o pote é um pote de vidro: as moedas sobem conforme o valor do mês (h vai de 0 a 46). A etiqueta mostra o símbolo da ONG e o valor */
+const ONG_SIMB = {
+  patas: '<ellipse cx="294" cy="86" rx="5.2" ry="4.2"/><circle cx="287.8" cy="80.6" r="2"/><circle cx="292" cy="77.6" r="2"/><circle cx="296.6" cy="77.6" r="2"/><circle cx="300.6" cy="80.6" r="2"/>',
+  prato: '<path d="M285 82.500h18c0 4-3 6.500-6 7.500h-6c-3-1-6-3.500-6-7.500z"/><path d="M290 80c-1.600-1.600 1.600-2.800 0-4.600M294 80c-1.600-1.600 1.600-2.800 0-4.600M298 80c-1.600-1.600 1.600-2.800 0-4.600" fill="none" stroke="var(--calor)" stroke-width="1.500" stroke-linecap="round"/>',
+  mar: '<path d="M284.500 82.500c3.500-6 10.500-6 14 0-3.500 6-10.500 6-14 0z"/><path d="M297 82.500l6.500-5v10z"/><circle cx="288.600" cy="81.400" r="1.100" fill="#fff"/>',
+  livro: '<path d="M293.200 78.600c-2.400-1.900-5.400-2.300-8.200-1.900v10.600c2.800-.4 5.800 0 8.200 1.900zM294.800 78.600c2.400-1.900 5.400-2.300 8.200-1.900v10.600c-2.800-.4-5.800 0-8.200 1.900z"/>'
+};
+const ongSimb = () => ONG_SIMB[S.q?.modo === "ob" ? S.q.ong : S.ong] || ONG_SIMB.patas;
 const potinho = (h, h0) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118 - f * 64, de = h0 === undefined ? 0 : (f - Math.max(0, Math.min(1, h0 / 46))) * 64, v = pote();
   return `<g id="anil"><defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${y.toFixed(1)}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--ambar-700)" stroke-width="1.2"/></pattern>
     <clipPath id="cpa"><rect x="265" y="49" width="58" height="71" rx="13"/></clipPath></defs>
@@ -83,7 +90,7 @@ const potinho = (h, h0) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118
   <rect x="271" y="35" width="46" height="13" rx="4" fill="var(--dado)" stroke="var(--tinta)" stroke-width="2.5"/><rect x="285" y="39.5" width="18" height="3.5" rx="1.75" fill="var(--tinta)"/>
   <circle id="moeda"${de > 0 ? ' class="cai"' : ""} cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6" opacity="0"/>
   <rect x="274" y="72" width="40" height="34" rx="6" fill="#fff" stroke="var(--tinta)" stroke-width="2"/>
-  <g fill="var(--calor)"><ellipse cx="294" cy="86" rx="5.2" ry="4.2"/><circle cx="287.8" cy="80.6" r="2"/><circle cx="292" cy="77.6" r="2"/><circle cx="296.6" cy="77.6" r="2"/><circle cx="300.6" cy="80.6" r="2"/></g>
+  <g fill="var(--calor)">${ongSimb()}</g>
   <text class="etq${v >= 10 ? " etq2" : ""}" x="294" y="101.5" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* No histórico de exemplo, os treinos das semanas encerradas ocorreram em dias distintos. */
 const diasTreinados = () => {

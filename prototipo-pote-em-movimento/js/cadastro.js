@@ -245,7 +245,7 @@ function questionario() {
   if (st === "cria") return criaTela();
   if (st === "previ") return `${topo}${previsaoTela()}${rod("Ver o meu plano")}`;
   if (st === "ativ") { const L = ativQ(q); return `${topo}<h1 tabindex="-1">O que treinar</h1><p class="p2 mt">Marque tudo o que você gosta.</p>
-    <div class="mt2" role="group" aria-label="Atividades">${ATIVS_Q.map(([k, n, ico]) => `<button class="op" aria-pressed="${L.includes(k)}" data-a="qAtiv" data-v="${k}"><span class="mk">${L.includes(k) ? I.caixaOk : I.caixa}</span><span class="tx">${n}</span><span class="icd">${ico}</span></button>`).join("")}</div>
+    <div class="mt juntas" role="group" aria-label="Atividades">${ATIVS_Q.map(([k, n, ico]) => `<button class="op" aria-pressed="${L.includes(k)}" data-a="qAtiv" data-v="${k}"><span class="mk">${L.includes(k) ? I.caixaOk : I.caixa}</span><span class="tx">${n}</span><span class="icd">${ico}</span></button>`).join("")}</div>
     ${rod("", !L.length)}`; }
   if (st === "vezes") { const t = qTot(q); return `${topo}<h1 tabindex="-1">Vezes por semana</h1><p class="p2 mt">Escolha o que cabe na sua rotina. Dá para ajustar por 7 dias.</p>
     <div class="nums mt2" role="group" aria-label="Treinos por semana">${vezesDe(q).map(n => `<button data-a="qVezes" data-v="${n}" aria-pressed="${t === n}" aria-label="${n} treinos por semana">${n}</button>`).join("")}</div>
@@ -257,7 +257,7 @@ function questionario() {
       ${q.limOutra !== undefined ? `<input id="qlimo" class="campo mt" data-f="qLimOutra" aria-label="Qual limitação?" value="${esc(q.limOutra)}" placeholder="Ex.: punho, tornozelo" autocomplete="off" enterkeyhint="done">` : ""}</div>
     ${tem ? '<div class="qrod"><button class="btn" data-a="qLimPede">Continuar</button></div>' : rod("Nenhuma")}`; }
   if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1><p class="p2 mt">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
-    <div class="mt2">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
+    <div class="mt juntas">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
     ${q.ong ? `<button class="lk mt" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
     ${rod("", !q.ong)}`;
   if (st === "rec") { const r = recomenda(q), pl = PLANOS[S.troca?.plano || S.plano];
