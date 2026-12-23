@@ -136,3 +136,8 @@ test("rótulo: sem tabela legível ou com valores absurdos, devolve rotulo=false
   assert.deepEqual(lerRotulo('{"rotulo": true, "porcao": "200", "unidade": "ml", "kcal": "88", "carb": "9,6", "prot": 6, "gord": 3.1}'),
     { rotulo: true, nome: "", porcao: 200, unidade: "mL", kcal: 88, carb: 9.6, prot: 6, gord: 3.1 });
 });
+
+test("/up diz que está de pé, sem origem e sem segredo", async () => {
+  const r = await srv.fetch(new Request("https://pote.teste/up"), {});
+  assert.equal(r.status, 200); assert.equal(await r.text(), "ok");
+});

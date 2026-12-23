@@ -182,6 +182,7 @@ async function lerFotoRotulo(img, aparelho, env, h) {
 
 export default {
   async fetch(req, env) {
+    if (req.method === "GET" && new URL(req.url).pathname === "/up") return new Response("ok", { headers: { "Cache-Control": "no-store" } });
     const h = cors(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const origem = req.headers.get("Origin") || "";

@@ -40,6 +40,7 @@ async function guardar(c, env, json) {
 
 export default {
   async fetch(req, env) {
+    if (req.method === "GET" && new URL(req.url).pathname === "/up") return new Response("ok", { headers: { "Cache-Control": "no-store" } });
     const { permitida, h } = cors(req, env);
     const json = (corpo, status) => new Response(JSON.stringify(corpo), { status, headers: { ...h, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });

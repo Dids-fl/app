@@ -1,0 +1,12 @@
+**
+!docker/web.mjs
+!prototipo-pote-em-movimento
+!servidor-nuvem
+!servidor-prato
+**/*.test.cjs
+**/*.test.mjs
+**/fluxos-harness.cjs
+**/wrangler.toml
+**/node_modules
+**/.env*
+**/.dev.vars

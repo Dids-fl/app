@@ -1,0 +1,27 @@
+# Sobe o Pote inteiro neste computador: docker compose up --build
+# Abra http://127.0.0.1:8766. As portas só atendem a este computador.
+name: pote
+
+x-seguro: &seguro
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  web:
+    <<: *seguro
+    build: { context: ., dockerfile: docker/Dockerfile, target: web }
+    ports: ["127.0.0.1:8766:8766"]
+  nuvem:
+    <<: *seguro
+    build: { context: ., dockerfile: docker/Dockerfile, target: nuvem }
+    ports: ["127.0.0.1:8768:8768"]
+    volumes: ["copias:/dados"]
+  prato:
+    <<: *seguro
+    build: { context: ., dockerfile: docker/Dockerfile, target: prato }
+    ports: ["127.0.0.1:8767:8767"]
+
+volumes:
+  copias:

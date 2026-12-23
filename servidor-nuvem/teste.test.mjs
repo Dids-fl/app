@@ -31,3 +31,8 @@ test("recusa origem, formato, tamanho e excesso de cópias novas", async () => {
   assert.equal((await pede(e, "guardar", { id, prova, base: 0, dados: "1.0." + "A".repeat(1_500_000) }))[0], 413);
   assert.equal((await pede(e, "guardar", { id, prova, base: 0, dados }))[0], 200); assert.equal((await pede(e, "guardar", { id: "d".repeat(32), prova, base: 0, dados }))[0], 503);
 });
+
+test("/up diz que está de pé, sem origem e sem segredo", async () => {
+  const r = await srv.fetch(new Request("https://pote.teste/up"), {});
+  assert.equal(r.status, 200); assert.equal(await r.text(), "ok");
+});

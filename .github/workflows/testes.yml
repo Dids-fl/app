@@ -1,0 +1,38 @@
+name: Testes
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "testes-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26 }
+      - name: Protótipo
+        working-directory: prototipo-pote-em-movimento
+        run: node --test fluxos.test.cjs cenarios.test.cjs
+      - name: Servidores
+        run: node --test servidor-nuvem/teste.test.mjs servidor-prato/teste.test.mjs
+      - name: App do Expo
+        working-directory: app-expo
+        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npx expo lint
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: docker compose up --build --detach --wait
+      - run: sh docker/fumaca.sh
+      - name: A cópia continua depois de reiniciar
+        run: |
+          docker compose restart nuvem && docker compose up --detach --wait
+          curl -fsS -X POST -H "Origin: http://127.0.0.1:8766" -d "{\"id\":\"$(printf 'a%.0s' $(seq 32))\",\"prova\":\"$(printf 'b%.0s' $(seq 64))\"}" http://127.0.0.1:8768/ler | grep -q QUJD
+      - if: failure()
+        run: docker compose logs
