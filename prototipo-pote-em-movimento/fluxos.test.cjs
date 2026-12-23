@@ -820,7 +820,7 @@ test("Planos · confirmação inclui preço, vigência e simulação", () => {
   a.clicar("plSel", { v: "basico" });
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTroca");
-  assert.match(modal(a), /por ano.*na renovação, em 14\/12\/2026/);
+  assert.match(modal(a), /por ano.*na renovação, em 14 de dezembro/);
   assert.match(modal(a), /Este protótipo não faz cobranças/);
   a.clicar("cancelar");
   assert.match(modal(a), /nada muda na loja de aplicativos/);
@@ -930,16 +930,16 @@ test("P1-02 · Termos listam o mínimo das sete atividades como as sessões", ()
 });
 test("P1-03 · troca de plano no teste grátis aponta o fim do teste e o anual renova em 12 meses", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000; S.ciclo = 'anual'");
-  igual(a, "renova()", "21/11/2027");
+  igual(a, "renova()", "21 de novembro de 2027");
   a.clicar("planos");
   a.clicar("plSel", { v: "basico" });
   a.clicar("plTroca");
-  assert.match(modal(a), /fim do teste grátis, em 21\/11\/2026/);
+  assert.match(modal(a), /fim do teste grátis, em 21 de novembro/);
   assert.doesNotMatch(modal(a), /14\/12\/2026/);
   const b = novo("S.testeAte = Date.now() + 7 * 86400000");
-  igual(b, "renova()", "21/12/2026");
+  igual(b, "renova()", "21 de dezembro");
   const c = novo("S.ciclo = 'anual'");
-  igual(c, "renova()", "14/11/2027");
+  igual(c, "renova()", "14 de novembro de 2027");
 });
 test("P1-04 · registrar treino feito em até 3 toques conta na meta sem mexer no pote", () => {
   const a = novo();
@@ -1139,7 +1139,7 @@ test("Progresso · esta semana por atividade em linhas, como as últimas semanas
   const a = novo();
   a.clicar("ir", { v: "progresso" });
   const t = texto(a);
-  assert.match(t, /Esta semana por atividade/);
+  assert.match(t, /Por atividade/);
   assert.match(t, /class="gb mes ativ"/);
   assert.match(t, /role="listitem" aria-label="Academia: 0 de 1"/);
   assert.doesNotMatch(t, /class="visg"|<svg class="bar"/);
@@ -1198,7 +1198,7 @@ test("Já treinei essa atividade · abre a aba com seus treinos, recomendados e 
   a.clicar("treinei", { v: "academia" });
   igual(a, "S.tela", "treinei");
   const t = texto(a);
-  assert.match(t, /Qual treino você fez\?/);
+  assert.match(t, /O que você fez\?/);
   assert.match(t, /<h2 class="sech">Seus treinos<\/h2>/);
   assert.match(t, /<h2 class="sech">Recomendados<\/h2>/);
   assert.match(t, /Montar treino avulso/);
@@ -1271,7 +1271,7 @@ test("Compromisso · dias fora da disponibilidade ficam apagados e não abrem em
   a.clicar("semOpen");
   const t = texto(a);
   assert.match(t, /Dias disponíveis/);
-  for (const d of ["Terça", "Quinta", "Sexta", "Domingo"]) assert.match(t, new RegExp(`aria-label="${d}, fora dos seus dias"><button class="sdh" disabled>`), d);
+  for (const d of ["Terça-feira", "Quinta-feira", "Sexta-feira", "Domingo"]) assert.match(t, new RegExp(`aria-label="${d}, fora dos seus dias"><button class="sdh" disabled>`), d);
   a.clicar("semDia", { i: "1" });
   igual(a, "T.semDia", null);
   a.clicar("semTog", { d: "1", v: "corrida" });
@@ -1283,7 +1283,7 @@ test("Compromisso · dias fora da disponibilidade ficam apagados e não abrem em
   a.clicar("semCancel");
   igual(a, "S.disp.join()", "0,2,5");
   a.clicar("tDias", { v: "t-academia" });
-  assert.match(modal(a), /aria-label="terça, fora dos seus dias"/i);
+  assert.match(modal(a), /aria-label="terça-feira, fora dos seus dias"/i);
   a.clicar("tdTog", { v: "1" });
   igual(a, "T.td.includes(1)", false);
 });
@@ -1402,7 +1402,7 @@ test("Dias por mês · Minha semana trava os dias; no começo do mês o app perg
   assert.match(texto(a), /Valem para o mês todo/);
   assert.match(texto(a), /class="dias d4 trava"/);
   a.clicar("simMes");
-  assert.match(texto(a), /Seus dias deste mês/);
+  assert.match(texto(a), /Dias do mês/);
   igual(a, "document.querySelector('nav').hidden", true);
   a.clicar("mesDisp", { v: "1" });
   a.clicar("mesOk");
@@ -1427,7 +1427,7 @@ test("Treino perdido · pop-up com os treinos combinados que passaram, uma vez s
   igual(a, "dlg.open", true);
   assert.match(modal(a), /Treino perdido/);
   assert.match(modal(a), /Academia/);
-  assert.match(modal(a), /Segunda, 09\/11/);
+  assert.match(modal(a), /Segunda-feira, 9 de novembro/);
   assert.doesNotMatch(modal(a), /Quarta/);
   assert.match(modal(a), /nem para o pote/);
   a.rodar("dlg.close(); desenhar(true)");
@@ -1470,7 +1470,7 @@ test("Histórico · lista todos os treinos por dia, com o que valeu, e filtra po
   const t = texto(a);
   assert.match(t, /3 treinos/);
   assert.match(t, /2 contaram para a meta/);
-  assert.match(t, /Sábado, 14\/11/);
+  assert.match(t, /class="hdia">Hoje</);
   assert.match(t, /\+R\$\s?0,67/);
   assert.equal((t.match(/>Não contou</g) || []).length, 1);
   assert.doesNotMatch(t, /Fora do dia|Registrado depois/);
@@ -1492,7 +1492,7 @@ test("Histórico · conta de exemplo mostra os treinos antigos aos poucos", () =
   assert.match(texto(b), /data-a="histMais"/);
   b.clicar("histMais");
   assert.equal((texto(b).match(/class="hit"/g) || []).length, 40);
-  assert.match(texto(b), /Sexta, 13\/11/);
+  assert.match(texto(b), /class="hdia">Ontem</);
 });
 test("Progresso · resumo da semana no topo, três abas e a Liga no Impacto", () => {
   const a = novo("S.cadastro = '2026-11-09'; S.testeAte = null; S.plano = 'pro'");
@@ -1501,10 +1501,10 @@ test("Progresso · resumo da semana no topo, três abas e a Liga no Impacto", ()
   a.clicar("ir", { v: "progresso" });
   const t = texto(a);
   assert.match(t, /class="card rsem"/);
-  assert.match(t, /aria-label="segunda: perdido"/);
-  assert.match(t, /aria-label="quarta: feito"/);
+  assert.match(t, /aria-label="segunda-feira: perdido"/);
+  assert.match(t, /aria-label="quarta-feira: feito"/);
   assert.match(t, /aria-label="sábado: hoje"/);
-  assert.match(t, /aria-label="terça: sem treino"/);
+  assert.match(t, /aria-label="terça-feira: sem treino"/);
   assert.equal((t.match(/data-k="progresso"/g) || []).length, 3);
   assert.doesNotMatch(t, /data-v="liga"/);
   a.clicar("ir", { v: "impacto" });
@@ -1881,7 +1881,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   a.clicar("ir", { v: "perfil" });
   const t = texto(a);
   assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>[^]*Minha evolução[^]*<hr class="evol-divisor">\s*<div class="painel">/);
-  for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "mais", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
+  for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "saude", "tema", "tom", "conta", "copia", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
   assert.ok(t.includes(`<b>${a.rodar("brl(pote())")}</b><small>No pote em novembro`));
   a.clicar("psAbre", { v: "impacto" });
   assert.match(texto(a), /<h1 tabindex="-1">Impacto<\/h1>[\s\S]*data-k="impacto" data-v="pote" aria-pressed="true"[\s\S]*Certificado de novembro/);
@@ -1890,8 +1890,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   assert.match(texto(a), /data-k="impacto" data-v="liga" aria-pressed="true"/);
   a.clicar("psVolta");
   assert.equal(a.rodar("T.ps"), null);
-  a.clicar("psAbre", { v: "mais" });
-  assert.match(texto(a), /Minha semana[\s\S]*Tom do porquinho[\s\S]*Aparência[\s\S]*Dados de saúde/);
+  assert.match(texto(a), /<h2>Treino<\/h2>[\s\S]*Minha semana[\s\S]*Dados de saúde[\s\S]*<h2>Aplicativo<\/h2>[\s\S]*Aparência[\s\S]*Tom do porquinho[\s\S]*<h2>Conta<\/h2>/);
   a.clicar("psAbre", { v: "priv" });
   assert.match(texto(a), /Política de privacidade[\s\S]*Exportar meus dados[\s\S]*Excluir conta e dados/);
   a.clicar("ir", { v: "inicio" });
@@ -2036,7 +2035,7 @@ test("Perfil · Ano a ano agrupa as medidas e mantém o ano sem registros no eix
   a.clicar("ir", { v: "perfil" });
   a.clicar("evolAtiv", { v: "bike" });
   a.clicar("evolVisao", { v: "anual" });
-  assert.match(texto(a), /Ano a ano[^]*Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
+  assert.match(texto(a), />Ano<[^]*Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
   assert.doesNotMatch(texto(a), /data-v="sessoes"|2025: 0/);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /Distância total por ano[^]*2024: 5,00 km[^]*2026: 8,00 km/);
@@ -2679,7 +2678,7 @@ test("Calendário · conta própria usa o dia do aparelho; exemplo e demonstraç
   a.rodar("S.tela = 'inicio'; desenhar(true)");
   assert.match(texto(a), /Hoje · terça/);
   a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
-  assert.match(texto(a), /Dezembro/); assert.match(texto(a), /Soma final em 27\/12[^]*A Pote doa em 31\/12/);
+  assert.match(texto(a), /Dezembro/); assert.match(texto(a), /Soma final em 27 de dezembro[^]*A Pote doa em 31 de dezembro/);
   assert.doesNotMatch(texto(a), /[Nn]ovembro|undefined|NaN/);
   for (const q of ["?demo=exemplo", "?demo=cadastro", "?hoje=5"]) igual(abrirApp(aparelhoEm(meioDia(2026, 12, 22)), q), "DATA_CENARIO", "14/11/2026");
 });
@@ -2737,7 +2736,7 @@ test("Calendário · mês novo: pote recomeça, valor anterior continua à vista
   treinar(a); const saldo = a.rodar("brl(pote())");
   a = vaiPara(ap, meioDia(2026, 12, 28));   // semana que termina em 03/01
   igual(a, "MES_N", "janeiro"); igual(a, "pote()", 0); igual(a, "metaSem()", 5); igual(a, "precisaDiasMes()", true);
-  assert.match(texto(a), /Seus dias deste mês/);
+  assert.match(texto(a), /Dias do mês/);
   a.clicar("mesOk"); igual(a, "precisaDiasMes()", false);
   a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
   assert.match(texto(a), /Meses anteriores[^]*Dezembro[^]*2026/); assert.ok(texto(a).includes(saldo));
@@ -2762,13 +2761,13 @@ test("Calendário · treino que passa da meia-noite conta no dia em que começou
 
 test("Calendário · teste grátis, renovação, troca e cancelamento seguem as datas", () => {
   let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.testeAte = Date.now() + 7 * 86400000; S.troca = { plano: 'basico', ciclo: 'mensal' }");
-  igual(a, "fimTeste()", "08/12/2026"); igual(a, "renova()", "08/01/2027");
-  a = vaiPara(ap, meioDia(2026, 12, 7)); igual(a, "S.plano", "pro"); igual(a, "fimTeste()", "08/12/2026");
-  a = vaiPara(ap, meioDia(2026, 12, 9)); igual(a, "emTeste()", false); igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "08/01/2027");
-  a = vaiPara(ap, meioDia(2027, 1, 9)); igual(a, "renova()", "08/02/2027");
-  a.clicar("cancelOk"); a.rodar("salvar()"); assert.match(a.rodar("acessoTx()"), /continua até 08\/02\/2027/);
-  a = vaiPara(ap, meioDia(2027, 3, 1)); assert.match(a.rodar("acessoTx()"), /terminou em 08\/02\/2027/);
-  a.clicar("reativar"); a.clicar("reativarOk"); igual(a, "renova()", "01/04/2027");
+  igual(a, "fimTeste()", "8 de dezembro"); igual(a, "renova()", "8 de janeiro de 2027");
+  a = vaiPara(ap, meioDia(2026, 12, 7)); igual(a, "S.plano", "pro"); igual(a, "fimTeste()", "8 de dezembro");
+  a = vaiPara(ap, meioDia(2026, 12, 9)); igual(a, "emTeste()", false); igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "8 de janeiro de 2027");
+  a = vaiPara(ap, meioDia(2027, 1, 9)); igual(a, "renova()", "8 de fevereiro");
+  a.clicar("cancelOk"); a.rodar("salvar()"); assert.match(a.rodar("acessoTx()"), /continua até 8 de fevereiro/);
+  a = vaiPara(ap, meioDia(2027, 3, 1)); assert.match(a.rodar("acessoTx()"), /terminou em 8 de fevereiro/);
+  a.clicar("reativar"); a.clicar("reativarOk"); igual(a, "renova()", "1º de abril");
 });
 
 test("Calendário · conta criada no dia fixo passa para o dia real do cadastro", () => {
@@ -2823,7 +2822,7 @@ test("Cancelamento · enquanto o acesso pago vale, o pote continua enchendo", ()
 test("Cancelamento · depois do fim, o treino conta para a meta e a sequência, sem valor no pote", () => {
   let [a, ap] = cancelada();
   a = vaiPara(ap, meioDia(2027, 1, 5)); igual(a, "semAcesso()", true); igual(a, "proxValor()", 0);
-  assert.match(texto(a), /O pote está parado[^]*terminou em 01\/01\/2027[^]*data-a="reativar"/);
+  assert.match(texto(a), /O pote está parado[^]*terminou em 1º de janeiro[^]*data-a="reativar"/);
   assert.match(a.rodar('registraTreino("A", "gym", S.ong)'), /O pote está parado até você reativar/);
   a.rodar("desenhar(true); salvar()");
   igual(a, "pote()", 0); igual(a, "nivelPote()", 0); igual(a, "semN()", 1); igual(a, "lancs().length", 0);
@@ -2831,13 +2830,13 @@ test("Cancelamento · depois do fim, o treino conta para a meta e a sequência, 
   assert.match(a.rodar("histMotivo(historico()[0])"), /Plano encerrado/);
   a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
   assert.match(texto(a), /O pote está parado/); assert.match(texto(a), /ao reativar/); assert.match(texto(a), /Meses anteriores/);
-  a.rodar("T.ps = 'plano'; desenhar(true)"); assert.match(texto(a), /terminou em 01\/01\/2027/); assert.match(texto(a), /Reativar o plano/);
+  a.rodar("T.ps = 'plano'; desenhar(true)"); assert.match(texto(a), /terminou em 1º de janeiro/); assert.match(texto(a), /Reativar o plano/);
 });
 test("Cancelamento · reativar confirma o preço, renova a partir de hoje e o pote volta", () => {
   let [a, ap] = cancelada();
   a = vaiPara(ap, meioDia(2027, 1, 5)); treinar(a);
   a.clicar("reativar"); assert.match(modal(a), /29,90[^]*a partir de hoje/); igual(a, "semAcesso()", true);
-  a.clicar("reativarOk"); igual(a, "semAcesso()", false); igual(a, "renova()", "05/02/2027");
+  a.clicar("reativarOk"); igual(a, "semAcesso()", false); igual(a, "renova()", "5 de fevereiro");
   igual(a, "pote()", 0);   // o treino feito sem plano não ganha valor depois
   a = vaiPara(ap, meioDia(2027, 1, 6)); treinar(a); igual(a, "lancs().length", 1); assert.ok(a.rodar("pote()") > 0);
 });
@@ -2845,7 +2844,7 @@ test("Cancelamento · troca agendada entra ao reativar, e escolher outro plano t
   let [a, ap] = cancelada("S.troca = { plano: 'basico', ciclo: 'mensal' };");
   a = vaiPara(ap, meioDia(2027, 1, 5)); igual(a, "S.plano", "pro");
   a.clicar("reativar"); assert.match(modal(a), /Básico mensal[^]*19,90/); a.clicar("reativarOk");
-  igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "05/02/2027");
+  igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "5 de fevereiro");
   [a, ap] = cancelada(); a = vaiPara(ap, meioDia(2027, 1, 5));
   a.clicar("planos"); a.clicar("plSel", { v: "solidario" }); a.clicar("plTroca"); assert.match(modal(a), /39,90[^]*a partir de hoje/);
   a.clicar("plTrocaOk"); igual(a, "S.plano", "solidario"); igual(a, "semAcesso()", false); igual(a, "S.cancel", false);
@@ -3152,4 +3151,12 @@ test("Início · quem já treinou vê três cartões de relance; quem não trein
   assert.doesNotMatch(texto(a), /prontos para começar/);
   a.clicar("relSem");
   assert.equal(a.rodar("S.sub.progresso"), "semana");
+});
+
+test("Datas · como se fala: hoje, ontem, dia da semana e, depois, a data", () => {
+  const a = novo();
+  igual(a, 'diaHumano(DATA_TREINO_ISO)', "Hoje"); igual(a, 'diaHumano(isoMais(DATA_TREINO_ISO, -1))', "Ontem");
+  assert.match(a.rodar('diaHumano(isoMais(DATA_TREINO_ISO, -3))'), /^[A-Zç][a-zç]+(-feira)?$|^Sábado$/);
+  assert.match(a.rodar('diaHumano(isoMais(DATA_TREINO_ISO, -20))'), /, \d+º? de [a-zç]+$/);
+  igual(a, 'dataLonga(DATA_TREINO_ISO.slice(0, 4) + "-02-01")', "1º de fevereiro"); igual(a, 'dataLonga("2019-02-03")', "3 de fevereiro de 2019");
 });
