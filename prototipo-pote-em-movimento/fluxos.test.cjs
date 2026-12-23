@@ -36,6 +36,7 @@ function novaSemana(a, metas = "{g:1,r:0,x:{bike:1,pilates:1}}") {
 
 test("Cadastro · menor de idade é bloqueado e pode corrigir a resposta", () => {
   const a = abrirApp();
+  a.rodar("S.contaIniciada = true; S.q.i = passos().indexOf('idade'); desenhar(true)");
   a.clicar("qOp", { v: "menor" });
   a.clicar("qNext");
   assert.match(texto(a), /para maiores de 18 anos/);
@@ -749,7 +750,7 @@ test("Demonstração · abrir e sair preserva ficha pessoal e separa o inventár
 
 test("Cadastro · recusar apaga a escolha temporária, inclusive após recarregar", () => {
   let a = abrirApp();
-  a.rodar("S.q.i = 4");
+  a.rodar("S.contaIniciada = true; S.q.i = passos().indexOf('lim')");
   a.clicar("qLim", { v: "ombro" });
   igual(a, "S.q.lim.join()", "ombro");
   igual(a, "JSON.parse(localStorage.getItem(KEY)).q.lim.length", 0);
@@ -763,7 +764,7 @@ test("Cadastro · recusar apaga a escolha temporária, inclusive após recarrega
 
 test("Cadastro · saneia rascunho antigo e mantém apenas a escolha autorizada", () => {
   let a = abrirApp();
-  a.rodar('S.q.i = 4; S.q.lim = ["lombar"]; localStorage.setItem(KEY, JSON.stringify(S));');
+  a.rodar('S.q.i = 4; delete S.q.v; S.q.lim = ["lombar"]; localStorage.setItem(KEY, JSON.stringify(S));');
   a = a.recarregar();
   igual(a, "JSON.parse(localStorage.getItem(KEY)).q.lim.length", 0);
   a.clicar("qLim", { v: "joelho" });
@@ -773,7 +774,7 @@ test("Cadastro · saneia rascunho antigo e mantém apenas a escolha autorizada",
 
 test("Cadastro · preço recorrente acompanha plano e ciclo no rodapé do teste", () => {
   const a = abrirApp();
-  a.rodar("S.q.i = 6");
+  a.rodar("S.q.i = passos().indexOf('planos')");
   a.clicar("plSel", { v: "basico" });
   a.clicar("ciclo", { v: "anual" });
   assert.match(texto(a), /<b>Básico<\/b> · 7 dias grátis, depois R\$ 199,00 por ano/);
@@ -916,7 +917,7 @@ test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
   const a = novo();
   a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5]})');
   a.clicar("qMonta");
-  a.rodar("S.q.i = passos().length - 1; desenhar(true)");
+  a.rodar("S.q.i = passos().indexOf('lemb'); S.q.semana = semSugere(S.q, S.q.disp.length ? S.q.disp : [5, 6]); desenhar(true)");
   assert.match(texto(a), /Semana de entrada/);
   assert.match(texto(a), /A partir de segunda, a meta é de 5 por semana/);
 });
@@ -2478,13 +2479,14 @@ test("Treino estilo musculação · recorde na hora, resumo ao finalizar e evolu
   a.clicar("exAdd");
   a.clicar("exPick", { v: a.rodar("exsDaAtiv('academia').find(x => !S.wk.lista.some(it => it.id === x.id)).id") });
   concluirFicha(a);
-  assert.match(modal(a), /<h2 id="dt">Treino concluído<\/h2>/);
-  assert.match(modal(a), /Duração[^]*Volume[^]*Séries/);
-  assert.match(modal(a), /1 recorde[^]*Leg press|1 recorde/);
-  assert.match(modal(a), /data-a="rotSalvar"/);
-  const tid = a.rodar("T.resumo.tid");
+  assert.equal(a.no("#dlg").open, false, "o resumo é uma tela, não uma janela");
+  assert.match(texto(a), /Treino concluído!<\/h1>/);
+  assert.match(texto(a), /Volume[^]*Tempo[^]*Séries/);
+  assert.match(texto(a), /1 recorde/);
+  assert.match(texto(a), /data-a="rotSalvar"/);
+  const tid = a.rodar("S.fimT.r.tid");
   a.clicar("rotSalvar");
-  igual(a, `S.treinos.find(t => t.id === ${JSON.stringify(tid)}).l.length`, a.rodar("T.resumo.lista.length"));
+  igual(a, `S.treinos.find(t => t.id === ${JSON.stringify(tid)}).l.length`, a.rodar("S.fimT.r.lista.length"));
   assert.ok(a.rodar("S.novos.at(-1).dur > 0"));
   igual(a, "S.cargas.leg.at(-1).length", 5);
 });
@@ -2604,7 +2606,7 @@ test("Salvar · a faixa aparece quando o aparelho não grava e some quando volta
 test("Lembretes · seguem o calendário real, na hora marcada", () => {
   const a = novo();   // relógio do teste: 14/11/2026, sábado
   agenda(a, [["bike"], [], [], [], [], ["bike"], []], { 0: { bike: "07:30" }, 5: { bike: "23:50" } });
-  const L = JSON.parse(a.rodar("JSON.stringify(lembretesLista().map(x => { const d = new Date(x.em); return [d.getDay(), d.getHours(), d.getMinutes(), x.titulo]; }))"));
+  const L = JSON.parse(a.rodar("JSON.stringify(lembretesLista().filter(x => x.k).map(x => { const d = new Date(x.em); return [d.getDay(), d.getHours(), d.getMinutes(), x.titulo]; }))"));
   assert.equal(L.length, 8);
   assert.deepEqual(L[0], [6, 23, 50, "Bicicleta às 23:50"]);
   assert.deepEqual(L[1], [1, 7, 30, "Bicicleta às 07:30"]);
@@ -2614,7 +2616,7 @@ test("Lembretes · seguem o calendário real, na hora marcada", () => {
 test("Lembretes · pausa, silêncio, treino feito e meta cumprida", () => {
   const a = novo();
   agenda(a, [["bike"], [], [], [], [], ["bike"], []], { 0: { bike: "07:30" }, 5: { bike: "23:50" } });
-  a.rodar("S.pausa = true"); igual(a, "lembretesLista().length", 0); a.rodar("S.pausa = false");
+  a.rodar("S.pausa = true"); igual(a, "lembretesLista().filter(x => x.k).length", 0); a.rodar("S.pausa = false");
   a.rodar("S.lemb = silencioSemanal()");
   igual(a, "lembretesLista()[0].em > S.lemb.silencioAte", true);
   a.rodar("S.lemb = {}; S.lembVisto = { hoje: { bike: diaReal() }, sem: {}, meta: null }");
@@ -2622,7 +2624,7 @@ test("Lembretes · pausa, silêncio, treino feito e meta cumprida", () => {
   // semana cumprida: volta na segunda, e não some para sempre
   a.rodar("S.lembVisto = { hoje: {}, sem: {}, meta: diaReal() }");
   igual(a, "new Date(lembretesLista()[0].em).getDay()", 1);
-  igual(a, "lembretesLista().length", 7);
+  igual(a, "lembretesLista().filter(x => x.k).length", 7);
 });
 
 test("Lembretes · a marca de feito guarda só o primeiro dia", () => {
@@ -2945,7 +2947,7 @@ test("GPS · a distância vem das posições, com o tempo de cada km", () => {
   igual(a, "cConta('corrida', tempoRun(), cDist('corrida', tempoRun()))", true);
   a.clicar("runFim"); a.clicar("runOk"); assert.equal(g.desligado, 1);
   const n = JSON.parse(a.rodar("JSON.stringify(S.novos.at(-1))")); perto(n.m, 2400, 6); assert.equal(n.gps, true); assert.ok(n.rota.length < 60);
-  assert.match(a.no("#dlg").innerHTML, /data-mapa="hfim"[^]*Km 1[^]*Km 2/);
+  assert.match(texto(a), /data-mapa="hfim"[^]*Km 1[^]*Km 2/);
   a.rodar("dlg.open = false; S.tela = 'progresso'; S.sub.progresso = 'hist'; desenhar(true)");
   a.clicar("histAb", { v: a.rodar("(h => h.data + '-' + h.o)(historico()[0])") });
   assert.match(texto(a), /Distância medida pelo GPS\.[^]*Ver no mapa/);
