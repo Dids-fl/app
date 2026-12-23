@@ -14,6 +14,8 @@ O documento completo da ideia (modelo de negócio, regras, pesquisa e decisões)
 | [`app-expo/`](app-expo/) | App do Expo: abre o protótipo no Expo Go, com a barra de abas nativa do celular. Como rodar em [`app-expo/README.md`](app-expo/README.md). |
 | [`prototipo-treino-doacao/`](prototipo-treino-doacao/) | Primeira versão do protótipo. Fica como histórico; a Minha Academia nasceu aqui. |
 | [`docs/ideia-do-app.md`](docs/ideia-do-app.md) | Documento da ideia, com o registro de cada mudança no protótipo. |
+| [`docs/regras-de-seguranca.md`](docs/regras-de-seguranca.md), [`regras-de-autenticacao.md`](docs/regras-de-autenticacao.md), [`regras-de-dados.md`](docs/regras-de-dados.md) | Regras do projeto, com o que já existe e o que falta. |
+| [`docs/mapa-de-ameacas.md`](docs/mapa-de-ameacas.md), [`checklist-de-lancamento.md`](docs/checklist-de-lancamento.md) | Riscos por prioridade e o que precisa estar pronto para lançar. |
 | [`Pote-Resumo-da-Auditoria-v1.3.0.md`](Pote-Resumo-da-Auditoria-v1.3.0.md) | Resumo da auditoria de 08/12/2026: 630 critérios de UX, visual, acessibilidade, ciência comportamental e salvaguardas, com a lista de problemas por prioridade. |
 | [`Pote-Matriz-de-Cobertura-Preenchida-v1.3.0.jsonl`](Pote-Matriz-de-Cobertura-Preenchida-v1.3.0.jsonl) | A matriz da auditoria, um critério por linha. |
 | [`referencias-design-de-produto.md`](referencias-design-de-produto.md) | Guia das principais referências de design de produto por área. |
