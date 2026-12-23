@@ -449,6 +449,17 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **23/12/2026 · Página protegida e testada:** a página publicada só carrega coisas de uma lista. O GitHub faz o cadastro inteiro no Chrome e no WebKit a cada envio.
 - **23/12/2026 · Materiais de lançamento:** roteiro do teste com pessoas, guia dos servidores, modelo para ONGs, perguntas ao advogado e ordem para contas e assinatura, em `docs/lancamento/`.
 - **23/12/2026 · Primeiro treino pronto, cadastro sem sobras e símbolo da ONG:** depois de estudar cinco vídeos de crítica a apps, o Início da conta nova passou a mostrar o treino recomendado pelas respostas do cadastro (por exemplo, Corpo todo A), com "Começar" em dia combinado ou "Usar este treino" nos outros dias. Meus treinos continua vazio até a pessoa tocar; ao tocar, o programa inteiro entra e os treinos se alternam nos dias combinados. "Escolher outro" abre direto os treinos recomendados. A lista do que falta para começar ficou logo abaixo. O Refazer agora também cria o Corpo todo B quando ele não existe. No cadastro, "O que treinar", "Quem você ajuda", "Montando seu plano" e "Salve seu plano" cabem inteiras num celular comum, sem rolar por poucos pontos (em celulares baixos ainda rolam). A etiqueta do pote mostra o símbolo da ONG escolhida: pata, tigela, peixe ou livro.
+- **23/12/2026 · Ideias de 113 vídeos:** depois de comparar os vídeos com o app, entraram:
+  - **Avisos:** o app explica o motivo antes de o celular pedir permissão, depois do primeiro treino ou perto do fim do teste. Quem recusa ainda liga em Editar dias.
+  - **Convite:** em Perfil e ao completar a semana, "Convidar um amigo" manda só um texto e o endereço, sem nome nem dado de treino. Não há prêmio. No lançamento, trocar `POTE_SITE` pela página das lojas.
+  - **Sem internet:** uma faixa avisa em qualquer tela que os treinos continuam salvos no aparelho.
+  - **Movimento:** o cartão tocado cresce até virar a tela nova, e uma moeda cai no pote ao escolher a ONG. Com reduzir movimento, nada disso se mexe.
+  - **Planos:** um recado curto da equipe Pote. O texto é rascunho e precisa da aprovação de quem assina.
+  - **Aba Treino:** só Iniciar treino fica em verde cheio; Fotografar máquina virou botão secundário.
+  - **Fontes:** Barlow Condensed e Caveat (licença OFL) ficam na pasta `fontes/`. O Google não recebe mais o IP de quem abre o app.
+  - **Foto do prato:** o servidor reserva a vaga no banco (D1) antes de chamar a IA, então envios juntos não passam do limite. Sem servidor de assinaturas, todos têm o limite do Básico.
+  - **iPad:** o app deixa de se declarar feito para iPad. Ele ainda abre lá, em tamanho de iPhone, e precisa ser testado.
+  - **Letra a 200%:** Progresso e Perfil não rolam mais para o lado em celular pequeno.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

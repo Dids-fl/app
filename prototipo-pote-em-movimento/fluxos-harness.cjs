@@ -128,4 +128,4 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   return { rodar, clicar, preencher, campoSerie, avancar, no, listas, recarregar: (busca = consulta) => abrirApp(dispositivo, busca) };
 }
 
-module.exports = { abrirApp, html, css, fonte };
+module.exports = { abrirApp, aparelho, html, css, fonte };

@@ -6,7 +6,7 @@ import { Platform } from "react-native";
    São notificações locais, sem servidor. A cada lista nova, as antigas saem e as novas entram. */
 
 export type Lembrete = { em: number; titulo: string; corpo: string };
-export type EstadoLembretes = "ok" | "negado" | "vazio" | "erro";
+export type EstadoLembretes = "ok" | "negado" | "perguntar" | "vazio" | "erro";
 
 const CANAL = "treinos";
 
@@ -19,7 +19,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
-async function permitido(pedir: boolean) {
+async function permitido(pedir: boolean): Promise<true | "negado" | "perguntar"> {
   // No Android 13+, o pedido de permissão só aparece depois que existe um canal.
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync(CANAL, {
@@ -30,8 +30,10 @@ async function permitido(pedir: boolean) {
   const vale = (p: Notifications.NotificationPermissionsStatus) =>
     p.granted || p.ios?.status === IosAuthorizationStatus.PROVISIONAL;
   const atual = await Notifications.getPermissionsAsync();
-  if (vale(atual) || !pedir || !atual.canAskAgain) return vale(atual);
-  return vale(await Notifications.requestPermissionsAsync());
+  if (vale(atual)) return true;
+  if (!atual.canAskAgain) return "negado";
+  if (!pedir) return "perguntar"; // a página explica o motivo antes de o celular pedir
+  return vale(await Notifications.requestPermissionsAsync()) || "negado";
 }
 
 let agendada: string | null = null; // lista que já está no celular
@@ -41,9 +43,10 @@ let fila: Promise<unknown> = Promise.resolve();
 async function agenda(lista: Lembrete[], pedir: boolean): Promise<EstadoLembretes> {
   const chave = JSON.stringify(lista);
   try {
-    if (!(await permitido(pedir && lista.length > 0))) {
+    const p = await permitido(pedir && lista.length > 0);
+    if (p !== true) {
       agendada = null;
-      return lista.length ? "negado" : "vazio";
+      return lista.length ? p : "vazio";
     }
     if (chave !== agendada) {
       agendada = null;
@@ -70,9 +73,9 @@ function naFila(tarefa: () => Promise<EstadoLembretes>) {
   return r;
 }
 
-export function agendaLembretes(lista: Lembrete[]) {
+export function agendaLembretes(lista: Lembrete[], pedir: boolean) {
   ultima = lista;
-  return naFila(() => agenda(lista, true));
+  return naFila(() => agenda(lista, pedir));
 }
 
 /* Ao voltar para o app, confere de novo a permissão, que pode ter mudado nos ajustes do celular. */

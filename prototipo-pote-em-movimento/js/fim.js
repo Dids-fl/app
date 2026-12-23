@@ -30,7 +30,7 @@ function fimTela() {
   if (st === "meta") { const s = seq(), n = metaSemAtual();
     return `<section class="auge">${confete()}<div class="augef">${FOGO}<b>${s}</b></div><h1 tabindex="-1">Semana completa!</h1>
       <p class="p2">${s === 1 ? "Sua sequência começou: 1 semana." : `${s} semanas seguidas cumprindo a meta.`}</p>
-      <div class="bolas" role="img" aria-label="${n} de ${n} treinos">${n <= 12 ? Array.from({ length: n }, (_, i) => `<i style="--d:${i * 70}ms">${I.check}</i>`).join("") : `<b>${n} de ${n} treinos</b>`}</div></section>${rod()}`; }
+      <div class="bolas" role="img" aria-label="${n} de ${n} treinos">${n <= 12 ? Array.from({ length: n }, (_, i) => `<i style="--d:${i * 70}ms">${I.check}</i>`).join("") : `<b>${n} de ${n} treinos</b>`}</div></section>${rod("Continuar", "fimProx", '<button class="btn b2 mt" data-a="convidar">Convidar um amigo</button>')}`; }
   if (st === "marco") return marcoTela(f, rod);
   if (st === "pote") return `<section class="auge pote">${confete()}<svg class="augep" viewBox="250 22 88 108" aria-hidden="true">${potinho(46, 46 * f.antes.nivel)}</svg><h1 tabindex="-1">Você encheu o pote!</h1>
       <p class="num din">${brl(pote())}</p><p class="p2">A Pote doa ${ONGS[S.ong].para} em ${diaDoacao()}. Os próximos treinos de ${MES_N} contam para a meta.</p></section>${rod()}`;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- de onde a página pode carregar coisas; o resto o navegador bloqueia. Ao publicar os servidores, some o endereço deles em connect-src -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/ https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/ https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1 https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4/ https://fastly.jsdelivr.net/npm/barcode-detector@3.2.6/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://tiles.openfreemap.org https://huggingface.co https://*.huggingface.co https://*.hf.co http://127.0.0.1:8767 http://127.0.0.1:8768; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/ https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1/ https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1 https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4/ https://fastly.jsdelivr.net/npm/barcode-detector@3.2.6/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://tiles.openfreemap.org https://huggingface.co https://*.huggingface.co https://*.hf.co http://127.0.0.1:8767 http://127.0.0.1:8768; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Pote · Cada treino enche o pote (protótipo)</title>
@@ -13,14 +13,14 @@
 <link rel="icon" href="icone/icone.svg" type="image/svg+xml">
 <link rel="icon" href="icone/icone-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="icone/icone-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script src="js/carga.js?v=138dcfde" data-app></script>
-<link rel="stylesheet" href="estilo.css?v=d2f4033c" data-app>
+<script src="js/carga.js?v=d0f13ba1" data-app></script>
+<link rel="stylesheet" href="estilo.css?v=aa04c55b" data-app>
 </head>
 <body>
 <div id="demo" role="group" aria-label="Controles da demonstração"></div>
 <div id="app">
   <div id="semsalvar" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/></svg><span>Este celular não está salvando. Libere espaço.</span><button data-a="tentaSalvar">Tentar de novo</button></div>
+<div id="semnet" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M2.500 9.500A14 14 0 0 1 7.500 6.400M11 5.300a14 14 0 0 1 10.500 4.200M6 13.200a9 9 0 0 1 4.500-2.300M15.500 11.600A9 9 0 0 1 18 13.200M9.300 16.700a4.200 4.200 0 0 1 5.400 0M12 20v.1"/></svg><span>Sem internet. Seus treinos ficam salvos aqui.</span></div>
 <header></header>
   <div class="cenario" id="cenario"></div>
   <main id="tela"></main>
@@ -38,19 +38,19 @@
 <script src="js/base.js?v=f9fe9df0" data-app></script>
 <script src="js/estado.js?v=a98eaf56" data-app></script>
 <script src="js/desenhos.js?v=73bf90b5" data-app></script>
-<script src="js/telas.js?v=6bef3803" data-app></script>
+<script src="js/telas.js?v=bd7cc45a" data-app></script>
 <script src="js/academia.js?v=2a0bbee0" data-app></script>
 <script src="js/percurso.js?v=a087c09c" data-app></script>
 <script src="js/progresso.js?v=52e2c6e7" data-app></script>
-<script src="js/perfil.js?v=f731c383" data-app></script>
-<script src="js/cadastro.js?v=37329873" data-app></script>
-<script src="js/fim.js?v=16b780e2" data-app></script>
+<script src="js/perfil.js?v=885562f0" data-app></script>
+<script src="js/cadastro.js?v=1a1bdea8" data-app></script>
+<script src="js/fim.js?v=abcd7897" data-app></script>
 <script src="js/exercicio.js?v=1a5514b5" data-app></script>
-<script src="js/calorias.js?v=d0708a4e" data-app></script>
-<script src="js/treinos.js?v=150190b0" data-app></script>
+<script src="js/calorias.js?v=d9f82a8c" data-app></script>
+<script src="js/treinos.js?v=621b66bc" data-app></script>
 <script src="js/semana.js?v=6b565a43" data-app></script>
-<script src="js/desenhar.js?v=7e9e6de4" data-app></script>
-<script src="js/acoes.js?v=b8a67549" data-app></script>
-<script src="js/inicio.js?v=2336e59a" data-app></script>
+<script src="js/desenhar.js?v=97a538fe" data-app></script>
+<script src="js/acoes.js?v=c86ee3dd" data-app></script>
+<script src="js/inicio.js?v=4511bba9" data-app></script>
 </body>
 </html>

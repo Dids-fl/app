@@ -13,7 +13,7 @@ const V = {
     <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
-    ${avisoCobranca() || potePara() || pedeMetas()}${falaPosTreino()}
+    ${avisoCobranca() || potePara() || pedeMetas() || pedeAvisos()}${falaPosTreino()}
     ${semTreinos() ? primeiroTreinoCard() : hojeCard()}${novato() ? `<section class="card mt" aria-label="Para começar">${comecoHtml()}</section>` : relance()}
     <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
     ${semanaLista()}`;

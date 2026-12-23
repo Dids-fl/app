@@ -70,7 +70,15 @@ async function botaoAnda(b, txt, faz) {
   try { ok = await faz(async () => { b.classList.add("cheio"); b.innerHTML = `<i aria-hidden="true"></i><span>${I.check}Pronto</span>`; if (b.isConnected) await new Promise(q => setTimeout(q, Math.max(0, 500 - (Date.now() - ini)) + 350)); }); return ok; }
   finally { if (b.isConnected) { b.classList.remove("anda", "cheio"); b.removeAttribute("aria-busy"); b.innerHTML = antes; } }
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && AC[b.dataset.a]) { AC[b.dataset.a](b.dataset, e, b); gravar(); } });
+/* o cartão tocado cresce até virar a tela nova. Só para entrar: voltar, trocar de aba e encerrar treino ficam como eram */
+const telaAtual = () => [S.tela, T.ps || "", !!S.wk, !!S.run].join();
+function cartaoCresce(cx, antes) {
+  const m = $("#tela"); if (!cx || dlg.open || S.q || telaAtual() === antes || fimAtivo()) return;
+  const r = m.getBoundingClientRect(), n = v => `${Math.max(0, Math.round(v))}px`;
+  m.animate([{ clipPath: `inset(${n(cx.top - r.top)} ${n(r.right - cx.right)} ${n(r.bottom - cx.bottom)} ${n(cx.left - r.left)} round 21px)`, opacity: .5 }, { opacity: 1, offset: .4 }, { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+const cartaoDe = b => calmo.matches || !$("#tela").animate || !b.closest("#tela") || /^Voltar/.test(b.getAttribute("aria-label") || "") ? null : (b.closest(".card,.hj,.pc,.lin") || b).getBoundingClientRect();
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled && AC[b.dataset.a]) { const cx = cartaoDe(b), antes = telaAtual(); AC[b.dataset.a](b.dataset, e, b); gravar(); cartaoCresce(cx, antes); } });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.id === "barra-codigo") { e.preventDefault(); AC.barraBuscar(); return; }
   const radio = e.target.closest?.('button[role="radio"]');

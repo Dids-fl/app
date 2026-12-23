@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "O Pote usa a localização durante corridas, caminhadas e pedaladas para medir a distância e desenhar o trajeto.",
         "NSCameraUsageDescription": "O Pote usa a câmera para fotografar aparelhos, pratos e códigos de barras.",

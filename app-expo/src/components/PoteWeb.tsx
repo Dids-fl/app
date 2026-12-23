@@ -5,7 +5,7 @@ import * as MediaLibrary from "expo-media-library/legacy";
 import { router, useFocusEffect } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
@@ -14,10 +14,10 @@ import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete 
 import { ABAS, DEV, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria, fotoRecente,
-     lembretes (lista para agendar), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
+     lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
      compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
    - respostas do app: window.poteGaleriaFoto(dataURL), window.poteFotoRecente(dataURL), window.poteLembretes(estado) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
@@ -106,7 +106,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -116,7 +116,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     true;`;
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -124,7 +124,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "tema") setTemaEscuro(!!m.escuro);
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
-    else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista));
+    else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista, m.pedir !== false));
+    else if (m.tipo === "convidar" && focada.current && m.texto) Share.share({ message: m.texto }).catch(() => {});
     else if (m.tipo === "compartilhar" && focada.current && m.img?.startsWith("data:image/png;base64,")) {
       const ok = await compartilhaImagem(m.img).catch(() => false);
       injeta(`window.poteCompartilhou && window.poteCompartilhou(${ok});`);

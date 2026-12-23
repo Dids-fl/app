@@ -1586,7 +1586,7 @@ test("Minha academia em destaque · cartão no Treino com foto e descrição; o 
   assert.match(t, /Conte aqui os aparelhos e exercícios que você viu na sua academia\. Assim o app recomenda exercícios feitos para você\./);
   assert.doesNotMatch(t, /Fotografe uma máquina/);
   // os botões ficam no cartão, todos com a mesma cor (class="btn ic"); sem reconhecimento de voz, só os dois primeiros
-  assert.match(t, /<div class="acbot mt2"><button class="btn ic" data-a="acFoto">[\s\S]*?Fotografar máquina<\/button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto<\/button><\/div><\/section>/);
+  assert.match(t, /<div class="acbot mt2"><button class="btn b2 ic" data-a="acFoto">[\s\S]*?Fotografar máquina<\/button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto<\/button><\/div><\/section>/);
   assert.equal((t.match(/data-a="qualAbre"/g) || []).length, 1);
   a.rodar("ACAD.list.push({ id: 'eqT', nome: 'Leg press da academia', idEquipamento: 'leg45', exercicios: POTE_EQ.porId.leg45.exercicios.slice(), thumb: null, atualizado: 1 }); desenhar(true)");
   assert.match(texto(a), /data-a="acVer" data-v="eqT"[\s\S]*Leg press da academia<\/b><small>Leg press 45°/);

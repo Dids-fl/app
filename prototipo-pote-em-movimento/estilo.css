@@ -1,3 +1,7 @@
+/* letras do recibo e da lousa, dentro do app: o Google não recebe o IP de ninguém. Licença OFL, em fontes/ */
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url("fontes/barlow-condensed-700.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url("fontes/barlow-condensed-800.woff2") format("woff2")}
+@font-face{font-family:"Caveat";font-weight:600 700;font-display:swap;src:url("fontes/caveat.woff2") format("woff2")}
 /* paleta v2 (09/12/2026): grafite, verde-cítrico na ação, ciano nos dados. O escuro é o padrão; o Perfil ou a barra de demonstração podem trocar */
 :root{
   /* ---- escalas de cor: 100 é o mais claro, 900 o mais escuro; e1 a e4 são fundos escuros do tema escuro. Os tokens abaixo só apontam para elas ---- */
@@ -1140,6 +1144,17 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 #semsalvar{display:flex;align-items:center;gap:var(--e2);flex:none;padding:var(--e2) var(--e4);padding-top:calc(var(--e2) + env(safe-area-inset-top));background:var(--erro-fundo);color:var(--txt);font-size:var(--t-s);line-height:1.25}
 #semsalvar[hidden]{display:none}#semsalvar svg{flex:none;width:22px;height:22px;color:var(--erro)}#semsalvar span{flex:1;min-width:0}
 #semsalvar button{flex:none;min-height:48px;padding:0 var(--e3);border-radius:var(--r-medio);background:var(--fill);font-weight:var(--p-medio)}
+/* faixa de sem internet: avisa sem assustar, porque o treino continua funcionando */
+#semnet{display:flex;align-items:center;gap:var(--e2);flex:none;padding:var(--e2) var(--e4);padding-top:calc(var(--e2) + env(safe-area-inset-top));background:var(--sup);color:var(--txt);font-size:var(--t-s);line-height:1.25}
+#semnet[hidden]{display:none}#semnet svg{flex:none;width:22px;height:22px}
+/* escolher a ONG: a moeda cai no pote */
+.ongp{display:flex;align-items:center;gap:var(--e3)}.ongp p{flex:1;min-width:0}.ongp svg{flex:none;width:64px;height:90px;overflow:visible}
+.ongp .mq{opacity:0;animation:caiong .8s var(--curva) .1s}@keyframes caiong{0%{transform:translateY(-22px);opacity:0}30%,75%{opacity:1}100%{transform:translateY(11px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ongp .mq{animation:none}}
+/* letra gigante em celular pequeno: nada passa da borda */
+@media (max-width:374px){.grande .gb.mes .lin{grid-template-columns:minmax(0,1fr) auto}.grande .gb.mes .lin>:nth-child(2){grid-row:2;grid-column:1/-1}.grande .gb.mes .lin>*{min-width:0;overflow-wrap:anywhere}}
+.grande .rdias{gap:2px;font-size:min(var(--t-xs),4.6vw)}.grande .rdias span{width:min(34px,100%);font-size:min(var(--t-m),4.4vw)}
+.grande .grp .lin{flex-wrap:wrap}.grande .grp .lin .cx{white-space:normal;overflow-wrap:anywhere;flex-basis:60%}.grande .grp .lin .v2{white-space:normal;text-align:left}.grande .pc small,.grande .pc b{overflow-wrap:anywhere}
 /* descrever comida: mesmo bloco de Fotografar, com dois botões */
 .calfoto.dois>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* ==== 22/12/2026: cadastro, planos e fim de treino ==== */

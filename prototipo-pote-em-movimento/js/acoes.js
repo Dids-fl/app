@@ -412,6 +412,8 @@ const AC = {
   fechar() { dlg.close(); },
   tentaSalvar() { toast(salvar() ? "Salvo" : "Ainda não deu para salvar"); },
   lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },
+  lembPede() { S.lembPediu = true; avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: true }, true); desenhar(); },
+  lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar em Editar dias"); },
   porco() {
     const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
     reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);
@@ -674,6 +676,13 @@ const AC = {
     const repasse = REPASSES_EXEMPLO[d.k]?.find(r => r.mes === d.v && r.data);
     if (!repasse) return;
     abrir(`Comprovante de ${repasse.mes.toLowerCase()}`, `<p class="mt">A Pote doou <b>${brlRepasse(repasse.valor)}</b> ${ONGS[d.k].para}, em ${repasse.data}.</p><p class="s p2 mt">Comprovante de exemplo.</p>${FECHAR}`);
+  },
+  /* convite: só um texto e o endereço do app. Sem lista de contatos e sem dado de treino */
+  async convidar() {
+    const url = POTE_SITE, tx = "Estou treinando com o Pote: cada treino meu soma numa doação para uma ONG. Treina comigo?";
+    if (window.poteNativo?.convida) return avisaApp({ tipo: "convidar", texto: `${tx} ${url}` }, true);
+    if (navigator.share) try { return await navigator.share({ title: "Pote", text: tx, url }); } catch (e) { if (e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(`${tx} ${url}`); toast("Convite copiado"); } catch (e) { abrir("Convidar um amigo", `<p class="mt">${tx}</p><p class="mt" style="overflow-wrap:anywhere"><b>${url}</b></p>${FECHAR}`); }
   },
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
@@ -1489,7 +1498,7 @@ const AC = {
     AC.qNext();
   },
   qLimOutra() { const q = S.q; if (q.limOutra === undefined) q.limOutra = ""; else delete q.limOutra; q.limOk = false; desenhar(); if (q.limOutra !== undefined) $("#qlimo")?.focus(); },
-  qOng(d) { S.q.ong = d.v; desenhar(); },
+  qOng(d) { S.q.ong = d.v; vibrar(12); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
     const q = S.q, anterior = q.i;

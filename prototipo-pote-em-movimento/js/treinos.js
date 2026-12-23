@@ -6,7 +6,7 @@ function acDestaque() {
   return `<section class="card acdest mt2" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia</h2>${n ? `<button class="lk" data-a="acOpen">Ver ${n > 3 ? `todos (${n})` : "inventário"}</button>` : ""}</div>
     <p class="s p2 acdesc">Conte aqui os aparelhos e exercícios que você viu na sua academia. Assim o app recomenda exercícios feitos para você.</p>
     ${n ? `<div class="acdl">${L.slice(0, 3).map(it).join("")}</div>` : ""}
-    <div class="acbot mt2"><button class="btn ic" data-a="acFoto">${I.camera}Fotografar máquina</button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>${qualVozOk() ? `<button class="btn b2 ic" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : ""}</div></section>`;
+    <div class="acbot mt2"><button class="btn b2 ic" data-a="acFoto">${I.camera}Fotografar máquina</button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>${qualVozOk() ? `<button class="btn b2 ic" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : ""}</div></section>`;
 }
 /* ---------- "Qual é?": a pessoa descreve um exercício ou aparelho (texto ou voz) e o app mostra os 5 mais prováveis.
    Tudo no aparelho: as palavras viram marcas (músculo, equipamento, movimento) e cada item da base soma pontos pelas marcas que tem ---------- */

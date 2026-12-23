@@ -79,7 +79,7 @@ function salvaMetaProx(metas) {
    no máximo 60 avisos (o iPhone guarda 64), renovados a cada abertura do app. */
 const LEMB_NATIVO = !!window.poteNativo?.lembretes, LEMB_DIAS = 28, LEMB_MAX = 60;
 let lembPerm = "";
-window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!window.poteInativo && ["semana", "perfil"].includes(S.tela)) desenhar(); };
+window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!window.poteInativo && ["inicio", "semana", "perfil"].includes(S.tela)) desenhar(); };
 /* dia real em que o treino foi visto como feito ou a meta como cumprida: vale para aquele dia ou até a segunda seguinte */
 function lembMarcas() {
   const hoje = DATA_TREINO_ISO, v = S.lembVisto || {}, plano = [...new Set(Object.values(semPlano()).flat())];
@@ -110,6 +110,13 @@ function avisoCobranca() {
   return `<div class="nota mt cobra" role="note"><p>${I.relogio}<span><b>${teste ? `Seu teste grátis acaba ${quando}` : S.cancel ? `Seu plano termina ${quando}` : `Seu plano renova ${quando}`}.</b> ${S.cancel ? "A renovação está cancelada: nada será cobrado." : `Cobrança de ${precoCobranca()} em ${dataLonga(iso)}.`}</span></p>
     <div class="duas"><button class="btn b2 pq" data-a="cobPlano">Ver plano</button><button class="btn b2 pq" data-a="cobOk" data-v="${iso}">Entendi</button></div></div>`;
 }
+/* o celular só deixa perguntar uma vez: o app explica o motivo antes, depois do primeiro treino ou perto do fim do teste */
+function pedeAvisos() {
+  if (!LEMB_NATIVO || modoDemo || lembPerm !== "perguntar" || S.lembPediu || !S.ob) return "";
+  if (!S.novos.length && !(emTeste() && diasAte(fimTesteIso()) <= AVISO_DIAS + 2)) return "";
+  return `<div class="nota mt cobra" role="note"><p>${I.relogio}<span><b>Quer que a gente avise?</b> Na hora do seu treino e 2 dias antes de qualquer cobrança.</span></p>
+    <div class="duas"><button class="btn b2 pq" data-a="lembDepois">Agora não</button><button class="btn b2 pq" data-a="lembPede">Quero avisos</button></div></div>`;
+}
 function lembretesLista(c = S) {
   const cob = c === S ? avisosCobranca() : [];
   if (!S.ob || S.pausa) return cob;
@@ -130,7 +137,8 @@ function lembretesLista(c = S) {
 }
 const lembAviso = c => !nAl(c) ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alarmes tocam no app do celular.</p>'
   : modoDemo ? '<p class="s p2 mt">Na demonstração, os alarmes não tocam.</p>'
-  : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>` : "";
+  : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>`
+  : lembPerm === "perguntar" ? `<div class="nota mt">${I.info} Para os alarmes tocarem, ligue as notificações. <button class="lk" data-a="lembPede">Ligar avisos</button></div>` : "";
 /* próximo alarme da semana, ou por que nenhum vai tocar */
 const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && semN() < metaSemAtual();
 function alMotivo(c = S) {
@@ -420,6 +428,7 @@ function evolucaoTela() {
       : vazioHtml("Ainda sem treinos para comparar", "Sua evolução aparece aqui depois dos primeiros treinos.", BT_TREINAR)}</div>`}
   </section>`;
 }
+const POTE_SITE = "https://dids-fl.github.io/app/prototipo-pote-em-movimento/";   // trocar pela página das lojas no lançamento
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano];
   const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
@@ -468,7 +477,7 @@ function perfil() {
     ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
   </div>
   ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
-  ${grupo("Aplicativo", lin("tema", temaL) + lin("tom", tomL))}
+  ${grupo("Aplicativo", lin("tema", temaL) + lin("tom", tomL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
   ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`)}`;
 }
 const IC_PLANO = ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>');

@@ -67,6 +67,7 @@ function planosHtml(ctx) {
       <li>${I.check}<span><b>Hoje</b> Tudo liberado, sem pagar nada. Os treinos contam para a meta, e o pote só enche depois do teste.</span></li>
       <li>${I.relogio}<span><b>${cap(dataLonga(isoMais(fimT, -AVISO_DIAS)))}.</b> Avisamos que faltam 2 dias.</span></li>
       <li>${I.estrela}<span><b>${cap(dataLonga(fimT))}.</b> Primeira cobrança, de ${preco}. Cancele antes e não paga nada.</span></li></ol></section>` : ""}
+    ${ob ? `<section class="resumo" aria-labelledby="pleq"><h2 id="pleq">Da equipe Pote</h2><p>Continuar treinando é mais difícil do que começar. Por isso, aqui, cada treino seu também ajuda alguém.</p><p class="mt">Se o Pote não servir para você, cancele no teste e não paga nada.</p></section>` : ""}
     ${duvidasHtml(x, ci)}
     <p class="s mt2">${valorTx(x, meta, ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
       <p class="s p2 mt" style="text-align:center">Versão de teste: nada é cobrado.</p>
@@ -256,7 +257,8 @@ function questionario() {
       <button class="op" aria-pressed="${q.limOutra !== undefined}" data-a="qLimOutra"><span class="mk">${q.limOutra !== undefined ? I.caixaOk : I.caixa}</span><span class="tx">Outra</span></button>
       ${q.limOutra !== undefined ? `<input id="qlimo" class="campo mt" data-f="qLimOutra" aria-label="Qual limitação?" value="${esc(q.limOutra)}" placeholder="Ex.: punho, tornozelo" autocomplete="off" enterkeyhint="done">` : ""}</div>
     ${tem ? '<div class="qrod"><button class="btn" data-a="qLimPede">Continuar</button></div>' : rod("Nenhuma")}`; }
-  if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1><p class="p2 mt">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
+  if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1><div class="ongp mt"><p class="p2">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
+    <svg viewBox="256 22 76 106" aria-hidden="true">${potinho(18).replace(/<text[^]*<\/text>/, "").replace('<g fill="var(--calor)">', '<g fill="var(--calor)" transform="translate(0 6)">')}<circle class="mq" cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6"/></svg></div>
     <div class="mt juntas">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
     ${q.ong ? `<button class="lk mt" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
     ${rod("", !q.ong)}`;

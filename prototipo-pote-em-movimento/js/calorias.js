@@ -733,7 +733,7 @@ async function pratoEnviar() {
   } catch (e) { return pratoErro("Sem conexão com o servidor. Confira a internet e tente de novo.", true); }
   if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
   const dia = diaLocal(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
-  S.pratoDia = { d: diaReal(), n: pratoUsadas() + 1 };
+  S.pratoDia = { d: diaReal(), n: Math.max(pratoUsadas() + 1, Number.isInteger(o.restantes) ? pratoLim() - o.restantes : 0) };   // quem manda é a conta do servidor
   T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
   pratoGuardar(); calPoda(); T.pratoChega = true; desenhar(true); T.pratoChega = false; gravar();
   dizer(itens.length ? `${itens.length} alimentos encontrados. Vão para ${refNome(T.prato.ref)}` : "Não encontrei comida nesta foto");

@@ -3,7 +3,7 @@
    e um passeio aleatório que toca em tudo o que aparece na tela, conferindo as regras a cada passo. */
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { abrirApp } = require("./fluxos-harness.cjs");
+const { abrirApp, aparelho, html, css, fonte } = require("./fluxos-harness.cjs");
 
 const BASE = 'S = Object.assign(zero(), { ob: true, contaExemplo: false, semG: 0, metasAtuais: { g: 1, r: 1 }, mods: { bike: 1, natacao: 1, danca: 1, funcional: 1, pilates: 1 } }); trGarante(); ';
 const novo = (extra = "") => { const a = abrirApp(); a.rodar(BASE + extra); a.rodar("desenhar(true)"); return a; };
@@ -1815,6 +1815,22 @@ test("Recibo · dentro do app, vai pela folha de compartilhar do celular", () =>
   r(a, "poteCompartilhou(true)"); assert.notEqual(a.no("#toast").textContent, "Não deu para compartilhar");
   r(a, "poteCompartilhou(false)"); assert.equal(a.no("#toast").textContent, "Não deu para compartilhar");
 });
+test("Avisos · o app explica o motivo antes de o celular pedir, e só pergunta uma vez", () => {
+  const a = abrirApp({ ...aparelho(), nativo: { lembretes: true } });
+  r(a, "S = Object.assign(zero(), { ob: true, testeAte: Date.now() + 7 * 86400000, metasAtuais: { g: 3, r: 0 } }); trGarante(); S.q = null; S.tela = 'inicio'; var env = []; window.ReactNativeWebView = { postMessage: t => env.push(JSON.parse(t)) }; window.poteNativo.abas = true; poteLembretes('perguntar'); desenhar(true)");
+  assert.doesNotMatch(tela(a), /Quer que a gente avise/, "conta nova: ainda não pergunta");
+  assert.equal(r(a, "env.filter(x => x.tipo === 'lembretes').some(x => x.pedir)"), false);
+  ficha(a, "academia"); r(a, "S.fimT = null; S.tela = 'inicio'; desenhar(true)");   // depois do primeiro treino
+  assert.match(tela(a), /Quer que a gente avise\?[^]*2 dias antes de qualquer cobrança/);
+  a.clicar("lembPede"); assert.equal(r(a, "env.filter(x => x.tipo === 'lembretes' && x.pedir).length"), 1);
+  assert.doesNotMatch(tela(a), /Quer que a gente avise/);
+});
+test("Convite · manda só o texto e o endereço, sem nome nem dado de treino", () => {
+  const a = novo("S.nome = 'Ana'"); r(a, "var env = []; window.poteNativo = { convida: true }; window.ReactNativeWebView = { postMessage: t => env.push(JSON.parse(t)) }");
+  a.clicar("convidar"); const m = JSON.parse(r(a, "JSON.stringify(env.filter(x => x.tipo === 'convidar'))"));
+  assert.equal(m.length, 1); assert.match(m[0].texto, /https:\/\/dids-fl\.github\.io/); assert.doesNotMatch(m[0].texto, /Ana|R\$|—/);
+});
+test("Fontes · nada vem do Google", () => { assert.doesNotMatch(html + css + fonte + require("node:fs").readFileSync(__dirname + "/js/carga.js", "utf8"), /fonts\.(googleapis|gstatic)/); });
 test("Recibo · corrida só mostra o trajeto se a pessoa ligar", () => {
   const a = novo("S.metasAtuais = { g: 1, r: 1 }"); cardio(a, "corrida", 20);
   r(a, "S.novos.at(-1).rota = '_ibE_ibE_ibE_ibE'"); a.clicar("recibo", { v: r(a, "`${historico()[0].data}-${historico()[0].o}`") });

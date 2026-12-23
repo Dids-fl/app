@@ -149,7 +149,7 @@ function desenhar(topo) {
   if (NATIVO_ABAS && !window.poteInativo) {
     avisaApp({ tipo: "barra", vis: !nv.hidden });
     const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
-    if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista() }); }
+    if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: false }); }
   }
   gpsAcerta(); mapaAcerta();
   descanso(); barra(); corStatus();
@@ -160,6 +160,9 @@ function desenhar(topo) {
   acadDepois(); animar(); criaAnda(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
   if (!qz && !mes && !fim && S.tela === "inicio" && !dlg.open) avisaPerdas();
 }
+/* faixa de sem internet, nas telas todas */
+const semNet = () => { const el = $("#semnet"); if (el) el.hidden = navigator.onLine !== false; };
+["online", "offline"].forEach(q => window.addEventListener?.(q, semNet)); semNet();
 /* resposta ao toque e animação da anilha do topo */
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 const vibrar = p => { try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
