@@ -25,7 +25,7 @@ e devolve só essa lista. A foto não é guardada.
    ```
    npx wrangler deploy
    ```
-5. Copie o endereço que terminar em `.workers.dev` para a constante `PRATO_URL` no `index.html` do protótipo.
+5. Copie o endereço que terminar em `.workers.dev` para a constante `PRATO_URL` em `js/calorias.js`, some-o em `connect-src` no `index.html` e rode `node versao.mjs`.
    Enquanto ela estiver vazia, o app mostra um resultado de exemplo.
 
 ## Testar sem a Cloudflare

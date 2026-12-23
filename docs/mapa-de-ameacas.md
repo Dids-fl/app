@@ -1,6 +1,6 @@
 # Mapa de ameaças
 
-Atualizado em 22/12/2026. Mostra o que pode dar errado, o que já protege e o que falta. As notas são uma avaliação nossa, feita lendo o código. Não houve teste de invasão.
+Atualizado em 23/12/2026. Mostra o que pode dar errado, o que já protege e o que falta. As notas são uma avaliação nossa, feita lendo o código. Não houve teste de invasão.
 
 O repositório é público, por isso este mapa fala de riscos e proteções, sem passo a passo de ataque.
 
@@ -36,7 +36,7 @@ Risco = chance × estrago, depois das proteções de hoje.
 | # | O que pode acontecer | Já protege | Falta | Risco |
 |---|---|---|---|---|
 | 1 | Alguém pega o celular desbloqueado e lê treinos, saúde e o código da nuvem | Bloqueio do próprio celular | Código no cofre do sistema; bloqueio opcional por rosto ou digital | Médio |
-| 2 | Texto malicioso em nome, treino ou arquivo de cópia vira código na tela | Textos passam por `esc()`; a cópia é conferida e pede confirmação | Política de conteúdo (CSP) e conferência completa da cópia | Médio |
+| 2 | Texto malicioso em nome, treino ou arquivo de cópia vira código na tela | Textos passam por `esc()`; a cópia é conferida e pede confirmação; a política de conteúdo (CSP) bloqueia código de fora da lista | Conferência completa da cópia | Médio |
 | 3 | Uma biblioteca de fora é adulterada | Versões fixas | Hospedar junto do app ou conferir a integridade | Médio |
 | 4 | Invasão do GitHub troca a página que o app abre | Histórico do Git | Verificação em duas etapas, proteção do ramo principal e app final com a página embutida | **Alto** |
 | 5 | O app nativo abre uma página que não é do Pote e ela usa a ponte com o celular | A ponte aceita só tipos conhecidos | Aceitar só o endereço oficial, na navegação e nas mensagens | **Alto** |

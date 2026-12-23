@@ -16,7 +16,7 @@ npx wrangler d1 execute pote-nuvem --remote --file esquema.sql
 npx wrangler deploy
 ```
 
-Depois do segundo comando, copie o `database_id` para o `wrangler.toml`. No fim, coloque o endereço que termina em `.workers.dev` na constante `NUVEM_URL` do `index.html`.
+Depois do segundo comando, copie o `database_id` para o `wrangler.toml`. No fim, coloque o endereço que termina em `.workers.dev` na constante `NUVEM_URL` de `js/estado.js`, some-o em `connect-src` no `index.html` e rode `node versao.mjs`.
 
 ## Testar sem a Cloudflare
 

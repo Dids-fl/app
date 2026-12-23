@@ -442,6 +442,12 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **22/12/2026 · Alinhamento e linhas:** texto à esquerda, em 3 ou 4 linhas verticais na maioria das telas. Divisórias e contornos de cartão saíram; o espaço separa. Títulos cabem em uma linha. Ajustes do Perfil em grupos (Treino, Aplicativo, Conta).
 - **22/12/2026 · Datas, botões e teclado:** datas como se fala (Hoje, Ontem, segunda-feira, 21 de dezembro); nos botões pequenos de dias continua Seg, Ter. Todo botão escurece ou clareia ao toque, também com movimento reduzido. Com o teclado aberto, a tela encolhe e o botão principal fica logo acima dele. A barra de status tem a cor do fundo da tela, inclusive quando o tema do app é diferente do celular.
 - **22/12/2026 · Docker, testes automáticos e Open SaaS:** `docker compose up --build` sobe o protótipo e os dois servidores. O GitHub roda os testes e monta o Docker a cada envio. O que serve do Open SaaS, agora e depois, está em [open-saas.md](open-saas.md).
+- **23/12/2026 · Evolução em um lugar só:** os gráficos do Perfil foram para Progresso › Evolução, em três partes: Período, Treino e Alimentação. O Perfil ficou com conta, plano e ajustes.
+- **23/12/2026 · Um aviso só:** as frases de protótipo espalhadas viraram a janela "Sobre esta versão". As avaliações de exemplo saíram.
+- **23/12/2026 · Letra grande:** valores não se partem mais em duas linhas e os controles do topo quebram em vez de sair da tela.
+- **23/12/2026 · Código dividido:** o `index.html` de 8 mil linhas virou `estilo.css` e 18 arquivos em `js/`, com código de versão em cada um.
+- **23/12/2026 · Página protegida e testada:** a página publicada só carrega coisas de uma lista. O GitHub faz o cadastro inteiro no Chrome e no WebKit a cada envio.
+- **23/12/2026 · Materiais de lançamento:** roteiro do teste com pessoas, guia dos servidores, modelo para ONGs, perguntas ao advogado e ordem para contas e assinatura, em `docs/lancamento/`.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

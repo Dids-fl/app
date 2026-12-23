@@ -27,7 +27,7 @@ Este repositório é público. Falhas de segurança encontradas não entram aqui
 | Um arquivo de cópia só é aceito depois de conferido (`copiaErro`) | Feito para os campos principais. Falta conferir todos os campos e tamanhos |
 | Bibliotecas de fora têm versão fixa | Feito: MapLibre 5.24.2 e barcode-detector 3.2.6 |
 | Bibliotecas de fora ficam hospedadas junto do app, ou têm a integridade conferida | Falta |
-| Política de conteúdo (CSP) que lista de onde a página pode carregar coisas | Em parte: existe no Docker (`docker/web.mjs`). Falta na página publicada |
+| Política de conteúdo (CSP) que lista de onde a página pode carregar coisas | Feito: está no `index.html`, e o Docker usa a mesma lista. Falta fora do Docker o bloqueio de abrir o app dentro de outro site, que o GitHub Pages não permite configurar |
 | Só HTTPS. HTTP apenas em `127.0.0.1`, para testar | Feito |
 | Modos de demonstração não existem na versão final | Falta retirar. No app nativo, os dados simulados só abrem em desenvolvimento |
 

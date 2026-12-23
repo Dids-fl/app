@@ -27,7 +27,7 @@ O documento completo da ideia (modelo de negócio, regras, pesquisa e decisões)
 
 ## Como abrir
 
-O app é um único `index.html` com HTML, CSS e JavaScript puros, sem build e sem dependências para instalar. Para tudo funcionar, sirva a pasta por HTTP: o modelo `.onnx` da Minha Academia não carrega direto do arquivo (`file://`).
+O app é HTML, CSS e JavaScript puros, sem build e sem dependências para instalar. Para tudo funcionar, sirva a pasta por HTTP: o modelo `.onnx` da Minha Academia não carrega direto do arquivo (`file://`).
 
 ```powershell
 cd prototipo-pote-em-movimento
@@ -66,7 +66,14 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.html` | O app inteiro: estilos (com os tokens no topo, em variáveis CSS), telas, estado e ações. |
+| `index.html` | A página: política de conteúdo e a lista dos arquivos, na ordem em que carregam. |
+| `estilo.css` | Todos os estilos, com os tokens no topo, em variáveis CSS. |
+| `js/base.js`, `js/estado.js`, `js/desenhos.js` | Datas e textos, o que fica guardado e os desenhos em SVG. |
+| `js/telas.js`, `js/academia.js`, `js/percurso.js`, `js/fim.js`, `js/exercicio.js`, `js/treinos.js`, `js/semana.js` | Início e treinos: academia, corrida com mapa, fim de treino, exercícios, meus treinos e semana. |
+| `js/progresso.js`, `js/perfil.js`, `js/calorias.js`, `js/cadastro.js` | Progresso, Perfil com Impacto e gráficos de evolução, Calorias, e o cadastro com os planos. |
+| `js/desenhar.js`, `js/acoes.js`, `js/inicio.js` | Monta a tela, responde aos toques (`AC`) e liga tudo. |
+| `js/carga.js` | Carrega primeiro: tenta de novo se a conexão falhar e busca as fontes. |
+| `versao.mjs` | Marca a versão de cada arquivo. Rode depois de mudar `.js` ou `.css`. |
 | `minha-academia.js` | Motor de reconhecimento de aparelhos por foto: CLIP (transformers.js), OCR da placa (Tesseract.js), SlimSAM para recortar o aparelho e o classificador treinado. Guarda as fotos no IndexedDB. |
 | `equipamentos.js` | Catálogo de aparelhos de academia, com nome, músculos e exercícios de cada um. |
 | `equipamentos-emb.js` | Vetores de texto do catálogo, pré-calculados para o reconhecimento. |
@@ -78,7 +85,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 
 ### Como o código está organizado
 
-O `index.html` segue um padrão simples, sem framework:
+O código segue um padrão simples, sem framework:
 
 - **Estado:** o objeto `S`, salvo no `localStorage` pela função `salvar()`. `T` guarda o estado passageiro da tela (animações, toques).
 - **Telas:** cada tela é uma função em `V` que devolve HTML em texto. `desenhar()` monta a tela atual e liga as animações.

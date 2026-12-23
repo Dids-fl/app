@@ -2,14 +2,14 @@
 
 Atualizado em 22/12/2026. Marcado = conferido no código ou nos testes. O resto ainda falta.
 
-**Bloqueia** = sem isso, não lança.
+**Bloqueia** = sem isso, não lança. Roteiros e modelos prontos em [materiais de lançamento](lancamento/README.md).
 
 ## 1. Tirar o que é de protótipo
 
 - [ ] **Bloqueia:** três anos simulados, conta de exemplo e controles de demonstração
-- [ ] **Bloqueia:** avaliações de exemplo ("Quem treina com o Pote"). Usar só avaliações reais e autorizadas
+- [x] Avaliações de exemplo retiradas. Só entram avaliações reais e autorizadas
 - [ ] **Bloqueia:** ONGs, colegas, times e ligas inventados
-- [ ] **Bloqueia:** textos "Protótipo" e "Versão de demonstração"
+- [ ] **Bloqueia:** aviso "Sobre esta versão" e o texto "Versão de teste"
 - [x] Dados simulados não abrem na versão publicada do app nativo
 
 ## 2. Conta e assinatura
@@ -34,7 +34,8 @@ Atualizado em 22/12/2026. Marcado = conferido no código ou nos testes. O resto 
 - [ ] **Bloqueia:** app nativo aceita só o endereço oficial, na navegação e nas mensagens
 - [ ] **Bloqueia:** verificação em duas etapas em GitHub, Cloudflare, Expo, Apple e Google
 - [ ] **Bloqueia:** limites de uso dos servidores ligados à conta, com endereços de teste fora da lista
-- [ ] **Bloqueia:** política de conteúdo (CSP) e bibliotecas hospedadas junto do app
+- [x] Política de conteúdo (CSP) na página publicada
+- [ ] **Bloqueia:** bibliotecas hospedadas junto do app
 - [ ] Código de recuperação no cofre do celular
 - [ ] Teste de segurança feito por alguém de fora
 - [x] Nenhuma chave no repositório
@@ -67,7 +68,8 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 - [ ] **Bloqueia:** testar em pelo menos 1 iPhone e 2 Androids de verdade: câmera, GPS, avisos, segurar, vibração e compartilhar
 - [ ] **Bloqueia:** corrida completa na rua, incluindo tela bloqueada e túnel sem sinal
 - [ ] VoiceOver e TalkBack nas telas principais
-- [ ] Teste com 8 a 12 adultos
+- [ ] Teste com 8 a 12 adultos ([roteiro](lancamento/teste-com-pessoas.md))
+- [x] Cadastro testado no Chrome e no WebKit a cada envio
 - [ ] Bateria e internet lenta
 - [x] Testes automáticos de fluxos e cenários
 - [x] Telas principais em Chrome e WebKit, claro e escuro, em celular pequeno
