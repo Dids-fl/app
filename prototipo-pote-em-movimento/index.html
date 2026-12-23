@@ -1175,6 +1175,33 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .qrod .s+.btn{margin-top:var(--e2)}
 .qrod{z-index:2}@media (max-height:640px){#app:not(.grande) .qrod.fixa{position:sticky}}
 .inc li:has(details){padding:var(--e1) 0}.inc li:has(details)>span,.inc li:has(details)>svg{margin-top:15px}.inc li:has(details)>span svg{margin-top:0}.inc details.gl,.duvidas details{margin:0}.inc details.gl summary{display:flex;align-items:center;min-height:48px;margin:0;padding:0}
+/* segurar para confirmar */
+.segura{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.qrod .segura+.lk{display:block;margin-inline:auto}.segura span{position:relative}.segura i{position:absolute;inset:0;background:var(--lima-200);transform:scaleX(0);transform-origin:left;transition:transform .2s var(--curva)}
+.segura.on i{transform:scaleX(1);transition:transform 1.1s linear}
+/* comparação dos planos */
+.compara{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:var(--t-s);margin-top:var(--e2)}
+.compara th,.compara td{padding:var(--e1);border-bottom:1px solid var(--borda);text-align:center;vertical-align:middle;font-weight:var(--p-normal);overflow-wrap:break-word;hyphens:auto}
+.compara thead td{width:34%;border:0}.compara tbody th{text-align:left;padding-left:0}
+.compara button{width:100%;min-height:48px;font-size:var(--t-s)}.compara tbody th button{text-decoration:underline dotted;text-underline-offset:3px;color:var(--txt)}
+.compara thead button{text-align:center;font-weight:var(--p-forte)}.compara thead th{padding:0}
+.compara .on{background:var(--suave);border-inline:2px solid var(--acao)}.compara thead .on{border-top:2px solid var(--acao);border-radius:var(--r-medio) var(--r-medio) 0 0}
+.compara tbody tr:last-child .on{border-bottom:2px solid var(--acao);border-radius:0 0 var(--r-medio) var(--r-medio)}
+.compara tbody tr>*{height:56px}.compara svg{width:20px;height:20px;vertical-align:middle}.compara .tem{color:var(--ok)}.compara .nem{color:var(--txt2)}.compara .din{color:var(--pote)}
+.compara .dicap td{height:auto;text-align:left;padding:var(--e2) 0 var(--e3)}
+.grande .compara{font-size:.75rem}
+/* marco da sequência */
+.moedam{width:min(58vw,230px,34dvh);animation:pop .7s var(--curva)}.moedam text{font-family:var(--f-placar);font-weight:var(--p-placar);fill:#121212}.moedam .u{font-family:inherit;font-weight:var(--p-medio)}
+.marcos{list-style:none;display:flex;padding:0;margin:var(--e2) 0 0;width:min(100%,300px)}.marcos li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--e1);color:var(--txt2)}
+.marcos li+li:before{content:"";position:absolute;top:13px;right:calc(50% + 18px);width:calc(100% - 36px);height:3px;border-radius:2px;background:var(--borda)}.marcos li.ok+li.ok:before{background:var(--acao)}
+.marcos i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--bfun)}.marcos .ok i{background:var(--acao);border-color:var(--acao);color:var(--txacao)}.marcos i svg{width:18px;height:18px}
+.marcos b{font-family:var(--f-placar);font-size:1.25rem;line-height:1}.marcos .agora{color:var(--txt)}
+@media (max-height:640px){.marco.auge{gap:var(--e2)}.marco .moedam{width:132px}.marco h1{font-size:1.5rem}}
+/* recibo */
+.recf{margin:var(--e4) auto 0;width:min(100%,300px);min-height:300px;overflow:hidden;border-top:6px solid var(--bfun);border-radius:3px 3px 0 0;padding-inline:8px}
+.recf img{display:block;width:100%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.25));animation:imprime 1.1s var(--curva)}.recf img:not([src]){visibility:hidden}
+@keyframes imprime{from{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){.moedam,.recf img{animation:none}}
 /* montando o app */
 .criar{position:relative;width:min(50vw,196px,28dvh);margin:var(--e4) auto}
 .criar svg{display:block;width:100%;transform:rotate(-90deg)}
@@ -3041,7 +3068,7 @@ function gHist() {
   L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.dia) g[1].push(h); else dias.push([h.dia, [h]]); });
   const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
   const item = h => { const [tx, cl] = histTag(h), id = `${h.data}-${h.o}`, ab = T.histAb === id;
-    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button>${ab && trajetoDe(h).length ? `<button class="btn b2" data-a="verRota" data-v="${id}">Ver no mapa</button>` : ""}</li>`; };
+    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button>${ab && trajetoDe(h).length ? `<button class="btn b2" data-a="verRota" data-v="${id}">Ver no mapa</button>` : ""}${ab && !h.parcial ? `<button class="btn b2 ic mt" data-a="recibo" data-v="${id}">${IC_RECIBO}Ver o recibo</button>` : ""}</li>`; };
   return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
     ${dias.map(([d, hs]) => `<h3 class="hdia">${diaSemTx(d)}, ${evolDiaTx(d)}${d.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : "/" + d.slice(0, 4)}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
@@ -3754,10 +3781,13 @@ function planosHtml(ctx) {
     : emTeste() ? ` A troca vale no fim do teste grátis, em ${fimTeste()}, quando começa a cobrança.`
       : ` A troca vale na renovação, em ${renova()}.`;
   const deQ = ob ? S.q : null, ordem = ["solidario", "pro", "basico"], ate = k => PLANOS[k].pote * 12;
-  const inclui = `<section class="resumo" aria-labelledby="plinc"><h2 id="plinc">O que o ${x.nome} inclui</h2>
-      <ul class="inc">${BENEF.map(b => { const v = b[{ basico: 1, pro: 2, solidario: 3 }[sel]], nome = b[0] === "ATIVIDADES" ? atividadesDoPlano(ob) : b[0], gl = GLOSSARIO[b[0] === "ATIVIDADES" ? "pote, times e liga" : b[0]];
-        const tx = `${nome}${v && v !== "sim" ? `: ${v}` : v ? "" : ": não inclui"}`;
-        return `<li${v ? "" : ' class="nao"'}>${v ? `<span style="color:var(--ok)">${I.check}</span>` : I.traco}${gl ? `<details class="gl"><summary>${tx}</summary><p class="s p2">${gl}</p></details>` : `<span>${tx}</span>`}</li>`; }).join("")}</ul></section>`;
+  /* os três planos lado a lado, na mesma ordem dos cartões. O nome no topo da coluna também escolhe o plano */
+  const col = { basico: 1, pro: 2, solidario: 3 }, cel = v => v === "sim" ? `<span class="tem">${I.check}<span class="sr">inclui</span></span>` : v ? v.replace("com selo Solidário", "com selo") : `<span class="nem">${I.traco}<span class="sr">não inclui</span></span>`;
+  const inclui = `<section class="resumo" aria-labelledby="plinc"><h2 id="plinc">Compare os planos</h2>
+      <table class="compara"><thead><tr><td></td>${ordem.map(k => `<th scope="col" class="${k === sel ? "on" : ""}"><button data-a="plSel" data-v="${k}" aria-pressed="${k === sel}">${PLANOS[k].nome}</button></th>`).join("")}</tr></thead>
+      <tbody><tr><th scope="row"><span>Para a ONG, por mês</span></th>${ordem.map(k => `<td class="${k === sel ? "on" : ""}"><b class="din">até R$ ${PLANOS[k].pote}</b></td>`).join("")}</tr>
+      ${BENEF.map(b => { const at = b[0] === "ATIVIDADES", gl = GLOSSARIO[at ? "pote, times e liga" : b[0]], nome = at ? "Atividades, pote, times e liga" : b[0], dica = at ? `${atividadesDoPlano(ob)}. ${gl}` : gl;
+        return `<tr><th scope="row"><button data-a="plDica" data-v="${esc(b[0])}" aria-expanded="${T.plDica === b[0]}">${nome}</button></th>${ordem.map(k => `<td class="${k === sel ? "on" : ""}">${cel(b[col[k]])}</td>`).join("")}</tr>${T.plDica === b[0] ? `<tr class="dicap"><td colspan="4"><p class="s p2">${dica}</p></td></tr>` : ""}`; }).join("")}</tbody></table></section>`;
   const valor = p => `${ci === "anual" ? `<s class="s p2"><span class="sr">12 meses do mensal custam </span>${brl(p.m * 12)}</s> ${brl(p.a)}` : brl(p.m)}<span class="s p2" style="font-weight:400"> por ${ci === "anual" ? "ano" : "mês"}</span>`;
   const fimT = ob ? isoMais(DATA_TREINO_ISO, 7) : "";
   return `<h1 tabindex="-1">${ob ? comNome("seu plano está pronto") : "Planos"}</h1>${ob ? "" : `<p class="p2 mt">Hoje: ${P().nome} ${S.ciclo}.${igual ? vigenciaAtual : vigencia}</p>`}
@@ -3999,7 +4029,9 @@ function questionario() {
     ${semEditor(q)}
     ${(({ e, n, tot }) => e ? `<p class="nota mt2">${I.info} <b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, n, tot, e.dias)}</p>` : "")(entradaQ(q))}
     <p class="s p2 mt2">No app real, o celular pede permissão para mostrar notificações. No protótipo, nada é enviado.</p>
-    <div class="qrod fixa"><button class="btn" data-a="qNext">Continuar</button></div>`;
+    <div class="qrod fixa"><p class="s p2 centro" id="segtx" role="status">${T.segDica ? "Continue segurando até encher." : "Este é o seu combinado da semana."}</p>
+      <button class="btn segura" data-a="qSegura"><i aria-hidden="true"></i><span>Segure para me comprometer</span></button>
+      ${T.segDica ? '<button class="lk" data-a="qNext">Confirmar com um toque</button>' : ""}</div>`;
   return `${topo}<div class="hero"><div class="tx"><h1 tabindex="-1">Sua meta de calorias</h1><p class="p2">Opcional. Com estes dados, a aba Calorias mostra quanto falta no dia. Pode deixar em branco e preencher depois.</p></div></div>
     ${calMetaCampos(q.cal || { obj: q.obj === "forca" ? "ganhar" : undefined })}
     ${rod("Continuar")}`;
@@ -4065,12 +4097,12 @@ function previsaoTela() {
 const fimAntes = () => ({ n: semN(), pote: pote(), nivel: nivelPote() });
 function abreFim(antes, msg, r = null) {
   const o = S.novos.length - 1, h = S.novos[o]; if (!h) return;
-  const teto = TETO(), v = pote(), ps = ["resumo"], N = S.notaApp || {};
-  if (!S.pausa && metaSemAtual() > 0 && antes.n < metaSemAtual() && semN() >= metaSemAtual()) ps.push("meta");
+  const teto = TETO(), v = pote(), ps = ["resumo"], N = S.notaApp || {}; let marco = 0;
+  if (!S.pausa && metaSemAtual() > 0 && antes.n < metaSemAtual() && semN() >= metaSemAtual()) { marco = marcoNovo(seq()); ps.push(marco ? "marco" : "meta"); }
   if (antes.pote < teto - .004 && v >= teto - .004) ps.push("pote");
   /* a nota vem depois do auge: numa conquista ou a partir do 3º treino. Quem adia só vê de novo em 60 dias */
   if (!h.parcial && !N.v && (!N.em || isoMais(N.em, 60) <= DATA_TREINO_ISO) && (ps.length > 1 || S.novos.filter(x => !x.parcial).length >= 3)) ps.push("nota");
-  S.fimT = { dia: DATA_TREINO_ISO, o, ps, i: 0, antes, msg, ganho: Math.round((v - antes.pote) * 100) / 100, r };
+  S.fimT = { dia: DATA_TREINO_ISO, o, ps, i: 0, ...(marco ? { marco } : {}), antes, msg, ganho: Math.round((v - antes.pote) * 100) / 100, r };
 }
 const fimAtivo = () => { const f = S.fimT; return !!f && S.tela === "inicio" && f.dia === DATA_TREINO_ISO && !!S.novos[f.o] && !treinoAtivo(); };
 const FOGO = '<svg class="fogao" viewBox="-7 -1 21 21" aria-hidden="true"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" transform="translate(-3)" fill="#F07A2B"/><path d="M4.500 18.300c-2.200 0-3.700-1.500-3.700-3.500 0-1.700 1.200-2.600 1.900-3.600.6 1 1.200 1.500 1.900 1.700-.1-1.200.2-2.100.8-3 .9 1.300 2.700 2.800 2.700 4.900 0 2-1.500 3.500-3.600 3.500z" fill="#FFC94D"/></svg>';
@@ -4093,6 +4125,7 @@ function fimTela() {
     return `<section class="auge">${confete()}<div class="augef">${FOGO}<b>${s}</b></div><h1 tabindex="-1">Meta da semana completa!</h1>
       <p class="p2">${s === 1 ? "Sua sequência começou: 1 semana." : `${s} semanas seguidas cumprindo a meta.`}</p>
       <div class="bolas" role="img" aria-label="${n} de ${n} treinos">${n <= 12 ? Array.from({ length: n }, (_, i) => `<i style="--d:${i * 70}ms">${I.check}</i>`).join("") : `<b>${n} de ${n} treinos</b>`}</div></section>${rod()}`; }
+  if (st === "marco") return marcoTela(f, rod);
   if (st === "pote") return `<section class="auge pote">${confete()}<svg class="augep" viewBox="250 22 88 108" aria-hidden="true">${potinho(46, 46 * f.antes.nivel)}</svg><h1 tabindex="-1">Você encheu o pote!</h1>
       <p class="num din">${brl(pote())}</p><p class="p2">A Pote doa ${ONGS[S.ong].para} em ${diaDoacao()}. Os próximos treinos de ${MES_N} contam para a meta.</p></section>${rod()}`;
   if (st === "nota") { const v = T.nota || 0;
@@ -4117,7 +4150,90 @@ function fimTela() {
     ${comp ? `<p class="s p2 mt2">Comparado ao último ${esc(r.nome)}: ${comp}</p>` : ""}
     ${sp.length ? `<h2 class="sech">Cada km</h2><ol class="voltas-km">${sp.map((q, i) => `<li><span class="s p2">Km ${i + 1}</span><i style="width:${Math.max(8, q / pior * 100)}%"></i><b>${mmss(q)}</b></li>`).join("")}</ol>` : ""}
     ${r?.tid && r.mudou ? `<p class="s p2 mt2">Você mudou exercícios ou séries durante o treino.</p><button class="btn b2 mt" data-a="rotSalvar">Salvar mudanças na rotina</button>` : ""}
+    ${h.parcial ? "" : `<button class="btn b2 ic mt2" data-a="recibo" data-v="${h.data}-${1e5 + f.o}">${IC_RECIBO}Ver o recibo do treino</button>`}
     </section>${rod()}`;
+}
+/* ---------- marcos da sequência: uma moeda para cada um ---------- */
+const MARCOS = [4, 12, 26, 52], MARCO_TX = { 4: "1 mês", 12: "3 meses", 26: "Meio ano", 52: "1 ano" };
+const marcoDe = s => s >= 52 ? s - s % 52 : MARCOS.filter(m => m <= s).at(-1) || 0;
+const marcoProx = m => m >= 52 ? m + 52 : MARCOS.find(x => x > m);
+const marcoTx = m => MARCO_TX[m] || `${m / 52} anos`;
+/* devolve o marco que esta semana alcançou. A semana coberta pela proteção soma sem treino e pode passar por cima do número exato, por isso compara com o último festejado */
+function marcoNovo(s) { const v = S.marcoV, base = v == null || s < v ? marcoDe(s - 1) : v, m = marcoDe(s); S.marcoV = m; return m > base ? m : 0; }
+const MARCO_COR = m => m >= 52 ? ["var(--lima-400)", "var(--lima-300)", "var(--lima-700)"] : m >= 26 ? ["var(--ambar-400)", "var(--ambar-300)", "var(--ambar-700)"] : m >= 12 ? ["var(--ciano-400)", "var(--ciano-300)", "var(--ciano-700)"] : ["var(--pele-300)", "#F8CDC1", "#A8543F"];
+/* moeda com orelhas de porquinho: a borda serrilhada é a da moeda que cai no pote */
+const moedaMarco = m => { const [c, c2, c3] = MARCO_COR(m); return `<svg class="moedam" viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M34 78C14 70 6 48 14 32c5-9 13-10 22-7 17 5 32 14 42 28zM166 78c20-8 28-30 20-46-5-9-13-10-22-7-17 5-32 14-42 28z" fill="${c}" stroke="${c3}" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="100" cy="108" r="80" fill="${c}" stroke="${c3}" stroke-width="5"/><circle cx="100" cy="108" r="71" fill="none" stroke="${c3}" stroke-width="5" stroke-dasharray="3 8.150"/>
+  <path d="M32 62c-7-7-9-16-6-24 11 2 22 8 30 16M168 62c7-7 9-16 6-24-11 2-22 8-30 16" fill="${c3}" opacity=".35"/><circle cx="100" cy="108" r="60" fill="${c2}"/><rect x="82" y="33.500" width="36" height="7" rx="3.500" fill="#121212"/><path d="M58 82a50 50 0 0 1 32-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+  <text x="100" y="${m > 99 ? 124 : 127}" text-anchor="middle" font-size="${m > 99 ? 50 : 62}">${m}</text><text class="u" x="100" y="148" text-anchor="middle" font-size="16">semanas</text></svg>`; };
+/* treinos feitos dentro da sequência; a conta de exemplo não tem as semanas antigas */
+const treinosDaSeq = s => { if (S.contaExemplo) return 0; let n = semN(), falta = s - 1; for (const w of semHist().slice().reverse()) { if (falta <= 0) break; n += w.n || 0; if (w.e !== "pausa") falta--; } return n; };
+function marcoTela(f, rod) {
+  const m = f.marco, s = seq(), px = marcoProx(m), n = treinosDaSeq(s), L = m >= 52 ? [m - (m > 52 ? 52 : 26), m, px] : MARCOS;
+  return `<section class="auge marco">${confete()}${moedaMarco(m)}<h1 tabindex="-1">${marcoTx(m)} de sequência!</h1>
+    <p class="p2">${s} semanas seguidas cumprindo a meta${n ? `, com <b>${n} treinos</b>` : ""}.</p>
+    <ol class="marcos" aria-label="Marcos da sequência">${L.map(x => `<li class="${x <= m ? "ok" : ""}${x === m ? " agora" : ""}"><i>${x <= m ? I.check : ""}</i><b>${x}</b><span class="sr"> semanas${x <= m ? ", alcançado" : ""}</span></li>`).join("")}</ol>
+    <p class="s p2">Próximo marco: ${px} semanas. Faltam ${px - s}.</p></section>${rod()}`;
+}
+/* ---------- recibo do treino: uma imagem para guardar ou compartilhar ---------- */
+const IC_RECIBO = ic('<path d="M5 3v18l2.300-1.500L9.700 21l2.300-1.500 2.300 1.500 2.400-1.500L19 21V3z"/><path d="M9 8h6M9 12h6"/>');
+const reciboDe = id => historico().find(x => `${x.data}-${x.o}` === id);
+/* tudo o que vai na imagem sai daqui. Sem o nome da pessoa e sem lugar: o trajeto só entra se a pessoa ligar */
+function reciboDados(h) {
+  const N = fimNumeros({ ...h, vol: volDe(h) }, { ser: h.nser }), fx = h.fx || [];
+  if (!N.length && h.medida) N.push(["Feito", h.medida, ""]);
+  return { titulo: h.nome, quando: `${diaSemTx(h.dia)}, ${dataAno(h.dia)}`, linhas: N.map(([l, v, u]) => [l, `${v}${u ? ` ${u}` : ""}`]),
+    itens: fx.slice(0, 8).map(([n, q]) => [n, `${q} ${q === 1 ? "série" : "séries"}`]).concat(fx.length > 8 ? [[`e mais ${fx.length - 8} ${fx.length === 9 ? "exercício" : "exercícios"}`, ""]] : []),
+    km: (h.sp || []).slice(0, 12).map((q, i) => [`Km ${i + 1}`, mmss(q)]), valor: h.v > 0 ? brl(h.v) : "", para: ONGS[h.ong] ? ONGS[h.ong].para : "",
+    pe: simAnos || h.demo || S.contaExemplo ? "Dados simulados. Não é comprovante de doação." : "Não é comprovante de doação." };
+}
+const reciboTx = d => [d.titulo, d.quando, ...d.linhas.concat(d.itens, d.km).map(x => x.filter(Boolean).join(": ")), d.valor ? `${d.valor} no pote ${d.para}` : ""].filter(Boolean).join(". ");
+function reciboDesenha(d, tr) {
+  const W = 360, E = 3, M = 28, cv = document.createElement("canvas"), c = cv.getContext("2d"), TX = "#121212", T2 = "#52525B", PL = '"Barlow Condensed","Arial Narrow",system-ui,sans-serif', SI = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const fonte = (t, p = 400, f = SI) => { c.font = `${p} ${t}px ${f}`; };
+  const quebra = (t, w) => { const L = [""]; String(t).split(" ").forEach(p => { const a = L.at(-1), b = a ? `${a} ${p}` : p; if (c.measureText(b).width <= w || !a) L[L.length - 1] = b; else L.push(p); }); return L; };
+  const corta = (t, w) => { t = String(t); if (c.measureText(t).width <= w) return t; while (t && c.measureText(t + "…").width > w) t = t.slice(0, -1); return t.trimEnd() + "…"; };
+  const pinta = real => { let y = 30;
+    const tx = (t, x, a = "left", cor = TX) => { if (real) { c.fillStyle = cor; c.textAlign = a; c.fillText(t, x, y); } };
+    const corte = () => { y += 14; if (real) { c.strokeStyle = "#A1A1AA"; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(M, y); c.lineTo(W - M, y); c.stroke(); c.setLineDash([]); } y += 14; };
+    const par = (l, v, t = 15, p = 400) => { y += t + 8; fonte(t, 600); const lv = c.measureText(v).width; tx(v, W - M, "right"); fonte(t, p); const nm = corta(l, W - 2 * M - lv - 14); tx(nm, M, "left", p > 400 ? TX : T2);
+      if (real && v) { const a = M + c.measureText(nm).width + 6, b = W - M - lv - 6; c.fillStyle = "#D4D4D8"; for (let x = a; x < b; x += 6) c.fillRect(x, y - 2, 2, 2); } };
+    /* marca: a mesma anilha do topo do app */
+    if (real) { const x = W / 2 - 46, r = 14, cy = y + 6; const bola = (q, cor) => { c.fillStyle = cor; c.beginPath(); c.arc(x, cy, q, 0, 7); c.fill(); }; bola(r, "#65A30D"); c.fillStyle = "#B45309"; c.beginPath(); c.arc(x, cy, 9.200, .5, Math.PI - .5); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.600; c.beginPath(); c.arc(x, cy, 10, 0, 7); c.stroke(); bola(3.600, "#fff"); }
+    y += 16; fonte(30, 800, PL); tx("POTE", W / 2 - 24);
+    y += 28; fonte(13); tx("Recibo do treino", W / 2, "center", T2);
+    corte(); fonte(26, 800, PL); quebra(d.titulo, W - 2 * M).slice(0, 3).forEach(l => { y += 27; fonte(26, 800, PL); tx(l, W / 2, "center"); });
+    y += 21; fonte(13); tx(d.quando, W / 2, "center", T2);
+    if (d.linhas.length) { corte(); y -= 4; d.linhas.forEach(([l, v], i) => i ? par(l, v) : par(l, v, 22, 600)); }
+    if (d.itens.length) { corte(); y -= 4; d.itens.forEach(([l, v]) => par(l, v, 14)); }
+    if (d.km.length) { corte(); y -= 4; d.km.forEach(([l, v]) => par(l, v, 14)); }
+    if (tr) { corte(); const H = 150, P = tr.flat(), k = Math.cos(P[0][0] * Math.PI / 180), X = P.map(p => p[1] * k), Y = P.map(p => -p[0]), x0 = Math.min(...X), y0 = Math.min(...Y), dx = Math.max(...X) - x0 || 1e-9, dy = Math.max(...Y) - y0 || 1e-9, z = Math.min((W - 2 * M - 20) / dx, (H - 20) / dy), ox = (W - dx * z) / 2, oy = y + (H - dy * z) / 2;
+      if (real) { c.strokeStyle = "#0369A1"; c.lineWidth = 4; c.lineJoin = c.lineCap = "round"; tr.forEach(L => { c.beginPath(); L.forEach((p, i) => c[i ? "lineTo" : "moveTo"](ox + (p[1] * k - x0) * z, oy + (-p[0] - y0) * z)); c.stroke(); }); } y += H; }
+    if (d.valor) { corte(); y += 8; if (real) { c.fillStyle = "#FEF3C7"; c.beginPath(); c.rect(M - 8, y - 8, W - 2 * M + 16, 74); c.fill(); }
+      y += 26; fonte(34, 800, PL); tx(`+ ${d.valor}`, W / 2, "center", "#92400E"); y += 22; fonte(13, 600); tx(corta(`no pote ${d.para}`, W - 2 * M), W / 2, "center", "#78350F"); y += 10; }
+    corte(); y += 8; fonte(12); if (d.valor) { tx("Quem doa é a empresa Pote, no fim do mês.", W / 2, "center", T2); y += 17; } tx(d.pe, W / 2, "center", T2);
+    return y + 34; };
+  const H = Math.ceil(pinta(false)); cv.width = W * E; cv.height = H * E; c.scale(E, E);
+  /* papel branco com o fim picotado */
+  c.fillStyle = "#fff"; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, H - 10); for (let i = 0; i < 24; i++) c.lineTo(W - (i + .5) * W / 24, i % 1 ? H : H - 1), c.lineTo(W - (i + 1) * W / 24, H - 10); c.closePath(); c.fill();
+  pinta(true); return cv;
+}
+const reciboHtml = (h, id) => { const d = reciboDados(h), tr = trajetoDe(h).length;
+  return `<div class="recf"><img id="recimg" alt="${esc(`Recibo do treino. ${reciboTx(d)}`)}"></div>
+    ${tr ? `<div class="cfg mt"><span id="rectr">Mostrar o trajeto<small class="s p2" style="display:block">O desenho pode revelar onde você mora ou treina.</small></span><button class="sw" role="switch" aria-checked="${!!T.recTr}" data-a="recTr" data-v="${id}" aria-labelledby="rectr"></button></div>` : ""}
+    <div id="recacao"></div>${FECHAR}`; };
+async function reciboMostra(h) {
+  const vez = T.recN = (T.recN || 0) + 1; T.recArq = null;
+  try {
+    if (document.fonts?.load) await Promise.race([document.fonts.load('800 30px "Barlow Condensed"'), new Promise(ok => setTimeout(ok, 800))]);
+    const cv = reciboDesenha(reciboDados(h), T.recTr && trajetoDe(h).length ? trajetoDe(h) : null), img = $("#recimg"); if (vez !== T.recN || !img) return;
+    img.src = cv.toDataURL("image/png");
+    const b = await new Promise(ok => cv.toBlob(ok, "image/png")); if (vez !== T.recN || !b || !$("#recacao")) return;
+    const arq = new File([b], `pote-treino-${h.dia}.png`, { type: "image/png" }); T.recArq = arq;
+    const da = !!navigator.canShare?.({ files: [arq] });
+    $("#recacao").innerHTML = da ? '<button class="btn" data-a="recEnvia">Compartilhar</button>' : window.poteNativo ? '<p class="s p2 mt centro">Para compartilhar neste celular, tire um print desta tela.</p>' : '<button class="btn" data-a="recSalva">Salvar imagem</button>';
+  } catch (e) { const a = vez === T.recN && $("#recacao"); if (a) a.innerHTML = '<p class="s p2 mt" role="status">Não deu para montar a imagem. Feche e tente de novo.</p>'; }
 }
 function concluirQ() {
   const q = S.q, r = recomenda(q), keep = { tema: S.tema, fonte: S.fonte };
@@ -6328,6 +6444,8 @@ const AC = {
     delete q.revisaoSemana;
     T.semDia = null; desenhar(true); dizer("Semana montada com as suas metas e os seus dias");
   },
+  /* o toque curto não confirma: mostra como fazer e abre a saída de um toque. Teclado e leitor de tela confirmam direto */
+  qSegura(d, e) { if (e && e.detail === 0) return AC.qNext(); if (T.segDica) return; T.segDica = true; desenhar(); },
   qDispVolta() {
     const q = S.q;
     const semana = semPlano(q);
@@ -6516,7 +6634,7 @@ const AC = {
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
     const resumo = { nome, data: DATA_CENARIO.slice(0, 5), dur, vol, ser: feitasAgora, rec, ant, tid: S.wk.tid, mudou: !!S.wk.mudou, lista: copia(S.wk.lista) };
-    const antes = fimAntes(), msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste(), { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), dur });
+    const antes = fimAntes(), msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste(), { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), dur, nser: feitasAgora, fx: XS().map((x, e) => [x.nome, S.wk.ser[e].filter(q => serieFeita(x, q)).length]).filter(x => x[1]) });
     if (k === "academia" && !extra) T.novoG = gymSem() - 1;
     abreFim(antes, msg, resumo);
     encerraFicha(msg);
@@ -6653,6 +6771,10 @@ const AC = {
   },
   gpsTenta() { gpsSt = "procura"; gpsAcerta(); desenhar(); },
   gpsSimula() { const r = S.run; if (!r?.gps || !simAnos) return; r.t = tempoRun(); delete r.cont; r.anc = Date.now(); r.st = "gravando"; r.gps = { ...novoGps(), sim: true, km: tempoNoModo(r.k, r.t) }; V.dmr = true; gpsAcerta(); desenhar(); },
+  recibo(d) { const h = reciboDe(d.v); if (!h) return; T.recTr = false; abrir("Recibo do treino", reciboHtml(h, d.v)); reciboMostra(h); },
+  recTr(d, e, b) { const h = reciboDe(d.v); if (!h) return; T.recTr = !T.recTr; if (b?.setAttribute) b.setAttribute("aria-checked", T.recTr); reciboMostra(h); },
+  async recEnvia() { if (!T.recArq) return; try { await navigator.share({ files: [T.recArq] }); } catch (e) { if (e.name !== "AbortError") toast("Não deu para compartilhar"); } },
+  recSalva() { if (!T.recArq) return; const u = URL.createObjectURL(T.recArq), a = document.createElement("a"); a.href = u; a.download = T.recArq.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast("Imagem salva nos downloads"); },
   verRota(d) { const h = historico().find(x => `${x.data}-${x.o}` === d.v); if (h) abrir(esc(h.nome), sessaoGpsHtml(h, `${diaSemTx(h.dia)}, ${dataAno(h.dia)}. ${dadosDoTreino(h)}`)); },
   runPausa() { S.run.t = tempoRun(); delete S.run.cont; S.run.st = "pausado"; if (S.run.gps) S.run.gps.novo = true; gpsAcerta(); desenhar(); dizer("Pausada"); },
   runVolta() { delete S.run.cont; S.run.anc = Date.now(); S.run.st = "gravando"; S.run.auto = false; gpsAcerta(); desenhar(); dizer("Gravando"); },
@@ -6755,6 +6877,7 @@ const AC = {
   planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.cicloSel = S.troca ? S.troca.ciclo : S.ciclo; S.tela = "planos"; desenhar(true); },
   plSel(d) { if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
   ciclo(d) { if (S.q) S.q.ciclo = d.v; else S.cicloSel = d.v; desenhar(); },
+  plDica(d) { T.plDica = T.plDica === d.v ? null : d.v; desenhar(); },
   plTroca() {
     const x = PLANOS[S.planoSel], ciclo = S.cicloSel;
     if (semAcesso()) return confirmar(`Voltar com o ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos. Este protótipo não faz cobranças.`, "plTrocaOk", "Reativar");
@@ -7649,6 +7772,14 @@ function abrirModoDemo(modo) {
 const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) salvar(); };   // antes da conta, nada fica guardado
 let segurou = false, rep = null;
 const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
+/* segurar para confirmar: o botão enche em 1,1 s; soltar antes ou sair com o dedo esvazia */
+let segT = null;
+const segSolta = () => { clearTimeout(segT); segT = null; $$(".segura.on").forEach(b => b.classList.remove("on")); };
+document.addEventListener("pointerdown", e => { const b = e.target.closest(".segura"); if (!b || e.button > 0) return; segSolta(); b.classList.add("on"); vibrar(10);
+  segT = setTimeout(() => { segSolta(); T.segDica = false; vibrar([20, 60, 30]); AC.qNext(); gravar(); }, 1100); });
+document.addEventListener("pointermove", e => { if (!segT) return; const b = $(".segura.on"), r = b?.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top - 24 || e.clientY > r.bottom + 24) segSolta(); });
+["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, segSolta));
+document.addEventListener("contextmenu", e => { if (e.target.closest?.(".segura")) e.preventDefault(); });
 document.addEventListener("pointerdown", e => { const b = e.target.closest("[data-a=mm]"); if (!b || !S.wk) return; pararRep(); segurou = false;
   rep = setTimeout(() => { rep = setInterval(() => { segurou = true; AC.mmPasso(b.dataset); }, 90); }, 450); });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, pararRep));

@@ -543,10 +543,11 @@ test("P2-02 · passo da ONG sem teto e com ficha de cada ONG", () => {
 });
 test("P2-03 e P2-04 · o plano lista as atividades escolhidas e explica cada termo", () => {
   const a = novo();
-  const h = r(a, "planosHtml('perfil')");
+  const dica = v => { a.clicar("plDica", { v }); return r(a, "planosHtml('perfil')"); };
+  const h = dica("ATIVIDADES") + dica("Proteção de sequência") + dica("Certificado");
   assert.doesNotMatch(h, /Academia, corrida \/ caminhada, pote, times e liga/);
   assert.match(h, /Pilates/);
-  for (const t of ["Proteção de sequência", "Certificado"]) assert.match(h, new RegExp(`<summary>${t}`));
+  for (const t of ["Proteção de sequência", "Certificado"]) assert.match(h, new RegExp(`data-a="plDica"[^>]*>${t}`));
   assert.match(h, /a proteção cobre essa semana/);
   assert.doesNotMatch(h, /Duelos|Desafio do porquinho/);
 });
@@ -1742,4 +1743,48 @@ test("Fim de treino · a nota só vai com estrela escolhida e não volta depois"
   assert.match(tela(a), /data-a="fimNotaOk" disabled/);
   a.clicar("fimNota", { v: "2" }); a.clicar("fimNotaOk");
   assert.equal(r(a, "S.notaApp.v"), 2); assert.equal(r(a, "fimAtivo()"), false);
+});
+
+/* ---------- 22/12/2026: segurar para confirmar, recibo, comparação e marcos ---------- */
+test("Compromisso · toque curto não confirma, mas abre a saída de um toque; teclado confirma direto", () => {
+  const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 0, disp: [0, 2, 4] }"); a.clicar("qMonta");
+  assert.match(tela(a), /Segure para me comprometer/); assert.doesNotMatch(tela(a), /Confirmar com um toque/);
+  r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
+  assert.match(tela(a), /Continue segurando[^]*data-a="qNext">Confirmar com um toque/);
+  r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "pronto");
+});
+test("Planos · a comparação traz os três planos, marca o escolhido e troca pelo topo da coluna", () => {
+  const a = abrirApp(); noPasso(a, "planos");
+  const t = tela(a), corpo = t.slice(t.indexOf('class="compara"'));
+  assert.equal((corpo.match(/<tr>/g) || []).length, 1 + 1 + r(a, "BENEF.length"));
+  assert.match(corpo, /Solidário<\/button>[^]*Pro<\/button>[^]*Básico<\/button>[^]*até R\$ 20[^]*até R\$ 10[^]*até R\$ 5/);
+  a.clicar("plSel", { v: "basico" }); assert.match(tela(a), /data-v="basico" aria-pressed="true"/);
+});
+test("Marcos · 4, 12, 26, 52 semanas e cada ano depois; a proteção não faz perder o marco", () => {
+  const a = novo();
+  const m = L => JSON.parse(r(a, `S.marcoV = undefined; JSON.stringify(${JSON.stringify(L)}.map(marcoNovo))`));
+  assert.deepEqual(m([1, 2, 3, 4, 5]), [0, 0, 0, 4, 0]);
+  assert.deepEqual(m([3, 5, 6]), [0, 4, 0], "a proteção levou de 3 para 5");
+  assert.deepEqual(m([30, 31]), [0, 0], "conta antiga não festeja marco passado");
+  assert.deepEqual(m([12]), [12]); assert.deepEqual(m([4, 1, 2, 3, 4]), [4, 0, 0, 0, 4], "sequência nova festeja de novo");
+  assert.deepEqual(m([51, 52, 53, 104]), [0, 52, 0, 104]);
+});
+test("Marcos · a tela do marco entra no lugar da meta e soma os treinos da sequência", () => {
+  const a = novo("S.metasAtuais = { g: 1, r: 0 }; S.mods = {}; S.notaApp = { v: 5 }; S.semHist = [{ n: 0, m: 3 }, { n: 3, m: 3 }, { n: 2, m: 3, e: 'prot' }, { n: 3, m: 3 }]"); ficha(a, "academia");
+  assert.equal(r(a, "S.fimT.ps.join()"), "resumo,marco"); a.clicar("fimProx");
+  textoLimpo(a, "marco"); assert.match(tela(a), /1 mês de sequência![^]*4 semanas seguidas[^]*9 treinos[^]*Próximo marco: 12 semanas\. Faltam 8\./);
+});
+test("Recibo · traz os números e os exercícios do treino, sem o nome da pessoa", () => {
+  const a = novo("S.metasAtuais = { g: 1, r: 0 }; S.mods = {}; S.nome = 'Ana'"); ficha(a, "academia");
+  assert.match(tela(a), /data-a="recibo"/);
+  const d = JSON.parse(r(a, "JSON.stringify(reciboDados(historico()[0]))"));
+  assert.ok(d.linhas.some(x => x[0] === "Volume") && d.linhas.some(x => x[0] === "Séries")); assert.ok(d.itens.length > 0);
+  assert.doesNotMatch(JSON.stringify(d), /Ana|undefined|NaN|null|—/); assert.match(d.pe, /Não é comprovante de doação/);
+  a.clicar("recibo", { v: r(a, "`${historico()[0].data}-${historico()[0].o}`") });
+  assert.match(a.no("#dlg").innerHTML, /Recibo do treino[^]*Volume/); assert.doesNotMatch(a.no("#dlg").innerHTML, /Mostrar o trajeto/);
+});
+test("Recibo · corrida só mostra o trajeto se a pessoa ligar", () => {
+  const a = novo("S.metasAtuais = { g: 1, r: 1 }"); cardio(a, "corrida", 20);
+  r(a, "S.novos.at(-1).rota = '_ibE_ibE_ibE_ibE'"); a.clicar("recibo", { v: r(a, "`${historico()[0].data}-${historico()[0].o}`") });
+  assert.match(a.no("#dlg").innerHTML, /pode revelar onde você mora[^]*aria-checked="false"/);
 });
