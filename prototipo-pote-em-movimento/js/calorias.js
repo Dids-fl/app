@@ -1,0 +1,740 @@
+/* ---------- foto do prato: o servidor (pasta servidor-prato) manda a foto para o Gemma 4 na Cloudflare
+   e devolve alimentos, gramas e calorias. Limite por plano e por dia. A foto não é guardada no app nem no servidor ---------- */
+const PRATO_URL = "";   // endereço do Worker publicado (….workers.dev). Vazio: o app mostra um resultado de exemplo
+const PRATO_LIM = { basico: 1, pro: 3, solidario: 3 };
+const PRATO_EXEMPLO = { comida: true, itens: [{ nome: "arroz branco", gramas: 150, kcal: 190, carb: 42, prot: 4, gord: 0 }, { nome: "feijão carioca", gramas: 100, kcal: 76, carb: 14, prot: 5, gord: 1 }, { nome: "frango grelhado", gramas: 120, kcal: 190, carb: 0, prot: 38, gord: 4 }, { nome: "salada de alface e tomate", gramas: 60, kcal: 12, carb: 2, prot: 1, gord: 0 }] };
+/* a conta de exemplo vive no dia do cenário, para treinos, alimentação e plano falarem da mesma data; o limite de fotos segue o dia real */
+const diaLocal = () => calFixo() ? DATA_TREINO_ISO : diaReal();
+/* diaReal fica junto do calendário */
+const pratoLim = () => semAcesso() ? 0 : PRATO_LIM[S.plano] || 1;
+const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaReal() ? S.pratoDia.n : 0;
+const pratoRestam = () => Math.max(0, pratoLim() - pratoUsadas());
+/* porção em toques: 1× é a quantidade que a IA viu na foto */
+const PORCOES = [[0.25, "¼"], [0.5, "½"], [1, "1×"], [1.5, "1½"], [2, "2×"]];
+const PORCAO_FALA = { 0.25: "um quarto", 0.5: "meia porção", 1: "uma porção", 1.5: "uma porção e meia", 2: "duas porções" };
+const gDe = it => Math.round(it.g0 * it.por);
+const kcalDe = it => Math.round(it.kcal0 * it.por);
+const pratoKcal = itens => itens.reduce((a, it) => a + kcalDe(it), 0);
+/* a estimativa por foto erra; mostra uma faixa de 15% para cada lado, arredondada de 10 em 10 */
+const faixaKcal = t => `${Math.round(t * 0.85 / 10) * 10} a ${Math.round(t * 1.15 / 10) * 10} kcal`;
+const fmtK = n => Math.round(n).toLocaleString("pt-BR");
+const itemNovo = x => ({ nome: String(x.nome || "").slice(0, 40), g0: Math.max(1, Math.round(+x.gramas || 0)), kcal0: Math.max(0, Math.round(+x.kcal || 0)), c0: +x.carb || 0, p0: +x.prot || 0, gd0: +x.gord || 0, por: 1 });
+/* itens salvos antes das porções (gramas, g0, kcal0) viram a porção equivalente */
+const itemNorm = x => ({ nome: x.nome, g0: x.g0 || x.gramas || 1, kcal0: x.kcal0 ?? x.kcal ?? 0, c0: x.c0 || 0, p0: x.p0 || 0, gd0: x.gd0 || 0, por: x.por ?? (x.gramas && x.g0 ? x.gramas / x.g0 : 1) });
+function aparelhoId() {
+  if (!S.aparelho) S.aparelho = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "ap-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  return S.aparelho;
+}
+/* ---------- dia de calorias: S.cal = { perfil, dias: { "AAAA-MM-DD": [{ id, ref, itens }] } } ---------- */
+const REFS = [["cafe", "Café da manhã", "refCafe"], ["almoco", "Almoço", "refAlmoco"], ["jantar", "Jantar", "refJantar"], ["lanche", "Refeição extra", "refLanche"]];
+const refNa = k => (k === "lanche" ? "na " : "no ") + refNome(k).toLowerCase();
+const refNome = k => (REFS.find(r => r[0] === k) || REFS[1])[1];
+const refAgora = (h = new Date().getHours()) => h < 10 ? "cafe" : h < 15 ? "almoco" : h < 18 ? "lanche" : "jantar";
+function calDados() {
+  if (!S.cal) S.cal = { dias: {} };
+  if (!S.cal.dias) S.cal.dias = {};
+  if (S.pratoUlt) {   // o último prato da versão anterior vira o almoço daquele dia
+    const u = S.pratoUlt; delete S.pratoUlt;
+    if (u.itens && u.itens.length) (S.cal.dias[u.d] = S.cal.dias[u.d] || []).push({ id: "r" + Date.now().toString(36), ref: "almoco", itens: u.itens.map(itemNorm) });
+  }
+  return S.cal;
+}
+function calRegs(d = diaLocal()) {
+  return calDados().dias[d] || (simAnos ? window.POTE_SIM.refeicoes(d, S.simDia) : demoHistorico() ? demoRefeicoes(d) : []);
+}
+const calItens = d => calRegs(d).flatMap(r => r.itens);
+const calMacros = itens => itens.reduce((a, it) => [a[0] + it.c0 * it.por, a[1] + it.p0 * it.por, a[2] + it.gd0 * it.por], [0, 0, 0]).map(Math.round);
+/* guarda só os últimos 60 dias */
+const calPoda = () => { const D = calDados().dias, ks = Object.keys(D).sort(); ks.slice(0, -60).forEach(k => delete D[k]); };
+/* meta do dia: Mifflin-St Jeor com fator 1,2 (dia parado). Os treinos do Pote entram à parte, com metade do gasto estimado */
+const CAL_OBJ = { perder: -400, manter: 0, ganhar: 300 };
+const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3 };
+function calMeta() {
+  const p = S.cal && S.cal.perfil; if (!p) return 0;
+  const bmr = 10 * p.peso + 6.25 * p.altura - 5 * p.idade + (p.sexo === "f" ? -161 : p.sexo === "m" ? 5 : -78);
+  const piso = p.sexo === "f" ? 1200 : p.sexo === "m" ? 1500 : 1350;
+  return Math.round(Math.max(piso, bmr * 1.2 + (CAL_OBJ[p.obj] || 0)) / 10) * 10;
+}
+function calTreino() {
+  const p = S.cal && S.cal.perfil; if (!p) return 0;
+  const g = novosHoje().reduce((a, n) => a + (CAL_MET[n.tipo] || 5) * p.peso * ((n.t || 45 * 60) / 3600), 0);
+  return Math.round(g / 2 / 10) * 10;
+}
+const calMacTx = itens => { const [c, p, g] = calMacros(itens);
+  return `<p class="calmac"><span><i style="background:var(--pote)"></i>Carbo ${c} g</span><span><i style="background:var(--calor)"></i>Prot ${p} g</span><span><i style="background:var(--dado)"></i>Gord ${g} g</span></p>`; };
+// Cada volta ocupa um raio próprio para manter a cor das voltas já completas.
+const CAL_VOLTAS = [[20.625, 4.75, 100], [16, 3, 78], [11.5, 3, 61], [7, 3, 47], [2.5, 2, 36]];
+const CAL_VOLTAS_KCAL = [[67, 8, 100], [60, 1.4, 78], [58.35, 1.35, 61], [56.7, 1.3, 47]];
+function calArcos(voltas, aneis, centro, cor, classe) {
+  const arcos = aneis.map(([raio, largura, tom], i) => {
+    const p = Math.min(100, Math.max(0, (voltas - i) * 100));
+    const tinta = i ? `color-mix(in srgb,${cor} ${tom}%,#000)` : cor;
+    return p > 0 ? `<circle class="${classe}" cx="${centro}" cy="${centro}" r="${raio}" stroke-width="${largura}" stroke="${tinta}" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
+  }).join("");
+  return `<g transform="rotate(-90 ${centro} ${centro})">${arcos}</g>`;
+}
+function calMacroAnel(gramas, referencia) {
+  return `<svg class="calmacro-anel" viewBox="1 1 46 46" aria-hidden="true">
+    <circle class="calmacro-trilho" cx="24" cy="24" r="20.625" stroke-width="4.75"/>
+    ${calArcos(gramas / referencia, CAL_VOLTAS, 24, "var(--macro-cor)", "calmacro-volta")}
+  </svg>`;
+}
+function calMacroCirculos(itens, meta) {
+  const escala = meta || 2000;
+  const [carbo, proteina, gordura] = calMacros(itens);
+  const macros = [["Proteínas", proteina, 0.2, 4], ["Carboidratos", carbo, 0.5, 4], ["Gorduras", gordura, 0.3, 9]];
+  return `<ul class="calmacro-lista" aria-label="Macronutrientes de hoje">${macros.map(([nome, gramas, parte, kcalPorGrama]) => {
+    const referencia = Math.round(escala * parte / kcalPorGrama);
+    return `<li>${calMacroAnel(gramas, referencia)}<span class="calmacro-texto"><span class="calmacro-valor"><b>${fmtK(gramas)}</b><small> / ${fmtK(referencia)} g</small></span><span class="calmacro-nome">${nome}</span></span></li>`;
+  }).join("")}</ul>`;
+}
+/* O anel cresce pelo que foi registrado no dia. */
+function calAnel(comido, meta) {
+  const total = fmtK(comido), alvo = fmtK(meta);
+  const txt = meta ? `${total} kcal registradas de uma meta de ${alvo} kcal.` : `${total} kcal hoje.`;
+  const fonte = (valor, maior) => Math.min(maior, Math.floor(120 / Math.max(4, valor.length)));
+  const miolo = meta ? `
+    <text x="80" y="75" class="caln" style="font-size:${fonte(total, 30)}px">${total}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>
+    <line x1="52" x2="108" y1="83" y2="83" class="calfracao-linha"/>
+    <text x="80" y="103" class="calfracao-meta" style="font-size:${fonte(alvo, 20)}px">${alvo}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>`
+    : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">kcal hoje</text>`;
+  return `<div class="calanel"><svg viewBox="9 9 142 142" aria-hidden="true">
+    <circle cx="80" cy="80" r="67" class="caltr"/>
+    ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--ok)", "calarc") : ""}
+    <circle cx="80" cy="80" r="55" class="calbo"/>${miolo}
+  </svg><p class="sr">${txt}</p></div>`;
+}
+const refRegistros = (ref, regs = calRegs()) => regs.filter(r => r.ref === ref);
+const refNomeCartao = ref => ref === "lanche" ? "Refeição livre" : refNome(ref);
+const refNoRascunho = d => T.calEd?.registros[+d.r]?.itens[+d.i];
+const refCamposPorcao = ["g0", "kcal0", "c0", "p0", "gd0"];
+const refChaveItem = (item, origem) => JSON.stringify([
+  semAcento(item.nome), item.unidade || "g", item.codigo || "", origem || "",
+  !!item.g0, origem === "descricao" ? item.kcal0 > 0 : true
+]);
+function refSomaItem(a, b) {
+  const soma = { ...a, por: 1 };
+  refCamposPorcao.forEach(k => {
+    soma[k] = (a[k] || 0) * a.por + (b[k] || 0) * b.por;
+  });
+  return soma;
+}
+function refAgrupa(registros) {
+  const grupos = new Map();
+  return registros.map(r => {
+    const itens = [];
+    r.itens.forEach(item => {
+      const chave = refChaveItem(item, r.origem), grupo = grupos.get(chave);
+      if (grupo) {
+        grupo.itens[grupo.i] = refSomaItem(grupo.itens[grupo.i], item);
+      } else {
+        grupos.set(chave, { itens, i: itens.length });
+        itens.push(item);
+      }
+    });
+    return { ...r, itens };
+  });
+}
+const refLinha = item => ({ item: { ...item }, peso: item.g0 ? String(gDe(item)) : "", alterado: false });
+function refAplicaPeso(linha) {
+  if (linha.peso === "") return !linha.item.g0;
+  const peso = num(linha.peso), x = linha.item;
+  if (!Number.isFinite(peso) || peso <= 0) return false;
+  const porcao = peso / x.por;
+  if (x.g0 && porcao !== x.g0) {
+    const fator = porcao / x.g0;
+    const nutrientes = ["kcal0", "c0", "p0", "gd0"];
+    if (nutrientes.some(k => !Number.isFinite(x[k] * fator))) return false;
+    nutrientes.forEach(k => { x[k] *= fator; });
+  }
+  x.g0 = porcao;
+  return true;
+}
+function refEdicaoHtml(ed) {
+  const lista = ed.registros.flatMap((r, ri) => r.itens.map(({ item, peso }, ii) => {
+    const nome = esc(item.nome), un = item.unidade === "mL" ? "mL" : "g", medida = un === "mL" ? "Volume" : "Peso", dados = `data-r="${ri}" data-i="${ii}"`;
+    return `<li class="refed"><b>${nome}</b><div class="refed-controles">
+      <div><span class="s p2">Porções</span><div class="stp" role="group" aria-label="Porções de ${nome}">
+        <button id="refdim-${ri}-${ii}" type="button" aria-label="Diminuir porções de ${nome}" data-a="refQuantidade" ${dados} data-v="-1">${I.traco}</button>
+        <span class="n">${String(item.por).replace(".", ",")}</span>
+        <button id="refaum-${ri}-${ii}" type="button" aria-label="Aumentar porções de ${nome}" data-a="refQuantidade" ${dados} data-v="1">${I.mais}</button>
+      </div></div>
+      <label class="refed-peso s p2">${medida} (${un})<input class="campo n" inputmode="decimal" data-f="refpeso" ${dados} aria-label="${medida} de ${nome} em ${un}" value="${esc(peso)}"></label>
+    </div></li>`;
+  })).join("");
+  return `${lista ? `<ul>${lista}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
+    <div class="refed-acoes">
+      ${ed.erro ? `<p class="erro s" role="alert">${ed.erro}</p>` : ""}
+      <button class="btn b2 ic" data-a="refCatalogo">${I.mais}Adicionar</button>
+      <button class="btn b2" data-a="refCancela">Cancelar</button>
+      <button class="btn" data-a="refSalva">Salvar</button>
+    </div>`;
+}
+function calRefeicoes(regs, sem, consulta = false) {
+  if (!consulta && T.calEd && T.calEd.dia !== diaLocal()) T.calEd = null;
+  const aberta = consulta ? null : T.calEd?.ref || T.calRefAberta;
+  if (!consulta) T.calRefAberta = null;
+  return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
+    <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : "Refeições de hoje"}</h2>
+    ${REFS.map(([ref, , icn]) => {
+      const itens = refAgrupa(refRegistros(ref, regs)).flatMap(r => r.itens.map(item => ({
+        item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
+      })));
+      const comKcal = itens.filter(x => x.temKcal);
+      const resumo = !itens.length ? "Sem registros" : sem ? ""
+        : !comKcal.length ? "Calorias não informadas"
+        : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
+      const ed = !consulta && T.calEd?.ref === ref ? T.calEd : null;
+      return `<details name="calrefeicoes"${aberta === ref ? " open" : ""}>
+        <summary>${I[icn]}<span>${refNomeCartao(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
+        ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
+          <span class="refcomida">${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
+          ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
+        </li>`).join("")}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
+        ${consulta ? "" : `<div class="refed-acoes"><button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
+      </details>`;
+    }).join("")}
+  </section>`;
+}
+function caloriasTela() {
+  const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto" : "fotos", sem = S.pratoSemKcal;
+  const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
+  const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
+    : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>`;
+  const catalogo = calCatalogo();
+  return `<h1 tabindex="-1">Calorias</h1>
+    ${resumo}
+    <div class="acbot mt2">
+      <div class="calfoto" role="group" aria-labelledby="calfoto-t"><p id="calfoto-t">${I.camera}Fotografar</p>
+        <div><button class="pri" data-a="pratoCamera" data-modo="foto" ${r === 0 ? "disabled" : ""}>${IC_PRATO}<span>Prato de comida</span></button><button data-a="pratoCamera" data-modo="codigo">${IC_BARRAS}<span>Código de barras</span></button><button data-a="pratoCamera" data-modo="rotulo">${IC_ROTULO}<span>Rótulo nutricional</span></button></div></div>
+      <div class="calfoto dois" role="group" aria-labelledby="caldesc-t"><p id="caldesc-t">${IC_LAPIS}Descrever uma comida</p>
+        <div><button data-a="pratoDescrever" data-voz="1" aria-label="Descrever uma comida em áudio">${I.mic}<span>Áudio</span></button><button data-a="pratoDescrever" aria-label="Descrever uma comida em texto">${I.teclado}<span>Texto</span></button></div></div>
+    </div>
+    ${lim === 0 ? `<div class="nota mt2">A foto do prato faz parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
+    ${lim ? `<p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}
+    ${calRefeicoes(regs, sem)}
+    <h2 class="calalh">Alimentos</h2>
+    <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
+    <ul class="calal">${catalogo.map(({ nome, med, kcal, i, rec }) => `<li data-n="${esc(semAcento(nome))}"${calCasa(nome) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`).join("")}</ul>
+    <p id="calnada" class="nota mt2" role="status"${catalogo.some(({ nome }) => calCasa(nome)) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
+    <p class="s p2 mt">Toque no + para escolher em qual refeição registrar.</p>`;
+}
+/* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
+const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const calCasa = nome => !T.calBusca || semAcento(nome).includes(semAcento(T.calBusca));
+function calFiltra(v) {
+  T.calBusca = v;
+  const q = semAcento(v); let n = 0;
+  document.querySelectorAll(".calal li").forEach(li => { const ok = !q || li.dataset.n.includes(q); li.hidden = !ok; if (ok) n++; });
+  const nada = $("#calnada"); if (nada) nada.hidden = n > 0;
+}
+/* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
+const ALIMENTOS = [
+  ["Arroz branco cozido", "4 colheres (100 g)", 100, 128, 28, 2.5, 0.2],
+  ["Feijão cozido", "1 concha (100 g)", 100, 76, 13.6, 4.8, 0.5],
+  ["Peito de frango grelhado", "1 filé (100 g)", 100, 159, 0, 32, 2.5],
+  ["Carne bovina grelhada", "1 bife (100 g)", 100, 219, 0, 36, 7.3],
+  ["Ovo cozido", "1 unidade (50 g)", 50, 73, 0.6, 6.6, 4.8],
+  ["Pão francês", "1 unidade (50 g)", 50, 150, 29, 4, 1.6],
+  ["Batata-doce cozida", "1 pedaço (100 g)", 100, 77, 18.4, 0.6, 0.1],
+  ["Banana", "1 unidade (70 g)", 70, 69, 18, 0.9, 0.1],
+  ["Maçã", "1 unidade (130 g)", 130, 73, 20, 0.4, 0],
+  ["Leite integral", "1 copo (200 mL)", 200, 123, 9.8, 6.6, 6.6, "mL"],
+  ["Iogurte natural", "1 pote (170 g)", 170, 87, 6.6, 6.5, 4.9],
+  ["Queijo minas", "1 fatia (30 g)", 30, 79, 1, 5.2, 6]
+];
+const calChaveCatalogo = (nome, unidade) => JSON.stringify([semAcento(nome), unidade || "g"]);
+function calRecentes() {
+  const D = calDados().dias, hoje = diaLocal();
+  const dias = demoComida() ? { ...D, [hoje]: calRegs(hoje) } : D;
+  const vistos = new Set(), recentes = [];
+  for (const dia of Object.keys(dias).sort().reverse()) {
+    const regs = [...dias[dia]].reverse().sort((a, b) => (b.at || 0) - (a.at || 0));
+    for (const { origem, itens } of regs) {
+      for (const item of itens) {
+        const chave = calChaveCatalogo(item.nome, item.unidade);
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        recentes.push({ item, origem });
+        if (recentes.length === 5) return recentes;
+      }
+    }
+  }
+  return recentes;
+}
+function calCatalogo() {
+  const recentes = calRecentes(), chaves = new Set(recentes.map(({ item }) => calChaveCatalogo(item.nome, item.unidade)));
+  return [
+    ...recentes.map(({ item, origem }, i) => ({ i, rec: true, nome: item.nome,
+      med: item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção",
+      kcal: origem === "descricao" && !item.kcal0 ? null : kcalDe(item) })),
+    ...ALIMENTOS.flatMap(([nome, med, , kcal, , , , unidade], i) =>
+      chaves.has(calChaveCatalogo(nome, unidade)) ? [] : [{ nome, med, kcal, i }])
+  ];
+}
+function calItemAvulso([nome, , g0, kcal0, c0, p0, gd0, unidade]) {
+  return { nome, g0, kcal0, c0, p0, gd0, por: 1, ...(unidade ? { unidade } : {}) };
+}
+const DEMO_REFEICOES = [
+  ["cafe", [[5, 9, 7], [4, 5, 8], [10, 7, 11]], 1],
+  ["almoco", [[0, 1, 2], [0, 1, 3], [6, 1, 2]], 1.6],
+  ["jantar", [[0, 1, 4], [6, 2, 11], [0, 3, 6]], 1.4],
+  ["lanche", [[10, 8], [9, 7], [5, 11]], 1]
+];
+function demoRefeicoes(dia) {
+  const hoje = diaLocal();
+  if (dia < demoInicioHistorico(hoje) || dia > hoje) return [];
+  const at = Date.parse(dia + "T12:00:00Z"), n = Math.floor(at / 86400000);
+  return DEMO_REFEICOES.map(([ref, opcoes, base], i) => {
+    const opcao = opcoes[(n + i) % opcoes.length];
+    const itens = opcao.map((id, j) => {
+      const item = calItemAvulso(ALIMENTOS[id]), qtd = base * (0.87 + ((n * 3 + i * 7 + j * 5) % 12) * 0.035);
+      return { ...item, g0: Math.round(item.g0 * qtd), kcal0: Math.round(item.kcal0 * qtd),
+        c0: item.c0 * qtd, p0: item.p0 * qtd, gd0: item.gd0 * qtd };
+    });
+    return { id: `demo-${dia}-${ref}`, ref, origem: "avulso", at: at + i * 3600000, itens };
+  });
+}
+const REF_PAGINA = 5;
+function refCatalogoLista(ed) {
+  const achados = ALIMENTOS.map((a, i) => ({ a, i })).filter(({ a }) => semAcento(a[0]).includes(semAcento(ed.busca)));
+  const linhas = achados.slice(0, ed.limite).map(({ a: [nome, med, , kcal], i }) => `<li><span><b>${nome}</b><small>${med}</small></span>
+    ${S.pratoSemKcal ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="refAdiciona" data-v="${i}" aria-label="Adicionar ${nome}">${I.mais}</button></li>`).join("");
+  return `${linhas ? `<ul class="calal">${linhas}</ul>` : '<p class="nota mt2" role="status">Nenhum alimento encontrado.</p>'}
+    ${achados.length > ed.limite ? '<button class="btn b2" data-a="refMais">Carregar mais</button>' : ""}`;
+}
+function pratoCameraTela(estado) {
+  const foto = estado.modo === "foto", cod = estado.modo === "codigo", rot = estado.modo === "rotulo";
+  return `<section class="comida-camera">
+    <video id="barra-video" muted playsinline webkit-playsinline autoplay hidden></video>
+    <div id="comida-mira" class="comida-mira${rot ? " rotulo" : ""}" aria-hidden="true" ${foto ? "hidden" : ""}></div>
+    <div class="comida-topo">
+      <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
+      <div class="comida-modos" role="group" aria-label="Modo da câmera">
+        <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
+        <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="Ler rótulo nutricional">${IC_ROTULO}<span>Rótulo</span></button>
+        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${IC_BARRAS}<span>Código de barras</span></button>
+      </div>
+    </div>
+    <div class="comida-centro">
+      <p id="barra-status" role="status"></p>
+    </div>
+    <div class="comida-base">
+      <label class="comida-galeria${T.fotoRecente ? " foto" : ""}${cod ? " off" : ""}">${galeriaMiolo()}<input type="file" accept="image/*" data-f="comida-galeria" ${cod ? "disabled" : ""} aria-label="Usar foto da galeria"></label>
+      <button id="comida-captura" data-a="comidaCapturar" aria-label="${rot ? "Fotografar rótulo" : "Capturar foto"}" ${cod ? "hidden" : ""} disabled></button>
+      <button id="comida-manual" data-a="barraAbrir" ${cod ? "" : "hidden"}>Digitar código de barras</button>
+      <button id="comida-flash" data-a="comidaFlash" aria-label="Flash" aria-pressed="false" disabled>${ic('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>')}</button>
+    </div>
+  </section>`;
+}
+const FORMATOS_BARRA = ["ean_13", "ean_8", "upc_a"];
+const OFF_FONTE = "https://world.openfoodfacts.org/product/";
+const BARRA_ERROS = {
+  codigo: "Confira os dígitos impressos na embalagem.",
+  nao_encontrado: "Esse produto não foi encontrado. Confira o código ou descreva a comida pelo rótulo.",
+  limite: "A consulta atingiu o limite agora. Tente novamente mais tarde ou preencha pelo rótulo.",
+  consulta: "Não foi possível consultar o Open Food Facts agora. Tente de novo ou preencha pelo rótulo.",
+  indisponivel: "A consulta por código ainda não está configurada nesta versão. Você pode preencher pelo rótulo."
+};
+function barraEndpoint() {
+  if (location.hostname === "127.0.0.1" || location.hostname === "localhost") return "http://127.0.0.1:8767/alimento";
+  return PRATO_URL ? new URL("/alimento", PRATO_URL).href : "";
+}
+function barraEntrada(estado) {
+  abrir("Ler código de barras", `
+    <label class="rot" for="barra-codigo">Digite o código da embalagem</label>
+    <input class="campo" id="barra-codigo" inputmode="numeric" autocomplete="off" maxlength="14" value="${esc(estado.codigo)}">
+    ${estado.erro ? `<p class="erro mt" role="alert">${BARRA_ERROS[estado.erro]}</p>` : ""}
+    <div class="acbot mt2"><button class="btn" data-a="barraBuscar">Buscar produto</button>
+    ${estado.erro ? '<button class="btn b2" data-a="pratoDescrever">Preencher pelo rótulo</button>' : ""}
+    <button class="btn b2" data-a="pratoCamera" data-modo="codigo">Voltar à câmera</button></div>`);
+}
+function barraParar(estado = T.barras) {
+  const camera = estado?.camera;
+  if (!camera) return;
+  estado.camera = null;
+  pararLeitura(camera);
+  camera.stream?.getTracks().forEach(track => track.stop());
+  if (camera.video) { camera.video.srcObject = null; camera.video.hidden = true; }
+}
+function barraFechar() {
+  const estado = T.barras;
+  barraParar(estado);
+  estado?.consulta?.abort();
+  T.barras = null;
+}
+async function leitorDeBarras() {
+  const nativo = window.BarcodeDetector;
+  if (nativo?.getSupportedFormats) {
+    const formatos = await nativo.getSupportedFormats().catch(() => []);
+    if (FORMATOS_BARRA.every(f => formatos.includes(f))) return new nativo({ formats: FORMATOS_BARRA });
+  }
+  const { BarcodeDetector } = await import("https://fastly.jsdelivr.net/npm/barcode-detector@3.2.6/dist/es/ponyfill.min.js");
+  return new BarcodeDetector({ formats: FORMATOS_BARRA });
+}
+const comidaAtiva = estado => T.barras === estado && dlg.open;
+const comidaStatus = texto => { $("#barra-status").textContent = texto; };
+const codigoDetectado = itens => itens.find(item => /^(?:\d{8}|\d{12,14})$/.test(item.rawValue))?.rawValue;
+function pararLeitura(camera) {
+  if (!camera) return;
+  clearTimeout(camera.timer);
+  camera.leitura?.mira.classList.remove("lendo");
+  camera.leitura = null;
+}
+function comidaRecorte(camera) {
+  const { video } = camera;
+  if (!video.videoWidth || !video.videoHeight) return null;
+  const quadro = video.getBoundingClientRect(), mira = $("#comida-mira").getBoundingClientRect();
+  if (!quadro.width || !quadro.height || !mira.width || !mira.height) return null;
+  // O object-fit: cover centraliza o vídeo e corta o excesso nas bordas.
+  const escala = Math.max(quadro.width / video.videoWidth, quadro.height / video.videoHeight);
+  const esquerda = quadro.left + (quadro.width - video.videoWidth * escala) / 2;
+  const topo = quadro.top + (quadro.height - video.videoHeight * escala) / 2;
+  const largura = mira.width / escala, altura = mira.height / escala;
+  const recorte = camera.recorte ||= document.createElement("canvas");
+  const w = Math.max(1, Math.round(largura)), h = Math.max(1, Math.round(altura));
+  if (recorte.width !== w) recorte.width = w;
+  if (recorte.height !== h) recorte.height = h;
+  recorte.getContext("2d").drawImage(video, (mira.left - esquerda) / escala, (mira.top - topo) / escala,
+    largura, altura, 0, 0, w, h);
+  return recorte;
+}
+async function comidaLer(estado, aviso = "") {
+  const camera = estado.camera;
+  if (!camera?.pronta || estado.modo !== "codigo") return;
+  pararLeitura(camera);
+  const leitura = camera.leitura = { mira: $("#comida-mira") };
+  const ativa = () => comidaAtiva(estado) && estado.camera === camera && camera.leitura === leitura;
+  try {
+    comidaStatus(aviso);
+    leitura.mira.classList.add("lendo");   // o laser anda enquanto o leitor ainda baixa
+    const detector = camera.detector ||= await leitorDeBarras();
+    if (!ativa()) return;
+    async function quadro() {
+      if (!ativa()) return;
+      try {
+        const recorte = camera.video.readyState >= 2 ? comidaRecorte(camera) : null;
+        const codigo = recorte ? codigoDetectado(await detector.detect(recorte)) : null;
+        if (!ativa()) return;
+        if (codigo) { AC.barraBuscar({ codigo }); return; }
+        camera.timer = setTimeout(quadro, 250);
+      } catch {
+        if (ativa()) {
+          pararLeitura(camera);
+          comidaStatus("A leitura falhou. Use uma foto ou digite o código.");
+        }
+      }
+    }
+    quadro();
+  } catch {
+    if (ativa()) {
+      pararLeitura(camera);
+      comidaStatus("A leitura está indisponível. Digite o código da embalagem.");
+    }
+  }
+}
+/* foto mais recente da galeria: só o app do celular consegue ler, e só se a pessoa deu acesso às fotos.
+   Ele responde chamando window.poteFotoRecente com uma miniatura (data:image/...); sem resposta, fica o ícone */
+const GALERIA_IC = '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>';
+const galeriaMiolo = () => T.fotoRecente ? `<img src="${T.fotoRecente}" alt="">` : ic(GALERIA_IC);
+window.poteFotoRecente = url => {
+  T.fotoRecente = typeof url === "string" && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url) && url.length < 200000 ? url : null;
+  const g = $(".comida-galeria"), inp = g && g.querySelector("input");
+  if (g && inp && g.isConnected) { g.innerHTML = galeriaMiolo(); g.appendChild(inp); g.classList.toggle("foto", !!T.fotoRecente); }
+};
+const pedeFotoRecente = () => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ tipo: "fotoRecente" })); } catch (e) {} };
+/* galeria só na foto do prato; no código de barras fica apagada (sem sumir) */
+function galeriaAtualiza(estado) {
+  const g = $(".comida-galeria"), inp = g && g.querySelector("input"); if (!inp) return;
+  const off = estado.modo === "codigo";
+  g.classList.toggle("off", off); inp.disabled = off;
+}
+/* galeria: no app do celular, abre direto as fotos (sem o menu do iPhone com câmera e arquivos).
+   O app avisa que sabe fazer isso com window.poteNativo.galeria e devolve a foto em poteGaleriaFoto */
+window.poteGaleriaFoto = async url => {
+  if (typeof url !== "string" || !/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url) || url.length > 12000000) return;
+  try { const b = await (await fetch(url)).blob(); comidaGaleria(new File([b], "galeria.jpg", { type: b.type || "image/jpeg" })); } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); }
+};
+document.addEventListener("click", e => {
+  const g = e.target.closest && e.target.closest(".comida-galeria");
+  if (!g) return;
+  if (g.classList.contains("off")) { e.preventDefault(); e.stopPropagation(); return; }
+  if (!window.poteNativo?.galeria || !window.ReactNativeWebView) return;
+  e.preventDefault(); e.stopPropagation();
+  window.ReactNativeWebView.postMessage(JSON.stringify({ tipo: "galeria" }));
+}, true);
+async function comidaAbrirCamera(estado) {
+  pedeFotoRecente();
+  const video = $("#barra-video");
+  const camera = estado.camera = { video };
+  comidaStatus("Abrindo a câmera…");
+  try {
+    // sem pedir tamanho, o iPhone entrega 640×480; pede Full HD (ou o mais perto que a câmera tiver)
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!comidaAtiva(estado)) { stream.getTracks().forEach(track => track.stop()); return; }
+    camera.stream = stream;
+    video.srcObject = stream;
+    video.hidden = false;
+    // no iPhone, o play() pode nunca terminar se o navegador não deixar o vídeo na página: desiste depois de 6 s
+    await Promise.race([video.play(), new Promise((ok, erro) => setTimeout(() => video.readyState >= 2 ? ok() : erro(new Error("tempo")), 6000))]);
+    if (!comidaAtiva(estado) || estado.camera !== camera) return;
+    camera.pronta = true;
+    camera.track = stream.getVideoTracks?.()[0];
+    $("#comida-captura").disabled = false;
+    $("#comida-flash").disabled = !camera.track?.getCapabilities?.().torch;
+    comidaStatus("");
+    comidaLer(estado);
+  } catch {
+    if (!comidaAtiva(estado) || estado.camera !== camera) return;
+    barraParar(estado);
+    comidaStatus("Câmera indisponível. Você pode usar uma foto da galeria.");
+  }
+}
+async function comidaGaleria(file) {
+  const estado = T.barras;
+  if (!estado?.modo || !file) return;
+  if (estado.modo === "foto") { await pratoArquivo(file, null, estado); return; }
+  if (estado.modo === "rotulo") { await rotuloArquivo(file, estado); return; }
+  pararLeitura(estado.camera);
+  const leitura = estado.galeria = {};
+  const ativa = () => comidaAtiva(estado) && estado.modo === "codigo" && estado.galeria === leitura;
+  comidaStatus("Lendo código na foto…");
+  try {
+    const detector = estado.camera?.detector || await leitorDeBarras();
+    const codigo = codigoDetectado(await detector.detect(file));
+    if (!ativa()) return;
+    if (codigo) { AC.barraBuscar({ codigo }); return; }
+  } catch {
+    if (!ativa()) return;
+  }
+  const aviso = "Não foi possível ler a foto. Aponte a câmera para o código ou digite o número.";
+  comidaStatus(aviso);
+  comidaLer(estado, aviso);
+}
+function barraConfirmacao(estado) {
+  const p = estado.produto, completos = p.unidade && [p.kcal, p.carb, p.prot, p.gord].every(v => Number.isFinite(v));
+  abrir("Confirme o produto", `<h3 class="mt">${esc(p.nome)}</h3>
+    <p class="s p2">${[p.marca, p.embalagem].filter(Boolean).map(esc).join(" · ")}</p>
+    <p class="s p2">Código ${esc(p.codigo)} · <a href="${OFF_FONTE}${esc(p.codigo)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a></p>
+    ${completos ? `<p class="s p2 mt">Por 100 ${p.unidade}: ${fmtK(p.kcal)} kcal · ${p.carb.toLocaleString("pt-BR")} g de carboidratos · ${p.prot.toLocaleString("pt-BR")} g de proteínas · ${p.gord.toLocaleString("pt-BR")} g de gorduras</p>
+      <label class="rot" for="barra-porcao">Quantidade consumida (${p.unidade})</label>
+      <input class="campo" id="barra-porcao" inputmode="decimal" autocomplete="off" placeholder="Ex.: 100">
+      <label class="rot" for="barra-ref">Refeição</label>
+      <select class="campo" id="barra-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${nome}</option>`).join("")}</select>
+      <p class="erro" id="barra-erro" role="alert" hidden></p>
+      <div class="acbot mt2"><button class="btn" data-a="barraRegistrar">Confirmar e registrar</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>`
+    : '<p class="nota mt">O cadastro está incompleto. Preencha os valores conforme o rótulo.</p><div class="acbot mt2"><button class="btn" data-a="pratoDescrever" data-rotulo="1">Preencher pelo rótulo</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>'}`);
+}
+function calHistoricoHtml(dia, sem) {
+  const regs = calRegs(dia), itens = regs.flatMap(r => r.itens);
+  if (!itens.length) return '<p class="p2 mt">Nenhuma comida registrada neste dia.</p>';
+  const [c, p, g] = calMacros(itens);
+  const totais = [["Calorias", pratoKcal(itens), "kcal"], ["Proteínas", p, "g"], ["Carboidratos", c, "g"], ["Gorduras", g, "g"]];
+  return `${sem ? "" : `<dl class="calhist-totais">${totais.map(([nome, valor, unidade]) =>
+    `<div><dt>${nome}</dt><dd>${fmtK(valor)} ${unidade}</dd></div>`).join("")}</dl>`}
+    ${calRefeicoes(regs, sem, true)}`;
+}
+function calPreferencias() {
+  const hoje = diaLocal(), dia = T.calHistorico && T.calHistorico <= hoje ? T.calHistorico : hoje;
+  const regs = calRegs(), meta = calMeta(), sem = S.pratoSemKcal;
+  return `<div class="acbot mt2">
+      <button class="btn b2" data-a="calMetaAbrir">${meta ? "Ajustar meta" : "Calcular minha meta"}</button>
+      <button class="btn b2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
+    </div>
+    <section class="mt2" aria-labelledby="calhist-t"><h2 id="calhist-t">Histórico alimentar</h2>
+      <label class="rot" for="calhist-data">Data</label>
+      <input class="campo" type="date" id="calhist-data" data-f="calhistorico" max="${hoje}" value="${dia}">
+      ${dia === hoje ? '<p class="s p2 mt">Escolha uma data anterior para consultar os registros.</p>' : calHistoricoHtml(dia, sem)}
+    </section>
+    <section class="mt2" aria-labelledby="refh"${dia === hoje ? "" : " hidden"}><h2 id="refh">Registros de hoje</h2>
+      ${regs.length ? `<ul class="calref">${REFS.map(([k, n, icn]) => {
+        const rs = regs.filter(x => x.ref === k);
+        return rs.length ? `<li><div class="calrh">${I[icn]}<b>${n}</b>${sem ? "" : `<span class="p2">${fmtK(pratoKcal(rs.flatMap(x => x.itens)))} kcal</span>`}</div>${rs.map(x => `<button class="calit" data-a="pratoVer" data-v="${esc(x.id)}"><span>${esc(x.itens.map(i => i.nome).join(", "))}</span>${I.seta}</button>`).join("")}</li>` : "";
+      }).join("")}</ul>` : '<p class="p2">Nenhuma comida registrada hoje.</p>'}
+    </section>`;
+}
+function pratoDescricaoForm(voz) {
+  const campos = [
+    ["gramas", "Porção (g)"], ["kcal", "Calorias (kcal)"], ["carb", "Carboidratos (g)"],
+    ["prot", "Proteínas (g)"], ["gord", "Gorduras (g)"]
+  ];
+  const temVoz = qualVozOk();
+  return `<label class="rot" for="comida-desc">O que você comeu?</label>
+    <div class="caldesc-entrada">
+      <textarea class="campo" id="comida-desc" maxlength="160" placeholder="Ex.: arroz, feijão e frango"></textarea>
+      ${voz && temVoz ? `<button id="comida-mic" class="ib" data-a="pratoDitar" aria-label="Começar a ouvir" aria-pressed="false">${I.mic}</button>` : ""}
+    </div>
+    ${voz && !temVoz ? '<p class="s p2 mt">O ditado não está disponível neste navegador. Você pode escrever a descrição.</p>' : ""}
+    <label class="rot" for="comida-ref">Refeição</label>
+    <select class="campo" id="comida-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${nome}</option>`).join("")}</select>
+    <details class="mais"><summary>Adicionar porção e dados nutricionais</summary>
+      <p class="s p2">Campos opcionais. O total do dia usa os valores que você informar.</p>
+      <div class="avn">${campos.map(([id, nome]) => `<div><label class="rot" for="comida-${id}">${nome}</label><input class="campo" id="comida-${id}" inputmode="decimal"></div>`).join("")}</div>
+    </details>
+    <p class="erro" id="comida-erro" role="alert" hidden></p>
+    <div class="acbot mt2"><button class="btn" data-a="pratoSalvarDescricao">Registrar comida</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
+}
+function calMetaForm() {
+  return `${calMetaCampos((S.cal && S.cal.perfil) || { obj: S.obj === "forca" ? "ganhar" : undefined })}
+    <div class="acbot mt2"><button class="btn" data-a="calMetaOk">Salvar meta</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
+}
+/* lê e confere os campos da meta; devolve { perfil } ou { erro: [campo, texto] }. Tudo vazio: { vazio: true } */
+function calMetaLer(raiz) {
+  const tx = id => String((raiz.querySelector("#" + id) || {}).value || "").trim(), r = n => (raiz.querySelector(`input[name="${n}"]:checked`) || {}).value;
+  if (!tx("cpeso") && !tx("calt") && !tx("cidade")) return { vazio: true };
+  const v = id => Number(tx(id).replace(",", "."));
+  const peso = v("cpeso"), altura = v("calt"), idade = v("cidade");
+  const erro = !(peso >= 30 && peso <= 300) ? ["cpeso", "Peso entre 30 e 300 kg."] : !(altura >= 120 && altura <= 230) ? ["calt", "Altura entre 120 e 230 cm."] : !(idade >= 18 && idade <= 100) ? ["cidade", "Idade entre 18 e 100 anos."] : null;
+  if (erro) return { erro };
+  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), sexo: r("csexo") || "n", obj: r("cobj") || "manter" } };
+}
+function calMetaErro(raiz, [id, texto]) { const p = raiz.querySelector("#calerr"); p.textContent = texto; p.hidden = false; raiz.querySelector("#" + id).focus(); dizer(texto); }
+function calMetaCampos(p) {
+  const rad = (n, v, l, on) => `<label><input type="radio" name="${n}" value="${v}"${on ? " checked" : ""}>${l}</label>`;
+  return `<p class="s p2 mt">Serve só para a conta da meta e fica neste aparelho.</p>
+    <div class="avn"><div><label class="rot" for="cpeso">Peso (kg)</label><input id="cpeso" class="campo" data-f="calc" inputmode="decimal" autocomplete="off" value="${p.peso ? String(p.peso).replace(".", ",") : ""}"></div>
+    <div><label class="rot" for="calt">Altura (cm)</label><input id="calt" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.altura || ""}"></div></div>
+    <label class="rot" for="cidade">Idade</label><input id="cidade" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.idade || ""}">
+    <fieldset class="calop mt2"><legend class="rot">Sexo, para a conta</legend>${[["f", "Feminino"], ["m", "Masculino"], ["n", "Prefiro não dizer"]].map(([v, l]) => rad("csexo", v, l, (p.sexo || "n") === v)).join("")}</fieldset>
+    <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${[["perder", "Perder peso"], ["manter", "Manter"], ["ganhar", "Ganhar massa"]].map(([v, l]) => rad("cobj", v, l, (p.obj || "manter") === v)).join("")}</fieldset>
+    <p id="calerr" class="erro" role="alert" hidden></p>
+    <p class="s p2 mt2">Os treinos registrados no Pote somam metade do gasto estimado. É uma estimativa e não substitui nutricionista ou médico.</p>`;
+}
+function pratoTela() {
+  const P = T.prato || { st: "erro", msg: "Fotografe o prato de novo." };
+  const topo = `<div class="qtopo"><button data-a="pratoBack" aria-label="${T.pratoFrom === "perfil" ? "Voltar para registros de comida" : "Voltar para Calorias"}">${I.voltar}</button></div>`;
+  const foto = P.img ? `<img class="prfoto" src="${P.img}" alt="Foto do prato">` : "";
+  if (P.st === "confirmar") return `${topo}<h1 tabindex="-1">Enviar a foto?</h1>${foto ? `<div class="mt">${foto}</div>` : ""}
+    <ul class="mt2 s"><li>A foto vai para um servidor na Cloudflare, onde uma IA (Gemma, do Google) lista os alimentos.</li>
+    <li class="mt">A foto não fica guardada lá nem é usada para treinar IA.</li>
+    <li class="mt">É uma estimativa: pode errar alimentos e porções e não substitui nutricionista ou médico.</li></ul>
+    <div class="acbot mt2"><button class="btn" data-a="pratoEnviar">Enviar foto</button><button class="btn b2" data-a="pratoBack">Cancelar</button></div>`;
+  if (P.st === "enviando") return `${topo}<h1 tabindex="-1">Analisando o prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt" role="status">A IA está olhando a foto. Leva alguns segundos.</p><ul class="esqs" aria-hidden="true">${[70, 50, 60].map(w => `<li><span><i class="esq l" style="width:${w}%"></i><i class="esq l" style="width:${w - 25}%"></i></span><i class="esq q"></i></li>`).join("")}</ul>`;
+  if (P.st === "erro") return `${topo}<h1 tabindex="-1">Não deu certo</h1><p class="mt">${esc(P.msg)}</p>
+    <div class="acbot mt2">${P.img && P.tentar && pratoRestam() > 0 ? `<button class="btn" data-a="pratoEnviar">Tentar de novo</button>` : ""}<button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
+  const it = P.itens || [], sem = S.pratoSemKcal, codigo = P.origem === "codigo", manual = P.origem === "descricao";
+  const informado = manual || codigo;
+  if (!it.length) return `${topo}<h1 tabindex="-1">Seu prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt">${P.id ? "Você tirou todos os alimentos: este prato saiu das refeições de hoje." : "Não encontrei comida nesta foto. Tente fotografar o prato inteiro, de cima e com boa luz."}</p>
+    <div class="acbot mt2"><button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
+  return `${topo}<div class="duas" style="align-items:center">${foto}<div><h1 tabindex="-1">Seu prato</h1><span class="ia">${codigo ? "Dados do Open Food Facts" : manual ? "Registro por descrição" : "Estimativa por IA"}${P.exemplo ? " · exemplo" : ""}</span></div></div>
+    ${P.exemplo ? `<p class="nota mt">Resultado de exemplo: o servidor da foto ainda não foi ligado.</p>` : ""}
+    ${sem ? "" : `<p class="s p2 mt2">${informado ? "Total da porção" : "Total estimado"}</p><p class="prtot">${informado ? `${fmtK(pratoKcal(it))} kcal` : faixaKcal(pratoKcal(it))}</p>${calMacTx(it)}`}
+    <p class="rot">Refeição</p><div class="esc" role="group" aria-label="Refeição">${REFS.map(([k, n]) => `<button data-a="pratoRef" data-v="${k}" aria-pressed="${P.ref === k}">${n}</button>`).join("")}</div>
+    <ol class="prlista${T.pratoChega ? " chega" : ""}" aria-label="Alimentos do prato">${it.map((x, i) => `<li><span><b>${esc(x.nome)}</b><small>${!manual || x.g0 ? `${gDe(x)} ${x.unidade || "g"}` : "Porção sem peso informado"}${sem || (manual && !x.kcal0) ? "" : ` · ${informado ? "" : "cerca de "}${kcalDe(x)} kcal`}</small></span>
+      <span class="prq"><button data-a="pratoTira" data-v="${i}" aria-label="Tirar ${esc(x.nome)}">${I.tirar}</button></span>
+      <div class="prpor" role="group" aria-label="Porção de ${esc(x.nome)}">${PORCOES.map(([v, l], j) => `<button data-a="pratoPor" data-v="${i}" data-p="${j}" aria-pressed="${Math.abs(x.por - v) < 0.01}">${l}</button>`).join("")}</div></li>`).join("")}</ol>
+    <p class="s p2 mt">${informado ? "1× é a porção registrada. Toque para mudar ou remover." : "1× é a porção que a IA viu. Toque para mudar ou tire o que não estiver no prato."}</p>
+    <button class="btn b2 mt2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
+    ${codigo ? `<p class="s p2 mt2">Fonte: <a href="${OFF_FONTE}${esc(it[0].codigo)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>.</p>`
+      : manual ? "" : '<p class="s p2 mt2">Estimativa feita por IA (Gemma, do Google) a partir da foto. Pode errar alimentos e porções e não substitui nutricionista ou médico.</p>'}
+    <div class="acbot mt2"><button class="btn" data-a="pratoBack">Concluir</button></div>`;
+}
+/* grava o prato aberto na refeição dele; prato sem alimentos sai do dia */
+function pratoGuardar(P = T.prato) {
+  if (!P || !P.itens || !P.id || !P.dia) return;
+  const D = calDados().dias, L = D[P.dia] = calRegs(P.dia), i = L.findIndex(r => r.id === P.id);
+  if (!P.itens.length) { if (i >= 0) L.splice(i, 1); if (!L.length && !demoComida()) delete D[P.dia]; return; }
+  const r = { id: P.id, ref: P.ref || "almoco", itens: P.itens.map(x => ({ ...x })), at: P.at ?? L[i]?.at ?? Date.now() };
+  if (P.origem) r.origem = P.origem;
+  if (i >= 0) L[i] = r; else L.push(r);
+  return r;
+}
+const CAL_DESFAZER_MS = 4000;
+function calAvisarAdicao(dia, salvo, antes, nome) {
+  const qtd = salvo.itens.length;
+  const msg = nome || qtd === 1 ? `${nome || salvo.itens[0].nome} entrou ${refNa(salvo.ref)}`
+    : `${qtd} alimentos entraram ${refNa(salvo.ref)}`;
+  const esperado = JSON.stringify(salvo);
+  toastDesf(msg, () => {
+    const atual = calRegs(dia).find(r => r.id === salvo.id);
+    if (JSON.stringify(atual) !== esperado) return false;
+    pratoGuardar(antes ? { ...antes, dia } : { dia, id: salvo.id, itens: [] });
+    return true;
+  }, null, CAL_DESFAZER_MS);
+}
+/* ---------- rótulo nutricional: a IA lê a coluna da porção e a pessoa confere antes de salvar ---------- */
+const IC_PRATO = '<svg class="talheres" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4v4.5a1.75 1.75 0 0 0 3.5 0V4M4.25 4v16"/><circle cx="18" cy="12" r="8"/><circle cx="18" cy="12" r="4.2"/><path d="M33 20V4c-2.2 1.6-2.8 4.4-2.8 7.5H33"/></svg>';
+const IC_BARRAS = ic('<path d="M3 6v12M7 6v12m4-12v12m3-12v12m4-12v12m3-12v12"/>');
+const IC_ROTULO = ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h3m2 0h3"/>');
+const ROTULO_EXEMPLO = { rotulo: true, nome: "Biscoito integral", porcao: 30, unidade: "g", kcal: 128, carb: 20.4, prot: 2.6, gord: 4.1 };
+const ROTULO_QTD = [[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"], [3, "3"]];
+async function rotuloArquivo(file, estado) {
+  if (!file) return;
+  let img;
+  try {
+    const b = await reduzir(file, 1280);
+    img = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+  } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); return; }
+  if (estado && (!comidaAtiva(estado) || estado.modo !== "rotulo")) return;
+  const cap = $("#comida-captura"); if (cap) cap.disabled = true;
+  comidaStatus("Lendo o rótulo…");
+  const exemplo = !PRATO_URL;
+  let o = null, aviso = "";
+  try {
+    if (exemplo) { await new Promise(r => setTimeout(r, 900)); o = ROTULO_EXEMPLO; }
+    else {
+      const r = await fetch(new URL("/rotulo", PRATO_URL).href, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img, aparelho: aparelhoId() }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.rotulo) o = j;
+      else aviso = r.status === 429 ? "Você já leu os rótulos de hoje. Preencha os valores olhando a embalagem."
+        : r.status === 503 ? "A leitura de rótulos atingiu o limite de hoje. Preencha os valores olhando a embalagem."
+        : r.ok ? "Não achei a tabela nutricional na foto. Preencha os valores olhando a embalagem."
+        : "A leitura falhou. Preencha os valores olhando a embalagem.";
+    }
+  } catch (e) { aviso = "Sem conexão com o servidor. Preencha os valores olhando a embalagem."; }
+  if (estado && !comidaAtiva(estado)) return;
+  barraFechar();
+  rotuloConferir(o || {}, aviso, exemplo);
+}
+function rotuloConferir(o, aviso = "", exemplo = false) {
+  const v = x => x === undefined || x === null ? "" : String(x).replace(".", ",");
+  const campo = (id, rot, val, modo = "decimal") => `<div><label class="rot" for="${id}">${rot}</label><input id="${id}" class="campo" data-f="rotc" inputmode="${modo}" autocomplete="off" value="${esc(v(val))}"></div>`;
+  abrir("Confira o rótulo", `${aviso ? `<p class="nota mt" role="alert">${aviso}</p>` : exemplo ? '<p class="nota mt">Exemplo: a leitura de rótulos ainda não está ligada nesta versão.</p>' : '<p class="s p2 mt">Confira com a embalagem antes de salvar.</p>'}
+    <label class="rot" for="rnome">Nome do produto</label><input id="rnome" class="campo" data-f="rotc" maxlength="40" autocomplete="off" placeholder="Ex.: biscoito integral" value="${esc(o.nome || "")}">
+    <h3 class="mt2">Por porção, como na tabela</h3>
+    <div class="avn">${campo("rporcao", "Porção", o.porcao)}<div><label class="rot" for="runid">Medida</label><select id="runid" class="campo">${["g", "mL"].map(u => `<option${(o.unidade || "g") === u ? " selected" : ""}>${u}</option>`).join("")}</select></div>
+      ${campo("rkcal", "Calorias (kcal)", o.kcal)}${campo("rcarb", "Carboidratos (g)", o.carb)}${campo("rprot", "Proteínas (g)", o.prot)}${campo("rgord", "Gorduras (g)", o.gord)}</div>
+    <fieldset class="calop mt2"><legend class="rot">Quantas porções você comeu?</legend>${ROTULO_QTD.map(([q, l]) => `<label><input type="radio" name="rqtd" value="${q}"${q === 1 ? " checked" : ""}>${l}</label>`).join("")}</fieldset>
+    <label class="rot" for="rref">Refeição</label><select id="rref" class="campo">${REFS.map(([k, n]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${n}</option>`).join("")}</select>
+    <p id="rerr" class="erro" role="alert" hidden></p>
+    <div class="acbot mt2"><button class="btn" data-a="rotuloSalvar">Registrar comida</button><button class="btn b2" data-a="pratoCamera" data-modo="rotulo">Tirar outra foto</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`);
+}
+async function pratoArquivo(file, ref, estado) {
+  if (!file) return;
+  if (pratoRestam() <= 0) { toast("As fotos de hoje acabaram."); return; }
+  let img;
+  try {
+    const b = await reduzir(file, 768);
+    img = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+  } catch (e) { toast("Não deu para abrir essa foto. Tente outra."); return; }
+  if (estado && (!comidaAtiva(estado) || estado.modo !== "foto")) return;
+  if (estado) barraParar(estado);
+  if (dlg.open) fechaE();
+  T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato");
+  T.prato = { st: S.pratoOk ? "enviando" : "confirmar", img, ref: REFS.some(r => r[0] === ref) ? ref : refAgora() };
+  desenhar(true); gravar();
+  if (S.pratoOk) pratoEnviar();
+}
+const pratoErro = (msg, tentar) => { T.prato = { ...T.prato, st: "erro", msg, tentar }; desenhar(true); dizer(msg); };
+async function pratoEnviar() {
+  const P = T.prato; if (!P || !P.img) return;
+  if (pratoRestam() <= 0) return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false);
+  S.pratoOk = true; P.st = "enviando"; desenhar(true); gravar(); dizer("Analisando o prato");
+  let o, exemplo = !PRATO_URL;
+  try {
+    if (exemplo) { await new Promise(r => setTimeout(r, 900)); o = PRATO_EXEMPLO; }
+    else {
+      const r = await fetch(PRATO_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img: P.img, plano: S.plano, aparelho: aparelhoId() }) });
+      o = await r.json().catch(() => ({}));
+      if (r.status === 429) { S.pratoDia = { d: diaReal(), n: pratoLim() }; gravar(); return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false); }
+      if (r.status === 503) return pratoErro("O serviço de fotos atingiu o limite de hoje. Tente amanhã.", false);
+      if (!r.ok) return pratoErro("A IA não conseguiu analisar a foto agora. Tente de novo em instantes.", true);
+    }
+  } catch (e) { return pratoErro("Sem conexão com o servidor. Confira a internet e tente de novo.", true); }
+  if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
+  const dia = diaLocal(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
+  S.pratoDia = { d: diaReal(), n: pratoUsadas() + 1 };
+  T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
+  pratoGuardar(); calPoda(); T.pratoChega = true; desenhar(true); T.pratoChega = false; gravar();
+  dizer(itens.length ? `${itens.length} alimentos encontrados. Vão para ${refNome(T.prato.ref)}` : "Não encontrei comida nesta foto");
+}

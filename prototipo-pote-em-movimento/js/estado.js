@@ -1,0 +1,370 @@
+/* ---------- estado ---------- */
+const KEY = chaveNoModo("pote-movimento-v2");
+const PASSOS_OB = ["obj", "idade", "nome", "exp", "ativ", "vezes", "lim", "time", "lemb", "cria", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "ativ", "vezes", "lim", "rec"];
+/* plano começado e salvo quando a ordem das perguntas era outra: volta na mesma pergunta */
+function migraQ(o) {
+  const q = o.q; if (!q || q.v === 3) return;
+  const ob = q.modo === "ob", v2 = ["obj", "conta", "nome", "idade", "exp", "metas", "lim", "time", "lemb", "pronto", "cria", "previ", "planos"];
+  const antiga = !ob ? ["obj", "exp", "metas", "lim", "rec"] : q.v !== 2 ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : modoDemo ? v2.filter(p => p !== "conta") : v2;
+  const antes = antiga[q.i] || "planos", nova = { conta: "idade", metas: "ativ", pronto: "cria" }[antes] || (antes === "planos" && q.v !== 2 ? "lemb" : antes);
+  if (ob && (q.i || q.idade)) o.contaIniciada = true;
+  const L = ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
+  q.i = Math.max(0, L.indexOf(ob && nova !== "obj" && q.idade !== "maior" ? "idade" : nova));
+  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 3;
+}
+const zero = () => ({ paleta2: true, ob: false, q: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
+  tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", ciclo: "mensal", troca: null, cancel: false,
+  tom: "leve", prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null,
+  lemb: {}, semAl: null, saude: null,
+  mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null, cicloSel: null,
+  met: "semana", exG: "leg", semG: 7, ptG: null, contaExemplo: true, testeAte: null, entrada: null });
+/* conta de exemplo: todas as atividades com 6 por semana, em novembro e em dezembro */
+const todas6 = () => Object.fromEntries(MODS.map(m => [m.k, 6]));
+const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { ...META_EXEMPLO, x: todas6() },
+  semAl: { 0: { academia: "18:00" }, 2: { academia: "18:00" }, 4: { academia: "18:00" }, 5: { academia: "18:00" } }, salvos: [
+  { id: "s0", pk: "academia", nome: "Corpo todo A", de: "26/10", orig: "prog:Corpo todo A/B", l: [{ id: "gobletkb", n: 3 }, { id: "remuni", n: 3 }, { id: "supreto", n: 3 }, { id: "desenv", n: 3 }, { id: "prancha", n: 3 }] },
+  { id: "s1", pk: "academia", nome: "Pernas pesado", de: "07/11", l: [{ id: "agacha", n: 4 }, { id: "extensora", n: 3 }, { id: "flexora", n: 3 }, { id: "pantu", n: 4 }] },
+  { id: "s2", pk: "corrida", nome: "Longão de domingo", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
+  { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
+let S = zero();
+/* só a conta de exemplo e as demonstrações ficam no dia fixo */
+const calFixo = () => (!!modoDemo && !simAnos) || DIA_FORCADO || !!(S.ob && S.contaExemplo);
+const diaDe = n => n.dia || n.data ? evolData(n) : DATA_TREINO_ISO;
+const novosHoje = () => S.novos.filter(n => diaDe(n) === DATA_TREINO_ISO);
+const novosSem = () => S.novos.filter(n => domDe(diaDe(n)) === DOMINGO);
+const mesDe = n => domDe(diaDe(n)).slice(0, 7);
+const novosMes = () => S.novos.filter(n => mesDe(n) === MES_ISO);
+/* semanas encerradas da conta própria: { ate, n, m, k: { atividade: [meta, feitos] }, e: teste | pausa | prot } */
+const semHist = () => S.semHist || [];
+const histSem = d => S.contaExemplo ? null : semHist().find(w => dataCurta(w.ate) === d);
+const protUsadas = () => S.contaExemplo ? 1 : semHist().filter(w => w.e === "prot" && w.ate.slice(0, 7) === MES_ISO).length;
+/* treino que atravessa a meia-noite fica no dia em que começou */
+function diaDoApp() {
+  if (calFixo()) return ISO_CENARIO;
+  const real = diaReal(), t = S.wk?.dia || S.run?.dia;
+  return t && t === isoMais(real, -1) ? t : real;
+}
+/* conta feita antes de o app seguir o calendário real: os treinos do dia fixo passam para o dia do cadastro */
+function migraCadastro() {
+  if (!Number.isInteger(S.cadastroD)) return;
+  S.cadastro = calFixo() ? `2026-11-${dd(S.cadastroD)}` : S.testeAte ? diaReal(new Date(S.testeAte - 7 * 86400000)) : diaDoApp();
+  delete S.cadastroD;
+  if (calFixo()) return;
+  if (S.cadastro > diaDoApp()) S.cadastro = diaDoApp();
+  S.novos.forEach(n => { if (n.dia === "2026-11-14" && n.dia !== S.cadastro) { n.dia = S.cadastro; n.data = dataCurta(S.cadastro); } });
+}
+function fechaSemana() {
+  const k = Object.fromEntries(ATIV_KS().map(a => [a, [ativMeta(a), ativFeitas(a)]]).filter(([, [m, f]]) => m || f));
+  const n = semN(), m = metaSemAtual(), w = { ate: DOMINGO, n, m, k };
+  if (S.pausa) w.e = "pausa";
+  else if (n < m) { if (seqAnt() > 0 && protUsadas() < protPlano()) w.e = "prot"; }
+  else if (S.testeAte && DOMINGO <= fimTesteIso()) w.e = "teste";
+  (S.semHist ||= []).push(w);
+  S.entrada = null; S.perdasVistas = [];
+  if (S.pausa === "semana") S.pausa = null;
+}
+/* passa os dias um a um até hoje: fecha semanas, troca as metas no mês novo e aplica a troca de plano na renovação */
+function acertaCalendario() {
+  const hoje = diaDoApp();
+  if (S.ob) migraCadastro();
+  if (calFixo() || !S.ob) return poeCalendario(hoje);
+  if (S.wk && !S.wk.dia) S.wk.dia = DATA_TREINO_ISO;
+  if (S.run && !S.run.dia) S.run.dia = DATA_TREINO_ISO;
+  const antes = S.calDia || S.cadastro || hoje;
+  if (antes < hoje) {
+    poeCalendario(antes); fixarLancamentos();
+    while (DOMINGO < hoje) {
+      const mes = MES_ISO; aplicaTroca(DOMINGO); fechaSemana(); poeCalendario(isoMais(DOMINGO, 1));
+      if (mes !== MES_ISO) { S.metasAtuais = { g: S.prox.g || 0, r: S.prox.r || 0 }; S.mods = { ...S.prox.x }; }
+    }
+    S.semG = semHist().length; S.pulHoje = [];
+  }
+  poeCalendario(hoje); aplicaTroca(hoje);
+  if (S.cancel && !S.cancelAte) S.cancelAte = emTeste() ? fimTesteIso() : renovaIso();
+  if (S.troca && !S.troca.em) S.troca.em = emTeste() ? fimTesteIso() : renovaIso();
+  /* a fala sobre o último treino vale até o fim do dia em que apareceu */
+  if (S.ultimoTreino) { if (S.ultimoTreino.visto && S.ultimoTreino.visto !== hoje) S.ultimoTreino = null; else S.ultimoTreino.visto = hoje; }
+  if (S.calDia !== hoje) { S.calDia = hoje; salvar(); }
+}
+function aplicaTroca(dia) {
+  const x = S.troca; if (!x?.em || S.cancel || x.em > dia || emTeste()) return;
+  fixarLancamentos(); S.plano = x.plano; S.ciclo = x.ciclo; S.pagoDe = x.em; S.troca = null;
+}
+const demoHistorico = () => modoDemo === "exemplo" && S.contaExemplo;
+/* refeições fictícias: calculadas na hora, só nas demonstrações */
+const demoComida = () => demoHistorico() || simAnos;
+const demoComidaDe = hoje => simAnos ? window.POTE_SIM.inicio : demoHistorico() ? demoInicioHistorico(hoje) : null;
+function demoInicioHistorico(iso) {
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(ano - 2, mes, 0)).getUTCDate();
+  return new Date(Date.UTC(ano - 2, mes - 1, Math.min(dia, ultimo))).toISOString().slice(0, 10);
+}
+const DIAS_SILENCIO = 7;
+const silencioSemanal = () => ({
+  silencioAte: Date.now() + DIAS_SILENCIO * 86400000,
+  silencioData: dataCurta(isoMais(calFixo() ? DATA_TREINO_ISO : diaReal(), DIAS_SILENCIO))
+});
+const alarmesSilenciados = c => c.lemb?.silencioAte > Date.now();
+function migraSilencio(lemb) {
+  if (!lemb || !Object.hasOwn(lemb, "mudo")) return false;
+  if (lemb.mudo && lemb.silencioAte == null) Object.assign(lemb, silencioSemanal());
+  delete lemb.mudo;
+  return true;
+}
+const ler = () => {
+  try {
+    const r = localStorage.getItem(KEY), o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
+    migraQ(o);
+    const limparPendente = o.q && !o.q.limOk && o.q.lim?.length;
+    if (limparPendente) o.q.lim = [];
+    if (r && !o.paleta2 && o.tema === "sistema") o.tema = "escuro";
+    S = Object.assign(zero(), o, { paleta2: true });
+    /* quem fechou o app no Explorar, em Novo treino ou no editor destas atividades volta na tela simples */
+    if (/^(corrida|caminhada|bike)$/.test({ pers: S.persK, explorar: S.expK, novo: S.novoK }[S.tela])) { S.tela = "treino"; S.edNovo = false; }
+    if (!(qTot(S.prox || {}) >= META_MINIMA)) {
+      const atuais = { ...metasAtuais(), x: { ...S.mods } };
+      S.prox = qTot(atuais) >= META_MINIMA ? atuais : zero().prox;
+    }
+    /* aqui só abre no último dia usado; as viradas de semana e mês ficam para acertaCalendario, no primeiro desenho */
+    if (S.ob) migraCadastro();
+    poeCalendario(calFixo() ? ISO_CENARIO : S.ob && (S.calDia || S.cadastro) || diaDoApp());
+    const valoresFixados = S.ob && fixarLancamentos();
+    const silencioMigrado = migraSilencio(S.lemb);
+    const silencioRascunhoMigrado = migraSilencio(S.semRasc?.lemb);
+    if (limparPendente || valoresFixados || silencioMigrado || silencioRascunhoMigrado) salvar();
+  } catch (e) {}
+  if (!S.ob && !S.q) S.q = novoQ("ob");
+};
+const salvar = () => {
+  if (window.poteInativo) return;
+  const dados = S.q && !S.q.limOk ? { ...S, q: { ...S.q, lim: [], limOutra: undefined } } : S;
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) { ok = false; }
+  $("#semsalvar").hidden = ok;   // a faixa some sozinha quando volta a gravar
+  if (ok) nuvemMarca(JSON.stringify(dados).length);
+  return ok;
+};
+/* ---------- cópia dos dados: arquivo ou nuvem ----------
+   A nuvem recebe um pacote criptografado aqui. A chave sai do código de recuperação, que nunca é enviado (veja servidor-nuvem) */
+const NUVEM_URL = "";   // endereço do Worker publicado (….workers.dev). Vazio: a tela avisa que a nuvem ainda não foi ligada
+const nuvemUrl = () => NUVEM_URL || (location.hostname === "127.0.0.1" || location.hostname === "localhost" ? "http://127.0.0.1:8768" : "");
+const NUVEM_KEY = KEY + "-nuvem", ALFABETO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const nuvemLe = () => { try { return JSON.parse(localStorage.getItem(NUVEM_KEY) || "null"); } catch (e) { return null; } };
+const nuvemPoe = n => { try { if (n) localStorage.setItem(NUVEM_KEY, JSON.stringify(n)); else localStorage.removeItem(NUVEM_KEY); } catch (e) {} };
+const codigoLimpo = t => String(t || "").toUpperCase().replace(/^\s*POTE/, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+const codigoVale = c => c.length === 24 && [...c].every(x => ALFABETO.includes(x));
+const codigoTx = c => "POTE-" + c.match(/.{4}/g).join("-");
+const novoCodigo = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => ALFABETO[b & 31]).join("");
+async function nuvemChaves(codigo) {
+  const te = new TextEncoder(), base = await crypto.subtle.importKey("raw", te.encode(codigo), "HKDF", false, ["deriveBits", "deriveKey"]);
+  const alg = info => ({ name: "HKDF", hash: "SHA-256", salt: te.encode("pote-copia-1"), info: te.encode(info) });
+  const hx = async (info, n) => [...new Uint8Array(await crypto.subtle.deriveBits(alg(info), base, n))].map(b => b.toString(16).padStart(2, "0")).join("");
+  return { id: await hx("id", 128), prova: await hx("prova", 256), chave: await crypto.subtle.deriveKey(alg("chave"), base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]) };
+}
+const passaFluxo = async (b, f) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(f)).arrayBuffer());
+async function nuvemFecha(txt, chave) {
+  let b = new TextEncoder().encode(txt), z = 0;
+  if (typeof CompressionStream === "function") { b = await passaFluxo(b, new CompressionStream("gzip")); z = 1; }
+  const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, chave, b)), t = new Uint8Array(12 + c.length);
+  t.set(iv); t.set(c, 12);
+  let bin = ""; for (let i = 0; i < t.length; i += 8192) bin += String.fromCharCode(...t.subarray(i, i + 8192));
+  return `1.${z}.${btoa(bin)}`;
+}
+async function nuvemAbre(dados, chave) {
+  const [, z, b64] = dados.split("."), t = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  let b = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: t.subarray(0, 12) }, chave, t.subarray(12)));
+  if (z === "1") b = await passaFluxo(b, new DecompressionStream("gzip"));
+  return JSON.parse(new TextDecoder().decode(b));
+}
+async function nuvemPede(rota, corpo) {
+  const r = await fetch(`${nuvemUrl()}/${rota}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(20000) });
+  const o = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(o.erro || "servidor"), { cod: o.erro, versao: o.versao, em: o.em });
+  return o;
+}
+/* o treino em andamento fica fora da cópia: ele só existe neste aparelho */
+const estadoCopia = () => ({ ...S, wk: null, run: null, rest: null });
+let nuvemT = 0, nuvemIndo = null, nuvemTam = 0;
+function nuvemMarca(tam) {
+  if (!S.ob || S.q || S.run || (tam === nuvemTam && nuvemT)) return;
+  const n = nuvemLe(); if (!n?.codigo || n.st === "conflito" || !nuvemUrl()) return;
+  nuvemTam = tam; clearTimeout(nuvemT); nuvemT = setTimeout(() => { nuvemT = 0; nuvemEnvia(); }, 20000);
+}
+function nuvemEnvia(forca) {
+  if (nuvemIndo) return nuvemIndo;
+  return nuvemIndo = (async () => {
+    const n = nuvemLe(); if (!n?.codigo || window.poteInativo) return false;
+    try {
+      const { id, prova, chave } = await nuvemChaves(n.codigo), txt = JSON.stringify(estadoCopia());
+      const r = await nuvemPede("guardar", { id, prova, base: forca ?? n.versao ?? 0, dados: await nuvemFecha(txt, chave) });
+      nuvemPoe({ codigo: n.codigo, versao: r.versao, em: r.em, st: "ok" }); return true;
+    } catch (e) {
+      nuvemPoe({ ...n, st: e.cod === "conflito" ? "conflito" : "erro", ...(e.cod === "conflito" ? { outra: e.versao, outraEm: e.em } : {}) }); return false;
+    } finally { nuvemIndo = null; if (T.ps === "copia" && S.tela === "perfil" && !dlg.open) desenhar(); }
+  })();
+}
+/* confere se o conteúdo é mesmo uma cópia do Pote, e se não mistura dados simulados com os de verdade */
+function copiaErro(o) {
+  if (!o || typeof o !== "object" || o.ob !== true || !Array.isArray(o.novos) || !o.prox || !PLANOS[o.plano] || !ONGS[o.ong]) return "Esta não é uma cópia do Pote.";
+  if (!!o.simDia !== !!simAnos || calFixo()) return "Cópias de dados simulados não se misturam com a sua conta.";
+  return "";
+}
+function copiaConfirma(o, volta = null) {
+  const er = copiaErro(o); if (er) return abrir("Não deu para usar esta cópia", `<p class="mt">${er}</p>${FECHAR}`);
+  T.copia = { o, volta };
+  const n = o.novos.length, u = o.novos.map(diaDe).sort().at(-1);
+  abrir("Usar esta cópia?", `<p class="mt"><b>${n} ${n === 1 ? "treino" : "treinos"}</b>${u ? `, até ${dataAno(u)}` : ""}.</p>${S.ob ? "<p class=\"mt\">Os dados deste aparelho serão trocados pelos da cópia.</p>" : ""}
+    <button class="btn" data-a="copiaUsa">Usar a cópia</button><button class="btn b2" data-a="fechar">Voltar</button>`);
+}
+const NUVEM_ERRO = { nao_encontrada: "Não há cópia com este código. Confira cada letra.", codigo: "Este código não abre a cópia.", grande: "A cópia ficou grande demais.", cheio: "O servidor chegou ao limite de hoje. Tente amanhã." };
+const nuvemErroTx = e => NUVEM_ERRO[e.cod] || "Não deu para falar com o servidor. Confira a internet e tente de novo.";
+const quandoTx = em => { const d = new Date(em); return `${diaReal(d) === diaReal() ? "hoje" : dataLonga(diaReal(d))} às ${dd(d.getHours())}:${dd(d.getMinutes())}`; };
+const copiaRecupera = () => `${nuvemUrl() ? `<label class="rot mt" for="copia-cod">Código de recuperação</label><input id="copia-cod" class="campo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="POTE-0000-0000"><p id="copia-er" class="erro" role="alert" hidden></p><button class="btn" data-a="nuvemLer">Recuperar da nuvem</button>` : ""}
+  <label class="btn b2 filebtn">Abrir arquivo de cópia<input type="file" accept="application/json,.json" data-f="copiaArq" aria-label="Abrir arquivo de cópia"></label>`;
+function copiaTela() {
+  const n = nuvemLe(), liga = n?.codigo, st = !nuvemUrl() ? ["pe", "Ainda não ligada"] : !liga ? ["pe", "Desligada"] : n.st === "conflito" ? ["pe", "Outro aparelho gravou depois"] : n.st === "erro" ? ["pe", "Sem conexão com a nuvem"] : n.em ? ["co", `Guardada em ${quandoTx(n.em)}`] : ["pe", "Guardando"];
+  return `<section class="card" aria-labelledby="cp-n"><h2 id="cp-n">Na nuvem</h2><p class="est ${st[0]} mt" role="status">${st[0] === "co" ? I.certo : I.relogio}${st[1]}</p>
+      ${!nuvemUrl() ? `<p class="s p2 mt">Falta publicar o servidor do Pote. Até lá, use a cópia em arquivo.</p>` : !liga ? `<p class="s p2 mt">Seus dados saem deste aparelho já criptografados. Só o seu código abre a cópia.</p><button class="btn" data-a="nuvemLiga">Ligar</button><button class="btn b2" data-a="copiaRec">Já tenho um código</button>`
+      : n.st === "conflito" ? `<p class="s mt">A nuvem tem uma cópia de ${quandoTx(n.outraEm)}, feita por outro aparelho.</p><button class="btn" data-a="nuvemPega">Ver a cópia da nuvem</button><button class="btn b2" data-a="nuvemForca">Manter os dados daqui</button>`
+      : `<button class="btn" data-a="nuvemJa">Guardar agora</button><button class="btn b2" data-a="nuvemCodigo">Ver meu código</button>`}
+      ${liga ? '<button class="lk mt" style="color:var(--erro)" data-a="nuvemDesliga">Desligar e apagar da nuvem</button>' : ""}</section>
+    <section class="card mt2" aria-labelledby="cp-a"><h2 id="cp-a">Em arquivo</h2><p class="s p2 mt">Guarde o arquivo e abra no outro celular. Ele não é criptografado.</p>
+      <button class="btn b2" data-a="exportar">Salvar arquivo</button><label class="btn b2 filebtn">Abrir arquivo de cópia<input type="file" accept="application/json,.json" data-f="copiaArq" aria-label="Abrir arquivo de cópia"></label></section>
+    <p class="s p2 mt">As fotos da Minha Academia não entram na nuvem nem voltam pelo arquivo.</p>`;
+}
+const P = () => PLANOS[S.plano], TETO = () => P().pote;
+/* A parcela usa as condições atuais. Valores registrados ficam congelados no lançamento. */
+const metasAtuais = () => S.metasAtuais || META_EXEMPLO;
+/* nos 7 primeiros dias depois do cadastro, as metas do mês ainda podem ser corrigidas */
+const carencia = () => !!S.ob && !S.contaExemplo && !!S.cadastro && DATA_TREINO_ISO <= isoMais(S.cadastro, 7);
+const metaSem = () => metasAtuais().g + metasAtuais().r + modsTot(), nMes = () => metaSem() * SEMS;
+const emTeste = () => S.testeAte !== null && Date.now() < S.testeAte;
+const TESTE_SEM_VALOR = "No teste grátis, o treino conta para a meta e o pote fica igual.";
+const TETO_SEM_VALOR = "O treino conta para a meta. O pote já atingiu o teto do mês.";
+const ACESSO_SEM_VALOR = "O treino conta para a meta. O pote está parado até você reativar o plano.";
+const semValorTx = () => semAcesso() ? ACESSO_SEM_VALOR : TETO_SEM_VALOR;
+const centavosAte = k => Math.round(TETO() * 100 * k / Math.max(1, nMes()));
+const parcelaEmCentavos = k => centavosAte(k) - centavosAte(k - 1);
+const novosComLancamento = () => novosMes().filter(n => !n.teste && !n.extra && !n.manual && !n.semAcesso);
+const exemplosDoPote = () => S.contaExemplo ? FEITOS : [];
+const centavosAntigos = i => i < nMes() ? parcelaEmCentavos(i + 1) : 0;
+function fixarLancamentos() {
+  const exemplos = exemplosDoPote();
+  let mudou = false;
+  if (exemplos.length && !S.centavosExemplo) {
+    S.centavosExemplo = exemplos.map((_, i) => centavosAntigos(i));
+    mudou = true;
+  }
+  novosComLancamento().forEach((n, i) => {
+    if (n.centavos !== undefined) return;
+    n.centavos = centavosAntigos(exemplos.length + i);
+    mudou = true;
+  });
+  return mudou;
+}
+const lancamentosDoMes = () => exemplosDoPote().map((f, i) => ({
+  data: f[0], nome: f[1], tipo: f[2], ong: S.ong0, centavos: S.centavosExemplo?.[i] ?? centavosAntigos(i)
+})).concat(novosComLancamento().map((n, i) => ({
+  ...n, centavos: n.centavos ?? centavosAntigos(exemplosDoPote().length + i)
+})));
+const lancs = () => lancamentosDoMes().filter(l => l.centavos > 0).map(l => ({ ...l, v: l.centavos / 100 }));
+/* quanto o pote está cheio (0 a 1): treinos do mês que contaram para a meta, sobre a meta do mês */
+const nivelPote = () => Math.min(1, (exemplosDoPote().length + novosMes().filter(n => !n.extra && !n.parcial && !n.emPausa && !n.semAcesso).length) / Math.max(1, nMes()));
+const pote = k => lancamentosDoMes().reduce((a, l) => a + (!k || l.ong === k ? l.centavos : 0), 0) / 100;
+const feitosSem = (tipo, extras = true) => exSem(tipo) + novosSem().filter(n => n.tipo === tipo && (extras || !n.extra)).length;
+const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
+const gymHoje = () => novosHoje().some(n => n.tipo === "gym" && !n.parcial), runFeita = () => novosHoje().some(n => n.tipo === "run" && !n.parcial);
+const semanas = () => (S.contaExemplo ? SEMANAS.slice(0, -1) : []).concat(S.contaExemplo ? [] : semHist().map(w => [dataCurta(w.ate), w.n, w.m, w.e])).concat([[dataCurta(DOMINGO), semN(), metaSemAtual(), "atual"]]);
+// Os dados antigos guardavam só a melhor série da última sessão.
+const cargasSalvas = () => S.cargas || Object.fromEntries(
+  Object.entries(S.fim?.top || {}).map(([id, [kg, reps]]) => [id, [[DATA_CENARIO.slice(0, 5), DIA_ANO, kg, reps]]])
+);
+const numerosDeSerieValidos = (kg, r) => Number.isFinite(kg) && kg >= 0 && kg < 1000 && Number.isSafeInteger(r) && r > 0;
+const numerosDaSerie = (x, s) => [x.so ? 0 : num(s.kg), num(s.reps)];
+const serieFeita = (x, s) => s.ok && numerosDeSerieValidos(...numerosDaSerie(x, s)) && (x.tempo || repeticoesValidas(num(s.reps)));
+const histDe = x => (S.contaExemplo ? x.hist || [] : []).concat(cargasSalvas()[x.id] || [])
+  .filter(([, , kg, r]) => numerosDeSerieValidos(kg, r));
+function registraCargas(series) {
+  const cargas = S.cargas = cargasSalvas(), ultimas = S.ultimasSeries ||= {};
+  Object.entries(series).forEach(([id, registros]) => {
+    const registradas = registros.filter(Boolean);
+    if (!registradas.length) return;
+    const [kg, repsOuSegundos] = registradas.reduce((melhor, atual) =>
+      atual[0] > melhor[0] || (atual[0] === melhor[0] && atual[1] > melhor[1]) ? atual : melhor);
+    (cargas[id] ||= []).push([DATA_CENARIO.slice(0, 5), DIA_ANO, kg, repsOuSegundos, Math.round(registradas.reduce((t, [k, r]) => t + k * r, 0))]);
+    ultimas[id] = registros;
+  });
+}
+const antDe = x => {
+  const ultimas = S.ultimasSeries?.[x.id];
+  const validas = ultimas?.map(s => s && numerosDeSerieValidos(...s) ? s : null);
+  return validas?.some(Boolean) ? validas : S.contaExemplo ? x.ant : undefined;
+};
+const tempoWk = () => S.wk ? Math.min(3600 * 5, (Date.now() - S.wk.ini) / 1000 + S.wk.mais) : 0;
+const feitas = () => S.wk ? XS().reduce((n, x, e) => n + S.wk.ser[e].filter(s => serieFeita(x, s)).length, 0) : 0;
+/* série nova começa com o que foi feito na mesma série da última vez; uma série a mais repete a última */
+const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)], p = x.plano && x.plano.ser[i];
+  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}), ...(p && p.tp === "d" && !x.so ? { dr: novasQuedas() } : {}) }; };
+/* drop set: a série guarda a carga inicial e as quedas (kg e reps de cada uma) */
+const novasQuedas = () => [{ kg: "", reps: "" }, { kg: "", reps: "" }];
+const quedaSug = (q, n) => { const k = num(q.kg); return k > 0 ? kgf(Math.max(2.5, Math.round(k * Math.max(.2, 1 - .2 * (n + 1)) / 2.5) * 2.5)) : ""; };
+const volQuedas = () => S.wk ? S.wk.ser.reduce((t, ss, e) => t + (XS()[e]?.so ? 0 : ss.filter(q => q.tp === "d" && q.ok && q.dr).reduce((a, q) => a + q.dr.reduce((b, r) => b + ((num(r.kg) || 0) * (num(r.reps) || 0)), 0), 0)), 0) : 0;
+/* sequência: semanas com a meta cumprida. A pausa congela; a proteção do plano cobre a semana até 08/11. No Básico, essa semana zerou */
+const seqAnt = () => S.contaExemplo ? (P().prot ? 5 : 0) : semHist().reduce((a, w) => w.e === "pausa" ? a : w.e === "prot" || w.m > 0 && w.n >= w.m ? a + 1 : 0, 0);
+/* a semana atual entra na sequência quando a meta dela é cumprida */
+const seq = () => seqAnt() + (S.ob && !S.pausa && semN() >= metaSemAtual() && metaSemAtual() > 0 ? 1 : 0);
+const ptsSem = () => 50 * (exSem() + novosSem().filter(n => !n.extra).length);
+const proxValor = () => {
+  if (semAcesso()) return 0;
+  const lancamentos = lancamentosDoMes();
+  const saldo = lancamentos.reduce((a, l) => a + l.centavos, 0);
+  const disponivel = Math.max(0, Math.round(TETO() * 100) - saldo);
+  return Math.min(disponivel, parcelaEmCentavos(lancamentos.length + 1)) / 100;
+};
+const ongDoTreino = treino => treino?.ong || S.ong;
+const metaDaAtivCumprida = k => ativFeitas(k) >= ativMeta(k);
+const META_ATIV_CUMPRIDA = "A meta da modalidade já foi atingida.";
+function impactoDoTreino(teste, valor, ong, metaCumprida, parado = semAcesso()) {
+  const impacto = teste ? (metaCumprida ? "O pote fica igual no teste grátis." : TESTE_SEM_VALOR)
+    : parado ? (metaCumprida ? "O pote está parado até você reativar o plano." : ACESSO_SEM_VALOR)
+    : valor === 0 ? (metaCumprida ? "O pote já atingiu o teto do mês." : TETO_SEM_VALOR)
+    : `${brl(valor)} ${ONGS[ong].para}.`;
+  return metaCumprida ? `${META_ATIV_CUMPRIDA} ${impacto}` : impacto;
+}
+function seriesDaFicha() {
+  return Object.fromEntries(XS().map((x, e) => [x.id,
+    S.wk.ser[e].map(s => serieFeita(x, s) ? numerosDaSerie(x, s) : null)]));
+}
+const volumeDe = series => Math.round(XS().reduce((t, x) => regDe(x) === "tempo" ? t : t + (series[x.id] || []).filter(Boolean).reduce((a, [kg, r]) => a + kg * r, 0), 0) + volQuedas());
+function encerraFicha(msg) {
+  S.wk = S.rest = S.ptG = null;
+  S.tela = "inicio"; desenhar(true); dizer(msg);
+}
+function registraTreino(nome, tipo, ong, teste = emTeste(), medicao = {}) {
+  const k = tipo === "gym" ? "academia" : tipo === "run" ? "corrida" : tipo;
+  if (feitoHoje(k) || !vale(k)) {
+    const fora = !feitoHoje(k);
+    S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo, ong, teste, emPausa: !!S.pausa, extra: true, ...(fora ? { fora: true } : {}), ...medicao });
+    S.ultimoTreino = { nome, valor: 0, ong, extra: true, fora };
+    return fora ? "Hoje não estava combinado para esta atividade: entrou como sessão extra. A meta e o pote ficam iguais." : "Sessão extra registrada. A meta e o pote ficam iguais.";
+  }
+  fixarLancamentos();
+  const valor = teste ? 0 : proxValor(), metaCumprida = metaDaAtivCumprida(k);
+  S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo, ong, teste, emPausa: !!S.pausa,
+    centavos: Math.round(valor * 100), ...(semAcesso() ? { semAcesso: true } : {}), ...medicao });
+  S.ultimoTreino = { nome, valor, ong, teste, metaCumprida, semAcesso: semAcesso() };
+  return `Treino registrado. ${impactoDoTreino(teste, valor, ong, metaCumprida)}`;
+}
+/* plano encerrado: a pessoa segue registrando treinos e refeições, sem nenhum benefício dos planos */
+const temPro = () => S.plano !== "basico" && !semAcesso();
+const protPlano = () => semAcesso() ? 0 : P().prot;
+const SO_COM_PLANO = "Seu plano terminou. Este recurso volta quando você reativar.";
+const avisoSemPlano = oq => abrir(`${oq} faz parte dos planos`, `<p class="mt">${SO_COM_PLANO}</p><button class="btn" data-a="reativar">Reativar o plano</button>${FECHAR}`);
+/* treino feito fora do app: só hoje, só atividade que ainda falta, sem valor para a ONG */
+const REGRA_MANUAL = "Registrar depois vale só para treinos feitos hoje e para atividades que ainda faltam na semana. Conta para a meta e para a sequência, mas não separa valor para a ONG: o pote só recebe treinos acompanhados pelo app.";
+const regPendentes = () => ativsK().filter(k => vale(k) && !feitoHoje(k) && ativFeitas(k) < ativMeta(k));
+const regCampo = (k, modo) => FICHAS[k] ? { rot: "Duração (min)", min: Math.ceil(tMinDe(k) / 60), max: 360, un: "min" }
+  : k === "bike" && modo === "indoor" ? { rot: "Tempo de bike parada (min)", min: 20, max: 360, un: "min" }
+  : CARDIO[k].tempo ? { rot: "Duração (min)", min: CARDIO[k].min / 60, max: 360, un: "min" }
+  : k === "natacao" ? { rot: "Distância (m)", min: CARDIO[k].min, max: 10000, un: "m" } : { rot: "Distância (km)", min: CARDIO[k].min / 1000, max: k === "bike" ? 300 : 100, un: "km" };
+

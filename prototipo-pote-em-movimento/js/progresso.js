@@ -1,0 +1,329 @@
+/* ---------- progresso ---------- */
+const semTx = ([d, n, m, k]) => n === null ? `Semana até ${d}: sem dados. Você ainda não usava o app.` : k === "pausa" ? `Semana até ${d}: pausada${S.contaExemplo ? " (viagem)" : ""}. A sequência ficou guardada.`
+  : `Semana até ${d}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot || !S.contaExemplo ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
+function semDetalhe(q) {
+  const [d, n, , estado] = q;
+  if (n === null || estado === "pausa") return `<p class="s p2">${semTx(q)}</p>`;
+  const [mg, mr, fg, fr] = divisao(d);
+  const linhas = estado === "atual"
+    ? ATIV_KS().map(k => {
+      const tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k;
+      return [k, ativMeta(k), feitosSem(tipo), ativFeitas(k)];
+    }).filter(([, meta, feitos]) => meta > 0 || feitos > 0)
+    : [["academia", mg, fg], ["corrida", mr, fr]].filter(l => S.contaExemplo || l[1] || l[2]).concat(Object.entries((S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k) || {}).filter(([k]) => k !== "academia" && k !== "corrida").map(([k, [m, f]]) => [k, m, f]));
+  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p><table aria-label="Treinos por modalidade até ${d}"><thead><tr><th>Modalidade</th><th>Meta</th><th>Feitos</th><th>Pendentes</th></tr></thead>
+    <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>
+    ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
+}
+function gSemana() {
+  const todas = semanas(), inicio = Math.max(0, todas.length - 4);
+  const w = todas.slice(inicio);
+  return `<div class="card"><h2>Últimas semanas</h2>${notaEntrada()}
+    <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, posicao) => { const i = inicio + posicao, [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[1] >= q[2];
+      return `<button data-a="sem" data-i="${i}" aria-expanded="${S.semG === i}" aria-controls="sem-detalhe-${i}" aria-label="${semTx(q)}"><span class="d" aria-hidden="true">${q[0]}</span>${sd ? `<span class="sd" aria-hidden="true">sem dados</span>` : `<span class="cel">${aneisSem(mg, fg, mr, fr, q[3] === "atual", pz, q[0])}</span>`}<span class="st" aria-hidden="true">${sd ? "" : pz ? "P" : ok ? I.certo : `${q[1]}/${q[2]}`}</span></button>
+        <div class="sem-detalhe" id="sem-detalhe-${i}"${S.semG === i ? "" : " hidden"}>${S.semG === i ? semDetalhe(q) : ""}</div>`; }).reverse().join("")}</div></div>`;
+}
+/* academia e corrida de cada semana: [metaG, metaR, feitosG, feitosR]. Em outubro a meta era 1 + 1; em novembro, 6 + 6, mais as outras atividades em DIVISAO_MODS; a semana atual usa a meta da conta */
+const DIVISAO = { "04/10": [1, 1, 1, 1], "11/10": [1, 1, 1, 1], "18/10": [1, 1, 0, 0], "25/10": [1, 1, 1, 1], "01/11": [6, 6, 6, 6], "08/11": [6, 6, 6, 6] };
+/* outras atividades nas semanas de novembro: [meta, feitos] */
+const DIVISAO_MODS = { "01/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 6], funcional: [6, 6], danca: [6, 6] }, "08/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 5], funcional: [6, 6], danca: [6, 5] } };
+const divisao = d => (w => w ? [w.k.academia?.[0] || 0, w.k.corrida?.[0] || 0, w.k.academia?.[1] || 0, w.k.corrida?.[1] || 0] : S.contaExemplo && DIVISAO[d])(histSem(d)) || [ativMeta("academia"), ativMeta("corrida"), gymSem(), runSem()];
+const ptTx = p => `${p[0]}: ${kgf(p[2])} kg × ${p[3]} repetições`;
+function gCarga() {
+  if (!temPro()) return `<div class="card"><h2>Progressão de carga está no Pro</h2><p class="mt">No plano Básico, a carga de cada série fica no histórico do exercício, dentro do treino.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
+  const catalogo = Object.values(FICHAS).flatMap(f => f.exs);
+  const extras = Object.keys(cargasSalvas()).map(id => catalogo.find(x => x.id === id) || daBase(id)).filter(x => x && !x.so);
+  const opcoes = [...new Map(EXS.concat(extras).filter(x => !x.so).map(x => [x.id, x])).values()];
+  const x = opcoes.find(x => x.id === S.exG) || opcoes[0], h = histDe(x);
+  const ch = `<div class="esc rolo" role="group" aria-label="Exercício">${opcoes.map(q => `<button data-a="exg" data-v="${esc(q.id)}" aria-pressed="${q.id === x.id}">${esc(q.nome.replace(" com halteres", ""))}</button>`).join("")}</div>`;
+  if (!h.length) return `${ch}<div class="card"><h2>${x.nome}</h2><p class="mt">Ainda sem dados. A carga aparece aqui depois do primeiro treino com este exercício.</p></div>`;
+  const u = h[h.length - 1], sel = h[S.ptG] || u, vs = h.map(p => p[2]), st = Math.max(1, ...[1, 2, 5, 10, 20, 50].filter(k => (Math.max(...vs) - Math.min(...vs)) / k >= 1.5));
+  let lo = Math.max(0, Math.floor(Math.min(...vs) / st) * st - st), hi = Math.ceil(Math.max(...vs) / st) * st; if (hi === lo) hi += st;
+  const Y = k => 138 - (k - lo) / (hi - lo) * 108, tk = [lo, (lo + hi) / 2, hi].filter(Number.isInteger);
+  const Pt = h.map((p, i) => [h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p[2])]);
+  const marcas = h.map((p, i) => ({ data: p[0], x: Pt[i][0] })).filter((m, i, ms) =>
+    i === 0 || (i === ms.length - 1 && m.data !== ms[0].data) ||
+    (m.data !== ms[i - 1].data && m.x - ms[i - 1].x > 38 && ms.at(-1).x - m.x > 38));
+  const um = Math.round(u[2] * (1 + u[3] / 30));
+  return `${ch}<div class="card"><h2>${x.nome}: ${kgf(u[2])} kg</h2><p class="s p2">Série mais pesada de cada treino, em kg, na ordem dos treinos. A escala começa em ${lo} kg.</p>
+    <svg class="gl" viewBox="0 0 326 168" role="group" aria-label="Carga por treino, em kg">${tk.map(k => `${linhaGradeGraf(34, 300, Y(k))}<text x="28" y="${Y(k) + 4}" text-anchor="end">${k}</text>`).join("")}
+      ${verticalGradeGraf(34, 30, 138)}
+      ${marcas.map(({ x }) => marcaEixoGraf(x, 138)).join("")}
+      <polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${h.map((p, i) => `<g data-a="pt" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${ptTx(p)}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
+      <text class="ult" x="${Pt[Pt.length - 1][0]}" y="${Pt[Pt.length - 1][1] - 14}" text-anchor="middle">${kgf(u[2])} kg</text>
+      ${marcas.map(({ data, x }) => `<text x="${x}" y="162" text-anchor="middle">${data}</text>`).join("")}</svg>
+    </div>
+    <div class="card"><h2>Máximo para 1 repetição</h2><p class="mt"><b>Cerca de ${um} kg</b>, estimativa</p><p class="s p2" style="margin-top:5px">Conta feita a partir de ${kgf(u[2])} kg × ${u[3]}. Não é uma carga que você levantou, nem uma meta.</p></div>`;
+}
+/* ---------- Progresso > Semanas: esta semana por atividade, no mesmo desenho das últimas semanas ---------- */
+const icoD = k => k === "academia" ? ICO_G : k === "corrida" ? ICO_R : (MODS.find(m => m.k === k) || {}).d || "";
+const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" };
+function porAtividade() {
+  const L = ativsK().map(k => { const m = ativMeta(k), f = Math.min(ativFeitas(k), m);
+    return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${NOME_LIN[k] || ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
+  return `<div class="card mt2"><h2>Por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
+}
+/* ---------- resumo do Progresso: os dias combinados desta semana, a sequência e o pote ---------- */
+function resumoSemana() {
+  const pl = semPlano(), ds = dispDe(), perd = perdas(), meta = metaSemAtual(), feitos = Math.min(semN(), meta), sq = seq();
+  const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastro && isoMais(SEGUNDA, d) < S.cadastro ? "antes"
+    : d === HOJE_D ? (hojeFila().length ? "hoje" : "ok") : d > HOJE_D ? "vem" : (m => !m ? "ok" : m >= pl[d].length ? "perdeu" : "parte")(perd.filter(p => p.d === d).length);
+  const parte = d => `${pl[d].length - perd.filter(p => p.d === d).length}/${pl[d].length}`;
+  const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro" };
+  const ico = { ok: I.certo, perdeu: I.tirar, hoje: "", vem: "", fora: "", livre: "", antes: "" };
+  return `<section class="card rsem" aria-label="Esta semana"><p class="s p2">Esta semana · ${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}</p>
+    <ol class="rdias">${DIAS.map((x, d) => { const e = st(d); return `<li class="${e}" aria-label="${DIAS_L[d]}: ${rot[e]}${e === "parte" ? `, ${parte(d).replace("/", " de ")}` : ""}"><span aria-hidden="true">${ico[e] || (e === "hoje" ? "<u></u>" : e === "parte" ? parte(d) : "")}</span>${x}</li>`; }).join("")}</ol>
+    <div class="rmet"><div><small>Sequência</small><b>${sq} ${sq === 1 ? "semana" : "semanas"}</b></div><div><small>Pote do mês</small><b class="din">${brl(pote())}</b></div></div></section>`;
+}
+/* ---------- histórico: todos os treinos, do mais novo ao mais antigo, com o que cada um valeu ---------- */
+const TIPO_K = t => t === "gym" ? "academia" : t === "run" ? "corrida" : t;
+const DEMO_TREINOS = [
+  { tipo: "gym", nome: "Corpo todo", dias: [0, 3], min: 42, vol: 4300 },
+  { tipo: "run", nome: "Corrida leve", dias: [1], dist: 5000, ritmo: 398, pk: "corrida" },
+  { tipo: "run", nome: "Caminhada no parque", dias: [4], dist: 3500, ritmo: 680, pk: "caminhada" },
+  { tipo: "bike", nome: "Pedalada", dias: [2], dist: 20000, ritmo: 158 },
+  { tipo: "pilates", nome: "Pilates solo", dias: [1], min: 33 },
+  { tipo: "natacao", nome: "Técnica de crawl", dias: [5], dist: 1000, ritmo: 172 },
+  { tipo: "funcional", nome: "Circuito funcional", dias: [6], min: 30, vol: 900 },
+  { tipo: "danca", nome: "Aula de dança fitness", dias: [4], min: 43 }
+];
+let demoTreinosAntigos;
+function demoSessoesAntigas() {
+  if (!demoHistorico()) return [];
+  if (demoTreinosAntigos) return demoTreinosAntigos;
+  const inicio = demoInicioHistorico(DATA_TREINO_ISO);
+  const fim = evolData({ data: FEITOS[0]?.[0] || DATA_TREINO_ISO });
+  const semanaInicial = evolInicio(inicio, "semanal");
+  const L = [];
+  for (let sem = semanaInicial, i = 0; sem < fim; sem = evolInicio(sem, "diario", 7), i++) {
+    DEMO_TREINOS.forEach((m, j) => {
+      const variacao = ((i * 7 + j * 3) % 13 - 6) / 100;
+      const p = Math.min(1, i / 104);
+      m.dias.forEach((d, serie) => {
+        const dia = evolInicio(sem, "diario", d);
+        if (dia < inicio || dia >= fim || (i + j * 2 + serie) % 19 === 0) return;
+        const distancia = m.dist ? Math.round(m.dist * (0.87 + p * 0.15 + variacao) / 50) * 50 : 0;
+        const ritmo = (m.ritmo || 0) * (1 - p * 0.13 + variacao);
+        const unidade = m.tipo === "natacao" ? 100 : 1000;
+        const t = distancia ? Math.round(distancia / unidade * ritmo) : Math.round(m.min * (1 + variacao) * 60);
+        const vol = m.vol ? Math.round(m.vol * (0.84 + p * 0.29 + variacao) / 10) * 10 : 0;
+        L.push({ dia, data: evolDiaTx(dia), nome: m.nome, tipo: m.tipo, pk: m.pk,
+          t, m: distancia, vol, demo: true, v: 0, o: -L.length - 1 });
+      });
+    });
+  }
+  demoTreinosAntigos = L;
+  return L;
+}
+const diaCompleto = iso => `${cap(DIAS_L[(new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7])}, ${dataLonga(iso)}`;
+function historico() {
+  const v = new Map(lancs().map(l => [`${l.data}|${l.nome}|${l.tipo}`, l.v]));
+  return (S.contaExemplo ? FEITOS : []).map((f, i) => ({ data: f[0], nome: f[1], tipo: f[2], v: v.get(`${f[0]}|${f[1]}|${f[2]}`) || 0, o: i }))
+    .concat((S.novos || []).map((n, i) => ({ ...n, v: (n.centavos || 0) / 100, o: 1e5 + i })))
+    .concat(demoSessoesAntigas())
+    .map(h => ({ ...h, dia: evolData(h) }))
+    .sort((a, b) => b.dia.localeCompare(a.dia) || b.o - a.o);
+}
+const histConta = h => !h.parcial && !h.extra;
+/* de onde veio a medida do treino, como estava no extrato do pote */
+const dadosDoTreino = l => l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.gps === "sim" ? "Percurso simulado." : l.gps ? "Distância medida pelo GPS." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? simAnos ? "Percurso fictício." : "Distância estimada." : "";
+/* duas marcas: contou (com o valor, quando houver) ou não contou; o motivo aparece ao tocar */
+const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
+const histMotivo = h => h.demo ? "Sessão fictícia da demonstração." : h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
+  : h.extra ? "Sessão extra: esta atividade já tinha sido feita no dia." : h.manual ? "Registrado depois: conta para a meta, sem valor no pote."
+  : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.semAcesso ? "Plano encerrado: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : h.v > 0 ? `Contou para a meta e separou ${brl(h.v)} para a ONG.` : "Contou para a meta.";
+/* dia como se fala: Hoje, Ontem, Segunda-feira; depois de uma semana, com a data */
+const diaHumano = iso => { const n = Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(iso)) / 864e5), s = diaCompleto(iso);
+  return n === 0 ? "Hoje" : n === 1 ? "Ontem" : n > 1 && n < 7 ? s.split(",")[0] : s; };
+function gHist() {
+  const todos = historico();
+  if (!todos.length) return vazioHtml("Ainda sem treinos", "Cada treino feito aparece aqui, com a data e o que valeu.", BT_TREINAR);
+  const ks = [...new Set(todos.map(h => TIPO_K(h.tipo)))], f = ks.includes(S.histK) ? S.histK : "", L = f ? todos.filter(h => TIPO_K(h.tipo) === f) : todos;
+  const n = T.histN || 20, dias = [];
+  L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.dia) g[1].push(h); else dias.push([h.dia, [h]]); });
+  const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
+  const item = h => { const [tx, cl] = histTag(h), id = `${h.data}-${h.o}`, ab = T.histAb === id;
+    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button>${ab && trajetoDe(h).length ? `<button class="btn b2" data-a="verRota" data-v="${id}">Ver no mapa</button>` : ""}${ab && !h.parcial ? `<button class="btn b2 ic mt" data-a="recibo" data-v="${id}">${IC_RECIBO}Ver o recibo</button>` : ""}</li>`; };
+  return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
+    ${dias.map(([d, hs]) => `<h3 class="hdia">${diaHumano(d)}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
+    ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
+}
+/* ---------- evolução do cardio: distância, ritmo e tempo de cada sessão ---------- */
+const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca" };
+/* atividades de cardio com meta ou com sessão registrada */
+const EVOL_F = ["academia", "funcional", "pilates"];
+const fmtKg = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+/* volume do treino: soma de kg × repetições de todas as séries */
+const volDe = n => n.vol || (n.exs || []).reduce((a, x) => a + (x.kg || 0) * (x.reps || 0), 0);
+/* volume por região do corpo: [superiores, inferiores, outros (abdômen, lombar, corpo todo e exercícios sem grupo)] */
+const REGIOES = [["Superiores", "sup", "pe co om tr bi tc an"], ["Inferiores", "carbo", "qu po gl ad ab pa"], ["Outros", "gord", ""]];
+const regiaoDe = id => { const g = (EX[id] || EX[FICHA_BASE[id]])?.grupo, i = REGIOES.findIndex(r => g && r[2].split(" ").includes(g)); return i < 0 ? 2 : i; };
+const volDaSerie = (x, q, [kg, r]) => kg * r + (!x.so && q.tp === "d" && q.dr ? q.dr.reduce((b, d) => b + (num(d.kg) || 0) * (num(d.reps) || 0), 0) : 0);
+const volPorRegiao = () => XS().reduce((v, x, e) => {
+  if (regDe(x) !== "tempo") S.wk.ser[e].forEach(q => { if (serieFeita(x, q)) v[regiaoDe(x.id)] += volDaSerie(x, q, numerosDaSerie(x, q)); });
+  return v;
+}, [0, 0, 0]).map(Math.round);
+/* treinos de antes desta divisão: a proporção sai das cargas guardadas no mesmo dia */
+function regioesPorDia() {
+  const M = {};
+  Object.entries(cargasSalvas()).forEach(([id, L]) => { const r = regiaoDe(id); L.forEach(p => { if (p[4] > 0) { const d = isoMais("2025-12-31", p[1]); (M[d] ||= [0, 0, 0])[r] += p[4]; } }); });
+  return M;
+}
+function volRegioes(h, vol, dias) {
+  if (!vol) return [0, 0, 0];
+  const base = h.vg || dias[h.dia] || (S.contaExemplo || h.demo ? /Pernas/.test(h.nome) ? [0, 1, 0] : [.55, .45, 0] : [0, 0, 1]);
+  const soma = base.reduce((a, b) => a + b, 0) || 1, v = base.map(x => Math.round(vol * x / soma));
+  v[v.indexOf(Math.max(...v))] += vol - v.reduce((a, b) => a + b, 0);
+  return v;
+}
+const cardioKs = () => EVOL_F.filter(k => k === "academia" && ativsK().includes(k) || sessoesCardio(k).length)
+  .concat(Object.keys(CTIPO).filter(k => ativsK().includes(k) || sessoesCardio(k).length));
+/* conta de exemplo: medidas de exemplo para os treinos já feitos, melhorando aos poucos */
+function exemploCardio(k, f, i, n) {
+  const p = n > 1 ? i / (n - 1) : 1, longo = /Longão/.test(f[1]);
+  if (k === "corrida") { const m = longo ? 10000 : 5000, ritmo = (longo ? 410 : 390) - p * 40; return { data: f[0], nome: f[1], t: Math.round(m / 1000 * ritmo), m, pk: "corrida" }; }
+  if (k === "bike") { const m = 18000 + Math.round(p * 6) * 1000, v = 23 + p * 4; return { data: f[0], nome: f[1], t: Math.round(m / 1000 / v * 3600), m }; }
+  if (k === "natacao") { const m = 800 + Math.round(p * 4) * 100, r = 165 - p * 20; return { data: f[0], nome: f[1], t: Math.round(m / 100 * r), m }; }
+  return { data: f[0], nome: f[1], t: (40 + Math.round(p * 2) * 5) * 60, m: 0 };
+}
+/* sessões com medida: as do app (tempo e distância) e as registradas depois (o número informado) */
+function sessoesCardio(k) {
+  if (EVOL_F.includes(k)) { const t = tipoDe(k), L = [];
+    if (S.contaExemplo && k === "academia") { const fs = FEITOS.filter(f => f[2] === "gym");
+      fs.forEach((f, i) => { const p = fs.length > 1 ? i / (fs.length - 1) : 1, base = /Pernas/.test(f[1]) ? 5300 : /B$/.test(f[1]) ? 5100 : 4900;
+        L.push({ data: f[0], nome: f[1], exemplo: true, vol: Math.round(base * (1 + 0.12 * p) / 10) * 10 }); }); }
+    (S.novos || []).filter(n => n.tipo === t && !n.parcial).forEach(n => { const vol = volDe(n); if (vol > 0) L.push({ data: n.data, dia: diaDe(n), nome: n.nome, vol, manual: !!n.manual }); });
+    return L; }
+  const tipo = CTIPO[k], L = [];
+  if (S.contaExemplo) { const fs = FEITOS.filter(f => f[2] === tipo); fs.forEach((f, i) => L.push({ ...exemploCardio(k, f, i, fs.length), exemplo: true })); }
+  (S.novos || []).filter(n => n.tipo === tipo && !n.parcial).forEach(n => {
+    const medidas = medidasSessao(n);
+    if (medidas.t || medidas.m) L.push({ data: n.data, dia: diaDe(n), nome: n.nome, ...medidas, manual: !!n.manual,
+      pk: k === "corrida" ? n.pk || (/caminh/i.test(n.nome) ? "caminhada" : null) : undefined });
+  });
+  return L;
+}
+function medidasSessao(n) {
+  let t = n.t || n.dur || 0, m = n.m || 0;
+  if (n.manual && !t && !m) {
+    const [v, un] = String(n.medida || "").split(" "), x = num(v || "");
+    if (Number.isFinite(x)) {
+      if (un === "min") t = x * 60;
+      else if (un === "km") m = x * 1000;
+      else if (un === "m") m = x;
+    }
+  }
+  return { t, m };
+}
+/* medidas de cada atividade: [chave, nome, valor da sessão, texto do valor, unidade, menor é melhor] */
+const cardioMedidas = k => {
+  if (EVOL_F.includes(k)) return [["vol", "Volume", x => x.vol || null, v => `${fmtKg(v)} kg`, "kg"]];
+  const dist = k === "natacao" ? ["dist", "Distância", x => x.m || null, v => `${Math.round(v)} m`, "m"] : ["dist", "Distância", x => x.m ? x.m / 1000 : null, v => `${v.toFixed(2).replace(".", ",")} km`, "km"];
+  const tempo = ["tempo", "Tempo", x => x.t ? x.t / 60 : null, v => `${Math.round(v)} min`, "min"];
+  if (k === "danca") return [tempo];
+  if (k === "bike") return [dist, ["vel", "Velocidade", x => x.m && x.t ? x.m / 1000 / (x.t / 3600) : null, v => `${v.toFixed(1).replace(".", ",")} km/h`, "km/h"], tempo];
+  if (k === "natacao") return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 100) : null, v => `${mmss(v)} min/100 m`, "min/100 m", true], tempo];
+  return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 1000) : null, v => `${mmss(v)} min/km`, "min/km", true], tempo];
+};
+/* Só amplia diferenças que a unidade exibida consegue representar. */
+function escalaDoGrafico(valores, passo = 1, baseZero = false) {
+  const minimo = Math.min(...valores), maximo = Math.max(...valores), faixa = maximo - minimo;
+  const ampliada = faixa >= passo * (1 - 1e-9) && faixa <= maximo * .22;
+  if (baseZero && !ampliada) return { lo: 0, hi: Math.max(passo * 2, maximo * 1.08), ampliada };
+  const folga = Math.max(passo, faixa * .2, faixa ? 0 : maximo * .08);
+  const lo = Math.max(0, Math.floor((minimo - folga) / passo) * passo);
+  const hi = Math.max(lo + passo * 2, Math.ceil((maximo + folga) / passo) * passo);
+  return { lo, hi, ampliada };
+}
+const evolMarcaEscala = txt => `<span class="evol-escala">${txt}</span>`;
+function evolCartaoGraf(conteudo) {
+  const referencia = `<div class="evol-graf-referencia" aria-hidden="true">
+    <h4>Distribuição das medidas por semana</h4>
+    <ul class="evol-legenda s"><li><i></i>Proteínas</li><li><i></i>Carboidratos</li><li><i></i>Gorduras</li></ul>
+    <p class="s p2 mt">&nbsp;</p>
+    <p class="s evol-eixo-y">Ritmo (min/100 m)${evolMarcaEscala("Escalas por nutriente")}</p>
+    <div class="evol-graf-vazio"></div><p class="s evol-eixo-x">&nbsp;</p>
+  </div>`;
+  return `<div class="card evol-graf-card">${referencia}<div class="evol-graf-conteudo">${conteudo}</div></div>`;
+}
+function evolGrafVazio(msg, titulo = "") {
+  return evolCartaoGraf(`${titulo ? `<h4>${titulo}</h4>` : ""}<svg class="evol-vazio" viewBox="0 0 280 89" preserveAspectRatio="none" aria-hidden="true">${[21, 34, 26, 48, 40, 62, 76].map((a, i) => `<rect x="${i * 41}" y="${89 - a}" width="28" height="${a}" rx="5" fill="var(--fill)"/>`).join("")}</svg><p class="s p2 mt">${msg}</p>`);
+}
+/* gráfico com um ponto tocável por sessão ou período */
+function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
+  const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
+  const esq = eixos ? 52 : 34, dir = eixos ? 308 : 300;
+  const larguraRotulo = eixos?.larguraRotulo ?? 30;
+  const linhas = eixos ? Math.max(1, Math.ceil(eixos.marcas.length * larguraRotulo / (dir - esq))) : 1;
+  const entreRotulos = 16;
+  const base = 138 - (linhas - 1) * entreRotulos;
+  const escala = eixos ? escalaDoGrafico(vs, eixos.precisao, true) : { lo: Math.max(0, mn - folga), hi: mx + folga };
+  const { lo, hi, ampliada } = escala, barras = !!eixos;
+  const Y = v => 30 + (inverte ? v - lo : hi - v) / (hi - lo) * (base - 30);
+  const X = p => esq + (dir - esq) * p;
+  const Pt = h.map((p, i) => [eixos ? X(eixos.pos(p.d)) : h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p.v)]), sel = h[ponto] || h[h.length - 1];
+  const niveis = [lo, (lo + hi) / 2, hi];
+  const larguraBarra = barras ? Math.min(48, (dir - esq) / eixos.marcas.length * 0.66) : 0;
+  return `${eixos ? `${eixos.cabecalho}<p class="s evol-eixo-y">${eixos.y}${ampliada ? evolMarcaEscala("Escala ampliada") : ""}</p>` : ""}
+    <svg class="gl${eixos ? " evol-graf" : ""}" viewBox="0 0 326 168"${eixos ? ' preserveAspectRatio="none"' : ""} role="group" aria-label="${rot}${eixos ? ': ' + eixos.y + ', ' + eixos.x.toLowerCase() : ""}${ampliada ? ", escala ampliada" : ""}">
+    ${niveis.map((v, i) => `${linhaGradeGraf(esq, dir, Y(v))}
+      ${eixos && (i !== 1 || ![lo, hi].some(n => eixos.valor(n) === eixos.valor(v))) ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
+    ${verticalGradeGraf(esq, 30, base)}
+    ${barras ? "" : `<polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
+    ${h.map((p, i) => {
+      const [x, y] = Pt[i], altura = Math.max(2, base - y);
+      if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"/>`;
+      const passo = Pt.length > GRAF_N && 246 / (Pt.length - 1);   // muitos pontos: bolinhas menores e uma faixa de toque para cada um
+      const marca = `${passo ? `<rect x="${x - passo / 2}" y="20" width="${passo}" height="${base - 10}" fill="transparent"/>` : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/>`}<circle cx="${x}" cy="${y}" r="${sel === p ? 7 : passo ? 3 : 5}" fill="var(--dado)"${passo && sel !== p ? "" : ' stroke="var(--sup)" stroke-width="2"'}/>`;
+      return `<g${passo ? ' class="fino"' : ""} data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
+    }).join("")}
+    ${eixos ? eixos.marcas.map(({ label, pos }, i) => {
+      const x = X(pos), y = base + 24 + (i % linhas) * entreRotulos;
+      return `${marcaEixoGraf(x, base)}<text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
+    }).join("")
+      : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `${marcaEixoGraf(Pt[i][0], base)}<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
+    ${eixos ? `<p class="s evol-eixo-x">${eixos.x}</p>` : ""}`;
+}
+function gCardio() {
+  const ks = ativsUsadas(), k = ks.includes(S.cdK) ? S.cdK : ks[0], L = k ? sessoesCardio(k) : [], ms = k ? cardioMedidas(k) : [];
+  const md = ms.find(m => m[0] === S.cdM && L.some(x => m[2](x) != null)) || ms.find(m => L.some(x => m[2](x) != null)) || ms[0];
+  const [, nomeM, val, fmt, un, menor] = md || [];
+  const ch = ks.length > 1 ? `<div class="abas grade" role="group" aria-label="Atividade">${ks.map(q => `<button data-a="cdK" data-v="${q}" aria-pressed="${q === k}">${ativIco(q)}<span>${ativNome(q)}</span></button>`).join("")}</div>` : "";
+  if (!k) return vazioHtml("Ainda sem treinos para comparar", "Sua evolução aparece aqui depois dos primeiros treinos.", BT_TREINAR);
+  if (EVOL_F.includes(k) && !temPro()) return `${ch}<div class="card"><h2>Comparar treinos está no Pro</h2><p class="mt">No Básico, o volume por período e a carga de cada exercício continuam liberados. A comparação do cardio também.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
+  if (!L.length) return `${ch}${vazioHtml(ativNome(k), `Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.`, BT_TREINAR)}`;
+  L.forEach(x => { x.dia ||= evolData(x); });
+  const todos = L.map(x => ({ dia: x.dia, v: val(x) })).filter(p => p.v != null), g = pontosGraf(todos, vs => vs.reduce((a, b) => a + b, 0) / vs.length);
+  const h = g.pts.map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` })), sel = h[S.ptG] || h.at(-1);
+  const mch = ms.length > 1 ? `<div class="abas" role="group" aria-label="Medida">${ms.map(m => `<button data-a="cdM" data-v="${m[0]}" aria-pressed="${m === md}" ${L.some(x => m[2](x) != null) ? "" : "disabled"}>${m[1]}</button>`).join("")}</div>` : "";
+  const u = L[L.length - 1], ant = L.length > 1 ? L[L.length - 2] : null;
+  const resumo = x => [x.m ? (k === "natacao" ? `${Math.round(x.m)} m` : `${km2(x.m)} km`) : "", x.t ? mmss(x.t) : "", ...ms.filter(m => m[0] !== "dist" && m[0] !== "tempo" && m[2](x) != null).map(m => m[3](m[2](x)))].filter(Boolean).join(" · ");
+  const comp = ms.map(m => { const a = ant && m[2](ant), b = m[2](u); if (a == null || b == null || Math.abs(b - a) < 1e-9) return "";
+    const melhor = m[5] ? b < a : b > a, dif = Math.abs(b - a);
+    const tx = m[0] === "vol" ? `${fmtKg(dif)} kg ${b > a ? "a mais" : "a menos"}` : m[0] === "ritmo" ? `${mmss(dif)} ${melhor ? "mais rápido" : "mais lento"}` : m[0] === "vel" ? `${dif.toFixed(1).replace(".", ",")} km/h ${melhor ? "a mais" : "a menos"}`
+      : m[0] === "tempo" ? `${Math.round(dif)} min ${b > a ? "a mais" : "a menos"}` : `${k === "natacao" ? `${Math.round(dif)} m` : `${dif.toFixed(2).replace(".", ",")} km`} ${b > a ? "a mais" : "a menos"}`;
+    return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
+  const rec = ms.map(m => { const c = L.filter(x => m[2](x) != null); if (!c.length) return "";
+    const b = c.reduce((p, x) => (m[5] ? m[2](x) < m[2](p) : m[2](x) > m[2](p)) ? x : p);
+    return `<tr><td>${m[0] === "vol" ? "Maior volume" : m[0] === "ritmo" ? "Melhor ritmo" : m[0] === "vel" ? "Maior velocidade" : m[0] === "tempo" ? "Treino mais longo" : "Maior distância"}</td><td>${m[3](m[2](b))} · ${dataAno(b.dia)}</td></tr>`; }).join("");
+  return `${ch}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
+    ${grafAbas(todos.length)}<p class="mt" role="status"><b>${sel.tx}</b>${g.por ? ` <span class="s p2">média ${g.por === "mês" ? "do mês" : "da semana"}</span>` : ""}</p>
+    ${grafLinha(h, fmt, `${nomeM} por ${g.por || "sessão"}, em ${un}`, menor)}</div>
+    <div class="card"><h2>Última sessão · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
+    ${L.length > 1 ? `<div class="card"><h2>Seus recordes</h2><table class="mt"><tbody>${rec}</tbody></table></div>` : ""}
+    ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}`;
+}
+const tabHist = (x, L = histDe(x), n = T.tabN || 20) => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${L.slice(-n).reverse().map(p => `<tr><td>${dataAno(isoMais("2025-12-31", p[1]))}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>${L.length > n ? `<button class="btn b2 mt" data-a="tabMais" data-e="${T.histE}">Mostrar mais</button>` : ""}`;
+const ligaLista = () => { const base = Math.max(ptsSem(), 300);
+  return PESSOAS.map(p => [p[0], Math.round(base * p[1] / 50) * 50, false]).concat([["Você", ptsSem(), true]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); };
+function liga() {
+  const l = ligaLista(), eu = l.findIndex(p => p[2]) + 1;
+  const lin = (p, i) => `<tr class="${p[2] ? "eu" : ""}"><td>${i + 1}º</td><td>${p[0]}</td><td>${p[1]}</td></tr>`;
+  const zona = `<tr class="zona"><td colspan="3">${I.sobe}Até o 5º sobem para a Liga Bronze</td></tr>`;
+  const perto = eu > 6 ? `<tr class="zona"><td colspan="3">…</td></tr>${l.slice(eu - 2, eu + 1).map((p, j) => lin(p, eu - 2 + j)).join("")}` : eu === 6 ? lin(l[5], 5) : "";
+  return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">${ptsSem()} pontos nesta semana · 50 por treino que conta · termina domingo, ${dataLonga(DOMINGO)}</p>
+    <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${l.slice(0, 5).map(lin).join("")}${zona}${perto}</tbody></table>
+    <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
+    <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
+}

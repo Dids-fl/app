@@ -821,9 +821,10 @@ test("Planos · confirmação inclui preço, vigência e simulação", () => {
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTroca");
   assert.match(modal(a), /por ano.*na renovação, em 14 de dezembro/);
-  assert.match(modal(a), /Este protótipo não faz cobranças/);
+  assert.match(texto(a), /Versão de teste: nada é cobrado/);
   a.clicar("cancelar");
-  assert.match(modal(a), /nada muda na loja de aplicativos/);
+  assert.match(modal(a), /o pote para de encher/);
+  a.clicar("sobre"); assert.match(modal(a), /Nada é cobrado[^]*fictícios[^]*Tudo fica neste aparelho/);
 });
 
 test("Perfil · selecionar ONG é reversível até confirmar", () => {
@@ -1346,7 +1347,7 @@ test("Cardio · Progresso mostra a evolução de cada sessão e compara com a an
   agenda(a, {5:["corrida"]});
   a.clicar("ir", { v: "progresso" });
   assert.match(texto(a), /data-v="evol"[^>]*>Evolução</);
-  a.clicar("sub", { k: "progresso", v: "evol" });
+  a.clicar("sub", { k: "progresso", v: "evol" }); a.clicar("evolParte", { v: "treino" });
   a.clicar("cdK", { v: "corrida" });
   assert.match(texto(a), /Ainda sem sessões/);
   a.rodar("S.novos.push({ data: '07/11', nome: 'Corrida leve', tipo: 'run', ong: 'patas', t: 1800, m: 5000, medida: '5,00 km em 30:00' })");
@@ -1372,7 +1373,7 @@ test("Cardio · treino registrado depois entra com o número informado; dança m
   a.clicar("avAbre", { v: "danca" });
   a.no("#rgV").value = "45";
   a.clicar("regFeitoOk", { v: "danca", t: "avulso" });
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'danca'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'danca'; desenhar(true)");
   const t = texto(a);
   assert.match(t, /Dança fitness: 45 min/);
   assert.doesNotMatch(t, /data-a="cdM"/);
@@ -1381,12 +1382,12 @@ test("Cardio · treino registrado depois entra com o número informado; dança m
 test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da academia e cardio", () => {
   const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
   a.clicar("ir", { v: "progresso" });
-  a.clicar("sub", { k: "progresso", v: "evol" });
+  a.clicar("sub", { k: "progresso", v: "evol" }); a.clicar("evolParte", { v: "treino" });
   assert.match(texto(a), /<h2>Pilates<\/h2><p>Ainda sem sessões/);
   assert.doesNotMatch(texto(a), /data-a="cdK"/);
   const b = abrirApp(undefined, "?demo=exemplo");
   assert.match(b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; desenhar(true); document.querySelector('#tela').innerHTML"), /class="abas grade"[\s\S]*data-v="academia"[\s\S]*<span>Academia<\/span>/);
-  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = null; desenhar(true)");
+  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = null; desenhar(true)");
   assert.match(texto(b), /aria-label="Volume por sessão, em kg"/);
   assert.match(texto(b), /Maior volume/);
   b.rodar("S.cdK = 'bike'; desenhar(true)");
@@ -1457,7 +1458,7 @@ test("Treino avulso · pode ser salvo nos seus treinos e o volume entra na Evolu
   igual(a, "S.treinos.at(-1).l[0].ser[0].r", "10");
   igual(a, "S.novos.at(-1).nome", "Treino do hotel");
   igual(a, `cargasSalvas()[${JSON.stringify(ex)}].at(-1)[2]`, 32.5);
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'academia'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'academia'; desenhar(true)");
   assert.match(texto(a), /Academia: 325 kg/);
 });
 test("Histórico · lista todos os treinos por dia, com o que valeu, e filtra por atividade", () => {
@@ -1880,7 +1881,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   const a = novo();
   a.clicar("ir", { v: "perfil" });
   const t = texto(a);
-  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>[^]*Minha evolução[^]*<hr class="evol-divisor">\s*<div class="painel">/);
+  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<div class="painel">/);
   for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "saude", "tema", "tom", "conta", "copia", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
   assert.ok(t.includes(`<b>${a.rodar("brl(pote())")}</b><small>No pote em novembro`));
   a.clicar("psAbre", { v: "impacto" });
@@ -1974,7 +1975,8 @@ test("Calorias · o aviso para desfazer expira em quatro segundos", () => {
   assert.equal(a.rodar("calRegs().length"), 1);
 });
 
-test("Perfil · evolução começa no topo e alterna treinos e alimentação", () => {
+const evolucao = (a, parte = "periodo") => { a.clicar("ir", { v: "progresso" }); a.clicar("sub", { k: "progresso", v: "evol" }); a.clicar("evolParte", { v: parte }); };
+test("Evolução · fica no Progresso e alterna treinos e alimentação", () => {
   const a = novo();
   a.rodar(`S.plano = "pro"; S.mods = { pilates: 2 };
     S.novos = [
@@ -1984,17 +1986,19 @@ test("Perfil · evolução começa no topo e alterna treinos e alimentação", (
       { data:"13/11", tipo:"pilates", nome:"Pilates", dur:1800 }
     ];
     pratoGuardar({ id:"diaEvol", ref:"jantar", dia:diaLocal(), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
-  a.clicar("ir", { v: "perfil" });
-  assert.match(texto(a), /Minha evolução[^]*Treinos[^]*Volume total por dia[^]*1\.200 kg[^]*Alimentação[^]*Calorias por dia[^]*evol-divisor[^]*class="painel"/);
-  assert.doesNotMatch(texto(a), /data-a="evolAtiv" data-v="bike"/);
-  a.clicar("evolAtiv", { v: "corrida" });
+  evolucao(a);
+  assert.match(texto(a), /Período[^]*Treino[^]*Alimentação[^]*Volume total por dia[^]*1\.200 kg/);
+  assert.doesNotMatch(texto(a), /data-a="cdK" data-v="bike"/);
+  a.clicar("cdK", { v: "corrida" });
   assert.match(texto(a), /Ritmo médio por dia[^]*5:00 min\/km/);
   assert.doesNotMatch(texto(a), /10:00 min\/km/);
   a.clicar("evolRitmo", { v: "caminhada" });
   assert.match(texto(a), /Ritmo médio por dia[^]*10:00 min\/km/);
-  a.clicar("evolAtiv", { v: "pilates" });
+  a.clicar("cdK", { v: "pilates" });
   assert.match(texto(a), /Tempo total por dia[^]*30 min/);
   assert.doesNotMatch(texto(a), /data-v="tempo"/);
+  a.clicar("evolParte", { v: "comida" });
+  assert.match(texto(a), /Calorias por dia/);
   a.clicar("evolAlim", { v: "macros" });
   assert.match(texto(a), /Macros por dia[^]*14\/11: Proteínas 3 g, Carboidratos 28 g, Gorduras 0 g/);
   assert.equal(a.rodar('evolPeriodosAlim("diario", "macros").length'), 7);
@@ -2007,11 +2011,11 @@ test("Perfil · evolução começa no topo e alterna treinos e alimentação", (
   assert.doesNotMatch(texto(a), /Macros por semana, últimas/);
 });
 
-test("Perfil · Dia a dia contém os sete dias e Semana a semana as quatro segundas", () => {
+test("Evolução · Dia a dia contém os sete dias e Semana a semana as quatro segundas", () => {
   const a = novo();
   a.rodar('S.novos = [{data:"21/10", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1500}, {data:"09/11", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1800}]');
-  a.clicar("ir", { v: "perfil" });
-  a.clicar("evolAtiv", { v: "corrida" });
+  evolucao(a);
+  a.clicar("cdK", { v: "corrida" });
   const marcas = () => {
     const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
     assert.match(svg, /viewBox="0 0 326 168"/);
@@ -2029,24 +2033,24 @@ test("Perfil · Dia a dia contém os sete dias e Semana a semana as quatro segun
   assert.equal(a.rodar('evolInicio("2027-01-01", "semanal")'), "2026-12-28");
 });
 
-test("Perfil · Ano a ano agrupa as medidas e mantém o ano sem registros no eixo", () => {
+test("Evolução · Ano a ano agrupa as medidas e mantém o ano sem registros no eixo", () => {
   const a = novo();
   a.rodar('S.novos = [{data:"05/11", dia:"2024-11-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/11", dia:"2026-11-07", tipo:"bike", nome:"Pedal", m:8000, t:1200}]');
-  a.clicar("ir", { v: "perfil" });
-  a.clicar("evolAtiv", { v: "bike" });
+  evolucao(a);
+  a.clicar("cdK", { v: "bike" });
   a.clicar("evolVisao", { v: "anual" });
-  assert.match(texto(a), />Ano<[^]*Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
+  assert.match(texto(a), /Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos<[^]*>Ano</);
   assert.doesNotMatch(texto(a), /data-v="sessoes"|2025: 0/);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /Distância total por ano[^]*2024: 5,00 km[^]*2026: 8,00 km/);
   assert.doesNotMatch(texto(a), /2025:|data-v="tempo"/);
 });
 
-test("Perfil · cartões de treino trocam a métrica e mostram os totais do mês", () => {
+test("Evolução · cartões de treino trocam a métrica e mostram os totais do mês", () => {
   const a = novo();
   a.rodar('S.novos = [{data:"03/10", tipo:"run", nome:"Corrida", pk:"corrida", m:4000, t:1200}, {data:"25/10", tipo:"run", nome:"Corrida", pk:"corrida", m:10000, t:3000}, {data:"10/11", tipo:"run", nome:"Corrida", pk:"corrida", m:5000, t:1500, extra:true}, {data:"05/11", tipo:"run", nome:"Corrida parcial", pk:"corrida", m:1000, t:300, parcial:true}]');
-  a.clicar("ir", { v: "perfil" });
-  a.clicar("evolAtiv", { v: "corrida" });
+  evolucao(a);
+  a.clicar("cdK", { v: "corrida" });
   assert.match(texto(a), /Ritmo médio[^]*5:00 min\/km/);
   assert.doesNotMatch(texto(a), /data-v="sessoes"/);
   a.clicar("evolMedida", { v: "dist" });
@@ -2057,11 +2061,11 @@ test("Perfil · cartões de treino trocam a métrica e mostram os totais do mês
   assert.doesNotMatch(texto(a), /Comparação até|em relação ao período anterior/);
 });
 
-test("Perfil · mês a mês mostra janeiro até o mês atual e preserva lacunas de distância", () => {
+test("Evolução · mês a mês mostra janeiro até o mês atual e preserva lacunas de distância", () => {
   const a = novo();
   a.rodar('S.novos = [{data:"05/12", dia:"2025-12-05", tipo:"bike", nome:"Pedal antigo", m:50000, t:6000}, {data:"05/10", dia:"2026-10-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"07/11", dia:"2026-11-07", tipo:"bike", nome:"Pedal indoor", t:1200}, {data:"08/12", dia:"2026-12-08", tipo:"bike", nome:"Pedal futuro", m:9000, t:1800}]');
-  a.clicar("ir", { v: "perfil" });
-  a.clicar("evolAtiv", { v: "bike" });
+  evolucao(a);
+  a.clicar("cdK", { v: "bike" });
   a.clicar("evolVisao", { v: "mensal" });
   a.clicar("evolMedida", { v: "dist" });
   const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
@@ -2102,7 +2106,7 @@ test("Demonstração · alimentação tem quatro refeições por dia e mantém e
   igual(a, 'calRegs("2026-11-15").length', 0);
   igual(a, 'evolPeriodosAlim("semanal", "macros").every(d => d.valores.every(v => v > 0))', true);
   igual(a, 'Object.keys(calDados().dias).length', 0);
-  a.clicar("ir", { v: "perfil" });
+  evolucao(a, "comida");
   a.clicar("psAbre", { v: "calorias" });
   a.clicar("calDia", { v: "2025-02-01" });
   assert.match(texto(a), /2025-02-01[^]*calhist-totais[^]*Café da manhã[^]*Almoço[^]*Jantar/);
@@ -2111,11 +2115,11 @@ test("Demonstração · alimentação tem quatro refeições por dia e mantém e
   igual(a.recarregar(""), 'calRegs().length', 0);
 });
 
-test("Perfil · totais usam barras com zero e o ano anterior usa o mesmo corte do atual", () => {
+test("Evolução · totais usam barras com zero e o ano anterior usa o mesmo corte do atual", () => {
   const a = novo();
   a.rodar('S.novos = [{data:"05/11", dia:"2025-11-05", tipo:"bike", nome:"Pedal", m:5000, t:900}, {data:"15/11", dia:"2025-11-15", tipo:"bike", nome:"Pedal", m:90000, t:18000}, {data:"13/11", tipo:"bike", nome:"Pedal", m:8000, t:1200}]');
-  a.clicar("ir", {v:"perfil"});
-  a.clicar("evolAtiv", {v:"bike"});
+  evolucao(a);
+  a.clicar("cdK", {v:"bike"});
   const grafico = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   assert.match(grafico(), /Velocidade \(km\/h\)[^]*class="evol-barra"/);
   assert.doesNotMatch(grafico(), /08\/11:|<polyline|<circle/);
@@ -2132,10 +2136,10 @@ test("Perfil · totais usam barras com zero e o ano anterior usa o mesmo corte d
   assert.doesNotMatch(texto(a), /id="lei"/);
 });
 
-test("Perfil · barras de alimentação são estáticas e a legenda identifica as cores", () => {
+test("Evolução · barras de alimentação são estáticas e a legenda identifica as cores", () => {
   const a = novo();
   a.rodar('pratoGuardar({id:"ontem", ref:"almoco", dia:evolInicio(diaLocal(),"diario",-1), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])]}); pratoGuardar({id:"hoje", ref:"almoco", dia:diaLocal(), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[2])]})');
-  a.clicar("ir", {v:"perfil"});
+  evolucao(a, "comida");
   const svg = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   assert.match(svg(), /13\/11: Calorias 128 kcal/);
   assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"|<title>/);
@@ -2146,7 +2150,7 @@ test("Perfil · barras de alimentação são estáticas e a legenda identifica a
   assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"|<title>/);
 });
 
-test("Perfil · alimentação agrega os quatro períodos pela média dos dias com dados", () => {
+test("Evolução · alimentação agrega os quatro períodos pela média dos dias com dados", () => {
   const a = novo();
   a.rodar('for (const [dia, i] of [["2025-11-05",0],["2025-11-15",3],["2026-11-12",0],["2026-11-14",2]]) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[calItemAvulso(ALIMENTOS[i])]})');
   const dados = p => JSON.parse(a.rodar('JSON.stringify(evolPeriodosAlim("' + p + '", "calorias"))'));
@@ -2156,8 +2160,8 @@ test("Perfil · alimentação agrega os quatro períodos pela média dos dias co
   assert.deepEqual(dados("semanal").at(-1).valores, [143.5]);
   assert.deepEqual(dados("mensal").map(m => m.marca), ["1","2","3","4","5","6","7","8","9","10","11"]);
   assert.deepEqual(dados("anual").map(x => [x.dia, x.valores]), [["2025",[128]],["2026",[143.5]]]);
-  a.clicar("ir", {v:"perfil"});
-  assert.match(texto(a), /Sem medidas de treino neste período/);
+  evolucao(a, "comida");
+  a.clicar("evolParte", { v: "periodo" }); assert.match(texto(a), /Sem medidas de treino neste período/); a.clicar("evolParte", { v: "comida" });
   for (const [v, eixo] of [["diario","Últimos 7 dias"],["semanal","Últimas 4 semanas"],["mensal","Meses deste ano"],["anual","Anos"]]) {
     a.clicar("evolAlimVisao", {v});
     const html = texto(a);
@@ -2169,7 +2173,7 @@ test("Perfil · alimentação agrega os quatro períodos pela média dos dias co
   assert.doesNotMatch(texto(a), /Média por dia com registro/);
 });
 
-test("Perfil · escala automática amplia diferenças pequenas e mensuráveis nos treinos", () => {
+test("Evolução · escala automática amplia diferenças pequenas e mensuráveis nos treinos", () => {
   const a = novo();
   const escala = (v, passo) => JSON.parse(a.rodar('JSON.stringify(escalaDoGrafico(' + JSON.stringify(v) + ',' + passo + ',true))'));
   assert.deepEqual(escala([100, 102], 1), {lo:99, hi:103, ampliada:true});
@@ -2178,7 +2182,7 @@ test("Perfil · escala automática amplia diferenças pequenas e mensuráveis no
   assert.equal(escala([0, 100], 1).ampliada, false);
   assert.equal(escala([5.01, 5.02], .01).ampliada, true);
   a.rodar('S.novos = [{data:"12/11",tipo:"gym",nome:"Academia",vol:1200},{data:"14/11",tipo:"gym",nome:"Academia",vol:1210}]');
-  a.clicar("ir",{v:"perfil"});
+  evolucao(a);
   assert.match(texto(a), /Volume \(kg\)<span class="evol-escala">Escala ampliada/);
   const svg = texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   assert.match(svg, /aria-label="12\/11: Volume 1\.200 kg"[^]*aria-label="14\/11: Volume 1\.210 kg"/);
@@ -2188,10 +2192,10 @@ test("Perfil · escala automática amplia diferenças pequenas e mensuráveis no
   assert.ok(Math.abs(barras[0] - barras[1]) > 45);
 });
 
-test("Perfil · escala alimentar preserva valores e amplia macros em eixos separados", () => {
+test("Evolução · escala alimentar preserva valores e amplia macros em eixos separados", () => {
   const a = novo();
   a.rodar('for (const [i,dia] of ["2026-11-12","2026-11-14"].entries()) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[{nome:"Exemplo",g0:100,por:1,kcal0:900+i*4,c0:100+i,p0:60+i,gd0:25}]})');
-  a.clicar("ir",{v:"perfil"});
+  evolucao(a, "comida");
   assert.match(texto(a), /Calorias \(kcal\)<span class="evol-escala">Escala ampliada/);
   const svg = () => texto(a).match(/<svg class="gl evol-graf"[^]*?<\/svg>/)[0];
   assert.equal([...svg().matchAll(/class="evol-alim-segmento"/g)].length, 2);
@@ -2207,10 +2211,10 @@ test("Perfil · escala alimentar preserva valores e amplia macros em eixos separ
   assert.doesNotMatch(svg(), /data-a=|tabindex=|role="button"/);
 });
 
-test("Perfil · macros ficam sempre em três faixas, com base zero quando variam muito", () => {
+test("Evolução · macros ficam sempre em três faixas, com base zero quando variam muito", () => {
   const a = novo();
   a.rodar('for (const [i,dia] of ["2026-11-12","2026-11-14"].entries()) pratoGuardar({id:dia, ref:"almoco", dia, origem:"avulso", itens:[{nome:"Exemplo",g0:100,por:1,kcal0:900,c0:40+i*160,p0:20+i*60,gd0:10+i*50}]})');
-  a.clicar("ir",{v:"perfil"});
+  evolucao(a, "comida");
   a.clicar("evolAlim",{v:"macros"});
   for (const v of ["diario","semanal","mensal","anual"]) {
     a.clicar("evolAlimVisao", {v});
@@ -2894,7 +2898,7 @@ test("Dados simulados · o app final não abre este modo", () => {
 const nPontos = a => (texto(a).match(/data-a="pt"/g) || []).length;
 test("Evolução · mostra os últimos 12 treinos e, em Tudo, a média de cada mês", () => {
   const [a] = abreAnos(meioDia(2026, 12, 22));
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'academia'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'academia'; desenhar(true)");
   assert.equal(nPontos(a), 12); assert.match(texto(a), /Últimos 12/);
   a.clicar("pt", { i: "0" }); a.clicar("grafTudo", { v: "1", e: "" });
   assert.equal(nPontos(a), 37); assert.match(texto(a), />dez\/23</); assert.match(texto(a), />dez\/26</); assert.match(texto(a), /média do mês/); igual(a, "S.ptG", null);
@@ -2904,7 +2908,7 @@ test("Evolução · mostra os últimos 12 treinos e, em Tudo, a média de cada m
 });
 test("Evolução · com poucos treinos não há escolha de período; entre 13 e 40, Tudo mostra cada um", () => {
   const [a] = contaEm(meioDia(2026, 12, 22));
-  const poe = n => a.rodar(`T.grafTudo = false; S.novos = Array.from({ length: ${n} }, (_, i) => { const dia = isoMais("2026-12-21", i - ${n}); return { dia, data: dataCurta(dia), nome: "A", tipo: "gym", ong: S.ong, vol: 1000 + i, centavos: 0 }; }); S.tela = 'progresso'; S.sub.progresso = 'evol'; S.cdK = 'academia'; desenhar(true)`);
+  const poe = n => a.rodar(`T.grafTudo = false; S.novos = Array.from({ length: ${n} }, (_, i) => { const dia = isoMais("2026-12-21", i - ${n}); return { dia, data: dataCurta(dia), nome: "A", tipo: "gym", ong: S.ong, vol: 1000 + i, centavos: 0 }; }); S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'academia'; desenhar(true)`);
   poe(12); assert.equal(nPontos(a), 12); assert.doesNotMatch(texto(a), /data-a="grafTudo"/);
   poe(30); assert.equal(nPontos(a), 12); a.clicar("grafTudo", { v: "1", e: "" }); assert.equal(nPontos(a), 30);
   poe(60); a.clicar("grafTudo", { v: "1", e: "" }); assert.match(texto(a), /média da semana/); assert.ok(nPontos(a) <= 10);
@@ -2919,7 +2923,7 @@ test("Evolução · histórico do exercício tem o ano nas datas antigas e lista
 });
 
 test("Evolução · rótulos do gráfico não dependem de transform do CSS, que o Safari posiciona errado", () => {
-  const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+  const css = require("./fluxos-harness.cjs").css;
   assert.doesNotMatch(css, /\.evol-graf text\{[^}]*transform/);
   const [, d, f] = novo().rodar("rotuloSemEsticar(158, 0.75)").match(/^matrix\(1 0 0 (\S+) 0 (\S+)\)$/).map(Number);
   assert.equal(154 * d + f, 154);   // o meio do texto fica no lugar
@@ -2983,7 +2987,7 @@ test("GPS · a conta de exemplo segue simulada, e só os dados simulados têm Si
 });
 test("Evolução · volume dividido entre superiores e inferiores, somando o total do treino", () => {
   const [a] = abreAnos(meioDia(2026, 12, 22));
-  a.rodar("S.tela = 'perfil'; T.evolK = 'academia'; T.evolPeriodo = 'mensal'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'periodo'; S.cdK = 'academia'; T.evolPeriodo = 'mensal'; desenhar(true)");
   assert.match(texto(a), /Partes do corpo[^]*Superiores[^]*Inferiores/); assert.match(texto(a), /Superiores [\d.]+ kg, Inferiores [\d.]+ kg/);
   igual(a, "evolSessoes('academia').every(x => x.vg.reduce((p, q) => p + q, 0) === x.vol)", true);
   igual(a, "['supreto', 'agacha', 'prancha'].map(regiaoDe).join()", "0,1,2");
@@ -2991,7 +2995,7 @@ test("Evolução · volume dividido entre superiores e inferiores, somando o tot
 test("Pote · o cartão do Perfil mostra o mês e o total desde o começo", () => {
   const [a] = abreAnos(meioDia(2026, 12, 22));
   igual(a, "Math.round(poteTotal() * 100) === S.novos.reduce((t, n) => t + (n.centavos || 0), 0)", true);
-  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /No pote em dezembro<span class="pctot">Total: R\$ \d+,\d\d/);
+  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /No pote em dezembro<span class="pctot">Total: <span class="inteiro">R\$ \d+,\d\d/);
 });
 test("Plano encerrado · sem progressão, foto do prato, treino novo ou proteção; registrar continua", () => {
   const [a] = contaEm(meioDia(2026, 12, 22));
@@ -3117,13 +3121,13 @@ test("Fluidez · o domingo guardado é igual ao calculado, em qualquer dia de tr
   igual(a, `(() => { let d = "2023-12-18", ruins = 0; for (let i = 0; i < 1200; i++) { const c = isoMais(d, 6 - diaSem(d)); if (domDe(d) !== c || domDe(d) !== c) ruins++; d = isoMais(d, 1); } return ruins; })()`, 0);
 });
 test("Fluidez · página escondida do app não monta mapa nem redesenha quando outra aba grava", () => {
-  const fonte = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+  const fonte = require("./fluxos-harness.cjs").fonte;
   assert.match(fonte, /async function mapaAcerta\(\) \{\s+if \(window\.poteInativo \|\| mapaNao\) return;/);
   assert.match(fonte, /addEventListener\("storage", e => \{ if \(e\.key !== KEY \|\| window\.poteInativo\) return;/);
 });
 
 test("Regras visuais · tokens só com Fibonacci, três tamanhos de texto e um raio para cartões e botões", () => {
-  const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8").match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = require("./fluxos-harness.cjs").css.replace(/\/\*[\s\S]*?\*\//g, "");
   const fib = [0, 1, 2, 3, 5, 8, 13, 21, 34, 55];
   for (const [, v] of css.matchAll(/--e\d+:(\d+)px/g)) assert.ok(fib.includes(+v), v);
   for (const [, v] of css.matchAll(/(?<![\w-])(?:margin|padding|gap)[a-z-]*:([^;}]+)/g)) for (const [, n] of v.matchAll(/(?<![\w.])-?(\d+)px/g)) assert.ok(fib.includes(+n), v);
@@ -3159,4 +3163,15 @@ test("Datas · como se fala: hoje, ontem, dia da semana e, depois, a data", () =
   assert.match(a.rodar('diaHumano(isoMais(DATA_TREINO_ISO, -3))'), /^[A-Zç][a-zç]+(-feira)?$|^Sábado$/);
   assert.match(a.rodar('diaHumano(isoMais(DATA_TREINO_ISO, -20))'), /, \d+º? de [a-zç]+$/);
   igual(a, 'dataLonga(DATA_TREINO_ISO.slice(0, 4) + "-02-01")', "1º de fevereiro"); igual(a, 'dataLonga("2019-02-03")', "3 de fevereiro de 2019");
+});
+
+test("Página · nada de código solto, política de conteúdo ligada e versões em dia", () => {
+  const { html, fonte } = require("./fluxos-harness.cjs"), csp = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.doesNotMatch(html, /<script(?![^>]*src=)|<[^>]+\son[a-z]+=/i);
+  assert.doesNotMatch(fonte, /<[a-z][^>`]*\son(click|load|error|input|change)=/i);
+  assert.doesNotMatch(csp.match(/script-src[^;]+/)[0], /'unsafe-|\*/);
+  /* servidor publicado precisa estar na política, senão o navegador bloqueia */
+  for (const [, u] of fonte.matchAll(/const (?:NUVEM|PRATO)_URL = "([^"]+)"/g)) assert.ok(csp.includes(new URL(u).origin), u);
+  const r = require("node:child_process").spawnSync(process.execPath, [require("node:path").join(__dirname, "versao.mjs"), "--confere"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
 });

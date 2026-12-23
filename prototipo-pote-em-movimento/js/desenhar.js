@@ -1,0 +1,215 @@
+/* ---------- textos legais: rascunhos, precisam de revisão jurídica ---------- */
+const DOCS = {
+  priv: ["Política de privacidade", [
+    ["O que guardamos", "Seu primeiro nome, se você informar, objetivo, experiência, a nota que você der ao app, faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Em Calorias, os alimentos e porções de cada refeição e, se você calcular a meta, peso, altura, idade e sexo. A foto do prato em si não é guardada."],
+    ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
+    ["Onde fica", "Só neste aparelho. O trajeto dos treinos ao ar livre também. Se você ligar a cópia na nuvem, os dados vão para um servidor da Cloudflare já criptografados: só o seu código abre. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
+    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. O mapa vem do OpenFreeMap, com dados do OpenStreetMap: ele recebe seu IP e a região do mapa que aparece na tela, sem o trajeto. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA."],
+    ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho e a cópia da nuvem."],
+    ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, e retirar a autorização das limitações físicas quando quiser."],
+    ["Contato", "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
+  termos: ["Termos de uso", [
+    ["Quem pode usar", "Pessoas com 18 anos ou mais."],
+    ["Treino registrado depois", REGRA_MANUAL],
+    ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Avisamos 2 dias antes do fim do teste e de cada renovação. Reembolsos são pedidos à loja, que decide."],
+    ["Dinheiro para a ONG", "Quem doa é a empresa Pote, e não cada usuário. Os treinos cumpridos de quem apoia uma ONG definem quanto ela recebe, até o teto do plano de cada pessoa no mês. A doação é feita no último dia do mês, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
+    ["Quando um treino conta", regrasContagem()],
+    ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."],
+    ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. O Básico tem 1 foto por dia; o Pro e o Solidário, 3."]]]
+};
+
+/* ---------- janelas ---------- */
+const dlg = $("#dlg"); let volta = null;
+function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); mapaAcerta(); }
+dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
+let dlgY = null;
+dlg.addEventListener("touchstart", e => { dlgY = dlg.scrollTop <= 0 && e.touches?.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+dlg.addEventListener("touchend", e => { const y = e.changedTouches?.[0]?.clientY; if (dlgY != null && y - dlgY > 90 && !dlg.querySelector(".comida-camera")) dlg.close(); dlgY = null; });
+dlg.addEventListener("click", e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); } });
+const FECHAR = '<button class="btn b2" data-a="fechar">Fechar</button>';
+const sig = el => !el || el === document.body || !el.closest || !el.closest("#app") ? null : el.id ? "#" + el.id : el.dataset.a ? `[data-a="${el.dataset.a}"]` + ["v", "e", "i", "k"].filter(k => el.dataset[k] !== undefined).map(k => `[data-${k}="${el.dataset[k]}"]`).join("") : null;
+let avisoT, avisoFim;
+function limparAviso() {
+  clearTimeout(avisoT); clearTimeout(avisoFim);
+  $("#aviso").textContent = "";
+}
+const dizer = t => {
+  limparAviso();
+  avisoT = setTimeout(() => {
+    $("#aviso").textContent = t;
+    avisoFim = setTimeout(limparAviso, 4500);
+  }, 60);
+};
+
+/* ---------- desenhar ---------- */
+const escuroSis = matchMedia("(prefers-color-scheme: dark)");
+function tema() { const t = temaFixo || (S.tema === "sistema" ? (escuroSis.matches ? "escuro" : "claro") : S.tema); document.documentElement.dataset.tema = t; document.documentElement.style.fontSize = S.fonte + "%";
+  /* texto grande (do celular ou da demonstração): o topo do treino rola junto e o descanso fica numa linha, para sobrar ficha à vista */
+  if (typeof getComputedStyle === "function") document.documentElement.classList.toggle("grande", parseFloat(getComputedStyle(document.documentElement).fontSize) >= 20 || +(document.documentElement.dataset.zoomSistema || 1) >= 1.2); }
+/* título numa linha só: se não cabe no tamanho grande, usa o médio; se nem assim, quebra */
+function cabeTitulo(m) {
+  const h = m.querySelector?.("h1:not(.sr)"); if (!h?.classList || !h.clientWidth) return;
+  if (h.scrollWidth > h.clientWidth + 1) { h.classList.add("menor"); if (h.scrollWidth > h.clientWidth + 1) h.classList.add("livre"); }
+}
+/* a barra de status (hora, sinal e bateria) tem a cor do fundo da tela */
+function corStatus() {
+  if (typeof getComputedStyle !== "function") return;
+  const c = getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim(), m = document.querySelector('meta[name="theme-color"]');
+  if (c && m && m.content !== c) m.content = c;
+  if (window.poteNativo) avisaApp({ tipo: "tema", escuro: document.documentElement.dataset.tema === "escuro" });
+}
+/* o teclado do celular cobre a página sem avisar: medimos o que sobrou da tela */
+if (window.visualViewport?.addEventListener) {
+  const vv = window.visualViewport, mede = () => {
+    const alto = Math.max(0, Math.round(window.innerHeight - vv.height)), e = document.activeElement;
+    const abriu = alto > 120 && vv.scale < 1.05 && !!e?.matches?.("input,textarea,[contenteditable]"), R = document.documentElement;
+    R.style.setProperty("--teclado", abriu ? alto + "px" : "0px");
+    if (abriu !== R.classList.contains("teclado")) R.classList.toggle("teclado", abriu);
+    if (abriu) { if (window.scrollY) window.scrollTo(0, 0); e.scrollIntoView({ block: "nearest" }); }
+  };
+  vv.addEventListener("resize", mede); vv.addEventListener("scroll", mede);
+}
+/* no iPhone, o estado apertado só funciona se a página escutar o toque */
+document.addEventListener("touchstart", () => {}, { passive: true });
+escuroSis.addEventListener("change", () => { tema(); corStatus(); });
+const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
+const abaDe = k => S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo"));
+const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
+/* No app do Expo com a barra de abas nativa, cada aba é uma cópia da página. Só a aba visível grava;
+   ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */
+const NATIVO_ABAS = !!window.poteNativo?.abas;
+let ultAviso = {};
+function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
+window.poteAba = (t, ativa) => {
+  window.poteNativo.aba = t;
+  clearTimeout(mapaFolga);
+  if (!ativa) { gpsGuarda(); window.poteInativo = true; gpsAcerta(); mapaFolga = setTimeout(mapaSolta, 20000); return; }
+  window.poteInativo = false; ultAviso = {};
+  ler();
+  if (!S.q && abaAtual() !== t) AC.ir({ v: t, historico: false }); else desenhar();
+};
+/* botão Voltar do Android: fecha a folha, volta uma tela, vai ao Início e só então sai do app */
+window.poteVoltar = () => {
+  if (dlg.open) { const f = $('[data-a="fechar"]', dlg); if (f) f.click(); else dlg.close(); return; }
+  const visivel = e => e.getClientRects().length > 0;
+  const b = $$('#tela button[aria-label^="Voltar"], #tela .rtopo button[data-a$="Cancel"]').find(visivel);
+  if (b) return b.click();
+  if (S.ob && !S.q) {
+    if (!ABAS.some(([k]) => k === S.tela)) return window.history.back();
+    if (S.tela !== "inicio") return avisaApp({ tipo: "aba", t: "inicio" }, true);
+  }
+  avisaApp({ tipo: "sair" }, true);
+};
+function protegerSaidaFicha(e) {
+  if (S.tela !== "pers" || S.q) return;
+  e.preventDefault();
+  e.returnValue = "";
+}
+/* O SVG pode crescer na vertical. Compensa apenas a escala dos rótulos, em torno do meio de cada texto.
+   É um atributo do SVG, e não CSS: o Safari erra o transform-origin de texto e levava as datas para dentro do gráfico */
+const rotuloSemEsticar = (y, escala) => `matrix(1 0 0 ${escala} 0 ${(y - 4) * (1 - escala)})`;
+const observaGraficosEvolucao = typeof ResizeObserver === "function" ? new ResizeObserver(entradas => {
+  entradas.forEach(({ target, contentRect: { width, height } }) => {
+    if (!width || !height) return;
+    const caixa = target.viewBox.baseVal;
+    const proporcao = (width / caixa.width) / (height / caixa.height);
+    target.querySelectorAll("text").forEach(t => t.setAttribute("transform", rotuloSemEsticar(+t.getAttribute("y"), proporcao)));
+  });
+}) : null;
+function desenhar(topo) {
+  const emEdicao = S.tela === "pers" && !S.q;
+  if (emEdicao !== !!T.protegeSaidaFicha && window.removeEventListener) {
+    if (emEdicao) window.addEventListener("beforeunload", protegerSaidaFicha);
+    else window.removeEventListener("beforeunload", protegerSaidaFicha);
+    T.protegeSaidaFicha = emEdicao;
+  }
+  if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
+  acertaCalendario();
+  tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
+  const alternarConta = qz && !conta && !modoDemo && S.q?.modo === "ob" && !S.q.i && !S.ob && !BLOQ ? `<button class="conta-alterna" data-a="contaModo" data-v="entrar">Entrar</button>` : "";
+  $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? alternarConta : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
+  const faixa = '<button class="lk sobrev" data-a="sobre">' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Plano de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</button>'
+    + (simAnos ? '<button class="lk" data-a="simZera">Recomeçar</button><button class="lk" data-a="sairDemo">Sair</button>' : modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
+  const semTopo = !qz && (S.tela !== "perfil" || !!T.ps);   // logo, ONG e dia simulado só no Perfil
+  $("#app").classList.toggle("sem-topo", semTopo);
+  $("#app").classList.toggle("em-conta", conta);
+  /* no meio do plano, só a pergunta: logo e aviso de protótipo ficam na primeira tela */
+  const meio = !!qz && !conta && S.q && (S.q.modo !== "ob" || S.q.i > 0) && !modoDemo;
+  $("#app").classList.toggle("sem-topo", semTopo || meio);
+  $("#cenario").innerHTML = semTopo || conta || meio ? "" : faixa;
+  const mes = !qz && precisaDiasMes();
+  const fim = !qz && !mes && fimAtivo();
+  m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : fim ? fimTela() : V[S.tela]();
+  if (observaGraficosEvolucao) {
+    observaGraficosEvolucao.disconnect();
+    m.querySelectorAll("svg.evol-graf").forEach(g => observaGraficosEvolucao.observe(g));
+  }
+  const nv = $("nav"); nv.hidden = !!qz || mes || fim;
+  nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${abaDe(k) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
+  if (NATIVO_ABAS && !window.poteInativo) {
+    avisaApp({ tipo: "barra", vis: !nv.hidden });
+    const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
+    if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista() }); }
+  }
+  gpsAcerta(); mapaAcerta();
+  descanso(); barra(); corStatus();
+  m.scrollTop = topo ? 0 : y;
+  cabeTitulo(m);
+  if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
+  T.irImp = false;
+  acadDepois(); animar(); criaAnda(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  if (!qz && !mes && !fim && S.tela === "inicio" && !dlg.open) avisaPerdas();
+}
+/* resposta ao toque e animação da anilha do topo */
+const calmo = matchMedia("(prefers-reduced-motion: reduce)");
+const vibrar = p => { try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
+function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c); void g.getBoundingClientRect(); g.classList.add(c); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove(c), 1000); }
+/* o pote enche de novo do fundo até o nível do mês e uma moeda cai pela fenda. Funciona com qualquer nível de movimento:
+   com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */
+function encheDeNovo() {
+  const g = $("#moe"), c = $("#moeda"); if (!g) return;
+  g.setAttribute("style", `--de:${(nivelPote() * 64).toFixed(1)}px`);
+  [[g, "enche"], [c, "cai"]].forEach(([e, k]) => { if (!e) return; e.classList.remove(k); void e.getBoundingClientRect(); e.classList.add(k); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(k), 1600); });
+}
+function animar() {
+  if ($(".vivo") && !T.porcoVisto) { T.porcoVisto = true; reage(".vivo .pc", "entra"); reage(".vivo .sb", "entra"); }
+  const o = $(".mini .ouro"); if (o) requestAnimationFrame(() => requestAnimationFrame(() => o.style.transform = `translateY(${o.dataset.y}px)`));
+}
+/* o aviso rápido sobe quando a barra do descanso aparece, para não cobri-la */
+const deskH = d => { const st = document.documentElement.style, t = !d.hidden && d.getBoundingClientRect?.().top; if (st.setProperty) t > 0 ? st.setProperty("--toast-b", Math.round(innerHeight - t + 12) + "px") : st.removeProperty?.("--toast-b"); };
+function descanso() {
+  const d = $("#desc"), r = S.rest && S.wk && S.tela === "treino" && FICHAS[S.sub.treino] ? (S.rest - Date.now()) / 1000 : 0;
+  if (r <= 0) { if (S.rest && S.wk && Date.now() >= S.rest) { S.rest = null; salvar(); vibrar([30, 80, 30]); dizer("Descanso terminado"); } if (!d.hidden) { d.hidden = true; d.innerHTML = ""; deskH(d); } return; }
+  if (d.hidden) { d.hidden = false; d.innerHTML = '<svg class="anel" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle id="df" cx="28" cy="28" r="24" pathLength="100"/></svg><div><span class="num" id="dn"></span><span class="s p2 dprox" id="dprox"></span></div><div class="bs"><button data-a="rs" data-v="-15" aria-label="Menos 15 segundos">−15 s</button><button data-a="rs" data-v="15" aria-label="Mais 15 segundos">+15 s</button><button class="pr" data-a="rs" data-v="0" aria-label="Pular o descanso">Pular</button></div>'; const p = proxSerTx(), dp = $("#dprox"); if (dp) dp.textContent = p ? `Próxima: ${p}` : ""; }
+  deskH(d); $("#dn").textContent = mmss(Math.ceil(r)); $("#df").style.strokeDashoffset = 100 - Math.min(100, r * 1000 / (S.restTot || r * 1000) * 100);
+}
+function barra() {
+  if (self !== top) return;
+  const b = (a, v, l, on) => `<button data-a="${a}" data-v="${v}" aria-pressed="${on}">${l}</button>`, duo = qs.has("lado");
+  $("#demo").innerHTML = (duo ? "" : b("tema", "sistema", "Tema do aparelho", S.tema === "sistema") + b("tema", "claro", "Claro", S.tema === "claro") + b("tema", "escuro", "Escuro", S.tema === "escuro"))
+    + b("fonte", S.fonte === 100 ? 150 : 100, "Texto 150%", S.fonte === 150) + b("duo", "", "Lado a lado", duo)
+    + '<button data-a="contaNova">Montar plano (demonstração)</button><button data-a="reiniciar">Conta de exemplo</button><button data-a="simAbre">3 anos de dados</button>'
+    + (modoDemo ? '<button data-a="sairDemo">Sair da demonstração</button>' : "");
+}
+let kmAntes = -1;
+setInterval(() => {
+  if (window.poteInativo) return;
+  /* virou o dia com o app aberto: redesenha, sem atrapalhar quem está digitando ou com uma folha aberta */
+  if (diaDoApp() !== DATA_TREINO_ISO && !dlg.open && !campoDeTexto(document.activeElement)) desenhar();
+  if (T.crono?.t0) { const c = T.crono, sg = Math.floor((Date.now() - c.t0) / 1000), el = $("#crn"); if (el) el.textContent = mmss(sg); if (c.meta && sg >= c.meta && !c.vib) { c.vib = true; vibrar([30, 80, 30]); dizer(`Meta de ${c.meta} segundos`); } }
+  if (S.wk && S.tela === "treino") { const r = $("#rel"); if (r) r.textContent = mmss(tempoWk()); if (S.wk.aula) { const st = $("#aula-st"), tx = aulaFalta(); if (st && st.textContent !== tx) st.textContent = tx; } if (S.rest) descanso(); }
+  if (S.run?.cont) {
+    if (Date.now() >= S.run.anc) { delete S.run.cont; salvar(); if (S.tela === "treino") desenhar(); dizer("Gravando"); }
+    else { const st = $("#rst"), tx = `Começa em ${runCont()}`; if (st && !st.textContent.endsWith(tx)) st.innerHTML = I.relogio + tx; }
+  }
+  if (S.run) {
+    gpsAcerta();
+    const t = tempoRun(), c = runMedida(t), kc = cK(), m = cDist(kc, t), k = Math.floor(c.m / 1000);
+    if (S.run.st === "gravando" && t >= 4 * 3600) { S.run.t = t; S.run.st = "pausado"; S.run.auto = true; salvar(); if (S.tela === "treino") desenhar(); return; }
+    const et = $("#etapa-tempo"); if (et) { const tx = etapaTempoTx(); if (tx && et.textContent !== tx) { if (/concluído/.test(tx) && !/concluído/.test(et.textContent)) dizer(tx); et.textContent = tx; } }
+    if (kmAntes >= 0 && k > kmAntes && !cRegra(kc).tempo && kc !== "natacao") dizer(`Km ${k} concluído em ${mmss(c.sp[k - 1])}`); kmAntes = k;
+    const ki = $("#kmi"); if (ki) ki.textContent = km2(c.m);
+    const d = $("#rd"), po = (id, v) => { const e = $(id); if (e) e.textContent = v; }; if (d) { d.textContent = cMostra(kc, t, m); po("#rt", mmss(tempoNoModo(kc, t))); po("#rp", cRitmo(kc, t, m)); po("#rk", ritmoV(c.resto, c.m % 1000)); const mt = $("#rmeta"), mh = rMeta(t, m); if (mt && mh !== rMetaEst) { if (cConta(kc, t, m) && rMetaEst.includes("para contar")) dizer("Já conta na semana"); mt.innerHTML = rMetaEst = mh; } const rf = $("#rf"); if (rf) rf.setAttribute("stroke-dasharray", `${Math.min(100, m / LAP * 100)} 200`); }
+  }
+}, 500);
+

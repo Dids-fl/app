@@ -6,13 +6,20 @@ const vm = require("node:vm");
 
 const arquivo = nome => fs.readFileSync(path.join(__dirname, nome), "utf8");
 const html = arquivo("index.html").replaceAll("\r\n", "\n");
-const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
-const carregadores = scripts.filter(s => s.includes("document.write("));
-const script = scripts.filter(s => !carregadores.includes(s)).join("\n");
-const inicio = script.lastIndexOf('\nif (!S.ob && !S.q) S.q = novoQ("ob");');
-if (inicio < 0) throw new Error("A inicialização do protótipo mudou. Revise o carregador dos testes.");
+/* os mesmos arquivos da página, na mesma ordem e separados, como no navegador */
+const nomes = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), partes = nomes.filter(n => n.startsWith("js/") && n !== "js/carga.js");
 const dependencias = ["exercicios.js", "equipamentos.js", "minha-academia.js"].map(nome => new vm.Script(arquivo(nome), { filename: nome }));
-const app = new vm.Script(script.slice(0, inicio), { filename: "index.html (JavaScript)" });
+const carregadores = [arquivo("js/carga.js").match(/\nif \(.*document\.write\(.*/)[0]];
+const fonte = partes.map(arquivo).join("\n"), css = arquivo("estilo.css");
+const app = partes.map(nome => {
+  let codigo = arquivo(nome).replaceAll("\r\n", "\n");
+  if (nome === "js/inicio.js") {
+    const inicio = codigo.lastIndexOf('if (!S.ob && !S.q) S.q = novoQ("ob");');
+    if (inicio < 0) throw new Error("A inicialização do protótipo mudou. Revise o carregador dos testes.");
+    codigo = codigo.slice(0, inicio);
+  }
+  return new vm.Script(codigo, { filename: nome });
+});
 
 function elemento() {
   let texto = "", markup = "";
@@ -94,7 +101,7 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   if (dispositivo.nativo) context.poteNativo = dispositivo.nativo;
   document.write = tag => { const nome = /src="([^"]+)"/.exec(tag)[1]; new vm.Script(arquivo(nome), { filename: nome }).runInContext(context); };
   for (const s of carregadores) vm.runInContext(s, context);
-  app.runInContext(context);
+  for (const parte of app) parte.runInContext(context);
   const rodar = codigo => vm.runInContext(codigo, context, { timeout: 2000 });
   rodar('if (!S.ob && !S.q) S.q = novoQ("ob"); ACAD.db = __db; ACAD.ready = true; desenhar(true)');
   /* sem um GPS de teste, a distância sai do relógio (como na conta de exemplo), para os testes das regras de meta e pote */
@@ -121,4 +128,4 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   return { rodar, clicar, preencher, campoSerie, avancar, no, listas, recarregar: (busca = consulta) => abrirApp(dispositivo, busca) };
 }
 
-module.exports = { abrirApp };
+module.exports = { abrirApp, html, css, fonte };

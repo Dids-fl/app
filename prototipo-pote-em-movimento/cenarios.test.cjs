@@ -1715,14 +1715,13 @@ test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => 
     assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "ordem de 22/12");
   }
 });
-test("Planos · âncora do mais caro ao mais barato, dúvidas e avaliações marcadas como exemplo", () => {
+test("Planos · âncora do mais caro ao mais barato, dúvidas e nenhuma avaliação inventada", () => {
   const a = abrirApp(); noPasso(a, "planos", '{ ciclo: "anual" }');
   const t = tela(a);
   assert.ok(t.indexOf("Solidário</h2>") < t.indexOf("Pro</h2>") && t.indexOf("Pro</h2>") < t.indexOf("Básico</h2>"));
   assert.match(t, /R\$ 358,80<\/s> R\$ 299,00/, "o preço riscado é o de 12 meses do mensal");
   assert.equal((t.match(/Recomendado/g) || []).length, 1);
-  assert.equal((t.match(/class="tagex">Exemplo/g) || []).length, 5);
-  assert.match(t, /Exemplos escritos por nós/);
+  assert.doesNotMatch(t, /Avaliações|Quem treina com o Pote/);
   for (const d of ["Vale a pena", "esquecer de cancelar", "Como eu cancelo", "reembolso", "perder um dia"]) assert.match(t, new RegExp(d));
   assert.match(t, /Avisamos 2 dias antes do fim do teste e 2 dias antes de cada renovação/);
 });
