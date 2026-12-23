@@ -257,7 +257,7 @@ function questionario() {
       <button class="op" aria-pressed="${q.limOutra !== undefined}" data-a="qLimOutra"><span class="mk">${q.limOutra !== undefined ? I.caixaOk : I.caixa}</span><span class="tx">Outra</span></button>
       ${q.limOutra !== undefined ? `<input id="qlimo" class="campo mt" data-f="qLimOutra" aria-label="Qual limitação?" value="${esc(q.limOutra)}" placeholder="Ex.: punho, tornozelo" autocomplete="off" enterkeyhint="done">` : ""}</div>
     ${tem ? '<div class="qrod"><button class="btn" data-a="qLimPede">Continuar</button></div>' : rod("Nenhuma")}`; }
-  if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1><div class="ongp mt"><p class="p2">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
+  if (st === "time") return `${topo}<div class="ongp"><h1 tabindex="-1">Quem você ajuda</h1><p class="p2 mt">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
     <svg viewBox="256 22 76 106" aria-hidden="true">${potinho(18).replace(/<text[^]*<\/text>/, "").replace('<g fill="var(--calor)">', '<g fill="var(--calor)" transform="translate(0 6)">')}<circle class="mq" cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6"/></svg></div>
     <div class="mt juntas">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
     ${q.ong ? `<button class="lk mt" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
