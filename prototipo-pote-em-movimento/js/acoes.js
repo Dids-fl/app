@@ -1441,7 +1441,7 @@ const AC = {
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
   qSexo(d) { S.q.sexo = d.v; if (T.qFalta === "qsexo") T.qFalta = null; desenhar(); },
-  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaGuarda(S.q, d.c, rolaItens(d.c)[+d.i]); rolaVai(el, +d.i); },
+  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); rolaDia(); gravar(); },
   qOng(d) { S.q.ong = d.v; vibrar(12); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
@@ -1469,10 +1469,10 @@ const AC = {
     if (st === "nome") {
       const d = qDadosLer(q), menor = !d.erro && anosDe(d.nasc) < 18;
       /* Continuar leva ao próximo campo em branco; quem é menor para antes, sem informar o resto */
-      T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
+      const jaFaltava = T.qFalta; T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
       const vai = T.qFalta || T.qErro?.[0];
       if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
-        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
+        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); if (T.qFalta && T.qFalta === jaFaltava && el?.dataset?.c) toast("Role ou toque no valor para escolher"); else if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
       if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }

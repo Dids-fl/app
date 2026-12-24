@@ -13,7 +13,7 @@ export default function Roleta({ r, escuro, aoEscolher }: PropsRoleta) {
         modifiers={[pickerStyle("wheel"), labelsHidden(), frame({ width: r.w, height: r.h }), clipped()]}
       >
         {r.itens.map((t, i) => (
-          <Text key={i} modifiers={[tag(String(i)), font({ size: r.fs }), ...(i === r.vazio ? [foregroundStyle("#8E8E93")] : [])]}>{t}</Text>
+          <Text key={i} modifiers={[tag(String(i)), font({ size: r.fs }), ...(r.vaga ? [foregroundStyle("#8E8E93")] : [])]}>{t}</Text>
         ))}
       </Picker>
     </Host>

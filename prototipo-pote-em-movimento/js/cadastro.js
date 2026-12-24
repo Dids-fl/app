@@ -92,15 +92,17 @@ const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
    A data fica em q.nasc como 25/03/1995; enquanto falta uma parte, ela fica vazia entre as barras */
 const ROLA_ALT = 48, faixaDe = (de, ate) => Array.from({ length: ate - de + 1 }, (_, i) => de + i);
 const ROLAS = {
-  d: { nome: "Dia do nascimento", vazio: "Dia", vals: () => faixaDe(1, 31), antes: 1 },
-  m: { nome: "Mês do nascimento", vazio: "Mês", vals: () => faixaDe(1, 12), antes: 1, tx: v => MESES[v - 1].slice(0, 3) },
-  a: { nome: "Ano do nascimento", vazio: "Ano", vals: () => (y => faixaDe(y - 110, y))(+DATA_TREINO_ISO.slice(0, 4)), antes: 1995 },
-  altura: { nome: "Altura em centímetros", vazio: "cm", vals: () => faixaDe(120, 230), antes: 170 },
-  peso: { nome: "Peso em quilos", vazio: "kg", vals: () => faixaDe(30, 300), antes: 70 }
+  d: { nome: "Dia do nascimento", vals: () => faixaDe(1, 31), parte: 1 },
+  m: { nome: "Mês do nascimento", vals: () => faixaDe(1, 12), parte: 1, tx: v => MESES[v - 1].slice(0, 3) },
+  a: { nome: "Ano do nascimento", vals: () => (y => faixaDe(y - 110, y))(+DATA_TREINO_ISO.slice(0, 4)), parte: 1995 },
+  altura: { nome: "Altura em centímetros", vals: () => faixaDe(120, 230), parte: 170 },
+  peso: { nome: "Peso em quilos", vals: () => faixaDe(30, 300), parte: 70 }
 };
 const nascPartes = q => { const p = String(q.nasc || "").split("/"); return { d: +p[0] || 0, m: +p[1] || 0, a: +p[2] || 0 }; };
 const rolaValor = (q, c) => { const v = c in { d: 1, m: 1, a: 1 } ? nascPartes(q)[c] : Math.round(Number(String(q[c] || "").replace(",", ".")) || 0); return ROLAS[c].vals().includes(v) ? v : 0; };
-const rolaItens = c => { const l = ROLAS[c].vals(); l.splice(l.indexOf(ROLAS[c].antes), 0, 0); return l; };
+const rolaItens = c => ROLAS[c].vals();
+/* sem resposta, a roleta para num valor comum, apagado, que só vale depois que a pessoa rola ou toca */
+const rolaOnde = c => rolaItens(c).indexOf(rolaValor(S.q, c) || ROLAS[c].parte);
 function rolaGuarda(q, c, v) {
   if (c === "altura" || c === "peso") { q[c] = v ? String(v) : ""; return; }
   const p = { ...nascPartes(q), [c]: v }, z = (n, t) => n ? String(n).padStart(t, "0") : "";
@@ -111,16 +113,21 @@ const diaQueCabe = q => { const p = nascPartes(q); return p.m ? Math.min(p.d, ne
 /* no app, quem aparece é a roleta do celular (da Apple no iPhone, a rolagem do sistema no Android), por cima do lugar reservado aqui */
 const ROLAS_NATIVAS = !!window.poteNativo?.roletas;
 const rola = (q, c) => { const v = rolaValor(q, c), R = ROLAS[c];
-  return `<div class="rola${T.qFalta === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri${x ? "" : " vz"}" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${x ? R.tx ? R.tx(x) : x : R.vazio}</div>`).join("")}</div>`; };
+  return `<div class="rola${v ? "" : " vaga"}${T.qFalta === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${R.tx ? R.tx(x) : x}</div>`).join("")}</div>`; };
 /* depois de desenhar, cada roleta volta ao valor guardado */
-function rolasPosiciona() { $$(".rola").forEach(el => { const i = rolaItens(el.dataset.c).indexOf(rolaValor(S.q, el.dataset.c)); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; }); }
+function rolasPosiciona() { $$(".rola").forEach(el => { const i = rolaOnde(el.dataset.c); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; }); }
 function rolaVai(el, i, suave = true) { el.scrollTo?.({ top: Math.max(0, i) * ROLA_ALT, behavior: suave && !calmo.matches ? "smooth" : "auto" }); }
 const rolaT = {};
-function rolaMarca(el, i) {
-  const c = el.dataset.c, v = rolaItens(c)[i];
+function rolaDia() {
+  const dia = diaQueCabe(S.q), roda = $("#qd"), i = rolaItens("d").indexOf(dia);
+  if (!roda || dia === nascPartes(S.q).d) return;
+  if (ROLAS_NATIVAS) { rolaMarca(roda, i, "d"); rolasAoApp(true); } else rolaVai(roda, i);
+}
+function rolaMarca(el, i, c = el.dataset.c) {
+  const v = rolaItens(c)[i];
   el.children?.[+el.dataset.i]?.setAttribute("aria-selected", "false"); el.children?.[i]?.setAttribute("aria-selected", "true"); el.dataset.i = i;
-  rolaGuarda(S.q, c, v);
-  if (v && T.qFalta === "q" + c) { T.qFalta = null; el.classList.remove("falta"); }
+  rolaGuarda(S.q, c, v); el.classList.remove("vaga");
+  if (T.qFalta === "q" + c) { T.qFalta = null; el.classList.remove("falta"); }
   if (T.qErro) { limpaErro($("#qder")); T.qErro = null; }
 }
 /* diz ao app onde ficam as roletas. Ao desenhar vai tudo; ao rolar a tela, só o lugar. Com uma janela aberta, nenhuma */
@@ -129,17 +136,18 @@ function rolasAoApp(tudo) {
   const vv = window.visualViewport, lista = S.q && !dlg.open ? $$(".rola").map(el => {
     const b = el.getBoundingClientRect(), c = el.dataset.c, l = rolaItens(c), R = ROLAS[c];
     return { c, x: b.left - (vv?.offsetLeft || 0), y: b.top - (vv?.offsetTop || 0), w: b.width, h: b.height,
-      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), vazio: l.indexOf(0), itens: l.map(v => v ? String(R.tx ? R.tx(v) : v) : R.vazio) } : {}) };
+      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), vaga: !rolaValor(S.q, c), itens: l.map(v => String(R.tx ? R.tx(v) : v)) } : {}) };
   }).filter(r => r.w) : [];
   avisaApp({ tipo: "roletas", roletas: lista });
 }
 /* a pessoa escolheu na roleta do celular */
+/* tocar sem rolar também responde: vale o valor que está no meio */
+const rolaAceita = el => { if (S.q && el && !rolaValor(S.q, el.dataset.c)) { rolaMarca(el, +el.dataset.i); rolaDia(); gravar(); } };
+window.poteRoletaToque = c => { if (ROLAS[c]) rolaAceita($("#q" + c)); };
 window.poteRoleta = (c, i) => {
   const el = ROLAS[c] && $("#q" + c); if (!S.q || !el || !(i >= 0 && i < rolaItens(c).length)) return;
   rolaMarca(el, i);
-  const dia = diaQueCabe(S.q), roda = $("#qd");
-  if (roda && dia !== nascPartes(S.q).d) { rolaMarca(roda, rolaItens("d").indexOf(dia)); rolasAoApp(true); }
-  gravar();
+  rolaDia(); gravar();
 };
 function rolaMexeu(el) {
   if (ROLAS_NATIVAS || !S.q || !el.clientHeight) return;   // escondida, a rolagem zera sozinha
@@ -147,8 +155,7 @@ function rolaMexeu(el) {
   if (i !== +el.dataset.i) { rolaMarca(el, i); vibrar(5); }
   clearTimeout(rolaT[c]); rolaT[c] = setTimeout(() => {
     if (!S.q || !el.isConnected) return;
-    const dia = diaQueCabe(S.q), roda = $("#qd"); if (roda && dia !== nascPartes(S.q).d) rolaVai(roda, rolaItens("d").indexOf(dia));
-    gravar();
+    rolaDia(); gravar();
   }, 140);
 }
 /* o primeiro campo sem resposta em "Sobre você", na ordem da tela */
@@ -301,9 +308,9 @@ function questionario() {
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>
     <div class="qdados"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" value="${esc(q.nome || "")}"></div>
-      <div class="rolas"><div class="rog"><span class="rot">Nascimento</span><div class="rop">${rola(q, "d")}${rola(q, "m")}${rola(q, "a")}</div></div>
-        <div class="rog"><span class="rot">Altura</span><div class="rop">${rola(q, "altura")}</div></div>
-        <div class="rog"><span class="rot">Peso</span><div class="rop">${rola(q, "peso")}</div></div></div>
+      <div class="rolas"><div class="rog"><span class="rot">Nascimento <span>(dia/mês/ano)</span></span><div class="rop rdata">${rola(q, "d")}${rola(q, "m")}${rola(q, "a")}<i aria-hidden="true">/</i><i aria-hidden="true">/</i></div></div>
+        <div class="rog"><span class="rot">Altura <span>(cm)</span></span><div class="rop">${rola(q, "altura")}</div></div>
+        <div class="rog"><span class="rot">Peso <span>(kg)</span></span><div class="rop">${rola(q, "peso")}</div></div></div>
       ${T.qErro ? `<p id="qder" class="erro" role="alert">${T.qErro[1]}</p>` : ""}
       <div><span class="rot" id="qsx">Sexo</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
     ${rod()}`;

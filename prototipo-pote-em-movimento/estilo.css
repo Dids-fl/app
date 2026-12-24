@@ -1336,9 +1336,10 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 .rolas{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr);gap:var(--e2)}.rop{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:var(--e1);border-radius:var(--r-grande);background:var(--fill)}
 .rop::before{content:"";position:absolute;inset:48px var(--e1);border-radius:16px;background:var(--fill)}
 .rola{position:relative;height:144px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;border-radius:var(--r-grande)}.rola::-webkit-scrollbar{display:none}.rola::before,.rola::after{content:"";display:block;height:48px}
-.ri{display:grid;place-items:center;height:48px;scroll-snap-align:center;color:var(--txt2);font-variant-numeric:tabular-nums;cursor:pointer}.ri[aria-selected=true]{color:var(--txt);font-weight:var(--p-forte)}.ri.vz[aria-selected=true]{color:var(--txt2);font-weight:var(--p-medio)}
+.ri{display:grid;place-items:center;height:48px;scroll-snap-align:center;color:var(--txt2);font-variant-numeric:tabular-nums;cursor:pointer}.ri[aria-selected=true]{color:var(--txt);font-weight:var(--p-forte)}.rdata{column-gap:12px}.rdata>i{position:absolute;top:50%;left:calc(33.333% - 2px);transform:translate(-50%,-50%);color:var(--txt2);font-style:normal;pointer-events:none}.rdata>i:last-child{left:calc(66.667% + 2px)}.rog .rot>span{display:block;color:var(--txt2);font-weight:var(--p-normal,400)}
 .qdados .falta,.rola:focus{outline:3px solid var(--foco);outline-offset:-3px}.qdados .campo.falta{outline-offset:2px}
 .rolas-nativas .ri,.rolas-nativas[data-sistema=ios] .rop::before{visibility:hidden}
+.grande .rog .rot>span{display:inline}
 .grande .rolas{grid-template-columns:repeat(2,minmax(0,1fr))}.grande .rog:first-child{grid-column:1/-1}
 /* planos: nomes lado a lado e o plano escolhido embaixo, tudo numa tela */
 .segs{display:grid;gap:var(--e1);margin-top:var(--e3);padding:var(--e1);border-radius:var(--r-grande);background:var(--fill)}.segs.tres{grid-template-columns:repeat(3,minmax(0,1fr))}

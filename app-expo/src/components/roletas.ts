@@ -6,7 +6,7 @@ import { Platform } from "react-native";
    Sem o módulo da Apple, a página mostra as dela. */
 export const TEM_ROLETAS = Platform.OS === "android" || (Platform.OS === "ios" && !!requireOptionalNativeModule("ExpoUI"));
 
-export type Roleta = { c: string; x: number; y: number; w: number; h: number; i: number; fs: number; nome: string; itens: string[]; vazio: number };
+export type Roleta = { c: string; x: number; y: number; w: number; h: number; i: number; fs: number; nome: string; itens: string[]; vaga: boolean };
 export type PropsRoleta = { r: Roleta; escuro: boolean; aoEscolher: (i: number) => void };
 
 const num = (v: unknown, reserva: number) => (typeof v === "number" && Number.isFinite(v) ? v : reserva);
@@ -22,7 +22,7 @@ export function leRoletas(lista: unknown, antes: Roleta[]): Roleta[] {
     const i = Math.round(num(n.i, a?.i ?? 0));
     return [{
       c: n.c, itens, x: num(n.x, a?.x ?? 0), y: num(n.y, a?.y ?? 0), w: num(n.w, a?.w ?? 0), h: num(n.h, a?.h ?? 0),
-      fs: num(n.fs, a?.fs ?? 16), nome: typeof n.nome === "string" ? n.nome : a?.nome ?? "", vazio: num(n.vazio, a?.vazio ?? -1),
+      fs: num(n.fs, a?.fs ?? 16), nome: typeof n.nome === "string" ? n.nome : a?.nome ?? "", vaga: typeof n.vaga === "boolean" ? n.vaga : a?.vaga ?? false,
       i: Math.max(0, Math.min(itens.length - 1, i)),
     }];
   });

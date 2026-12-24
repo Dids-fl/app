@@ -28,7 +28,8 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   const roletaDoCelular = async (c, v) => {
     await p.waitForFunction(c => { const r = window.roletas?.find(x => x.c === c), b = document.querySelector("#q" + c).getBoundingClientRect(); return r && ["x", "y"].every(k => Math.abs(r[k] - b[k]) < 1) && Math.abs(r.w - b.width) < 1 && r.h === 144; }, c);
     assert.equal(await p.evaluate(c => getComputedStyle(document.querySelector(`#q${c} .ri`)).visibility, c), "hidden", `${nome}: a roleta da página aparece junto com a do celular`);
-    await p.evaluate(([c, v]) => window.poteRoleta(c, window.roletas.find(x => x.c === c).itens.indexOf(v)), [c, v]);
+    if (v === "1995") await p.evaluate(c => window.poteRoletaToque(c), c);
+    else await p.evaluate(([c, v]) => window.poteRoleta(c, window.roletas.find(x => x.c === c).itens.indexOf(v)), [c, v]);
     if (v === "1995") assert.deepEqual(await p.evaluate(() => { const r = window.roletas.find(x => x.c === "d"); return [S.q.nasc.slice(0, 5), r.itens[r.i]]; }), ["28/02", "28"], `${nome}: o dia não voltou para 28`);
     if (v === "62") {
       await p.evaluate(() => abrir("Teste", "")); await p.waitForFunction(() => window.roletas.length === 0);
@@ -41,8 +42,10 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
       // Continuar para em cada campo em branco; a roleta rola até o valor e o dia 31 vira 28 em fevereiro
       const vai = async (id, v) => { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => document.activeElement.id), id, `${nome}: Continuar não levou a ${id}`);
         if (app) return roletaDoCelular(id.slice(1), v);
+        // 1995 já está no meio: basta tocar
+        if (v === "1995") await p.locator(`#${id} .ri`, { hasText: v }).click();
         await p.evaluate(([id, v]) => { const el = document.getElementById(id); el.scrollTop = [...el.children].findIndex(x => x.textContent === v) * 48; }, [id, v]);
-        await p.waitForFunction(([id, v]) => document.querySelector(`#${id} [aria-selected=true]`).textContent === v, [id, v]); };
+        await p.waitForFunction(([id, v]) => document.querySelector(`#${id} [aria-selected=true]`)?.textContent === v, [id, v]); };
       for (const [id, v] of [["qd", "31"], ["qm", "fev"], ["qa", "1995"], ["qaltura", "168"], ["qpeso", "62"]]) await vai(id, v);
       await p.waitForFunction(() => S.q.nasc === "28/02/1995"); await toca("Feminino"); },
     "Seu ponto de partida": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),

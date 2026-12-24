@@ -1695,9 +1695,12 @@ test("Sobre você · Continuar leva a cada campo em branco, na ordem, até respo
   a.clicar("qNext"); assert.equal(passoAtual(), "exp");
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-03-25", altura: 175, peso: 72, sexo: "f" });
 });
-test("Sobre você · em branco a roleta mostra o próprio nome, e data que não existe pede correção", () => {
+test("Sobre você · as roletas só têm valores, em branco nada conta como escolhido, e data que não existe pede correção", () => {
   const a = abrirApp(); a.clicar("qNext");
-  for (const v of ["Dia", "Mês", "Ano", "cm", "kg"]) assert.match(tela(a), new RegExp(`class="ri vz"[^>]*aria-selected="true">${v}<`));
+  for (const v of ["Dia", "Mês", "Ano", "cm", "kg"]) assert.doesNotMatch(tela(a), new RegExp(`role="option"[^>]*>${v}<`));
+  assert.match(tela(a), /Nascimento <span>\(dia\/mês\/ano\)<[^]*Altura <span>\(cm\)<[^]*Peso <span>\(kg\)</);
+  assert.equal(tela(a).match(/class="rola vaga"/g).length, 5); assert.doesNotMatch(tela(a), /role="option"[^>]*aria-selected="true"/);
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(Object.keys(ROLAS).map(c => rolaItens(c)[rolaOnde(c)]))")), [1, 1, 1995, 170, 70]);
   sobreVoce(a, { nasc: r(a, "dataBr(isoMais(DATA_TREINO_ISO, 1))") }); a.clicar("qNext");
   assert.equal(r(a, "passos()[S.q.i]"), "nome"); assert.match(tela(a), /Confira a data de nascimento/);
 });
