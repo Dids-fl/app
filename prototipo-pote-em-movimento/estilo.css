@@ -57,7 +57,7 @@ button:disabled{cursor:not-allowed}
 h1:focus,dialog:focus{outline:none}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--fundo);position:relative;overflow:hidden}
 header{display:flex;align-items:center;gap:var(--e2);padding:var(--e3) var(--e4) var(--e2);padding-top:calc(var(--e3) + env(safe-area-inset-top))}
-header svg{width:30px;height:30px;flex:none}
+header svg{width:34px;height:34px;flex:none}
 header .marca{display:flex}header .marca svg{width:auto;height:21px}
 header .ong{margin-left:auto;font-size:var(--t-s);color:var(--txt2)}
 .cenario{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);padding:0 var(--e4) var(--e2);color:var(--txt2);font-size:var(--t-s)}

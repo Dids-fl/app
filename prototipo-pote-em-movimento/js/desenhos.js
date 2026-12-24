@@ -48,15 +48,16 @@ const I = {
 /* frase da marca: a mesma em todo lugar (cadastro, certificado, loja) */
 const FRASE = "Cada treino enche o pote.";
 /* logo: o porquinho é o próprio kettlebell. As mesmas formas desenham o topo do app, o certificado e o recibo; o ícone fica em icone/icone.svg */
-const LOGO = [["alca", "M94 18H162A22 22 0 0 1 183 46L168.6 100H87.4L73 46A22 22 0 0 1 94 18ZM101 41A6 6 0 0 0 95 49L109 100H147L161 49A6 6 0 0 0 155 41Z"],
-  ["pele2", "M88 78L42 58Q28 54 27 69Q28 104 50 134ZM168 78L214 58Q228 54 229 69Q228 104 206 134Z"],
-  ["pele", "M46 148a82 82 0 1 0 164 0a82 82 0 1 0 -164 0z"],
-  ["tinta", "M82 137a11 11 0 1 0 22 0a11 11 0 1 0 -22 0zM152 137a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z"],
-  ["pele2", "M90 184a38 28 0 1 0 76 0a38 28 0 1 0 -76 0z"],
-  ["tinta", "M107 177.5a6.5 6.5 0 0 1 13 0v13a6.5 6.5 0 0 1-13 0zM136 177.5a6.5 6.5 0 0 1 13 0v13a6.5 6.5 0 0 1-13 0z"]];
+const LOGO = [["alca", "M100 14H156A20 20 0 0 1 175 39L166 76H90L81 39A20 20 0 0 1 100 14ZM105 34A5 5 0 0 0 100 41L108 76H148L156 41A5 5 0 0 0 151 34Z"],
+  ["pele2", "M92 68C78 48 50 32 35 40C16 51 22 98 46 124ZM164 68C178 48 206 32 221 40C240 51 234 98 210 124Z"],
+  ["pele", "M38 146a90 90 0 1 0 180 0a90 90 0 1 0 -180 0z"],
+  ["tinta", "M78 134a12 12 0 1 0 24 0a12 12 0 1 0 -24 0zM154 134a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z"],
+  ["pele2", "M86 184a42 30 0 1 0 84 0a42 30 0 1 0 -84 0z"],
+  ["tinta", "M105 177a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0zM137 177a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0z"],
+  ["tinta", "M106 76h44a6 6 0 0 1 0 12h-44a6 6 0 0 1 0-12z"]];
 const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)", tinta: "#121212" };
 const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M130 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M258 48V150Q258 180 288 180H298M232 96H298", "M318 140H402A42 42 0 1 0 390 168"];
-const MARCA = `<svg viewBox="14 10 228 228" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
+const MARCA = `<svg viewBox="16 13 224 224" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
 const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
 /* porquinho de frente, no estilo de mascote de app: corpo redondo, olhos grandes, formas chapadas sem contorno.
    Faixa verde de academia, moeda entrando no cofre do alto da cabeça. feliz: olhos fechados e boca aberta */
