@@ -51,8 +51,6 @@ const FRASE = "Cada treino enche o pote.";
 const LOGO = [["alca", "M100 28H156A20 20 0 0 1 175 53L166 90H90L81 53A20 20 0 0 1 100 28ZM106 47A5 5 0 0 0 101 53L110 90H146L155 53A5 5 0 0 0 150 47Z"],
   ["pele2", "M58 110Q34 54 94 74zM198 110Q222 54 162 74z"],
   ["pele", "M128 70C196 70 230 118 230 166C230 214 190 238 128 238C66 238 26 214 26 166C26 118 60 70 128 70z"],
-  ["pele2", "M125.6 71.5H130.4Q131.8 71.5 132 73.5L133.5 86Q134 91 128 91Q122 91 122.5 86L124 73.5Q124.2 71.5 125.6 71.5Z"],
-  ["fenda", "M127 72.5H129Q130 72.5 130.2 74L131.3 85Q131.6 88 128 88Q124.4 88 124.7 85L125.8 74Q126 72.5 127 72.5Z"],
   ["branco", "M70 160a22 22 0 1 0 44 0a22 22 0 1 0 -44 0zM142 160a22 22 0 1 0 44 0a22 22 0 1 0 -44 0z"],
   ["tinta", "M86.2 158a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0 -25.6 0zM144.2 158a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0 -25.6 0z"],
   ["branco", "M99.2 153.2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM157.2 153.2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"],
@@ -60,7 +58,7 @@ const LOGO = [["alca", "M100 28H156A20 20 0 0 1 175 53L166 90H90L81 53A20 20 0 0
   ["pele2", "M97 192a31 21 0 1 0 62 0a31 21 0 1 0 -62 0z"],
   ["tinta", "M111.8 192a5.4 8.4 0 1 0 10.8 0a5.4 8.4 0 1 0 -10.8 0zM133.4 192a5.4 8.4 0 1 0 10.8 0a5.4 8.4 0 1 0 -10.8 0z"],
   ["tinta", "M113.2 217.6Q130 223.4 141.5 212.3A3.8 3.8 0 0 1 146.5 218.1Q131.2 231 110.8 224.8A3.8 3.8 0 0 1 113.2 217.6z"]];
-const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)", tinta: "#121212", branco: "#fff", fenda: "#6E3328" };
+const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)", tinta: "#121212", branco: "#fff" };
 const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M130 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M258 48V150Q258 180 288 180H298M232 96H298", "M318 140H402A42 42 0 1 0 390 168"];
 const MARCA = `<svg viewBox="20 25 216 216" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
 const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
