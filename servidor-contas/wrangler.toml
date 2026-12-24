@@ -1,0 +1,15 @@
+name = "pote-contas"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Troque o id pelo que "npx wrangler d1 create pote-contas" mostrar (veja o README).
+[[d1_databases]]
+binding = "DB"
+database_name = "pote-contas"
+database_id = "COLOQUE_AQUI_O_ID_DO_D1"
+
+[vars]
+ORIGENS = "https://dids-fl.github.io"
+TOTAL_DIA = "300"
+# precisa ser de um domínio confirmado no serviço de e-mail
+REMETENTE = "Pote <entrar@COLOQUE-SEU-DOMINIO>"

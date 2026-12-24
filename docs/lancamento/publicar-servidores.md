@@ -1,6 +1,6 @@
 # Publicar os servidores
 
-São dois: `servidor-prato` (foto da comida, rótulo e código de barras) e `servidor-nuvem` (cópia criptografada). **Quem entra na conta e digita a senha é você.** Nunca mande senha, código ou token pelo chat.
+São três: `servidor-prato` (foto da comida, rótulo e código de barras), `servidor-nuvem` (cópia criptografada) e `servidor-contas` (código de login, que também precisa de domínio e serviço de e-mail: veja o [README dele](../../servidor-contas/README.md)). **Quem entra na conta e digita a senha é você.** Nunca mande senha, código ou token pelo chat.
 
 ## 1. Conta
 
@@ -47,7 +47,7 @@ Abra o endereço de cada servidor com `/up` no fim. Tem que aparecer `ok`.
 1. Em `js/calorias.js`, coloque o endereço em `PRATO_URL`.
 2. Em `js/estado.js`, coloque o endereço em `NUVEM_URL`.
 3. No `index.html`, some os dois endereços em `connect-src`, na política de conteúdo. Sem isso, o navegador bloqueia, e um teste avisa.
-4. Rode `node versao.mjs` e os testes.
+4. Rode `node versao.mjs`, depois `node gera-pagina.mjs` em `app-expo`, e os testes.
 
 ## Limites que continuam
 

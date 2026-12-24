@@ -1,10 +1,10 @@
 # Regras de autenticação
 
-Atualizado em 22/12/2026.
+Atualizado em 23/12/2026.
 
 ## Como é hoje
 
-**Não existe conta online.** A tela "Salve seu plano" é uma demonstração: os botões de e-mail, telefone, Google e Apple não enviam nada e o app avisa isso. A conta vive só no aparelho.
+**Ainda não existe conta online.** O código por e-mail já está pronto e testado em [servidor-contas](../servidor-contas/README.md), com o que falta listado lá. Ele só liga depois de publicado. A tela "Salve seu plano" é uma demonstração: os botões de e-mail, telefone, Google e Apple não enviam nada e o app avisa isso. A conta vive só no aparelho.
 
 O que já funciona de verdade é o **código de recuperação** da cópia na nuvem:
 
