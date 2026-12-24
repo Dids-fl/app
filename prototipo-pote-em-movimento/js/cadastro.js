@@ -108,21 +108,43 @@ function rolaGuarda(q, c, v) {
 }
 /* 31 de fevereiro não existe: o dia volta para o último do mês escolhido */
 const diaQueCabe = q => { const p = nascPartes(q); return p.m ? Math.min(p.d, new Date(Date.UTC(p.a || 2000, p.m, 0)).getUTCDate()) : p.d; };
+/* no app, quem aparece é a roleta do celular (da Apple no iPhone, a rolagem do sistema no Android), por cima do lugar reservado aqui */
+const ROLAS_NATIVAS = !!window.poteNativo?.roletas;
 const rola = (q, c) => { const v = rolaValor(q, c), R = ROLAS[c];
-  return `<div class="rola${T.qFalta === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="0" aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri${x ? "" : " vz"}" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${x ? R.tx ? R.tx(x) : x : R.vazio}</div>`).join("")}</div>`; };
+  return `<div class="rola${T.qFalta === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri${x ? "" : " vz"}" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${x ? R.tx ? R.tx(x) : x : R.vazio}</div>`).join("")}</div>`; };
 /* depois de desenhar, cada roleta volta ao valor guardado */
 function rolasPosiciona() { $$(".rola").forEach(el => { const i = rolaItens(el.dataset.c).indexOf(rolaValor(S.q, el.dataset.c)); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; }); }
 function rolaVai(el, i, suave = true) { el.scrollTo?.({ top: Math.max(0, i) * ROLA_ALT, behavior: suave && !calmo.matches ? "smooth" : "auto" }); }
 const rolaT = {};
+function rolaMarca(el, i) {
+  const c = el.dataset.c, v = rolaItens(c)[i];
+  el.children?.[+el.dataset.i]?.setAttribute("aria-selected", "false"); el.children?.[i]?.setAttribute("aria-selected", "true"); el.dataset.i = i;
+  rolaGuarda(S.q, c, v);
+  if (v && T.qFalta === "q" + c) { T.qFalta = null; el.classList.remove("falta"); }
+  if (T.qErro) { limpaErro($("#qder")); T.qErro = null; }
+}
+/* diz ao app onde ficam as roletas. Ao desenhar vai tudo; ao rolar a tela, só o lugar. Com uma janela aberta, nenhuma */
+function rolasAoApp(tudo) {
+  if (!ROLAS_NATIVAS || window.poteInativo) return;
+  const vv = window.visualViewport, lista = S.q && !dlg.open ? $$(".rola").map(el => {
+    const b = el.getBoundingClientRect(), c = el.dataset.c, l = rolaItens(c), R = ROLAS[c];
+    return { c, x: b.left - (vv?.offsetLeft || 0), y: b.top - (vv?.offsetTop || 0), w: b.width, h: b.height,
+      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), vazio: l.indexOf(0), itens: l.map(v => v ? String(R.tx ? R.tx(v) : v) : R.vazio) } : {}) };
+  }).filter(r => r.w) : [];
+  avisaApp({ tipo: "roletas", roletas: lista });
+}
+/* a pessoa escolheu na roleta do celular */
+window.poteRoleta = (c, i) => {
+  const el = ROLAS[c] && $("#q" + c); if (!S.q || !el || !(i >= 0 && i < rolaItens(c).length)) return;
+  rolaMarca(el, i);
+  const dia = diaQueCabe(S.q), roda = $("#qd");
+  if (roda && dia !== nascPartes(S.q).d) { rolaMarca(roda, rolaItens("d").indexOf(dia)); rolasAoApp(true); }
+  gravar();
+};
 function rolaMexeu(el) {
-  if (!S.q || !el.clientHeight) return;   // escondida, a rolagem zera sozinha
+  if (ROLAS_NATIVAS || !S.q || !el.clientHeight) return;   // escondida, a rolagem zera sozinha
   const c = el.dataset.c, i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROLA_ALT)));
-  if (i !== +el.dataset.i) {
-    el.children[+el.dataset.i]?.setAttribute("aria-selected", "false"); el.children[i].setAttribute("aria-selected", "true"); el.dataset.i = i;
-    const v = rolaItens(c)[i]; rolaGuarda(S.q, c, v); vibrar(5);
-    if (v && T.qFalta === "q" + c) { T.qFalta = null; el.classList.remove("falta"); }
-    if (T.qErro) { limpaErro($("#qder")); T.qErro = null; }
-  }
+  if (i !== +el.dataset.i) { rolaMarca(el, i); vibrar(5); }
   clearTimeout(rolaT[c]); rolaT[c] = setTimeout(() => {
     if (!S.q || !el.isConnected) return;
     const dia = diaQueCabe(S.q), roda = $("#qd"); if (roda && dia !== nascPartes(S.q).d) rolaVai(roda, rolaItens("d").indexOf(dia));

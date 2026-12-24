@@ -7,8 +7,9 @@ const CABEM = ["Seu objetivo", "Sobre você", "Seu ponto de partida", "Quem voc�
 
 // O app do iPhone avisa a página que ela "carregou" a cada passo do histórico, como faz a WebView do iOS.
 const comoNoApp = () => {
-  window.ReactNativeWebView = { postMessage() {} };
-  window.poteNativo = { abas: true, aba: "inicio", ativa: true, lembretes: true, tatil: true };
+  window.roletas = null;
+  window.ReactNativeWebView = { postMessage(t) { const m = JSON.parse(t); if (m.tipo === "roletas") window.roletas = m.roletas.map(r => ({ ...window.roletas?.find(x => x.c === r.c), ...r })); } };
+  window.poteNativo = { abas: true, aba: "inicio", ativa: true, lembretes: true, tatil: true, roletas: true, sistema: "ios" };
   const avisa = () => setTimeout(() => window.poteAba?.("inicio", true), 0);
   for (const k of ["pushState", "replaceState"]) { const f = history[k]; history[k] = function () { avisa(); return f.apply(history, arguments); }; }
   addEventListener("popstate", avisa); addEventListener("load", avisa);
@@ -23,10 +24,23 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   p.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) erros.push(m.text()); });
   const toca = texto => p.locator("#tela .op, #tela label, #tela button").filter({ hasText: texto }).first().click();
   const lado = async onde => assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollWidth - document.querySelector("#tela").clientWidth), 0, `${nome}: ${onde} rola para o lado`);
+  // no app, a roleta é do celular: a página diz onde ela fica e o que mostra, e recebe a posição escolhida
+  const roletaDoCelular = async (c, v) => {
+    await p.waitForFunction(c => { const r = window.roletas?.find(x => x.c === c), b = document.querySelector("#q" + c).getBoundingClientRect(); return r && ["x", "y"].every(k => Math.abs(r[k] - b[k]) < 1) && Math.abs(r.w - b.width) < 1 && r.h === 144; }, c);
+    assert.equal(await p.evaluate(c => getComputedStyle(document.querySelector(`#q${c} .ri`)).visibility, c), "hidden", `${nome}: a roleta da página aparece junto com a do celular`);
+    await p.evaluate(([c, v]) => window.poteRoleta(c, window.roletas.find(x => x.c === c).itens.indexOf(v)), [c, v]);
+    if (v === "1995") assert.deepEqual(await p.evaluate(() => { const r = window.roletas.find(x => x.c === "d"); return [S.q.nasc.slice(0, 5), r.itens[r.i]]; }), ["28/02", "28"], `${nome}: o dia não voltou para 28`);
+    if (v === "62") {
+      await p.evaluate(() => abrir("Teste", "")); await p.waitForFunction(() => window.roletas.length === 0);
+      await p.evaluate(() => document.querySelector("#dlg").close()); await p.waitForFunction(() => window.roletas.length === 5);
+      if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/nativa-${motor}.png` });
+    }
+  };
   const passos = {
     "Seu objetivo": () => toca("Ficar mais forte"), "Sobre você": async () => { await p.fill("#qnome", "Ana"); 
       // Continuar para em cada campo em branco; a roleta rola até o valor e o dia 31 vira 28 em fevereiro
       const vai = async (id, v) => { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => document.activeElement.id), id, `${nome}: Continuar não levou a ${id}`);
+        if (app) return roletaDoCelular(id.slice(1), v);
         await p.evaluate(([id, v]) => { const el = document.getElementById(id); el.scrollTop = [...el.children].findIndex(x => x.textContent === v) * 48; }, [id, v]);
         await p.waitForFunction(([id, v]) => document.querySelector(`#${id} [aria-selected=true]`).textContent === v, [id, v]); };
       for (const [id, v] of [["qd", "31"], ["qm", "fev"], ["qa", "1995"], ["qaltura", "168"], ["qpeso", "62"]]) await vai(id, v);
@@ -49,6 +63,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     await p.waitForFunction(a => !S.q || document.querySelector("#tela h1")?.textContent !== a, h).catch(async e => {
       throw new Error(`${nome}: não saiu de "${h}". ${await p.evaluate(() => JSON.stringify({ q: S.q, erro: T.qErro, dica: T.segDica, foco: document.activeElement?.id }))}. ${e.message}`); });
   }
+  if (app) assert.deepEqual(await p.evaluate(() => window.roletas), [], `${nome}: sobrou roleta do celular na tela`);
   assert.deepEqual(await p.evaluate(() => [S.ob, S.nome, S.tela]), [true, "Ana", "inicio"], `${nome}: parou em ${telas.at(-1)}`);
   for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
   await p.reload();

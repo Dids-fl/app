@@ -12,17 +12,22 @@ import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewType
 import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete } from "./lembretes";
 import { PAGINA } from "../pagina/pagina";
 import { atualizaWidget, TEM_WIDGET } from "../widget";
+import { leRoletas, TEM_ROLETAS, type PropsRoleta, type Roleta } from "./roletas";
 import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, tatil, sistema, loja, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, tatil, roletas, sistema, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
-     tatil (vibrar, só no iPhone), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado) e window.poteCompartilhou(deu certo);
+     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
+
+/* sem o módulo da Apple, importar a roleta derrubaria o app: só carregamos quando ele existe */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const RoletaDoCelular = TEM_ROLETAS ? (require("./Roleta") as { default: React.ComponentType<PropsRoleta> }).default : null;
 
 const js = (v: unknown) => JSON.stringify(v);
 const rotaDe = (t: string) => { const a = ABAS.find(x => x.t === t); return a ? (a.rota === "index" ? "/" : `/${a.rota}`) : null; };
@@ -51,6 +56,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const carregada = useRef(false);
   const [erro, setErro] = useState(false);
   const [chave, setChave] = useState(0);
+  const [roletas, setRoletas] = useState<Roleta[]>([]);
   /* a aba aberta carrega primeiro; as outras entram depois, uma de cada vez, para não disputar a internet e o processador */
   const [montada, setMontada] = useState(false);
   useEffect(() => {
@@ -108,7 +114,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -119,7 +125,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
     if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -128,6 +134,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista, m.pedir !== false));
+    else if (m.tipo === "roletas" && RoletaDoCelular) { if (focada.current) setRoletas(antes => leRoletas(m.roletas, antes)); }
     else if (m.tipo === "tatil" && focada.current) vibraNoCelular(m.ms);
     else if (m.tipo === "widget" && focada.current) atualizaWidget(m.quadros);
     else if (m.tipo === "convidar" && focada.current && m.texto) Share.share({ message: m.texto }).catch(() => {});
@@ -167,7 +174,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         }}
         style={{ flex: 1, backgroundColor: fundo }}
         injectedJavaScriptBeforeContentLoaded={antes}
-        onLoadStart={() => { carregada.current = false; }}
+        onLoadStart={() => { carregada.current = false; setRoletas([]); }}
         onLoad={() => { carregada.current = true; sincronizaAba(); }}
         onMessage={aoMensagem}
         onError={() => setErro(true)}
@@ -188,11 +195,25 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         setSupportMultipleWindows={false}
         allowFileAccess
       />
+      {RoletaDoCelular && roletas.length > 0 && (
+        <View style={st.roletas} pointerEvents="box-none">
+          {roletas.map(r => (
+            // tocar na roleta guarda o teclado, como em qualquer tela do celular
+            <View key={r.c} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h }} onTouchStart={() => injeta("document.activeElement && document.activeElement.blur();")}>
+              <RoletaDoCelular r={r} escuro={escuro} aoEscolher={i => {
+                setRoletas(l => l.map(o => (o.c === r.c ? { ...o, i } : o)));
+                injeta(`window.poteRoleta && window.poteRoleta(${js(r.c)}, ${js(i)});`);
+              }} />
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
 
 const st = StyleSheet.create({
+  roletas: { ...StyleSheet.absoluteFill, overflow: "hidden" },
   centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
   txt: { fontSize: 17, textAlign: "center" },
   btn: { backgroundColor: "#111", borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 },

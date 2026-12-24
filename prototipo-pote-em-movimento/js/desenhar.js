@@ -165,7 +165,7 @@ function desenhar(topo) {
   }
   gpsAcerta(); mapaAcerta();
   descanso(); barra(); corStatus();
-  m.scrollTop = topo ? 0 : y; rolasPosiciona();
+  m.scrollTop = topo ? 0 : y; rolasPosiciona(); rolasAoApp(true);
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false;

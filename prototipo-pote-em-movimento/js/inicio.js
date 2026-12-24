@@ -104,7 +104,16 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (a) { e.preventDefault(); AC[a](); } });
 /* roletas: a rolagem não sobe pela página, então é ouvida na descida; as setas do teclado andam um valor */
-document.addEventListener("scroll", e => { if (e.target.classList?.contains("rola")) rolaMexeu(e.target); }, { capture: true, passive: true });
+document.addEventListener("scroll", e => { if (e.target.classList?.contains("rola")) rolaMexeu(e.target); else rolasAoApp(); }, { capture: true, passive: true });
+/* no app, as roletas do celular acompanham a tela: tamanho, teclado, fim das animações e janelas que abrem por cima */
+if (ROLAS_NATIVAS) {
+  document.documentElement.classList.add("rolas-nativas"); document.documentElement.dataset.sistema = window.poteNativo.sistema || "";
+  window.addEventListener("resize", () => rolasAoApp(true));
+  ["resize", "scroll"].forEach(t => window.visualViewport?.addEventListener(t, () => rolasAoApp()));
+  ["animationend", "transitionend"].forEach(t => document.addEventListener(t, () => rolasAoApp(), true));
+  if (window.MutationObserver) new MutationObserver(() => rolasAoApp(true)).observe(dlg, { attributes: true, attributeFilter: ["open"] });
+  document.fonts?.ready?.then(() => rolasAoApp());
+}
 document.addEventListener("keydown", e => { const el = e.target.closest?.(".rola"), x = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key]; if (!el || !x) return;
   e.preventDefault(); const i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROLA_ALT) + x)); rolaVai(el, i, false); dizer(el.children[i].textContent); });
 const limpaErro = (aviso, ...campos) => { if (aviso) { aviso.hidden = true; aviso.textContent = ""; } campos.forEach(c => { const el = $(c); el?.removeAttribute("aria-invalid"); el?.removeAttribute("aria-describedby"); }); };
