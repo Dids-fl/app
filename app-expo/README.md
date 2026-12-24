@@ -73,7 +73,7 @@ npx expo start
 
 O contrato está no `index.html` do protótipo e no `src/components/PoteWeb.tsx`:
 
-- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, dev }`;
+- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, tatil, dev }`;
 - quando uma aba aparece ou sai de cena, o app chama `window.poteAba(aba, ativa)`;
 - no Android, o botão Voltar chama `window.poteVoltar()`: a página fecha a folha aberta, volta uma tela ou vai para o Início;
 - a página manda mensagens:
@@ -82,6 +82,7 @@ O contrato está no `index.html` do protótipo e no `src/components/PoteWeb.tsx`
   - `galeria`: o app abre as fotos e devolve a escolhida em `window.poteGaleriaFoto`;
   - `fotoRecente`: o app devolve uma miniatura da última foto em `window.poteFotoRecente`, se a pessoa der acesso.
   - `lembretes`: a lista dos próximos avisos de treino, que o app agenda como notificações locais. O app responde em `window.poteLembretes` com `ok`, `negado`, `vazio` ou `erro`;
+  - `tatil`: vibrar, só no iPhone, onde a página não pode. Vai a duração do pulso em `ms`, e o app (`expo-haptics`) escolhe a força: suave, leve, média ou forte;
   - `compartilhar`: o recibo do treino, em PNG. O app abre a folha de compartilhar do celular (`expo-sharing`) e responde em `window.poteCompartilhou` se deu certo;
   - `ajustes`: abre os ajustes do celular, para ligar as notificações;
   - `sair`: fecha o app no Android, quando o Voltar é tocado no Início.

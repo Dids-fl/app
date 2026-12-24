@@ -173,7 +173,8 @@ const semNet = () => { const el = $("#semnet"); if (el) el.hidden = navigator.on
 ["online", "offline"].forEach(q => window.addEventListener?.(q, semNet)); semNet();
 /* resposta ao toque e animação da anilha do topo */
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
-const vibrar = p => { try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
+/* no iPhone a página não pode vibrar: quem vibra é o app, com a força que a duração pede */
+const vibrar = p => { if (window.poteNativo?.tatil) { if (!calmo.matches && p) avisaApp({ tipo: "tatil", ms: p }, true); return; } try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c); void g.getBoundingClientRect(); g.classList.add(c); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove(c), 1000); }
 /* o pote enche de novo do fundo até o nível do mês e uma moeda cai pela fenda. Funciona com qualquer nível de movimento:
    com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */

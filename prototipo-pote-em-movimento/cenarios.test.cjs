@@ -1815,6 +1815,14 @@ test("Compromisso · a vibração cresce enquanto o botão enche e para ao solta
   r(a, "vib.length = 0; segCresce(1100)"); a.avancar(200); r(a, "segT = 1; segSolta()"); const n = +r(a, "vib.length");
   a.avancar(2000); assert.equal(+r(a, "vib.length"), n); assert.equal(+r(a, "vib.at(-1)[1]"), 0, "soltar corta o pulso");
 });
+test("Vibração · no iPhone a página pede ao app, com pulsos cada vez mais fortes", () => {
+  const a = abrirApp(); r(a, "var env = [], vib = 0; navigator.vibrate = () => vib++; window.poteNativo = { tatil: true }; window.ReactNativeWebView = { postMessage: t => env.push(JSON.parse(t)) }; segCresce(1100)");
+  for (let i = 0; i < 110; i++) a.avancar(10);
+  r(a, "vibrar(0); vibrar(90); vibrar(90)");
+  const ms = JSON.parse(r(a, "JSON.stringify(env.filter(m => m.tipo === 'tatil').map(m => m.ms))")), faixas = new Set(ms.map(v => v < 12 ? 0 : v < 20 ? 1 : v < 32 ? 2 : v < 60 ? 3 : 4));
+  assert.deepEqual(ms, [...ms].sort((x, y) => x - y)); assert.equal(faixas.size, 5, "passa por todas as forças"); assert.deepEqual(ms.slice(-2), [90, 90], "avisos iguais não se perdem");
+  assert.equal(+r(a, "vib"), 0);
+});
 test("Marcos · 4, 12, 26, 52 semanas e cada ano depois; a proteção não faz perder o marco", () => {
   const a = novo();
   const m = L => JSON.parse(r(a, `S.marcoV = undefined; JSON.stringify(${JSON.stringify(L)}.map(marcoNovo))`));
