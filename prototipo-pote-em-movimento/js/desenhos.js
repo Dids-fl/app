@@ -63,7 +63,7 @@ const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", 
 const MARCA = `<svg viewBox="20 25 216 216" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
 const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
 /* porquinho de frente, no estilo de mascote de app: corpo redondo, olhos grandes, formas chapadas sem contorno.
-   Faixa verde de academia, moeda entrando no cofre do alto da cabeça. feliz: olhos fechados e boca aberta */
+   Faixa verde de academia, moedinhas saltando do alto da cabeça. feliz: olhos fechados e boca aberta */
 const porco = (x, y, e, feliz) => `<g transform="translate(${x} ${y}) scale(${e})">
   <ellipse class="sb" cx="55" cy="99" rx="40" ry="4" fill="var(--ferro)" opacity=".25"/><g class="faisca" aria-hidden="true"><circle cx="55" cy="6" r="4" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/><circle cx="55" cy="6" r="3.2" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/><circle cx="55" cy="6" r="3.6" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/></g><g class="pc">
   <rect x="29" y="84" width="20" height="15" rx="7" fill="var(--pele2)"/><rect x="61" y="84" width="20" height="15" rx="7" fill="var(--pele2)"/>
@@ -72,7 +72,6 @@ const porco = (x, y, e, feliz) => `<g transform="translate(${x} ${y}) scale(${e}
   <ellipse cx="7" cy="66" rx="6" ry="10" fill="var(--pele2)"/><ellipse cx="103" cy="66" rx="6" ry="10" fill="var(--pele2)"/>
   <ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>
   <path d="M24 20Q40 12 56 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
-  <rect x="45" y="12.5" width="20" height="4" rx="2" fill="var(--tinta)"/>
   ${feliz
     ? '<path d="M29 55q9-8 18 0M63 55q9-8 18 0" fill="none" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/><path d="M28 41q9-5 19-2M82 41q-9-5-19-2" fill="none" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/>'
     : '<g class="olhos"><ellipse cx="38" cy="54" rx="10" ry="9.5" fill="#fff"/><ellipse cx="72" cy="54" rx="10" ry="9.5" fill="#fff"/><g class="pup"><circle cx="40.5" cy="55.5" r="5.4" fill="var(--tinta)"/><circle cx="69.5" cy="55.5" r="5.4" fill="var(--tinta)"/><circle cx="42.3" cy="53.4" r="1.7" fill="#fff"/><circle cx="71.3" cy="53.4" r="1.7" fill="#fff"/></g><clipPath id="olhoE"><ellipse cx="38" cy="54" rx="10.6" ry="10.1"/></clipPath><clipPath id="olhoD"><ellipse cx="72" cy="54" rx="10.6" ry="10.1"/></clipPath><g clip-path="url(#olhoE)"><g class="palp"><rect x="26" y="23" width="24" height="21" fill="var(--pele)"/><path d="M26.5 43.2h23" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></g></g><g clip-path="url(#olhoD)"><g class="palp"><rect x="60" y="23" width="24" height="21" fill="var(--pele)"/><path d="M60.5 43.2h23" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></g></g></g><path d="M28 42.5l19 2M82 42.5l-19 2" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/>'}
