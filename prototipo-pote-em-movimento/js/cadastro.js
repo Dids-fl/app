@@ -48,7 +48,7 @@ function planosHtml(ctx) {
       ${BENEF.map(b => { const v = b[PL_COL[sel]]; return `<li${v ? "" : ' class="nao"'}>${v ? I.check : I.traco}<span>${v || `<span class="sr">Não inclui: </span>${b[0]}`}</span></li>`; }).join("")}</ul></section>
     <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x, ci)}` : vigencia}</p>
       ${ob ? '<button class="btn" data-a="qNext">Começar o teste grátis</button>' : igual || agendada ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}
-      <div class="pllk"><button class="lk" data-a="plDuv">Dúvidas</button><button class="lk" data-a="doc" data-v="termos">Termos</button><button class="lk" data-a="doc" data-v="priv">Privacidade</button><button class="lk" data-a="restaurar" aria-label="Restaurar compra">Restaurar</button></div></div>`;
+      <div class="pllk"><button class="lk" data-a="plDuv">Dúvidas</button><button class="lk" data-a="doc" data-v="termos">Termos</button><button class="lk" data-a="doc" data-v="priv">Privacidade</button></div></div>`;
 }
 /* tudo o que não cabe na tela de planos, a um toque */
 function plDuvidas() {
@@ -61,7 +61,7 @@ function plDuvidas() {
     ${duvidasHtml(x, ci)}
     <section class="resumo" aria-labelledby="plgl"><h2 id="plgl">O que é cada item</h2><div class="duvidas">${Object.entries(gl).map(([k, d]) => `<details><summary>${k}</summary><p class="s">${d}</p></details>`).join("")}</div></section>
     <p class="s mt2">${valorTx(x, qTot(ob ? S.q : S.prox), ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
-    <p class="s p2 mt">Versão de teste: nada é cobrado.</p>${FECHAR}`;
+    <p class="s p2 mt">Versão de teste: nada é cobrado.</p><button class="btn b2" data-a="restaurar">Restaurar compra</button>${FECHAR}`;
 }
 /* dúvidas que seguram a decisão; as respostas são as regras que o app cumpre de verdade */
 function duvidasHtml(x, ci) {

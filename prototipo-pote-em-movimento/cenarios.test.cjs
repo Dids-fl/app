@@ -1725,11 +1725,11 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   a.clicar("plSel", { v: "basico" }); assert.match(lista(), /Até R\$ 5 por mês[^]*para iniciantes[^]*Não inclui: <\/span>Progressão de carga[^]*Não inclui: <\/span>Proteção/);
   assert.equal((lista().match(/<li/g) || []).length, 1 + r(a, "BENEF.length"));
   for (const v of ["termos", "priv"]) assert.match(tela(a), new RegExp(`data-a="doc" data-v="${v}"`));
-  assert.match(tela(a), /data-a="restaurar"/);
 });
 test("Planos · Dúvidas traz o teste grátis, as respostas e nenhuma avaliação inventada", () => {
   const a = abrirApp(); noPasso(a, "planos"); a.clicar("plDuv");
   const t = modal(a);
+  assert.match(t, /data-a="restaurar">Restaurar compra/);
   assert.match(t, /Como funciona o teste grátis[^]*Primeira cobrança, de R\$ 29,90 por mês/);
   assert.doesNotMatch(t, /Avaliações|Quem treina com o Pote|—/);
   for (const d of ["Vale a pena", "esquecer de cancelar", "Como eu cancelo", "reembolso", "perder um dia", "nada é cobrado"]) assert.match(t, new RegExp(d));
