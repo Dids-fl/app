@@ -88,13 +88,54 @@ function novoQ(modo) {
     ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 5, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
-/* os números viram 25/03/1995 enquanto a pessoa digita; apagar funciona sem travar na barra */
-const mascaraData = (v, antes = "") => { const d = v.replace(/\D/g, "").slice(0, 8), apaga = v.length < String(antes || "").length;
-  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join("/") + (!apaga && (d.length === 2 || d.length === 4) ? "/" : ""); };
-/* confere a tela dos dados: a data é obrigatória, porque o Pote é para maiores de 18 anos; altura aceita 175 ou 1,75 */
+/* roletas de rolar em "Sobre você": cada uma começa no próprio nome (Dia, Mês, Ano, cm, kg), que vale como em branco.
+   A data fica em q.nasc como 25/03/1995; enquanto falta uma parte, ela fica vazia entre as barras */
+const ROLA_ALT = 48, faixaDe = (de, ate) => Array.from({ length: ate - de + 1 }, (_, i) => de + i);
+const ROLAS = {
+  d: { nome: "Dia do nascimento", vazio: "Dia", vals: () => faixaDe(1, 31), antes: 1 },
+  m: { nome: "Mês do nascimento", vazio: "Mês", vals: () => faixaDe(1, 12), antes: 1, tx: v => MESES[v - 1].slice(0, 3) },
+  a: { nome: "Ano do nascimento", vazio: "Ano", vals: () => (y => faixaDe(y - 110, y))(+DATA_TREINO_ISO.slice(0, 4)), antes: 1995 },
+  altura: { nome: "Altura em centímetros", vazio: "cm", vals: () => faixaDe(120, 230), antes: 170 },
+  peso: { nome: "Peso em quilos", vazio: "kg", vals: () => faixaDe(30, 300), antes: 70 }
+};
+const nascPartes = q => { const p = String(q.nasc || "").split("/"); return { d: +p[0] || 0, m: +p[1] || 0, a: +p[2] || 0 }; };
+const rolaValor = (q, c) => { const v = c in { d: 1, m: 1, a: 1 } ? nascPartes(q)[c] : Math.round(Number(String(q[c] || "").replace(",", ".")) || 0); return ROLAS[c].vals().includes(v) ? v : 0; };
+const rolaItens = c => { const l = ROLAS[c].vals(); l.splice(l.indexOf(ROLAS[c].antes), 0, 0); return l; };
+function rolaGuarda(q, c, v) {
+  if (c === "altura" || c === "peso") { q[c] = v ? String(v) : ""; return; }
+  const p = { ...nascPartes(q), [c]: v }, z = (n, t) => n ? String(n).padStart(t, "0") : "";
+  q.nasc = p.d || p.m || p.a ? [z(p.d, 2), z(p.m, 2), z(p.a, 4)].join("/") : "";
+}
+/* 31 de fevereiro não existe: o dia volta para o último do mês escolhido */
+const diaQueCabe = q => { const p = nascPartes(q); return p.m ? Math.min(p.d, new Date(Date.UTC(p.a || 2000, p.m, 0)).getUTCDate()) : p.d; };
+const rola = (q, c) => { const v = rolaValor(q, c), R = ROLAS[c];
+  return `<div class="rola${T.qFalta === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="0" aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri${x ? "" : " vz"}" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${x ? R.tx ? R.tx(x) : x : R.vazio}</div>`).join("")}</div>`; };
+/* depois de desenhar, cada roleta volta ao valor guardado */
+function rolasPosiciona() { $$(".rola").forEach(el => { const i = rolaItens(el.dataset.c).indexOf(rolaValor(S.q, el.dataset.c)); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; }); }
+function rolaVai(el, i, suave = true) { el.scrollTo?.({ top: Math.max(0, i) * ROLA_ALT, behavior: suave && !calmo.matches ? "smooth" : "auto" }); }
+const rolaT = {};
+function rolaMexeu(el) {
+  if (!S.q || !el.clientHeight) return;   // escondida, a rolagem zera sozinha
+  const c = el.dataset.c, i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROLA_ALT)));
+  if (i !== +el.dataset.i) {
+    el.children[+el.dataset.i]?.setAttribute("aria-selected", "false"); el.children[i].setAttribute("aria-selected", "true"); el.dataset.i = i;
+    const v = rolaItens(c)[i]; rolaGuarda(S.q, c, v); vibrar(5);
+    if (v && T.qFalta === "q" + c) { T.qFalta = null; el.classList.remove("falta"); }
+    if (T.qErro) { limpaErro($("#qder")); T.qErro = null; }
+  }
+  clearTimeout(rolaT[c]); rolaT[c] = setTimeout(() => {
+    if (!S.q || !el.isConnected) return;
+    const dia = diaQueCabe(S.q), roda = $("#qd"); if (roda && dia !== nascPartes(S.q).d) rolaVai(roda, rolaItens("d").indexOf(dia));
+    gravar();
+  }, 140);
+}
+/* o primeiro campo sem resposta em "Sobre você", na ordem da tela */
+const qEmBranco = q => !String(q.nome || "").trim() ? "qnome" : ["d", "m", "a", "altura", "peso"].filter(c => !rolaValor(q, c)).map(c => "q" + c)[0] || (q.sexo ? "" : "qsexo");
+const Q_NOMES = { qnome: "nome", qd: "dia do nascimento", qm: "mês do nascimento", qa: "ano do nascimento", qaltura: "altura", qpeso: "peso", qsexo: "sexo" };
+/* confere os dados: a data é obrigatória, porque o Pote é para maiores de 18 anos; altura aceita 175 ou 1,75 */
 function qDadosLer(q) {
   const n = v => Number(String(v || "").trim().replace(",", ".")), nasc = nascIso(q.nasc);
-  if (!nasc) return { erro: ["qnasc", "Digite sua data, como 25/03/1995."] };
+  if (!nasc) return { erro: ["qa", "Confira a data de nascimento."] };
   let altura = n(q.altura); const peso = n(q.peso); if (altura > 0 && altura < 3) altura = altura * 100;
   if (String(q.altura || "").trim() && !(altura >= 120 && altura <= 230)) return { erro: ["qaltura", "Altura entre 120 e 230 cm."] };
   if (String(q.peso || "").trim() && !(peso >= 30 && peso <= 300)) return { erro: ["qpeso", "Peso entre 30 e 300 kg."] };
@@ -236,13 +277,14 @@ function questionario() {
   const rod = (txt, dis, antes) => `<div class="qrod${fixa}">${antes || ""}<button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
-  if (st === "nome") { const er = T.qErro, campo = (c, rot, extra) => `<div><label class="rot" for="q${c}">${rot}</label><input id="q${c}" class="campo" data-f="qDado" data-c="${c}" ${extra} value="${esc(q[c] || "")}"${er?.[0] === "q" + c ? ' aria-invalid="true" aria-describedby="qder"' : ""}>${er?.[0] === "q" + c ? `<p id="qder" class="erro" role="alert">${er[1]}</p>` : ""}</div>`;
-    return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias. Altura e peso são opcionais.</p>
-    <div class="qdados">${campo("nome", "Nome", 'maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"')}
-      ${campo("nasc", "Data de nascimento", 'inputmode="numeric" maxlength="10" autocomplete="bday" placeholder="dd/mm/aaaa"')}
-      <div class="avn">${campo("altura", "Altura (cm)", 'inputmode="decimal" maxlength="5" autocomplete="off"')}${campo("peso", "Peso (kg)", 'inputmode="decimal" maxlength="5" autocomplete="off"')}</div>
-      <div><span class="rot" id="qsx">Sexo</span><div class="segs tres" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
-    ${rod()}`; }
+  if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>
+    <div class="qdados"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" value="${esc(q.nome || "")}"></div>
+      <div class="rolas"><div class="rog"><span class="rot">Nascimento</span><div class="rop">${rola(q, "d")}${rola(q, "m")}${rola(q, "a")}</div></div>
+        <div class="rog"><span class="rot">Altura</span><div class="rop">${rola(q, "altura")}</div></div>
+        <div class="rog"><span class="rot">Peso</span><div class="rop">${rola(q, "peso")}</div></div></div>
+      ${T.qErro ? `<p id="qder" class="erro" role="alert">${T.qErro[1]}</p>` : ""}
+      <div><span class="rot" id="qsx">Sexo</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
+    ${rod()}`;
   if (st === "cria") return criaTela();
   if (st === "previ") return `${topo}${previsaoTela()}${rod("Ver o meu plano")}`;
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Mínimo de 2 por semana.${q.modo === "ob" ? " Depois do cadastro, dá para ajustar estas metas por 7 dias." : ""}</p>

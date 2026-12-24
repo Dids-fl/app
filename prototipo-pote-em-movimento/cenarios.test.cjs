@@ -1210,7 +1210,7 @@ test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com qua
 test("Plano · começa sem conta e retoma do mesmo passo", () => {
   const a = abrirApp();
   a.clicar("qOp", { v: "correr" }); a.clicar("qNext");
-  a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); a.clicar("qNext"); r(a, "salvar()");
+  sobreVoce(a); a.clicar("qNext"); r(a, "salvar()");
   assert.match(tela(a), /Seu ponto de partida/);
   const b = a.recarregar();
   assert.match(tela(b), /Seu ponto de partida/);
@@ -1652,7 +1652,7 @@ test("Plano · barra a partir de 20% e nada guardado antes de a pessoa dizer que
   assert.match(tela(a), /Seu objetivo/);
   assert.match(tela(a), /aria-valuenow="20"/);
   a.clicar("qOp", { v: "forca" });
-  a.clicar("qNext"); a.preencher({ f: "qDado", c: "nome" }, "Ana Paula"); a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995");
+  a.clicar("qNext"); sobreVoce(a, { nome: "Ana Paula" });
   assert.equal(r(a, "localStorage.getItem(KEY)"), null);
   a.clicar("qNext"); r(a, "salvar()");
   assert.equal(r(a.recarregar(), "S.q.nome"), "Ana Paula");
@@ -1674,29 +1674,38 @@ test("Plano · quem parou em O que treinar ou Vezes por semana volta na lista de
     const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 5);
   }
 });
-test("Sobre você · data obrigatória, altura e peso opcionais, e erro no campo certo", () => {
-  const a = abrirApp(), poe = (c, v) => a.preencher({ f: "qDado", c }, v), passoAtual = () => r(a, "passos()[S.q.i]");
+/* preenche "Sobre você" de uma vez, como quem rolou todas as roletas */
+const sobreVoce = (a, extra = {}) => r(a, `Object.assign(S.q, ${JSON.stringify({ nome: "Ana", nasc: "25/03/1995", altura: "175", peso: "72", sexo: "f", ...extra })})`);
+test("Sobre você · Continuar leva a cada campo em branco, na ordem, até responder tudo", () => {
+  const a = abrirApp(), passoAtual = () => r(a, "passos()[S.q.i]"), falta = () => r(a, "T.qFalta");
   a.clicar("qNext"); assert.equal(passoAtual(), "nome");
-  for (const c of ["nome", "nasc", "altura", "peso"]) assert.match(tela(a), new RegExp(`id="q${c}"`));
-  assert.match(tela(a), /Feminino[^]*Masculino[^]*Não dizer/);
-  for (const [n, erro] of [["", /Digite sua data/], ["31/02/1990", /Digite sua data/], ["01/01/2090", /Digite sua data/], ["01/01/1890", /Digite sua data/]]) { poe("nasc", n); a.clicar("qNext"); assert.equal(passoAtual(), "nome", n); assert.match(tela(a), erro); }
-  assert.match(tela(a), /id="qnasc"[^>]*aria-invalid="true"/);
-  poe("nasc", "25/03/1995"); poe("altura", "90"); a.clicar("qNext"); assert.match(tela(a), /Altura entre 120 e 230/);
-  poe("altura", "1,75"); poe("peso", "7"); a.clicar("qNext"); assert.match(tela(a), /Peso entre 30 e 300/);
+  for (const c of ["nome", "d", "m", "a", "altura", "peso", "sexo"]) assert.match(tela(a), new RegExp(`id="q${c}"`));
+  assert.match(tela(a), /Feminino[^]*Masculino[^]*Não dizer/); assert.doesNotMatch(tela(a), /opcionais|undefined|NaN/);
+  const passo = (campo, responde) => { a.clicar("qNext"); assert.equal(passoAtual(), "nome"); assert.equal(falta(), campo); assert.match(tela(a), new RegExp(`falta" id="${campo}"|id="${campo}" class="campo falta"`)); responde(); };
+  passo("qnome", () => a.preencher({ f: "qDado", c: "nome" }, "Ana"));
+  passo("qd", () => r(a, "rolaGuarda(S.q, 'd', 31)")); assert.equal(r(a, "S.q.nasc"), "31//");
+  passo("qm", () => r(a, "rolaGuarda(S.q, 'm', 2)"));
+  passo("qa", () => r(a, "rolaGuarda(S.q, 'a', 1995)")); assert.equal(r(a, "S.q.nasc + diaQueCabe(S.q)"), "31/02/199528");
+  r(a, "rolaGuarda(S.q, 'd', 25); rolaGuarda(S.q, 'm', 3)"); assert.equal(r(a, "S.q.nasc"), "25/03/1995");
+  passo("qaltura", () => r(a, "rolaGuarda(S.q, 'altura', 175)"));
+  passo("qpeso", () => r(a, "rolaGuarda(S.q, 'peso', 72)"));
+  passo("qsexo", () => a.clicar("qSexo", { v: "f" }));
+  assert.equal(falta(), null); assert.match(tela(a), /id="qaltura"[^]*aria-selected="true">175</); assert.match(tela(a), /aria-selected="true">mar</);
   assert.equal(r(a, "localStorage.getItem(KEY)"), null, "nada fica guardado antes de confirmar os 18 anos");
-  poe("peso", "72,5"); a.clicar("qSexo", { v: "f" }); a.clicar("qNext"); assert.equal(passoAtual(), "exp");
-  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-03-25", altura: 175, peso: 72.5, sexo: "f" });
-  const b = abrirApp(); b.clicar("qNext"); b.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); b.clicar("qNext"); assert.equal(r(b, "passos()[S.q.i]"), "exp", "só a data já basta");
+  a.clicar("qNext"); assert.equal(passoAtual(), "exp");
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-03-25", altura: 175, peso: 72, sexo: "f" });
+});
+test("Sobre você · em branco a roleta mostra o próprio nome, e data que não existe pede correção", () => {
+  const a = abrirApp(); a.clicar("qNext");
+  for (const v of ["Dia", "Mês", "Ano", "cm", "kg"]) assert.match(tela(a), new RegExp(`class="ri vz"[^>]*aria-selected="true">${v}<`));
+  sobreVoce(a, { nasc: r(a, "dataBr(isoMais(DATA_TREINO_ISO, 1))") }); a.clicar("qNext");
+  assert.equal(r(a, "passos()[S.q.i]"), "nome"); assert.match(tela(a), /Confira a data de nascimento/);
 });
 test("Sobre você · menor de 18 é barrado sem guardar nada e pode corrigir a data", () => {
   const a = abrirApp(); a.clicar("qNext"); const fez18 = r(a, "dataBr((+DATA_TREINO_ISO.slice(0, 4) - 18) + DATA_TREINO_ISO.slice(4))"), amanha = r(a, "dataBr((+DATA_TREINO_ISO.slice(0, 4) - 18) + isoMais(DATA_TREINO_ISO, 1).slice(4))");
   a.preencher({ f: "qDado", c: "peso" }, "60"); a.preencher({ f: "qDado", c: "nasc" }, amanha); a.clicar("qNext");
   assert.match(tela(a), /Só para adultos/); assert.equal(r(a, "localStorage.getItem(KEY)"), null); assert.equal(r(a, "S.q.peso + S.q.nasc"), "");
-  a.clicar("qNext"); assert.match(tela(a), /Sobre você/); a.preencher({ f: "qDado", c: "nasc" }, fez18); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "exp", "quem faz 18 hoje entra");
-});
-test("Sobre você · a data ganha as barras sozinha e dá para apagar", () => {
-  const a = abrirApp(); let v = ""; for (const n of "25031995") v = r(a, `mascaraData(${JSON.stringify(v + n)}, ${JSON.stringify(v)})`);
-  assert.equal(v, "25/03/1995"); while (v) { const antes = v; v = r(a, `mascaraData(${JSON.stringify(v.slice(0, -1))}, ${JSON.stringify(v)})`); assert.ok(v.length < antes.length, antes); }
+  a.clicar("qNext"); assert.match(tela(a), /Sobre você/); sobreVoce(a, { nasc: fez18 }); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "exp", "quem faz 18 hoje entra");
 });
 test("Sobre você · a meta de calorias nasce pronta, e sem altura ou peso fica para depois", () => {
   const fim = extra => { const a = abrirApp(); noPasso(a, "planos", `{ obj: "gordura", ${extra} disp: [0, 2, 4] }`); r(a, "S.q.semana = semSugere(S.q, S.q.disp); concluirQ(); desenhar(true); salvar()"); return a.recarregar(); };
@@ -1711,7 +1720,7 @@ test("Plano · do começo ao fim só com as sugestões, com texto limpo em cada 
     const p = r(a, "passos()[S.q.i]"); vistos.push(p); textoLimpo(a, p);
     assert.doesNotMatch(tela(a), /—/, p);
     assert.ok(vistos.length < 20, "o cadastro parou em " + p);
-    if (p === "nome") { a.preencher({ f: "qDado", c: "nome" }, "Ana"); a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); }
+    if (p === "nome") sobreVoce(a);
     if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 3); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
     if (p === "cria") { a.avancar(6000); r(a, "desenhar()"); assert.match(tela(a), /Tudo pronto/); assert.match(tela(a), /100%/); }
     if (p === "previ") assert.match(tela(a), /Daqui a um ano[^]*Ana, [^]*156[^]*não é promessa/);

@@ -1440,7 +1440,8 @@ const AC = {
     if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
-  qSexo(d) { S.q.sexo = d.v; desenhar(); },
+  qSexo(d) { S.q.sexo = d.v; if (T.qFalta === "qsexo") T.qFalta = null; desenhar(); },
+  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaGuarda(S.q, d.c, rolaItens(d.c)[+d.i]); rolaVai(el, +d.i); },
   qOng(d) { S.q.ong = d.v; vibrar(12); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
@@ -1466,9 +1467,13 @@ const AC = {
     const q = S.q, st = passos()[q.i];
     if (BLOQ) { BLOQ = false; return desenhar(true); }
     if (st === "nome") {
-      const d = qDadosLer(q); T.qErro = d.erro || null;
-      if (d.erro) { desenhar(); $("#" + d.erro[0])?.focus(); return; }
-      if (anosDe(d.nasc) < 18) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
+      const d = qDadosLer(q), menor = !d.erro && anosDe(d.nasc) < 18;
+      /* Continuar leva ao próximo campo em branco; quem é menor para antes, sem informar o resto */
+      T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
+      const vai = T.qFalta || T.qErro?.[0];
+      if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
+        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
+      if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }
     if (q.i >= passos().length - 1) { concluirQ(); encerrarHistoricoQ(); return desenhar(true); }

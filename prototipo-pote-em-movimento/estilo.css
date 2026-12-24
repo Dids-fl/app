@@ -1332,6 +1332,13 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (prefers-reduced-motion:no-preference){html.teclado #app{transition:height .18s var(--curva)}}
 /* listas longas do cadastro: opções mais juntas para a pergunta caber em uma tela */
 .juntas .op{min-height:48px;padding-block:var(--e2);margin-top:var(--e1)}
+/* roletas de rolar: três linhas de 48 px à vista, a do meio é a escolhida */
+.rolas{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr);gap:var(--e2)}.rop{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:var(--e1);border-radius:var(--r-grande);background:var(--fill)}
+.rop::before{content:"";position:absolute;inset:48px var(--e1);border-radius:16px;background:var(--fill)}
+.rola{position:relative;height:144px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;border-radius:var(--r-grande)}.rola::-webkit-scrollbar{display:none}.rola::before,.rola::after{content:"";display:block;height:48px}
+.ri{display:grid;place-items:center;height:48px;scroll-snap-align:center;color:var(--txt2);font-variant-numeric:tabular-nums;cursor:pointer}.ri[aria-selected=true]{color:var(--txt);font-weight:var(--p-forte)}.ri.vz[aria-selected=true]{color:var(--txt2);font-weight:var(--p-medio)}
+.qdados .falta,.rola:focus{outline:3px solid var(--foco);outline-offset:-3px}.qdados .campo.falta{outline-offset:2px}
+.grande .rolas{grid-template-columns:repeat(2,minmax(0,1fr))}.grande .rog:first-child{grid-column:1/-1}
 /* planos: nomes lado a lado e o plano escolhido embaixo, tudo numa tela */
 .segs{display:grid;gap:var(--e1);margin-top:var(--e3);padding:var(--e1);border-radius:var(--r-grande);background:var(--fill)}.segs.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 .segs button{min-height:48px;padding:0 var(--e1);border-radius:16px;font-weight:var(--p-medio);text-align:center;white-space:nowrap;color:var(--txt);transition:background-color .15s var(--curva)}.segs button:active{opacity:.7}

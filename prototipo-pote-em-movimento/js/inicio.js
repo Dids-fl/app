@@ -103,6 +103,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches(".tr input")) { const b = e.target.closest(".tr").querySelector("[data-a=registrar]"); if (b) b.click(); }
 });
 document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (a) { e.preventDefault(); AC[a](); } });
+/* roletas: a rolagem não sobe pela página, então é ouvida na descida; as setas do teclado andam um valor */
+document.addEventListener("scroll", e => { if (e.target.classList?.contains("rola")) rolaMexeu(e.target); }, { capture: true, passive: true });
+document.addEventListener("keydown", e => { const el = e.target.closest?.(".rola"), x = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key]; if (!el || !x) return;
+  e.preventDefault(); const i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROLA_ALT) + x)); rolaVai(el, i, false); dizer(el.children[i].textContent); });
 const limpaErro = (aviso, ...campos) => { if (aviso) { aviso.hidden = true; aviso.textContent = ""; } campos.forEach(c => { const el = $(c); el?.removeAttribute("aria-invalid"); el?.removeAttribute("aria-describedby"); }); };
 document.addEventListener("input", e => {
   if (e.target.dataset.f === "contaCod") { const v = e.target.value.replace(/\D/g, "").slice(0, 6); if (v !== e.target.value) e.target.value = v; if (v.length === 6) AC.contaEntra(); return; }
@@ -150,9 +154,8 @@ document.addEventListener("input", e => {
   }
   if (f === "qDado" && S.q) {
     const el = e.target, c = el.dataset.c;
-    if (c === "nasc") { const v = mascaraData(el.value, S.q.nasc); if (v !== el.value) el.value = v; }
     S.q[c] = el.value.slice(0, 40);
-    if (T.qErro) { limpaErro($("#qder"), "#" + T.qErro[0]); T.qErro = null; }
+    if (T.qFalta === "q" + c && el.value.trim()) { T.qFalta = null; $("#q" + c)?.classList.remove("falta"); }
     gravar(); return;
   }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }

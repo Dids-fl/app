@@ -24,7 +24,13 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   const toca = texto => p.locator("#tela .op, #tela label, #tela button").filter({ hasText: texto }).first().click();
   const lado = async onde => assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollWidth - document.querySelector("#tela").clientWidth), 0, `${nome}: ${onde} rola para o lado`);
   const passos = {
-    "Seu objetivo": () => toca("Ficar mais forte"), "Sobre você": async () => { await p.fill("#qnome", "Ana"); await p.locator("#qnasc").pressSequentially("25031995"); assert.equal(await p.inputValue("#qnasc"), "25/03/1995"); await p.fill("#qaltura", "168"); await p.fill("#qpeso", "62,5"); await toca("Feminino"); },
+    "Seu objetivo": () => toca("Ficar mais forte"), "Sobre você": async () => { await p.fill("#qnome", "Ana"); 
+      // Continuar para em cada campo em branco; a roleta rola até o valor e o dia 31 vira 28 em fevereiro
+      const vai = async (id, v) => { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => document.activeElement.id), id, `${nome}: Continuar não levou a ${id}`);
+        await p.evaluate(([id, v]) => { const el = document.getElementById(id); el.scrollTop = [...el.children].findIndex(x => x.textContent === v) * 48; }, [id, v]);
+        await p.waitForFunction(([id, v]) => document.querySelector(`#${id} [aria-selected=true]`).textContent === v, [id, v]); };
+      for (const [id, v] of [["qd", "31"], ["qm", "fev"], ["qa", "1995"], ["qaltura", "168"], ["qpeso", "62"]]) await vai(id, v);
+      await p.waitForFunction(() => S.q.nasc === "28/02/1995"); await toca("Feminino"); },
     "Seu ponto de partida": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
     "Montando seu plano": () => p.waitForFunction(() => !document.querySelector("#tela .qrod .btn").disabled, null, { timeout: 15000 }),
   };

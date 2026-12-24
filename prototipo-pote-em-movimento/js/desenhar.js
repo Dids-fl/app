@@ -4,7 +4,7 @@ const EMPRESA = { nome: "", cnpj: "", endereco: "", email: "", encarregado: "" }
 const empresaTx = () => EMPRESA.nome && EMPRESA.cnpj && EMPRESA.email ? `${EMPRESA.nome}, CNPJ ${EMPRESA.cnpj}${EMPRESA.endereco ? `, ${EMPRESA.endereco}` : ""}. Fale com a gente em ${EMPRESA.email}.${EMPRESA.encarregado ? ` Encarregado de dados: ${EMPRESA.encarregado}.` : ""}` : "";
 const DOCS = {
   priv: ["Política de privacidade", [
-    ["O que guardamos", "Sua data de nascimento e, se você informar, primeiro nome, altura, peso e sexo. Também objetivo, experiência, a nota que você der ao app, metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Se você criar uma conta, seu e-mail. Em Calorias, os alimentos e porções de cada refeição e a sua meta do dia. A foto do prato em si não é guardada."],
+    ["O que guardamos", "Seu primeiro nome, data de nascimento, altura, peso e sexo (dá para escolher “Não dizer”). Também objetivo, experiência, a nota que você der ao app, metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Se você criar uma conta, seu e-mail. Em Calorias, os alimentos e porções de cada refeição e a sua meta do dia. A foto do prato em si não é guardada."],
     ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. A data de nascimento confirma que você tem 18 anos ou mais e, com altura, peso e sexo, calcula a sua meta de calorias. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
     ["Onde fica", "Só neste aparelho. O trajeto dos treinos ao ar livre também. Se você ligar a cópia na nuvem, os dados vão para um servidor da Cloudflare já criptografados: só o seu código abre. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
     ["Avisos, widget e convite", "Os lembretes são criados no próprio celular, e você escolhe se quer recebê-los. O widget mostra na tela inicial o pote e o treino do dia, sem dados de saúde nem de lugar. O convite leva só um texto e o endereço do app, e quem escolhe para quem mandar é você."],
@@ -165,7 +165,7 @@ function desenhar(topo) {
   }
   gpsAcerta(); mapaAcerta();
   descanso(); barra(); corStatus();
-  m.scrollTop = topo ? 0 : y;
+  m.scrollTop = topo ? 0 : y; rolasPosiciona();
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false;
