@@ -1741,9 +1741,9 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*><span>([^<]+)<\/span>/g)].map(m => [m[2], m[1]]);
   assert.deepEqual(nomes, [["Solidário", "false"], ["Pro", "true"], ["Básico", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
-  assert.match(lista(), /Até R\$ 10 por mês[^]*Todos os treinos prontos[^]*3 fotos do prato/); assert.doesNotMatch(lista(), /Não inclui/);
-  a.clicar("plSel", { v: "solidario" }); assert.match(lista(), /Até R\$ 20 por mês[^]*2 proteções[^]*selo Solidário/);
-  a.clicar("plSel", { v: "basico" }); assert.match(lista(), /Até R\$ 5 por mês[^]*Não inclui: <\/span>Proteção[^]*Não inclui: <\/span>Progressão de carga[^]*para iniciantes/);
+  assert.match(lista(), /A Pote doa até R\$ 10 por mês[^]*Todos os treinos prontos[^]*3 fotos do prato/); assert.doesNotMatch(lista(), /Não inclui/);
+  a.clicar("plSel", { v: "solidario" }); assert.match(lista(), /A Pote doa até R\$ 20 por mês[^]*2 proteções[^]*selo Solidário/);
+  a.clicar("plSel", { v: "basico" }); assert.match(lista(), /A Pote doa até R\$ 5 por mês[^]*Não inclui: <\/span>Proteção[^]*Não inclui: <\/span>Progressão de carga[^]*para iniciantes/);
   const so = () => [...lista().matchAll(/class="so">[^]*?<span>([^<]+)</g)].map(m => m[1]);
   a.clicar("plSel", { v: "solidario" }); assert.deepEqual(so(), ["2 proteções de sequência por mês", "Certificado com selo Solidário"], "só o que o Solidário tem a mais fica em negrito");
   assert.match(tela(a), /id="moe" class="enche" style="--de:/, "o pote enche na troca"); r(a, "desenhar()"); assert.doesNotMatch(tela(a), /class="enche"/);

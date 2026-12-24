@@ -452,7 +452,7 @@ function perfil() {
     copia: copiaTela,
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button></div>
   <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. ${EMPRESA.email ? `Contato de privacidade: ${esc(EMPRESA.email)}` : "Contato de privacidade: a definir antes do lançamento."}</p>`,
-    plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)} · até ${brl(p.pote)} por mês para a ONG</p>
+    plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)}</p><p>A Pote doa até ${brl(p.pote).replace(",00", "")} por mês</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
     <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
@@ -489,7 +489,7 @@ function perfil() {
   ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
   ${grupo("Aplicativo", lin("tema", temaL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
   ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${semContas() ? "" : lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}${LOJA ? "" : `<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`}`)}
-  <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. A assinatura você cancela na loja.</p>
+  <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>
     <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`;
 }
 const IC_PLANO = ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>');

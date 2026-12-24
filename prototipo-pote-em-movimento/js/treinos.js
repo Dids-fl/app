@@ -287,7 +287,7 @@ function limiteDeFichas() {
   return nProprios() >= LIMITE_FICHAS_BASICAS;
 }
 const nProprios = () => { trGarante(); return S.treinos.filter(t => !t.orig && !LIVRES[t.pk] && !treinoEmRascunho(t)).length; };
-const PRO_GANHA = () => `<ul class="ganha"><li>${I.treino}<span><b>Treinos seus sem limite</b></span></li><li>${I.progresso}<span><b>A carga certa na hora certa</b></span></li><li>${I.potinho}<span><b>O dobro do Básico para a ONG</b>: até ${brl(PLANOS.pro.pote)} por mês</span></li></ul>`;
+const PRO_GANHA = () => `<ul class="ganha"><li>${I.treino}<span><b>Treinos seus sem limite</b></span></li><li>${I.progresso}<span><b>A carga certa na hora certa</b></span></li><li>${I.potinho}<span><b>A Pote doa o dobro do Básico</b>: até ${brl(PLANOS.pro.pote)} por mês</span></li></ul>`;
 const avisoLimiteDeFichas = () => semAcesso() ? avisoSemPlano("Criar treinos") : abrir("Limite do plano Básico", `<p class="mt">Você já tem ${LIMITE_FICHAS_BASICAS} treinos próprios. Para criar outro, remova um ou mude de plano. Com o Pro:</p>${PRO_GANHA()}<button class="btn" data-a="limPlanos">Ver planos</button>${FECHAR}`);
 const trsAtiv = k => k === "corrida" ? trsDe("corrida").concat(trsDe("caminhada")) : trsDe(k);
 const trPadrao = pk => ({ id: "p-" + pk, pk, nome: nomePadrao(pk).replace(/ [AB]$/, ""), por: "Treino base do app", l: persPadrao(pk) });

@@ -3184,7 +3184,7 @@ test("Excluir conta · o botão do Perfil exclui segurando, toque curto só expl
   const a = novo();
   a.clicar("ir", { v: "perfil" });
   assert.match(texto(a), /class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"[\s\S]*Segure para excluir conta e dados/);
-  assert.match(texto(a), /A assinatura você cancela na loja/);
+  assert.match(texto(a), /Se você assina, a cobrança continua até você cancelar na loja/);
   a.rodar("globalThis.__n = 0; globalThis.__abrir = 0; AC.excluiOk = () => { __n++; }; const __a = abrir; abrir = (...x) => { __abrir++; return __a(...x); }; AC.excluir({}, { detail: 1 })");
   assert.deepEqual(JSON.parse(a.rodar("JSON.stringify([__n, __abrir])")), [0, 0], "toque curto não exclui nem abre janela");
   a.rodar("AC.excluir({}, { detail: 0 })");

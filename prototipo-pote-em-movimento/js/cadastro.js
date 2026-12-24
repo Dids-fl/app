@@ -46,7 +46,7 @@ function planosHtml(ctx) {
   return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${comNome("este é o seu caminho.")}</p>` : ""}
     <div class="segs tres" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}"><span>${PLANOS[k].nome}</span><b>${brl(PLANOS[k].m)}</b></button>`).join("")}</div>
     <section class="plb" aria-label="Plano ${x.nome}"><svg class="plj" viewBox="256 36 76 92" aria-hidden="true">${potinho(PL_NIVEL[sel], de, true).replace(/R\$[^<]*/, brl(x.pote).replace(",00", ""))}</svg>
-      <ul class="plt"><li class="din">${I.potinho}<b>Até ${brl(x.pote).replace(",00", "")} por mês para a ONG</b></li>
+      <ul class="plt"><li class="din">${I.potinho}<b>A Pote doa até ${brl(x.pote).replace(",00", "")} por mês</b></li>
       ${BENEF.map(b => { const v = b[PL_COL[sel]], so = v && b.filter(o => o === v).length === 1; return `<li${v ? so ? ' class="so"' : "" : ' class="nao"'}>${v ? I.check : I.traco}<span>${v || `<span class="sr">Não inclui: </span>${b[0]}`}</span></li>`; }).join("")}</ul></section>
     <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x)}<span class="pla">Avisamos <span class="pl2">2 dias </span>antes. Cancele quando quiser.</span>` : vigencia}</p>
       ${botao}
