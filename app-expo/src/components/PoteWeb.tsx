@@ -4,7 +4,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { router, useFocusEffect } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
@@ -21,7 +21,7 @@ import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra,
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
-     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
+     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
    - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteRoletaToque(campo) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
@@ -49,6 +49,18 @@ async function compartilhaImagem(url: string) {
   return true;
 }
 
+/* chacoalha para os lados, no mesmo ritmo da página, quando falta responder */
+function Tremor({ vez, children }: { vez: number; children: React.ReactNode }) {
+  const [x] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!vez) return;
+    const a = Animated.sequence([-8, 8, -5, 8, -8, 4, 0].map(toValue => Animated.timing(x, { toValue, duration: 60, useNativeDriver: true })));
+    a.start();
+    return () => { a.stop(); x.setValue(0); };
+  }, [vez, x]);
+  return <Animated.View style={{ transform: [{ translateX: x }] }}>{children}</Animated.View>;
+}
+
 export default function PoteWeb({ aba }: { aba: Aba }) {
   const web = useRef<{ injectJavaScript: (c: string) => void } | null>(null);
   const focada = useRef(false);
@@ -57,6 +69,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const [erro, setErro] = useState(false);
   const [chave, setChave] = useState(0);
   const [roletas, setRoletas] = useState<Roleta[]>([]);
+  const [corte, setCorte] = useState(0);
+  const [tremor, setTremor] = useState({ c: "", vez: 0 });
   const dedo = useRef(0);
   /* a aba aberta carrega primeiro; as outras entram depois, uma de cada vez, para não disputar a internet e o processador */
   const [montada, setMontada] = useState(false);
@@ -126,7 +140,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
     if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -135,7 +149,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista, m.pedir !== false));
-    else if (m.tipo === "roletas" && RoletaDoCelular) { if (focada.current) setRoletas(antes => leRoletas(m.roletas, antes)); }
+    else if (m.tipo === "roletas" && RoletaDoCelular) { if (focada.current) { setRoletas(antes => leRoletas(m.roletas, antes)); setCorte(typeof m.corte === "number" ? m.corte : 0); } }
+    else if (m.tipo === "rolaTreme" && focada.current) setTremor(t => ({ c: String(m.c), vez: t.vez + 1 }));
     else if (m.tipo === "tatil" && focada.current) vibraNoCelular(m.ms);
     else if (m.tipo === "widget" && focada.current) atualizaWidget(m.quadros);
     else if (m.tipo === "convidar" && focada.current && m.texto) Share.share({ message: m.texto }).catch(() => {});
@@ -197,7 +212,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         allowFileAccess
       />
       {RoletaDoCelular && roletas.length > 0 && (
-        <View style={st.roletas} pointerEvents="box-none">
+        // o Continuar fica por cima: a roleta some ao passar por trás dele
+        <View style={[st.roletas, corte > 0 && { bottom: undefined, height: corte }]} pointerEvents="box-none">
           {roletas.map(r => (
             // tocar na roleta guarda o teclado, como em qualquer tela do celular
             <View key={r.c} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h }} 
@@ -208,10 +224,10 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
                 setRoletas(l => l.map(o => (o.c === r.c ? { ...o, vaga: false } : o)));
                 injeta(`window.poteRoletaToque && window.poteRoletaToque(${js(r.c)});`);
               }}>
-              <RoletaDoCelular r={r} escuro={escuro} aoEscolher={i => {
+              <Tremor vez={tremor.c === r.c ? tremor.vez : 0}><RoletaDoCelular r={r} escuro={escuro} aoEscolher={i => {
                 setRoletas(l => l.map(o => (o.c === r.c ? { ...o, i, vaga: false } : o)));
                 injeta(`window.poteRoleta && window.poteRoleta(${js(r.c)}, ${js(i)});`);
-              }} />
+              }} /></Tremor>
             </View>
           ))}
         </View>

@@ -113,7 +113,7 @@ const diaQueCabe = q => { const p = nascPartes(q); return p.m ? Math.min(p.d, ne
 /* no app, quem aparece é a roleta do celular (da Apple no iPhone, a rolagem do sistema no Android), por cima do lugar reservado aqui */
 const ROLAS_NATIVAS = !!window.poteNativo?.roletas;
 const rola = (q, c) => { const v = rolaValor(q, c), R = ROLAS[c];
-  return `<div class="rola${v ? "" : " vaga"}${T.qFalta === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${R.tx ? R.tx(x) : x}</div>`).join("")}</div>`; };
+  return `<div class="rola${v ? "" : " vaga"}${T.qFalta === "q" + c || T.qErro?.[0] === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${R.tx ? R.tx(x) : x}</div>`).join("")}</div>`; };
 /* depois de desenhar, cada roleta volta ao valor guardado */
 function rolasPosiciona() { $$(".rola").forEach(el => { const i = rolaOnde(el.dataset.c); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; }); }
 function rolaVai(el, i, suave = true) { el.scrollTo?.({ top: Math.max(0, i) * ROLA_ALT, behavior: suave && !calmo.matches ? "smooth" : "auto" }); }
@@ -133,12 +133,18 @@ function rolaMarca(el, i, c = el.dataset.c) {
 /* diz ao app onde ficam as roletas. Ao desenhar vai tudo; ao rolar a tela, só o lugar. Com uma janela aberta, nenhuma */
 function rolasAoApp(tudo) {
   if (!ROLAS_NATIVAS || window.poteInativo) return;
-  const vv = window.visualViewport, lista = S.q && !dlg.open ? $$(".rola").map(el => {
-    const b = el.getBoundingClientRect(), c = el.dataset.c, l = rolaItens(c), R = ROLAS[c];
-    return { c, x: b.left - (vv?.offsetLeft || 0), y: b.top - (vv?.offsetTop || 0), w: b.width, h: b.height,
+  const vv = window.visualViewport, rodape = $("#tela>.qrod")?.getBoundingClientRect?.().top, lista = S.q && !dlg.open ? $$(".rola").map(el => {
+    const b = el.getBoundingClientRect(), c = el.dataset.c, tremendo = el.classList.contains("treme") ? new DOMMatrix(getComputedStyle(el).transform).m41 : 0, l = rolaItens(c), R = ROLAS[c];
+    return { c, x: b.left - tremendo - (vv?.offsetLeft || 0), y: b.top - (vv?.offsetTop || 0), w: b.width, h: b.height,
       ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), vaga: !rolaValor(S.q, c), itens: l.map(v => String(R.tx ? R.tx(v) : v)) } : {}) };
   }).filter(r => r.w) : [];
-  avisaApp({ tipo: "roletas", roletas: lista });
+  avisaApp({ tipo: "roletas", roletas: lista, corte: rodape > 0 ? rodape - (vv?.offsetTop || 0) : 0 });
+}
+/* o campo sem resposta chacoalha para os lados; a roleta do celular, junto com o lugar dela */
+function treme(el) {
+  if (!el?.classList || calmo.matches) return;
+  el.classList.remove("treme"); void el.offsetWidth; el.classList.add("treme");
+  if (ROLAS_NATIVAS && el.dataset.c) avisaApp({ tipo: "rolaTreme", c: el.dataset.c }, true);
 }
 /* a pessoa escolheu na roleta do celular */
 /* tocar sem rolar também responde: vale o valor que está no meio */
@@ -302,12 +308,12 @@ const qTopo = () => { const q = S.q, p = qPct();
 function questionario() {
   const q = S.q, ps = passos(), st = ps[q.i];
   const topo = qTopo();
-  const fixa = ["nome", "pronto"].includes(st) ? "" : " fixa";   // com teclado ou dois botões, o rodapé rola junto em telas baixas
+  const fixa = st === "pronto" ? "" : st === "nome" ? " fixa sempre" : " fixa";   // com dois botões, o rodapé rola junto em telas baixas
   const rod = (txt, dis, antes) => `<div class="qrod${fixa}">${antes || ""}<button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>
-    <div class="qdados"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" value="${esc(q.nome || "")}"></div>
+    <div class="qdados"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"${T.qFalta === "qnome" ? ' aria-invalid="true"' : ""} value="${esc(q.nome || "")}"></div>
       <div class="rolas"><div class="rog"><span class="rot">Nascimento <span>(dia/mês/ano)</span></span><div class="rop rdata">${rola(q, "d")}${rola(q, "m")}${rola(q, "a")}<i aria-hidden="true">/</i><i aria-hidden="true">/</i></div></div>
         <div class="rog"><span class="rot">Altura <span>(cm)</span></span><div class="rop">${rola(q, "altura")}</div></div>
         <div class="rog"><span class="rot">Peso <span>(kg)</span></span><div class="rop">${rola(q, "peso")}</div></div></div>

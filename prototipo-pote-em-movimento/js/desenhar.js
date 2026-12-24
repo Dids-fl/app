@@ -67,14 +67,19 @@ function corStatus() {
 }
 /* o teclado do celular cobre a página sem avisar: medimos o que sobrou da tela */
 if (window.visualViewport?.addEventListener) {
+  let largo = 0, cheio = 0;
   const vv = window.visualViewport, mede = () => {
+    /* no Android, é a página que encolhe quando o teclado abre: guardamos a altura inteira */
+    if (window.innerWidth !== largo) { largo = window.innerWidth; cheio = 0; }
+    cheio = Math.max(cheio, window.innerHeight);
     const alto = Math.max(0, Math.round(window.innerHeight - vv.height)), e = document.activeElement;
     const abriu = alto > 120 && vv.scale < 1.05 && !!e?.matches?.("input,textarea,[contenteditable]"), R = document.documentElement;
+    R.classList.toggle("encolheu", cheio - window.innerHeight > 120 && !!e?.matches?.("input,textarea,[contenteditable]")); R.style.setProperty("--cheio", cheio + "px");
     R.style.setProperty("--teclado", abriu ? alto + "px" : "0px");
     if (abriu !== R.classList.contains("teclado")) R.classList.toggle("teclado", abriu);
     if (abriu) { if (window.scrollY) window.scrollTo(0, 0); e.scrollIntoView({ block: "nearest" }); }
   };
-  vv.addEventListener("resize", mede); vv.addEventListener("scroll", mede);
+  vv.addEventListener("resize", mede); vv.addEventListener("scroll", mede); mede();
 }
 /* no iPhone, o estado apertado só funciona se a página escutar o toque */
 document.addEventListener("touchstart", () => {}, { passive: true });

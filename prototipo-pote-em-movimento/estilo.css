@@ -1324,9 +1324,9 @@ h1:not(.sr){white-space:nowrap}h1.menor{font-size:var(--t-l) !important}h1.livre
 button:active:not(:disabled),summary:active,a:active,.hl0:active,label:active{filter:brightness(.86)}
 :root[data-tema=escuro] :is(button:active:not(:disabled),summary:active,a:active,.hl0:active,label:active){filter:brightness(1.25)}
 button,summary,a{-webkit-tap-highlight-color:transparent}
-/* teclado aberto: a tela encolhe e o botão principal fica logo acima dele */
+/* teclado aberto: a tela encolhe. No cadastro, não: o Continuar fica parado no fim da tela, atrás do teclado */
 html.teclado #app{height:calc(100dvh - var(--teclado,0px))}html.teclado nav{display:none}
-html.teclado .qrod{position:sticky;bottom:calc(-1 * var(--e6));z-index:3}
+html.teclado:has(#tela>.qrod) #app{height:100dvh}html.encolheu:has(#tela>.qrod) #app{height:var(--cheio,100dvh)}#app .qrod.sempre{position:sticky}
 html.teclado dialog{bottom:var(--teclado,0px);max-height:calc(100dvh - var(--teclado,0px) - var(--e4));padding-bottom:var(--e3)}
 html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (prefers-reduced-motion:no-preference){html.teclado #app{transition:height .18s var(--curva)}}
@@ -1337,7 +1337,9 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 .rop::before{content:"";position:absolute;inset:48px var(--e1);border-radius:16px;background:var(--fill)}
 .rola{position:relative;height:144px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;border-radius:var(--r-grande)}.rola::-webkit-scrollbar{display:none}.rola::before,.rola::after{content:"";display:block;height:48px}
 .ri{display:grid;place-items:center;height:48px;scroll-snap-align:center;color:var(--txt2);font-variant-numeric:tabular-nums;cursor:pointer}.ri[aria-selected=true]{color:var(--txt);font-weight:var(--p-forte)}.rdata{column-gap:12px}.rdata>i{position:absolute;top:50%;left:calc(33.333% - 2px);transform:translate(-50%,-50%);color:var(--txt2);font-style:normal;pointer-events:none}.rdata>i:last-child{left:calc(66.667% + 2px)}.rog .rot>span{display:block;color:var(--txt2);font-weight:var(--p-normal,400)}
-.qdados .falta,.rola:focus{outline:3px solid var(--foco);outline-offset:-3px}.qdados .campo.falta{outline-offset:2px}
+.rola:focus{outline:none}.rola:focus-visible{outline:3px solid var(--foco);outline-offset:-3px}.qdados .falta{outline:3px solid var(--erro);outline-offset:-3px}
+.treme{animation:treme .42s linear}@keyframes treme{0%,100%{transform:none}14%,71%{transform:translateX(-8px)}28%,57%{transform:translateX(8px)}43%{transform:translateX(-5px)}85%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.treme{animation:none}}.qdados .campo.falta{outline-offset:2px}
 .rolas-nativas .ri,.rolas-nativas[data-sistema=ios] .rop::before{visibility:hidden}
 .grande .rog .rot>span{display:inline}
 .grande .rolas{grid-template-columns:repeat(2,minmax(0,1fr))}.grande .rog:first-child{grid-column:1/-1}

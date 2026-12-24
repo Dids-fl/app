@@ -8,7 +8,7 @@ const CABEM = ["Seu objetivo", "Sobre você", "Seu ponto de partida", "Quem voc�
 // O app do iPhone avisa a página que ela "carregou" a cada passo do histórico, como faz a WebView do iOS.
 const comoNoApp = () => {
   window.roletas = null;
-  window.ReactNativeWebView = { postMessage(t) { const m = JSON.parse(t); if (m.tipo === "roletas") window.roletas = m.roletas.map(r => ({ ...window.roletas?.find(x => x.c === r.c), ...r })); } };
+  window.ReactNativeWebView = { postMessage(t) { const m = JSON.parse(t); if (m.tipo === "rolaTreme") window.tremeu = m.c; if (m.tipo === "roletas") window.roletas = m.roletas.map(r => ({ ...window.roletas?.find(x => x.c === r.c), ...r })); } };
   window.poteNativo = { abas: true, aba: "inicio", ativa: true, lembretes: true, tatil: true, roletas: true, sistema: "ios" };
   const avisa = () => setTimeout(() => window.poteAba?.("inicio", true), 0);
   for (const k of ["pushState", "replaceState"]) { const f = history[k]; history[k] = function () { avisa(); return f.apply(history, arguments); }; }
@@ -38,9 +38,17 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     }
   };
   const passos = {
-    "Seu objetivo": () => toca("Ficar mais forte"), "Sobre você": async () => { await p.fill("#qnome", "Ana"); 
+    "Seu objetivo": () => toca("Ficar mais forte"), "Sobre você": async () => { await p.fill("#qnome", "Ana");
+      // com o teclado aberto, o Continuar não sobe: nem quando ele cobre a página (iPhone), nem quando a página encolhe (Android)
+      const fim = () => p.evaluate(() => Math.round(document.querySelector("#tela .qrod .btn").getBoundingClientRect().bottom)), antes = await fim(), tam = p.viewportSize();
+      await p.evaluate(() => { document.documentElement.classList.add("teclado"); document.documentElement.style.setProperty("--teclado", "300px"); }); await p.waitForTimeout(250);
+      assert.equal(await fim(), antes, `${nome}: o Continuar subiu com o teclado do iPhone`); await p.evaluate(() => document.documentElement.classList.remove("teclado"));
+      await p.focus("#qnome"); await p.setViewportSize({ width: tam.width, height: tam.height - 280 }); await p.waitForFunction(() => document.documentElement.classList.contains("encolheu")); await p.waitForTimeout(250);
+      assert.equal(await fim(), antes, `${nome}: o Continuar subiu com o teclado do Android`); await p.setViewportSize(tam); await p.waitForFunction(() => !document.documentElement.classList.contains("encolheu"));
+      assert.ok(antes <= tam.height, `${nome}: o Continuar passa do fim da tela`);
       // Continuar para em cada campo em branco; a roleta rola até o valor e o dia 31 vira 28 em fevereiro
       const vai = async (id, v) => { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => document.activeElement.id), id, `${nome}: Continuar não levou a ${id}`);
+        assert.ok(await p.evaluate(([id, app]) => { const el = document.getElementById(id), s = getComputedStyle(el), v = document.createElement("i"); v.style.color = "var(--erro)"; el.append(v); const cor = getComputedStyle(v).color; v.remove(); return el.classList.contains("treme") && s.animationName === "treme" && s.outlineStyle === "solid" && s.outlineColor === cor && (!app || window.tremeu === id.slice(1)); }, [id, app]), `${nome}: ${id} não chacoalhou em vermelho`);
         if (app) return roletaDoCelular(id.slice(1), v);
         // 1995 já está no meio: basta tocar
         if (v === "1995") await p.locator(`#${id} .ri`, { hasText: v }).click();
