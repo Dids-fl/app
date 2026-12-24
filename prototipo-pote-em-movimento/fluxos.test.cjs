@@ -1898,7 +1898,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   a.clicar("ir", { v: "perfil" });
   const t = texto(a);
   assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<div class="painel">/);
-  for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "saude", "tema", "tom", "conta", "copia", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
+  for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "saude", "tema", "conta", "copia", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
   assert.ok(t.includes(`<b>${a.rodar("brl(pote())")}</b><small>No pote em novembro`));
   a.clicar("psAbre", { v: "impacto" });
   assert.match(texto(a), /<h1 tabindex="-1">Impacto<\/h1>[\s\S]*data-k="impacto" data-v="pote" aria-pressed="true"[\s\S]*Certificado de novembro/);
@@ -1907,9 +1907,13 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   assert.match(texto(a), /data-k="impacto" data-v="liga" aria-pressed="true"/);
   a.clicar("psVolta");
   assert.equal(a.rodar("T.ps"), null);
-  assert.match(texto(a), /<h2>Treino<\/h2>[\s\S]*Minha semana[\s\S]*Dados de saúde[\s\S]*<h2>Aplicativo<\/h2>[\s\S]*Aparência[\s\S]*Tom do porquinho[\s\S]*<h2>Conta<\/h2>/);
+  assert.match(texto(a), /<h2>Treino<\/h2>[\s\S]*Minha semana[\s\S]*Dados de saúde[\s\S]*<h2>Aplicativo<\/h2>[\s\S]*Aparência[\s\S]*<h2>Conta<\/h2>/);
+  assert.doesNotMatch(texto(a), /Tom do porquinho/);
+  const acoes = [...texto(a).matchAll(/<button[^>]*data-a="(\w+)"/g)].map(m => m[1]);
+  assert.equal(acoes.at(-1), "excluir", "excluir é a última opção do Perfil");
   a.clicar("psAbre", { v: "priv" });
-  assert.match(texto(a), /Política de privacidade[\s\S]*Exportar meus dados[\s\S]*Excluir conta e dados/);
+  assert.match(texto(a), /Política de privacidade[\s\S]*Exportar meus dados/);
+  assert.doesNotMatch(texto(a), /Excluir conta/);
   a.clicar("ir", { v: "inicio" });
   a.clicar("irImpacto");
   assert.equal(a.rodar("S.tela"), "perfil");

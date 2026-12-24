@@ -70,7 +70,7 @@ O Pote é para maiores de 18 anos. Hoje a pessoa informa a data de nascimento, e
 
 ## Excluir a conta
 
-- O botão fica em Perfil, Privacidade e dados, sem falar com o suporte.
+- O botão é a última opção do Perfil, sem falar com o suporte.
 - É preciso **segurar o botão**. Quem usa teclado ou leitor de tela confirma com o botão comum, e quem não consegue segurar recebe a opção de um toque.
 - O app apaga primeiro a cópia da nuvem. Se a internet falhar, **nada** é excluído e a pessoa é avisada.
 - O app lembra que excluir a conta não cancela a assinatura da loja.

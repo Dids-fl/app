@@ -22,7 +22,7 @@ const dadosLegiveis = () => {
     dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
     calorias: S.cal ? { dadosDaMeta: S.cal.perfil || null, metaPorDia: calMeta() || null, dias: Object.fromEntries(Object.entries(S.cal.dias || {}).map(([d, L]) => [d, L.map(r => ({ refeicao: refNome(r.ref), alimentos: r.itens.map(x => ({ nome: x.nome, ...(x.unidade === "mL" ? { mililitros: gDe(x) } : { gramas: gDe(x) }), kcal: kcalDe(x),
       ...(x.codigo ? { codigoDeBarras: x.codigo, fonte: "Open Food Facts" } : {}) })) }))])) } : null,
-    preferencias: { tomDoPorquinho: S.tom, aparencia: S.tema, pausa: S.pausa || null }
+    preferencias: { aparencia: S.tema, pausa: S.pausa || null }
   };
 };
 const precoPlano = plano => `${brl(plano.m)} por mês`;

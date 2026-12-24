@@ -228,22 +228,4 @@ const tMinDe = k => Math.max(PISO_FICHA, tMinL(exsDaLista(k, persPadrao(k))));
 const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const DIAS_L = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"];
 
-/* falas do porquinho: [debochado, leve, neutro]. A piada é sobre ele, nunca sobre a pessoa. Saúde, dinheiro e erro não passam por aqui */
-const TONS = ["debochado", "leve", "neutro"];
-const FALAS = {
-  inicio: ["Escondi o pote, mas você acha.", "Hoje tem treino, se der.", "Próximo treino: Corpo todo B."],
-  retomar: ["Guardei seu lugar no treino.", "Seu treino está te esperando.", "Treino em andamento."],
-  correndo: ["Corre que eu seguro o pote.", "Boa corrida!", "Corrida em andamento."],
-  feito: ["Boa. Agora descansa, que eu também vou.", "Treino feito! Agora é descansar.", "Treino de hoje registrado."],
-  cheia: ["Semana completa. Vou contar o que sobrou no cofre.", "Semana completa! Bom descanso.", "Semana completa."],
-  pausa: ["Pausa ligada. Eu espero aqui, abraçado no pote.", "Pausa ligada. Volte quando der.", "Pausa ligada."],
-};
-const fala = k => { const t = Math.max(0, TONS.indexOf(S.tom)), g = (k === "inicio" || k === "feito") && guia(k, t); return g || FALAS[k][t]; };
-/* fala que diz o que vem agora: a atividade de hoje ou quanto falta para a semana */
-function guia(k, t) {
-  const h = hojeK(), falta = Math.max(0, metaSemAtual() - semN());
-  if (k === "inicio" && h) return [`Hoje é dia de ${ativNome(h).toLowerCase()}. Eu fico aqui contando moeda.`, `Hoje tem ${ativNome(h).toLowerCase()}! Bora?`, `Próximo treino: ${treinoNome(h)}.`][t];
-  if (k === "feito" && falta) return [`Feito. Faltam ${falta} para fechar a semana, e eu não vou fazer por você.`, `Treino feito! Faltam ${falta} para fechar a semana.`, `Treino registrado. Faltam ${falta} para a meta da semana.`][t];
-  return "";
-}
 

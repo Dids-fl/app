@@ -819,9 +819,8 @@ test("P3-11 · o pote aguarda quando o pote ainda está vazio", () => {
   a.clicar("ir", { v: "impacto" });
   assert.match(tela(a), /<span class="sr">Treinos: aguardando, depois do teste<\/span>/);
 });
-test("P3-12, P3-13 e P3-23 · tom Leve, tema do celular e Refazer com as respostas", () => {
+test("P3-12, P3-13 e P3-23 · tema do celular e Refazer com as respostas", () => {
   const a = novo("S.obj = 'forca'; S.exp = 'exp';");
-  assert.equal(r(a, "zero().tom"), "leve");
   assert.equal(r(a, "zero().tema"), "sistema");
   assert.equal(r(a, "novoQ('prox').obj"), "forca");
 });

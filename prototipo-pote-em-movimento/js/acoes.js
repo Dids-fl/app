@@ -742,7 +742,6 @@ const AC = {
     desenhar();
     dizer(reativar ? "Alarmes reativados" : "Alarmes silenciados por 7 dias");
   },
-  tom(d) { S.tom = d.v; desenhar(); },
   tema(d) { S.tema = d.v; desenhar(); }, fonte(d) { S.fonte = +d.v; desenhar(); },
   trocaOng() { T.ongSel = S.ong; modalTrocaOng(); },
   ongEscolhe(d) {

@@ -173,7 +173,7 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
-const PSEC = { copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tom: "Tom do porquinho", tema: "Aparência", time: "ONG (seu time)", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+const PSEC = { copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tema: "Aparência", time: "ONG (seu time)", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function evolSeletor(acao, titulo, opcoes, selecionada) {
   return `<div class="abas grade" role="group" aria-label="${titulo}">${opcoes.map(([k, nome, ico]) =>
     `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
@@ -443,14 +443,14 @@ function evolucaoTela() {
 const POTE_SITE = "https://dids-fl.github.io/app/prototipo-pote-em-movimento/";   // trocar pela página das lojas no lançamento
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano];
-  const tomL = { debochado: "Debochado", leve: "Leve", neutro: "Neutro" }[S.tom], temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
+  const temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
   const lin = (k, v) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx">${PSEC[k]}</span>${v ? `<span class="v2">${v}</span>` : ""}${I.seta}</button>`;
   const grupo = (t, x) => `<section class="grp"><h2>${t}</h2><div>${x}</div></section>`;
   const sec = {
     impacto: () => `${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}`,
     conta: () => contaLe() ? `<div class="card mt"><p class="p2">Você entrou com</p><p><b>${esc(contaLe().email)}</b></p></div><p class="p2 mt">Seus treinos ficam neste aparelho. Para levá-los a outro celular, ligue a cópia dos dados.</p><button class="btn b2 mt" data-a="contaSai">Sair da conta</button>` : `<p class="p2 mt">Crie uma conta para abrir o Pote em outro celular.</p>${contaMetodos("Criar conta com")}`,
     copia: copiaTela,
-    priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div>
+    priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button></div>
   <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. ${EMPRESA.email ? `Contato de privacidade: ${esc(EMPRESA.email)}` : "Contato de privacidade: a definir antes do lançamento."}</p>`,
     plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
@@ -465,8 +465,6 @@ function perfil() {
     <button class="lk" data-a="refazer">Montar um novo plano</button>`,
     pausa: () => `<p class="mt">${S.pausa ? `<b>Ligada${S.pausa === "aberta" ? " até você voltar" : " nesta semana"}.</b>` : "Doença, lesão ou viagem: pause sem precisar explicar o motivo."}</p>
     <button class="btn b2 mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button>`,
-    tom: () => `${radios("tom", [["debochado", "Debochado", FALAS.inicio[0]], ["leve", "Leve", FALAS.inicio[1]], ["neutro", "Neutro", FALAS.inicio[2]]], S.tom)}
-    <p class="s p2 mt">Saúde, dinheiro e erros usam sempre texto neutro.</p>`,
     tema: () => `${radios("tema", [["sistema", "Igual ao celular"], ["claro", "Claro"], ["escuro", "Escuro"]], S.tema)}`,
     calorias: () => calPreferencias(),
     time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt" data-a="trocaOng">Trocar de ONG</button>`,
@@ -489,8 +487,9 @@ function perfil() {
     ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
   </div>
   ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
-  ${grupo("Aplicativo", lin("tema", temaL) + lin("tom", tomL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
-  ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`)}`;
+  ${grupo("Aplicativo", lin("tema", temaL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
+  ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`)}
+  <section class="grp"><div><button class="lin er" data-a="excluir"><span class="cx">Excluir conta e dados</span>${I.seta}</button></div></section>`;
 }
 const IC_PLANO = ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>');
 const IC_ONG = ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>');

@@ -50,7 +50,7 @@ Um app de academia por assinatura em que cada treino verificado libera uma doaç
 - **Pausa** (doença, lesão ou viagem): por uma semana ou até a pessoa voltar, sem justificar e sem limite de uso. A sequência não sobe nem zera. Treinos não feitos na pausa não separam dinheiro, e a assinatura segue normal.
 - **Idade mínima: 18 anos.** A faixa de idade é a primeira pergunta, e menores não concluem o cadastro. *Falta a revisão jurídica (LGPD e ECA Digital).*
 - **Cancelar** fica no cartão do plano, sem telas de retenção, e leva à loja.
-- **Privacidade e dados** (Perfil): política, termos, exportar e excluir conta. *Os textos são rascunhos; faltam a revisão jurídica e o contato do responsável pelos dados.*
+- **Privacidade e dados** (Perfil): política, termos e exportar. Excluir conta é a última opção do Perfil. *Os textos são rascunhos; faltam a revisão jurídica e o contato do responsável pelos dados.*
 - **Alarmes:** cada treino da semana pode ter o seu alarme, no horário que a pessoa escolher em Minha semana; silêncio de 7 dias com um toque; o alarme não toca se o treino já foi feito, se a pausa está ligada ou se a semana foi cumprida.
 - **Valores fora do comum** (300 kg ou mais, mais de 100 repetições): o app pergunta antes de marcar a série. A partir de 1.000 kg, não aceita.
 - **Descartar treino e finalizar corrida** pedem confirmação quando há dados a perder.
@@ -67,7 +67,7 @@ O compromisso pode misturar academia e corrida (ex.: 2 de academia + 1 de corrid
 
 ## Mascote e gamificação
 
-**Mascote:** irritante de propósito. Lembra o usuário de treinar, e faz piada de si mesmo, pão-duro e derrotado. **Não culpa a pessoa** por faltar, parar ou descartar um treino. O tom é ajustável (debochado, leve ou neutro), e saúde, dinheiro e erro são sempre neutros. O usuário deve sentir que está tirando dinheiro do mascote para dar à ONG. É a personalidade da marca e a principal fonte de conteúdo para as redes sociais.
+**Mascote:** irritante de propósito. Lembra o usuário de treinar, e faz piada de si mesmo, pão-duro e derrotado. **Não culpa a pessoa** por faltar, parar ou descartar um treino. O tom é um só, leve, e saúde, dinheiro e erro são sempre neutros. O usuário deve sentir que está tirando dinheiro do mascote para dar à ONG. É a personalidade da marca e a principal fonte de conteúdo para as redes sociais.
 
 **Gamificação:**
 - Pontos e elogios (inclusive por treinos extras)
@@ -205,7 +205,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **Questionário:** abre no primeiro uso. Idade (menor de 18 é bloqueado e nada é guardado), objetivo, experiência, metas, limitações com autorização separada, ONG, plano recomendado, planos com 7 dias grátis, a semana com alarmes. "Refazer o questionário" no Perfil passa só pelas perguntas de treino.
 - **Metas na demonstração:** a conta de exemplo mostra novembro já em andamento; as respostas do questionário e as metas mudadas no Perfil valem a partir de dezembro.
 - **Corrida:** GPS simulado, corrida ou caminhada, pausa, parciais por km. Conta a partir de 1 km e só 1 por semana entra no pote.
-- **Perfil:** plano (trocar vale na renovação, cancelar e reativar), metas de dezembro, pausa, Minha semana com o próximo alarme, tom do porquinho, aparência, trocar de ONG, dados de saúde, privacidade (rascunhos de política e termos, exportar, excluir).
+- **Perfil:** plano (trocar vale na renovação, cancelar e reativar), metas de dezembro, pausa, Minha semana com o próximo alarme, aparência, trocar de ONG, dados de saúde, privacidade (rascunhos de política e termos, exportar, excluir).
 - **Minha Academia (levada em 09/12/2026):** fica dentro de Treino > Academia. Mesmo motor do protótipo completo (recorte por toque, CLIP, leitura da placa e classificador treinado), em `minha-academia.js`, com as telas refeitas na nova identidade e sem o porquinho. Exportar dados leva as fotos, e excluir a conta apaga o inventário.
 - **Sistema de design (09/12/2026):** tokens em `tokens.json` e no topo do `index.html`: espaço em múltiplos de 4, tipo 12/14/16/20/28/48 com pesos 400/600/700, raios 8 (ficha), 16 (botões), 20 (cartões), sombra só no que flutua, movimento de 150 a 250 ms. O destino final é a loja de apps; o refino segue no protótipo e os tokens vão para o Expo (NativeWind e react-native-reusables).
 - **Início refeito (09/12/2026):** um elemento principal (o próximo treino, com o porquinho) e um resumo em linhas, sem cartões: semana, carga do leg press e pote do mês. Pausa vira um aviso dentro do topo; o aviso de conta de exemplo foi para o fim.
@@ -477,6 +477,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **24/12/2026 · Só planos mensais:** o anual saiu do app. Nome e preço dos três planos ficam sempre à vista, com o Solidário primeiro, para servir de comparação. As contas do anual nas tabelas abaixo são histórico.
 - **24/12/2026 · Vibração no iPhone:** "Reduzir Movimento" não corta mais a vibração, os pulsos ficaram mais fortes e, em desenvolvimento, o terminal do Expo mostra cada pedido e o erro do iPhone, se houver.
 - **24/12/2026 · Seus dias numa tela só:** "Seus dias" e "Sua semana" viraram uma tela. Os sete dias ficam numa linha e o treino de cada um aparece logo abaixo ao tocar. "Mudar" abre atividades, ordem e alarme do dia. O que foi mudado à mão fica quando outro dia é tocado. A pessoa segura o botão ali mesmo para se comprometer.
+- **24/12/2026 · Perfil mais curto:** saiu o "Tom do porquinho", que já não mudava nenhuma fala do app. "Excluir conta e dados" saiu de Privacidade e dados e virou a última opção do Perfil, em vermelho.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

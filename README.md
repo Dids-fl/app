@@ -52,7 +52,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 - **Minha Academia:** a pessoa fotografa os aparelhos da academia e o app reconhece cada um no próprio aparelho, sem enviar fotos para a internet.
 - **Progresso:** sequência em semanas, as últimas semanas desenhadas (anilhas, pista e as outras atividades), progressão de carga por exercício e liga.
 - **Impacto:** quanto foi separado para a ONG.
-- **Perfil:** plano, metas do mês e do mês seguinte, pausa, Minha semana com alarmes, tom do porquinho, aparência, ONG e dados de saúde.
+- **Perfil:** plano, metas do mês e do mês seguinte, pausa, Minha semana com alarmes, aparência, ONG e dados de saúde.
 - **Montar o plano (primeira abertura):** uma pergunta por tela: objetivo, idade (só para maiores de 18), nome, ponto de partida, o que treinar, vezes por semana, limitações (opcional, com consentimento), ONG e dias. Depois mostra o plano, a assinatura e, por último, a conta, que pode ficar para depois.
 
 ### Regras principais

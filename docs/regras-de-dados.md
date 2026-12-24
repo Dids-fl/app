@@ -67,7 +67,7 @@ Hoje os dois servidores ainda não estão publicados, então a nuvem e a foto re
 | Ver e levar os dados | Perfil, Privacidade e dados, **Exportar meus dados** |
 | Corrigir | No próprio item (nome, metas, refeições) |
 | Retirar a autorização de saúde | Perfil, Mais ajustes, Dados de saúde |
-| Apagar tudo | Perfil, Privacidade e dados, **Excluir conta e dados** |
+| Apagar tudo | Fim do Perfil, **Excluir conta e dados** |
 | Falar com alguém | Contato de privacidade: **a definir antes do lançamento** |
 
 ## Dados de teste
