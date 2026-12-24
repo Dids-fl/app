@@ -5,6 +5,15 @@ import { createContext, useContext } from "react";
 export const POTE_URL =
   process.env.EXPO_PUBLIC_POTE_URL || "https://dids-fl.github.io/app/prototipo-pote-em-movimento/index.html";
 
+/* No app das lojas, a página vem dentro do app: abre sem internet e só muda com uma versão nova.
+   Enquanto se desenvolve, vale a publicada. Para testar a embutida no Expo Go: EXPO_PUBLIC_POTE_EMBUTIDA=sim */
+export const EMBUTIDA = !process.env.EXPO_PUBLIC_POTE_URL && (!__DEV__ || process.env.EXPO_PUBLIC_POTE_EMBUTIDA === "sim");
+const ORIGEM = /^https?:\/\/[^/?#]+/i.exec(POTE_URL)?.[0].toLowerCase() ?? "";
+/* só o endereço do Pote abre dentro do app e só ele fala com o celular */
+export const doPote = (url?: string) => !!ORIGEM && /^https?:\/\/[^/?#]+/i.exec(url ?? "")?.[0].toLowerCase() === ORIGEM;
+/* Androids antigos não informam a origem da página embutida. A navegação já é travada no Pote */
+export const mensagemDoPote = (url?: string) => doPote(url) || (EMBUTIDA && /^(about:blank|data:|$)/i.test(url ?? ""));
+
 /* Dados simulados (3 anos), só para teste. __DEV__ é falso no app publicado: lá este valor é sempre "" e a página recusa o modo.
    Para abrir o Expo Go na conta de verdade, defina EXPO_PUBLIC_POTE_DEMO=nao */
 export const DEV = __DEV__;

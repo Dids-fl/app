@@ -1,21 +1,28 @@
-/* ---------- textos legais: rascunhos, precisam de revisão jurídica ---------- */
+/* ---------- textos legais: rascunhos, precisam de revisão jurídica ----------
+   Preencha só aqui quando a empresa existir. Os textos do app e as páginas de legal/ usam estes dados; rode node legal.mjs depois */
+const EMPRESA = { nome: "", cnpj: "", endereco: "", email: "", encarregado: "" };
+const empresaTx = () => EMPRESA.nome && EMPRESA.cnpj && EMPRESA.email ? `${EMPRESA.nome}, CNPJ ${EMPRESA.cnpj}${EMPRESA.endereco ? `, ${EMPRESA.endereco}` : ""}. Fale com a gente em ${EMPRESA.email}.${EMPRESA.encarregado ? ` Encarregado de dados: ${EMPRESA.encarregado}.` : ""}` : "";
 const DOCS = {
   priv: ["Política de privacidade", [
-    ["O que guardamos", "Seu primeiro nome, se você informar, objetivo, experiência, a nota que você der ao app, faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Em Calorias, os alimentos e porções de cada refeição e, se você calcular a meta, peso, altura, idade e sexo. A foto do prato em si não é guardada."],
+    ["O que guardamos", "Seu primeiro nome, se você informar, objetivo, experiência, a nota que você der ao app, faixa de idade (só se você tem 18 anos ou mais), metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Se você criar uma conta, seu e-mail. Em Calorias, os alimentos e porções de cada refeição e, se você calcular a meta, peso, altura, idade e sexo. A foto do prato em si não é guardada."],
     ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
     ["Onde fica", "Só neste aparelho. O trajeto dos treinos ao ar livre também. Se você ligar a cópia na nuvem, os dados vão para um servidor da Cloudflare já criptografados: só o seu código abre. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
-    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. O mapa vem do OpenFreeMap, com dados do OpenStreetMap: ele recebe seu IP e a região do mapa que aparece na tela, sem o trajeto. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA."],
-    ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho e a cópia da nuvem."],
-    ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, e retirar a autorização das limitações físicas quando quiser."],
-    ["Contato", "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
+    ["Avisos, widget e convite", "Os lembretes são criados no próprio celular, e você escolhe se quer recebê-los. O widget mostra na tela inicial o pote e o treino do dia, sem dados de saúde nem de lugar. O convite leva só um texto e o endereço do app, e quem escolhe para quem mandar é você."],
+    ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. O mapa vem do OpenFreeMap, com dados do OpenStreetMap: ele recebe seu IP e a região do mapa que aparece na tela, sem o trajeto. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA. Se você criar uma conta, o Resend recebe seu e-mail para enviar o código. Alguns desses serviços ficam fora do Brasil."],
+    ["Por que podemos usar", "Para cumprir o que você contratou, no caso de treinos, metas e plano. Com a sua autorização, no caso de saúde, câmera, fotos, localização e avisos. Você pode retirar a autorização quando quiser. Não vendemos seus dados nem mostramos anúncios."],
+    ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho, a cópia da nuvem e o e-mail do cadastro."],
+    ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, saber com quem eles foram compartilhados e retirar a autorização das limitações físicas quando quiser. Quase tudo isso está em Perfil, Privacidade e dados. Se não resolvermos, você pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD)."],
+    ["Contato", empresaTx() || "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
   termos: ["Termos de uso", [
     ["Quem pode usar", "Pessoas com 18 anos ou mais."],
     ["Treino registrado depois", REGRA_MANUAL],
-    ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Avisamos 2 dias antes do fim do teste e de cada renovação. Reembolsos são pedidos à loja, que decide."],
+    ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Avisamos 2 dias antes do fim do teste e de cada renovação. Se o preço mudar, avisamos antes, e você decide se continua."],
+    ["Desistir e pedir reembolso", "Você pode desistir em até 7 dias depois de contratar, como garante o Código de Defesa do Consumidor. O pedido é feito à loja em que você assinou, App Store ou Google Play. Depois desse prazo, a loja decide se devolve o valor."],
     ["Dinheiro para a ONG", "Quem doa é a empresa Pote, e não cada usuário. Os treinos cumpridos de quem apoia uma ONG definem quanto ela recebe, até o teto do plano de cada pessoa no mês. A doação é feita no último dia do mês, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
     ["Quando um treino conta", regrasContagem()],
     ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."],
-    ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. O Básico tem 1 foto por dia; o Pro e o Solidário, 3."]]]
+    ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. O Básico tem 1 foto por dia; o Pro e o Solidário, 3."],
+    ["Quem responde pelo app", empresaTx() || "Os dados da empresa e o contato ainda serão definidos."]]]
 };
 
 /* ---------- janelas ---------- */
@@ -150,6 +157,7 @@ function desenhar(topo) {
     avisaApp({ tipo: "barra", vis: !nv.hidden });
     const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
     if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: false }); }
+    if (window.poteNativo.widget && !modoDemo && !S.q) avisaApp({ tipo: "widget", quadros: widgetQuadros() });
   }
   gpsAcerta(); mapaAcerta();
   descanso(); barra(); corStatus();

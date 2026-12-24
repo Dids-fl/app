@@ -14,7 +14,7 @@ Este texto organiza a conversa. Não é orientação jurídica.
 ## Assinatura
 
 5. Teste grátis que vira cobrança: que avisos são obrigatórios?
-6. Direito de arrependimento em compras feitas pela App Store e pelo Google Play.
+6. Direito de arrependimento em compras feitas pela App Store e pelo Google Play. O app diz que a pessoa pode desistir em até 7 dias depois de contratar: o prazo conta do início do teste grátis ou da primeira cobrança? Quem devolve se a loja recusar?
 7. O que fazer com o saldo do pote quando a pessoa cancela?
 
 ## Dados
@@ -28,7 +28,7 @@ Este texto organiza a conversa. Não é orientação jurídica.
 ## Saúde e idade
 
 13. Recomendar treino e estimar calorias exige responsável técnico ou aviso específico?
-14. Só para maiores de 18: perguntar a idade é suficiente?
+14. Só para maiores de 18: perguntar a idade é suficiente? As regras brasileiras recentes de proteção de menores na internet mudam isso?
 
 ## Marca e terceiros
 

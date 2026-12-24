@@ -836,7 +836,8 @@ const AC = {
   excluir() { abrir("Excluir conta e dados?", `<ul class="ganha"><li>${I.treino}<span>Saem deste aparelho os treinos, as metas, o pote, as refeições, os dados de saúde e as fotos.</span></li><li>${I.potinho}<span>Se você assina pela loja do celular, <b>cancele lá</b>: excluir a conta não cancela a cobrança.</span></li></ul><p class="mt">Não dá para desfazer.</p>
     <button class="btn er segura longo" data-a="segToca" data-ok="excluiOk" data-ms="1800" aria-label="Excluir tudo"><i aria-hidden="true"></i><span>Segure para excluir tudo</span></button>
     <div hidden><p class="s p2 centro mt" role="status">Continue segurando até encher.</p><button class="lk" style="display:block;margin:0 auto;color:var(--erro)" data-a="excluiOk">Excluir com um toque</button></div><button class="btn b2" data-a="fechar">Voltar</button>`); },
-  async excluiOk() { fechaE(); const nu = nuvemLe();
+  async excluiOk() { fechaE(); const nu = nuvemLe(), ct = contaLe();
+    if (ct) { try { await contaPede("excluir", { sessao: ct.sessao }); } catch (e) { if (e.cod !== "sessao") return abrir("Nada foi excluído", `<p class="mt">Não deu para excluir a conta no servidor. Confira a internet e tente de novo.</p>${FECHAR}`); } contaPoe(null); }
     if (nu?.codigo) { try { const { id, prova } = await nuvemChaves(nu.codigo); await nuvemPede("apagar", { id, prova }); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para apagar a cópia da nuvem. Confira a internet e tente de novo.</p>${FECHAR}`); } clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); } for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
   persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
@@ -1551,9 +1552,45 @@ const AC = {
   },
   contaMetodo(d) {
     if ((!precisaConta() && !S.ob) || !Object.hasOwn(CONTA_METODOS, d.v)) return;
+    if (d.v === "email" && contasUrl() && !modoDemo) return AC.contaEmail();
     const entrar = !!T.entrarConta, acao = S.ob ? "" : entrar ? ["reiniciar", "Abrir conta de exemplo"] : ["contaLocal", "Salvar só neste aparelho"];
     abrir(`${entrar ? "Entrar com" : "Criar conta com"} ${CONTA_METODOS[d.v].nome}`, `<p class="mt2">Este método ainda não está conectado ao Pote. Nenhum dado de acesso é pedido aqui.</p>${acao ? `<button class="btn mt2" data-a="${acao[0]}">${acao[1]}</button>` : ""}<div class="mt2">${FECHAR}</div>`);
   },
+  /* e-mail primeiro, depois um campo só para os 6 números: o celular oferece o código que chegou */
+  contaEmail() {
+    abrir("Seu e-mail", `<p class="p2 mt">Mandamos um código. Sem senha.</p><label class="rot mt2" for="conta-em">E-mail</label><input id="conta-em" class="campo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(T.contaEm || "")}" data-enter="contaManda"><p id="conta-er" class="erro" role="alert" hidden></p><button class="btn mt2" data-a="contaManda">Enviar código</button>${FECHAR}`);
+    $("#conta-em", dlg)?.focus();
+  },
+  async contaManda() {
+    if (T.contaVai) return;
+    const em = String($("#conta-em", dlg)?.value ?? T.contaEm ?? "").trim(), er = contaErroNaTela;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return er(CONTA_ERRO.email);
+    T.contaEm = em; T.contaVai = true; er("");
+    try { const r = await contaPede("codigo", { email: em }); T.contaDe = Date.now() + r.espera * 1000; if (dlg.open) AC.contaCodigo(); }
+    catch (e) { er(contaErroTx(e)); } finally { T.contaVai = false; }
+  },
+  contaCodigo() {
+    abrir("Digite o código", `<p class="p2 mt">Enviado para <b>${esc(T.contaEm)}</b>. Vale por 10 minutos.</p><label class="rot mt2" for="conta-cod">Código de 6 números</label><input id="conta-cod" class="campo codigo6" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="12" data-f="contaCod" data-enter="contaEntra"><p id="conta-er" class="erro" role="alert" hidden></p><button class="btn mt2" data-a="contaEntra">Entrar</button><button class="btn b2" data-a="contaOutro">Enviar outro código</button><button class="lk" data-a="contaEmail">Trocar e-mail</button>`);
+    $("#conta-cod", dlg)?.focus();
+  },
+  contaOutro() { const s = Math.ceil(((T.contaDe || 0) - Date.now()) / 1000); if (s > 0) return contaErroNaTela(`Espere ${s} ${s === 1 ? "segundo" : "segundos"} para pedir outro.`); return AC.contaManda(); },
+  async contaEntra() {
+    if (T.contaVai) return;
+    const codigo = String($("#conta-cod", dlg)?.value || "").replace(/\D/g, "");
+    if (codigo.length !== 6) return contaErroNaTela("O código tem 6 números.");
+    T.contaVai = true; contaErroNaTela("");
+    try {
+      const r = await contaPede("entrar", { email: T.contaEm, codigo });
+      contaPoe({ email: r.email, sessao: r.sessao }); T.contaEm = null; fechaE();
+      if (contaPasso()) { AC.qNext(); toast("Conta criada"); }
+      else if (T.entrarConta && !S.ob) abrir("Você entrou", `<p class="mt">Seus treinos ficam na sua cópia. Para trazê-los, use o código de recuperação ou o arquivo.</p>${copiaRecupera()}<button class="btn b2" data-a="contaDoZero">Começar um plano novo</button>`);
+      else { desenhar(); toast("Você entrou"); }
+    } catch (e) { contaErroNaTela(contaErroTx(e)); if (e.cod === "codigo") { const c = $("#conta-cod", dlg); if (c) { c.value = ""; c.focus(); } } }
+    finally { T.contaVai = false; }
+  },
+  contaDoZero() { fechaE(); T.entrarConta = false; desenhar(true); },
+  contaSai() { confirmar("Sair da conta?", "Seus treinos continuam neste aparelho.", "contaSaiOk", "Sair"); },
+  async contaSaiOk() { fechaE(); const c = contaLe(); contaPoe(null); desenhar(); toast("Você saiu"); if (c) try { await contaPede("sair", { sessao: c.sessao }); } catch (e) {} },
   contaLocal() {
     if (!contaPasso()) return;
     fechaE(); AC.qNext();

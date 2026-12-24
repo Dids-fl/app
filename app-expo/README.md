@@ -37,6 +37,27 @@ $env:EXPO_PUBLIC_POTE_URL = 'http://IP-DO-PC:8766/index.html'
 npx expo start
 ```
 
+**No app das lojas**, a página vem dentro do app, em `src/pagina/pagina.ts`: abre sem internet e só muda com uma versão nova. Depois de mudar o protótipo, rode `node gera-pagina.mjs`; um teste avisa se faltar. Para experimentar no Expo Go:
+
+```powershell
+$env:EXPO_PUBLIC_POTE_EMBUTIDA = 'sim'
+npx expo start
+```
+
+O app só abre o endereço do Pote e só aceita mensagens dele. Outros links vão para o navegador.
+
+## Widget
+
+Fica em `src/widget`, um arquivo para o iPhone e outro para o Android. A página manda `widget` com os próximos 7 dias.
+
+**O Expo Go não mostra widgets.** É preciso gerar uma versão própria do app, com a sua conta do Expo:
+
+```powershell
+npx eas-cli@latest build --profile development --platform android
+```
+
+No iPhone também é preciso ter a conta paga de desenvolvedor da Apple. O identificador `com.didsfl.pote`, em `app.json`, pode mudar até o primeiro envio às lojas.
+
 ## Dados simulados (3 anos)
 
 No Expo Go, o app abre com 3 anos de dados fictícios, os mesmos de `index.html?demo=anos` no navegador. Eles ficam separados da conta de verdade. Em Perfil, no topo, **Sair** abre a conta de verdade até recarregar o app, e **Recomeçar** desfaz o que foi mudado na simulação. Para já abrir na conta de verdade:
@@ -52,7 +73,7 @@ npx expo start
 
 O contrato está no `index.html` do protótipo e no `src/components/PoteWeb.tsx`:
 
-- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, dev }`;
+- antes de carregar, o app define `window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, dev }`;
 - quando uma aba aparece ou sai de cena, o app chama `window.poteAba(aba, ativa)`;
 - no Android, o botão Voltar chama `window.poteVoltar()`: a página fecha a folha aberta, volta uma tela ou vai para o Início;
 - a página manda mensagens:

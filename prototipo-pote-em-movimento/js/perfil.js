@@ -117,6 +117,19 @@ function pedeAvisos() {
   return `<div class="nota mt cobra" role="note"><p>${I.relogio}<span><b>Quer que a gente avise?</b> Na hora do seu treino e 2 dias antes de qualquer cobrança.</span></p>
     <div class="duas"><button class="btn b2 pq" data-a="lembDepois">Agora não</button><button class="btn b2 pq" data-a="lembPede">Quero avisos</button></div></div>`;
 }
+/* widget da tela inicial: um quadro por dia, hoje e os 6 seguintes. Só o pote e o treino, nada de saúde nem de lugar */
+function widgetQuadros() {
+  if (!S.ob) return [];
+  const agora = new Date(), pl = semPlano(), alarmes = alarmesAtivos(S), meta = metaSemAtual(), feitos = semN(), mes = DATA_TREINO_ISO.slice(0, 7);
+  return DIAS.map((_, j) => {
+    const base = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + j), d = (base.getDay() + 6) % 7, iso = diaReal(base);
+    const outraSem = HOJE_D + j >= DIAS.length, v = iso.slice(0, 7) === mes ? pote() : 0;
+    const k = S.pausa ? null : j ? pl[d].find(k => pendenteNoDia(k, j)) : hojeFila()[0], t = k && trDoDia(k, d), al = k && alarmes && alDe(d, k);
+    return { em: base.getTime(), valor: brl(v), cheio: v / (TETO() || 1), dia: cap(DIAS_L[d]),
+      treino: S.pausa ? "Em pausa" : k ? t?.nome || ativNome(k) : !j && ativsK().some(feitoHoje) ? "Treino feito" : "Dia livre",
+      detalhe: k ? [t ? ativCurto(k) : "", al || ""].filter(Boolean).join(" · ") : "", semana: `${outraSem ? 0 : Math.min(feitos, meta)} de ${meta} na semana` };
+  });
+}
 function lembretesLista(c = S) {
   const cob = c === S ? avisosCobranca() : [];
   if (!S.ob || S.pausa) return cob;
@@ -436,10 +449,10 @@ function perfil() {
   const grupo = (t, x) => `<section class="grp"><h2>${t}</h2><div>${x}</div></section>`;
   const sec = {
     impacto: () => `${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}`,
-    conta: () => `<p class="p2 mt">Crie uma conta para abrir o Pote em outro celular.</p>${contaMetodos("Criar conta com")}`,
+    conta: () => contaLe() ? `<div class="card mt"><p class="p2">Você entrou com</p><p><b>${esc(contaLe().email)}</b></p></div><p class="p2 mt">Seus treinos ficam neste aparelho. Para levá-los a outro celular, ligue a cópia dos dados.</p><button class="btn b2 mt" data-a="contaSai">Sair da conta</button>` : `<p class="p2 mt">Crie uma conta para abrir o Pote em outro celular.</p>${contaMetodos("Criar conta com")}`,
     copia: copiaTela,
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div>
-  <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. Contato de privacidade: a definir antes do lançamento.</p>`,
+  <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. ${EMPRESA.email ? `Contato de privacidade: ${esc(EMPRESA.email)}` : "Contato de privacidade: a definir antes do lançamento."}</p>`,
     plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}

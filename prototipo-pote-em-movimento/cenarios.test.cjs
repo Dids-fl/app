@@ -1836,3 +1836,18 @@ test("Recibo · corrida só mostra o trajeto se a pessoa ligar", () => {
   r(a, "S.novos.at(-1).rota = '_ibE_ibE_ibE_ibE'"); a.clicar("recibo", { v: r(a, "`${historico()[0].data}-${historico()[0].o}`") });
   assert.match(a.no("#dlg").innerHTML, /pode revelar onde você mora[^]*aria-checked="false"/);
 });
+test("Widget · 7 dias com o pote e o treino, sem dados de saúde, e a semana recomeça na segunda", () => {
+  const disp = aparelho(); disp.nativo = { abas: true, aba: "inicio", ativa: true, widget: true };
+  const a = abrirApp(disp); r(a, BASE); r(a, "desenhar(true)"); const q = JSON.parse(r(a, "JSON.stringify(widgetQuadros())"));
+  assert.equal(q.length, 7); assert.deepEqual(Object.keys(q[0]).sort(), ["cheio", "detalhe", "dia", "em", "semana", "treino", "valor"]);
+  assert.ok(q.every((x, i) => !i || x.em > q[i - 1].em) && q.every(x => x.cheio >= 0 && x.cheio <= 1 && x.treino));
+  const seg = q.findIndex(x => x.dia === "Segunda-feira"); assert.ok(seg >= 0); assert.match(q[seg].semana, /^0 de \d+ na semana$/);
+  r(a, "S.pausa = { de: 1 }"); assert.ok(JSON.parse(r(a, "JSON.stringify(widgetQuadros())")).every(x => x.treino === "Em pausa"));
+  r(a, "S.ob = false"); assert.equal(r(a, "widgetQuadros().length"), 0);
+});
+test("Conta por e-mail · sem servidor ligado, o app não pede e-mail; os textos legais são os mesmos do app", () => {
+  const a = abrirApp(); assert.equal(r(a, "contasUrl()"), ""); ateConta(a); a.clicar("contaMetodo", { v: "email" }); assert.doesNotMatch(modal(a), /conta-em/);
+  const fs = require("node:fs"), path = require("node:path"), { execFileSync } = require("node:child_process");
+  execFileSync(process.execPath, [path.join(__dirname, "legal.mjs"), "--confere"]);
+  if (fs.existsSync(path.join(__dirname, "../app-expo/gera-pagina.mjs"))) execFileSync(process.execPath, [path.join(__dirname, "../app-expo/gera-pagina.mjs"), "--confere"]);
+});

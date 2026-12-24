@@ -460,6 +460,11 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Foto do prato:** o servidor reserva a vaga no banco (D1) antes de chamar a IA, então envios juntos não passam do limite. Sem servidor de assinaturas, todos têm o limite do Básico.
   - **iPad:** o app deixa de se declarar feito para iPad. Ele ainda abre lá, em tamanho de iPhone, e precisa ser testado.
   - **Letra a 200%:** Progresso e Perfil não rolam mais para o lado em celular pequeno.
+- **23/12/2026 · Widget, código de login, página dentro do app e textos legais:** o teste grátis continua em 7 dias.
+  - **Widget:** mostra o pote do mês enchendo e o treino do dia, no iPhone e no Android. Não leva dados de saúde nem de lugar. No iPhone troca de dia sozinho por 7 dias; no Android, quando o app abre. Não funciona no Expo Go: precisa de uma versão própria do app.
+  - **Código de login:** e-mail e um campo só para 6 números, que aceita colar e o preenchimento do celular. O servidor está em `servidor-contas/`, testado e ainda não publicado. Até lá, o app não pede e-mail.
+  - **Página dentro do app:** na versão das lojas, o Pote abre sem baixar um site e funciona sem internet. O app só aceita o endereço do Pote; o resto abre no navegador. Isso reduz o risco de recusa da Apple, mas não elimina.
+  - **Textos legais:** desistência em 7 dias, ANPD, avisos, widget e base para usar os dados. A empresa é preenchida num lugar só (`EMPRESA`, em `js/desenhar.js`). `legal/` tem as páginas públicas que as lojas pedem. Tudo ainda é rascunho.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

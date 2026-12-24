@@ -11,13 +11,15 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
 import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
 import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete } from "./lembretes";
-import { ABAS, DEV, urlDo, useBarra, type Aba } from "./pote";
+import { PAGINA } from "../pagina/pagina";
+import { atualizaWidget, TEM_WIDGET } from "../widget";
+import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria, fotoRecente,
-     lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
+     lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
      compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
    - respostas do app: window.poteGaleriaFoto(dataURL), window.poteFotoRecente(dataURL), window.poteLembretes(estado) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
@@ -106,7 +108,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, widget: ${TEM_WIDGET}, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -116,7 +118,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     true;`;
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string };
+    if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -125,6 +128,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista, m.pedir !== false));
+    else if (m.tipo === "widget" && focada.current) atualizaWidget(m.quadros);
     else if (m.tipo === "convidar" && focada.current && m.texto) Share.share({ message: m.texto }).catch(() => {});
     else if (m.tipo === "compartilhar" && focada.current && m.img?.startsWith("data:image/png;base64,")) {
       const ok = await compartilhaImagem(m.img).catch(() => false);
@@ -164,7 +168,12 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
       <WebView
         key={`${chave}-${demo}`}
         {...({ ref: web } as object)}
-        source={{ uri: urlDo(demo) }}
+        source={EMBUTIDA && !demo ? { html: PAGINA, baseUrl: POTE_URL } : { uri: urlDo(demo) }}
+        onShouldStartLoadWithRequest={p => {
+          if (p.isTopFrame === false || doPote(p.url) || /^(about|blob|data):/i.test(p.url)) return true;
+          if (/^(https?|mailto|tel):/i.test(p.url)) Linking.openURL(p.url).catch(() => {}); // o resto abre fora do Pote
+          return false;
+        }}
         style={{ flex: 1, backgroundColor: fundo }}
         injectedJavaScriptBeforeContentLoaded={antes}
         onLoadStart={() => { carregada.current = false; }}
@@ -176,7 +185,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         renderLoading={(): React.ReactElement => <View style={[st.centro, { backgroundColor: fundo }]}><ActivityIndicator /></View>}
         javaScriptEnabled
         domStorageEnabled
-        originWhitelist={["*"]}
+        originWhitelist={["https://*", "http://*", "about:*", "blob:*", "data:*", "mailto:*", "tel:*"]}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
         geolocationEnabled

@@ -96,7 +96,9 @@ document.addEventListener("keydown", e => {
   const g = e.target.closest && e.target.closest("g[data-a]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); AC[g.dataset.a](g.dataset); gravar(); }
   if (e.key === "Enter" && e.target.matches(".tr input")) { const b = e.target.closest(".tr").querySelector("[data-a=registrar]"); if (b) b.click(); }
 });
+document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (a) { e.preventDefault(); AC[a](); } });
 document.addEventListener("input", e => {
+  if (e.target.dataset.f === "contaCod") { const v = e.target.value.replace(/\D/g, "").slice(0, 6); if (v !== e.target.value) e.target.value = v; if (v.length === 6) AC.contaEntra(); return; }
   const k = e.target.dataset.k, f = e.target.dataset.f;
   if (f === "calbusca") calFiltra(e.target.value);
   if (f === "refpeso") {

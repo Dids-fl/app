@@ -182,6 +182,21 @@ async function nuvemPede(rota, corpo) {
   if (!r.ok) throw Object.assign(new Error(o.erro || "servidor"), { cod: o.erro, versao: o.versao, em: o.em });
   return o;
 }
+/* ---------- conta por e-mail, com código e sem senha (veja servidor-contas) ---------- */
+const CONTAS_URL = "";   // endereço do Worker publicado. Vazio: o app não pede e-mail
+const contasUrl = () => CONTAS_URL || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]contas=local(&|$)/.test(location.search) ? "http://127.0.0.1:8769" : "");
+const CONTA_KEY = KEY + "-conta";
+const contaLe = () => { try { return JSON.parse(localStorage.getItem(CONTA_KEY) || "null"); } catch (e) { return null; } };
+const contaPoe = c => { try { if (c) localStorage.setItem(CONTA_KEY, JSON.stringify(c)); else localStorage.removeItem(CONTA_KEY); } catch (e) {} };
+async function contaPede(rota, corpo) {
+  const r = await fetch(`${contasUrl()}/${rota}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(15000) });
+  const o = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(o.erro || "servidor"), { cod: o.erro });
+  return o;
+}
+const CONTA_ERRO = { email: "Confira o e-mail.", codigo: "Código errado. Confira os 6 números.", vencido: "Este código não vale mais. Peça outro.", espera: "Espere um pouco para pedir outro código.", limite: "Muitos pedidos hoje. Tente amanhã.", cheio: "Muitos pedidos hoje. Tente amanhã." };
+const contaErroTx = e => CONTA_ERRO[e.cod] || "Não deu para falar com o servidor. Confira a internet e tente de novo.";
+
 /* o treino em andamento fica fora da cópia: ele só existe neste aparelho */
 const estadoCopia = () => ({ ...S, wk: null, run: null, rest: null });
 let nuvemT = 0, nuvemIndo = null, nuvemTam = 0;

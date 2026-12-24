@@ -7,6 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.didsfl.pote",
       "supportsTablet": false,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "O Pote usa a localização durante corridas, caminhadas e pedaladas para medir a distância e desenhar o trajeto.",
@@ -15,6 +16,7 @@
       }
     },
     "android": {
+      "package": "com.didsfl.pote",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -53,7 +55,34 @@
           "photosPermission": "O Pote mostra a foto mais recente para você escolher rápido."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "PoteWidget",
+              "displayName": "Pote",
+              "description": "O pote do mês e o treino do dia",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "src/widget/PoteWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 180,
+                "minHeight": 110,
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "initialLayout": "src/widget/PoteWidget.android.tsx"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "pote"
   }

@@ -82,7 +82,7 @@ function duvidasHtml(x, ci) {
     ["Vale a pena para mim?", `Vale se um compromisso ajuda você a aparecer. O ${x.nome} custa ${ci === "anual" ? `${brl(x.a / 365)} por dia no anual` : `cerca de ${brl(x.m / 30)} por dia`}, e os treinos cumpridos somam até ${brl(x.pote)} por mês na doação da Pote. Use os 7 dias grátis para descobrir.`],
     ["E se eu esquecer de cancelar?", (S.ob && !emTeste() ? "Avisamos 2 dias antes de cada renovação: " : "Avisamos 2 dias antes do fim do teste e 2 dias antes de cada renovação: ") + "no Início do app e com uma notificação no celular, se você deixar as notificações ligadas."],
     ["Como eu cancelo?", "Em Perfil, no cartão do seu plano, toque em Cancelar renovação. No app final, a loja do celular confirma. Você usa tudo até o fim do período."],
-    ["Posso pedir reembolso?", "No teste grátis não há cobrança. Depois dela, o pedido é feito à loja em que você assinou, App Store ou Google Play, e é ela que decide."],
+    ["Posso pedir reembolso?", "No teste grátis não há cobrança. Depois dela, o pedido é feito à loja em que você assinou, App Store ou Google Play, e é ela que decide. Pela lei, você também pode desistir em até 7 dias depois de contratar."],
     ["E se eu perder um dia?", `O treino daquele dia não conta para a meta, e fazer em outro dia não substitui. ${x.prot ? `No ${x.nome}, ${x.prot === 1 ? "1 proteção por mês mantém" : `${x.prot} proteções por mês mantêm`} a sua sequência se a semana não fechar.` : "No Básico, a sequência recomeça se a semana não fechar."} Doença ou viagem? Dá para pausar.`],
     ["O que acontece se eu cancelar?", "Você continua registrando treinos e refeições. Só os recursos dos planos param, e o pote deixa de encher."],
     ["Quem paga a doação?", "A empresa Pote, no último dia do mês. Você paga só a assinatura."]
@@ -214,6 +214,7 @@ function recomenda(q) {
 }
 const contaMetodos = acao => `<div class="conta-metodos" role="group" aria-label="Métodos de acesso">${["google", "apple", "email", "telefone"].map(v =>
   `<button class="conta-metodo" data-a="contaMetodo" data-v="${v}" aria-label="${acao} ${CONTA_METODOS[v].nome}">${CONTA_METODOS[v].icone}<span>${cap(CONTA_METODOS[v].nome)}</span></button>`).join("")}</div>`;
+const contaErroNaTela = tx => { const e = $("#conta-er", dlg); if (e) { e.textContent = tx; e.hidden = !tx; } };
 function contaTela() {
   const entrar = !!T.entrarConta;
   return `<section class="conta-inicio" aria-labelledby="conta-titulo">

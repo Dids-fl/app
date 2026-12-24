@@ -1,6 +1,6 @@
 # Checklist de lançamento
 
-Atualizado em 22/12/2026. Marcado = conferido no código ou nos testes. O resto ainda falta.
+Atualizado em 23/12/2026. Marcado = conferido no código ou nos testes. O resto ainda falta.
 
 **Bloqueia** = sem isso, não lança. Roteiros e modelos prontos em [materiais de lançamento](lancamento/README.md).
 
@@ -31,7 +31,7 @@ Atualizado em 22/12/2026. Marcado = conferido no código ou nos testes. O resto 
 
 ## 4. Segurança
 
-- [ ] **Bloqueia:** app nativo aceita só o endereço oficial, na navegação e nas mensagens
+- [x] App nativo aceita só o endereço oficial, na navegação e nas mensagens. Falta conferir num celular
 - [ ] **Bloqueia:** verificação em duas etapas em GitHub, Cloudflare, Expo, Apple e Google
 - [ ] **Bloqueia:** limites de uso dos servidores ligados à conta, com endereços de teste fora da lista
 - [x] Política de conteúdo (CSP) na página publicada
@@ -46,7 +46,7 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 ## 5. Privacidade e jurídico
 
 - [ ] **Bloqueia:** política de privacidade e termos revisados por advogado
-- [ ] **Bloqueia:** responsável pelos dados e contato de privacidade
+- [ ] **Bloqueia:** responsável pelos dados e contato de privacidade (preencher `EMPRESA`, em `js/desenhar.js`, e rodar `node legal.mjs`)
 - [ ] **Bloqueia:** relatório de impacto para saúde e localização
 - [ ] **Bloqueia:** forma de conferir a idade mínima de 18 anos
 - [ ] Contratos com os fornecedores que recebem dados, incluindo a IA
@@ -57,11 +57,11 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 
 ## 6. Servidores
 
-- [ ] **Bloqueia:** publicar `servidor-nuvem` e `servidor-prato` e testar do celular
+- [ ] **Bloqueia:** publicar `servidor-nuvem`, `servidor-prato` e `servidor-contas` e testar do celular
 - [ ] Aviso automático de queda, erro e gasto
 - [ ] Restaurar uma cópia do banco, na prática, uma vez
 - [ ] Definir quando apagar cópias sem uso
-- [x] Testes automáticos dos dois servidores
+- [x] Testes automáticos dos três servidores
 
 ## 7. Qualidade
 
@@ -84,7 +84,12 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 ## 9. Lojas
 
 - [ ] **Bloqueia:** contas de desenvolvedor da Apple e do Google
-- [ ] **Bloqueia:** decidir se o app final embute a página ou vira telas nativas. As lojas podem recusar um app que só abre um site
+- [x] A página vai dentro do app, com barra, avisos e widget nativos
+- [ ] **Bloqueia:** abrir a versão com a página embutida em iPhone e Android de verdade. A Apple ainda pode pedir mais telas nativas
+- [ ] **Bloqueia:** confirmar o identificador `com.didsfl.pote` antes do primeiro envio. Depois ele não muda
+- [ ] Endereços públicos de privacidade, termos e exclusão de conta (páginas prontas em `legal/`, com textos em rascunho)
+- [ ] Widget conferido na tela inicial, nos dois sistemas
+- [ ] iPad: abrir em tamanho de iPhone e conferir
 - [ ] Ícone, telas de divulgação, descrição e classificação de idade
 - [ ] Teste fechado: TestFlight e Google Play
 - [ ] Conta de teste para os revisores
