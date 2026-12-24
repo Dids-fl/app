@@ -78,12 +78,13 @@ const ONG_SIMB = {
   livro: '<path d="M293.200 78.600c-2.400-1.900-5.400-2.300-8.200-1.900v10.600c2.800-.4 5.800 0 8.200 1.900zM294.800 78.600c2.400-1.900 5.400-2.300 8.200-1.900v10.600c-2.800-.4-5.800 0-8.200 1.900z"/>'
 };
 const ongSimb = () => ONG_SIMB[S.q?.modo === "ob" ? S.q.ong : S.ong] || ONG_SIMB.patas;
-const potinho = (h, h0) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118 - f * 64, de = h0 === undefined ? 0 : (f - Math.max(0, Math.min(1, h0 / 46))) * 64, v = pote();
+/* h0: nível de onde o pote parte. Com desce, também esvazia */
+const potinho = (h, h0, desce) => { const f = Math.max(0, Math.min(1, h / 46)), y = 118 - f * 64, de = h0 === undefined ? 0 : (f - Math.max(0, Math.min(1, h0 / 46))) * 64, v = pote();
   return `<g id="anil"><defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${y.toFixed(1)}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--ambar-700)" stroke-width="1.2"/></pattern>
     <clipPath id="cpa"><rect x="265" y="49" width="58" height="71" rx="13"/></clipPath></defs>
   <ellipse cx="294" cy="123" rx="34" ry="4" fill="var(--ferro)" opacity=".3"/>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="#fff" opacity=".22"/>
-  <g clip-path="url(#cpa)"><g id="moe"${de > 0 ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="var(--ambar)"/><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="url(#moedas)"/>
+  <g clip-path="url(#cpa)"><g id="moe"${de > 0 || desce && de ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="var(--ambar)"/><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="url(#moedas)"/>
     <ellipse cx="282" cy="${y.toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/><ellipse cx="303" cy="${(y - 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/></g></g>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="none" stroke="var(--tinta)" stroke-width="2.5"/>
   <path d="M270 62v38" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>

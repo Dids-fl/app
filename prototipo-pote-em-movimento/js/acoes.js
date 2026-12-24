@@ -687,7 +687,7 @@ const AC = {
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
   planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.cicloSel = S.troca ? S.troca.ciclo : S.ciclo; S.tela = "planos"; desenhar(true); },
-  plSel(d) { if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
+  plSel(d) { T.plDe = S.q ? S.q.plano : S.planoSel; if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
   ciclo(d) { if (S.q) S.q.ciclo = d.v; else S.cicloSel = d.v; desenhar(); },
   plDuv() { abrir("Dúvidas", plDuvidas()); },
   plTroca() {

@@ -84,14 +84,15 @@ const PLANOS = {
   pro: { nome: "Pro", m: 29.90, a: 299, pote: 10, prot: 1 },
   basico: { nome: "Básico", m: 19.90, a: 199, pote: 5, prot: 0 }
 };
-/* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui */
+/* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui.
+   Primeiro o que separa o Pro do Solidário; o que só aquele plano tem sai em negrito */
 const BENEF = [
-  ["Treinos prontos", "Treinos prontos para iniciantes", "Todos os treinos prontos", "Todos os treinos prontos"],
-  ["Montar o meu", "Até 3 treinos seus", "Treinos seus sem limite", "Treinos seus sem limite"],
-  ["Progressão de carga", "", "Progressão de carga", "Progressão de carga"],
-  ["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"],
   ["Proteção de sequência", "", "1 proteção de sequência por mês", "2 proteções de sequência por mês"],
-  ["Certificado", "Certificado da doação", "Certificado da doação", "Certificado com selo Solidário"]
+  ["Certificado", "Certificado da doação", "Certificado da doação", "Certificado com selo Solidário"],
+  ["Progressão de carga", "", "Progressão de carga", "Progressão de carga"],
+  ["Treinos prontos", "Treinos para iniciantes", "Todos os treinos prontos", "Todos os treinos prontos"],
+  ["Montar o meu", "Até 3 treinos seus", "Treinos seus sem limite", "Treinos seus sem limite"],
+  ["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"]
 ];
 /* compromisso de novembro na conta de exemplo: 6 de academia + 6 de corrida / caminhada por semana, mais 6 de cada outra atividade (S.mods) */
 const META_EXEMPLO = { g: 6, r: 6 };

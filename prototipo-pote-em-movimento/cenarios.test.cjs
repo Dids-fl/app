@@ -1693,7 +1693,7 @@ test("Plano · do começo ao fim só com as sugestões, com texto limpo em cada 
     if (p === "lemb" && !r(a, "!!S.q.semana")) { assert.equal(r(a, "S.q.disp.length"), 3); a.clicar("qMonta"); textoLimpo(a, "semana"); }
     if (p === "cria") { a.avancar(6000); r(a, "desenhar()"); assert.match(tela(a), /Tudo pronto/); assert.match(tela(a), /100%/); }
     if (p === "previ") assert.match(tela(a), /Daqui a um ano[^]*Ana, [^]*156[^]*não é promessa/);
-    if (p === "planos") assert.match(tela(a), /Plano pronto/);
+    if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
     a.clicar("qNext");
   }
   assert.equal(vistos.join(), "obj,idade,nome,exp,ativ,vezes,lim,time,lemb,cria,previ,planos");
@@ -1722,9 +1722,22 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
   assert.match(lista(), /Até R\$ 10 por mês[^]*Todos os treinos prontos[^]*3 fotos do prato/); assert.doesNotMatch(lista(), /Não inclui/);
   a.clicar("plSel", { v: "solidario" }); assert.match(lista(), /Até R\$ 20 por mês[^]*2 proteções[^]*selo Solidário/);
-  a.clicar("plSel", { v: "basico" }); assert.match(lista(), /Até R\$ 5 por mês[^]*para iniciantes[^]*Não inclui: <\/span>Progressão de carga[^]*Não inclui: <\/span>Proteção/);
+  a.clicar("plSel", { v: "basico" }); assert.match(lista(), /Até R\$ 5 por mês[^]*Não inclui: <\/span>Proteção[^]*Não inclui: <\/span>Progressão de carga[^]*para iniciantes/);
+  const so = () => [...lista().matchAll(/class="so">[^]*?<span>([^<]+)</g)].map(m => m[1]);
+  a.clicar("plSel", { v: "solidario" }); assert.deepEqual(so(), ["2 proteções de sequência por mês", "Certificado com selo Solidário"], "só o que o Solidário tem a mais fica em negrito");
+  assert.match(tela(a), /id="moe" class="enche" style="--de:/, "o pote enche na troca"); r(a, "desenhar()"); assert.doesNotMatch(tela(a), /class="enche"/);
+  a.clicar("plSel", { v: "pro" }); assert.match(tela(a), /--de:-/, "e esvazia"); assert.deepEqual(so(), ["1 proteção de sequência por mês"]);
+  assert.match(tela(a), /R\$ 299,00<\/b><span class="s">R\$ 24,92\/mês/); assert.match(tela(a), /Avisamos <span class="pl2">2 dias <\/span>antes\. Cancele quando quiser/);
   assert.equal((lista().match(/<li/g) || []).length, 1 + r(a, "BENEF.length"));
   for (const v of ["termos", "priv"]) assert.match(tela(a), new RegExp(`data-a="doc" data-v="${v}"`));
+});
+test("Planos · no plano atual não há botão grande; quem perdeu o acesso pode voltar", () => {
+  const a = novo("S.plano = 'pro'"); a.clicar("planos");
+  assert.match(tela(a), /Seu plano<\/b>/); assert.doesNotMatch(tela(a), /Manter o|Trocar para/);
+  a.clicar("plSel", { v: "solidario" }); assert.match(tela(a), /data-a="plTroca">Trocar para Solidário/);
+  r(a, "S.planoSel = 'pro'; S.cancel = true; S.cancelAte = '2099-01-01'; desenhar(true)"); assert.match(tela(a), /O acesso continua até/); assert.doesNotMatch(tela(a), /Renova em/);
+  r(a, "S.cancelAte = DATA_TREINO_ISO; desenhar(true)"); a.clicar("plTroca"); assert.match(modal(a), /Voltar com o Pro/);
+  a.clicar("plTrocaOk"); assert.equal(r(a, "semAcesso()"), false); assert.equal(r(a, "S.plano"), "pro");
 });
 test("Planos · Dúvidas traz o teste grátis, as respostas e nenhuma avaliação inventada", () => {
   const a = abrirApp(); noPasso(a, "planos"); a.clicar("plDuv");

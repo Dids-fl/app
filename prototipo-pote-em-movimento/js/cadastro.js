@@ -30,24 +30,29 @@ const dadosLegiveis = () => {
 const precoPlano = (plano, ciclo) => ciclo === "anual" ? `${brl(plano.a)} por ano` : `${brl(plano.m)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano], S.troca.ciclo)}, do ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : precoPlano(P(), S.ciclo);
-const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 };
+const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_NIVEL = { basico: 14, pro: 27, solidario: 46 };
 /* os nomes lado a lado; o que muda com o plano fica embaixo, sem rolar. O resto está em Dúvidas */
 function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano), ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo);
   const igual = !ob && sel === S.plano && ci === S.ciclo, x = PLANOS[sel], agendada = !ob && !igual && S.troca?.plano === sel && S.troca.ciclo === ci;
   /* uma linha só: o que acontece com esta escolha. A confirmação traz o preço e o resto */
   const vigencia = agendada ? `Troca agendada${S.cancel || semAcesso() ? ". Só vale se você reativar." : ` para ${emTeste() ? fimTeste() : renova()}.`}`
-    : igual ? emTeste() ? `Seu plano. Grátis até ${fimTeste()}.` : semAcesso() ? acessoTx() : `Seu plano. Renova em ${renova()}.`
+    : igual ? S.cancel ? acessoTx() : emTeste() ? `Grátis até ${fimTeste()}.` : `Renova em ${renova()}.`
     : sobe(sel) ? emTeste() ? `Libera na hora. Grátis até ${fimTeste()}.` : "Libera na hora."
     : `Vale a partir de ${emTeste() ? fimTeste() : renova()}.`;
-  return `${ob ? `<h1 tabindex="-1">Plano pronto</h1><p class="p2 plsub">${comNome("este é o seu caminho.")}</p>` : ""}
+  const de = PL_NIVEL[T.plDe]; T.plDe = null;
+  const botao = ob ? '<button class="btn" data-a="qNext">Começar o teste grátis</button>'
+    : semAcesso() ? `<button class="btn" data-a="plTroca">Voltar com o ${x.nome}</button>`
+    : S.troca && (igual || agendada) ? `<button class="btn" data-a="plCancelaTroca">Manter o ${P().nome}</button>`
+    : igual ? `<p class="plseu">${I.check}<b>Seu plano</b></p>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`;
+  return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${comNome("este é o seu caminho.")}</p>` : ""}
     <div class="segs tres" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}">${PLANOS[k].nome}</button>`).join("")}</div>
-    <div class="segs dois" role="radiogroup" aria-label="Cobrança">${[["mensal", "Mensal", x.m], ["anual", `Anual −${econ(x)}%`, x.a]].map(([k, l, v]) => `<button ${attrsRadio(ci === k)} data-a="ciclo" data-v="${k}"><span class="s">${l}</span><b>${brl(v)}</b></button>`).join("")}</div>
-    <section class="plb" aria-label="Plano ${x.nome}"><svg class="plj" viewBox="256 36 76 92" aria-hidden="true">${potinho({ basico: 14, pro: 27, solidario: 46 }[sel]).replace(/R\$[^<]*/, brl(x.pote).replace(",00", ""))}</svg>
+    <div class="segs dois" role="radiogroup" aria-label="Cobrança">${[["mensal", "Mensal", x.m, `${brl(x.m * 12)}/ano`], ["anual", `Anual −${econ(x)}%`, x.a, `${brl(x.a / 12)}/mês`]].map(([k, l, v, eq]) => `<button ${attrsRadio(ci === k)} data-a="ciclo" data-v="${k}"><span class="s">${l}</span><b>${brl(v)}</b><span class="s">${eq}</span></button>`).join("")}</div>
+    <section class="plb" aria-label="Plano ${x.nome}"><svg class="plj" viewBox="256 36 76 92" aria-hidden="true">${potinho(PL_NIVEL[sel], de, true).replace(/R\$[^<]*/, brl(x.pote).replace(",00", ""))}</svg>
       <ul class="plt"><li class="din">${I.potinho}<b>Até ${brl(x.pote).replace(",00", "")} por mês para a ONG</b></li>
-      ${BENEF.map(b => { const v = b[PL_COL[sel]]; return `<li${v ? "" : ' class="nao"'}>${v ? I.check : I.traco}<span>${v || `<span class="sr">Não inclui: </span>${b[0]}`}</span></li>`; }).join("")}</ul></section>
-    <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x, ci)}` : vigencia}</p>
-      ${ob ? '<button class="btn" data-a="qNext">Começar o teste grátis</button>' : igual || agendada ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}
+      ${BENEF.map(b => { const v = b[PL_COL[sel]], so = v && b.filter(o => o === v).length === 1; return `<li${v ? so ? ' class="so"' : "" : ' class="nao"'}>${v ? I.check : I.traco}<span>${v || `<span class="sr">Não inclui: </span>${b[0]}`}</span></li>`; }).join("")}</ul></section>
+    <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x, ci)}<span class="pla">Avisamos <span class="pl2">2 dias </span>antes. Cancele quando quiser.</span>` : vigencia}</p>
+      ${botao}
       <div class="pllk"><button class="lk" data-a="plDuv">Dúvidas</button><button class="lk" data-a="doc" data-v="termos">Termos</button><button class="lk" data-a="doc" data-v="priv">Privacidade</button></div></div>`;
 }
 /* tudo o que não cabe na tela de planos, a um toque */

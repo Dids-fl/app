@@ -3,7 +3,7 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
-const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "O que treinar", "Vezes por semana", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Plano pronto", "Salve seu plano"];
+const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "O que treinar", "Vezes por semana", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Salve seu plano"];
 
 async function pessoa(motor, navegador, aparelho, tema) {
   const nome = `${motor} · ${aparelho} · ${tema}`, erros = [], telas = [];
