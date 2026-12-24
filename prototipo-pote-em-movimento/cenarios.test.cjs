@@ -1798,10 +1798,22 @@ test("Fim de treino · a nota só vai com estrela escolhida e não volta depois"
 /* ---------- 22/12/2026: segurar para confirmar, recibo, comparação e marcos ---------- */
 test("Compromisso · toque curto não confirma, mas abre a saída de um toque; teclado confirma direto", () => {
   const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 0, disp: [0, 2, 4] }"); a.clicar("qMonta");
-  assert.match(tela(a), /Segure para me comprometer/); assert.doesNotMatch(tela(a), /Confirmar com um toque/);
+  assert.match(tela(a), /Segure para se comprometer/); assert.doesNotMatch(tela(a), /Confirmar com um toque/);
   r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
   assert.match(tela(a), /Continue segurando[^]*data-a="qNext">Confirmar com um toque/);
   r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "cria");
+});
+test("Compromisso · a vibração cresce enquanto o botão enche e para ao soltar", () => {
+  const a = abrirApp(); r(a, "var vib = []; navigator.vibrate = p => { vib.push([Date.now(), p]); return true; }; segCresce(1100)");
+  for (let i = 0; i < 110; i++) a.avancar(10);
+  const v = JSON.parse(r(a, "JSON.stringify(vib)"));
+  assert.ok(v.length >= 9, `${v.length} pulsos`);
+  for (let i = 1; i < v.length; i++) assert.ok(v[i][1] >= v[i - 1][1], "cada pulso dura igual ou mais");
+  const vao = v.slice(1).map((x, i) => x[0] - v[i][0]); assert.ok(vao.at(-1) < vao[0] / 1.8, "e chegam cada vez mais juntos");
+  assert.ok(v.at(-1)[1] >= 3 * v[0][1], "o fim é bem mais forte que o começo");
+  a.avancar(2000); assert.equal(+r(a, "vib.length"), v.length, "acabou de encher, acabou de vibrar");
+  r(a, "vib.length = 0; segCresce(1100)"); a.avancar(200); r(a, "segT = 1; segSolta()"); const n = +r(a, "vib.length");
+  a.avancar(2000); assert.equal(+r(a, "vib.length"), n); assert.equal(+r(a, "vib.at(-1)[1]"), 0, "soltar corta o pulso");
 });
 test("Marcos · 4, 12, 26, 52 semanas e cada ano depois; a proteção não faz perder o marco", () => {
   const a = novo();

@@ -13,10 +13,16 @@ const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) salva
 let segurou = false, rep = null;
 const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
 /* segurar para confirmar: o botão enche em 1,1 s; soltar antes ou sair com o dedo esvazia */
-let segT = null;
-const segSolta = () => { clearTimeout(segT); segT = null; $$(".segura.on").forEach(b => b.classList.remove("on")); };
-document.addEventListener("pointerdown", e => { const b = e.target.closest(".segura"); if (!b || e.button > 0) return; segSolta(); b.classList.add("on"); vibrar(10);
-  segT = setTimeout(() => { segSolta(); T.segDica = false; vibrar([20, 60, 30]); AC[b.dataset.ok](b.dataset, e, b); gravar(); }, b.dataset.ms || 1100); });
+let segT = null, segV = null;
+/* a vibração cresce com o botão: de um toque leve e espaçado (p = 0) a pulsos longos e quase colados (p = 1) */
+const segPulso = p => ({ dura: Math.round(10 + 35 * p * p), espera: Math.round(160 - 95 * p) });
+function segCresce(ms) {
+  const t0 = Date.now(), bate = () => { const p = (Date.now() - t0) / ms; if (p >= 1) return; const { dura, espera } = segPulso(p); vibrar(dura); segV = setTimeout(bate, espera); };
+  clearTimeout(segV); bate();
+}
+const segSolta = () => { clearTimeout(segV); if (segT) vibrar(0); clearTimeout(segT); segT = null; $$(".segura.on").forEach(b => b.classList.remove("on")); };
+document.addEventListener("pointerdown", e => { const b = e.target.closest(".segura"); if (!b || e.button > 0) return; const ms = +b.dataset.ms || 1100; segSolta(); b.classList.add("on"); segCresce(ms);
+  segT = setTimeout(() => { segSolta(); T.segDica = false; vibrar(90); AC[b.dataset.ok](b.dataset, e, b); gravar(); }, ms); });
 document.addEventListener("pointermove", e => { if (!segT) return; const b = $(".segura.on"), r = b?.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top - 24 || e.clientY > r.bottom + 24) segSolta(); });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, segSolta));
 document.addEventListener("contextmenu", e => { if (e.target.closest?.(".segura")) e.preventDefault(); });

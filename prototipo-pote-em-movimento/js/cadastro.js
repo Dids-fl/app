@@ -269,7 +269,7 @@ function questionario() {
     ${semEditor(q)}
     ${(({ e, n, tot }) => e ? `<p class="nota mt2">${I.info} <b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, n, tot, e.dias)}</p>` : "")(entradaQ(q))}
     <div class="qrod fixa"><p class="s p2 centro" id="segtx" role="status">${T.segDica ? "Continue segurando até encher." : "Este é o seu combinado da semana."}</p>
-      <button class="btn segura" data-a="qSegura" data-ok="qNext"><i aria-hidden="true"></i><span>Segure para me comprometer</span></button>
+      <button class="btn segura" data-a="qSegura" data-ok="qNext"><i aria-hidden="true"></i><span>Segure para se comprometer</span></button>
       ${T.segDica ? '<button class="lk" data-a="qNext">Confirmar com um toque</button>' : ""}</div>`;
   return "";
 }
