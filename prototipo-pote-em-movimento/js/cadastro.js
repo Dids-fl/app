@@ -263,20 +263,38 @@ function questionario() {
     <p class="mt2">Em ${MES_P}, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, até ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>
     ${rod("Usar este plano")}`; }
   if (st === "planos") return `${topo}${planosHtml("ob")}`;
-  if (st === "lemb" && !Array.isArray(q.disp)) q.disp = []; /* questionário salvo antes desta etapa */
-  if (st === "lemb" && !q.semana) return `${topo}<h1 tabindex="-1">Seus dias</h1><p class="p2 mt">Quando você pode treinar? Só contam os treinos feitos nesses dias. Vale para este mês.</p>
-    <div class="dias d4 mt2" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((d, i) => `<button data-a="qDisp" data-v="${i}" aria-pressed="${q.disp.includes(i)}" aria-label="${DIAS_L[i]}">${d}</button>`).join("")}</div>
-    <p class="s p2 mt" role="status">${q.disp.length ? `${q.disp.length} ${q.disp.length === 1 ? "dia escolhido" : "dias escolhidos"} para ${qTot(q)} treinos por semana.` : "Nenhum dia escolhido."}</p>
-    <div class="qrod fixa"><button class="btn" data-a="qMonta" ${q.disp.length ? "" : "disabled"}>Montar minha semana</button></div>`;
-  if (st === "lemb") return `${topo}<h1 tabindex="-1">Sua semana</h1>
-    <div class="dica sug" role="note">${I.info}<p>${q.sug ? "Montamos para você. Toque para ajustar." : "Semana em branco. Marque o que fazer em cada dia."}</p>
-      <div class="sugb">${q.sug ? '<button class="lk" data-a="semLimpa">Limpar tudo</button>' : q.disp.length ? '<button class="lk" data-a="qMonta">Usar a sugestão</button>' : ""}
-      <button class="lk" data-a="qDispVolta">Escolher outros dias</button></div></div>
-    ${semEditor(q)}
-    ${(({ e, n, tot }) => e ? `<p class="nota mt2">${I.info} <b>Semana de entrada:</b> ${entradaTx(`hoje é ${DIAS_L[HOJE_D]}`, n, tot, e.dias)}</p>` : "")(entradaQ(q))}
-    <div class="qrod fixa"><p class="s p2 centro" id="segtx" role="status">${T.segDica ? "Continue segurando até encher." : "Este é o seu combinado da semana."}</p>
-      <button class="btn segura" data-a="qSegura" data-ok="qNext"><i aria-hidden="true"></i><span>Segure para se comprometer</span></button></div>`;
+  if (st === "lemb") return `${topo}${diasTela(q)}`;
   return "";
+}
+/* ---------- cadastro: os dias e, logo abaixo, o treino de cada um ---------- */
+/* a semana acompanha os dias. O que a pessoa mudou à mão num dia fica; o resto é sugestão refeita */
+function montaSemana(q) {
+  if (!Array.isArray(q.disp)) q.disp = []; /* questionário salvo antes desta etapa */
+  if (!q.disp.length) { q.semana = null; return; }
+  const aMao = q.semana && JSON.stringify(q.semana) !== q.semAuto;
+  q.semana = semSugere(q, q.disp, aMao ? semPlano({ ...q, disp: null }) : {});
+  q.semAuto = aMao ? "" : JSON.stringify(q.semana);
+  q.ordensDesmarcadas = {};
+}
+function fraseSemana(q) {
+  if (!q.disp.length) return "Escolha pelo menos um dia.";
+  const faltas = lacunasSemana(q), pl = semPlano(q), usados = TODOS_D.filter(d => pl[d].length), n = usados.reduce((t, d) => t + pl[d].length, 0);
+  if (faltas.length) return textoLacunas(faltas);
+  const descanso = n > 1 && usados.every(d => pl[d].length === 1 && !pl[(d + 1) % 7].length);
+  return `${n} ${n === 1 ? "treino" : "treinos"} por semana${descanso ? ", com descanso entre eles" : ""}.`;
+}
+function diasTela(q) {
+  if (!q.semana) montaSemana(q);
+  const pl = semPlano(q), ent = entradaQ(q);
+  return `<h1 tabindex="-1">Seus dias</h1><p class="p2 mt">Quando você pode treinar? Só contam os treinos feitos nesses dias. Vale para este mês.</p>
+    <div class="dias d7 mt2" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((d, i) => `<button data-a="qDisp" data-v="${i}" aria-pressed="${q.disp.includes(i)}" aria-label="${DIAS_L[i]}">${d[0]}</button>`).join("")}</div>
+    <div class="dsem">${q.disp.map(i => { const aberto = T.semDia === i, dia = capD(i);
+      return `<section class="sdia" aria-label="${dia}"><button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><strong>${dia.replace("-feira", "")}</strong>
+        <span class="dats">${pl[i].map(k => { const al = alDe(i, k, q); return `<span>${ativIco(k)}<span>${ativCurto(k)}${al ? ` ${al}` : ""}</span></span>`; }).join("") || "Dia livre"}</span><span class="p2">${aberto ? "Fechar" : "Mudar"}</span></button>
+        <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? semEdita(i, q, pl[i]) : ""}</div></section>`; }).join("")}</div>
+    ${ent.e && q.disp.length ? `<p class="s p2 mt"><b>Esta semana:</b> ${ent.n} ${ent.n === 1 ? "treino" : "treinos"} até domingo.${ent.n < ent.tot ? ` Depois, ${ent.tot} por semana.` : ""}</p>` : ""}
+    <div class="qrod fixa"><p class="s p2" id="segtx" role="status">${T.segDica ? "Continue segurando até encher." : fraseSemana(q)}</p>
+      <button class="btn segura" data-a="qSegura" data-ok="qNext" ${q.disp.length ? "" : "disabled"}><i aria-hidden="true"></i><span>Segure para se comprometer</span></button></div>`;
 }
 function entradaQ(q) {
   const e = HOJE_D ? { dias: DIAS_ENTRADA } : null, m = [q.g, q.r, ...Object.values(q.x || {})].map(v => v || 0), tot = m.reduce((a, b) => a + b, 0);

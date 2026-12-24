@@ -533,11 +533,17 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .dias button:disabled{opacity:.4;border-style:dashed;cursor:not-allowed}
 .sdia .esc{margin:var(--e2) 0 0}
 .sat{display:inline-flex;align-items:center;gap:5px}
+/* cadastro: a semana numa linha só. A área de toque inclui o vão entre os dias */
+.dias.d7{grid-template-columns:repeat(7,1fr);gap:5px;margin-top:var(--e4)}
+.dias.d7 button{position:relative;min-height:55px;padding:0}
+.dias.d7 button::after{content:"";position:absolute;inset:0 -3px}
+.dsem{margin-top:var(--e4)}
+.dsem .sdh{display:grid;grid-template-columns:78px 1fr auto;gap:var(--e2)}
+.dats,.dats>span{display:flex;gap:var(--e1) var(--e2);min-width:0}
+.dats{flex-direction:column}.dats>span{align-items:center}
+.dsem .dats svg{width:21px;height:21px;flex:none}
 .dias.d4{display:flex;flex-wrap:wrap;justify-content:center}
 .dias.d4 button{flex:0 0 calc((100% - 3 * var(--e2)) / 4)}
-.sug{grid-template-columns:auto 1fr}
-.sugb{grid-column:2;display:flex;flex-wrap:wrap;gap:0 var(--e4)}
-.sug .sugb .lk{min-height:48px;padding:0}
 .sl3{display:flex;align-items:center;gap:var(--e2);margin:var(--e2) 0 0 34px;color:var(--txt2)}
 .sl3 svg{width:20px;height:20px;flex:none;color:var(--nomex)}
 .sl3>span{display:flex}

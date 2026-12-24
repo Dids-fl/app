@@ -54,7 +54,7 @@ for (const [metas, esperado] of [
   test(`Entrada · metas ${metas} viram ${esperado} na semana de entrada e cabem em 2 dias`, () => {
     const a = abrirApp();
     r(a, `S.q = Object.assign(novoQ("ob"), ${metas}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})`);
-    a.clicar("qMonta");
+    r(a, "montaSemana(S.q)");
     r(a, "concluirQ(); desenhar(true)");
     assert.equal(r(a, "metaSemAtual()"), esperado);
     assert.ok(r(a, "ativsK().every(k => ativMeta(k) <= 2)"));
@@ -76,7 +76,7 @@ test("Entrada · conta de exemplo e contas antigas não ganham semana de entrada
 test("Entrada · cumprir a semana de entrada fecha a semana e silencia alarmes", () => {
   const a = abrirApp();
   r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5,6]})');
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "metaSemAtual()"), 2);
   escolherBase(a, "academia"); escolherBase(a, "corrida");
@@ -90,7 +90,7 @@ test("Entrada · cumprir a semana de entrada fecha a semana e silencia alarmes",
 test("Entrada · persistência: recarregar mantém a semana de entrada", () => {
   const a = abrirApp();
   r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5,6]})');
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "concluirQ(); salvar(); desenhar(true)");
   const b = a.recarregar();
   assert.equal(r(b, "metaSemAtual()"), 2);
@@ -347,7 +347,7 @@ function acoes(html) {
 }
 /* botões que só fazem sentido num estado: se aparecem fora dele, a tela ficou velha */
 const EXIGE = { pAdd: "S.tela === 'pers'", pAddAbre: "S.tela === 'pers'", runFim: "!!S.run", runPausa: "!!S.run", runPis: "!!S.run", runModo: "!!S.run", runEtapa: "!!S.run",
-  finalizar: "!!S.wk", dmSer: "!!S.wk", qNext: "!!S.q", qMonta: "!!S.q" };
+  finalizar: "!!S.wk", dmSer: "!!S.wk", qNext: "!!S.q" };
 function telaCoerente(a, onde) {
   if (a.no("#dlg").open) return;
   for (const [acao] of acoes(tela(a))) if (EXIGE[acao]) assert.ok(r(a, EXIGE[acao]), `tela velha: "${acao}" visível com ${EXIGE[acao]} falso. ${onde}`);
@@ -472,11 +472,11 @@ for (let d = 0; d <= 6; d++) {
     assert.equal(r(a, "DATA_CENARIO"), `${dd2(9 + d)}/11/2026`);
     assert.equal(r(a, "fimTeste()"), `${16 + d} de novembro`);
     r(a, `S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{pilates:1}}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})`);
-    a.clicar("qMonta");
+    r(a, "montaSemana(S.q)");
     r(a, "S.q.i = passos().indexOf('lemb'); desenhar(true)");
     const conf = tela(a);
-    if (d) assert.match(conf, new RegExp(`hoje é ${["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"][d]}`));
-    else assert.doesNotMatch(conf, /Semana de entrada/);
+    if (d) assert.match(conf, /Esta semana:<\/b> \d+ treinos? até domingo/);
+    else assert.doesNotMatch(conf, /Esta semana:/);
     r(a, "concluirQ(); desenhar(true)");
     /* proporcional sobre o total (6 × dias / 7, arredondado), com pelo menos 1 por atividade */
     const dias = 7 - d, esperado = d ? Math.min(6, Math.max(3, Math.round(6 * dias / 7))) : 6;
@@ -557,11 +557,11 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   assert.match(tela(a), /<h1 tabindex="-1">Seus dias</);
   assert.match(tela(a), /Só contam os treinos feitos nesses dias/);
   assert.doesNotMatch(tela(a), /Planejar depois|qAdiarSemana/);
-  assert.match(tela(a), /data-a="qMonta" disabled/);
+  assert.match(tela(a), /Escolha pelo menos um dia[^]*data-ok="qNext" disabled/);
   for (const d of [0, 2, 5]) a.clicar("qDisp", { v: String(d) });
-  a.clicar("qMonta");
-  assert.match(tela(a), /<h1 tabindex="-1">Sua semana</);
-  assert.match(tela(a), /aria-label="Terça-feira, fora dos seus dias"/);
+  assert.match(tela(a), /<section class="sdia" aria-label="Segunda-feira">/, "o treino aparece logo abaixo do dia");
+  assert.doesNotMatch(tela(a), /<section class="sdia" aria-label="Terça-feira"/);
+  assert.match(tela(a), /3 treinos por semana/);
   while (r(a, "!!S.q")) a.clicar("qNext");
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.disp)")), [0, 2, 5]);
   assert.equal(r(a, "Object.values(semPlano()).flat().length"), 3);
@@ -700,7 +700,7 @@ test("P2-18 · adicionar limitação nos Dados de saúde em 2 toques", () => {
 test("P2-19 · conta nova começa sem treinos salvos; o Refazer de quem já usa ainda traz o programa", () => {
   const a = abrirApp();
   r(a, `S.q = Object.assign(novoQ("ob"), { ong: "patas", exp: "nunca", obj: "forca", g: 2, r: 1, x: {}, i: 7, disp: [5, 6] })`);
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "S.treinos.length"), 0);
   assert.equal(r(a, "trsDe('academia').length"), 0);
@@ -1004,33 +1004,33 @@ test("A2 P1-01 · com troca agendada no teste, o aviso de cobrança mostra o pla
 test("A2 P2-01 · a meta de entrada é proporcional ao total, não à cheia", () => {
   const a = abrirApp(undefined, "?hoje=2");
   r(a, `S.q = Object.assign(novoQ("ob"), {g:2,r:1,x:{pilates:1,natacao:1}}, {ong:"patas",i:7,disp:[1,3,5]})`);
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "S.q.i = passos().indexOf('lemb'); desenhar(true)");
-  assert.match(tela(a), /esta semana vale 4 treinos até domingo, proporcional aos 5 dias que faltam\. A partir de segunda, a meta é de 5 por semana/);
+  assert.match(tela(a), /Esta semana:<\/b> 4 treinos até domingo\. Depois, 5 por semana\./);
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "metaSemAtual()"), 4);
   assert.equal(r(a, "metaSem()"), 5);
   regras(a); textoLimpo(a);
 });
-test("A2 P2-01 · quando não dá para ser menos, o texto não fala em proporcional", () => {
+test("A2 P2-01 · quando não dá para ser menos, a semana de entrada já vale a meta toda", () => {
   const a = abrirApp(undefined, "?hoje=5");
   r(a, `S.q = Object.assign(novoQ("ob"), {g:1,r:1,x:{}}, {ong:"patas",i:7,disp:[5,6]})`);
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "S.q.i = passos().indexOf('lemb'); desenhar(true)");
-  assert.match(tela(a), /Esta semana já vale a meta cheia, de 2 treinos/);
+  assert.match(tela(a), /Esta semana:<\/b> 2 treinos até domingo\.</);
   assert.doesNotMatch(tela(a), /proporcional/);
 });
 test("A2 P2-02 · na semana de entrada, a sugestão evita dias que já passaram", () => {
   const a = abrirApp(undefined, "?hoje=2");
   r(a, `S.q = Object.assign(novoQ("ob"), {g:2,r:1,x:{pilates:1,natacao:1}}, {ong:"patas",i:7,disp:[1,3,5]})`);
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   assert.equal(r(a, "S.q.semana[1].length"), 0);
   assert.equal(r(a, "S.q.semana[3].length + S.q.semana[5].length"), 5);
 });
 test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mostra recomendados e criar do zero", () => {
   const a = abrirApp(undefined, "?hoje=0");
   r(a, `S.q = Object.assign(novoQ("ob"), {obj:"forca",exp:"mais",g:5,r:0,x:{}}, {ong:"patas",i:7,disp:[0,1,2,3,4]})`);
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "concluirQ(); desenhar(true)");
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify([0,1,2,3,4].map(d => trDoDia('academia', d) || null))")), [null, null, null, null, null]);
   assert.match(tela(a), /data-a="primeiro">Começar</);
@@ -1259,9 +1259,9 @@ test("A3 P3-23 e 24 · pote com centavos e bike parada sem 'min'", () => {
 test("V · cadastro na quarta com o Básico: meta de entrada e só treinos de iniciante", () => {
   const a = abrirApp(undefined, "?hoje=2");
   r(a, `S.q = Object.assign(novoQ("ob"), {g:6,r:1,x:{}}, {obj:"correr",exp:"exp",ong:"patas",plano:"basico",i:7,disp:[0,1,2,3,4,5,6]})`);
-  a.clicar("qMonta");
+  r(a, "montaSemana(S.q)");
   r(a, "S.q.i = passos().indexOf('lemb'); desenhar(true)");
-  assert.match(tela(a), /hoje é quarta-feira, então esta semana vale \d+ treinos até domingo/);
+  assert.match(tela(a), /Esta semana:<\/b> \d+ treinos até domingo/);
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "S.plano"), "basico");
   assert.ok(r(a, "metaSemAtual() < metaSem()"));
@@ -1640,7 +1640,7 @@ test("Dias por mês · o começo avisa que vale por um mês; manter os dias fica
   assert.match(tela(a), /Vale para este mês/);
   assert.doesNotMatch(tela(a), /role="switch"/, "uma pergunta por tela");
   for (const d of [0, 2, 5]) a.clicar("qDisp", { v: String(d) });
-  a.clicar("qMonta"); while (r(a, "!!S.q")) a.clicar("qNext");
+  while (r(a, "!!S.q")) a.clicar("qNext");
   assert.equal(r(a, "S.diasFixos"), false);
   assert.equal(r(a, "S.dispMes"), "11/2026");
   textoLimpo(a);
@@ -1712,7 +1712,7 @@ test("Plano · do começo ao fim só com as sugestões, com texto limpo em cada 
     assert.doesNotMatch(tela(a), /—/, p);
     assert.ok(vistos.length < 20, "o cadastro parou em " + p);
     if (p === "nome") { a.preencher({ f: "qDado", c: "nome" }, "Ana"); a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); }
-    if (p === "lemb" && !r(a, "!!S.q.semana")) { assert.equal(r(a, "S.q.disp.length"), 3); a.clicar("qMonta"); textoLimpo(a, "semana"); }
+    if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 3); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
     if (p === "cria") { a.avancar(6000); r(a, "desenhar()"); assert.match(tela(a), /Tudo pronto/); assert.match(tela(a), /100%/); }
     if (p === "previ") assert.match(tela(a), /Daqui a um ano[^]*Ana, [^]*156[^]*não é promessa/);
     if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
@@ -1814,9 +1814,24 @@ test("Fim de treino · a nota só vai com estrela escolhida e não volta depois"
 });
 
 /* ---------- 22/12/2026: segurar para confirmar, recibo, comparação e marcos ---------- */
+test("Seus dias · tocar num dia refaz a semana na hora; o que a pessoa mudou à mão fica", () => {
+  const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 1, disp: [0, 2, 4] }");
+  const pl = () => JSON.parse(r(a, "JSON.stringify(semPlano(S.q))"));
+  a.clicar("qDisp", { v: "4" }); assert.match(tela(a), /Academia: 2 dias para uma meta de 3/); assert.deepEqual(pl()[4], []);
+  a.clicar("qDisp", { v: "5" }); assert.equal(pl()[5].includes("academia"), true); assert.doesNotMatch(tela(a), /para uma meta de/);
+  const d = [0, 2, 5].find(x => !pl()[x].includes("corrida"));
+  a.clicar("semDia", { i: String(d) }); assert.match(tela(a), /Fechar[^]*data-a="semTog"/);
+  a.clicar("semTog", { d: String(d), v: "corrida" }); assert.equal(pl()[d].includes("corrida"), true);
+  a.clicar("qDisp", { v: "6" }); assert.equal(pl()[d].includes("corrida"), true, "a mudança à mão continua");
+  assert.match(tela(a), /Domingo[^]*Dia livre/);
+  const b = (r(a, "salvar()"), a.recarregar()); assert.equal(r(b, `semPlano(S.q)[${d}].includes("corrida")`), true);
+  for (const x of [0, 2, 5, 6]) a.clicar("qDisp", { v: String(x) });
+  assert.match(tela(a), /Escolha pelo menos um dia/); assert.doesNotMatch(tela(a), /class="sdia"/);
+  a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "time", "voltar sai da tela de uma vez");
+});
 test("Compromisso · toque curto não confirma e só pede para continuar segurando; teclado confirma direto", () => {
-  const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 0, disp: [0, 2, 4] }"); a.clicar("qMonta");
-  assert.match(tela(a), /Segure para se comprometer/);
+  const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 0, disp: [0, 2, 4] }");
+  assert.match(tela(a), /3 treinos por semana, com descanso entre eles/); assert.match(tela(a), /Segure para se comprometer/);
   r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
   assert.match(tela(a), /Continue segurando até encher/); assert.doesNotMatch(tela(a), /com um toque|data-a="qNext"/);
   r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "cria");

@@ -476,6 +476,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **24/12/2026 · Cadastro mais curto:** saíram as telas de idade e de limitação. "Sobre você" pede nome, data de nascimento, altura, peso e sexo. A data é obrigatória e barra menores de 18 sem guardar nada; altura e peso são opcionais e já deixam a meta de calorias pronta. A limitação continua em Perfil, Dados de saúde. "Recuperar rascunho" saiu do cadastro.
 - **24/12/2026 · Só planos mensais:** o anual saiu do app. Nome e preço dos três planos ficam sempre à vista, com o Solidário primeiro, para servir de comparação. As contas do anual nas tabelas abaixo são histórico.
 - **24/12/2026 · Vibração no iPhone:** "Reduzir Movimento" não corta mais a vibração, os pulsos ficaram mais fortes e, em desenvolvimento, o terminal do Expo mostra cada pedido e o erro do iPhone, se houver.
+- **24/12/2026 · Seus dias numa tela só:** "Seus dias" e "Sua semana" viraram uma tela. Os sete dias ficam numa linha e o treino de cada um aparece logo abaixo ao tocar. "Mudar" abre atividades, ordem e alarme do dia. O que foi mudado à mão fica quando outro dia é tocado. A pessoa segura o botão ali mesmo para se comprometer.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

@@ -207,7 +207,9 @@ const AC = {
     S.tela = S.semDe || "inicio"; AC.ir({ v: T.semDestino }); T.semDestino = null;
     dizer(salvar ? "Semana salva" : "Mudanças descartadas");
   },
-  qDisp(d) { const L = S.q.disp, i = +d.v; S.q.diasMexidos = true; S.q.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); desenhar(); },
+  qDisp(d) { const q = S.q, L = q.disp, i = +d.v; q.diasMexidos = true; q.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort();
+    if (T.semDia === i) T.semDia = null;
+    T.segDica = false; montaSemana(q); desenhar(); },
   qAdiarSemana() {
     const q = S.q;
     q.disp = [];
@@ -215,44 +217,10 @@ const AC = {
     T.semDia = null;
     AC.qNext();
   },
-  qMonta() {
-    const q = S.q, revisao = q.revisaoSemana;
-    if (!q.disp.length) {
-      if (q.semana) AC.qDispVolta();
-      dizer("Escolha pelo menos um dia para montar uma sugestão.");
-      return;
-    }
-    const mesmosDias = revisao && revisao.dias.join() === q.disp.join(), mesmasMetas = revisao && revisao.metas === JSON.stringify([q.g, q.r, q.x]);
-    if (revisao?.semAl) q.semAl = copia(revisao.semAl);
-    if (mesmosDias && mesmasMetas) {
-      q.semana = revisao.semana;
-      q.sug = revisao.sug;
-    } else {
-      const ks = semK(q), base = {};
-      DIAS.forEach((_, d) => { base[d] = (revisao?.semana[d] || []).filter(k => ks.includes(k)); });
-      q.semana = semSugere(q, q.disp, base);
-      q.semAl = semCamposAtivos(q, "semAl");
-      q.ordensDesmarcadas = {};
-      q.sug = true;
-    }
-    delete q.revisaoSemana;
-    T.semDia = null; desenhar(true); dizer("Semana montada com as suas metas e os seus dias");
-  },
   /* na semana do cadastro, o toque curto só pede para continuar segurando. Teclado e leitor de tela confirmam direto */
   /* toque curto num botão de segurar: explica e mostra o caminho de um toque. Teclado e leitor de tela (detail 0) confirmam direto */
   segToca(d, e, b) { if (!e || e.detail === 0) return AC[d.ok](d, e, b); const x = b.nextElementSibling; if (x?.hidden) { x.hidden = false; dizer("Continue segurando até encher."); } },
   qSegura(d, e) { if (e && e.detail === 0) return AC.qNext(); if (T.segDica) return; T.segDica = true; desenhar(); },
-  qDispVolta() {
-    const q = S.q;
-    const semana = semPlano(q);
-    if (Object.values(semana).some(dia => dia.length)) {
-      q.revisaoSemana = { dias: q.disp.length ? q.disp.slice() : DIAS.map((_, i) => i).filter(i => semana[i].length),
-        semana: copia(semana), semAl: copia(q.semAl || {}), metas: JSON.stringify([q.g, q.r, q.x]), sug: q.sug };
-    }
-    q.semana = null;
-    desenhar(true);
-  },
-  semLimpa() { const c = semCtx(); delete c.revisaoSemana; limparSemana(c); desenhar(); dizer("Semana em branco"); },
   desfazer() {
     const voltar = T.desf;
     limparDesfazer();
@@ -1486,8 +1454,7 @@ const AC = {
     else if (q.voltarResumo) {
       delete q.voltarResumo;
       return voltarPassoQ(passoResumo());
-    } else if (passos()[q.i] === "lemb" && q.semana) return AC.qDispVolta();
-    else if (q.i) return voltarPassoQ(q.i - 1);
+    } else if (q.i) return voltarPassoQ(q.i - 1);
     else if (q.modo !== "ob") { S.q = null; S.tela = "perfil"; encerrarHistoricoQ(); }
     desenhar(true);
   },
@@ -1507,7 +1474,7 @@ const AC = {
       return voltarPassoQ(passoResumo());
     }
     q.i++;
-    if (passos()[q.i] === "lemb" && !q.semana && !q.diasMexidos) { q.disp = diasSugeridos(qTot(q)); q.diasSug = true; }
+    if (passos()[q.i] === "lemb" && !q.semana && !q.diasMexidos) q.disp = diasSugeridos(qTot(q));
     if (passos()[q.i] === "cria") T.criaT = 0;
     marcarPassoQ(anterior);
     limparAviso();

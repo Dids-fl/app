@@ -31,7 +31,7 @@ function concluirCardio(a, minutos) {
 }
 function novaSemana(a, metas = "{g:1,r:0,x:{bike:1,pilates:1}}") {
   a.rodar('S.q = Object.assign(novoQ("ob"), ' + metas + ', {ong:"patas",i:7,disp:[5,6]})');
-  a.clicar("qMonta");
+  a.rodar("montaSemana(S.q)");
 }
 
 test("Cadastro · menor de idade é bloqueado e pode corrigir a resposta", () => {
@@ -56,12 +56,11 @@ test("Cadastro · conta nova conserva metas e horários escolhidos e começa sem
   igual(a, "pote()", 0);
   igual(a, "emTeste()", true);
 });
-test("Cadastro · reaproveitar os mesmos dias conserva a ordem e os alarmes já editados", () => {
+test("Cadastro · mudar outro dia conserva a ordem e os alarmes já editados", () => {
   const a = novo();
   novaSemana(a, "{g:1,r:1,x:{bike:1,pilates:1}}");
   a.rodar('S.q.semana[6] = ["pilates","corrida"]; S.q.semAl = {6:{pilates:"08:50"}}');
-  a.clicar("qDispVolta");
-  a.clicar("qMonta");
+  a.clicar("qDisp", { v: "0" });
   assert.deepEqual([a.rodar("semPlano(S.q)[6].join()"), a.rodar("alDe(6,'pilates',S.q)")], ["pilates,corrida", "08:50"]);
 });
 test("Cadastro · sugestão usa apenas os dias de disponibilidade escolhidos", () => {
@@ -887,7 +886,7 @@ test("Minha academia · salvamento restaura o detalhe e tolera identificador rem
 test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", () => {
   const a = novo();
   a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{bike:1}}, {ong:"patas",i:7,disp:[0,1,2,3,4,5,6]})');
-  a.clicar("qMonta");
+  a.rodar("montaSemana(S.q)");
   a.rodar("concluirQ(); desenhar(true)");
   igual(a, "metaSem()", 6);
   assert.ok(a.rodar("metaSemAtual()") <= 2 * 3, "a meta desta semana cabe em 2 dias");
@@ -901,10 +900,9 @@ test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", 
 test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
   const a = novo();
   a.rodar('S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5]})');
-  a.clicar("qMonta");
+  a.rodar("montaSemana(S.q)");
   a.rodar("S.q.i = passos().indexOf('lemb'); S.q.semana = semSugere(S.q, S.q.disp.length ? S.q.disp : [5, 6]); desenhar(true)");
-  assert.match(texto(a), /Semana de entrada/);
-  assert.match(texto(a), /A partir de segunda, a meta é de 5 por semana/);
+  assert.match(texto(a), /Esta semana:<\/b> \d+ treinos? até domingo\. Depois, 5 por semana/);
 });
 test("P1-02 · Termos listam o mínimo das sete atividades como as sessões", () => {
   const a = novo();

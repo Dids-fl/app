@@ -35,7 +35,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     // num celular comum, estas perguntas cabem inteiras: nada de rolar por alguns pontos
     if (aparelho === "iPhone 13" && CABEM.includes(h)) assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: ${h} rola sem precisar`);
     if (h === "Crie sua conta") await toca("Agora não");
-    else if (h === "Sua semana") { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => passos()[S.q.i]), "lemb", `${nome}: um toque curto confirmou a semana`); 
+    else if (h === "Seus dias") { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => passos()[S.q.i]), "lemb", `${nome}: um toque curto confirmou a semana`); 
       // segura como uma pessoa: só solta quando a tela muda. Tempo fixo falhava em máquina lenta
       await p.locator("#tela .qrod .btn").hover(); await p.mouse.down();
       await p.waitForFunction(() => passos()[S.q.i] !== "lemb").catch(() => { throw new Error(`${nome}: segurar não confirmou a semana`); }); await p.mouse.up(); }

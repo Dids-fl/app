@@ -255,7 +255,6 @@ function limparSemana(c) {
   c.semana = semVazia();
   c.semAl = null;
   c.ordensDesmarcadas = {};
-  c.sug = false;
 }
 function lacunasSemana(c) {
   const pl = semPlano(c);
@@ -263,8 +262,11 @@ function lacunasSemana(c) {
     .filter(([, dias, meta]) => dias < meta);
 }
 const textoLacunas = lacunas => lacunas.map(([k, dias, meta]) => `${ativCurto(k)}: ${dias} ${dias === 1 ? "dia" : "dias"} para uma meta de ${meta}`).join(" · ") + ".";
+/* o que se muda num dia: atividades, ordem e alarmes */
+const semEdita = (i, c, l) => `<div class="esc" role="group" aria-label="Atividades de ${DIAS_L[i]}">${semK(c).map(k => `<button class="sat" data-a="semTog" data-d="${i}" data-v="${k}" aria-pressed="${l.includes(k)}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>
+        ${l.length ? semOrdem(i, l, c) : ""}`;
 function semEditor(c) {
-  const pl = semPlano(c), ks = semK(c), avisos = lacunasSemana(c);
+  const pl = semPlano(c), avisos = lacunasSemana(c);
   const ds = dispDe(c);
   return `${DIAS.map((_, i) => {
     const aberto = T.semDia === i && ds.includes(i), dia = capD(i);
@@ -272,8 +274,7 @@ function semEditor(c) {
     const marca = i === HOJE_D ? "hoje" : "";
     return `<section class="sdia" aria-label="${dia}${marca ? `, ${marca}` : ""}">
       <button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><span><strong>${dia}${i === HOJE_D ? " · hoje" : ""}</strong><span class="s p2" id="dia-resumo-${i}">${semResumoDia(i, c, pl[i])}</span></span>${I.seta}</button>
-      <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? `<div class="esc" role="group" aria-label="Atividades de ${DIAS_L[i]}">${ks.map(k => `<button class="sat" data-a="semTog" data-d="${i}" data-v="${k}" aria-pressed="${pl[i].includes(k)}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>
-        ${pl[i].length ? semOrdem(i, pl[i], c) : ""}` : ""}</div></section>`;
+      <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? semEdita(i, c, pl[i]) : ""}</div></section>`;
   }).join("")}
     ${avisos.length ? `<p class="s p2 mt2">${I.info}${textoLacunas(avisos)}</p>` : ""}`;
 }
