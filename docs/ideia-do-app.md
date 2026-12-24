@@ -8,7 +8,7 @@ Um app de academia por assinatura em que cada treino verificado libera uma doaç
 
 ## Como funciona
 
-1. O usuário assina um plano (mensal ou anual). Cada plano tem duas partes: uma **fixa**, que fica com o app, e o **pote da ONG**.
+1. O usuário assina um plano mensal. Cada plano tem duas partes: uma **fixa**, que fica com o app, e o **pote da ONG**.
 2. O usuário escolhe uma ONG entre as parceiras.
 3. Na primeira abertura, um **questionário** define as metas semanais: **quantos treinos de academia e quantas corridas por semana**. Não há dias fixos. Qualquer um dos dois tipos pode ficar em zero, mas o total precisa ser de pelo menos 2 por semana. Desde 11/12/2026 não há teto no total; cada atividade vai de 0 a 6. O app calcula o total do mês. Durante a semana, não dá para trocar um treino de academia por uma corrida, nem o contrário. As metas só mudam no mês seguinte (Perfil → metas do próximo mês ou "Refazer questionário"). Dias preferidos são opcionais e servem só para lembretes.
 
@@ -473,6 +473,9 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **23/12/2026 · Vibração no iPhone:** com o `expo-haptics`, o app do celular vibra pela página, que no iPhone não pode vibrar sozinha. A duração do pulso vira força: suave, leve, média e forte, e um sinal de concluído no fim. Vale para todas as vibrações do app, não só para o botão de segurar. O iPhone não vibra no modo Pouca Energia, com a vibração desligada nos ajustes ou com a câmera aberta. Falta sentir num celular de verdade.
 - **23/12/2026 · Semana só segurando:** saiu o "Confirmar com um toque", que aparecia depois de um toque curto. Agora o toque curto só mostra "Continue segurando até encher.". Teclado continua confirmando direto. A exclusão da conta mantém a opção de um toque.
 - **24/12/2026 · Cadastro travado no iPhone:** no app do iPhone, o Continuar de "Seu objetivo" voltava para a mesma tela em toda conta nova. O iOS avisa "carregou" a cada passo do histórico, e a página relia o estado guardado, ainda vazio antes da idade. Agora a aba que já está aberta não relê. O teste do cadastro passou a imitar esse aviso.
+- **24/12/2026 · Cadastro mais curto:** saíram as telas de idade e de limitação. "Sobre você" pede nome, data de nascimento, altura, peso e sexo. A data é obrigatória e barra menores de 18 sem guardar nada; altura e peso são opcionais e já deixam a meta de calorias pronta. A limitação continua em Perfil, Dados de saúde. "Recuperar rascunho" saiu do cadastro.
+- **24/12/2026 · Só planos mensais:** o anual saiu do app. Nome e preço dos três planos ficam sempre à vista, com o Solidário primeiro, para servir de comparação. As contas do anual nas tabelas abaixo são histórico.
+- **24/12/2026 · Vibração no iPhone:** "Reduzir Movimento" não corta mais a vibração, os pulsos ficaram mais fortes e, em desenvolvimento, o terminal do Expo mostra cada pedido e o erro do iPhone, se houver.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

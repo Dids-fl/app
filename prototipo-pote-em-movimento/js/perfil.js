@@ -97,8 +97,7 @@ function avisosCobranca() {
   const dia = iso => dataBr(iso).slice(0, 5);
   if (emTeste()) poe(fimTesteIso(), "Seu teste grátis acaba em 2 dias", S.cancel ? `Em ${dia(fimTesteIso())}. A renovação está cancelada: nada será cobrado.` : `A primeira cobrança é em ${dia(fimTesteIso())}. Para não ser cobrado, cancele antes.`);
   if (S.cancel) { if (!emTeste()) poe(fimPlanoIso(), "Seu plano termina em 2 dias", `O acesso vai até ${dia(fimPlanoIso())}. Nada será cobrado.`); return L; }
-  const passo = S.ciclo === "anual" ? 12 : 1;
-  for (let n = 0; n < (S.ciclo === "anual" ? 1 : 3); n++) { const iso = mesMais(renovaIso(), n * passo); poe(iso, "Seu plano renova em 2 dias", `A próxima cobrança é em ${dia(iso)}. Dá para cancelar antes, no Perfil.`); }
+  for (let n = 0; n < 3; n++) { const iso = mesMais(renovaIso(), n); poe(iso, "Seu plano renova em 2 dias", `A próxima cobrança é em ${dia(iso)}. Dá para cancelar antes, no Perfil.`); }
   return L;
 }
 /* o mesmo aviso dentro do app, no Início */
@@ -453,7 +452,7 @@ function perfil() {
     copia: copiaTela,
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button><button class="er" data-a="excluir">Excluir conta e dados${I.seta}</button></div>
   <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. ${EMPRESA.email ? `Contato de privacidade: ${esc(EMPRESA.email)}` : "Contato de privacidade: a definir antes do lançamento."}</p>`,
-    plano: () => `<h2>${p.nome} ${S.ciclo}</h2><p class="mt">${S.ciclo === "anual" ? `${brl(p.a)} por ano, ${econ(p)}% a menos que o mensal` : `${brl(p.m)} por mês`} · até ${brl(p.pote)} por mês para a ONG</p>
+    plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)} · até ${brl(p.pote)} por mês para a ONG</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
     <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,

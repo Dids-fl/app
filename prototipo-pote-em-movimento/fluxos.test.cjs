@@ -36,13 +36,13 @@ function novaSemana(a, metas = "{g:1,r:0,x:{bike:1,pilates:1}}") {
 
 test("Cadastro · menor de idade é bloqueado e pode corrigir a resposta", () => {
   const a = abrirApp();
-  a.rodar("S.contaIniciada = true; S.q.i = passos().indexOf('idade'); desenhar(true)");
-  a.clicar("qOp", { v: "menor" });
+  a.rodar("S.contaIniciada = true; S.q.i = passos().indexOf('nome'); desenhar(true)");
+  a.preencher({ f: "qDado", c: "nasc" }, "01/01/2015");
   a.clicar("qNext");
   assert.match(texto(a), /para maiores de 18 anos/);
   igual(a, "localStorage.getItem(KEY)", null);
   a.clicar("qNext");
-  igual(a, "S.q.idade", null);
+  igual(a, "S.q.nasc", ""); igual(a, "passos()[S.q.i]", "nome");
 });
 test("Cadastro · conta nova conserva metas e horários escolhidos e começa sem histórico", () => {
   const a = abrirApp();
@@ -748,36 +748,24 @@ test("Demonstração · abrir e sair preserva ficha pessoal e separa o inventár
   igual(questionario, 'chaveNoModo("pote-academia")', "pote-academia-demo-cadastro");
 });
 
-test("Cadastro · recusar apaga a escolha temporária, inclusive após recarregar", () => {
-  let a = abrirApp();
-  a.rodar("S.contaIniciada = true; S.q.i = passos().indexOf('lim')");
-  a.clicar("qLim", { v: "ombro" });
-  igual(a, "S.q.lim.join()", "ombro");
-  igual(a, "JSON.parse(localStorage.getItem(KEY)).q.lim.length", 0);
+test("Cadastro · conta antiga do anual passa para o mensal", () => {
+  let a = novo("S.plano = 'pro'; S.troca = { plano: 'pro', ciclo: 'anual' }"); a.rodar("S.ciclo = 'anual'; salvar()");
   a = a.recarregar();
-  igual(a, "S.q.lim.length", 0);
-  a.clicar("qLim", { v: "joelho" });
-  a.clicar("qLimOk", { v: "0" });
-  a.clicar("qBack");
-  igual(a.recarregar(), "S.q.lim.length", 0);
+  igual(a, "S.ciclo", undefined); igual(a, "S.troca", null); igual(a, "precoPlano(P())", a.rodar("brl(29.9)") + " por mês");
 });
 
-test("Cadastro · saneia rascunho antigo e mantém apenas a escolha autorizada", () => {
+test("Cadastro · rascunho antigo perde a limitação e volta à tela dos dados", () => {
   let a = abrirApp();
-  a.rodar('S.q.i = 4; delete S.q.v; S.q.lim = ["lombar"]; localStorage.setItem(KEY, JSON.stringify(S));');
+  a.rodar('S.contaIniciada = true; S.q.i = 5; S.q.v = 4; S.q.idade = "maior"; S.q.lim = ["lombar"]; localStorage.setItem(KEY, JSON.stringify(S));');
   a = a.recarregar();
-  igual(a, "JSON.parse(localStorage.getItem(KEY)).q.lim.length", 0);
-  a.clicar("qLim", { v: "joelho" });
-  a.clicar("qLimOk", { v: "1" });
-  igual(a.recarregar(), "S.q.lim.join()", "joelho");
+  igual(a, "passos()[S.q.i]", "nome"); igual(a, "S.q.lim", undefined); igual(a, "S.q.idade", undefined);
 });
 
-test("Cadastro · preço recorrente acompanha plano e ciclo no rodapé do teste", () => {
+test("Cadastro · preço recorrente acompanha o plano no rodapé do teste", () => {
   const a = abrirApp();
   a.rodar("S.q.i = passos().indexOf('planos')");
   a.clicar("plSel", { v: "basico" });
-  a.clicar("ciclo", { v: "anual" });
-  assert.match(texto(a), /7 dias grátis, depois R\$ 199,00 por ano/);
+  assert.match(texto(a), /7 dias grátis, depois R\$ 19,90 por mês/);
   assert.match(texto(a), /Começar o teste grátis/);
 });
 
@@ -805,7 +793,7 @@ test("Minha academia · uma análise que falha preserva a foto ao retomar manual
 });
 
 test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive na troca agendada", () => {
-  const a = novo('S.plano = "basico"; S.troca = {plano:"solidario",ciclo:"anual"}; S.prox = {g:2,r:1,x:todas6()};');
+  const a = novo('S.plano = "basico"; S.troca = {plano:"solidario"}; S.prox = {g:2,r:1,x:todas6()};');
   a.rodar("for (const k in S.prox.x) S.prox.x[k] = 1; T.ps = 'metas'");
   a.clicar("planos");
   render(a, 'plDuvidas()', /com 8 por semana \(32 no mês\), cada treino separa até R\$ 0,63/);
@@ -818,9 +806,8 @@ test("Planos · confirmação inclui preço, vigência e simulação", () => {
   const a = novo();
   a.clicar("planos");
   a.clicar("plSel", { v: "basico" });
-  a.clicar("ciclo", { v: "anual" });
   a.clicar("plTroca");
-  assert.match(modal(a), /por ano.*na renovação, em 14 de dezembro/);
+  assert.match(modal(a), /19,90 por mês.*na renovação, em 14 de dezembro/);
   a.clicar("plDuv"); assert.match(modal(a), /Versão de teste: nada é cobrado/);
   a.clicar("cancelar");
   assert.match(modal(a), /o pote para de encher/);
@@ -863,15 +850,13 @@ test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste
   const a = novo('S.plano = "solidario"; S.tela = "perfil"; S.testeAte = Date.now() + 100000;');
   a.clicar("planos");
   a.clicar("plSel", { v: "pro" });
-  a.clicar("ciclo", { v: "anual" });
   a.clicar("plTrocaOk");
   render(a, "perfil()", /Troca para Pro agendada/);
   a.clicar("planos");
   a.clicar("plSel", { v: "solidario" });
-  a.clicar("ciclo", { v: "mensal" });
   assert.match(texto(a), /data-a="plCancelaTroca"[^>]*>Manter o Solidário/);
   a.clicar("plCancelaTroca");
-  assert.match(modal(a), /Manter o Solidário mensal/);
+  assert.match(modal(a), /Manter o Solidário\?/);
   a.clicar("fechar");
   igual(a, "S.troca.plano", "pro");
   a.clicar("plCancelaTroca");
@@ -880,7 +865,6 @@ test("Planos · manter o plano atual confirma e cancela uma troca mesmo no teste
   igual(recarregado, "S.troca", null);
   recarregado.clicar("planos");
   igual(recarregado, "S.planoSel", "solidario");
-  igual(recarregado, "S.cicloSel", "mensal");
 });
 
 
@@ -929,9 +913,8 @@ test("P1-02 · Termos listam o mínimo das sete atividades como as sessões", ()
   assert.match(t, /1 km/); assert.match(t, /3 km na rua ou 20 min na bike parada/); assert.match(t, /500 m/); assert.match(t, /20 min ou mais de aula/);
   assert.match(t, new RegExp(a.rodar("Math.ceil(tMinDe('academia') / 60)") + " min"));
 });
-test("P1-03 · troca de plano no teste grátis aponta o fim do teste e o anual renova em 12 meses", () => {
-  const a = novo("S.testeAte = Date.now() + 7 * 86400000; S.ciclo = 'anual'");
-  igual(a, "renova()", "21 de novembro de 2027");
+test("P1-03 · troca de plano no teste grátis aponta o fim do teste", () => {
+  const a = novo("S.testeAte = Date.now() + 7 * 86400000");
   a.clicar("planos");
   a.clicar("plSel", { v: "basico" });
   a.clicar("plTroca");
@@ -939,8 +922,6 @@ test("P1-03 · troca de plano no teste grátis aponta o fim do teste e o anual r
   assert.doesNotMatch(modal(a), /14\/12\/2026/);
   const b = novo("S.testeAte = Date.now() + 7 * 86400000");
   igual(b, "renova()", "21 de dezembro");
-  const c = novo("S.ciclo = 'anual'");
-  igual(c, "renova()", "14 de novembro de 2027");
 });
 test("P1-04 · registrar treino feito em até 3 toques conta na meta sem mexer no pote", () => {
   const a = novo();
@@ -1905,7 +1886,7 @@ test("Calorias · prato da versão anterior fica nos registros e vai na exporta�
   assert.match(texto(a), /Almoço<\/b><span class="p2">209 kcal<\/span>/);
   assert.equal(a.rodar("[7, 12, 16, 20].map(h => refAgora(h)).join()"), "cafe,almoco,lanche,jantar");
   assert.equal(a.rodar("JSON.stringify(dadosLegiveis().calorias.dias[diaLocal()])"), JSON.stringify([{ refeicao: "Almoço", alimentos: [{ nome: "arroz branco", gramas: 165, kcal: 209 }] }]));
-  assert.match(a.rodar("JSON.stringify(DOCS.priv)"), /peso, altura, idade e sexo/);
+  assert.match(a.rodar("JSON.stringify(DOCS.priv)"), /data de nascimento[^]*altura, peso e sexo/);
   a.rodar("S.pratoSemKcal = true; desenhar(true)");
   a.clicar("ir", { v: "calorias" });
   assert.doesNotMatch(texto(a), /kcal/);
@@ -2801,7 +2782,7 @@ test("Calendário · treino que passa da meia-noite conta no dia em que começou
 });
 
 test("Calendário · teste grátis, renovação, troca e cancelamento seguem as datas", () => {
-  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.testeAte = Date.now() + 7 * 86400000; S.troca = { plano: 'basico', ciclo: 'mensal' }");
+  let [a, ap] = contaEm(meioDia(2026, 12, 1), "S.testeAte = Date.now() + 7 * 86400000; S.troca = { plano: 'basico' }");
   igual(a, "fimTeste()", "8 de dezembro"); igual(a, "renova()", "8 de janeiro de 2027");
   a = vaiPara(ap, meioDia(2026, 12, 7)); igual(a, "S.plano", "pro"); igual(a, "fimTeste()", "8 de dezembro");
   a = vaiPara(ap, meioDia(2026, 12, 9)); igual(a, "emTeste()", false); igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "8 de janeiro de 2027");
@@ -2882,9 +2863,9 @@ test("Cancelamento · reativar confirma o preço, renova a partir de hoje e o po
   a = vaiPara(ap, meioDia(2027, 1, 6)); treinar(a); igual(a, "lancs().length", 1); assert.ok(a.rodar("pote()") > 0);
 });
 test("Cancelamento · troca agendada entra ao reativar, e escolher outro plano também reativa", () => {
-  let [a, ap] = cancelada("S.troca = { plano: 'basico', ciclo: 'mensal' };");
+  let [a, ap] = cancelada("S.troca = { plano: 'basico' };");
   a = vaiPara(ap, meioDia(2027, 1, 5)); igual(a, "S.plano", "pro");
-  a.clicar("reativar"); assert.match(modal(a), /Básico mensal[^]*19,90/); a.clicar("reativarOk");
+  a.clicar("reativar"); assert.match(modal(a), /Básico[^]*19,90/); a.clicar("reativarOk");
   igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "5 de fevereiro");
   [a, ap] = cancelada(); a = vaiPara(ap, meioDia(2027, 1, 5));
   a.clicar("planos"); a.clicar("plSel", { v: "solidario" }); a.clicar("plTroca"); assert.match(modal(a), /39,90[^]*a partir de hoje/);

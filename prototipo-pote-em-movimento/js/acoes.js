@@ -215,12 +215,6 @@ const AC = {
     T.semDia = null;
     AC.qNext();
   },
-  qRecuperaSemana() {
-    const q = S.q;
-    if (!q.revisaoSemana) return;
-    q.disp = q.revisaoSemana.dias.slice();
-    AC.qMonta();
-  },
   qMonta() {
     const q = S.q, revisao = q.revisaoSemana;
     if (!q.disp.length) {
@@ -686,33 +680,32 @@ const AC = {
   },
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
-  planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.cicloSel = S.troca ? S.troca.ciclo : S.ciclo; S.tela = "planos"; desenhar(true); },
+  planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.tela = "planos"; desenhar(true); },
   plSel(d) { T.plDe = S.q ? S.q.plano : S.planoSel; if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
-  ciclo(d) { if (S.q) S.q.ciclo = d.v; else S.cicloSel = d.v; desenhar(); },
   plDuv() { abrir("Dúvidas", plDuvidas()); },
   plTroca() {
-    const x = PLANOS[S.planoSel], ciclo = S.cicloSel;
-    if (semAcesso()) return confirmar(`Voltar com o ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos.`, "plTrocaOk", "Reativar");
-    if (sobe(S.planoSel)) return confirmar(`Mudar para ${x.nome} ${ciclo} agora?`, `Os recursos do ${x.nome} liberam na hora. ${emTeste() ? `O teste grátis continua até ${fimTeste()}; depois, <b>${precoPlano(x, ciclo)}</b>.` : `<b>${precoPlano(x, ciclo)}</b>, com a diferença deste mês cobrada na loja.`} O pote de ${MES_N} fica igual.`, "plTrocaOk", "Mudar agora");
-    confirmar(`Trocar para ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b> ${emTeste() ? `a partir do fim do teste grátis, em ${fimTeste()}` : `na renovação, em ${renova()}`}. Até lá, continua o ${P().nome}. O pote de ${MES_N} fica igual.`, "plTrocaOk", "Confirmar troca");
+    const x = PLANOS[S.planoSel];
+    if (semAcesso()) return confirmar(`Voltar com o ${x.nome}?`, `<b>${precoPlano(x)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos.`, "plTrocaOk", "Reativar");
+    if (sobe(S.planoSel)) return confirmar(`Mudar para ${x.nome} agora?`, `Os recursos do ${x.nome} liberam na hora. ${emTeste() ? `O teste grátis continua até ${fimTeste()}; depois, <b>${precoPlano(x)}</b>.` : `<b>${precoPlano(x)}</b>, com a diferença deste mês cobrada na loja.`} O pote de ${MES_N} fica igual.`, "plTrocaOk", "Mudar agora");
+    confirmar(`Trocar para ${x.nome}?`, `<b>${precoPlano(x)}</b> ${emTeste() ? `a partir do fim do teste grátis, em ${fimTeste()}` : `na renovação, em ${renova()}`}. Até lá, continua o ${P().nome}. O pote de ${MES_N} fica igual.`, "plTrocaOk", "Confirmar troca");
   },
   plCancelaTroca() {
     if (!S.troca) return;
-    confirmar(`Manter o ${P().nome} ${S.ciclo}?`, "A troca agendada será cancelada e o plano atual será mantido.", "plCancelaTrocaOk", "Cancelar troca agendada");
+    confirmar(`Manter o ${P().nome}?`, "A troca agendada será cancelada e o plano atual será mantido.", "plCancelaTrocaOk", "Cancelar troca agendada");
   },
   plCancelaTrocaOk() {
     if (!S.troca) return fechaE();
     fechaE();
-    S.troca = S.planoSel = S.cicloSel = null;
+    S.troca = S.planoSel = null;
     if (S.tela === "planos") S.tela = planosOrigem();
     desenhar(true);
     dizer("Troca agendada cancelada. Plano atual mantido.");
   },
   plTrocaOk() {
-    if (semAcesso()) { S.troca = { plano: S.planoSel, ciclo: S.cicloSel }; S.tela = planosOrigem(); return AC.reativarOk(); }
+    if (semAcesso()) { S.troca = { plano: S.planoSel }; S.tela = planosOrigem(); return AC.reativarOk(); }
     fechaE();
-    if (sobe(S.planoSel)) { fixarLancamentos(); S.plano = S.planoSel; S.ciclo = S.cicloSel; S.troca = null; S.tela = planosOrigem(); desenhar(true); dizer(`Agora você está no ${P().nome}. Os recursos novos já estão liberados.`); return; }
-    S.troca = S.planoSel === S.plano && S.cicloSel === S.ciclo ? null : { plano: S.planoSel, ciclo: S.cicloSel }; S.tela = planosOrigem(); desenhar(true); dizer("Troca agendada");
+    if (sobe(S.planoSel)) { fixarLancamentos(); S.plano = S.planoSel; S.troca = null; S.tela = planosOrigem(); desenhar(true); dizer(`Agora você está no ${P().nome}. Os recursos novos já estão liberados.`); return; }
+    S.troca = S.planoSel === S.plano ? null : { plano: S.planoSel }; S.tela = planosOrigem(); desenhar(true); dizer("Troca agendada");
   },
   restaurar() { abrir("Restaurar compra", `<p class="mt">Nenhuma compra para restaurar: esta versão não faz cobranças.</p>${FECHAR}`); },
   /* tudo o que ainda é de mentira, num lugar só */
@@ -724,13 +717,13 @@ const AC = {
   cancelOk() { fechaE(); S.cancel = true; desenhar(); dizer("Renovação cancelada"); },
   reativar() {
     if (!semAcesso()) return AC.reativarOk();
-    const x = PLANOS[S.troca?.plano || S.plano], ciclo = S.troca?.ciclo || S.ciclo;
-    confirmar(`Voltar com o ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos.`, "reativarOk", "Reativar");
+    const x = PLANOS[S.troca?.plano || S.plano];
+    confirmar(`Voltar com o ${x.nome}?`, `<b>${precoPlano(x)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos.`, "reativarOk", "Reativar");
   },
   reativarOk() {
     const voltou = semAcesso(); fechaE();
     /* acesso já encerrado: o período pago recomeça hoje, já com a troca de plano que estava agendada */
-    if (voltou) { if (S.troca) { fixarLancamentos(); S.plano = S.troca.plano; S.ciclo = S.troca.ciclo; S.troca = null; } S.pagoDe = DATA_TREINO_ISO; }
+    if (voltou) { if (S.troca) { fixarLancamentos(); S.plano = S.troca.plano; S.troca = null; } S.pagoDe = DATA_TREINO_ISO; }
     S.cancelAte = null; S.cancel = false; desenhar(voltou); dizer(voltou ? "Plano reativado. O pote volta a encher." : "Renovação reativada");
   },
   metaAtual(d) {
@@ -1471,30 +1464,11 @@ const AC = {
   nomeOk() { S.nome = String(dlg.querySelector("#nomeT")?.value || "").trim().slice(0, 40); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
   /* questionário */
   qOp(d) { const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
-  /* dado de saúde: a autorização vem numa pergunta só dela */
-  qLimPede() {
-    const q = S.q; if (!q.lim.length && !(q.limOutra || "").trim()) return AC.qLimOk({ v: "0" });
-    abrir("Guardar esse dado de saúde?", `<p class="mt2">Guardamos <b>${esc(limTx(q))}</b> só neste aparelho, para avisar antes dos exercícios. Dá para apagar no Perfil.</p><button class="btn mt2" data-a="qLimOk" data-v="1">Autorizar</button><button class="btn b2" data-a="qLimOk" data-v="0">Continuar sem guardar</button>`);
-  },
   qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
     if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
-  qLim(d) {
-    const L = S.q.lim;
-    S.q.lim = L.includes(d.v) ? L.filter(x => x !== d.v) : L.concat(d.v);
-    S.q.limOk = false;
-    desenhar();
-  },
-  qLimOk(d) {
-    if (dlg.open) fechaE(); S.q.limOk = d.v === "1";
-    const outra = (S.q.limOutra || "").trim();
-    if (S.q.limOk && outra && !S.q.lim.includes(outra)) S.q.lim = S.q.lim.concat(outra);
-    delete S.q.limOutra;
-    if (!S.q.limOk) S.q.lim = [];
-    AC.qNext();
-  },
-  qLimOutra() { const q = S.q; if (q.limOutra === undefined) q.limOutra = ""; else delete q.limOutra; q.limOk = false; desenhar(); if (q.limOutra !== undefined) $("#qlimo")?.focus(); },
+  qSexo(d) { S.q.sexo = d.v; desenhar(); },
   qOng(d) { S.q.ong = d.v; vibrar(12); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
@@ -1519,10 +1493,13 @@ const AC = {
   },
   qNext() {
     const q = S.q, st = passos()[q.i];
-    if (BLOQ) { BLOQ = false; q.idade = null; return desenhar(true); }
-    if (st === "idade" && q.idade === "menor") { BLOQ = true; S.q = novoQ("ob"); q.idade = null; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
-    if (st === "idade" && q.idade === "maior") S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
-    if (st === "lim" && !q.lim.length) q.limOk = false;
+    if (BLOQ) { BLOQ = false; return desenhar(true); }
+    if (st === "nome") {
+      const d = qDadosLer(q); T.qErro = d.erro || null;
+      if (d.erro) { desenhar(); $("#" + d.erro[0])?.focus(); return; }
+      if (anosDe(d.nasc) < 18) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
+      S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
+    }
     if (q.i >= passos().length - 1) { concluirQ(); encerrarHistoricoQ(); return desenhar(true); }
     const anterior = q.i;
     if (q.voltarResumo && st === (q.voltarResumo === true ? "time" : q.voltarResumo)) {

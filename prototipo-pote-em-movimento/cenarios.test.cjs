@@ -98,9 +98,9 @@ test("Entrada · persistência: recarregar mantém a semana de entrada", () => {
 });
 
 /* ---------- plano e renovação ---------- */
-for (const [estado, ciclo, data] of [["teste", "mensal", "21 de dezembro"], ["teste", "anual", "21 de novembro de 2027"], ["pago", "mensal", "14 de dezembro"], ["pago", "anual", "14 de novembro de 2027"]]) {
-  test(`Planos · ${estado} ${ciclo} renova em ${data} e os textos concordam`, () => {
-    const a = novo(`S.ciclo = '${ciclo}'; ${estado === "teste" ? "S.testeAte = Date.now() + 7 * 86400000;" : ""}`);
+for (const [estado, data] of [["teste", "21 de dezembro"], ["pago", "14 de dezembro"]]) {
+  test(`Planos · ${estado} renova em ${data} e os textos concordam`, () => {
+    const a = novo(estado === "teste" ? "S.testeAte = Date.now() + 7 * 86400000;" : "");
     assert.equal(r(a, "renova()"), data);
     a.clicar("ir", { v: "perfil" });
     textoLimpo(a);
@@ -326,7 +326,7 @@ test("Termos · regra de registro depois e mínimos aparecem no Perfil", () => {
   textoLimpo(a);
 });
 test("Telas · as cinco abas renderizam sem texto quebrado em vários estados", () => {
-  const estados = ["", "S.testeAte = Date.now() + 86400000", "S.pausa = 'semana'", "S.plano = 'basico'", "S.ciclo = 'anual'", "S.entrada = { dias: 2 }", "S.mods = {}; S.metasAtuais = { g: 0, r: 1 }"];
+  const estados = ["", "S.testeAte = Date.now() + 86400000", "S.pausa = 'semana'", "S.plano = 'basico'", "S.entrada = { dias: 2 }", "S.mods = {}; S.metasAtuais = { g: 0, r: 1 }"];
   for (const e of estados) {
     const a = novo(e);
     for (const aba of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.clicar("ir", { v: aba }); textoLimpo(a, `${e} ${aba}`); regras(a, e); }
@@ -552,7 +552,7 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   const a = abrirApp();
   r(a, "S.q = novoQ('ob'); S.contaIniciada = true");
   assert.equal(r(a, "passos().includes('lemb')"), true);
-  assert.equal(r(a, "passos().join()"), "obj,idade,nome,exp,metas,lim,time,lemb,cria,previ,planos,conta");
+  assert.equal(r(a, "passos().join()"), "obj,nome,exp,metas,time,lemb,cria,previ,planos,conta");
   r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().indexOf("lemb") }); desenhar(true)`);
   assert.match(tela(a), /<h1 tabindex="-1">Seus dias</);
   assert.match(tela(a), /Só contam os treinos feitos nesses dias/);
@@ -758,15 +758,11 @@ test("P3-02 · sem jargão de protótipo na 1ª tela e no cartão Hoje", () => {
   assert.doesNotMatch(r(b, "hojeCard()"), /cenário/);
   for (const v of ["impacto", "perfil", "progresso"]) { b.clicar("ir", { v }); assert.doesNotMatch(tela(b), /simulad|cenário/, v); }
 });
-test("P3-03 · limitação Outra, descrita pela pessoa", () => {
+test("Cadastro · não pergunta mais idade em faixas nem limitação, e a limitação segue no Perfil", () => {
   const a = abrirApp();
-  passo(a, "lim");
-  a.clicar("qLimOutra");
-  assert.match(tela(a), /Qual limitação\?/);
-  a.preencher({ f: "qLimOutra" }, "punho");
-  a.clicar("qLimOk", { v: "1" });
-  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.q.lim)")), ["punho"]);
-  assert.equal(r(a, "S.q.limOutra"), undefined);
+  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,metas,time,lemb,cria,previ,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
+  const b = novo("S.saude = { lim: ['joelho'], em: '01/11/2026' }"); r(b, "AC.refazer(); S.q.i = passos().length - 1; AC.qNext()");
+  assert.equal(r(b, "S.q"), null); assert.equal(r(b, "S.saude.em"), "01/11/2026", "refazer o plano não mexe na limitação guardada");
 });
 test("P3-04 · o alarme é um interruptor nas duas telas", () => {
   const a = novo();
@@ -875,9 +871,10 @@ test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
   a.clicar("ir", { v: "impacto" });
   assert.equal(r(a, "S.ultimoTreino"), null);
 });
-test("P3-21 · o anual mostra a economia", () => {
+test("Planos · só mensais, com o preço dos três sempre à vista", () => {
   const a = novo();
-  assert.match(r(a, "planosHtml('perfil')"), /Mensal<\/span><b>R\$ 29,90<[^]*Anual −17%<\/span><b>R\$ 299,00</);
+  for (const p of ["basico", "pro", "solidario"]) { r(a, `S.planoSel = "${p}"`); const t = r(a, "planosHtml('perfil')");
+    assert.match(t, /Solidário<\/span><b>R\$ 39,90<[^]*Pro<\/span><b>R\$ 29,90<[^]*Básico<\/span><b>R\$ 19,90</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
 });
 test("P3-22 · a ONG já vem com uma sugestão, e dá para trocar", () => {
   const a = abrirApp();
@@ -996,11 +993,11 @@ test("Progresso · mostra as últimas quatro semanas, com a atual", () => {
 
 /* ---------- auditoria 2: P1 e P2 ---------- */
 test("A2 P1-01 · com troca agendada no teste, o aviso de cobrança mostra o plano novo", () => {
-  const a = novo("S.testeAte = Date.now() + 5 * 86400000; S.plano = 'pro'; S.ciclo = 'mensal'; S.troca = { plano: 'basico', ciclo: 'mensal' }");
+  const a = novo("S.testeAte = Date.now() + 5 * 86400000; S.plano = 'pro'; S.troca = { plano: 'basico' }");
   assert.doesNotMatch(tela(a), /primeira cobrança/);
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /primeira cobrança, de R\$ 19,90 por mês, do Básico mensal/);
+  assert.match(tela(a), /primeira cobrança, de R\$ 19,90 por mês, do Básico/);
   assert.doesNotMatch(tela(a), /primeira cobrança, de R\$ 29,90/);
   textoLimpo(a);
 });
@@ -1120,11 +1117,10 @@ test("A3 P3-16 · busca de aparelhos com '1 exercício'", () => {
   assert.match(r(a, "acCat()"), /· 1 exercício</);
   assert.doesNotMatch(r(a, "acCat()"), /· 1 exercícios/);
 });
-test("A3 P3-06 · preço anual com centavos em toda parte", () => {
-  const a = novo("S.ciclo = 'anual'");
+test("A3 P3-06 · preço do plano com centavos em toda parte", () => {
+  const a = novo();
   r(a, "S.tela = 'perfil'; desenhar(true)"); a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a) + modal(a), /R\$ \d+,\d\d por ano/);
-  assert.doesNotMatch(tela(a) + modal(a), /R\$ \d+ por ano/);
+  assert.match(tela(a), /R\$ \d+,\d\d por mês/); assert.doesNotMatch(tela(a) + modal(a), /por ano|anual/);
 });
 const NIVEL_DO = a => r(a, "[...NIVEL_INTER].join('|')");
 test("A3 P3-08 · um nome só para cada treino de corrida", () => {
@@ -1215,10 +1211,10 @@ test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com qua
 test("Plano · começa sem conta e retoma do mesmo passo", () => {
   const a = abrirApp();
   a.clicar("qOp", { v: "correr" }); a.clicar("qNext");
-  a.clicar("qOp", { v: "maior" }); a.clicar("qNext");
-  assert.match(tela(a), /Como podemos te chamar/);
+  a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); a.clicar("qNext"); r(a, "salvar()");
+  assert.match(tela(a), /Seu ponto de partida/);
   const b = a.recarregar();
-  assert.match(tela(b), /Como podemos te chamar/);
+  assert.match(tela(b), /Seu ponto de partida/);
   assert.equal(r(b, "S.q.obj"), "correr", "o objetivo continua");
   const existente = novo();
   r(existente, "salvar()");
@@ -1284,7 +1280,7 @@ test("V · trocar de plano com a pausa ligada mantém a pausa e mostra o preço 
   assert.equal(r(a, "S.troca.plano"), "basico");
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /R\$ 19,90 por mês, do Básico mensal/);
+  assert.match(tela(a), /R\$ 19,90 por mês, do Básico/);
   regras(a);
 });
 test("V · natação: ritmo impossível continua impossível depois de trocar a piscina", () => {
@@ -1509,7 +1505,6 @@ test("Planos · upgrade libera recursos agora e cobrança continua no fim do tes
   a.clicar("ir", { v: "perfil" });
   a.clicar("psAbre", { v: "plano" });
   a.clicar("planos");
-  a.clicar("ciclo", { v: "anual" });
   a.clicar("plSel", { v: "solidario" });
   assert.match(tela(a), /Libera na hora\. Grátis até/);
   assert.doesNotMatch(tela(a), /Vale a partir de/);
@@ -1658,11 +1653,9 @@ test("Plano · barra a partir de 20% e nada guardado antes de a pessoa dizer que
   assert.match(tela(a), /Seu objetivo/);
   assert.match(tela(a), /aria-valuenow="20"/);
   a.clicar("qOp", { v: "forca" });
-  a.clicar("qNext"); assert.match(tela(a), /data-a="qNext" disabled/, "a idade é declaração da pessoa: não vem marcada");
-  a.clicar("qOp", { v: "maior" });
+  a.clicar("qNext"); a.preencher({ f: "qDado", c: "nome" }, "Ana Paula"); a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995");
   assert.equal(r(a, "localStorage.getItem(KEY)"), null);
-  a.clicar("qNext");
-  a.preencher({ f: "qNome" }, "Ana Paula");
+  a.clicar("qNext"); r(a, "salvar()");
   assert.equal(r(a.recarregar(), "S.q.nome"), "Ana Paula");
 });
 test("Plano · cada atividade tem o seu contador, e o total aparece embaixo", () => {
@@ -1676,31 +1669,56 @@ test("Plano · cada atividade tem o seu contador, e o total aparece embaixo", ()
   noPasso(a, "metas", '{ g: 2, r: 0, x: {}, semana: {} }'); a.clicar("qMeta", { k: "g", v: "1" }); assert.equal(r(a, "S.q.semana"), null, "a semana é montada de novo");
 });
 test("Plano · quem parou em O que treinar ou Vezes por semana volta na lista de metas", () => {
-  for (const [i, p] of [[3, "exp"], [4, "metas"], [5, "metas"], [6, "lim"], [11, "planos"], [12, "conta"]]) {
-    const a = abrirApp(); r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.v = 3; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 4);
+  for (const [i, p] of [[3, "exp"], [4, "metas"], [5, "metas"], [6, "time"], [11, "planos"], [12, "conta"]]) {
+    const a = abrirApp(); r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; S.q.v = 3; salvar()`);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 5);
   }
 });
-test("Plano · a autorização de saúde vem numa pergunta separada", () => {
-  const a = abrirApp(); noPasso(a, "lim"); a.clicar("qLim", { v: "joelho" });
-  assert.doesNotMatch(tela(a), /Autorizar/); a.clicar("qLimPede");
-  assert.match(modal(a), /Guardar esse dado de saúde\?[^]*joelho[^]*Autorizar[^]*Continuar sem guardar/);
-  a.clicar("qLimOk", { v: "0" }); assert.equal(r(a, "S.q.lim.length"), 0); assert.equal(r(a, "passos()[S.q.i]"), "time");
+test("Sobre você · data obrigatória, altura e peso opcionais, e erro no campo certo", () => {
+  const a = abrirApp(), poe = (c, v) => a.preencher({ f: "qDado", c }, v), passoAtual = () => r(a, "passos()[S.q.i]");
+  a.clicar("qNext"); assert.equal(passoAtual(), "nome");
+  for (const c of ["nome", "nasc", "altura", "peso"]) assert.match(tela(a), new RegExp(`id="q${c}"`));
+  assert.match(tela(a), /Feminino[^]*Masculino[^]*Não dizer/);
+  for (const [n, erro] of [["", /Digite sua data/], ["31/02/1990", /Digite sua data/], ["01/01/2090", /Digite sua data/], ["01/01/1890", /Digite sua data/]]) { poe("nasc", n); a.clicar("qNext"); assert.equal(passoAtual(), "nome", n); assert.match(tela(a), erro); }
+  assert.match(tela(a), /id="qnasc"[^>]*aria-invalid="true"/);
+  poe("nasc", "25/03/1995"); poe("altura", "90"); a.clicar("qNext"); assert.match(tela(a), /Altura entre 120 e 230/);
+  poe("altura", "1,75"); poe("peso", "7"); a.clicar("qNext"); assert.match(tela(a), /Peso entre 30 e 300/);
+  assert.equal(r(a, "localStorage.getItem(KEY)"), null, "nada fica guardado antes de confirmar os 18 anos");
+  poe("peso", "72,5"); a.clicar("qSexo", { v: "f" }); a.clicar("qNext"); assert.equal(passoAtual(), "exp");
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-03-25", altura: 175, peso: 72.5, sexo: "f" });
+  const b = abrirApp(); b.clicar("qNext"); b.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); b.clicar("qNext"); assert.equal(r(b, "passos()[S.q.i]"), "exp", "só a data já basta");
+});
+test("Sobre você · menor de 18 é barrado sem guardar nada e pode corrigir a data", () => {
+  const a = abrirApp(); a.clicar("qNext"); const fez18 = r(a, "dataBr((+DATA_TREINO_ISO.slice(0, 4) - 18) + DATA_TREINO_ISO.slice(4))"), amanha = r(a, "dataBr((+DATA_TREINO_ISO.slice(0, 4) - 18) + isoMais(DATA_TREINO_ISO, 1).slice(4))");
+  a.preencher({ f: "qDado", c: "peso" }, "60"); a.preencher({ f: "qDado", c: "nasc" }, amanha); a.clicar("qNext");
+  assert.match(tela(a), /Só para adultos/); assert.equal(r(a, "localStorage.getItem(KEY)"), null); assert.equal(r(a, "S.q.peso + S.q.nasc"), "");
+  a.clicar("qNext"); assert.match(tela(a), /Sobre você/); a.preencher({ f: "qDado", c: "nasc" }, fez18); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "exp", "quem faz 18 hoje entra");
+});
+test("Sobre você · a data ganha as barras sozinha e dá para apagar", () => {
+  const a = abrirApp(); let v = ""; for (const n of "25031995") v = r(a, `mascaraData(${JSON.stringify(v + n)}, ${JSON.stringify(v)})`);
+  assert.equal(v, "25/03/1995"); while (v) { const antes = v; v = r(a, `mascaraData(${JSON.stringify(v.slice(0, -1))}, ${JSON.stringify(v)})`); assert.ok(v.length < antes.length, antes); }
+});
+test("Sobre você · a meta de calorias nasce pronta, e sem altura ou peso fica para depois", () => {
+  const fim = extra => { const a = abrirApp(); noPasso(a, "planos", `{ obj: "gordura", ${extra} disp: [0, 2, 4] }`); r(a, "S.q.semana = semSugere(S.q, S.q.disp); concluirQ(); desenhar(true); salvar()"); return a.recarregar(); };
+  const a = fim('nasc: "25/03/1995", altura: "175", peso: "72,5", sexo: "f",');
+  const p = JSON.parse(r(a, "JSON.stringify(S.cal.perfil)")); assert.equal(p.obj, "perder"); assert.equal(p.altura, 175); assert.equal(p.nasc, "1995-03-25"); assert.ok(r(a, "calMeta()") >= 1200);
+  assert.match(r(a, "calMetaForm()"), /id="cpeso"[^>]*value="72,5"/); assert.match(r(a, "JSON.stringify(dadosLegiveis().conta)"), /1995-03-25[^]*Feminino/);
+  const b = fim('nasc: "25/03/1995", altura: "175",'); assert.equal(r(b, "calMeta()"), 0); assert.match(r(b, "calMetaForm()"), /id="calt"[^>]*value="175"/);
 });
 test("Plano · do começo ao fim só com as sugestões, com texto limpo em cada passo", () => {
   const a = abrirApp(undefined, "?demo=cadastro"), vistos = [];
   while (r(a, "!!S.q")) {
     const p = r(a, "passos()[S.q.i]"); vistos.push(p); textoLimpo(a, p);
     assert.doesNotMatch(tela(a), /—/, p);
-    if (p === "nome") a.preencher({ f: "qNome" }, "Ana");
-    if (p === "idade") a.clicar("qOp", { v: "maior" });
+    assert.ok(vistos.length < 20, "o cadastro parou em " + p);
+    if (p === "nome") { a.preencher({ f: "qDado", c: "nome" }, "Ana"); a.preencher({ f: "qDado", c: "nasc" }, "25/03/1995"); }
     if (p === "lemb" && !r(a, "!!S.q.semana")) { assert.equal(r(a, "S.q.disp.length"), 3); a.clicar("qMonta"); textoLimpo(a, "semana"); }
     if (p === "cria") { a.avancar(6000); r(a, "desenhar()"); assert.match(tela(a), /Tudo pronto/); assert.match(tela(a), /100%/); }
     if (p === "previ") assert.match(tela(a), /Daqui a um ano[^]*Ana, [^]*156[^]*não é promessa/);
     if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
     a.clicar("qNext");
   }
-  assert.equal(vistos.join(), "obj,idade,nome,exp,metas,lim,time,lemb,cria,previ,planos");
+  assert.equal(vistos.join(), "obj,nome,exp,metas,time,lemb,cria,previ,planos");
   assert.equal(r(a, "S.nome"), "Ana"); assert.equal(r(a, "metaSem()"), 3); regras(a);
 });
 test("Cadastro novo · o nome não vira código na tela", () => {
@@ -1708,20 +1726,20 @@ test("Cadastro novo · o nome não vira código na tela", () => {
   for (const p of ["cria", "previ", "planos"]) { noPasso(a, p, '{ nome: "<img/src=x>" }'); assert.doesNotMatch(tela(a), /<img/, p); }
 });
 test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => {
-  for (const [i, p] of [[0, "idade"], [2, "exp"], [3, "metas"], [5, "time"], [6, "lemb"], [8, "cria"]]) {
+  for (const [i, p] of [[0, "nome"], [2, "exp"], [3, "metas"], [4, "time"], [5, "time"], [6, "lemb"], [8, "cria"]]) {
     const a = abrirApp();
-    r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; delete S.q.v; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 4);
+    r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; delete S.q.v; salvar()`);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 5);
   }
-  for (const [i, p] of [[1, "idade"], [5, "metas"], [9, "cria"], [12, "planos"]]) {
+  for (const [i, p] of [[1, "nome"], [5, "metas"], [6, "time"], [9, "cria"], [12, "planos"]]) {
     const a = abrirApp();
-    r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = ${i > 3 ? '"maior"' : "null"}; S.q.v = 2; salvar()`);
+    r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.nasc = ${i > 3 ? '"25/03/1995"' : '""'}; S.q.v = 2; salvar()`);
     assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "ordem de 22/12");
   }
 });
 test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seguem o plano tocado", () => {
   const a = abrirApp(); noPasso(a, "planos");
-  const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*>([^<]+)<\/button>/g)].map(m => [m[2], m[1]]);
+  const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*><span>([^<]+)<\/span>/g)].map(m => [m[2], m[1]]);
   assert.deepEqual(nomes, [["Solidário", "false"], ["Pro", "true"], ["Básico", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
   assert.match(lista(), /Até R\$ 10 por mês[^]*Todos os treinos prontos[^]*3 fotos do prato/); assert.doesNotMatch(lista(), /Não inclui/);
@@ -1731,7 +1749,7 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   a.clicar("plSel", { v: "solidario" }); assert.deepEqual(so(), ["2 proteções de sequência por mês", "Certificado com selo Solidário"], "só o que o Solidário tem a mais fica em negrito");
   assert.match(tela(a), /id="moe" class="enche" style="--de:/, "o pote enche na troca"); r(a, "desenhar()"); assert.doesNotMatch(tela(a), /class="enche"/);
   a.clicar("plSel", { v: "pro" }); assert.match(tela(a), /--de:-/, "e esvazia"); assert.deepEqual(so(), ["1 proteção de sequência por mês"]);
-  assert.match(tela(a), /R\$ 299,00<\/b><span class="s">R\$ 24,92\/mês/); assert.match(tela(a), /Avisamos <span class="pl2">2 dias <\/span>antes\. Cancele quando quiser/);
+  assert.match(tela(a), /Avisamos <span class="pl2">2 dias <\/span>antes\. Cancele quando quiser/);
   assert.equal((lista().match(/<li/g) || []).length, 1 + r(a, "BENEF.length"));
   for (const v of ["termos", "priv"]) assert.match(tela(a), new RegExp(`data-a="doc" data-v="${v}"`));
 });

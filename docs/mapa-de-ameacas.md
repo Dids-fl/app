@@ -54,7 +54,7 @@ Risco = chance × estrago, depois das proteções de hoje.
 | 17 | O app incentiva treinar demais ou comer de menos | Pausa sem culpa, aviso de descanso, opção sem calorias | Teste com pessoas e revisão por profissional | Médio |
 | 18 | Exclusão por engano | Segurar o botão, aviso claro e exportação ao lado | Nada urgente | Baixo |
 | 19 | Servidor fora do ar | Treinos funcionam no aparelho; nada é apagado se a nuvem falhar | Aviso de queda para a equipe | Baixo |
-| 20 | Menor de idade usa o app | Pergunta de idade e bloqueio | Forma de conferência com parecer jurídico | Médio |
+| 20 | Menor de idade usa o app | Data de nascimento e bloqueio | Forma de conferência com parecer jurídico | Médio |
 
 ## Ordem sugerida
 

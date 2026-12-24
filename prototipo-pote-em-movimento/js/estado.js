@@ -1,26 +1,32 @@
 /* ---------- estado ---------- */
 const KEY = chaveNoModo("pote-movimento-v2");
-const PASSOS_OB = ["obj", "idade", "nome", "exp", "metas", "lim", "time", "lemb", "cria", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "lim", "rec"];
+const PASSOS_OB = ["obj", "nome", "exp", "metas", "time", "lemb", "cria", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "rec"];
 /* plano começado e salvo quando a ordem das perguntas era outra: volta na mesma pergunta */
 function migraQ(o) {
-  const q = o.q; if (!q || q.v === 4) return;
-  const ob = q.modo === "ob", v2 = ["obj", "conta", "nome", "idade", "exp", "metas", "lim", "time", "lemb", "pronto", "cria", "previ", "planos"];
-  if (q.v === 3) {   // "O que treinar" e "Vezes por semana" viraram uma lista só
-    const v3 = ob ? ["obj", "idade", "nome", "exp", "ativ", "vezes", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "ativ", "vezes", "lim", "rec"], p = v3[q.i];
-    q.i = Math.max(0, (ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(p === "ativ" || p === "vezes" ? "metas" : p)); delete q.ativ; q.v = 4; return;
-  }
-  const antiga = !ob ? ["obj", "exp", "metas", "lim", "rec"] : q.v !== 2 ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : modoDemo ? v2.filter(p => p !== "conta") : v2;
-  const antes = antiga[q.i] || "planos", nova = { conta: "idade", pronto: "cria" }[antes] || (antes === "planos" && q.v !== 2 ? "lemb" : antes);
+  const q = o.q; if (!q || q.v === 5) return;
+  const ob = q.modo === "ob", v = q.v || 1, v2 = ["obj", "conta", "nome", "idade", "exp", "metas", "lim", "time", "lemb", "pronto", "cria", "previ", "planos"];
+  const antiga = v === 4 ? ob ? ["obj", "idade", "nome", "exp", "metas", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "metas", "lim", "rec"]
+    : v === 3 ? ob ? ["obj", "idade", "nome", "exp", "ativ", "vezes", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "ativ", "vezes", "lim", "rec"]
+    : !ob ? ["obj", "exp", "metas", "lim", "rec"] : v !== 2 ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : modoDemo ? v2.filter(p => p !== "conta") : v2;
+  const antes = antiga[q.i] || "planos";
+  const nova = antes === "conta" && v === 2 ? "nome" : antes === "planos" && v < 2 ? "lemb" : { ativ: "metas", vezes: "metas", idade: "nome", lim: ob ? "time" : "rec", pronto: "cria" }[antes] || antes;
   if (ob && (q.i || q.idade)) o.contaIniciada = true;
-  const L = ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
-  q.i = Math.max(0, L.indexOf(ob && nova !== "obj" && q.idade !== "maior" ? "idade" : nova));
-  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 4;
+  /* a faixa de idade virou data de nascimento: quem ainda não disse volta à tela dos dados */
+  q.i = Math.max(0, (ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(ob && nova !== "obj" && !nascIso(q.nasc) ? "nome" : nova));
+  ["idade", "lim", "limOk", "limOutra", "ativ", "ciclo"].forEach(k => delete q[k]);
+  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 5;
 }
+/* "25/03/1995" vira "1995-03-25"; data que não existe, futura ou de mais de 100 anos vira "" */
+const nascIso = tx => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(tx || "").trim()); if (!m) return "";
+  const iso = `${m[3]}-${m[2]}-${m[1]}`, d = new Date(iso + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === iso && iso <= DATA_TREINO_ISO && anosDe(iso) <= 100 ? iso : ""; };
+const anosDe = iso => +DATA_TREINO_ISO.slice(0, 4) - +iso.slice(0, 4) - (DATA_TREINO_ISO.slice(5) < iso.slice(5) ? 1 : 0);
+/* só existe cobrança mensal: contas antigas do anual passam para o mensal */
+function migraCiclo(o) { delete o.ciclo; delete o.cicloSel; if (o.troca) { delete o.troca.ciclo; if (o.troca.plano === o.plano) o.troca = null; } }
 const zero = () => ({ paleta2: true, ob: false, q: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
-  tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", ciclo: "mensal", troca: null, cancel: false,
+  tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", troca: null, cancel: false,
   tom: "leve", prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null,
-  lemb: {}, semAl: null, saude: null,
-  mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null, cicloSel: null,
+  lemb: {}, semAl: null, saude: null, corpo: null,
+  mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null,
   met: "semana", exG: "leg", semG: 7, ptG: null, contaExemplo: true, testeAte: null, entrada: null });
 /* conta de exemplo: todas as atividades com 6 por semana, em novembro e em dezembro */
 const todas6 = () => Object.fromEntries(MODS.map(m => [m.k, 6]));
@@ -92,7 +98,7 @@ function acertaCalendario() {
 }
 function aplicaTroca(dia) {
   const x = S.troca; if (!x?.em || S.cancel || x.em > dia || emTeste()) return;
-  fixarLancamentos(); S.plano = x.plano; S.ciclo = x.ciclo; S.pagoDe = x.em; S.troca = null;
+  fixarLancamentos(); S.plano = x.plano; S.pagoDe = x.em; S.troca = null;
 }
 const demoHistorico = () => modoDemo === "exemplo" && S.contaExemplo;
 /* refeições fictícias: calculadas na hora, só nas demonstrações */
@@ -118,9 +124,7 @@ function migraSilencio(lemb) {
 const ler = () => {
   try {
     const r = localStorage.getItem(KEY), o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
-    migraQ(o);
-    const limparPendente = o.q && !o.q.limOk && o.q.lim?.length;
-    if (limparPendente) o.q.lim = [];
+    migraQ(o); migraCiclo(o);
     if (r && !o.paleta2 && o.tema === "sistema") o.tema = "escuro";
     S = Object.assign(zero(), o, { paleta2: true });
     /* quem fechou o app no Explorar, em Novo treino ou no editor destas atividades volta na tela simples */
@@ -135,17 +139,17 @@ const ler = () => {
     const valoresFixados = S.ob && fixarLancamentos();
     const silencioMigrado = migraSilencio(S.lemb);
     const silencioRascunhoMigrado = migraSilencio(S.semRasc?.lemb);
-    if (limparPendente || valoresFixados || silencioMigrado || silencioRascunhoMigrado) salvar();
+    if (valoresFixados || silencioMigrado || silencioRascunhoMigrado) salvar();
   } catch (e) {}
   if (!S.ob && !S.q) S.q = novoQ("ob");
 };
 const salvar = () => {
   if (window.poteInativo) return;
-  const dados = S.q && !S.q.limOk ? { ...S, q: { ...S.q, lim: [], limOutra: undefined } } : S;
+  const dados = JSON.stringify(S);
   let ok = true;
-  try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) { ok = false; }
+  try { localStorage.setItem(KEY, dados); } catch (e) { ok = false; }
   $("#semsalvar").hidden = ok;   // a faixa some sozinha quando volta a gravar
-  if (ok) nuvemMarca(JSON.stringify(dados).length);
+  if (ok) nuvemMarca(dados.length);
   return ok;
 };
 /* ---------- cópia dos dados: arquivo ou nuvem ----------

@@ -66,7 +66,7 @@ O que já funciona de verdade é o **código de recuperação** da cópia na nuv
 
 ### Idade
 
-O Pote é para maiores de 18 anos. Hoje a pessoa declara a idade, e quem diz ter menos não segue nem tem dados guardados. Antes do lançamento, a forma de conferir a idade precisa de parecer jurídico.
+O Pote é para maiores de 18 anos. Hoje a pessoa informa a data de nascimento, e quem tem menos não segue nem tem dados guardados. Antes do lançamento, a forma de conferir a idade precisa de parecer jurídico.
 
 ## Excluir a conta
 

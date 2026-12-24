@@ -9,7 +9,7 @@ function abrirModoDemo(modo) {
   location.search = destino.toString();
 }
 /* respostas de quem tem menos de 18 anos não são gravadas */
-const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) salvar(); };   // antes de a pessoa dizer que tem 18 anos, nada fica guardado
+const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) salvar(); };   // antes de confirmar os 18 anos, nada fica guardado
 let segurou = false, rep = null;
 const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
 /* segurar para confirmar: o botão enche em 1,1 s; soltar antes ou sair com o dedo esvazia */
@@ -141,8 +141,13 @@ document.addEventListener("input", e => {
     const status = $("#sem-alarme-status");
     if (status) status.textContent = alMotivo(c);
   }
-  if (f === "qNome" && S.q) { S.q.nome = e.target.value.slice(0, 40); const b = $(".qrod .btn"); if (b) b.textContent = S.q.nome.trim() ? "Continuar" : "Pular"; gravar(); return; }
-  if (f === "qLimOutra" && S.q) { S.q.limOutra = e.target.value; const b = $("#qlimtx"); if (b) b.textContent = limTx(S.q); return; }
+  if (f === "qDado" && S.q) {
+    const el = e.target, c = el.dataset.c;
+    if (c === "nasc") { const v = mascaraData(el.value, S.q.nasc); if (v !== el.value) el.value = v; }
+    S.q[c] = el.value.slice(0, 40);
+    if (T.qErro) { T.qErro = null; const p = $("#qder"); if (p) { p.hidden = true; p.textContent = ""; } }
+    gravar(); return;
+  }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }
   if (f === "qualq" && T.qual) { T.qual.q = e.target.value; $("#qualr").innerHTML = qualRes(); return; }
   if (f === "pser" && S.tela === "pers") persLista()[+e.target.dataset.x].ser[+e.target.dataset.i][e.target.dataset.c] = e.target.value;

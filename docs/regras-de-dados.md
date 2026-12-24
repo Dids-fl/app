@@ -16,6 +16,7 @@ Atualizado em 22/12/2026. Este documento descreve o que o código faz e o que ai
 | Nome (opcional), objetivo e experiência | Personalizar o app | Aparelho | Ao excluir a conta |
 | Treinos, metas, semana e alarmes | Funcionamento do app | Aparelho | Ao excluir a conta |
 | Trajeto de corrida, caminhada e bicicleta | Distância, ritmo e mapa | Aparelho | Com o treino ou a conta |
+| **Data de nascimento, altura, peso e sexo** | Confirmar os 18 anos e calcular a meta de calorias. Só a data é obrigatória | Aparelho | Com a conta. Altura, peso e sexo da meta mudam em Calorias |
 | **Limitações físicas** (dado sensível) | Revisar a ficha antes do treino | Aparelho, só com autorização | Em "Apagar dados de saúde" ou com a conta |
 | Refeições, peso, altura e meta de calorias | Contar calorias | Aparelho | Ao excluir a conta |
 | Fotos da Minha Academia | Reconhecer aparelhos | Aparelho. O reconhecimento também roda nele | Ao excluir o aparelho cadastrado ou a conta |

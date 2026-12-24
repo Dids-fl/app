@@ -61,11 +61,11 @@ function poeCalendario(iso) {
 poeCalendario(ISO_CENARIO);
 /* fim do teste grátis: 7 dias depois do cadastro */
 const fimTesteIso = () => S.testeAte === null || calFixo() ? isoMais(DATA_TREINO_ISO, 7) : diaReal(new Date(S.testeAte)), fimTeste = () => dataLonga(fimTesteIso());
-/* próxima renovação: conta um mês (ou um ano) a partir da 1ª cobrança, no fim do teste, ou da última mudança de ciclo; a conta de exemplo já pagava antes */
+/* próxima renovação: conta um mês a partir da 1ª cobrança, no fim do teste; a conta de exemplo já pagava antes */
 const renovaIso = () => {
-  const passo = S.ciclo === "anual" ? 12 : 1, base = S.pagoDe || (S.testeAte === null ? DATA_TREINO_ISO : fimTesteIso());
-  let n = 1; while (mesMais(base, n * passo) <= DATA_TREINO_ISO) n++;
-  return mesMais(base, n * passo);
+  const base = S.pagoDe || (S.testeAte === null ? DATA_TREINO_ISO : fimTesteIso());
+  let n = 1; while (mesMais(base, n) <= DATA_TREINO_ISO) n++;
+  return mesMais(base, n);
 };
 const renova = () => dataLonga(S.cancel && S.cancelAte ? S.cancelAte : renovaIso());
 /* quem cancelou continua usando o app depois do fim do acesso pago, mas o pote para de encher até reativar */
@@ -80,9 +80,9 @@ const ONGS = {
 /* fica aqui porque o relógio de desenhar.js pode rodar antes de inicio.js chegar */
 const campoDeTexto = el => el && el.matches && el.matches("input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea");
 const PLANOS = {
-  solidario: { nome: "Solidário", m: 39.90, a: 399, pote: 20, prot: 2 },
-  pro: { nome: "Pro", m: 29.90, a: 299, pote: 10, prot: 1 },
-  basico: { nome: "Básico", m: 19.90, a: 199, pote: 5, prot: 0 }
+  solidario: { nome: "Solidário", m: 39.90, pote: 20, prot: 2 },
+  pro: { nome: "Pro", m: 29.90, pote: 10, prot: 1 },
+  basico: { nome: "Básico", m: 19.90, pote: 5, prot: 0 }
 };
 /* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui.
    Primeiro o que separa o Pro do Solidário; o que só aquele plano tem sai em negrito */

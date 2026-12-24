@@ -3,7 +3,7 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
-const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Crie sua conta"];
+const CABEM = ["Seu objetivo", "Sobre você", "Seu ponto de partida", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Crie sua conta"];
 
 // O app do iPhone avisa a página que ela "carregou" a cada passo do histórico, como faz a WebView do iOS.
 const comoNoApp = () => {
@@ -24,7 +24,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   const toca = texto => p.locator("#tela .op, #tela label, #tela button").filter({ hasText: texto }).first().click();
   const lado = async onde => assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollWidth - document.querySelector("#tela").clientWidth), 0, `${nome}: ${onde} rola para o lado`);
   const passos = {
-    "Seu objetivo": () => toca("Ficar mais forte"), "Sua idade": () => toca("18 anos ou mais"), "Seu nome": () => p.fill("#tela input", "Ana"),
+    "Seu objetivo": () => toca("Ficar mais forte"), "Sobre você": async () => { await p.fill("#qnome", "Ana"); await p.locator("#qnasc").pressSequentially("25031995"); assert.equal(await p.inputValue("#qnasc"), "25/03/1995"); await p.fill("#qaltura", "168"); await p.fill("#qpeso", "62,5"); await toca("Feminino"); },
     "Seu ponto de partida": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
     "Montando seu plano": () => p.waitForFunction(() => !document.querySelector("#tela .qrod .btn").disabled, null, { timeout: 15000 }),
   };
@@ -42,7 +42,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   assert.deepEqual(await p.evaluate(() => [S.ob, S.nome, S.tela]), [true, "Ana", "inicio"], `${nome}: parou em ${telas.at(-1)}`);
   for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
   await p.reload();
-  assert.equal(await p.evaluate(() => S.nome), "Ana", `${nome}: o plano não ficou guardado`);
+  assert.deepEqual(await p.evaluate(() => [S.nome, S.corpo.altura, calMeta() > 1000]), ["Ana", 168, true], `${nome}: o plano não ficou guardado`);
   await p.locator('#tela .btn[data-a="primeiro"]').click();
   assert.deepEqual(await p.evaluate(() => [S.treinos.length, hojeFila().length ? !!S.wk : !S.wk]), [2, true], `${nome}: o treino sugerido não ficou pronto`);
   assert.deepEqual(erros, [], nome);

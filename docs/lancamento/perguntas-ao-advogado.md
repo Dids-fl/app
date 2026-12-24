@@ -2,7 +2,7 @@
 
 Este texto organiza a conversa. Não é orientação jurídica.
 
-**Resumo para levar:** app de assinatura mensal ou anual. Cada treino cumprido separa parte da mensalidade; a empresa doa a soma a uma ONG no fim do mês. O valor dos treinos não feitos fica com a empresa, e o app diz isso.
+**Resumo para levar:** app de assinatura mensal. Cada treino cumprido separa parte da mensalidade; a empresa doa a soma a uma ONG no fim do mês. O valor dos treinos não feitos fica com a empresa, e o app diz isso.
 
 ## Oferta e doação
 
@@ -19,7 +19,7 @@ Este texto organiza a conversa. Não é orientação jurídica.
 
 ## Dados
 
-8. Limitações físicas, peso e refeições são dados sensíveis pela LGPD? O consentimento atual basta?
+8. Limitações físicas, altura, peso (pedidos no cadastro, opcionais) e refeições são dados sensíveis pela LGPD? O consentimento atual basta?
 9. Trajeto de GPS: por quanto tempo guardar?
 10. Foto da comida e cópia criptografada passam pela Cloudflare, fora do Brasil. O que a política precisa dizer?
 11. Precisamos de encarregado de dados e de relatório de impacto?
@@ -28,7 +28,7 @@ Este texto organiza a conversa. Não é orientação jurídica.
 ## Saúde e idade
 
 13. Recomendar treino e estimar calorias exige responsável técnico ou aviso específico?
-14. Só para maiores de 18: perguntar a idade é suficiente? As regras brasileiras recentes de proteção de menores na internet mudam isso?
+14. Só para maiores de 18: pedir a data de nascimento é suficiente? As regras brasileiras recentes de proteção de menores na internet mudam isso?
 
 ## Marca e terceiros
 

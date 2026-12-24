@@ -51,7 +51,7 @@ const CAL_OBJ = { perder: -400, manter: 0, ganhar: 300 };
 const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3 };
 function calMeta() {
   const p = S.cal && S.cal.perfil; if (!p) return 0;
-  const bmr = 10 * p.peso + 6.25 * p.altura - 5 * p.idade + (p.sexo === "f" ? -161 : p.sexo === "m" ? 5 : -78);
+  const bmr = 10 * p.peso + 6.25 * p.altura - 5 * (p.nasc ? anosDe(p.nasc) : p.idade) + (p.sexo === "f" ? -161 : p.sexo === "m" ? 5 : -78);
   const piso = p.sexo === "f" ? 1200 : p.sexo === "m" ? 1500 : 1350;
   return Math.round(Math.max(piso, bmr * 1.2 + (CAL_OBJ[p.obj] || 0)) / 10) * 10;
 }
@@ -574,8 +574,11 @@ function pratoDescricaoForm(voz) {
     <p class="erro" id="comida-erro" role="alert" hidden></p>
     <div class="acbot mt2"><button class="btn" data-a="pratoSalvarDescricao">Registrar comida</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
+/* a meta de calorias já nasce pronta para quem informou altura e peso no cadastro */
+const CAL_OBJ_DE = { forca: "ganhar", gordura: "perder" };
+const calDoCorpo = (c, obj) => c?.altura && c.peso ? { dias: {}, perfil: { peso: c.peso, altura: c.altura, idade: anosDe(c.nasc), nasc: c.nasc, sexo: c.sexo, obj: CAL_OBJ_DE[obj] || "manter" } } : null;
 function calMetaForm() {
-  return `${calMetaCampos((S.cal && S.cal.perfil) || { obj: S.obj === "forca" ? "ganhar" : undefined })}
+  return `${calMetaCampos((S.cal && S.cal.perfil) || { ...S.corpo, obj: CAL_OBJ_DE[S.obj] })}
     <div class="acbot mt2"><button class="btn" data-a="calMetaOk">Salvar meta</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
 /* lê e confere os campos da meta; devolve { perfil } ou { erro: [campo, texto] }. Tudo vazio: { vazio: true } */
@@ -586,7 +589,8 @@ function calMetaLer(raiz) {
   const peso = v("cpeso"), altura = v("calt"), idade = v("cidade");
   const erro = !(peso >= 30 && peso <= 300) ? ["cpeso", "Peso entre 30 e 300 kg."] : !(altura >= 120 && altura <= 230) ? ["calt", "Altura entre 120 e 230 cm."] : !(idade >= 18 && idade <= 100) ? ["cidade", "Idade entre 18 e 100 anos."] : null;
   if (erro) return { erro };
-  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), sexo: r("csexo") || "n", obj: r("cobj") || "manter" } };
+  const nasc = S.corpo?.nasc && anosDe(S.corpo.nasc) === Math.round(idade) ? { nasc: S.corpo.nasc } : {};
+  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), ...nasc, sexo: r("csexo") || "n", obj: r("cobj") || "manter" } };
 }
 function calMetaErro(raiz, [id, texto]) { const p = raiz.querySelector("#calerr"); p.textContent = texto; p.hidden = false; raiz.querySelector("#" + id).focus(); dizer(texto); }
 function calMetaCampos(p) {
@@ -594,7 +598,7 @@ function calMetaCampos(p) {
   return `<p class="s p2 mt">Serve só para a conta da meta e fica neste aparelho.</p>
     <div class="avn"><div><label class="rot" for="cpeso">Peso (kg)</label><input id="cpeso" class="campo" data-f="calc" inputmode="decimal" autocomplete="off" value="${p.peso ? String(p.peso).replace(".", ",") : ""}"></div>
     <div><label class="rot" for="calt">Altura (cm)</label><input id="calt" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.altura || ""}"></div></div>
-    <label class="rot" for="cidade">Idade</label><input id="cidade" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.idade || ""}">
+    <label class="rot" for="cidade">Idade</label><input id="cidade" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.nasc ? anosDe(p.nasc) : p.idade || ""}">
     <fieldset class="calop mt2"><legend class="rot">Sexo, para a conta</legend>${[["f", "Feminino"], ["m", "Masculino"], ["n", "Prefiro não dizer"]].map(([v, l]) => rad("csexo", v, l, (p.sexo || "n") === v)).join("")}</fieldset>
     <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${[["perder", "Perder peso"], ["manter", "Manter"], ["ganhar", "Ganhar massa"]].map(([v, l]) => rad("cobj", v, l, (p.obj || "manter") === v)).join("")}</fieldset>
     <p id="calerr" class="erro" role="alert" hidden></p>

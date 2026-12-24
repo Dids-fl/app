@@ -143,13 +143,13 @@ async function reciboMostra(h) {
   } catch (e) { const a = vez === T.recN && $("#recacao"); if (a) a.innerHTML = '<p class="s p2 mt" role="status">Não deu para montar a imagem. Feche e tente de novo.</p>'; }
 }
 function concluirQ() {
-  const q = S.q, r = recomenda(q), keep = { tema: S.tema, fonte: S.fonte };
-  if (q.modo === "prox") { S.prox = { g: q.g, r: q.r, x: { ...q.x } }; S.progDez = r.g; S.obj = q.obj; S.exp = q.exp; if (q.limOk && q.lim.length) S.saude = { lim: q.lim, em: DATA_CENARIO };
+  const q = S.q, r = recomenda(q), corpo = q.modo === "ob" ? corpoDoQ(q) : null, keep = { tema: S.tema, fonte: S.fonte };
+  if (q.modo === "prox") { S.prox = { g: q.g, r: q.r, x: { ...q.x } }; S.progDez = r.g; S.obj = q.obj; S.exp = q.exp;
     const novos = [r.g, r.r].filter(Boolean).flatMap(aplicaPrograma); S.q = null; S.tela = "perfil";
     dizer(`Metas de ${MES_P} salvas${novos.length ? `. ${novos.length === 1 ? "Novo treino" : "Novos treinos"} em Meus treinos: ${novos.join(", ")}` : ""}`); return; }
   S = Object.assign(zero(), keep, { ob: true, contaExemplo: false, testeAte: Date.now() + 7 * 86400000, semG: 0, entrada: HOJE_D ? { dias: DIAS_ENTRADA } : null,
-    metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, ciclo: q.ciclo, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
-    lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), disp: q.disp.slice(), diasFixos: !!q.diasFixos, dispMes: MES_CENARIO, semanaAdiada: null, saude: q.limOk && q.lim.length ? { lim: q.lim, em: DATA_CENARIO } : null,
+    metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
+    lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), disp: q.disp.slice(), diasFixos: !!q.diasFixos, dispMes: MES_CENARIO, semanaAdiada: null, corpo, cal: calDoCorpo(corpo, q.obj),
     nome: (q.nome || "").trim().slice(0, 40), obj: q.obj, exp: q.exp, cadastro: DATA_TREINO_ISO, calDia: DATA_TREINO_ISO, semHist: [], treinos: [], semTr: {} });
 }
 

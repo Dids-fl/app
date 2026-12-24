@@ -94,7 +94,7 @@ window.POTE_SIM = (() => {
     const S = Object.assign(zero(), {
       ob: true, contaIniciada: true, contaExemplo: false, cadastro: INICIO, calDia: hoje, simDia: hoje, tela: "inicio",
       testeAte: new Date(isoMais(INICIO, 7) + "T12:00:00").getTime(), pagoDe: isoMais(INICIO, 7),
-      plano: f.plano, ciclo: "mensal", ong: f.ong, ong0: f.ong,
+      plano: f.plano, ong: f.ong, ong0: f.ong,
       metasAtuais: { g: f.g, r: f.r }, mods: { ...f.x }, prox: { g: f.g, r: f.r, x: { ...f.x } }, fixo: true,
       semana: JSON.parse(JSON.stringify(SEMANA)), disp: [0, 1, 2, 3, 4, 5, 6], diasFixos: true, semAl: {}, semTr: { 2: { academia: "sim-pernas" } },
       salvos: [{ id: "sim-pernas", pk: "academia", nome: "Pernas pesado", de: "18/12", l: [{ id: "agacha", n: 3 }, { id: "extensora", n: 3 }, { id: "flexora", n: 3 }, { id: "pantu", n: 3 }] }],
