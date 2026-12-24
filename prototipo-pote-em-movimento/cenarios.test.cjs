@@ -1190,14 +1190,14 @@ test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com qua
   assert.match(tela(a), /<h1 tabindex="-1">Seu objetivo</);
   assert.match(a.no("header").innerHTML, /data-a="contaModo" data-v="entrar">Entrar</);
   a.clicar("contaModo", { v: "entrar" });
-  assert.match(tela(a), />Entrar<\/h1>/);
+  assert.match(tela(a), />Entre na sua conta<\/h1>/);
   assert.match(tela(a), /Entrar com Google/);
   a.clicar("contaMetodo", { v: "email" });
   assert.match(modal(a), /Abrir conta de exemplo/);
   a.clicar("fechar"); a.clicar("contaModo", { v: "criar" });
   assert.match(tela(a), /Seu objetivo/, "voltar leva de novo ao começo");
   ateConta(a);
-  assert.match(tela(a), /Salve seu plano/); assert.match(tela(a), /data-a="qNext">Agora não</);
+  assert.match(tela(a), /Crie sua conta/); assert.match(tela(a), /data-a="qNext">Agora não</);
   for (const [v, nome] of [["apple", "Apple"], ["google", "Google"], ["email", "e-mail"], ["telefone", "telefone"]]) {
     assert.ok(tela(a).includes(`Criar conta com ${nome}`));
     a.clicar("contaMetodo", { v }); assert.match(modal(a), /Salvar só neste aparelho/); a.clicar("fechar");
@@ -1222,7 +1222,7 @@ test("Plano · começa sem conta e retoma do mesmo passo", () => {
   assert.equal(r(b, "S.q.obj"), "correr", "o objetivo continua");
   const existente = novo();
   r(existente, "salvar()");
-  assert.doesNotMatch(tela(existente.recarregar()), /Salve seu plano|Seu objetivo/);
+  assert.doesNotMatch(tela(existente.recarregar()), /Crie sua conta|Seu objetivo/);
 });
 test("Conta excluída · a tela de acesso continua visível ao reler os dados apagados", async () => {
   const a = novo();
@@ -1235,7 +1235,7 @@ test("Conta excluída · a tela de acesso continua visível ao reler os dados ap
   assert.equal(r(a, "S.ob"), false);
   assert.match(tela(a), /Seu objetivo/);
   a.clicar("contaModo", { v: "entrar" });
-  assert.match(tela(a), />Entrar<\/h1>/);
+  assert.match(tela(a), />Entre na sua conta<\/h1>/);
 });
 test("A3 P3-19 · meta coletiva na escala do ranking", () => {
   const a = novo();

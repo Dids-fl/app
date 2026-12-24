@@ -1277,17 +1277,15 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 @media (max-width:349px){nav button:not([aria-current]){font-size:0;gap:0}nav button{padding-inline:0}}
 /* ==== alinhamento, menos linhas, botão apertado e teclado (22/12/2026) ==== */
 /* texto sempre à esquerda; centro só dentro de botões, abas, anéis e tabelas de números */
-.vazio,.vaz,.prevn,.fimt,.centro,.passos,.conta-form,.auge,.cert,.crono,.rtopo h1,.evol-eixo-x{text-align:left}
+.vazio,.vaz,.prevn,.fimt,.centro,.passos,.auge,.cert,.crono,.rtopo h1,.evol-eixo-x{text-align:left}
 .vaz,.auge{align-items:stretch}.vaz>svg,.auge>svg,.fimt>svg{align-self:center;margin-inline:auto}
 .hero .tx>.lk,.qrod .segura+.lk{margin-inline:0;text-align:left}
-.conta-form{width:100%;max-width:none;padding-inline:var(--e4)}
 .conta-topo{padding-inline:var(--e4)}
 /* o espaço separa; linha só onde há escolha ou campo */
 .card,.vis,.pc,.ex,.rc,.hv,.ts,.nop,.sdia,.avx,.slista,.hero,.dica,.acd,.acitem,.calal li,.calref li,.calhist-totais div,.calrefeicoes details,.prlista li,.qres li,.atal button,.evol-metricas button,.abas,.fala-treino>p{border-color:transparent}
 .lin,.lin:last-of-type,.cmp li,.cmp li:last-child,.hero .valor,.topo,.ser,#desc,.kpi,.kpi div+div,.rmenu button+button,.pk,.slista li+li,.rev-ficha label,.sit,.seqb,.menu button,.inc li,.inc li:last-child,.perd li,.hit,th,td,.extrato li,.calrefeicoes li,.calrefeicoes .refvazia,.esqs li,.compara th,.compara td,nav{border-top:0;border-bottom:0}
 .kpi div+div{border-left:0}
 .sep,.sem-separador{height:0;border:0;background:none;margin:var(--e8) 0 0}
-.conta-divisor::before,.conta-divisor::after{display:none}
 .slista li:nth-child(even){background:var(--suave)}
 /* ajustes em grupos */
 .grp{margin-top:var(--e8)}.grp h2{margin-bottom:var(--e2)}.grp>div{background:var(--sup);border-radius:var(--r-grande);padding:var(--e1) var(--e4)}
@@ -1298,8 +1296,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2)}
 .nums button{min-height:68px;border:1.5px solid var(--bfun);border-radius:var(--r-fino);background:var(--sup);font-size:var(--t-l);font-weight:var(--p-forte);font-variant-numeric:tabular-nums;text-align:center}
 .nums button[aria-pressed=true]{border:2px solid var(--acao);background:var(--suave)}
-.conta-metodo{min-height:55px;justify-content:flex-start;padding-inline:var(--e4);gap:var(--e3)}
-.conta-metodos{margin-top:var(--e4)}
+.conta-form>.lk{min-height:48px;margin-inline:auto}.conta-nota{margin-top:var(--e2)}p+.conta-metodos{margin-top:var(--e4)}@media (max-height:600px){.conta-porco{flex-basis:55px}}
 /* botão principal sempre no mesmo lugar: no fim da tela, ao alcance do polegar */
 #tela:has(>.qrod){display:flex;flex-direction:column}#tela:has(>.qrod)>*{flex:none}#tela>.qrod{margin-top:auto}
 .qtopo>button:first-child{margin-left:-13px}.dias.d4{justify-content:flex-start}.calfoto>p{justify-content:flex-start;padding-inline:var(--e2)}

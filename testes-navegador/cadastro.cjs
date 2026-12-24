@@ -3,7 +3,7 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
-const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "O que treinar", "Vezes por semana", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Salve seu plano"];
+const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "O que treinar", "Vezes por semana", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Crie sua conta"];
 
 async function pessoa(motor, navegador, aparelho, tema) {
   const nome = `${motor} · ${aparelho} · ${tema}`, erros = [], telas = [];
@@ -24,7 +24,7 @@ async function pessoa(motor, navegador, aparelho, tema) {
     telas.push(h); await lado(h);
     // num celular comum, estas perguntas cabem inteiras: nada de rolar por alguns pontos
     if (aparelho === "iPhone 13" && CABEM.includes(h)) assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: ${h} rola sem precisar`);
-    if (h === "Salve seu plano") await toca("Agora não");
+    if (h === "Crie sua conta") await toca("Agora não");
     else if (h === "Sua semana") { await p.locator("#tela .qrod .btn").click(); await toca("Confirmar com um toque"); }
     else { await passos[h]?.(); await p.locator("#tela .qrod .btn").first().click(); }
     await p.waitForFunction(a => !S.q || document.querySelector("#tela h1")?.textContent !== a, h);

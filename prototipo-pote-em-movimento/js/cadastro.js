@@ -204,18 +204,20 @@ function recomenda(q) {
   const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${q.obj ? ` e quer ${{ forca: "ganhar força e massa", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor" }[q.obj]}` : ""}`;
   return { g, r, pq };
 }
-const contaMetodos = acao => `<div class="conta-metodos" role="group" aria-label="Métodos de acesso">${["google", "apple", "email", "telefone"].map(v =>
-  `<button class="conta-metodo" data-a="contaMetodo" data-v="${v}" aria-label="${acao} ${CONTA_METODOS[v].nome}">${CONTA_METODOS[v].icone}<span>${cap(CONTA_METODOS[v].nome)}</span></button>`).join("")}</div>`;
+/* e-mail na frente, telefone logo abaixo, Google e Apple lado a lado */
+const contaMetodos = acao => { const b = (v, curto) => { const { nome, icone } = CONTA_METODOS[v], tx = `${acao} ${nome}`;
+    return `<button class="conta-metodo${v === "email" ? " conta-principal" : ""}" data-a="contaMetodo" data-v="${v}" aria-label="${tx}">${icone}<span>${curto ? nome : tx}</span></button>`; };
+  return `<div class="conta-metodos" role="group" aria-label="Métodos de acesso">${b("email")}${b("telefone")}<div class="conta-divisor">ou</div><div class="conta-sociais">${b("google", true)}${b("apple", true)}</div></div>`; };
 const contaErroNaTela = tx => { const e = $("#conta-er", dlg); if (e) { e.textContent = tx; e.hidden = !tx; } };
 function contaTela() {
   const entrar = !!T.entrarConta;
   return `<section class="conta-inicio" aria-labelledby="conta-titulo">
     <div class="conta-topo">${entrar ? `<div class="qtopo"><button data-a="contaModo" data-v="criar" aria-label="Voltar">${I.voltar}</button></div>` : qTopo()}</div>
     <div class="conta-form">
-      <h1 id="conta-titulo" tabindex="-1">${entrar ? "Entrar" : "Salve seu plano"}</h1>
-      <p class="p2 mt">${entrar ? "Continue de onde você parou." : "Para não perder nada se trocar de celular."}</p>
+      <h1 id="conta-titulo" tabindex="-1">${entrar ? "Entre na sua conta" : "Crie sua conta"}</h1>
       ${contaMetodos(entrar ? "Entrar com" : "Criar conta com")}
-      ${entrar ? '<button class="lk" data-a="copiaRec">Recuperar com um código</button>' : '<button class="btn b2 mt" data-a="qNext">Agora não</button>'}
+      ${entrar ? '<button class="lk" data-a="copiaRec">Recuperar meus dados</button>' : '<button class="lk" data-a="qNext">Agora não</button>'}
+      ${contasUrl() ? "" : '<p class="conta-nota p2">Versão de demonstração. Contas online indisponíveis.</p>'}
     </div>
     <div class="conta-porco" aria-hidden="true">
       <svg viewBox="0 6 110 82" preserveAspectRatio="xMidYMax meet">${porco(0, 0, 1, false)}</svg>

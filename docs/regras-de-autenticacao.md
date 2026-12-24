@@ -4,7 +4,7 @@ Atualizado em 23/12/2026.
 
 ## Como é hoje
 
-**Ainda não existe conta online.** O código por e-mail já está pronto e testado em [servidor-contas](../servidor-contas/README.md), com o que falta listado lá. Ele só liga depois de publicado. A tela "Salve seu plano" é uma demonstração: os botões de e-mail, telefone, Google e Apple não enviam nada e o app avisa isso. A conta vive só no aparelho.
+**Ainda não existe conta online.** O código por e-mail já está pronto e testado em [servidor-contas](../servidor-contas/README.md), com o que falta listado lá. Ele só liga depois de publicado. A tela "Crie sua conta" é uma demonstração: os botões de e-mail, telefone, Google e Apple não enviam nada e o app avisa isso. A conta vive só no aparelho.
 
 O que já funciona de verdade é o **código de recuperação** da cópia na nuvem:
 
@@ -24,7 +24,7 @@ O que já funciona de verdade é o **código de recuperação** da cópia na nuv
 
 ## Quando pedir a conta
 
-- **No fim, e com saída.** Primeiro a pessoa monta o plano e vê aonde chega; depois a tela "Salve seu plano" oferece a conta, com "Agora não". Pedir antes faz a pessoa dar dados sem ter recebido nada.
+- **No fim, e com saída.** Primeiro a pessoa monta o plano e vê aonde chega; depois a tela "Crie sua conta" oferece a conta, com "Agora não". Pedir antes faz a pessoa dar dados sem ter recebido nada.
 - **"Entrar"** fica no alto da primeira tela, para quem já tem conta, e em Perfil, Conta.
 - Nada é guardado antes de a pessoa dizer que tem 18 anos ou mais.
 
