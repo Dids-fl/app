@@ -1,7 +1,7 @@
 /* ---------- planos (questionário e perfil) ---------- */
 /* as atividades da pessoa primeiro; todas as 7 estão em todos os planos */
 const atividadesDoPlano = ob => { const c = ob ? S.q : null, ks = c ? semK(c) : ativsK(), nomes = ks.map(ativCurto);
-  return `${nomes.length ? `${nomes.join(", ")}${nomes.length < 7 ? " e as outras atividades do app" : ""}` : "As 7 atividades do app"}, pote, times e liga`; };
+  return `${nomes.length ? `${nomes.join(", ")}${nomes.length < 7 ? " e as outras atividades do app" : ""}` : "As 7 atividades do app"}`; };
 /* quanto o anual economiza em relação a 12 meses do mensal */
 const econ = p => Math.round((1 - p.a / (p.m * 12)) * 100);
 /* exportação: o que a pessoa reconhece, com nomes legíveis */
@@ -30,52 +30,39 @@ const dadosLegiveis = () => {
 const precoPlano = (plano, ciclo) => ciclo === "anual" ? `${brl(plano.a)} por ano` : `${brl(plano.m)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano], S.troca.ciclo)}, do ${PLANOS[S.troca.plano].nome} ${S.troca.ciclo}` : precoPlano(P(), S.ciclo);
+const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 };
+/* os nomes lado a lado; o que muda com o plano fica embaixo, sem rolar. O resto está em Dúvidas */
 function planosHtml(ctx) {
-  const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano), ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo), meta = qTot(ob ? S.q : S.prox);
-  const igual = !ob && sel === S.plano && ci === S.ciclo, x = PLANOS[sel];
-  const preco = precoPlano(x, ci);
-  const vigenciaAtual = emTeste() ? ` Teste grátis até ${fimTeste()}.` : semAcesso() ? ` ${acessoTx()}` : ` Renovação em ${renova()}.`;
-  const vigencia = sobe(sel)
-    ? emTeste() ? ` Os recursos do ${x.nome} liberam na hora. O teste grátis continua até ${fimTeste()}, quando começa a cobrança.`
-      : ` Os recursos do ${x.nome} liberam na hora.`
-    : emTeste() ? ` A troca vale no fim do teste grátis, em ${fimTeste()}, quando começa a cobrança.`
-      : ` A troca vale na renovação, em ${renova()}.`;
-  const deQ = ob ? S.q : null, ordem = ["solidario", "pro", "basico"], ate = k => PLANOS[k].pote * 12;
-  /* os três planos lado a lado, na mesma ordem dos cartões. O nome no topo da coluna também escolhe o plano */
-  const col = { basico: 1, pro: 2, solidario: 3 }, cel = v => v === "sim" ? `<span class="tem">${I.check}<span class="sr">inclui</span></span>` : v ? v.replace("com selo Solidário", "com selo") : `<span class="nem">${I.traco}<span class="sr">não inclui</span></span>`;
-  const inclui = `<details class="mais plcomp" ${$(".plcomp")?.open === true ? "open" : ""}><summary>Compare os planos</summary>
-      <table class="compara"><thead><tr><td></td>${ordem.map(k => `<th scope="col" class="${k === sel ? "on" : ""}"><button data-a="plSel" data-v="${k}" aria-pressed="${k === sel}">${PLANOS[k].nome}</button></th>`).join("")}</tr></thead>
-      <tbody><tr><th scope="row"><span>Para a ONG, por mês</span></th>${ordem.map(k => `<td class="${k === sel ? "on" : ""}"><b class="din">até R$ ${PLANOS[k].pote}</b></td>`).join("")}</tr>
-      ${BENEF.map(b => { const at = b[0] === "ATIVIDADES", gl = GLOSSARIO[at ? "pote, times e liga" : b[0]], nome = at ? "Atividades, pote, times e liga" : b[0], dica = at ? `${atividadesDoPlano(ob)}. ${gl}` : gl;
-        return `<tr><th scope="row"><button data-a="plDica" data-v="${esc(b[0])}" aria-expanded="${T.plDica === b[0]}">${nome}</button></th>${ordem.map(k => `<td class="${k === sel ? "on" : ""}">${cel(b[col[k]])}</td>`).join("")}</tr>${T.plDica === b[0] ? `<tr class="dicap"><td colspan="4"><p class="s p2">${dica}</p></td></tr>` : ""}`; }).join("")}</tbody></table></details>`;
-  const valor = p => `${ci === "anual" ? `<s class="s p2"><span class="sr">12 meses do mensal custam </span>${brl(p.m * 12)}</s> ${brl(p.a)}` : brl(p.m)}<span class="s p2" style="font-weight:400"> por ${ci === "anual" ? "ano" : "mês"}</span>`;
-  const fimT = ob ? isoMais(DATA_TREINO_ISO, 7) : "";
-  return `<h1 tabindex="-1">${ob ? "Plano pronto" : "Planos"}</h1>${ob ? `<p class="p2 mt">${comNome("este é o seu caminho.")}</p>` : `<p class="p2 mt">Hoje: ${P().nome} ${S.ciclo}.${igual ? vigenciaAtual : vigencia}</p>`}
-    <section class="ganhap" aria-label="O que você ganha"><svg class="augep" viewBox="0 0 250 118" aria-hidden="true"><ellipse cx="125" cy="111" rx="108" ry="6" fill="var(--fill)"/>${porco(14, 4, 1, true)}<g transform="translate(-122 -13)">${potinho(46).replace(/R\$[^<]*/, brl(PLANOS[sel].pote).replace(",00", ""))}</g></svg><ul class="ganha">
-      <li>${I.meta}<span><b>${OBJ_FIM[ob ? deQ.obj : S.obj] || OBJ_FIM.saude}</b></span></li>
-      <li>${I.calendario}<span><b>${meta * 52} treinos em um ano</b>, ${meta} por semana</span></li>
-      <li>${I.potinho}<span><b>Até ${brl(ate(sel))} por ano</b> ${ONGS[ob ? deQ.ong || "patas" : S.ong].para}</span></li>
-      ${sel === "basico" ? "" : `<li>${I.progresso}<span><b>A carga certa na hora certa</b>, com todos os treinos prontos</span></li>`}</ul></section>${ob ? "" : avisoTrocaAgendada()}
-    <div class="esc" role="radiogroup" aria-label="Cobrança">${[["mensal", "Mensal"], ["anual", `Anual <small>−${econ(x)}%</small>`]].map(([k, l]) => `<button ${attrsRadio(ci === k)} aria-pressed="${ci === k}" data-a="ciclo" data-v="${k}">${l}</button>`).join("")}</div>
-    <div role="radiogroup" aria-label="Plano" class="planos">${ordem.map(k => { const p = PLANOS[k], on = sel === k; return `<button class="plano${k === "pro" ? " destaque" : ""}" ${attrsRadio(on)} data-a="plSel" data-v="${k}">
-      ${k === "pro" && ob ? '<span class="selo">Recomendado</span>' : ""}<span class="linha"><h2>${p.nome}${!ob && k === S.plano ? ' <span class="s p2">(atual)</span>' : ""}</h2>${on ? "" : `<span class="num pmin">${valor(p)}</span>`}<span class="mk" style="width:24px;height:24px;color:var(--acao)">${on ? I.marcado : I.vazio}</span></span>
-      ${on ? `<span class="num" style="display:block;margin-top:5px">${valor(p)}</span>` : ""}
-      <span class="s" style="display:block;margin-top:5px"><b>Até ${brl(p.pote)} por mês para a ONG</b></span>
-      ${on ? `<span class="s" style="display:block;margin-top:5px">${ci === "anual" ? `Economize ${econ(p)}% em relação ao mensal (${brl(p.a / 12)} por mês)` : `Cerca de ${brl(p.m / 30)} por dia`}</span><span class="s p2" style="display:block;margin-top:5px">${PL_RES[k]}</span>` : ""}</button>`; }).join("")}</div>
-    ${inclui}
-    ${ob ? `<section class="resumo" aria-labelledby="pltes"><h2 id="pltes">Como funciona o teste grátis</h2><ol class="linhat">
+  const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano), ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo);
+  const igual = !ob && sel === S.plano && ci === S.ciclo, x = PLANOS[sel], agendada = !ob && !igual && S.troca?.plano === sel && S.troca.ciclo === ci;
+  /* uma linha só: o que acontece com esta escolha. A confirmação traz o preço e o resto */
+  const vigencia = agendada ? `Troca agendada${S.cancel || semAcesso() ? ". Só vale se você reativar." : ` para ${emTeste() ? fimTeste() : renova()}.`}`
+    : igual ? emTeste() ? `Seu plano. Grátis até ${fimTeste()}.` : semAcesso() ? acessoTx() : `Seu plano. Renova em ${renova()}.`
+    : sobe(sel) ? emTeste() ? `Libera na hora. Grátis até ${fimTeste()}.` : "Libera na hora."
+    : `Vale a partir de ${emTeste() ? fimTeste() : renova()}.`;
+  return `${ob ? `<h1 tabindex="-1">Plano pronto</h1><p class="p2 plsub">${comNome("este é o seu caminho.")}</p>` : ""}
+    <div class="segs tres" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}">${PLANOS[k].nome}</button>`).join("")}</div>
+    <div class="segs dois" role="radiogroup" aria-label="Cobrança">${[["mensal", "Mensal", x.m], ["anual", `Anual −${econ(x)}%`, x.a]].map(([k, l, v]) => `<button ${attrsRadio(ci === k)} data-a="ciclo" data-v="${k}"><span class="s">${l}</span><b>${brl(v)}</b></button>`).join("")}</div>
+    <section class="plb" aria-label="Plano ${x.nome}"><svg class="plj" viewBox="256 36 76 92" aria-hidden="true">${potinho({ basico: 14, pro: 27, solidario: 46 }[sel]).replace(/R\$[^<]*/, brl(x.pote).replace(",00", ""))}</svg>
+      <ul class="plt"><li class="din">${I.potinho}<b>Até ${brl(x.pote).replace(",00", "")} por mês para a ONG</b></li>
+      ${BENEF.map(b => { const v = b[PL_COL[sel]]; return `<li${v ? "" : ' class="nao"'}>${v ? I.check : I.traco}<span>${v || `<span class="sr">Não inclui: </span>${b[0]}`}</span></li>`; }).join("")}</ul></section>
+    <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x, ci)}` : vigencia}</p>
+      ${ob ? '<button class="btn" data-a="qNext">Começar o teste grátis</button>' : igual || agendada ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}
+      <div class="pllk"><button class="lk" data-a="plDuv">Dúvidas</button><button class="lk" data-a="doc" data-v="termos">Termos</button><button class="lk" data-a="doc" data-v="priv">Privacidade</button><button class="lk" data-a="restaurar" aria-label="Restaurar compra">Restaurar</button></div></div>`;
+}
+/* tudo o que não cabe na tela de planos, a um toque */
+function plDuvidas() {
+  const ob = !!S.q, x = PLANOS[ob ? S.q.plano : (S.planoSel || S.plano)], ci = ob ? S.q.ciclo : (S.cicloSel || S.ciclo), fimT = ob ? isoMais(DATA_TREINO_ISO, 7) : "";
+  const gl = { "Atividades": `${atividadesDoPlano(ob)}. Todos os planos trazem todas.`, ...GLOSSARIO };
+  return `${ob ? `<section class="resumo" aria-labelledby="pltes"><h2 id="pltes">Como funciona o teste grátis</h2><ol class="linhat">
       <li>${I.check}<span><b>Hoje</b> Tudo liberado, sem pagar nada. Os treinos contam para a meta, e o pote só enche depois do teste.</span></li>
       <li>${I.relogio}<span><b>${cap(dataLonga(isoMais(fimT, -AVISO_DIAS)))}.</b> Avisamos que faltam 2 dias.</span></li>
-      <li>${I.estrela}<span><b>${cap(dataLonga(fimT))}.</b> Primeira cobrança, de ${preco}. Cancele antes e não paga nada.</span></li></ol></section>` : ""}
-    ${ob ? `<section class="resumo" aria-labelledby="pleq"><h2 id="pleq">Da equipe Pote</h2><p>Continuar treinando é mais difícil do que começar. Por isso, aqui, cada treino seu também ajuda alguém.</p><p class="mt">Se o Pote não servir para você, cancele no teste e não paga nada.</p></section>` : ""}
+      <li>${I.estrela}<span><b>${cap(dataLonga(fimT))}.</b> Primeira cobrança, de ${precoPlano(x, ci)}. Cancele antes e não paga nada.</span></li></ol></section>` : ""}
     ${duvidasHtml(x, ci)}
-    <p class="s mt2">${valorTx(x, meta, ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
-      <p class="s p2 mt" style="text-align:center">Versão de teste: nada é cobrado.</p>
-      <div class="linha" style="justify-content:center;flex-wrap:wrap;gap:0 13px"><button class="lk s" data-a="doc" data-v="termos">Termos</button><button class="lk s" data-a="doc" data-v="priv">Privacidade</button><button class="lk s" data-a="restaurar">Restaurar compra</button></div>
-    <div class="qrod fixa">${ob ? `<p class="s" style="text-align:center"><b>${x.nome}</b> · 7 dias grátis, depois ${preco}</p>
-      <button class="btn" data-a="qNext">Começar o teste grátis</button>` : igual ? `<button class="btn" data-a="${S.troca ? "plCancelaTroca" : "ir"}" data-v="${planosOrigem()}">Manter o ${P().nome}</button>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome} ${ci}</button>`}</div>`;
+    <section class="resumo" aria-labelledby="plgl"><h2 id="plgl">O que é cada item</h2><div class="duvidas">${Object.entries(gl).map(([k, d]) => `<details><summary>${k}</summary><p class="s">${d}</p></details>`).join("")}</div></section>
+    <p class="s mt2">${valorTx(x, qTot(ob ? S.q : S.prox), ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
+    <p class="s p2 mt">Versão de teste: nada é cobrado.</p>${FECHAR}`;
 }
-const OBJ_FIM = { forca: "Mais força, com a carga subindo na hora certa", gordura: "Treino e calorias no mesmo lugar, para perder gordura", saude: "Mais disposição, com uma rotina que cabe na sua semana", correr: "Correr melhor, com ritmo e trajeto de cada saída" };
 /* dúvidas que seguram a decisão; as respostas são as regras que o app cumpre de verdade */
 function duvidasHtml(x, ci) {
   const pares = [

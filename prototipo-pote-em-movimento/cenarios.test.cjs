@@ -541,13 +541,10 @@ test("P2-02 · passo da ONG sem teto e com ficha de cada ONG", () => {
   assert.match(modal(a), /Como presta contas/);
   assert.match(modal(a), /limpeza de praias/);
 });
-test("P2-03 e P2-04 · o plano lista as atividades escolhidas e explica cada termo", () => {
-  const a = novo();
-  const dica = v => { a.clicar("plDica", { v }); return r(a, "planosHtml('perfil')"); };
-  const h = dica("ATIVIDADES") + dica("Proteção de sequência") + dica("Certificado");
-  assert.doesNotMatch(h, /Academia, corrida \/ caminhada, pote, times e liga/);
+test("P2-03 e P2-04 · as dúvidas dos planos listam as atividades escolhidas e explicam cada termo", () => {
+  const a = novo(), h = r(a, "plDuvidas()");
   assert.match(h, /Pilates/);
-  for (const t of ["Proteção de sequência", "Certificado"]) assert.match(h, new RegExp(`data-a="plDica"[^>]*>${t}`));
+  for (const t of ["Proteção de sequência", "Certificado", "Progressão de carga"]) assert.match(h, new RegExp(`<summary>${t}`));
   assert.match(h, /a proteção cobre essa semana/);
   assert.doesNotMatch(h, /Duelos|Desafio do porquinho/);
 });
@@ -663,7 +660,7 @@ test("P2-14 · a mesma regra no Início e na aba Treino, escrita nos Termos", ()
 });
 test("P2-15 · o teto mensal vem antes da divisão por treino", () => {
   const a = novo();
-  const h = r(a, "planosHtml('perfil')");
+  const h = r(a, "plDuvidas()");
   assert.match(h, /soma até <b>R\$ \d+,\d\d por mês<\/b> na doação da Pote para a ONG, com qualquer meta\. Esse teto é dividido pelos treinos da meta/);
 });
 test("P2-16 · subir de plano vale na hora e a aba Carga abre", () => {
@@ -880,8 +877,7 @@ test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
 });
 test("P3-21 · o anual mostra a economia", () => {
   const a = novo();
-  r(a, "S.cicloSel = 'anual'");
-  assert.match(r(a, "planosHtml('perfil')"), /Economize 17% em relação ao mensal/);
+  assert.match(r(a, "planosHtml('perfil')"), /Mensal<\/span><b>R\$ 29,90<[^]*Anual −17%<\/span><b>R\$ 299,00</);
 });
 test("P3-22 · a ONG já vem com uma sugestão, e dá para trocar", () => {
   const a = abrirApp();
@@ -1515,8 +1511,8 @@ test("Planos · upgrade libera recursos agora e cobrança continua no fim do tes
   a.clicar("planos");
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plSel", { v: "solidario" });
-  assert.match(tela(a), /recursos do Solidário liberam na hora.*teste grátis continua até/);
-  assert.doesNotMatch(tela(a), /A troca vale no fim do teste grátis/);
+  assert.match(tela(a), /Libera na hora\. Grátis até/);
+  assert.doesNotMatch(tela(a), /Vale a partir de/);
   a.clicar("plTroca");
   assert.match(modal(a), /recursos do Solidário liberam na hora/);
   a.clicar("plTrocaOk");
@@ -1524,7 +1520,9 @@ test("Planos · upgrade libera recursos agora e cobrança continua no fim do tes
   assert.equal(r(a, "emTeste()"), true);
   a.clicar("planos");
   a.clicar("plSel", { v: "basico" });
-  assert.match(tela(a), /A troca vale no fim do teste grátis/);
+  assert.ok(tela(a).includes(`Vale a partir de ${r(a, "fimTeste()")}.`));
+  a.clicar("plTrocaOk"); a.clicar("planos");
+  assert.match(tela(a), /Troca agendada para[^]*data-a="plCancelaTroca"[^>]*>Manter o Solidário/, "a troca já marcada só oferece voltar atrás");
 });
 
 test("Histórico · ao tocar, o treino diz se foi piscina, bike parada ou distância estimada", () => {
@@ -1717,14 +1715,24 @@ test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => 
     assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "ordem de 22/12");
   }
 });
-test("Planos · âncora do mais caro ao mais barato, dúvidas e nenhuma avaliação inventada", () => {
-  const a = abrirApp(); noPasso(a, "planos", '{ ciclo: "anual" }');
-  const t = tela(a);
-  assert.ok(t.indexOf("Solidário</h2>") < t.indexOf("Pro</h2>") && t.indexOf("Pro</h2>") < t.indexOf("Básico</h2>"));
-  assert.match(t, /R\$ 358,80<\/s> R\$ 299,00/, "o preço riscado é o de 12 meses do mensal");
-  assert.equal((t.match(/Recomendado/g) || []).length, 1);
-  assert.doesNotMatch(t, /Avaliações|Quem treina com o Pote/);
-  for (const d of ["Vale a pena", "esquecer de cancelar", "Como eu cancelo", "reembolso", "perder um dia"]) assert.match(t, new RegExp(d));
+test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seguem o plano tocado", () => {
+  const a = abrirApp(); noPasso(a, "planos");
+  const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*>([^<]+)<\/button>/g)].map(m => [m[2], m[1]]);
+  assert.deepEqual(nomes, [["Solidário", "false"], ["Pro", "true"], ["Básico", "false"]]);
+  const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
+  assert.match(lista(), /Até R\$ 10 por mês[^]*Todos os treinos prontos[^]*3 fotos do prato/); assert.doesNotMatch(lista(), /Não inclui/);
+  a.clicar("plSel", { v: "solidario" }); assert.match(lista(), /Até R\$ 20 por mês[^]*2 proteções[^]*selo Solidário/);
+  a.clicar("plSel", { v: "basico" }); assert.match(lista(), /Até R\$ 5 por mês[^]*para iniciantes[^]*Não inclui: <\/span>Progressão de carga[^]*Não inclui: <\/span>Proteção/);
+  assert.equal((lista().match(/<li/g) || []).length, 1 + r(a, "BENEF.length"));
+  for (const v of ["termos", "priv"]) assert.match(tela(a), new RegExp(`data-a="doc" data-v="${v}"`));
+  assert.match(tela(a), /data-a="restaurar"/);
+});
+test("Planos · Dúvidas traz o teste grátis, as respostas e nenhuma avaliação inventada", () => {
+  const a = abrirApp(); noPasso(a, "planos"); a.clicar("plDuv");
+  const t = modal(a);
+  assert.match(t, /Como funciona o teste grátis[^]*Primeira cobrança, de R\$ 29,90 por mês/);
+  assert.doesNotMatch(t, /Avaliações|Quem treina com o Pote|—/);
+  for (const d of ["Vale a pena", "esquecer de cancelar", "Como eu cancelo", "reembolso", "perder um dia", "nada é cobrado"]) assert.match(t, new RegExp(d));
   assert.match(t, /Avisamos 2 dias antes do fim do teste e 2 dias antes de cada renovação/);
 });
 test("Cobrança · aviso 2 dias antes do fim do teste e de cada renovação, mesmo na pausa", () => {
@@ -1777,13 +1785,6 @@ test("Compromisso · toque curto não confirma, mas abre a saída de um toque; t
   r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
   assert.match(tela(a), /Continue segurando[^]*data-a="qNext">Confirmar com um toque/);
   r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "cria");
-});
-test("Planos · a comparação traz os três planos, marca o escolhido e troca pelo topo da coluna", () => {
-  const a = abrirApp(); noPasso(a, "planos");
-  const t = tela(a), corpo = t.slice(t.indexOf('class="compara"'));
-  assert.equal((corpo.match(/<tr>/g) || []).length, 1 + 1 + r(a, "BENEF.length"));
-  assert.match(corpo, /Solidário<\/button>[^]*Pro<\/button>[^]*Básico<\/button>[^]*até R\$ 20[^]*até R\$ 10[^]*até R\$ 5/);
-  a.clicar("plSel", { v: "basico" }); assert.match(tela(a), /data-v="basico" aria-pressed="true"/);
 });
 test("Marcos · 4, 12, 26, 52 semanas e cada ano depois; a proteção não faz perder o marco", () => {
   const a = novo();

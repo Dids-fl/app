@@ -689,7 +689,7 @@ const AC = {
   planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.cicloSel = S.troca ? S.troca.ciclo : S.ciclo; S.tela = "planos"; desenhar(true); },
   plSel(d) { if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
   ciclo(d) { if (S.q) S.q.ciclo = d.v; else S.cicloSel = d.v; desenhar(); },
-  plDica(d) { T.plDica = T.plDica === d.v ? null : d.v; desenhar(); },
+  plDuv() { abrir("Dúvidas", plDuvidas()); },
   plTroca() {
     const x = PLANOS[S.planoSel], ciclo = S.cicloSel;
     if (semAcesso()) return confirmar(`Voltar com o ${x.nome} ${ciclo}?`, `<b>${precoPlano(x, ciclo)}</b>, a partir de hoje. O pote volta a encher nos próximos treinos.`, "plTrocaOk", "Reativar");

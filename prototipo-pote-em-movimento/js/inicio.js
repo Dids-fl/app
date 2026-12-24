@@ -23,7 +23,6 @@ document.addEventListener("contextmenu", e => { if (e.target.closest?.(".segura"
 document.addEventListener("pointerdown", e => { const b = e.target.closest("[data-a=mm]"); if (!b || !S.wk) return; pararRep(); segurou = false;
   rep = setTimeout(() => { rep = setInterval(() => { segurou = true; AC.mmPasso(b.dataset); }, 90); }, 450); });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, pararRep));
-const campoDeTexto = el => el && el.matches && el.matches("input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea");
 document.addEventListener("focusin", e => { if (campoDeTexto(e.target)) document.body.classList.add("digitando"); });
 /* a barra de abas volta só depois do toque: se voltasse na hora, o botão tocado logo acima dela ficaria coberto */
 document.addEventListener("focusout", e => { if (campoDeTexto(e.target)) setTimeout(() => { if (!campoDeTexto(document.activeElement)) document.body.classList.remove("digitando"); }, 250); });

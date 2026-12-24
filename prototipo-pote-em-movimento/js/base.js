@@ -77,20 +77,21 @@ const ONGS = {
   mar: { nome: "Mar Limpo", para: "para o Mar Limpo", causa: "Oceanos", faz: "Organiza mutirões de limpeza de praias e recolhe plástico do mar." },
   livro: { nome: "Livro Aberto", para: "para o Livro Aberto", causa: "Educação", faz: "Monta bibliotecas e oferece reforço escolar em bairros sem acesso." }
 };
+/* fica aqui porque o relógio de desenhar.js pode rodar antes de inicio.js chegar */
+const campoDeTexto = el => el && el.matches && el.matches("input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea");
 const PLANOS = {
   solidario: { nome: "Solidário", m: 39.90, a: 399, pote: 20, prot: 2 },
   pro: { nome: "Pro", m: 29.90, a: 299, pote: 10, prot: 1 },
   basico: { nome: "Básico", m: 19.90, a: 199, pote: 5, prot: 0 }
 };
-const PL_RES = { solidario: "Tudo do Pro, com o dobro para a ONG e 2 proteções de sequência por mês.", pro: "Todos os treinos prontos, progressão de carga e 1 proteção por mês.", basico: "Treinos para iniciantes e até 3 treinos montados por você." };
-const BENEF = [   // [benefício, básico, pro, solidário]
-  ["ATIVIDADES", "sim", "sim", "sim"],
-  ["Treinos prontos", "só iniciante", "todos", "todos"],
-  ["Montar o meu", "até 3 treinos", "ilimitado", "ilimitado"],
-  ["Progressão de carga e estimativas", "", "sim", "sim"],
-  ["Foto do prato", "1 por dia", "3 por dia", "3 por dia"],
-  ["Proteção de sequência", "", "1 por mês", "2 por mês"],
-  ["Certificado", "padrão", "padrão", "com selo Solidário"]
+/* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui */
+const BENEF = [
+  ["Treinos prontos", "Treinos prontos para iniciantes", "Todos os treinos prontos", "Todos os treinos prontos"],
+  ["Montar o meu", "Até 3 treinos seus", "Treinos seus sem limite", "Treinos seus sem limite"],
+  ["Progressão de carga", "", "Progressão de carga", "Progressão de carga"],
+  ["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"],
+  ["Proteção de sequência", "", "1 proteção de sequência por mês", "2 proteções de sequência por mês"],
+  ["Certificado", "Certificado da doação", "Certificado da doação", "Certificado com selo Solidário"]
 ];
 /* compromisso de novembro na conta de exemplo: 6 de academia + 6 de corrida / caminhada por semana, mais 6 de cada outra atividade (S.mods) */
 const META_EXEMPLO = { g: 6, r: 6 };
@@ -98,11 +99,11 @@ const META_EXEMPLO = { g: 6, r: 6 };
 const GLOSSARIO = {
   "Treinos prontos": "Fichas e treinos montados pelo app, prontos para começar.",
   "Montar o meu": "Criar os seus próprios treinos, escolhendo exercícios ou etapas.",
-  "Progressão de carga e estimativas": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
+  "Progressão de carga": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
   "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar.",
   "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera.",
   "Certificado": "Um comprovante mensal do valor que os seus treinos somaram na doação da Pote. O padrão traz o valor e a ONG; o do Solidário leva um selo extra.",
-  "pote, times e liga": "Pote: quanto os seus treinos somam na doação da empresa Pote para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."
+  "Pote, times e liga": "Pote: quanto os seus treinos somam na doação da empresa Pote para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."
 };
 /* treinos de novembro antes de hoje; cada um guarda a ONG do momento */
 /* a conta de exemplo tem 6 de cada uma das 7 atividades por semana em todo o mês de novembro (42):

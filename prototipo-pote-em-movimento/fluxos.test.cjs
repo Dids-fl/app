@@ -777,7 +777,7 @@ test("Cadastro · preço recorrente acompanha plano e ciclo no rodapé do teste"
   a.rodar("S.q.i = passos().indexOf('planos')");
   a.clicar("plSel", { v: "basico" });
   a.clicar("ciclo", { v: "anual" });
-  assert.match(texto(a), /<b>Básico<\/b> · 7 dias grátis, depois R\$ 199,00 por ano/);
+  assert.match(texto(a), /7 dias grátis, depois R\$ 199,00 por ano/);
   assert.match(texto(a), /Começar o teste grátis/);
 });
 
@@ -808,9 +808,9 @@ test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive 
   const a = novo('S.plano = "basico"; S.troca = {plano:"solidario",ciclo:"anual"}; S.prox = {g:2,r:1,x:todas6()};');
   a.rodar("for (const k in S.prox.x) S.prox.x[k] = 1; T.ps = 'metas'");
   a.clicar("planos");
-  render(a, 'planosHtml("perfil")', /com 8 por semana \(32 no mês\), cada treino separa até R\$ 0,63/);
+  render(a, 'plDuvidas()', /com 8 por semana \(32 no mês\), cada treino separa até R\$ 0,63/);
   a.rodar("S.prox.x = {bike: 1}");
-  render(a, 'planosHtml("perfil")', /com 4 por semana \(16 no mês\), cada treino separa até R\$ 1,25/);
+  render(a, 'plDuvidas()', /com 4 por semana \(16 no mês\), cada treino separa até R\$ 1,25/);
 });
 
 
@@ -821,7 +821,7 @@ test("Planos · confirmação inclui preço, vigência e simulação", () => {
   a.clicar("ciclo", { v: "anual" });
   a.clicar("plTroca");
   assert.match(modal(a), /por ano.*na renovação, em 14 de dezembro/);
-  assert.match(texto(a), /Versão de teste: nada é cobrado/);
+  a.clicar("plDuv"); assert.match(modal(a), /Versão de teste: nada é cobrado/);
   a.clicar("cancelar");
   assert.match(modal(a), /o pote para de encher/);
   a.clicar("sobre"); assert.match(modal(a), /Nada é cobrado[^]*fictícios[^]*Tudo fica neste aparelho/);
@@ -1663,7 +1663,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.clicar("fechar");
   assert.match(texto(a), /Você já usou a foto de hoje\. Amanhã tem de novo\. No Pro e no Solidário são 3 por dia\./);
   assert.match(texto(a), /0 de 1 foto disponíveis hoje/);
-  assert.equal(a.rodar("JSON.stringify(BENEF.find(b => b[0] === 'Foto do prato'))"), JSON.stringify(["Foto do prato", "1 por dia", "3 por dia", "3 por dia"]));
+  assert.equal(a.rodar("JSON.stringify(BENEF.find(b => b[0] === 'Foto do prato'))"), JSON.stringify(["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"]));
 });
 test("Foto do prato · pede consentimento, mostra alimentos, porção em toques e refeição, e deixa esconder os números", async () => {
   const a = novo();
