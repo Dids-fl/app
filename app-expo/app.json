@@ -12,23 +12,39 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "O Pote usa a localização durante corridas, caminhadas e pedaladas para medir a distância e desenhar o trajeto.",
         "NSCameraUsageDescription": "O Pote usa a câmera para fotografar aparelhos, pratos e códigos de barras.",
-        "NSPhotoLibraryUsageDescription": "O Pote abre suas fotos para identificar aparelhos e pratos."
+        "NSPhotoLibraryUsageDescription": "O Pote abre suas fotos para identificar aparelhos e pratos.",
+        "NSMicrophoneUsageDescription": "O Pote usa o microfone quando você toca para ditar uma refeição ou um exercício.",
+        "NSSpeechRecognitionUsageDescription": "O Pote transforma em texto o que você dita.",
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "CFBundleLocalizations": [
+          "pt-BR"
+        ]
+      },
+      "buildNumber": "1",
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1",
+              "1C8F.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
       "package": "com.didsfl.pote",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#A3E635",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.READ_MEDIA_IMAGES"
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "web": {
@@ -46,13 +62,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Pote abre suas fotos para identificar aparelhos e pratos."
-        }
-      ],
-      [
-        "expo-media-library",
-        {
-          "photosPermission": "O Pote mostra a foto mais recente para você escolher rápido."
+          "photosPermission": "O Pote abre suas fotos para identificar aparelhos e pratos.",
+          "cameraPermission": "O Pote usa a câmera para fotografar aparelhos, pratos e códigos de barras.",
+          "microphonePermission": "O Pote usa o microfone quando você toca para ditar uma refeição ou um exercício."
         }
       ],
       "expo-sharing",

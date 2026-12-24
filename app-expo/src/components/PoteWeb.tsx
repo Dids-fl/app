@@ -1,7 +1,6 @@
 import type React from "react";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import * as MediaLibrary from "expo-media-library/legacy";
 import { router, useFocusEffect } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,12 +16,12 @@ import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, tatil, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, tatil, sistema, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
-   - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria, fotoRecente,
+   - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
      tatil (vibrar, só no iPhone), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteFotoRecente(dataURL), window.poteLembretes(estado) e window.poteCompartilhou(deu certo);
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 const js = (v: unknown) => JSON.stringify(v);
@@ -109,7 +108,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -140,16 +139,6 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
       if (r.canceled || !r.assets?.[0]) return;
       const url = await dataURL(r.assets[0].uri, 1600, 0.85).catch(() => null);
       if (url) injeta(`window.poteGaleriaFoto && window.poteGaleriaFoto(${js(url)});`);
-    } else if (m.tipo === "fotoRecente") {
-      try {
-        const p = await MediaLibrary.requestPermissionsAsync(false, ["photo"]);
-        if (!p.granted) return;
-        const { assets } = await MediaLibrary.getAssetsAsync({ first: 1, mediaType: "photo", sortBy: [[MediaLibrary.SortBy.creationTime, false]] });
-        if (!assets[0]) return;
-        const info = await MediaLibrary.getAssetInfoAsync(assets[0]);
-        const url = await dataURL(info.localUri || assets[0].uri, 160, 0.6);
-        if (url) injeta(`window.poteFotoRecente && window.poteFotoRecente(${js(url)});`);
-      } catch { /* sem acesso às fotos: a página mantém o ícone */ }
     }
   };
 
