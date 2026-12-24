@@ -45,8 +45,8 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
       await p.focus("#qnome"); await p.setViewportSize({ width: tam.width, height: tam.height - 280 }); await p.waitForFunction(() => document.documentElement.classList.contains("encolheu")); await p.waitForTimeout(250);
       assert.equal(await fim(), antes, `${nome}: o Continuar subiu com o teclado do Android`); await p.setViewportSize(tam); await p.waitForFunction(() => !document.documentElement.classList.contains("encolheu"));
       assert.ok(antes <= tam.height, `${nome}: o Continuar passa do fim da tela`);
-      // a unidade fica na linha do nome, menos em telas de 320 px
-      if (aparelho === "iPhone 13") assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".rog .rot")].map(e => e.getClientRects().length && Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)) <= 1)), [true, true, true], `${nome}: a unidade caiu para a linha de baixo`);
+      // a unidade fica na linha do nome, menos em telas de 320 px. Mede com a Arial: a letra padrão muda de um computador para outro
+      if (aparelho === "iPhone 13") assert.deepEqual(await p.evaluate(() => { const l = [...document.querySelectorAll(".rog .rot")]; l.forEach(e => { e.style.fontFamily = "Arial"; }); const r = l.map(e => Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)) === 1); l.forEach(e => { e.style.fontFamily = ""; }); return r; }), [true, true, true], `${nome}: a unidade caiu para a linha de baixo`);
       // a roleta rola até o valor e o dia 31 vira 28 em fevereiro; altura e peso podem ficar como estão
       const vai = async (id, v) => { if (app) return roletaDoCelular(id.slice(1), v);
         await p.evaluate(([id, v]) => { const el = document.getElementById(id); el.scrollTop = [...el.children].findIndex(x => x.textContent === v) * 48; }, [id, v]);
