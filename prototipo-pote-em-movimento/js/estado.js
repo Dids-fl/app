@@ -1,20 +1,21 @@
 /* ---------- estado ---------- */
 const KEY = chaveNoModo("pote-movimento-v2");
-const PASSOS_OB = ["obj", "nome", "exp", "metas", "time", "lemb", "cria", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "rec"];
+const PASSOS_OB = ["obj", "nome", "exp", "metas", "time", "lemb", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "rec"];
 /* plano começado e salvo quando a ordem das perguntas era outra: volta na mesma pergunta */
 function migraQ(o) {
-  const q = o.q; if (!q || q.v === 5) return;
+  const q = o.q; if (!q || q.v === 6) return;
   const ob = q.modo === "ob", v = q.v || 1, v2 = ["obj", "conta", "nome", "idade", "exp", "metas", "lim", "time", "lemb", "pronto", "cria", "previ", "planos"];
-  const antiga = v === 4 ? ob ? ["obj", "idade", "nome", "exp", "metas", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "metas", "lim", "rec"]
+  const antiga = v === 5 ? ob ? ["obj", "nome", "exp", "metas", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "metas", "rec"]
+    : v === 4 ? ob ? ["obj", "idade", "nome", "exp", "metas", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "metas", "lim", "rec"]
     : v === 3 ? ob ? ["obj", "idade", "nome", "exp", "ativ", "vezes", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "ativ", "vezes", "lim", "rec"]
     : !ob ? ["obj", "exp", "metas", "lim", "rec"] : v !== 2 ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : modoDemo ? v2.filter(p => p !== "conta") : v2;
   const antes = antiga[q.i] || "planos";
-  const nova = antes === "conta" && v === 2 ? "nome" : antes === "planos" && v < 2 ? "lemb" : { ativ: "metas", vezes: "metas", idade: "nome", lim: ob ? "time" : "rec", pronto: "cria" }[antes] || antes;
+  const nova = antes === "conta" && v === 2 ? "nome" : antes === "planos" && v < 2 ? "lemb" : { ativ: "metas", vezes: "metas", idade: "nome", lim: ob ? "time" : "rec", pronto: "previ", cria: "previ" }[antes] || antes;
   if (ob && (q.i || q.idade)) o.contaIniciada = true;
   /* a faixa de idade virou data de nascimento: quem ainda não disse volta à tela dos dados */
   q.i = Math.max(0, (ob ? modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(ob && nova !== "obj" && !nascIso(q.nasc) ? "nome" : nova));
   ["idade", "lim", "limOk", "limOutra", "ativ", "ciclo"].forEach(k => delete q[k]);
-  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 5;
+  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 6;
 }
 /* "25/03/1995" vira "1995-03-25"; data que não existe, futura ou de mais de 100 anos vira "" */
 const nascIso = tx => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(tx || "").trim()); if (!m) return "";

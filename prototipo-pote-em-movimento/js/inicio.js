@@ -114,7 +114,6 @@ if (ROLAS_NATIVAS) {
   if (window.MutationObserver) new MutationObserver(() => rolasAoApp(true)).observe(dlg, { attributes: true, attributeFilter: ["open"] });
   document.fonts?.ready?.then(() => rolasAoApp());
 }
-document.addEventListener("keydown", e => { const roda = e.target.closest?.(".rola"); if (roda && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rolaAceita(roda); } });
 document.addEventListener("keydown", e => { const el = e.target.closest?.(".rola"), x = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key]; if (!el || !x) return;
   e.preventDefault(); const i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROLA_ALT) + x)); rolaVai(el, i, false); dizer(el.children[i].textContent); });
 const limpaErro = (aviso, ...campos) => { if (aviso) { aviso.hidden = true; aviso.textContent = ""; } campos.forEach(c => { const el = $(c); el?.removeAttribute("aria-invalid"); el?.removeAttribute("aria-describedby"); }); };

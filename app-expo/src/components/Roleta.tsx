@@ -67,8 +67,8 @@ export default function Roleta({ r, escuro, aoEscolher }: PropsRoleta) {
       onAccessibilityAction={e => passo(e.nativeEvent.actionName === "increment" ? 1 : -1)}
     >
       {r.itens.map((t, i) => (
-        <Item key={i} t={t} i={i} fs={r.fs} ir={ir} aceso={i === aceso && !r.vaga}
-          cor={i === aceso && !r.vaga ? (escuro ? "#FFFFFF" : "#111111") : (escuro ? "#A8A8AD" : "#5F5F66")} />
+        <Item key={i} t={t} i={i} fs={r.fs} ir={ir} aceso={i === aceso}
+          cor={i === aceso ? (escuro ? "#FFFFFF" : "#111111") : (escuro ? "#A8A8AD" : "#5F5F66")} />
       ))}
     </ScrollView>
   );

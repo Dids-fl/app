@@ -552,7 +552,7 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   const a = abrirApp();
   r(a, "S.q = novoQ('ob'); S.contaIniciada = true");
   assert.equal(r(a, "passos().includes('lemb')"), true);
-  assert.equal(r(a, "passos().join()"), "obj,nome,exp,metas,time,lemb,cria,previ,planos,conta");
+  assert.equal(r(a, "passos().join()"), "obj,nome,exp,metas,time,lemb,previ,planos,conta");
   r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().indexOf("lemb") }); desenhar(true)`);
   assert.match(tela(a), /<h1 tabindex="-1">Seus dias</);
   assert.match(tela(a), /Só contam os treinos feitos nesses dias/);
@@ -760,7 +760,7 @@ test("P3-02 · sem jargão de protótipo na 1ª tela e no cartão Hoje", () => {
 });
 test("Cadastro · não pergunta mais idade em faixas nem limitação, e a limitação segue no Perfil", () => {
   const a = abrirApp();
-  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,metas,time,lemb,cria,previ,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
+  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,metas,time,lemb,previ,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
   const b = novo("S.saude = { lim: ['joelho'], em: '01/11/2026' }"); r(b, "AC.refazer(); S.q.i = passos().length - 1; AC.qNext()");
   assert.equal(r(b, "S.q"), null); assert.equal(r(b, "S.saude.em"), "01/11/2026", "refazer o plano não mexe na limitação guardada");
 });
@@ -1671,35 +1671,31 @@ test("Plano · cada atividade tem o seu contador, e o total aparece embaixo", ()
 test("Plano · quem parou em O que treinar ou Vezes por semana volta na lista de metas", () => {
   for (const [i, p] of [[3, "exp"], [4, "metas"], [5, "metas"], [6, "time"], [11, "planos"], [12, "conta"]]) {
     const a = abrirApp(); r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; S.q.v = 3; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 5);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 6);
   }
 });
 /* preenche "Sobre você" de uma vez, como quem rolou todas as roletas */
 const sobreVoce = (a, extra = {}) => r(a, `Object.assign(S.q, ${JSON.stringify({ nome: "Ana", nasc: "25/03/1995", altura: "175", peso: "72", sexo: "f", ...extra })})`);
-test("Sobre você · Continuar leva a cada campo em branco, na ordem, até responder tudo", () => {
+test("Sobre você · Continuar para no nome e no sexo em branco, e as roletas valem como estão", () => {
   const a = abrirApp(), passoAtual = () => r(a, "passos()[S.q.i]"), falta = () => r(a, "T.qFalta");
   a.clicar("qNext"); assert.equal(passoAtual(), "nome");
   for (const c of ["nome", "d", "m", "a", "altura", "peso", "sexo"]) assert.match(tela(a), new RegExp(`id="q${c}"`));
   assert.match(tela(a), /Feminino[^]*Masculino[^]*Não dizer/); assert.doesNotMatch(tela(a), /opcionais|undefined|NaN/);
   const passo = (campo, responde) => { a.clicar("qNext"); assert.equal(passoAtual(), "nome"); assert.equal(falta(), campo); assert.match(tela(a), new RegExp(`falta" id="${campo}"|id="${campo}" class="campo falta"`)); responde(); };
   passo("qnome", () => a.preencher({ f: "qDado", c: "nome" }, "Ana"));
-  passo("qd", () => r(a, "rolaGuarda(S.q, 'd', 31)")); assert.equal(r(a, "S.q.nasc"), "31//");
-  passo("qm", () => r(a, "rolaGuarda(S.q, 'm', 2)"));
-  passo("qa", () => r(a, "rolaGuarda(S.q, 'a', 1995)")); assert.equal(r(a, "S.q.nasc + diaQueCabe(S.q)"), "31/02/199528");
-  r(a, "rolaGuarda(S.q, 'd', 25); rolaGuarda(S.q, 'm', 3)"); assert.equal(r(a, "S.q.nasc"), "25/03/1995");
-  passo("qaltura", () => r(a, "rolaGuarda(S.q, 'altura', 175)"));
-  passo("qpeso", () => r(a, "rolaGuarda(S.q, 'peso', 72)"));
   passo("qsexo", () => a.clicar("qSexo", { v: "f" }));
-  assert.equal(falta(), null); assert.match(tela(a), /id="qaltura"[^]*aria-selected="true">175</); assert.match(tela(a), /aria-selected="true">mar</);
+  assert.equal(falta(), null); 
   assert.equal(r(a, "localStorage.getItem(KEY)"), null, "nada fica guardado antes de confirmar os 18 anos");
   a.clicar("qNext"); assert.equal(passoAtual(), "exp");
-  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-03-25", altura: 175, peso: 72, sexo: "f" });
+  assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-01-01", altura: 170, peso: 70, sexo: "f" }, "o valor inicial vale sem mexer");
+  const b = abrirApp(); b.clicar("qNext"); r(b, "rolaGuarda(S.q, 'd', 31); rolaGuarda(S.q, 'm', 2)"); assert.equal(r(b, "S.q.nasc + '|' + diaQueCabe(S.q)"), "31/02/1995|28");
+  r(b, "rolaGuarda(S.q, 'd', 28); S.q.nome = 'Ana'; S.q.sexo = 'm'; S.q.peso = '72,5'"); b.clicar("qNext"); assert.equal(r(b, "S.q.nasc + '|' + S.q.altura + '|' + S.q.peso"), "28/02/1995|170|72,5");
 });
-test("Sobre você · as roletas só têm valores, em branco nada conta como escolhido, e data que não existe pede correção", () => {
+test("Sobre você · as roletas só têm valores, começam num valor que já vale, e data que não existe pede correção", () => {
   const a = abrirApp(); a.clicar("qNext");
   for (const v of ["Dia", "Mês", "Ano", "cm", "kg"]) assert.doesNotMatch(tela(a), new RegExp(`role="option"[^>]*>${v}<`));
   assert.match(tela(a), /Nascimento <span>\(dia\/mês\/ano\)<[^]*Altura <span>\(cm\)<[^]*Peso <span>\(kg\)</);
-  assert.equal(tela(a).match(/class="rola vaga"/g).length, 5); assert.doesNotMatch(tela(a), /role="option"[^>]*aria-selected="true"/);
+  assert.equal(tela(a).match(/role="option"[^>]*aria-selected="true"/g).length, 5);
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(Object.keys(ROLAS).map(c => rolaItens(c)[rolaOnde(c)]))")), [1, 1, 1995, 170, 70]);
   sobreVoce(a, { nasc: r(a, "dataBr(isoMais(DATA_TREINO_ISO, 1))") }); a.clicar("qNext");
   assert.equal(r(a, "passos()[S.q.i]"), "nome"); assert.match(tela(a), /Confira a data de nascimento/);
@@ -1725,28 +1721,32 @@ test("Plano · do começo ao fim só com as sugestões, com texto limpo em cada 
     assert.ok(vistos.length < 20, "o cadastro parou em " + p);
     if (p === "nome") sobreVoce(a);
     if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 3); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
-    if (p === "cria") { a.avancar(6000); r(a, "desenhar()"); assert.match(tela(a), /Tudo pronto/); assert.match(tela(a), /100%/); }
     if (p === "previ") assert.match(tela(a), /Daqui a um ano[^]*Ana, [^]*156[^]*não é promessa/);
     if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
     a.clicar("qNext");
   }
-  assert.equal(vistos.join(), "obj,nome,exp,metas,time,lemb,cria,previ,planos");
+  assert.equal(vistos.join(), "obj,nome,exp,metas,time,lemb,previ,planos");
   assert.equal(r(a, "S.nome"), "Ana"); assert.equal(r(a, "metaSem()"), 3); regras(a);
 });
 test("Cadastro novo · o nome não vira código na tela", () => {
   const a = abrirApp();
-  for (const p of ["cria", "previ", "planos"]) { noPasso(a, p, '{ nome: "<img/src=x>" }'); assert.doesNotMatch(tela(a), /<img/, p); }
+  for (const p of ["previ", "planos"]) { noPasso(a, p, '{ nome: "<img/src=x>" }'); assert.doesNotMatch(tela(a), /<img/, p); }
 });
 test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => {
-  for (const [i, p] of [[0, "nome"], [2, "exp"], [3, "metas"], [4, "time"], [5, "time"], [6, "lemb"], [8, "cria"]]) {
+  for (const [i, p] of [[0, "nome"], [2, "exp"], [3, "metas"], [4, "time"], [5, "time"], [6, "lemb"], [8, "previ"]]) {
     const a = abrirApp();
     r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; delete S.q.v; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 5);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 6);
   }
-  for (const [i, p] of [[1, "nome"], [5, "metas"], [6, "time"], [9, "cria"], [12, "planos"]]) {
+  for (const [i, p] of [[1, "nome"], [5, "metas"], [6, "time"], [9, "previ"], [10, "previ"], [11, "previ"], [12, "planos"]]) {
     const a = abrirApp();
     r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.nasc = ${i > 3 ? '"25/03/1995"' : '""'}; S.q.v = 2; salvar()`);
     assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "ordem de 22/12");
+  }
+  for (const [i, p] of [[1, "nome"], [5, "lemb"], [6, "previ"], [7, "previ"], [8, "planos"], [9, "conta"]]) {
+    const a = abrirApp();
+    r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.nasc = "25/03/1995"; S.q.v = 5; salvar()`);
+    assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "quando havia o círculo de 100%");
   }
 });
 test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seguem o plano tocado", () => {
@@ -1846,7 +1846,7 @@ test("Compromisso · toque curto não confirma e só pede para continuar seguran
   assert.match(tela(a), /3 treinos por semana, com descanso entre eles/); assert.match(tela(a), /Segure para se comprometer/);
   r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
   assert.match(tela(a), /Continue segurando até encher/); assert.doesNotMatch(tela(a), /com um toque|data-a="qNext"/);
-  r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "cria");
+  r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "previ");
 });
 test("Compromisso · a vibração cresce enquanto o botão enche e para ao soltar", () => {
   const a = abrirApp(); r(a, "var vib = []; navigator.vibrate = p => { vib.push([Date.now(), p]); return true; }; segCresce(1100)");

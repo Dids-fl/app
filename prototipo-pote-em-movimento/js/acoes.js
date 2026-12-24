@@ -1467,12 +1467,13 @@ const AC = {
     const q = S.q, st = passos()[q.i];
     if (BLOQ) { BLOQ = false; return desenhar(true); }
     if (st === "nome") {
+      rolasValem(q);
       const d = qDadosLer(q), menor = !d.erro && anosDe(d.nasc) < 18;
       /* Continuar leva ao próximo campo em branco; quem é menor para antes, sem informar o resto */
-      const jaFaltava = T.qFalta; T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
+      T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
       const vai = T.qFalta || T.qErro?.[0];
       if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
-        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta && T.qFalta === jaFaltava && el?.dataset?.c) toast("Role ou toque no valor para escolher"); else if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
+        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
       if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }
@@ -1484,7 +1485,6 @@ const AC = {
     }
     q.i++;
     if (passos()[q.i] === "lemb" && !q.semana && !q.diasMexidos) q.disp = diasSugeridos(qTot(q));
-    if (passos()[q.i] === "cria") T.criaT = 0;
     marcarPassoQ(anterior);
     limparAviso();
     desenhar(true);

@@ -85,7 +85,7 @@ function novoQ(modo) {
   const ant = modo === "prox";
   /* tudo o que tem alternativas já vem com uma sugestão marcada, menos os dados da própria pessoa */
   return { modo, i: 0, obj: ant ? S.obj || null : "saude", exp: ant ? S.exp || null : "ini", g: metas.g, r: metas.r, x: { ...metas.x },
-    ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 5, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
+    ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 6, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
 /* roletas de rolar em "Sobre você": cada uma começa no próprio nome (Dia, Mês, Ano, cm, kg), que vale como em branco.
@@ -98,11 +98,12 @@ const ROLAS = {
   altura: { nome: "Altura em centímetros", vals: () => faixaDe(120, 230), parte: 170 },
   peso: { nome: "Peso em quilos", vals: () => faixaDe(30, 300), parte: 70 }
 };
-const nascPartes = q => { const p = String(q.nasc || "").split("/"); return { d: +p[0] || 0, m: +p[1] || 0, a: +p[2] || 0 }; };
-const rolaValor = (q, c) => { const v = c in { d: 1, m: 1, a: 1 } ? nascPartes(q)[c] : Math.round(Number(String(q[c] || "").replace(",", ".")) || 0); return ROLAS[c].vals().includes(v) ? v : 0; };
+const nascPartes = q => { const p = String(q.nasc || "").split("/"); return { d: +p[0] || ROLAS.d.parte, m: +p[1] || ROLAS.m.parte, a: +p[2] || ROLAS.a.parte }; };
+const rolaValor = (q, c) => { const v = c in { d: 1, m: 1, a: 1 } ? nascPartes(q)[c] : Math.round(Number(String(q[c] || "").replace(",", ".")) || 0); return ROLAS[c].vals().includes(v) ? v : ROLAS[c].parte; };
 const rolaItens = c => ROLAS[c].vals();
-/* sem resposta, a roleta para num valor comum, apagado, que só vale depois que a pessoa rola ou toca */
-const rolaOnde = c => rolaItens(c).indexOf(rolaValor(S.q, c) || ROLAS[c].parte);
+/* a roleta começa num valor comum (parte). Se já é o da pessoa, ele vale sem precisar mexer */
+const rolaOnde = c => rolaItens(c).indexOf(rolaValor(S.q, c));
+function rolasValem(q) { rolaGuarda(q, "d", rolaValor(q, "d")); ["altura", "peso"].forEach(c => { if (!String(q[c] || "").trim()) rolaGuarda(q, c, rolaValor(q, c)); }); }
 function rolaGuarda(q, c, v) {
   if (c === "altura" || c === "peso") { q[c] = v ? String(v) : ""; return; }
   const p = { ...nascPartes(q), [c]: v }, z = (n, t) => n ? String(n).padStart(t, "0") : "";
@@ -113,7 +114,7 @@ const diaQueCabe = q => { const p = nascPartes(q); return p.m ? Math.min(p.d, ne
 /* no app, quem aparece é a roleta do celular (da Apple no iPhone, a rolagem do sistema no Android), por cima do lugar reservado aqui */
 const ROLAS_NATIVAS = !!window.poteNativo?.roletas;
 const rola = (q, c) => { const v = rolaValor(q, c), R = ROLAS[c];
-  return `<div class="rola${v ? "" : " vaga"}${T.qFalta === "q" + c || T.qErro?.[0] === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${R.tx ? R.tx(x) : x}</div>`).join("")}</div>`; };
+  return `<div class="rola${T.qErro?.[0] === "q" + c ? " falta" : ""}" id="q${c}" data-c="${c}" role="listbox" tabindex="${ROLAS_NATIVAS ? -1 : 0}"${ROLAS_NATIVAS ? ' aria-hidden="true"' : ""} aria-label="${R.nome}">${rolaItens(c).map((x, i) => `<div class="ri" role="option" data-a="rolaIr" data-c="${c}" data-i="${i}" aria-selected="${x === v}">${R.tx ? R.tx(x) : x}</div>`).join("")}</div>`; };
 /* depois de desenhar, cada roleta volta ao valor guardado */
 function rolasPosiciona() { $$(".rola").forEach(el => { const i = rolaOnde(el.dataset.c); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; }); }
 function rolaVai(el, i, suave = true) { el.scrollTo?.({ top: Math.max(0, i) * ROLA_ALT, behavior: suave && !calmo.matches ? "smooth" : "auto" }); }
@@ -126,8 +127,7 @@ function rolaDia() {
 function rolaMarca(el, i, c = el.dataset.c) {
   const v = rolaItens(c)[i];
   el.children?.[+el.dataset.i]?.setAttribute("aria-selected", "false"); el.children?.[i]?.setAttribute("aria-selected", "true"); el.dataset.i = i;
-  rolaGuarda(S.q, c, v); el.classList.remove("vaga");
-  if (T.qFalta === "q" + c) { T.qFalta = null; el.classList.remove("falta"); }
+  rolaGuarda(S.q, c, v);
   if (T.qErro) { limpaErro($("#qder")); T.qErro = null; }
 }
 /* diz ao app onde ficam as roletas. Ao desenhar vai tudo; ao rolar a tela, só o lugar. Com uma janela aberta, nenhuma */
@@ -136,7 +136,7 @@ function rolasAoApp(tudo) {
   const vv = window.visualViewport, rodape = $("#tela>.qrod")?.getBoundingClientRect?.().top, lista = S.q && !dlg.open ? $$(".rola").map(el => {
     const b = el.getBoundingClientRect(), c = el.dataset.c, tremendo = el.classList.contains("treme") ? new DOMMatrix(getComputedStyle(el).transform).m41 : 0, l = rolaItens(c), R = ROLAS[c];
     return { c, x: b.left - tremendo - (vv?.offsetLeft || 0), y: b.top - (vv?.offsetTop || 0), w: b.width, h: b.height,
-      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), vaga: !rolaValor(S.q, c), itens: l.map(v => String(R.tx ? R.tx(v) : v)) } : {}) };
+      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), itens: l.map(v => String(R.tx ? R.tx(v) : v)) } : {}) };
   }).filter(r => r.w) : [];
   avisaApp({ tipo: "roletas", roletas: lista, corte: rodape > 0 ? rodape - (vv?.offsetTop || 0) : 0 });
 }
@@ -147,9 +147,6 @@ function treme(el) {
   if (ROLAS_NATIVAS && el.dataset.c) avisaApp({ tipo: "rolaTreme", c: el.dataset.c }, true);
 }
 /* a pessoa escolheu na roleta do celular */
-/* tocar sem rolar também responde: vale o valor que está no meio */
-const rolaAceita = el => { if (S.q && el && !rolaValor(S.q, el.dataset.c)) { rolaMarca(el, +el.dataset.i); rolaDia(); gravar(); } };
-window.poteRoletaToque = c => { if (ROLAS[c]) rolaAceita($("#q" + c)); };
 window.poteRoleta = (c, i) => {
   const el = ROLAS[c] && $("#q" + c); if (!S.q || !el || !(i >= 0 && i < rolaItens(c).length)) return;
   rolaMarca(el, i);
@@ -165,8 +162,8 @@ function rolaMexeu(el) {
   }, 140);
 }
 /* o primeiro campo sem resposta em "Sobre você", na ordem da tela */
-const qEmBranco = q => !String(q.nome || "").trim() ? "qnome" : ["d", "m", "a", "altura", "peso"].filter(c => !rolaValor(q, c)).map(c => "q" + c)[0] || (q.sexo ? "" : "qsexo");
-const Q_NOMES = { qnome: "nome", qd: "dia do nascimento", qm: "mês do nascimento", qa: "ano do nascimento", qaltura: "altura", qpeso: "peso", qsexo: "sexo" };
+const qEmBranco = q => !String(q.nome || "").trim() ? "qnome" : q.sexo ? "" : "qsexo";
+const Q_NOMES = { qnome: "nome", qsexo: "sexo" };
 /* confere os dados: a data é obrigatória, porque o Pote é para maiores de 18 anos; altura aceita 175 ou 1,75 */
 function qDadosLer(q) {
   const n = v => Number(String(v || "").trim().replace(",", ".")), nasc = nascIso(q.nasc);
@@ -320,7 +317,6 @@ function questionario() {
       ${T.qErro ? `<p id="qder" class="erro" role="alert">${T.qErro[1]}</p>` : ""}
       <div><span class="rot" id="qsx">Sexo</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
     ${rod()}`;
-  if (st === "cria") return criaTela();
   if (st === "previ") return `${topo}${previsaoTela()}${rod("Ver o meu plano")}`;
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Mínimo de 2 por semana.${q.modo === "ob" ? " Depois do cadastro, dá para ajustar estas metas por 7 dias." : ""}</p>
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
@@ -378,33 +374,6 @@ function diasTela(q) {
 function entradaQ(q) {
   const e = HOJE_D ? { dias: DIAS_ENTRADA, cabe: q.semana ? cabeNaEntrada(semPlano(q), DIAS_ENTRADA) : null } : null, m = ATIV_KS().map(k => (k === "academia" ? q.g : k === "corrida" ? q.r : (q.x || {})[k]) || 0), tot = m.reduce((a, b) => a + b, 0);
   return { e, tot, n: metasEntrada(m, e).reduce((a, b) => a + b, 0) };
-}
-/* ---------- cadastro: montando o app ---------- */
-const criaPasso = q => {
-  const pl = semPlano(q), dias = DIAS.filter((_, i) => pl[i].length), e = entradaQ(q);
-  return [["Seu objetivo", rotuloQ("obj", q.obj)], ["Sua agenda", dias.length ? listaE(dias) : "Dias livres"], ["Sua primeira semana", `${e.n} ${e.n === 1 ? "treino" : "treinos"}`],
-    ["Quem você ajuda", ONGS[q.ong || "patas"].nome], ["Seu pote", "Pronto para encher"]];
-};
-const criaPct = () => Math.min(1, (Date.now() - (T.criaT ||= Date.now())) / (calmo.matches ? 1500 : 5600));
-function criaTela() {
-  const p = criaPct(), L = criaPasso(S.q), feitos = Math.floor(p * L.length + .001);
-  return `<div class="qtopo"><button data-a="qBack" aria-label="Voltar">${I.voltar}</button></div>
-    <h1 tabindex="-1" id="criaH">${p < 1 ? "Montando seu plano" : "Tudo pronto"}</h1><p class="p2 mt">${comNome("feito com as suas respostas.")}</p>
-    <div class="criar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88"/><circle id="criaC" cx="100" cy="100" r="88" pathLength="100" style="stroke-dashoffset:${(100 - p * 100).toFixed(1)}"/></svg><b id="criaN">${Math.round(p * 100)}%</b></div>
-    <ul class="criali">${L.map(([t, v], i) => `<li${i < feitos ? ' class="ok"' : ""}><i>${I.check}</i><span>${t}</span><b>${v}</b></li>`).join("")}</ul>
-    <div class="qrod fixa"><button class="btn" id="criaB" data-a="qNext" ${p < 1 ? "disabled" : ""}>${p < 1 ? "Só um instante" : "Ver onde eu chego"}</button></div>`;
-}
-/* anda só o círculo e os checks, sem redesenhar a tela */
-function criaAnda() {
-  clearTimeout(T.criaTm);
-  if (S.ob || S.q?.modo !== "ob" || passos()[S.q.i] !== "cria" || BLOQ) return;
-  const c = $("#criaC"), n = $("#criaN"); if (!c || !n) return;
-  const p = criaPct(), li = document.querySelectorAll(".criali li"), feitos = Math.floor(p * li.length + .001);
-  c.style.strokeDashoffset = (100 - p * 100).toFixed(1); n.textContent = `${Math.round(p * 100)}%`; $(".criar")?.setAttribute("aria-valuenow", Math.round(p * 100));
-  li.forEach((el, i) => { if (i < feitos && !el.classList.contains("ok")) { el.classList.add("ok"); vibrar(8); } });
-  if (p < 1) { T.criaTm = setTimeout(criaAnda, 40); return; }
-  const b = $("#criaB"), h = $("#criaH");
-  if (b.disabled) { b.disabled = false; b.textContent = "Ver onde eu chego"; h.textContent = "Tudo pronto"; dizer("Está tudo pronto"); }
 }
 /* ---------- cadastro: daqui a um ano. São estimativas gerais por objetivo, sem prometer peso nem resultado ---------- */
 const PREV = {

@@ -22,7 +22,7 @@ import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra,
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
      tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteRoletaToque(campo) e window.poteCompartilhou(deu certo);
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição) e window.poteCompartilhou(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 /* sem o módulo da Apple, importar a roleta derrubaria o app: só carregamos quando ele existe */
@@ -71,7 +71,6 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const [roletas, setRoletas] = useState<Roleta[]>([]);
   const [corte, setCorte] = useState(0);
   const [tremor, setTremor] = useState({ c: "", vez: 0 });
-  const dedo = useRef(0);
   /* a aba aberta carrega primeiro; as outras entram depois, uma de cada vez, para não disputar a internet e o processador */
   const [montada, setMontada] = useState(false);
   useEffect(() => {
@@ -217,15 +216,9 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
           {roletas.map(r => (
             // tocar na roleta guarda o teclado, como em qualquer tela do celular
             <View key={r.c} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h }} 
-              onTouchStart={e => { dedo.current = e.nativeEvent.pageY; injeta("document.activeElement && document.activeElement.blur();"); }}
-              // tocar sem rolar escolhe o valor que já está no meio
-              onTouchEnd={e => {
-                if (Math.abs(e.nativeEvent.pageY - dedo.current) > 8) return;
-                setRoletas(l => l.map(o => (o.c === r.c ? { ...o, vaga: false } : o)));
-                injeta(`window.poteRoletaToque && window.poteRoletaToque(${js(r.c)});`);
-              }}>
+              onTouchStart={() => injeta("document.activeElement && document.activeElement.blur();")}>
               <Tremor vez={tremor.c === r.c ? tremor.vez : 0}><RoletaDoCelular r={r} escuro={escuro} aoEscolher={i => {
-                setRoletas(l => l.map(o => (o.c === r.c ? { ...o, i, vaga: false } : o)));
+                setRoletas(l => l.map(o => (o.c === r.c ? { ...o, i } : o)));
                 injeta(`window.poteRoleta && window.poteRoleta(${js(r.c)}, ${js(i)});`);
               }} /></Tremor>
             </View>

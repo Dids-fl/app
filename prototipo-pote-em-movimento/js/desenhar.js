@@ -174,7 +174,7 @@ function desenhar(topo) {
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false;
-  acadDepois(); animar(); criaAnda(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  acadDepois(); animar(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
   if (!qz && !mes && !fim && S.tela === "inicio" && !dlg.open) avisaPerdas();
 }
 /* faixa de sem internet, nas telas todas */
