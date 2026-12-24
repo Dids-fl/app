@@ -1796,11 +1796,11 @@ test("Fim de treino · a nota só vai com estrela escolhida e não volta depois"
 });
 
 /* ---------- 22/12/2026: segurar para confirmar, recibo, comparação e marcos ---------- */
-test("Compromisso · toque curto não confirma, mas abre a saída de um toque; teclado confirma direto", () => {
+test("Compromisso · toque curto não confirma e só pede para continuar segurando; teclado confirma direto", () => {
   const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 0, disp: [0, 2, 4] }"); a.clicar("qMonta");
-  assert.match(tela(a), /Segure para se comprometer/); assert.doesNotMatch(tela(a), /Confirmar com um toque/);
+  assert.match(tela(a), /Segure para se comprometer/);
   r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
-  assert.match(tela(a), /Continue segurando[^]*data-a="qNext">Confirmar com um toque/);
+  assert.match(tela(a), /Continue segurando até encher/); assert.doesNotMatch(tela(a), /com um toque|data-a="qNext"/);
   r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "cria");
 });
 test("Compromisso · a vibração cresce enquanto o botão enche e para ao soltar", () => {

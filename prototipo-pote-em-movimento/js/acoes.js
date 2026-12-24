@@ -244,7 +244,7 @@ const AC = {
     delete q.revisaoSemana;
     T.semDia = null; desenhar(true); dizer("Semana montada com as suas metas e os seus dias");
   },
-  /* o toque curto não confirma: mostra como fazer e abre a saída de um toque. Teclado e leitor de tela confirmam direto */
+  /* na semana do cadastro, o toque curto só pede para continuar segurando. Teclado e leitor de tela confirmam direto */
   /* toque curto num botão de segurar: explica e mostra o caminho de um toque. Teclado e leitor de tela (detail 0) confirmam direto */
   segToca(d, e, b) { if (!e || e.detail === 0) return AC[d.ok](d, e, b); const x = b.nextElementSibling; if (x?.hidden) { x.hidden = false; dizer("Continue segurando até encher."); } },
   qSegura(d, e) { if (e && e.detail === 0) return AC.qNext(); if (T.segDica) return; T.segDica = true; desenhar(); },
