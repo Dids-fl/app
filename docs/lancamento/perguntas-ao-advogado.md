@@ -19,7 +19,7 @@ Este texto organiza a conversa. Não é orientação jurídica.
 
 ## Dados
 
-8. Limitações físicas, altura, peso (pedidos no cadastro, opcionais) e refeições são dados sensíveis pela LGPD? O consentimento atual basta?
+8. Limitações físicas, altura, peso (obrigatórios no cadastro desde 24/12/2026) e refeições são dados sensíveis pela LGPD? O consentimento atual basta?
 9. Trajeto de GPS: por quanto tempo guardar?
 10. Foto da comida e cópia criptografada passam pela Cloudflare, fora do Brasil. O que a política precisa dizer?
 11. Precisamos de encarregado de dados e de relatório de impacto?
