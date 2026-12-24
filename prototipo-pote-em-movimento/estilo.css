@@ -740,7 +740,7 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .qtopo button svg{width:24px;height:24px}
 .qbar{flex:1;height:8px;border-radius:var(--r-mini);background:var(--suave);overflow:hidden}
 .qbar i{display:block;height:100%;background:var(--dado)}
-.qrod{position:sticky;bottom:-24px;background:var(--fundo);padding:var(--e3) 0 var(--e4);margin-top:var(--e4)}
+.qtotal{margin-bottom:var(--e2)}.qrod{position:sticky;bottom:-24px;background:var(--fundo);padding:var(--e3) 0 var(--e4);margin-top:var(--e4)}
 @media (max-height:640px){.qrod{position:static}}.grande .qrod{position:static}
 
 /* planos */
@@ -793,7 +793,7 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .rdias span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;margin:0 auto 2px;font-size:var(--t-m);font-weight:var(--p-medio)}
 .rdias span svg{width:20px;height:20px}.rdias span u{width:8px;height:8px;border-radius:50%;background:var(--dado)}.rdias .hoje{color:var(--txt);font-weight:var(--p-medio)}
 .rdias .ok span{background:var(--suave);color:var(--ok)}.rdias .perdeu span{background:transparent;color:var(--erro);box-shadow:inset 0 0 0 1.5px var(--erro)}
-.rdias .parte span{background:var(--suave);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--erro)}
+.rdias .parte span{background:radial-gradient(closest-side,var(--suave) calc(100% - 3px),transparent calc(100% - 2.5px)),conic-gradient(var(--dado) var(--parte),var(--bfun) 0);color:var(--txt)}
 .rdias .hoje span{box-shadow:inset 0 0 0 2px var(--dado);color:var(--txt)}.rdias .vem span{box-shadow:inset 0 0 0 1.5px var(--bfun)}
 .rdias .fora span,.rdias .livre span,.rdias .antes span{box-shadow:inset 0 0 0 1px var(--borda);opacity:.6}
 .rmet{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}.rmet div{background:var(--suave);border-radius:var(--r-fino);padding:var(--e2) var(--e3)}
@@ -876,7 +876,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calmacro-valor{text-align:start;font-variant-numeric:tabular-nums}
 .calmacro-valor b{font-size:var(--t-m)}
 .calmacro-valor small,.calmacro-nome{color:var(--txt2);font-size:var(--t-xs)}
-.caltr{fill:none;stroke:var(--suave);stroke-width:8}.calarc{fill:none;stroke-linecap:round}
+.caltr{fill:none;stroke:var(--suave);stroke-width:8}.caltr.solto{stroke:var(--bfun);stroke-width:3;stroke-dasharray:1.2 1.3}.calmacro-trilho.solto{stroke:var(--macro-cor);stroke-dasharray:.1 9.9}.calarc{fill:none;stroke-linecap:round}
 .calbo{fill:color-mix(in srgb,var(--sup) 45%,var(--fundo));stroke:color-mix(in srgb,var(--bfun) 50%,var(--borda));stroke-width:1}
 .caln{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:36px;fill:var(--txt);text-anchor:middle}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}

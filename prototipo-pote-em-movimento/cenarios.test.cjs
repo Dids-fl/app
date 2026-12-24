@@ -1664,6 +1664,7 @@ test("Plano · cada atividade tem o seu contador, e o total aparece embaixo", ()
   a.clicar("qMeta", { k: "g", v: "1" }); a.clicar("qMeta", { k: "bike", v: "1" });
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify([S.q.g, S.q.x])")), [g + 1, { bike: 1 }]);
   assert.ok(tela(a).includes(`Total: <b>${x + 2} por semana</b>`));
+  assert.match(tela(a), /class="qrod fixa"><p class="qtotal" role="status">/, "o total fica junto do botão, sempre à vista");
   noPasso(a, "metas", "{ g: 1, r: 0, x: {} }"); assert.match(tela(a), /data-a="qNext" disabled/, "menos de 2 não passa");
   noPasso(a, "metas", '{ g: 2, r: 0, x: {}, semana: {} }'); a.clicar("qMeta", { k: "g", v: "1" }); assert.equal(r(a, "S.q.semana"), null, "a semana é montada de novo");
 });

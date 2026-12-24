@@ -75,17 +75,17 @@ function calArcos(voltas, aneis, centro, cor, classe) {
 }
 function calMacroAnel(gramas, referencia) {
   return `<svg class="calmacro-anel" viewBox="1 1 46 46" aria-hidden="true">
-    <circle class="calmacro-trilho" cx="24" cy="24" r="20.625" stroke-width="4.75"/>
-    ${calArcos(gramas / referencia, CAL_VOLTAS, 24, "var(--macro-cor)", "calmacro-volta")}
+    <circle class="calmacro-trilho${referencia ? "" : " solto"}" cx="24" cy="24" r="20.625" stroke-width="4.75" pathLength="100"/>
+    ${referencia ? calArcos(gramas / referencia, CAL_VOLTAS, 24, "var(--macro-cor)", "calmacro-volta") : ""}
   </svg>`;
 }
+/* sem meta não há com o que comparar: só os gramas, com o anel tracejado */
 function calMacroCirculos(itens, meta) {
-  const escala = meta || 2000;
   const [carbo, proteina, gordura] = calMacros(itens);
   const macros = [["Proteínas", proteina, 0.2, 4], ["Carboidratos", carbo, 0.5, 4], ["Gorduras", gordura, 0.3, 9]];
   return `<ul class="calmacro-lista" aria-label="Macronutrientes de hoje">${macros.map(([nome, gramas, parte, kcalPorGrama]) => {
-    const referencia = Math.round(escala * parte / kcalPorGrama);
-    return `<li>${calMacroAnel(gramas, referencia)}<span class="calmacro-texto"><span class="calmacro-valor"><b>${fmtK(gramas)}</b><small> / ${fmtK(referencia)} g</small></span><span class="calmacro-nome">${nome}</span></span></li>`;
+    const referencia = Math.round(meta * parte / kcalPorGrama);
+    return `<li>${calMacroAnel(gramas, referencia)}<span class="calmacro-texto"><span class="calmacro-valor"><b>${fmtK(gramas)}</b><small>${meta ? ` / ${fmtK(referencia)}` : ""} g</small></span><span class="calmacro-nome">${nome}</span></span></li>`;
   }).join("")}</ul>`;
 }
 /* O anel cresce pelo que foi registrado no dia. */
@@ -99,7 +99,7 @@ function calAnel(comido, meta) {
     <text x="80" y="103" class="calfracao-meta" style="font-size:${fonte(alvo, 20)}px">${alvo}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>`
     : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">kcal hoje</text>`;
   return `<div class="calanel"><svg viewBox="9 9 142 142" aria-hidden="true">
-    <circle cx="80" cy="80" r="67" class="caltr"/>
+    <circle cx="80" cy="80" r="67" class="caltr${meta ? "" : " solto"}" pathLength="100"/>
     ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--ok)", "calarc") : ""}
     <circle cx="80" cy="80" r="55" class="calbo"/>${miolo}
   </svg><p class="sr">${txt}</p></div>`;
@@ -200,7 +200,7 @@ function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto" : "fotos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
-    : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>`;
+    : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>${base ? "" : `<button class="btn b2 mt" data-a="calMetaAbrir">Definir meta</button>`}`;
   const catalogo = calCatalogo();
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}

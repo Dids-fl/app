@@ -70,10 +70,11 @@ function resumoSemana() {
   const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastro && isoMais(SEGUNDA, d) < S.cadastro ? "antes"
     : d === HOJE_D ? (hojeFila().length ? "hoje" : "ok") : d > HOJE_D ? "vem" : (m => !m ? "ok" : m >= pl[d].length ? "perdeu" : "parte")(perd.filter(p => p.d === d).length);
   const parte = d => `${pl[d].length - perd.filter(p => p.d === d).length}/${pl[d].length}`;
+  const arco = d => { const [f, n] = parte(d).split("/"); return ` style="--parte:${Math.round(f / n * 100)}%"`; };
   const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro" };
   const ico = { ok: I.certo, perdeu: I.tirar, hoje: "", vem: "", fora: "", livre: "", antes: "" };
   return `<section class="card rsem" aria-label="Esta semana"><p class="s p2">Esta semana · ${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}</p>
-    <ol class="rdias">${DIAS.map((x, d) => { const e = st(d); return `<li class="${e}" aria-label="${DIAS_L[d]}: ${rot[e]}${e === "parte" ? `, ${parte(d).replace("/", " de ")}` : ""}"><span aria-hidden="true">${ico[e] || (e === "hoje" ? "<u></u>" : e === "parte" ? parte(d) : "")}</span>${x}</li>`; }).join("")}</ol>
+    <ol class="rdias">${DIAS.map((x, d) => { const e = st(d); return `<li class="${e}" aria-label="${DIAS_L[d]}: ${rot[e]}${e === "parte" ? `, ${parte(d).replace("/", " de ")}` : ""}"><span aria-hidden="true"${e === "parte" ? arco(d) : ""}>${ico[e] || (e === "hoje" ? "<u></u>" : e === "parte" ? parte(d) : "")}</span>${x}</li>`; }).join("")}</ol>
     <div class="rmet"><div><small>Sequência</small><b>${sq} ${sq === 1 ? "semana" : "semanas"}</b></div><div><small>Pote do mês</small><b class="din">${brl(pote())}</b></div></div></section>`;
 }
 /* ---------- histórico: todos os treinos, do mais novo ao mais antigo, com o que cada um valeu ---------- */

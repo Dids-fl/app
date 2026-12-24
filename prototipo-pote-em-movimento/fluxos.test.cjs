@@ -1615,7 +1615,8 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.clicar("ir", { v: "calorias" });
   assert.match(texto(a), /<h1 tabindex="-1">Calorias<\/h1>/);
   assert.doesNotMatch(texto(a), /calsub|Metas de macros de referência/);
-  assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> \/ 100 g[^]*Proteínas[^]*<b>0<\/b><small> \/ 250 g[^]*Carboidratos[^]*<b>0<\/b><small> \/ 67 g[^]*Gorduras/);
+  assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
+  assert.match(texto(a), /class="caltr solto"[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é tracejado e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /id="calfoto-t">[^]*Fotografar<\/p>[^]*data-modo="foto"[^]*class="talheres"[^]*Prato de comida[^]*data-modo="codigo"[^]*Código de barras[^]*data-modo="rotulo"[^]*Rótulo nutricional/);
   a.clicar("pratoCamera");
@@ -1626,7 +1627,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
   assert.match(texto(a), /class="calfoto dois"[^]*Descrever uma comida<\/p>[^]*data-voz="1"[^]*Áudio[^]*Texto/);
-  assert.doesNotMatch(texto(a), /data-ref="|data-a="calMetaAbrir"/);
+  assert.doesNotMatch(texto(a), /data-ref="/);
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
@@ -1869,7 +1870,24 @@ test("Calorias · macros exibem registrado e meta ao lado e preservam voltas com
   assert.match(terceira, /r="11.5"[^]*61%[^]*stroke-dasharray="25.00 100"/);
   assert.equal(voltas(2000).length, 5);
   a.rodar("calDados().dias[diaLocal()] = [{ ref:'almoco', itens:[{ nome:'Prato', c0:125, p0:50, gd0:0, por:2.5 }] }]; desenhar(true)");
-  assert.match(texto(a), /<b>125<\/b><small> \/ 100 g[^]*<b>313<\/b><small> \/ 250 g/);
+  assert.match(texto(a), /<b>125<\/b><small> g[^]*<b>313<\/b><small> g/, "sem meta, só os gramas");
+  assert.doesNotMatch(texto(a), /class="calmacro-volta"/);
+  const c = a.rodar("calMacroCirculos(calRegs().flatMap(x => x.itens), 2000)");
+  assert.match(c, /<b>125<\/b><small> \/ 100 g[^]*<b>313<\/b><small> \/ 250 g/);
+  assert.match(c, /class="calmacro-volta"/);
+});
+test("Treino · o primeiro treino vem antes de Minha academia, e os outros depois", () => {
+  const a = novo("S.treinos.push({ ...S.treinos.find(t => t.pk === 'academia'), id: 'outro' })");
+  const t = a.rodar("treinosAba('academia')"), n = a.rodar("trsDe('academia').length"), onde = x => { const i = t.indexOf(x); assert.ok(i >= 0, x); return i; };
+  assert.ok(n > 1);
+  assert.ok(onde(`Meus treinos (${n})`) < onde('data-a="tComeca"') && onde('data-a="tComeca"') < onde("Minha academia"));
+  assert.ok(onde("Minha academia") < onde(`Outros treinos (${n - 1})`));
+  assert.equal(t.split('data-a="tComeca"').length - 1, n, "nenhum treino some nem repete");
+});
+test("Progresso · dia feito em parte mostra um arco do tamanho do que foi feito", () => {
+  const a = novo();
+  a.rodar("S.semana = { 0: ['academia', 'corrida'] }; S.disp = [0, 1, 2, 3, 4, 5, 6]; S.cadastro = ''; perdas = () => [{ d: 0 }]");
+  assert.match(a.rodar("resumoSemana()"), /class="parte"[^>]*feito em parte, 1 de 2"><span aria-hidden="true" style="--parte:50%">1\/2/);
 });
 
 test("Calorias · prato da versão anterior fica nos registros e vai na exportação", () => {

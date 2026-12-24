@@ -233,7 +233,7 @@ function questionario() {
   const q = S.q, ps = passos(), st = ps[q.i];
   const topo = qTopo();
   const fixa = ["nome", "pronto"].includes(st) ? "" : " fixa";   // com teclado ou dois botões, o rodapé rola junto em telas baixas
-  const rod = (txt, dis) => `<div class="qrod${fixa}"><button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
+  const rod = (txt, dis, antes) => `<div class="qrod${fixa}">${antes || ""}<button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") { const er = T.qErro, campo = (c, rot, extra) => `<div><label class="rot" for="q${c}">${rot}</label><input id="q${c}" class="campo" data-f="qDado" data-c="${c}" ${extra} value="${esc(q[c] || "")}"${er?.[0] === "q" + c ? ' aria-invalid="true" aria-describedby="qder"' : ""}>${er?.[0] === "q" + c ? `<p id="qder" class="erro" role="alert">${er[1]}</p>` : ""}</div>`;
@@ -248,8 +248,8 @@ function questionario() {
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Mínimo de 2 por semana.${q.modo === "ob" ? " Depois do cadastro, dá para ajustar estas metas por 7 dias." : ""}</p>
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
-    <p class="mt" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
-    ${rod("", !!e)}`; }
+    ${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
+    ${rod("", !!e, `<p class="qtotal" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
   if (st === "time") return `${topo}<div class="ongp"><h1 tabindex="-1">Quem você ajuda</h1><p class="p2 mt">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
     <svg viewBox="256 22 76 106" aria-hidden="true">${potinho(18).replace(/<text[^]*<\/text>/, "").replace('<g fill="var(--calor)">', '<g fill="var(--calor)" transform="translate(0 6)">')}<circle class="mq" cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6"/></svg></div>
     <div class="mt juntas">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>

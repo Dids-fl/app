@@ -396,12 +396,12 @@ function treinosAba(k) {
     ${!vale(k) && !feitoHoje(k) ? `<p class="p2">${FORA_TX}</p>` : gym ? (feitoHoje(k) ? `<p class="p2">${EXTRA_TX}</p>` : "") : `<p class="p2">${!cFeita(k) ? `Conta a partir de ${cMinTodos(k).replace(" ", "&nbsp;")}` : EXTRA_TX}</p>`}
     ${aviso ? `<div class="mt">${da}</div>` : ""}
     ${k !== "corrida" ? "" : `<div class="esc" role="radiogroup" aria-label="Tipo de atividade" style="margin-top:var(--e3)">${[["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => `<button ${attrsRadio(S.tipoRun === v)} aria-pressed="${S.tipoRun === v}" data-a="tipoRun" data-v="${v}">${l}</button>`).join("")}</div>`}
+    ${ord.length ? `<h2 class="sech">Meus treinos (${ts.length})</h2>${trCard(ord[0], ord[0].id === hid, !hid)}` : ""}
     ${k === "academia" ? acDestaque() : ""}
     ${ts.length ? `<div class="tacoes"><button class="btn b2" data-a="tNovo" data-v="${pk}">${I.mais}Novo treino</button><button class="btn b2" data-a="expOpen" data-v="${pk}">${I.lupa}Explorar</button></div>` : ""}
     ${k === "academia" ? "" : qualVozOk() ? `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>`}
     ${k === "funcional" ? `<button class="btn b2 mt" data-a="aulaIni">${I.relogio}Fazer uma aula guiada por tempo</button><p class="s p2 mt">Para aula coletiva: conta a partir de ${AULA_MIN / 60} min, sem registrar séries.</p>` : ""}
-    <h2 class="sech">Meus treinos (${ts.length})</h2>
-    ${ord.length ? ord.map(t => trCard(t, t.id === hid, !hid)).join("") : `${vazioHtml("Nenhum treino ainda", "Escolha um pronto ou monte o seu.")}${novoOpcoes(pk, "treino")}`}`;
+    ${ord.length > 1 ? `<h2 class="sech">Outros treinos (${ord.length - 1})</h2>${ord.slice(1).map(t => trCard(t, false, !hid)).join("")}` : ord.length ? "" : `<h2 class="sech">Meus treinos (0)</h2>${vazioHtml("Nenhum treino ainda", "Escolha um pronto ou monte o seu.")}${novoOpcoes(pk, "treino")}`}`;
 }
 /* corrida, caminhada e bicicleta: escolher o tipo, iniciar e rever as últimas */
 const livreHist = k => historico().filter(h => TIPO_K(h.tipo) === k).slice(0, 3);
