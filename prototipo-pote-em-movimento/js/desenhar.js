@@ -85,14 +85,18 @@ const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 /* No app do Expo com a barra de abas nativa, cada aba é uma cópia da página. Só a aba visível grava;
    ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */
 const NATIVO_ABAS = !!window.poteNativo?.abas;
-let ultAviso = {};
+let ultAviso = {}, abaAcesa = null;
 function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
 window.poteAba = (t, ativa) => {
   window.poteNativo.aba = t;
   clearTimeout(mapaFolga);
-  if (!ativa) { gpsGuarda(); window.poteInativo = true; gpsAcerta(); mapaFolga = setTimeout(mapaSolta, 20000); return; }
-  window.poteInativo = false; ultAviso = {};
-  ler();
+  if (!ativa) { abaAcesa = null; gpsGuarda(); window.poteInativo = true; gpsAcerta(); mapaFolga = setTimeout(mapaSolta, 20000); return; }
+  /* no iPhone, o app avisa "carregou" a cada passo do histórico. Com a aba já aberta, o que está na tela vale mais que o
+     guardado: reler apagava o começo do cadastro, que só é guardado depois da idade, e o Continuar voltava ao objetivo */
+  if (abaAcesa === t) return;
+  const estavaParada = window.poteInativo;
+  abaAcesa = t; window.poteInativo = false; ultAviso = {};
+  if (estavaParada) ler();
   if (!S.q && abaAtual() !== t) AC.ir({ v: t, historico: false }); else desenhar();
 };
 /* botão Voltar do Android: fecha a folha, volta uma tela, vai ao Início e só então sai do app */

@@ -5,10 +5,20 @@ const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/i
 
 const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Crie sua conta"];
 
-async function pessoa(motor, navegador, aparelho, tema) {
-  const nome = `${motor} · ${aparelho} · ${tema}`, erros = [], telas = [];
+// O app do iPhone avisa a página que ela "carregou" a cada passo do histórico, como faz a WebView do iOS.
+const comoNoApp = () => {
+  window.ReactNativeWebView = { postMessage() {} };
+  window.poteNativo = { abas: true, aba: "inicio", ativa: true, lembretes: true, tatil: true };
+  const avisa = () => setTimeout(() => window.poteAba?.("inicio", true), 0);
+  for (const k of ["pushState", "replaceState"]) { const f = history[k]; history[k] = function () { avisa(); return f.apply(history, arguments); }; }
+  addEventListener("popstate", avisa); addEventListener("load", avisa);
+};
+
+async function pessoa(motor, navegador, aparelho, tema, app) {
+  const nome = `${motor} · ${aparelho} · ${tema}${app ? " · dentro do app" : ""}`, erros = [], telas = [];
   const contexto = await navegador.newContext({ ...playwright.devices[aparelho], colorScheme: tema }), p = await contexto.newPage();
   p.setDefaultTimeout(8000);
+  if (app) await p.addInitScript(comoNoApp);
   p.on("pageerror", e => erros.push(String(e)));
   p.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) erros.push(m.text()); });
   const toca = texto => p.locator("#tela .op, #tela label, #tela button").filter({ hasText: texto }).first().click();
@@ -46,7 +56,7 @@ async function pessoa(motor, navegador, aparelho, tema) {
     if (servidor) for (let i = 0; i < 50 && !await fetch(`http://127.0.0.1:${PORTA}/up`).then(r => r.ok, () => false); i++) await new Promise(r => setTimeout(r, 100));
     await Promise.all(["chromium", "webkit"].map(async motor => {
       const navegador = await playwright[motor].launch();
-      try { await Promise.all([pessoa(motor, navegador, "iPhone SE", "light"), pessoa(motor, navegador, "iPhone 13", "dark")]); } finally { await navegador.close(); }
+      try { await Promise.all([pessoa(motor, navegador, "iPhone SE", "light"), pessoa(motor, navegador, "iPhone 13", "dark"), pessoa(motor, navegador, "iPhone 13", "light", true)]); } finally { await navegador.close(); }
     }));
   } finally { servidor?.kill(); }
 })().catch(e => { console.error(e.message || e); process.exit(1); });
