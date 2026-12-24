@@ -685,11 +685,11 @@ test("Início e Impacto · o Pote explica a mesma regra do teste grátis", () =>
   const a = novo("S.testeAte = Date.now() + 86400000");
   a.clicar("potinho");
   assert.match(modal(a), /No teste grátis, o treino conta para a meta e o pote fica igual/);
-  assert.doesNotMatch(modal(a), /Cada treino separa até/);
+  assert.doesNotMatch(modal(a), /Cada treino separa cerca de/);
   render(a, "seuPote()", /No teste grátis, o treino conta para a meta e o pote fica igual/);
   min(a, 60 * 25);
   a.clicar("potinho");
-  assert.match(modal(a), /Cada treino separa até/);
+  assert.match(modal(a), /Cada treino separa cerca de/);
 });
 test("Início e Treino · Pular tira da ficha a indicação Hoje até trazer a atividade de volta", () => {
   const a = novo();
@@ -795,9 +795,9 @@ test("Planos · estimativa para dezembro inclui todas as modalidades, inclusive 
   const a = novo('S.plano = "basico"; S.troca = {plano:"solidario"}; S.prox = {g:2,r:1,x:todas6()};');
   a.rodar("for (const k in S.prox.x) S.prox.x[k] = 1; T.ps = 'metas'");
   a.clicar("planos");
-  render(a, 'plDuvidas()', /com 8 por semana \(32 no mês\), cada treino separa até R\$ 0,63/);
+  render(a, 'plDuvidas()', /com 8 por semana \(32 no mês\), cada treino separa cerca de R\$ 0,63/);
   a.rodar("S.prox.x = {bike: 1}");
-  render(a, 'plDuvidas()', /com 4 por semana \(16 no mês\), cada treino separa até R\$ 1,25/);
+  render(a, 'plDuvidas()', /com 4 por semana \(16 no mês\), cada treino separa cerca de R\$ 1,25/);
 });
 
 
@@ -1046,7 +1046,7 @@ test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o 
   assert.doesNotMatch(modal(a), /saldo da ONG/);
   a.clicar("fechar");
   a.clicar("ir", { v: "impacto" });
-  assert.match(texto(a), /Depois do teste, cada treino da meta separa <b class="din">R\$ \d+,\d\d<\/b>/);
+  assert.match(texto(a), /Depois do teste, cada treino da meta separa cerca de <b class="din">R\$ \d+,\d\d<\/b>/);
 });
 test("Apps · cartão do primeiro treino responde ao toque em qualquer parte", () => {
   const a = novo("S.treinos = []; S.semTr = {};");
@@ -3238,4 +3238,36 @@ test("Página · nada de código solto, política de conteúdo ligada e versões
   for (const [, u] of fonte.matchAll(/const (?:NUVEM|PRATO)_URL = "([^"]+)"/g)) assert.ok(csp.includes(new URL(u).origin), u);
   const r = require("node:child_process").spawnSync(process.execPath, [require("node:path").join(__dirname, "versao.mjs"), "--confere"], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
+});
+
+/* ---------- o que os testadores acharam em 24/12 ---------- */
+const cadastroEm = (quando, q) => { const [, ap] = contaEm(quando); const a = abrirApp({ ...ap, agora: quando });
+  a.rodar(`S.q = Object.assign(novoQ("ob"), {g:2,r:1,x:{}}, {ong:"patas",plano:"pro",i:7,disp:[0,2,4]}, ${q || "{}"}); S.ob = false; S.contaExemplo = false; S.testeAte = null; montaSemana(S.q)`); return a; };
+test("Testadores · cadastro na quinta não deixa dia escolhido livre e só pede o que cabe até domingo", () => {
+  const a = cadastroEm(meioDia(2026, 12, 24));
+  igual(a, "HOJE_D", 3);
+  igual(a, "[0,2,4].every(d => S.q.semana[d].length === 1)", true);
+  render(a, "diasTela(S.q)", /Esta semana:<\/b> 1 treino até domingo\. Depois, 3 por semana/);
+  a.rodar("concluirQ(); desenhar(true)");
+  igual(a, "metaSemAtual()", 1); igual(a, "metaSem()", 3); igual(a, "ativsK().length", 2);
+  a.rodar("S.tela = 'inicio'; desenhar(true)");
+  assert.doesNotMatch(a.rodar("hojeCard()"), /qualquer dia/); assert.match(a.rodar("hojeCard()"), /Falta 1 treino<?[^]*Só contam os dias combinados/);
+});
+test("Testadores · sem dia combinado até domingo, a meta começa na segunda", () => {
+  const a = cadastroEm(meioDia(2026, 12, 24), "{disp:[0,2]}");
+  render(a, "diasTela(S.q)", /sem dia combinado até domingo\. A meta de 3 começa na segunda/);
+  a.rodar("concluirQ(); desenhar(true)");
+  igual(a, "metaSemAtual()", 0); igual(a, "seq()", 0); igual(a, "ativsK().length", 2);
+  assert.doesNotMatch(a.rodar("alMotivo()") || "", /Semana cumprida/);
+  for (const t of ["inicio", "treino", "progresso", "perfil"]) { a.rodar(`S.tela = "${t}"; desenhar(true)`); assert.doesNotMatch(texto(a), /undefined|NaN|0 de 0/, t); }
+});
+test("Testadores · teste que acaba no mês seguinte: datas, valor e cancelamento batem", () => {
+  const a = cadastroEm(meioDia(2026, 12, 24));
+  const duvidas = a.rodar("plDuvidas()").match(/separa cerca de (R\$ \d+,\d\d)/)[1];
+  a.rodar("concluirQ(); S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
+  const t = texto(a);
+  assert.match(t, /a doação começa em janeiro/); assert.match(t, /Soma final em 31 de janeiro/); assert.doesNotMatch(t, /27 de dezembro/);
+  assert.ok(t.includes(`cerca de <b class="din">${duvidas}</b>`), duvidas);
+  a.rodar("AC.cancelOk(); desenhar(true)");
+  assert.match(texto(a), /Renovação cancelada\.<\/b> O pote não vai encher/); assert.doesNotMatch(texto(a), /Depois do teste, cada treino|Soma final em/);
 });

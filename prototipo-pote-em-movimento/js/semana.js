@@ -1,5 +1,5 @@
 /* ---------- plano da semana: o que fazer em cada dia; alimenta o cartão Hoje ---------- */
-const ativsK = () => ["academia", "corrida", ...MODS.map(m => m.k)].filter(k => ativMeta(k) > 0);
+const ativsK = () => ["academia", "corrida", ...MODS.map(m => m.k)].filter(k => ativMetaPadrao(k) > 0);
 const ativNome = k => k === "academia" ? "Academia" : k === "corrida" ? "Corrida / caminhada" : (MODS.find(m => m.k === k) || {}).n || k;
 const ativCurto = k => ({ academia: "Academia", corrida: "Corrida / caminhada", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" })[k] || ativNome(k);
 const ativIco = k => k === "academia" ? I.treino : k === "corrida" ? TENIS : ic((MODS.find(m => m.k === k) || {}).d || "");
@@ -8,8 +8,8 @@ const ativMetaPadrao = k => k === "academia" ? metasAtuais().g : k === "corrida"
 /* a meta proporcional é calculada sobre o total e repartida entre as atividades; cada atividade com meta fica com pelo menos 1 */
 const metasEntrada = (ms, e) => {
   if (!e) return ms.slice();
-  const cota = ms.map(m => m > 0 ? Math.min(m, e.dias) * e.dias / 7 : 0), teto = ms.map(m => Math.min(m || 0, e.dias));
-  const r = ms.map((m, i) => m > 0 ? Math.max(1, Math.floor(cota[i])) : 0);
+  const cota = ms.map(m => m > 0 ? Math.min(m, e.dias) * e.dias / 7 : 0), teto = ms.map((m, i) => Math.min(m || 0, e.dias, e.cabe ? e.cabe[i] : 7));
+  const r = ms.map((m, i) => m > 0 ? Math.min(teto[i], Math.max(1, Math.floor(cota[i]))) : 0);
   const alvo = Math.max(ms.filter(m => m > 0).length, Math.round(ms.reduce((a, m) => a + (m || 0), 0) * e.dias / 7));
   while (r.reduce((a, b) => a + b, 0) < alvo) {
     let j = -1; r.forEach((v, i) => { if (v < teto[i] && (j < 0 || cota[i] - v > cota[j] - r[j])) j = i; });
@@ -23,9 +23,11 @@ const ativsUsadas = aberta => { const pl = Object.values(semPlano()), ks = ativs
   const usa = ks.filter(k => k === aberta || pl.some(d => d.includes(k)) || ativFeitas(k) > 0);
   return usa.length ? usa : ks; };
 const ATIV_KS = () => ["academia", "corrida", ...MODS.map(m => m.k)];
+/* na semana de entrada só cabem os dias combinados que ainda faltam até domingo. Fica gravado no cadastro: mudar os dias depois não muda esta meta */
+const cabeNaEntrada = (pl, dias) => ATIV_KS().map(k => Object.entries(pl).filter(([d, l]) => d >= 7 - dias && l.includes(k)).length);
 const ativMeta = k => { if (!S.entrada) return ativMetaPadrao(k); const ks = ATIV_KS(); return metasEntrada(ks.map(ativMetaPadrao), S.entrada)[ks.indexOf(k)] ?? 0; };
-const entradaTx = (comeco, ent, tot, dias) => ent < tot
-  ? `${comeco}, então esta semana vale ${ent} ${ent === 1 ? "treino" : "treinos"} até domingo, proporcional ${dias === 1 ? "ao único dia que falta" : `aos ${dias} dias que faltam`}. A partir de segunda, a meta é de ${tot} por semana.`
+const entradaTx = (comeco, ent, tot, dias) => !ent ? `${comeco} e não há mais dia combinado até domingo. A meta de ${tot} por semana começa na segunda.` : ent < tot
+  ? `${comeco}, então esta semana vale ${ent} ${ent === 1 ? "treino" : "treinos"} até domingo, ${dias === 1 ? "no único dia que falta" : `nos dias combinados que faltam`}. A partir de segunda, a meta é de ${tot} por semana.`
   : `${comeco}. Esta semana já vale a meta cheia, de ${tot} ${tot === 1 ? "treino" : "treinos"}, porque cada atividade escolhida conta pelo menos 1 vez.`;
 const metaSemAtual = () => ativsK().reduce((a, k) => a + ativMeta(k), 0);
 /* o dia do cadastro sai dos dias que faltavam até domingo */
@@ -87,6 +89,14 @@ const semSugere = (c, dias, base = {}) => { const pl = {}; DIAS.forEach((_, i) =
       let melhor = null, nota = Infinity;
       dias.filter(d => !pl[d].includes(k)).sort((a, b) => (a - HOJE_D + 7) % 7 - (b - HOJE_D + 7) % 7).forEach(d => { const n = pl[d].length * 10 + (viz(d) ? 4 : 0) + (c === S.q && HOJE_D && d < HOJE_D ? 25 : 0); if (n < nota) { nota = n; melhor = d; } });
       if (melhor !== null) pl[melhor].push(k); } });
+  /* no cadastro, nenhum dia escolhido fica livre enquanto outro acumula atividades */
+  if (c === S.q && !Object.values(base).flat().length && Object.values(pl).flat().length >= dias.length) for (const vago of dias.filter(d => !pl[d].length)) {
+    const cheio = dias.slice().sort((a, b) => pl[b].length - pl[a].length)[0];
+    if (pl[cheio].length < 2) break;
+    const viz = k => [(vago + 6) % 7, (vago + 1) % 7].some(v => pl[v].includes(k));
+    const k = pl[cheio].slice().reverse().sort((a, b) => viz(a) - viz(b))[0];
+    pl[cheio] = pl[cheio].filter(x => x !== k); pl[vago].push(k);
+  }
   return pl; };
 const semPlano = (c = S) => { const pl = c.semana || semPadrao(c), ks = semK(c), ds = dispDe(c); const o = {}; DIAS.forEach((_, i) => { o[i] = ds.includes(i) ? (pl[i] || []).filter(k => ks.includes(k)) : []; }); return o; };
 /* compromisso: os dias em que a pessoa disse que pode treinar. Fora deles, nada se planeja nem se marca */
@@ -193,7 +203,7 @@ function relance() {
   const dias = u ? Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(u.dia)) / 864e5) : 0, qd = dias <= 0 ? "Hoje" : dias === 1 ? "Ontem" : dias < 7 ? cap(DIAS_L[(new Date(u.dia + "T00:00:00Z").getUTCDay() + 6) % 7]) : evolDiaTx(u.dia);
   const c = (a, v, anel, ico, b, s, rot) => `<button data-a="${a}"${v ? ` data-v="${v}"` : ""} aria-label="${rot}"><span class="an">${anel}${ico}</span><b>${b}</b><small>${s}</small></button>`;
   return `<div class="rel3" role="group" aria-label="Resumo">
-    ${c("relSem", "", anelPartes(n, m), I.calendario, `${n} de ${m}`, "na semana", `Semana: ${n} de ${m} treinos. Abrir as semanas`)}
+    ${m ? c("relSem", "", anelPartes(n, m), I.calendario, `${n} de ${m}`, "na semana", `Semana: ${n} de ${m} treinos. Abrir as semanas`) : c("relSem", "", anelCheio(0), I.calendario, "Segunda", "a meta começa", "A meta da semana começa na segunda. Abrir as semanas")}
     ${sem ? c("ir", "calorias", anelCheio(0), I.calorias, regs.length, regs.length === 1 ? "refeição" : "refeições", `Refeições de hoje: ${regs.length}. Abrir Calorias`)
       : c("ir", "calorias", anelCheio(meta ? comido / meta : 0), I.calorias, fmtK(comido), meta ? `de ${fmtK(meta)} kcal` : "kcal hoje", `Calorias de hoje: ${fmtK(comido)}${meta ? ` de ${fmtK(meta)}` : ""}. Abrir Calorias`)}
     ${u ? c("irHist", "", anelCheio(1), ativIco(TIPO_K(u.tipo)), qd, "último treino", `Último treino: ${esc(u.nome)}, ${qd.toLowerCase()}. Abrir o histórico`) : c("irHist", "", anelCheio(0), I.treino, "0", "treinos", "Abrir o histórico")}</div>`;
@@ -240,7 +250,7 @@ function hojeCard() {
     ${h ? `<div class="hl"><span class="hic">${ativIco(h)}</span><div><h2>${ativNome(h)}</h2><p class="s p2">${ativo ? `${esc(S.wk?.nome || S.run?.nome || (S.run ? cNome(h) : FICHAS[h].nome))} · ${S.run?.st === "pausado" ? "pausada" : "em andamento"}` : treino ? `${esc(treino.nome)} · ${tResumo(treino.pk, treino.l)}` : "Crie ou escolha um treino."}</p></div></div>
       ${botaoHoje(h, treino, true)}
 `
-    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · alarme às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. Treino feito em qualquer dia conta.</p>` : ""}</div></div>`}
+    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · alarme às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}</p>` : ""}</div></div>`}
     ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : h && regPendentes().includes(h) ? `<button class="btn b2" data-a="treinei" data-v="${h}" aria-label="Já treinei essa atividade: registrar ${ativNome(h).toLowerCase()} feita hoje">${I.certo}Já treinei essa atividade</button>`
       : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
       + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular atividade atual: ${ativNome(h).toLowerCase()}, e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular atividade atual</button>` : ""))}

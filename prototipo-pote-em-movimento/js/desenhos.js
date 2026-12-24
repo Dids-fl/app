@@ -150,13 +150,13 @@ const MODS = [
 /* só conta as atividades que existem hoje: metas salvas de atividades que saíram (ginástica, aulas coletivas) ficam de fora */
 const META_MINIMA = 2;
 const qTot = q => q.g + q.r + MODS.reduce((a, m) => a + ((q.x || {})[m.k] || 0), 0);
-// A divisão em centavos pode dar uma parcela um centavo maior que a média arredondada.
+// As parcelas variam 1 centavo para fechar o teto exato, então o texto diz "cerca de".
 const tetoPorTreino = (plano, total, semanas) => {
   const centavos = Math.round(plano.pote * 100);
-  return brl(Math.ceil(centavos / Math.max(1, total * semanas)) / 100);
+  return brl(Math.round(centavos / Math.max(1, total * semanas)) / 100);
 };
 /* o total do mês vem primeiro: o teto é o mesmo com qualquer meta, e cada treino é uma fatia dele */
-const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} soma até <b>${brl(plano.pote)} por mês</b> na doação da Pote para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa até ${tetoPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
+const valorTx = (plano, total, semanas, pre = "") => `${pre}${pre ? "o" : "O"} ${plano.nome} soma até <b>${brl(plano.pote)} por mês</b> na doação da Pote para a ONG, com qualquer meta. Esse teto é dividido pelos treinos da meta: com ${total} por semana (${total * semanas} no mês), cada treino separa cerca de ${tetoPorTreino(plano, total, semanas)}. Cumprindo a meta, o total do mês é o mesmo.`;
 const modsTot = () => MODS.reduce((a, m) => a + ((S.mods || {})[m.k] || 0), 0);
 /* "2 de academia, 1 de corrida e 1 de pilates" */
 const metasTx = (g, r, x = {}) => { const l = [[g, "academia"], [r, "corrida / caminhada"]].concat(MODS.map(m => [x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => `${a[0]} de ${a[1]}`);
@@ -315,7 +315,7 @@ function mDanca(n, f, novo) {
 const MAPA = { natacao: mPiscina, bike: mMarcha, pilates: mMolas, funcional: mKettlebell, danca: mDanca };
 function modsVis(so, quieto, semBotao) {
   const nv = quieto ? null : T.novoM; T.novoM = null;
-  return MODS.filter(m => S.mods[m.k] && (!so || m.k === so)).map(m => { const n = ativMeta(m.k), f = modSem(m);
+  return MODS.filter(m => ativMeta(m.k) > 0 && (!so || m.k === so)).map(m => { const n = ativMeta(m.k), f = modSem(m);
     return `<section class="vis" aria-label="${m.n}: ${f} de ${n} nesta semana"><div class="vh"><span class="vt">${ic(m.d)}${m.n}</span><b class="vn">${f}<small>/${n}</small></b></div>
       ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so || semBotao ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana ${["pilates", "funcional"].includes(m.k) ? "feito" : "feita"}`) : botaoHoje(m.k)}</section>`; }).join("");
 }
@@ -374,7 +374,7 @@ function semanaLista() {
   const ls = [];
   if (ativMeta("academia")) ls.push(["academia", I.treino, "Academia", gymSem(), ativMeta("academia"), T.novoG, "feita"]);
   if (ativMeta("corrida")) ls.push(["corrida", TENIS, "Corrida / caminhada", runSem(), ativMeta("corrida"), T.novoR, "feita"]);
-  MODS.filter(m => S.mods[m.k]).forEach(m => ls.push([m.k, ic(m.d), m.n, modSem(m), ativMeta(m.k), nm && nm.k === m.k ? nm.i : undefined, ["pilates", "funcional"].includes(m.k) ? "feito" : "feita"]));
+  MODS.filter(m => ativMeta(m.k) > 0).forEach(m => ls.push([m.k, ic(m.d), m.n, modSem(m), ativMeta(m.k), nm && nm.k === m.k ? nm.i : undefined, ["pilates", "funcional"].includes(m.k) ? "feito" : "feita"]));
   return `<ul class="slista">${ls.map(([k, ico, n, f, t, novo, g]) => { const ok = t && f >= t;
     const rot = `${n}: ${f} de ${t} nesta semana${at === k ? ", em andamento" : ok ? `. ${n} da semana ${g}` : ""}. Abrir`;
     return `<li><button class="slin${k === hj ? " hoje" : ""}" data-a="semIr" data-v="${k}" aria-label="${rot}">${ico}<span class="nm">${n}</span><span class="pts" aria-hidden="true">${Array.from({ length: t }, (_, i) => `<u class="${i < f ? "f" : ""}${i === novo ? " novo" : ""}"></u>`).join("")}</span><b class="vn" aria-hidden="true">${f}<small>/${t}</small></b>${ok ? I.certo.replace("<svg", '<svg class="ok"') : I.seta}</button></li>`; }).join("")}</ul>`;

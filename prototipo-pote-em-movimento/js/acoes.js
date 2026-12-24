@@ -381,7 +381,7 @@ const AC = {
   potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir(`Pote de ${MES_N}`, `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
-      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa até ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
+      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa cerca de ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
   relSem() { S.tela = "progresso"; S.sub.progresso = "semana"; desenhar(true); },
   irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
   irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto" }); },

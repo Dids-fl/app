@@ -1,6 +1,6 @@
 /* ---------- impacto ---------- */
 /* quem doa é a empresa Pote, no último dia do mês; os treinos só definem o valor */
-const diaDoacao = () => dataLonga(isoMais(isoMais(MES_ISO + "-01", 32).slice(0, 7) + "-01", -1));
+const diaDoacao = (mes = MES_ISO) => dataLonga(isoMais(isoMais(mes + "-01", 32).slice(0, 7) + "-01", -1));
 const QUEM_DOA = "Quem doa é a empresa Pote, no último dia de cada mês. Os treinos de quem apoia a ONG definem quanto ela recebe.";
 const ongsComSaldo = (ls = lancs()) => Object.keys(ONGS).filter(k => ls.some(l => l.ong === k && l.v > 0));
 const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `definidos ${ONGS[ks[0]].para}` : "definidos no mês"}</p>
@@ -22,11 +22,12 @@ const pedeMetas = () => !S.fixo && !S.contaExemplo && dataCurta(DOMINGO) === FEC
 function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
   const cert = ks.includes(S.certOng) ? S.certOng : ks.includes(S.ong) ? S.ong : ks[0];
+  const cancelado = emTeste() && S.cancel, mes = emTeste() ? mesDoTeste() : MES_ISO, fecha = dataLonga(domingosDe(mes)[1]), doa = diaDoacao(mes);
   return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">${cap(MES_N)}</h2>
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
-      <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${semAcesso() ? potePara() : (v => `<p class="s p2">${v > 0 ? `${emTeste() ? "Depois do teste, cada treino da meta separa" : "O próximo treino da meta separa"} <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
-      <ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Treinos", "", "Treinos: já somam valor"] : ["", I.vazio, "Treinos", q, `Treinos: aguardando, ${q}`], ["", I.vazio, "Soma final", FECHA_L, `Soma final em ${FECHA_L}: ainda não feita`], ["", I.vazio, "Pote doa", diaDoacao(), `A Pote doa em ${diaDoacao()}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol></section>
+      <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${semAcesso() ? potePara() : cancelado ? `<p class="s p2 mt"><b>Renovação cancelada.</b> O pote não vai encher depois do teste.</p><button class="btn b2 mt" data-a="reativar">Reativar renovação</button>` : emTeste() ? `<p class="s p2">Depois do teste, cada treino da meta separa cerca de <b class="din">${tetoPorTreino(P(), metaSem(), semsDoTeste())}</b>.${mes !== MES_ISO ? ` Seu teste acaba em ${fimTeste()}, então a doação começa em ${MES_P}.` : ""}</p>` : (v => `<p class="s p2">${v > 0 ? `O próximo treino da meta separa <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
+      ${cancelado ? "" : `<ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Treinos", "", "Treinos: já somam valor"] : ["", I.vazio, "Treinos", q, `Treinos: aguardando, ${q}`], ["", I.vazio, "Soma final", fecha, `Soma final em ${fecha}: ainda não feita`], ["", I.vazio, "Pote doa", doa, `A Pote doa em ${doa}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol>`}</section>
     ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino somou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
@@ -34,7 +35,7 @@ function seuPote() {
         <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar prévia</button>` : '<p class="s p2 mt">A prévia aparece depois do primeiro treino que somar valor para uma ONG.</p>'}</section>
     ${mesesAnteriores()}
     <details class="mais"><summary>Ver detalhes</summary>
-      <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A soma do mês fecha em ${FECHA_L} e a Pote doa em ${diaDoacao()}, com comprovante. O certificado final sai depois da doação.</p>
+      <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A soma ${mes === MES_ISO ? "do mês" : `de ${MES_P}`} fecha em ${fecha} e a Pote doa em ${doa}, com comprovante. O certificado final sai depois da doação.</p>
       ${S.contaExemplo ? `<h3 class="mt2">Outubro</h3><p class="mt"><b class="din">${brl(TETO() / 2)}</b> doados em 31/10. <span class="est co">${I.certo}Doação feita</span></p>
       <p class="s p2 mt">Os 2 treinos do teste grátis não geraram valor, e a semana pausada não somou dinheiro.</p>` : ""}
       <h3 class="mt2">Para onde vai o dinheiro</h3><p class="mt">${QUEM_DOA} Você paga só a assinatura. Cada treino cumprido aumenta a doação da Pote para a sua ONG, até o teto do plano.</p><p class="mt"><b>O valor dos treinos não feitos fica com a empresa Pote.</b></p></details>`;
@@ -84,7 +85,7 @@ window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!
 function lembMarcas() {
   const hoje = DATA_TREINO_ISO, v = S.lembVisto || {}, plano = [...new Set(Object.values(semPlano()).flat())];
   const marca = (antes, ks) => Object.fromEntries(ks.map(k => [k, antes?.[k] || hoje]));
-  const novo = { hoje: marca(v.hoje, plano.filter(k => !pendenteHoje(k))), sem: marca(v.sem, plano.filter(metaDaAtivCumprida)), meta: semN() >= metaSemAtual() ? v.meta || hoje : null };
+  const novo = { hoje: marca(v.hoje, plano.filter(k => !pendenteHoje(k))), sem: marca(v.sem, plano.filter(metaDaAtivCumprida)), meta: metaSemAtual() && semN() >= metaSemAtual() ? v.meta || hoje : null };
   if (JSON.stringify(novo) === JSON.stringify(S.lembVisto)) return;
   S.lembVisto = novo; salvar();
 }
@@ -126,7 +127,7 @@ function widgetQuadros() {
     const k = S.pausa ? null : j ? pl[d].find(k => pendenteNoDia(k, j)) : hojeFila()[0], t = k && trDoDia(k, d), al = k && alarmes && alDe(d, k);
     return { em: base.getTime(), valor: brl(v), cheio: v / (TETO() || 1), dia: cap(DIAS_L[d]),
       treino: S.pausa ? "Em pausa" : k ? t?.nome || ativNome(k) : !j && ativsK().some(feitoHoje) ? "Treino feito" : "Dia livre",
-      detalhe: k ? [t ? ativCurto(k) : "", al || ""].filter(Boolean).join(" · ") : "", semana: `${outraSem ? 0 : Math.min(feitos, meta)} de ${meta} na semana` };
+      detalhe: k ? [t ? ativCurto(k) : "", al || ""].filter(Boolean).join(" · ") : "", semana: outraSem ? `0 de ${metaSem()} na semana` : meta ? `${Math.min(feitos, meta)} de ${meta} na semana` : "Começa na segunda" };
   });
 }
 function lembretesLista(c = S) {
@@ -152,11 +153,11 @@ const lembAviso = c => !nAl(c) ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alar
   : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>`
   : lembPerm === "perguntar" ? `<div class="nota mt">${I.info} Para os alarmes tocarem, ligue as notificações. <button class="lk" data-a="lembPede">Ligar avisos</button></div>` : "";
 /* próximo alarme da semana, ou por que nenhum vai tocar */
-const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && semN() < metaSemAtual();
+const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && (!metaSemAtual() || semN() < metaSemAtual());
 function alMotivo(c = S) {
   if (S.pausa) return "Pausa ligada: nenhum alarme.";
   if (alarmesSilenciados(c)) return `Alarmes silenciados até ${c.lemb.silencioData}.`;
-  if (semN() >= metaSemAtual()) return "Semana cumprida: os alarmes voltam na segunda.";
+  if (metaSemAtual() && semN() >= metaSemAtual()) return "Semana cumprida: os alarmes voltam na segunda.";
   if (LEMB_NATIVO && !modoDemo) {
     const p = lembretesLista(c).find(x => x.k), d = p && new Date(p.em);
     if (p) return `Próximo alarme: ${diaReal(d) === diaReal() ? "hoje" : DIAS_L[(d.getDay() + 6) % 7]}, ${dataLonga(diaReal(d))}, às ${dd(d.getHours())}:${dd(d.getMinutes())} (${ativCurto(p.k).toLowerCase()}).`;

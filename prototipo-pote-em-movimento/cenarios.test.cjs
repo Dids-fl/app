@@ -76,7 +76,7 @@ test("Entrada · conta de exemplo e contas antigas não ganham semana de entrada
 test("Entrada · cumprir a semana de entrada fecha a semana e silencia alarmes", () => {
   const a = abrirApp();
   r(a, 'S.q = Object.assign(novoQ("ob"), {g:3,r:2,x:{}}, {ong:"patas",i:7,disp:[0,2,4,5,6]})');
-  r(a, "montaSemana(S.q)");
+  r(a, "S.q.semana = { 0: ['academia'], 2: ['academia'], 5: ['academia', 'corrida'], 6: ['corrida'] }");
   r(a, "concluirQ(); desenhar(true)");
   assert.equal(r(a, "metaSemAtual()"), 2);
   escolherBase(a, "academia"); escolherBase(a, "corrida");
@@ -1019,12 +1019,12 @@ test("A2 P2-01 · quando não dá para ser menos, a semana de entrada já vale a
   assert.match(tela(a), /Esta semana:<\/b> 2 treinos até domingo\.</);
   assert.doesNotMatch(tela(a), /proporcional/);
 });
-test("A2 P2-02 · na semana de entrada, a sugestão evita dias que já passaram", () => {
+test("A2 P2-02 · na semana de entrada, a sugestão prefere os dias que faltam, sem deixar dia escolhido livre", () => {
   const a = abrirApp(undefined, "?hoje=2");
   r(a, `S.q = Object.assign(novoQ("ob"), {g:2,r:1,x:{pilates:1,natacao:1}}, {ong:"patas",i:7,disp:[1,3,5]})`);
   r(a, "montaSemana(S.q)");
-  assert.equal(r(a, "S.q.semana[1].length"), 0);
-  assert.equal(r(a, "S.q.semana[3].length + S.q.semana[5].length"), 5);
+  assert.equal(r(a, "S.q.semana[1].length"), 1);
+  assert.equal(r(a, "S.q.semana[3].length + S.q.semana[5].length"), 4);
 });
 test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mostra recomendados e criar do zero", () => {
   const a = abrirApp(undefined, "?hoje=0");
@@ -1557,15 +1557,15 @@ test("Dados exportados · semana traz ordem, fichas e alarmes com nomes legívei
   ]);
 });
 
-test("Impacto · teto anunciado cobre parcelas arredondadas em centavos", () => {
+test("Impacto · valor anunciado por treino fica a 1 centavo das parcelas", () => {
   const a = novo("delete S.mods.danca");
   a.clicar("potinho");
-  assert.match(modal(a), /Cada treino separa até R\$ 0,34/);
+  assert.match(modal(a), /Cada treino separa cerca de R\$ 0,33/);
   a.clicar("fechar");
   ficha(a, "academia");
   cardio(a, "bike", 14);
   assert.equal(r(a, "lancs()[1].v"), 0.34);
-  assert.match(r(a, "valorTx(PLANOS.pro, 6, SEMS)"), /cada treino separa até R\$ 0,34/);
+  assert.match(r(a, "valorTx(PLANOS.pro, 6, SEMS)"), /cada treino separa cerca de R\$ 0,33/);
 });
 
 test("Minha semana · silêncio vence em sete dias e o prazo sobrevive ao reload", () => {

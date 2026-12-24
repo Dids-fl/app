@@ -7,7 +7,7 @@ const planosOrigem = () => S.planosDe === "progresso" ? "progresso" : "perfil";
 const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome}${semAcesso() ? "" : ` em ${emTeste() ? fimTeste() : renova()}`}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
 const V = {
   inicio() {
-    const ch = semN() >= metaSemAtual(), f = gymHoje();
+    const ch = metaSemAtual() > 0 && semN() >= metaSemAtual(), f = gymHoje();
     const de = T.festa ? T.festa.de : T.potVisto ? undefined : 0; T.potVisto = true;
     return `<h1 class="sr" tabindex="-1">Início</h1>
     <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}

@@ -65,6 +65,8 @@ function poeCalendario(iso) {
 poeCalendario(ISO_CENARIO);
 /* fim do teste grátis: 7 dias depois do cadastro */
 const fimTesteIso = () => S.testeAte === null || calFixo() ? isoMais(DATA_TREINO_ISO, 7) : diaReal(new Date(S.testeAte)), fimTeste = () => dataLonga(fimTesteIso());
+/* o pote só enche depois do teste, e cada semana entra no mês do domingo dela: o teste pode acabar já no mês seguinte */
+const mesDoTeste = () => domDe(fimTesteIso()).slice(0, 7), semsDoTeste = () => domingosDe(mesDoTeste())[0];
 /* próxima renovação: conta um mês a partir da 1ª cobrança, no fim do teste; a conta de exemplo já pagava antes */
 const renovaIso = () => {
   const base = S.pagoDe || (S.testeAte === null ? DATA_TREINO_ISO : fimTesteIso());

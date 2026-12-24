@@ -1,6 +1,6 @@
 /* ---------- progresso ---------- */
 const semTx = ([d, n, m, k]) => n === null ? `Semana até ${d}: sem dados. Você ainda não usava o app.` : k === "pausa" ? `Semana até ${d}: pausada${S.contaExemplo ? " (viagem)" : ""}. A sequência ficou guardada.`
-  : `Semana até ${d}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot || !S.contaExemplo ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
+  : `Semana até ${d}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${m ? `${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}` : "sem meta nesta semana"}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot || !S.contaExemplo ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
 function semDetalhe(q) {
   const [d, n, , estado] = q;
   if (n === null || estado === "pausa") return `<p class="s p2">${semTx(q)}</p>`;
@@ -11,16 +11,16 @@ function semDetalhe(q) {
       return [k, ativMeta(k), feitosSem(tipo), ativFeitas(k)];
     }).filter(([, meta, feitos]) => meta > 0 || feitos > 0)
     : [["academia", mg, fg], ["corrida", mr, fr]].filter(l => S.contaExemplo || l[1] || l[2]).concat(Object.entries((S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k) || {}).filter(([k]) => k !== "academia" && k !== "corrida").map(([k, [m, f]]) => [k, m, f]));
-  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p><table aria-label="Treinos por modalidade até ${d}"><thead><tr><th>Modalidade</th><th>Meta</th><th>Feitos</th><th>Pendentes</th></tr></thead>
-    <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>
+  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p>${linhas.length ? `<table aria-label="Treinos por modalidade até ${d}"><thead><tr><th>Modalidade</th><th>Meta</th><th>Feitos</th><th>Pendentes</th></tr></thead>
+    <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>` : ""}
     ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
 }
 function gSemana() {
   const todas = semanas(), inicio = Math.max(0, todas.length - 4);
   const w = todas.slice(inicio);
   return `<div class="card"><h2>Últimas semanas</h2>${notaEntrada()}
-    <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, posicao) => { const i = inicio + posicao, [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[1] >= q[2];
-      return `<button data-a="sem" data-i="${i}" aria-expanded="${S.semG === i}" aria-controls="sem-detalhe-${i}" aria-label="${semTx(q)}"><span class="d" aria-hidden="true">${q[0]}</span>${sd ? `<span class="sd" aria-hidden="true">sem dados</span>` : `<span class="cel">${aneisSem(mg, fg, mr, fr, q[3] === "atual", pz, q[0])}</span>`}<span class="st" aria-hidden="true">${sd ? "" : pz ? "P" : ok ? I.certo : `${q[1]}/${q[2]}`}</span></button>
+    <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, posicao) => { const i = inicio + posicao, [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[2] > 0 && q[1] >= q[2];
+      return `<button data-a="sem" data-i="${i}" aria-expanded="${S.semG === i}" aria-controls="sem-detalhe-${i}" aria-label="${semTx(q)}"><span class="d" aria-hidden="true">${q[0]}</span>${sd ? `<span class="sd" aria-hidden="true">sem dados</span>` : `<span class="cel">${aneisSem(mg, fg, mr, fr, q[3] === "atual", pz, q[0])}</span>`}<span class="st" aria-hidden="true">${sd ? "" : pz ? "P" : ok ? I.certo : q[2] ? `${q[1]}/${q[2]}` : ""}</span></button>
         <div class="sem-detalhe" id="sem-detalhe-${i}"${S.semG === i ? "" : " hidden"}>${S.semG === i ? semDetalhe(q) : ""}</div>`; }).reverse().join("")}</div></div>`;
 }
 /* academia e corrida de cada semana: [metaG, metaR, feitosG, feitosR]. Em outubro a meta era 1 + 1; em novembro, 6 + 6, mais as outras atividades em DIVISAO_MODS; a semana atual usa a meta da conta */
@@ -60,9 +60,9 @@ function gCarga() {
 const icoD = k => k === "academia" ? ICO_G : k === "corrida" ? ICO_R : (MODS.find(m => m.k === k) || {}).d || "";
 const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" };
 function porAtividade() {
-  const L = ativsK().map(k => { const m = ativMeta(k), f = Math.min(ativFeitas(k), m);
+  const L = ativsK().filter(k => ativMeta(k) > 0).map(k => { const m = ativMeta(k), f = Math.min(ativFeitas(k), m);
     return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${NOME_LIN[k] || ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
-  return `<div class="card mt2"><h2>Por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
+  return !L.length ? "" : `<div class="card mt2"><h2>Por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
 }
 /* ---------- resumo do Progresso: os dias combinados desta semana, a sequência e o pote ---------- */
 function resumoSemana() {
@@ -73,7 +73,7 @@ function resumoSemana() {
   const arco = d => { const [f, n] = parte(d).split("/"); return ` style="--parte:${Math.round(f / n * 100)}%"`; };
   const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro" };
   const ico = { ok: I.certo, perdeu: I.tirar, hoje: "", vem: "", fora: "", livre: "", antes: "" };
-  return `<section class="card rsem" aria-label="Esta semana"><p class="s p2">Esta semana · ${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}</p>
+  return `<section class="card rsem" aria-label="Esta semana"><p class="s p2">Esta semana · ${meta ? `${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}` : "a meta começa na segunda"}</p>
     <ol class="rdias">${DIAS.map((x, d) => { const e = st(d); return `<li class="${e}" aria-label="${DIAS_L[d]}: ${rot[e]}${e === "parte" ? `, ${parte(d).replace("/", " de ")}` : ""}"><span aria-hidden="true"${e === "parte" ? arco(d) : ""}>${ico[e] || (e === "hoje" ? "<u></u>" : e === "parte" ? parte(d) : "")}</span>${x}</li>`; }).join("")}</ol>
     <div class="rmet"><div><small>Sequência</small><b>${sq} ${sq === 1 ? "semana" : "semanas"}</b></div><div><small>Pote do mês</small><b class="din">${brl(pote())}</b></div></div></section>`;
 }

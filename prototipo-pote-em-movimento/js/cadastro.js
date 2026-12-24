@@ -62,7 +62,7 @@ function plDuvidas() {
       <li>${I.estrela}<span><b>${cap(dataLonga(fimT))}.</b> Primeira cobrança, de ${precoPlano(x)}. Cancele antes e não paga nada.</span></li></ol></section>` : ""}
     ${duvidasHtml(x)}
     <section class="resumo" aria-labelledby="plgl"><h2 id="plgl">O que é cada item</h2><div class="duvidas">${Object.entries(gl).map(([k, d]) => `<details><summary>${k}</summary><p class="s">${d}</p></details>`).join("")}</div></section>
-    <p class="s mt2">${valorTx(x, qTot(ob ? S.q : S.prox), ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
+    <p class="s mt2">${valorTx(x, qTot(ob ? S.q : S.prox), ob ? semsDoTeste() : SEMS_DEZ, ob && mesDoTeste() === MES_ISO ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
     <p class="s p2 mt">${LOJA ? "Nada é cobrado por enquanto." : "Versão de teste: nada é cobrado."}</p><button class="btn b2" data-a="restaurar">Restaurar compra</button>${FECHAR}`;
 }
 /* dúvidas que seguram a decisão; as respostas são as regras que o app cumpre de verdade */
@@ -262,7 +262,7 @@ function questionario() {
     ${r.g ? `<div class="card"><p class="s p2">Academia · ${q.g} por semana</p><h2>${r.g}</h2><p class="s mt">Treinos: ${progTreinos(r.g).join(", ")}. Cerca de 45 min cada.</p></div>` : ""}
     ${r.r ? `<div class="card"><p class="s p2">Corrida / caminhada · ${q.r} por semana</p><p class="s mt">Toque em Iniciar: o app mede distância, tempo e ritmo e desenha o caminho no mapa.</p></div>` : ""}
     ${MODS.filter(m => q.x[m.k]).map(m => `<div class="card"><p class="s p2">${m.n} · ${q.x[m.k]} por semana</p><p class="s mt">Antes de começar, abra Treino, escolha a modalidade e toque em ${LIVRES[m.k] ? "Iniciar" : "Iniciar treino"}.</p></div>`).join("")}
-    <p class="mt2">Em ${MES_P}, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, até ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>
+    <p class="mt2">Em ${MES_P}, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, cerca de ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>
     ${rod("Usar este plano")}`; }
   if (st === "planos") return `${topo}${planosHtml("ob")}`;
   if (st === "lemb") return `${topo}${diasTela(q)}`;
@@ -294,12 +294,12 @@ function diasTela(q) {
       return `<section class="sdia" aria-label="${dia}"><button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><strong>${dia.replace("-feira", "")}</strong>
         <span class="dats">${pl[i].map(k => { const al = alDe(i, k, q); return `<span>${ativIco(k)}<span>${ativCurto(k)}${al ? ` ${al}` : ""}</span></span>`; }).join("") || "Dia livre"}</span><span class="p2">${aberto ? "Fechar" : "Mudar"}</span></button>
         <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? semEdita(i, q, pl[i]) : ""}</div></section>`; }).join("")}</div>
-    ${ent.e && q.disp.length ? `<p class="s p2 mt"><b>Esta semana:</b> ${ent.n} ${ent.n === 1 ? "treino" : "treinos"} até domingo.${ent.n < ent.tot ? ` Depois, ${ent.tot} por semana.` : ""}</p>` : ""}
+    ${ent.e && q.disp.length ? `<p class="s p2 mt"><b>Esta semana:</b> ${ent.n ? `${ent.n} ${ent.n === 1 ? "treino" : "treinos"} até domingo.${ent.n < ent.tot ? ` Depois, ${ent.tot} por semana.` : ""}` : `sem dia combinado até domingo. A meta de ${ent.tot} começa na segunda.`}</p>` : ""}
     <div class="qrod fixa"><p class="s p2" id="segtx" role="status">${T.segDica ? "Continue segurando até encher." : fraseSemana(q)}</p>
       <button class="btn segura" data-a="qSegura" data-ok="qNext" ${q.disp.length ? "" : "disabled"}><i aria-hidden="true"></i><span>Segure para se comprometer</span></button></div>`;
 }
 function entradaQ(q) {
-  const e = HOJE_D ? { dias: DIAS_ENTRADA } : null, m = [q.g, q.r, ...Object.values(q.x || {})].map(v => v || 0), tot = m.reduce((a, b) => a + b, 0);
+  const e = HOJE_D ? { dias: DIAS_ENTRADA, cabe: q.semana ? cabeNaEntrada(semPlano(q), DIAS_ENTRADA) : null } : null, m = ATIV_KS().map(k => (k === "academia" ? q.g : k === "corrida" ? q.r : (q.x || {})[k]) || 0), tot = m.reduce((a, b) => a + b, 0);
   return { e, tot, n: metasEntrada(m, e).reduce((a, b) => a + b, 0) };
 }
 /* ---------- cadastro: montando o app ---------- */
