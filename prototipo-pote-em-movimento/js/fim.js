@@ -105,9 +105,10 @@ function reciboDesenha(d, tr) {
     const corte = () => { y += 14; if (real) { c.strokeStyle = "#A1A1AA"; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(M, y); c.lineTo(W - M, y); c.stroke(); c.setLineDash([]); } y += 14; };
     const par = (l, v, t = 15, p = 400) => { y += t + 8; fonte(t, 600); const lv = c.measureText(v).width; tx(v, W - M, "right"); fonte(t, p); const nm = corta(l, W - 2 * M - lv - 14); tx(nm, M, "left", p > 400 ? TX : T2);
       if (real && v) { const a = M + c.measureText(nm).width + 6, b = W - M - lv - 6; c.fillStyle = "#D4D4D8"; for (let x = a; x < b; x += 6) c.fillRect(x, y - 2, 2, 2); } };
-    /* marca: a mesma anilha do topo do app */
-    if (real) { const x = W / 2 - 46, r = 14, cy = y + 6; const bola = (q, cor) => { c.fillStyle = cor; c.beginPath(); c.arc(x, cy, q, 0, 7); c.fill(); }; bola(r, "#65A30D"); c.fillStyle = "#B45309"; c.beginPath(); c.arc(x, cy, 9.200, .5, Math.PI - .5); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.600; c.beginPath(); c.arc(x, cy, 10, 0, 7); c.stroke(); bola(3.600, "#fff"); }
-    y += 16; fonte(30, 800, PL); tx("POTE", W / 2 - 24);
+    /* marca: o mesmo logo do topo do app */
+    if (real) { const cor = { alca: TX, pele: "#F2AE9C", pele2: "#DD8672", tinta: TX }; c.save(); c.translate(W / 2 - 58, y - 14); c.scale(.17, .17); c.translate(-14, -10); LOGO.forEach(([k, p]) => { c.fillStyle = cor[k]; c.fill(new Path2D(p), "evenodd"); }); c.restore();
+      c.save(); c.translate(W / 2 - 10, y - 9); c.scale(.17, .17); c.translate(0, -46); c.strokeStyle = TX; c.lineWidth = 24; c.stroke(new Path2D(LOGO_NOME.join(""))); c.restore(); }
+    y += 16;
     y += 28; fonte(13); tx("Recibo do treino", W / 2, "center", T2);
     corte(); fonte(26, 800, PL); quebra(d.titulo, W - 2 * M).slice(0, 3).forEach(l => { y += 27; fonte(26, 800, PL); tx(l, W / 2, "center"); });
     y += 21; fonte(13); tx(d.quando, W / 2, "center", T2);

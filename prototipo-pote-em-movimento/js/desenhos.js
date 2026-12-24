@@ -47,7 +47,17 @@ const I = {
 };
 /* frase da marca: a mesma em todo lugar (cadastro, certificado, loja) */
 const FRASE = "Cada treino enche o pote.";
-const MARCA = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="var(--acao)"/><path d="M6.98 19.5a9.2 9.2 0 0 0 16.04 0z" fill="var(--pote)"/><path d="M6.98 19.5h16.04" stroke="var(--fundo)" stroke-width="1.1"/><circle cx="15" cy="15" r="10" fill="none" stroke="var(--fundo)" stroke-width="1.6"/><circle cx="15" cy="15" r="3.6" fill="var(--fundo)"/></svg>';   // anilha que enche de dourado: treino (verde) que vira doação (âmbar)
+/* logo: o porquinho é o próprio kettlebell. As mesmas formas desenham o topo do app, o certificado e o recibo; o ícone fica em icone/icone.svg */
+const LOGO = [["alca", "M94 18H162A22 22 0 0 1 183 46L168.6 100H87.4L73 46A22 22 0 0 1 94 18ZM101 41A6 6 0 0 0 95 49L109 100H147L161 49A6 6 0 0 0 155 41Z"],
+  ["pele2", "M88 78L42 58Q28 54 27 69Q28 104 50 134ZM168 78L214 58Q228 54 229 69Q228 104 206 134Z"],
+  ["pele", "M46 148a82 82 0 1 0 164 0a82 82 0 1 0 -164 0z"],
+  ["tinta", "M82 137a11 11 0 1 0 22 0a11 11 0 1 0 -22 0zM152 137a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z"],
+  ["pele2", "M90 184a38 28 0 1 0 76 0a38 28 0 1 0 -76 0z"],
+  ["tinta", "M107 177.5a6.5 6.5 0 0 1 13 0v13a6.5 6.5 0 0 1-13 0zM136 177.5a6.5 6.5 0 0 1 13 0v13a6.5 6.5 0 0 1-13 0z"]];
+const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)", tinta: "#121212" };
+const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M130 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M258 48V150Q258 180 288 180H298M232 96H298", "M318 140H402A42 42 0 1 0 390 168"];
+const MARCA = `<svg viewBox="14 10 228 228" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
+const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
 /* porquinho de frente, no estilo de mascote de app: corpo redondo, olhos grandes, formas chapadas sem contorno.
    Faixa verde de academia, moeda entrando no cofre do alto da cabeça. feliz: olhos fechados e boca aberta */
 const porco = (x, y, e, feliz) => `<g transform="translate(${x} ${y}) scale(${e})">

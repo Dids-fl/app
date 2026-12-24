@@ -1,21 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <rect width="1024" height="1024" fill="#A3E635"/>
-<g transform="translate(512 440) scale(1.17) translate(-512 -490)">
-<path d="M350 374Q282 192 470 260z" fill="#DD8672"/>
-<path d="M674 374Q742 192 554 260z" fill="#DD8672"/>
-<circle cx="512" cy="490" r="215" fill="#F2AE9C"/>
-<rect x="458" y="306" width="108" height="26" rx="13" fill="#121212"/>
-<circle cx="434" cy="466" r="25" fill="#121212"/>
-<circle cx="590" cy="466" r="25" fill="#121212"/>
-<ellipse cx="512" cy="576" rx="86" ry="60" fill="#DD8672"/>
-<ellipse cx="481" cy="578" rx="14" ry="21" fill="#121212"/>
-<ellipse cx="543" cy="578" rx="14" ry="21" fill="#121212"/>
-</g>
-<g fill="#121212">
-<rect x="262" y="788" width="500" height="64" rx="32"/>
-<rect x="218" y="688" width="88" height="264" rx="30"/>
-<rect x="718" y="688" width="88" height="264" rx="30"/>
-<rect x="150" y="740" width="70" height="160" rx="26"/>
-<rect x="804" y="740" width="70" height="160" rx="26"/>
+<g transform="translate(512 512) scale(3.2) translate(-128 -124)">
+<path d="M94 18H162A22 22 0 0 1 183 46L168.6 100H87.4L73 46A22 22 0 0 1 94 18ZM101 41A6 6 0 0 0 95 49L109 100H147L161 49A6 6 0 0 0 155 41Z" fill="#121212" fill-rule="evenodd"/>
+<path d="M88 78L42 58Q28 54 27 69Q28 104 50 134ZM168 78L214 58Q228 54 229 69Q228 104 206 134Z" fill="#DD8672" fill-rule="evenodd"/>
+<path d="M46 148a82 82 0 1 0 164 0a82 82 0 1 0 -164 0z" fill="#F2AE9C" fill-rule="evenodd"/>
+<path d="M82 137a11 11 0 1 0 22 0a11 11 0 1 0 -22 0zM152 137a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z" fill="#121212" fill-rule="evenodd"/>
+<path d="M90 184a38 28 0 1 0 76 0a38 28 0 1 0 -76 0z" fill="#DD8672" fill-rule="evenodd"/>
+<path d="M107 177.5a6.5 6.5 0 0 1 13 0v13a6.5 6.5 0 0 1-13 0zM136 177.5a6.5 6.5 0 0 1 13 0v13a6.5 6.5 0 0 1-13 0z" fill="#121212" fill-rule="evenodd"/>
 </g>
 </svg>
