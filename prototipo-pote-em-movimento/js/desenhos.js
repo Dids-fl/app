@@ -48,16 +48,20 @@ const I = {
 /* frase da marca: a mesma em todo lugar (cadastro, certificado, loja) */
 const FRASE = "Cada treino enche o pote.";
 /* logo: o porquinho é o próprio kettlebell. As mesmas formas desenham o topo do app, o certificado e o recibo; o ícone fica em icone/icone.svg */
-const LOGO = [["alca", "M100 14H156A20 20 0 0 1 175 39L166 76H90L81 39A20 20 0 0 1 100 14ZM105 34A5 5 0 0 0 100 41L108 76H148L156 41A5 5 0 0 0 151 34Z"],
-  ["pele2", "M92 68C78 48 50 32 35 40C16 51 22 98 46 124ZM164 68C178 48 206 32 221 40C240 51 234 98 210 124Z"],
-  ["pele", "M38 146a90 90 0 1 0 180 0a90 90 0 1 0 -180 0z"],
-  ["tinta", "M78 134a12 12 0 1 0 24 0a12 12 0 1 0 -24 0zM154 134a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z"],
-  ["pele2", "M86 184a42 30 0 1 0 84 0a42 30 0 1 0 -84 0z"],
-  ["tinta", "M105 177a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0zM137 177a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0z"],
-  ["tinta", "M106 76h44a6 6 0 0 1 0 12h-44a6 6 0 0 1 0-12z"]];
-const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)", tinta: "#121212" };
+const LOGO = [["alca", "M100 28H156A20 20 0 0 1 175 53L166 90H90L81 53A20 20 0 0 1 100 28ZM106 47A5 5 0 0 0 101 53L110 90H146L155 53A5 5 0 0 0 150 47Z"],
+  ["pele2", "M58 110Q34 54 94 74zM198 110Q222 54 162 74z"],
+  ["pele", "M128 70C196 70 230 118 230 166C230 214 190 238 128 238C66 238 26 214 26 166C26 118 60 70 128 70z"],
+  ["tinta", "M122 82a6 6 0 0 1 12 0v26a6 6 0 0 1-12 0z"],
+  ["branco", "M70 160a22 22 0 1 0 44 0a22 22 0 1 0 -44 0zM142 160a22 22 0 1 0 44 0a22 22 0 1 0 -44 0z"],
+  ["tinta", "M86.2 158a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0 -25.6 0zM144.2 158a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0 -25.6 0z"],
+  ["branco", "M99.2 153.2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM157.2 153.2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"],
+  ["tinta", "M70.6 127.8L112.6 132.8A5.2 5.2 0 0 1 111.4 143.2L69.4 138.2A5.2 5.2 0 0 1 70.6 127.8zM143.4 132.8L185.4 127.8A5.2 5.2 0 0 1 186.6 138.2L144.6 143.2A5.2 5.2 0 0 1 143.4 132.8z"],
+  ["pele2", "M97 192a31 21 0 1 0 62 0a31 21 0 1 0 -62 0z"],
+  ["tinta", "M111.8 192a5.4 8.4 0 1 0 10.8 0a5.4 8.4 0 1 0 -10.8 0zM133.4 192a5.4 8.4 0 1 0 10.8 0a5.4 8.4 0 1 0 -10.8 0z"],
+  ["tinta", "M113.2 217.6Q130 223.4 141.5 212.3A3.8 3.8 0 0 1 146.5 218.1Q131.2 231 110.8 224.8A3.8 3.8 0 0 1 113.2 217.6z"]];
+const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)", tinta: "#121212", branco: "#fff" };
 const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M130 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M258 48V150Q258 180 288 180H298M232 96H298", "M318 140H402A42 42 0 1 0 390 168"];
-const MARCA = `<svg viewBox="16 13 224 224" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
+const MARCA = `<svg viewBox="20 25 216 216" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
 const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
 /* porquinho de frente, no estilo de mascote de app: corpo redondo, olhos grandes, formas chapadas sem contorno.
    Faixa verde de academia, moeda entrando no cofre do alto da cabeça. feliz: olhos fechados e boca aberta */
