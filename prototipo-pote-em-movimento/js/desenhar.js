@@ -17,7 +17,7 @@ const DOCS = {
     ["Quem pode usar", "Pessoas com 18 anos ou mais."],
     ["Treino registrado depois", REGRA_MANUAL],
     ["Assinatura", "Começa com 7 dias grátis e renova até você cancelar. O cancelamento é feito na loja do celular e vale ao fim do período pago. Avisamos 2 dias antes do fim do teste e de cada renovação. Se o preço mudar, avisamos antes, e você decide se continua."],
-    ["Desistir e pedir reembolso", "Você pode desistir em até 7 dias depois de contratar, como garante o Código de Defesa do Consumidor. O pedido é feito à loja em que você assinou, App Store ou Google Play. Depois desse prazo, a loja decide se devolve o valor."],
+    ["Desistir e pedir reembolso", `Você pode desistir em até 7 dias depois de contratar, como garante o Código de Defesa do Consumidor. O pedido é feito à loja em que você assinou, ${LOJA_NOME}. Depois desse prazo, a loja decide se devolve o valor.`],
     ["Dinheiro para a ONG", "Quem doa é a empresa Pote, e não cada usuário. Os treinos cumpridos de quem apoia uma ONG definem quanto ela recebe, até o teto do plano de cada pessoa no mês. A doação é feita no último dia do mês, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
     ["Quando um treino conta", regrasContagem()],
     ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."],
@@ -137,7 +137,7 @@ function desenhar(topo) {
   if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
   acertaCalendario();
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
-  const alternarConta = qz && !conta && !modoDemo && S.q?.modo === "ob" && !S.q.i && !S.ob && !BLOQ ? `<button class="conta-alterna" data-a="contaModo" data-v="entrar">Entrar</button>` : "";
+  const alternarConta = qz && !conta && !modoDemo && S.q?.modo === "ob" && !S.q.i && !S.ob && !BLOQ ? semContas() ? `<button class="conta-alterna" data-a="copiaRec">Já uso o Pote</button>` : `<button class="conta-alterna" data-a="contaModo" data-v="entrar">Entrar</button>` : "";
   $("header").innerHTML = `${MARCA}<span class="marca">Pote</span>${qz ? alternarConta : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<button class="lk sobrev" data-a="sobre">' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Plano de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</button>'
     + (simAnos ? '<button class="lk" data-a="simZera">Recomeçar</button><button class="lk" data-a="sairDemo">Sair</button>' : modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
@@ -147,7 +147,7 @@ function desenhar(topo) {
   /* no meio do plano, só a pergunta: logo e aviso de protótipo ficam na primeira tela */
   const meio = !!qz && !conta && S.q && (S.q.modo !== "ob" || S.q.i > 0) && !modoDemo;
   $("#app").classList.toggle("sem-topo", semTopo || meio);
-  $("#cenario").innerHTML = semTopo || conta || meio ? "" : faixa;
+  $("#cenario").innerHTML = LOJA || semTopo || conta || meio ? "" : faixa;
   const mes = !qz && precisaDiasMes();
   const fim = !qz && !mes && fimAtivo();
   m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : fim ? fimTela() : V[S.tela]();

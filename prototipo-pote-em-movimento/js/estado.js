@@ -12,7 +12,7 @@ function migraQ(o) {
   const nova = antes === "conta" && v === 2 ? "nome" : antes === "planos" && v < 2 ? "lemb" : { ativ: "metas", vezes: "metas", idade: "nome", lim: ob ? "time" : "rec", pronto: "cria" }[antes] || antes;
   if (ob && (q.i || q.idade)) o.contaIniciada = true;
   /* a faixa de idade virou data de nascimento: quem ainda não disse volta à tela dos dados */
-  q.i = Math.max(0, (ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(ob && nova !== "obj" && !nascIso(q.nasc) ? "nome" : nova));
+  q.i = Math.max(0, (ob ? modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(ob && nova !== "obj" && !nascIso(q.nasc) ? "nome" : nova));
   ["idade", "lim", "limOk", "limOutra", "ativ", "ciclo"].forEach(k => delete q[k]);
   q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 5;
 }
@@ -192,6 +192,8 @@ async function nuvemPede(rota, corpo) {
 }
 /* ---------- conta por e-mail, com código e sem senha (veja servidor-contas) ---------- */
 const CONTAS_URL = "";   // endereço do Worker publicado. Vazio: o app não pede e-mail
+/* na loja, a conta só aparece quando o servidor de contas existir */
+const semContas = () => LOJA && !contasUrl();
 const contasUrl = () => CONTAS_URL || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]contas=local(&|$)/.test(location.search) ? "http://127.0.0.1:8769" : "");
 const CONTA_KEY = KEY + "-conta";
 const contaLe = () => { try { return JSON.parse(localStorage.getItem(CONTA_KEY) || "null"); } catch (e) { return null; } };

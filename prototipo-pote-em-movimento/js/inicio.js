@@ -1,6 +1,7 @@
 /* o último arquivo: lê o que está guardado, liga os toques e desenha a primeira tela */
 ler();
 function abrirModoDemo(modo) {
+  if (LOJA) return;
   /* no Expo Go, quem troca de modo é o app: vale para as cinco abas */
   if (window.poteNativo?.dev) return avisaApp({ tipo: "demo", modo });
   const destino = new URLSearchParams(qs);
@@ -53,7 +54,7 @@ document.addEventListener("click", e => {
 async function exportaDados(pronto) {
     try { const url = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }), acad = [];
       for (const x of ACAD.list) { const c = {}; const v = y => y instanceof Blob ? url(y) : y; for (const k of Object.keys(x)) c[k] = Array.isArray(x[k]) ? await Promise.all(x[k].map(v)) : await v(x[k]); acad.push(c); }
-      const pacote = new Blob([JSON.stringify({ app: "Pote (protótipo)", geradoEm: new Date().toISOString(), ...dadosLegiveis(), minhaAcademia: acad, copiaTecnica: S }, null, 2)], { type: "application/json" });
+      const pacote = new Blob([JSON.stringify({ app: LOJA ? "Pote" : "Pote (protótipo)", geradoEm: new Date().toISOString(), ...dadosLegiveis(), minhaAcademia: acad, copiaTecnica: S }, null, 2)], { type: "application/json" });
       await pronto?.();
       if (window.poteNativo) {   // dentro do app não há pasta de downloads: vai pela folha de compartilhar do celular
         const arq = new File([pacote], "pote-meus-dados.json", { type: "application/json" });

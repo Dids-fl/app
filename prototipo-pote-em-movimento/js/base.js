@@ -4,7 +4,11 @@ const brl = v => "R$ " + v.toFixed(2).replace(".", ",");
 const kgf = v => String(v).replace(".", ",");
 const km2 = m => (m / 1000).toFixed(2).replace(".", ",");
 const mmss = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
-const qs = new URLSearchParams(location.search), temaFixo = qs.get("tema");
+/* no app publicado nas lojas (o app nativo avisa com loja: true) não há demonstração, ferramentas de teste nem botões que ainda não funcionam */
+const LOJA = window.poteNativo?.loja === true;
+/* cada loja só aceita o próprio nome nos textos; no navegador valem as duas */
+const LOJA_NOME = { ios: "App Store", android: "Google Play" }[window.poteNativo?.sistema] || "App Store ou Google Play";
+const qs = new URLSearchParams(LOJA ? "" : location.search), temaFixo = qs.get("tema");
 const modoDemo = ["exemplo", "cadastro"].concat(window.POTE_SIM ? "anos" : []).includes(qs.get("demo")) ? qs.get("demo") : "";
 const simAnos = modoDemo === "anos";
 document.body.classList.toggle("moldura-demo", self === top && (!!modoDemo || qs.has("lado")));

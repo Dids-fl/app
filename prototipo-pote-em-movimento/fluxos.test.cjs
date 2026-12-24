@@ -1925,16 +1925,42 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   assert.equal(a.rodar("S.tela"), "perfil");
   assert.equal(a.rodar("T.ps"), "impacto");
 });
-test("Câmera · a galeria mostra a foto mais recente só quando o app do celular manda uma miniatura válida", () => {
-  const a = novo();
-  assert.equal(a.rodar("T.fotoRecente || null"), null);
-  assert.match(a.rodar("galeriaMiolo()"), /<svg/);
-  a.rodar("poteFotoRecente('javascript:alert(1)')");
-  assert.equal(a.rodar("T.fotoRecente"), null);
-  a.rodar("poteFotoRecente('data:image/svg+xml;base64,PHN2Zz4=')");
-  assert.equal(a.rodar("T.fotoRecente"), null);
-  a.rodar("poteFotoRecente('data:image/jpeg;base64,/9j/4AAQ')");
-  assert.equal(a.rodar("galeriaMiolo()"), '<img src="data:image/jpeg;base64,/9j/4AAQ" alt="">');
+test("Loja · sem demonstração, sem ferramentas de teste e só com botões que funcionam", () => {
+  const loja = (sistema = "ios", busca = "") => abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo: { loja: true, sistema } }, busca);
+  const a = loja();
+  assert.match(a.no("header").innerHTML, /data-a="copiaRec">Já uso o Pote/);
+  assert.doesNotMatch(a.no("header").innerHTML, /data-v="entrar"/);
+  assert.equal(a.no("#cenario").innerHTML, "");
+  assert.equal(a.rodar("passos().includes('conta')"), false);
+  assert.equal(a.rodar("contaMetodos('Criar conta com')").includes("contaMetodo"), false);
+  /* com o servidor de contas ligado, a tela volta só com o e-mail */
+  const c = abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo: { loja: true, sistema: "ios" }, fetch: async () => ({}) }, "?contas=local");
+  assert.equal(c.rodar("passos().includes('conta')"), true);
+  assert.match(c.rodar("contaMetodos('Criar conta com')"), /data-v="email"/);
+  assert.doesNotMatch(c.rodar("contaMetodos('Criar conta com')"), /google|apple|telefone/i);
+  assert.equal(a.rodar("DOCS.termos[1].find(x => x[0].startsWith('Desistir'))[1].includes('Google Play')"), false);
+  assert.equal(a.rodar("duvidasHtml(PLANOS.pro)").includes("Google Play"), false);
+  assert.equal(loja("android").rodar("duvidasHtml(PLANOS.pro)").includes("App Store"), false);
+  /* os endereços de teste não abrem nada, e o botão de exemplo não troca o app pela página da internet */
+  const d = loja("ios", "?demo=exemplo&lado&hoje=2");
+  assert.equal(d.rodar("modoDemo + DIA_FORCADO"), "false");
+  d.rodar("Object.assign(S, exemplo(), { q: null, tela: 'perfil' }); desenhar(true)");
+  assert.doesNotMatch(texto(d), /Sobre esta versão|Protótipo|Entrar/);
+  /* as ferramentas de teste somem do treino e da corrida */
+  const treinos = nativo => ["academia", "bike"].map(pk => { const x = abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo });
+    x.rodar("S = Object.assign(zero(), { ob: true, contaExemplo: false, mods: { bike: 1 } }); trGarante()"); treino(x, pk); return texto(x); });
+  treinos({ loja: true, sistema: "ios" }).forEach(h => { assert.match(h, /data-a="finalizar"|id="rst"/); assert.doesNotMatch(h, /demonstração|dmSer|runVel/); });
+  treinos({ dev: true, sistema: "ios" }).forEach(h => assert.match(h, /Ferramentas da demonstração/));
+  assert.doesNotMatch(d.rodar("semanaTela()"), /Protótipo/);
+  d.rodar("AC.reiniciar()");
+  assert.equal(d.rodar("location.search"), "?demo=exemplo&lado&hoje=2");
+  /* no navegador e no Expo Go, tudo continua como antes */
+  const w = abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo: { dev: true, sistema: "ios" } });
+  assert.match(w.no("header").innerHTML, /data-v="entrar">Entrar/);
+  assert.match(w.no("#cenario").innerHTML, /Protótipo/);
+  assert.equal(w.rodar("passos().includes('conta')"), true);
+  assert.match(w.rodar("contaMetodos('Criar conta com')"), /Google[\s\S]*Apple/);
+  assert.match(abrirApp().rodar("duvidasHtml(PLANOS.pro)"), /App Store ou Google Play/);
 });
 test("Calorias · alimentos avulsos: o + pergunta a refeição e soma uma porção nela", () => {
   const a = novo();

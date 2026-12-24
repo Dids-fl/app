@@ -44,7 +44,7 @@ function times() {
   const t = Object.keys(TIMES).map(k => [k, TIMES[k][0] + pote(k), TIMES[k][1]]).sort((a, b) => b[1] - a[1]);
   const repasses = REPASSES_EXEMPLO[S.ong] || [];
   const fd = 68400 + novosMes().filter(n => !n.extra).length;
-  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">${QUEM_DOA}</p><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. Não há doações reais no protótipo.</p>
+  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">${QUEM_DOA}</p><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. ${LOJA ? "Ainda não há doações reais." : "Não há doações reais no protótipo."}</p>
     <ol class="cmp mt">${t.map((x, i) => `<li class="${x[0] === S.ong ? "eu" : ""}"><span class="nm"><b>${i + 1}º ${ONGS[x[0]].nome}</b><small>${x[0] === S.ong ? "Seu time · " : ""}${x[2]} pessoas</small></span><span class="r"><b>${brlRepasse(x[1])}</b></span></li>`).join("")}</ol></section>
     <section class="resumo" aria-labelledby="tdes"><h2 id="tdes">Desafio da comunidade</h2>
       <div class="lin"><span class="cx"><span class="v">${fd.toLocaleString("pt-BR")} de 100.000 treinos</span><div class="meter" aria-hidden="true"><i style="width:${fd / 1000}%"></i></div><span class="x">Meta de todo o app até ${FECHA_L}</span></span></div><p class="s p2 mt">Meta coletiva, só para acompanhar: todo treino que conta entra sozinho, não muda o pote de ninguém e não precisa de inscrição.</p></section>
@@ -488,7 +488,7 @@ function perfil() {
   </div>
   ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
   ${grupo("Aplicativo", lin("tema", temaL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
-  ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`)}
+  ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${semContas() ? "" : lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}${LOJA ? "" : `<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`}`)}
   <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. A assinatura você cancela na loja.</p>
     <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`;
 }

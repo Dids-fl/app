@@ -13,8 +13,8 @@ function academia(k) {
     <button class="btn b2 mt" data-a="exAdd">${I.mais}Adicionar exercício</button>
     ${tudo ? `<div class="pronto" role="status"><p class="est co">${I.certo}${N_SER === 1 ? "A série foi registrada" : `Todas as ${N_SER} séries registradas`}</p><p class="s p2 mt">${falta > 0 ? `Para contar na semana, o treino precisa de mais ${falta} min. Dá para corrigir séries enquanto isso.` : emTeste() || proxValor() === 0 || metaDaAtivCumprida(k) ? `Pode finalizar. ${impactoDoTreino(emTeste(), emTeste() ? 0 : proxValor(), ongDoTreino(S.wk), metaDaAtivCumprida(k))}` : "Pode finalizar. O valor é separado para a ONG na hora."}</p><button class="btn ${falta > 0 ? "b2" : ""}" data-a="finalizar">${falta > 0 ? "Ver o que falta" : "Finalizar treino"}</button></div>` : ""}
     <button class="lk" style="color:var(--erro);margin-top:13px" data-a="descartar">Descartar treino</button>
-    <details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><p class="s p2" style="margin-bottom:8px">O treino conta com todas as séries feitas e pelo menos ${Math.ceil(T_MIN / 60)} min.</p>
-    <div class="ctl"><button data-a="dmTempo">Avançar 5 min</button><button data-a="dmSer">Preencher séries</button></div></details>`;
+    ${LOJA ? "" : `<details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><p class="s p2" style="margin-bottom:8px">O treino conta com todas as séries feitas e pelo menos ${Math.ceil(T_MIN / 60)} min.</p>
+    <div class="ctl"><button data-a="dmTempo">Avançar 5 min</button><button data-a="dmSer">Preencher séries</button></div></details>`}`;
 }
 /* aula guiada: conta pelo tempo, como a dança */
 const aulaFalta = () => { const f = Math.ceil((AULA_MIN - tempoWk()) / 60); return f > 0 ? `Faltam ${f} min para contar.` : "Já conta. Finalize quando a aula acabar."; };
@@ -24,7 +24,7 @@ function aulaTela() {
     <p class="mt">Siga a aula do professor. O cronômetro corre sozinho e a aula conta a partir de ${AULA_MIN / 60} min.</p>
     <p class="s p2 mt" role="status" id="aula-st">${aulaFalta()}</p>
     <button class="lk" style="color:var(--erro);margin-top:13px" data-a="descartar">Descartar aula</button>
-    <details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl"><button data-a="dmTempo">Avançar 5 min</button></div></details>`;
+    ${LOJA ? "" : `<details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl"><button data-a="dmTempo">Avançar 5 min</button></div></details>`}`;
 }
 const descTx = d => `${Math.floor(d / 60) ? Math.floor(d / 60) + "min" : ""}${d % 60 ? ` ${d % 60}s` : ""}`.trim();
 function exercicio(x, e) {

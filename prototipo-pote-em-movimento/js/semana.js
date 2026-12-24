@@ -283,7 +283,7 @@ function semanaTela() {
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
     ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">O rascunho que você adiou no cadastro está disponível. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
     <h2 class="sech">Dias disponíveis</h2>${diasBotoes(dispDe(c))}<p class="s p2 mt trv">${CADEADO}Valem para o mês todo.</p>${fixoSw(c.diasFixos, "semFixo")}
-    ${S.diasFixos ? "" : '<button class="lk mt" data-a="simMes">Protótipo: simular o começo do próximo mês</button>'}
+    ${LOJA || S.diasFixos ? "" : '<button class="lk mt" data-a="simMes">Protótipo: simular o começo do próximo mês</button>'}
     <h2 class="sech">O que fazer em cada dia</h2>
     ${semEditor(c)}
     <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>${lembAviso(c)}
@@ -417,7 +417,7 @@ function acad() {
       <h2 class="mt2">Exercícios possíveis (${(x.exercicios || []).length})</h2><p class="s p2">Toque num exercício para colocar num treino de academia.</p>${exBotoes(x.exercicios || [])}
       ${x.observacoes ? `<div class="card"><h3>Observações</h3><p class="mt" style="white-space:pre-wrap">${esc(x.observacoes)}</p></div>` : ""}
       ${x.textoPlaca ? `<details><summary>Texto lido da placa</summary><pre class="placa">${esc(x.textoPlaca)}</pre></details>` : ""}
-      <p class="s p2 mt2">Protótipo${calFixo() ? ` · calendário em ${DATA_CENARIO}` : ""}</p>
+      ${LOJA ? "" : `<p class="s p2 mt2">Protótipo${calFixo() ? ` · calendário em ${DATA_CENARIO}` : ""}</p>`}
       <div class="duas"><button class="btn b2" data-a="acEdit" data-v="${x.id}">Editar</button><button class="btn er" data-a="acDel" data-v="${x.id}">Excluir</button></div>`;
   }
   return "";

@@ -673,7 +673,7 @@ const AC = {
     if (sobe(S.planoSel)) { fixarLancamentos(); S.plano = S.planoSel; S.troca = null; S.tela = planosOrigem(); desenhar(true); dizer(`Agora você está no ${P().nome}. Os recursos novos já estão liberados.`); return; }
     S.troca = S.planoSel === S.plano ? null : { plano: S.planoSel }; S.tela = planosOrigem(); desenhar(true); dizer("Troca agendada");
   },
-  restaurar() { abrir("Restaurar compra", `<p class="mt">Nenhuma compra para restaurar: esta versão não faz cobranças.</p>${FECHAR}`); },
+  restaurar() { abrir("Restaurar compra", `<p class="mt">Nenhuma compra para restaurar${LOJA ? ": nada é cobrado por enquanto" : ": esta versão não faz cobranças"}.</p>${FECHAR}`); },
   /* tudo o que ainda é de mentira, num lugar só */
   sobre() { abrir("Sobre esta versão", `<p class="mt">O Pote ainda está em teste. O que muda no lançamento:</p><ul class="sobre">${SOBRE.map(([i, t, x]) => `<li>${i}<span><b>${t}</b>${x}</span></li>`).join("")}</ul>${FECHAR}`); },
   cancelar() {
@@ -761,7 +761,7 @@ const AC = {
   },
   saudeDel() { confirmar("Apagar os dados de saúde?", "As limitações físicas serão apagadas deste aparelho. Os treinos já montados continuam iguais.", "saudeOk", "Apagar", true); },
   saudeOk() { fechaE(); S.saude = null; desenhar(); dizer("Dados de saúde apagados"); },
-  doc(d) { const [t, ps] = DOCS[d.v]; abrir(t, `<p class="nota mt">Rascunho do protótipo. Precisa de revisão jurídica antes do lançamento.</p>${ps.map(([h, p]) => `<h3>${h}</h3><p class="s">${p}</p>`).join("")}${FECHAR}`); },
+  doc(d) { const [t, ps] = DOCS[d.v]; abrir(t, `<p class="nota mt">${LOJA ? "Rascunho." : "Rascunho do protótipo."} Precisa de revisão jurídica antes do lançamento.</p>${ps.map(([h, p]) => `<h3>${h}</h3><p class="s">${p}</p>`).join("")}${FECHAR}`); },
   copiaRec() { abrir("Recuperar meus dados", copiaRecupera() + FECHAR); },
   copiaUsa() {
     const c = T.copia; if (!c || copiaErro(c.o)) return;
@@ -1489,7 +1489,7 @@ const AC = {
     T.entrarConta = d.v === "entrar"; desenhar(true);
   },
   contaMetodo(d) {
-    if ((!precisaConta() && !S.ob) || !Object.hasOwn(CONTA_METODOS, d.v)) return;
+    if ((!precisaConta() && !S.ob) || !Object.hasOwn(CONTA_METODOS, d.v) || !contaMetodoVale(d.v)) return;
     if (d.v === "email" && contasUrl() && !modoDemo) return AC.contaEmail();
     const entrar = !!T.entrarConta, acao = S.ob ? "" : entrar ? ["reiniciar", "Abrir conta de exemplo"] : ["contaLocal", "Salvar só neste aparelho"];
     abrir(`${entrar ? "Entrar com" : "Criar conta com"} ${CONTA_METODOS[d.v].nome}`, `<p class="mt2">Este método ainda não está conectado ao Pote. Nenhum dado de acesso é pedido aqui.</p>${acao ? `<button class="btn mt2" data-a="${acao[0]}">${acao[1]}</button>` : ""}<div class="mt2">${FECHAR}</div>`);

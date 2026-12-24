@@ -63,15 +63,15 @@ function plDuvidas() {
     ${duvidasHtml(x)}
     <section class="resumo" aria-labelledby="plgl"><h2 id="plgl">O que é cada item</h2><div class="duvidas">${Object.entries(gl).map(([k, d]) => `<details><summary>${k}</summary><p class="s">${d}</p></details>`).join("")}</div></section>
     <p class="s mt2">${valorTx(x, qTot(ob ? S.q : S.prox), ob ? SEMS : SEMS_DEZ, ob ? "" : `Em ${MES_P}, `)} <b>O valor dos treinos não feitos fica com a empresa Pote.</b></p>
-    <p class="s p2 mt">Versão de teste: nada é cobrado.</p><button class="btn b2" data-a="restaurar">Restaurar compra</button>${FECHAR}`;
+    <p class="s p2 mt">${LOJA ? "Nada é cobrado por enquanto." : "Versão de teste: nada é cobrado."}</p><button class="btn b2" data-a="restaurar">Restaurar compra</button>${FECHAR}`;
 }
 /* dúvidas que seguram a decisão; as respostas são as regras que o app cumpre de verdade */
 function duvidasHtml(x) {
   const pares = [
     ["Vale a pena para mim?", `Vale se um compromisso ajuda você a aparecer. O ${x.nome} custa cerca de ${brl(x.m / 30)} por dia, e os treinos cumpridos somam até ${brl(x.pote)} por mês na doação da Pote. Use os 7 dias grátis para descobrir.`],
     ["E se eu esquecer de cancelar?", (S.ob && !emTeste() ? "Avisamos 2 dias antes de cada renovação: " : "Avisamos 2 dias antes do fim do teste e 2 dias antes de cada renovação: ") + "no Início do app e com uma notificação no celular, se você deixar as notificações ligadas."],
-    ["Como eu cancelo?", "Em Perfil, no cartão do seu plano, toque em Cancelar renovação. No app final, a loja do celular confirma. Você usa tudo até o fim do período."],
-    ["Posso pedir reembolso?", "No teste grátis não há cobrança. Depois dela, o pedido é feito à loja em que você assinou, App Store ou Google Play, e é ela que decide. Pela lei, você também pode desistir em até 7 dias depois de contratar."],
+    ["Como eu cancelo?", `Em Perfil, no cartão do seu plano, toque em Cancelar renovação.${LOJA ? "" : " No app final, a loja do celular confirma."} Você usa tudo até o fim do período.`],
+    ["Posso pedir reembolso?", `No teste grátis não há cobrança. Depois dela, o pedido é feito à loja em que você assinou, ${LOJA_NOME}, e é ela que decide. Pela lei, você também pode desistir em até 7 dias depois de contratar.`],
     ["E se eu perder um dia?", `O treino daquele dia não conta para a meta, e fazer em outro dia não substitui. ${x.prot ? `No ${x.nome}, ${x.prot === 1 ? "1 proteção por mês mantém" : `${x.prot} proteções por mês mantêm`} a sua sequência se a semana não fechar.` : "No Básico, a sequência recomeça se a semana não fechar."} Doença ou viagem? Dá para pausar.`],
     ["O que acontece se eu cancelar?", "Você continua registrando treinos e refeições. Só os recursos dos planos param, e o pote deixa de encher."],
     ["Quem paga a doação?", "A empresa Pote, no último dia do mês. Você paga só a assinatura."]
@@ -101,7 +101,7 @@ function qDadosLer(q) {
   return { nasc, altura: Math.round(altura) || null, peso: Math.round(peso * 10) / 10 || null, sexo: q.sexo || "n" };
 }
 const corpoDoQ = q => { const { erro, ...c } = qDadosLer(q); return erro ? null : c; };
-const passos = () => S.q.modo === "ob" ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
+const passos = () => S.q.modo === "ob" ? modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
 /* de onde se volta depois de corrigir uma resposta no resumo dos planos */
 const passoResumo = () => { const i = passos().indexOf("planos"); return i < 0 ? passos().length - 1 : i; };
 const primeiroNome = (c = S.q?.modo === "ob" ? S.q : S) => String(c.nome || "").trim().split(/\s+/)[0].slice(0, 20);
@@ -204,9 +204,11 @@ function recomenda(q) {
   return { g, r, pq };
 }
 /* e-mail na frente, telefone logo abaixo, Google e Apple lado a lado */
-const contaMetodos = acao => { const b = (v, curto) => { const { nome, icone } = CONTA_METODOS[v], tx = `${acao} ${nome}`;
+/* na loja, só o e-mail: Google, Apple e telefone voltam quando estiverem ligados */
+const contaMetodoVale = v => !LOJA || (v === "email" && !!contasUrl());
+const contaMetodos = acao => { if (semContas()) return ""; const b = (v, curto) => { const { nome, icone } = CONTA_METODOS[v], tx = `${acao} ${nome}`;
     return `<button class="conta-metodo${v === "email" ? " conta-principal" : ""}" data-a="contaMetodo" data-v="${v}" aria-label="${tx}">${icone}<span>${curto ? nome : tx}</span></button>`; };
-  return `<div class="conta-metodos" role="group" aria-label="Métodos de acesso">${b("email")}${b("telefone")}<div class="conta-divisor">ou</div><div class="conta-sociais">${b("google", true)}${b("apple", true)}</div></div>`; };
+  return `<div class="conta-metodos" role="group" aria-label="Métodos de acesso">${b("email")}${contaMetodoVale("google") ? `${b("telefone")}<div class="conta-divisor">ou</div><div class="conta-sociais">${b("google", true)}${b("apple", true)}</div>` : ""}</div>`; };
 const contaErroNaTela = tx => { const e = $("#conta-er", dlg); if (e) { e.textContent = tx; e.hidden = !tx; } };
 function contaTela() {
   const entrar = !!T.entrarConta;

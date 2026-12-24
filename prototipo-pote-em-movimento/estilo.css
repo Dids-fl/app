@@ -972,8 +972,6 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .comida-galeria{position:relative;overflow:hidden}
 .comida-galeria input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .comida-galeria:focus-within{outline:2px solid white;outline-offset:3px}
-.comida-camera .comida-galeria.foto{width:52px;height:52px;padding:0;border:2px solid white;border-radius:var(--r-grande)}
-.comida-galeria img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .comida-base #comida-captura{width:68px;height:68px;border:3px solid white}
 #comida-captura::after{content:"";width:50px;height:50px;background:white;border-radius:50%}
 .comida-centro{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:13px 0;text-align:center}

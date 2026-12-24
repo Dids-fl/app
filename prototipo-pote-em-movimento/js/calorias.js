@@ -320,7 +320,7 @@ function pratoCameraTela(estado) {
       <p id="barra-status" role="status"></p>
     </div>
     <div class="comida-base">
-      <label class="comida-galeria${T.fotoRecente ? " foto" : ""}${cod ? " off" : ""}">${galeriaMiolo()}<input type="file" accept="image/*" data-f="comida-galeria" ${cod ? "disabled" : ""} aria-label="Usar foto da galeria"></label>
+      <label class="comida-galeria${cod ? " off" : ""}">${ic(GALERIA_IC)}<input type="file" accept="image/*" data-f="comida-galeria" ${cod ? "disabled" : ""} aria-label="Usar foto da galeria"></label>
       <button id="comida-captura" data-a="comidaCapturar" aria-label="${rot ? "Fotografar rótulo" : "Capturar foto"}" ${cod ? "hidden" : ""} disabled></button>
       <button id="comida-manual" data-a="barraAbrir" ${cod ? "" : "hidden"}>Digitar código de barras</button>
       <button id="comida-flash" data-a="comidaFlash" aria-label="Flash" aria-pressed="false" disabled>${ic('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>')}</button>
@@ -433,16 +433,7 @@ async function comidaLer(estado, aviso = "") {
     }
   }
 }
-/* foto mais recente da galeria: só o app do celular consegue ler, e só se a pessoa deu acesso às fotos.
-   Ele responde chamando window.poteFotoRecente com uma miniatura (data:image/...); sem resposta, fica o ícone */
 const GALERIA_IC = '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>';
-const galeriaMiolo = () => T.fotoRecente ? `<img src="${T.fotoRecente}" alt="">` : ic(GALERIA_IC);
-window.poteFotoRecente = url => {
-  T.fotoRecente = typeof url === "string" && /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url) && url.length < 200000 ? url : null;
-  const g = $(".comida-galeria"), inp = g && g.querySelector("input");
-  if (g && inp && g.isConnected) { g.innerHTML = galeriaMiolo(); g.appendChild(inp); g.classList.toggle("foto", !!T.fotoRecente); }
-};
-const pedeFotoRecente = () => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ tipo: "fotoRecente" })); } catch (e) {} };
 /* galeria só na foto do prato; no código de barras fica apagada (sem sumir) */
 function galeriaAtualiza(estado) {
   const g = $(".comida-galeria"), inp = g && g.querySelector("input"); if (!inp) return;
@@ -464,7 +455,6 @@ document.addEventListener("click", e => {
   window.ReactNativeWebView.postMessage(JSON.stringify({ tipo: "galeria" }));
 }, true);
 async function comidaAbrirCamera(estado) {
-  pedeFotoRecente();
   const video = $("#barra-video");
   const camera = estado.camera = { video };
   comidaStatus("Abrindo a câmera…");
