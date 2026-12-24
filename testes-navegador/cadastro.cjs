@@ -3,7 +3,7 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
-const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "O que treinar", "Vezes por semana", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Crie sua conta"];
+const CABEM = ["Seu objetivo", "Sua idade", "Seu nome", "Seu ponto de partida", "Alguma limitação?", "Quem você ajuda", "Seus dias", "Montando seu plano", "Escolha seu plano", "Crie sua conta"];
 
 async function pessoa(motor, navegador, aparelho, tema) {
   const nome = `${motor} · ${aparelho} · ${tema}`, erros = [], telas = [];
@@ -15,7 +15,7 @@ async function pessoa(motor, navegador, aparelho, tema) {
   const lado = async onde => assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollWidth - document.querySelector("#tela").clientWidth), 0, `${nome}: ${onde} rola para o lado`);
   const passos = {
     "Seu objetivo": () => toca("Ficar mais forte"), "Sua idade": () => toca("18 anos ou mais"), "Seu nome": () => p.fill("#tela input", "Ana"),
-    "Seu ponto de partida": () => toca("Estou voltando"), "Vezes por semana": () => toca(/^3$/), "Quem você ajuda": () => toca("Prato Cheio"),
+    "Seu ponto de partida": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
     "Montando seu plano": () => p.waitForFunction(() => !document.querySelector("#tela .qrod .btn").disabled, null, { timeout: 15000 }),
   };
   await p.goto(ENDERECO);

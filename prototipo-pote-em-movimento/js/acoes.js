@@ -1470,18 +1470,14 @@ const AC = {
   nomeAbre() { abrir("Seu nome", `<label class="rot mt" for="nomeT">Como podemos te chamar?</label><input id="nomeT" class="campo" maxlength="40" autocomplete="given-name" value="${esc(S.nome || "")}"><button class="btn" data-a="nomeOk">Salvar</button>${FECHAR}`); },
   nomeOk() { S.nome = String(dlg.querySelector("#nomeT")?.value || "").trim().slice(0, 40); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
   /* questionário */
-  qOp(d) { const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) { delete S.q.ativ; Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); } desenhar(); },
-  qAtiv(d) {
-    const q = S.q, L = ativQ(q); q.ativ = L.includes(d.v) ? L.filter(k => k !== d.v) : ATIVS_Q.map(([k]) => k).filter(k => k === d.v || L.includes(k));
-    const n = Math.max(1, q.ativ.length); reparte(q, Math.min(7, 6 * n, Math.max(2, n, qTot(q)))); desenhar();
-  },
-  qVezes(d) { reparte(S.q, +d.v); desenhar(); },
+  qOp(d) { const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
   /* dado de saúde: a autorização vem numa pergunta só dela */
   qLimPede() {
     const q = S.q; if (!q.lim.length && !(q.limOutra || "").trim()) return AC.qLimOk({ v: "0" });
     abrir("Guardar esse dado de saúde?", `<p class="mt2">Guardamos <b>${esc(limTx(q))}</b> só neste aparelho, para avisar antes dos exercícios. Dá para apagar no Perfil.</p><button class="btn mt2" data-a="qLimOk" data-v="1">Autorizar</button><button class="btn b2" data-a="qLimOk" data-v="0">Continuar sem guardar</button>`);
   },
-  qMeta(d) { S.q.metasMexidas = true; if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
+  qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
+    if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
   qLim(d) {

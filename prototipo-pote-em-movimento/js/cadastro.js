@@ -88,22 +88,12 @@ function novoQ(modo) {
   const ant = modo === "prox";
   /* tudo o que tem alternativas já vem com uma sugestão marcada, menos a idade, que é declaração da pessoa, e os dados de saúde */
   return { modo, i: 0, idade: null, obj: ant ? S.obj || null : "saude", exp: ant ? S.exp || null : "ini", g: metas.g, r: metas.r, x: { ...metas.x },
-    lim: ant && S.saude?.lim ? [...S.saude.lim] : [], limOk: ant && !!S.saude ? true : undefined, ong: S.ong || "patas", nome: "", v: 3, plano: "pro", ciclo: "mensal", disp: [], semana: null, semAl: null, sug: false };
+    lim: ant && S.saude?.lim ? [...S.saude.lim] : [], limOk: ant && !!S.saude ? true : undefined, ong: S.ong || "patas", nome: "", v: 4, plano: "pro", ciclo: "mensal", disp: [], semana: null, semAl: null, sug: false };
 }
 const limTx = q => q.lim.concat((q.limOutra || "").trim() || []).join(", ") || "a limitação que você descrever";
 const passos = () => S.q.modo === "ob" ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
 /* de onde se volta depois de corrigir uma resposta no resumo dos planos */
 const passoResumo = () => { const i = passos().indexOf("planos"); return i < 0 ? passos().length - 1 : i; };
-/* o que treinar e quantas vezes: o app reparte as vezes entre as atividades escolhidas */
-const ATIVS_Q = [["g", "Academia", I.treino], ["r", "Corrida ou caminhada", TENIS], ...MODS.map(m => [m.k, m.n, ic(m.d)])];
-const ativQ = q => q.ativ || ATIVS_Q.map(([k]) => k).filter(k => k === "g" || k === "r" ? q[k] : (q.x || {})[k]);
-function reparte(q, n) {
-  const L = ativQ(q), ord = q.obj === "correr" && L.includes("r") ? ["r", ...L.filter(k => k !== "r")] : L, c = {};
-  for (let i = 0; i < n && L.length; i++) { const k = ord[i % L.length]; c[k] = Math.min(6, (c[k] || 0) + 1); }
-  q.g = c.g || 0; q.r = c.r || 0; q.x = Object.fromEntries(MODS.filter(m => c[m.k]).map(m => [m.k, c[m.k]]));
-  q.metasMexidas = true; q.semana = null;
-}
-const vezesDe = q => { const n = Math.max(1, ativQ(q).length); return [2, 3, 4, 5, 6, 7].filter(v => v >= n && v <= 6 * n); };
 const primeiroNome = (c = S.q?.modo === "ob" ? S.q : S) => String(c.nome || "").trim().split(/\s+/)[0].slice(0, 20);
 /* "Ana, seu plano está pronto" ou, sem nome, "Seu plano está pronto" */
 const comNome = t => { const n = primeiroNome(); return n ? `${esc(n)}, ${t}` : cap(t); };
@@ -240,13 +230,11 @@ function questionario() {
     ${rod((q.nome || "").trim() ? "Continuar" : "Pular")}`;
   if (st === "cria") return criaTela();
   if (st === "previ") return `${topo}${previsaoTela()}${rod("Ver o meu plano")}`;
-  if (st === "ativ") { const L = ativQ(q); return `${topo}<h1 tabindex="-1">O que treinar</h1><p class="p2 mt">Marque tudo o que você gosta.</p>
-    <div class="mt juntas" role="group" aria-label="Atividades">${ATIVS_Q.map(([k, n, ico]) => `<button class="op" aria-pressed="${L.includes(k)}" data-a="qAtiv" data-v="${k}"><span class="mk">${L.includes(k) ? I.caixaOk : I.caixa}</span><span class="tx">${n}</span><span class="icd">${ico}</span></button>`).join("")}</div>
-    ${rod("", !L.length)}`; }
-  if (st === "vezes") { const t = qTot(q); return `${topo}<h1 tabindex="-1">Vezes por semana</h1><p class="p2 mt">Escolha o que cabe na sua rotina. Dá para ajustar por 7 dias.</p>
-    <div class="nums mt2" role="group" aria-label="Treinos por semana">${vezesDe(q).map(n => `<button data-a="qVezes" data-v="${n}" aria-pressed="${t === n}" aria-label="${n} treinos por semana">${n}</button>`).join("")}</div>
-    ${t ? `<p class="mt2" role="status">${metasTx(q.g, q.r, q.x)}</p>` : ""}${metaAviso(t)}
-    ${rod("", !!totalErr(t))}`; }
+  if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Mínimo de 2 por semana.${q.modo === "ob" ? " Depois do cadastro, dá para ajustar estas metas por 7 dias." : ""}</p>
+    <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
+    ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
+    <p class="mt" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
+    ${rod("", !!e)}`; }
   if (st === "lim") { const tem = q.lim.length || q.limOutra !== undefined, extras = q.lim.filter(l => !LIM_NOME[l]); return `${topo}<h1 tabindex="-1">Alguma limitação?</h1><p class="p2 mt">Avisamos antes dos exercícios. Opcional.</p>
     <div class="mt2">${[["joelho", "Joelho"], ["ombro", "Ombro"], ["lombar", "Lombar"]].concat(extras.map(l => [l, l])).map(([k, l]) => `<button class="op" aria-pressed="${q.lim.includes(k)}" data-a="qLim" data-v="${k}"><span class="mk">${q.lim.includes(k) ? I.caixaOk : I.caixa}</span><span class="tx">${esc(l)}</span></button>`).join("")}
       <button class="op" aria-pressed="${q.limOutra !== undefined}" data-a="qLimOutra"><span class="mk">${q.limOutra !== undefined ? I.caixaOk : I.caixa}</span><span class="tx">Outra</span></button>

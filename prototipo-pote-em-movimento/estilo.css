@@ -1291,12 +1291,8 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .grp{margin-top:var(--e8)}.grp h2{margin-bottom:var(--e2)}.grp>div{background:var(--sup);border-radius:var(--r-grande);padding:var(--e1) var(--e4)}
 .grp .lin{margin:0;width:100%;min-height:55px;padding:var(--e2) 0;gap:var(--e2)}
 .grp .lin .cx{white-space:nowrap}.grp .lin .v2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt2);font-weight:var(--p-normal);text-align:right}
-/* plano: atividades e vezes */
-.op .icd{width:24px;height:24px;flex:none;color:var(--txt2)}.op .icd svg{width:24px;height:24px;display:block}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2)}
-.nums button{min-height:68px;border:1.5px solid var(--bfun);border-radius:var(--r-fino);background:var(--sup);font-size:var(--t-l);font-weight:var(--p-forte);font-variant-numeric:tabular-nums;text-align:center}
-.nums button[aria-pressed=true]{border:2px solid var(--acao);background:var(--suave)}
-.conta-form>.lk{min-height:48px;margin-inline:auto}.conta-nota{margin-top:var(--e2)}p+.conta-metodos{margin-top:var(--e4)}@media (max-height:600px){.conta-porco{flex-basis:55px}}
+.conta-form>.lk{min-height:48px;margin-inline:auto}@media (max-width:374px){.lmetas .cfg .stp{width:131px !important}.lmetas .cfg .stp button{flex-basis:48px}.card:has(>.lmetas){padding-inline:var(--e3)}}
+.conta-nota{margin-top:var(--e2)}p+.conta-metodos{margin-top:var(--e4)}@media (max-height:600px){.conta-porco{flex-basis:55px}}
 /* botão principal sempre no mesmo lugar: no fim da tela, ao alcance do polegar */
 #tela:has(>.qrod){display:flex;flex-direction:column}#tela:has(>.qrod)>*{flex:none}#tela>.qrod{margin-top:auto}
 .qtopo>button:first-child{margin-left:-13px}.dias.d4{justify-content:flex-start}.calfoto>p{justify-content:flex-start;padding-inline:var(--e2)}

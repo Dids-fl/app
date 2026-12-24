@@ -1,16 +1,20 @@
 /* ---------- estado ---------- */
 const KEY = chaveNoModo("pote-movimento-v2");
-const PASSOS_OB = ["obj", "idade", "nome", "exp", "ativ", "vezes", "lim", "time", "lemb", "cria", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "ativ", "vezes", "lim", "rec"];
+const PASSOS_OB = ["obj", "idade", "nome", "exp", "metas", "lim", "time", "lemb", "cria", "previ", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "lim", "rec"];
 /* plano começado e salvo quando a ordem das perguntas era outra: volta na mesma pergunta */
 function migraQ(o) {
-  const q = o.q; if (!q || q.v === 3) return;
+  const q = o.q; if (!q || q.v === 4) return;
   const ob = q.modo === "ob", v2 = ["obj", "conta", "nome", "idade", "exp", "metas", "lim", "time", "lemb", "pronto", "cria", "previ", "planos"];
+  if (q.v === 3) {   // "O que treinar" e "Vezes por semana" viraram uma lista só
+    const v3 = ob ? ["obj", "idade", "nome", "exp", "ativ", "vezes", "lim", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "ativ", "vezes", "lim", "rec"], p = v3[q.i];
+    q.i = Math.max(0, (ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(p === "ativ" || p === "vezes" ? "metas" : p)); delete q.ativ; q.v = 4; return;
+  }
   const antiga = !ob ? ["obj", "exp", "metas", "lim", "rec"] : q.v !== 2 ? ["idade", "obj", "exp", "metas", "lim", "time", "planos", "lemb", "pronto"] : modoDemo ? v2.filter(p => p !== "conta") : v2;
-  const antes = antiga[q.i] || "planos", nova = { conta: "idade", metas: "ativ", pronto: "cria" }[antes] || (antes === "planos" && q.v !== 2 ? "lemb" : antes);
+  const antes = antiga[q.i] || "planos", nova = { conta: "idade", pronto: "cria" }[antes] || (antes === "planos" && q.v !== 2 ? "lemb" : antes);
   if (ob && (q.i || q.idade)) o.contaIniciada = true;
   const L = ob ? modoDemo ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
   q.i = Math.max(0, L.indexOf(ob && nova !== "obj" && q.idade !== "maior" ? "idade" : nova));
-  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 3;
+  q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; q.v = 4;
 }
 const zero = () => ({ paleta2: true, ob: false, q: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
   tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", ciclo: "mensal", troca: null, cancel: false,
