@@ -103,6 +103,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches(".tr input")) { const b = e.target.closest(".tr").querySelector("[data-a=registrar]"); if (b) b.click(); }
 });
 document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (a) { e.preventDefault(); AC[a](); } });
+const limpaErro = (aviso, ...campos) => { if (aviso) { aviso.hidden = true; aviso.textContent = ""; } campos.forEach(c => { const el = $(c); el?.removeAttribute("aria-invalid"); el?.removeAttribute("aria-describedby"); }); };
 document.addEventListener("input", e => {
   if (e.target.dataset.f === "contaCod") { const v = e.target.value.replace(/\D/g, "").slice(0, 6); if (v !== e.target.value) e.target.value = v; if (v.length === 6) AC.contaEntra(); return; }
   const k = e.target.dataset.k, f = e.target.dataset.f;
@@ -123,6 +124,10 @@ document.addEventListener("input", e => {
   if ((k === "dkg" || k === "dreps") && S.wk) { const q = S.wk.ser[+e.target.dataset.e]?.[+e.target.dataset.i]?.dr?.[+e.target.dataset.q]; if (q) { q[k.slice(1)] = e.target.value; salvar(); } }
   if ((k === "kg" || k === "reps") && S.wk && e.target.dataset.e !== undefined) {
     const entrada = e.target, serie = S.wk.ser[+entrada.dataset.e][+entrada.dataset.i];
+    /* ao corrigir, o aviso e a borda vermelha somem na hora */
+    if (S.wk.er && S.wk.erAt?.[0] === +entrada.dataset.e && S.wk.erAt[1] === +entrada.dataset.i) {
+      S.wk.er = ""; S.wk.erAt = null; limpaErro($("#sererr"), `#k${entrada.dataset.e}-${entrada.dataset.i}`, `#r${entrada.dataset.e}-${entrada.dataset.i}`);
+    }
     if (serie[k] !== entrada.value) {
       serie[k] = entrada.value;
       if (serie.ok) {
@@ -134,6 +139,7 @@ document.addEventListener("input", e => {
       }
     }
   }
+  if (f === "tdh" && e.target.value) { T.tdAl = e.target.value; T.tdAlM = true; }
   if (f === "semh") {
     const c = semCtx(), a = (c.semAl = c.semAl || {}), { d, v } = e.target.dataset;
     (a[d] = a[d] || {})[v] = e.target.value;
@@ -146,7 +152,7 @@ document.addEventListener("input", e => {
     const el = e.target, c = el.dataset.c;
     if (c === "nasc") { const v = mascaraData(el.value, S.q.nasc); if (v !== el.value) el.value = v; }
     S.q[c] = el.value.slice(0, 40);
-    if (T.qErro) { T.qErro = null; const p = $("#qder"); if (p) { p.hidden = true; p.textContent = ""; } }
+    if (T.qErro) { limpaErro($("#qder"), "#" + T.qErro[0]); T.qErro = null; }
     gravar(); return;
   }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }

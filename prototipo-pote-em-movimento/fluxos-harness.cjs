@@ -27,7 +27,7 @@ function elemento() {
     hidden: true, open: false, scrollTop: 0, dataset: {}, style: {},
     atributos: new Map(),
     classList: { add() {}, remove() {}, toggle() {} },
-    setAttribute(k, v) { this.atributos.set(k, v); },
+    removeAttribute(k) { this.atributos.delete(k); }, setAttribute(k, v) { this.atributos.set(k, v); },
     getAttribute(k) { return this.atributos.get(k) ?? null; },
     getBoundingClientRect() { return { width: 390, height: 812, top: 0, right: 390, bottom: 812, left: 0 }; },
     focus() {}, select() {}, scrollIntoView() {}, addEventListener() {},

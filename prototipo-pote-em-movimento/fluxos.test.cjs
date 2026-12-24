@@ -1108,7 +1108,7 @@ test("Apps · Usar nos outros dias mostra um aviso na tela", () => {
   a.preencher({ f: "semh", d: "0", v: "academia" }, "06:30");
   a.clicar("semAlTodos", { d: "0", v: "academia" });
   assert.equal(a.no("#toast").hidden, false);
-  assert.match(a.no("#toast").textContent, /às 06:30 também em/);
+  assert.match(a.no("#toast").textContent, /às 06:30 também na quinta-feira e no sábado/);
 });
 test("Personas · nomes da base com maiúscula só no começo, menos nomes próprios", () => {
   const a = novo();
@@ -3270,4 +3270,30 @@ test("Testadores · teste que acaba no mês seguinte: datas, valor e cancelament
   assert.ok(t.includes(`cerca de <b class="din">${duvidas}</b>`), duvidas);
   a.rodar("AC.cancelOk(); desenhar(true)");
   assert.match(texto(a), /Renovação cancelada\.<\/b> O pote não vai encher/); assert.doesNotMatch(texto(a), /Depois do teste, cada treino|Soma final em/);
+});
+test("Detalhes · o aviso da série sem peso fica junto dela e some ao digitar", () => {
+  const a = novo("S.cargas = {}; S.salvos = []; S.novos = [];");
+  a.rodar("trGarante(); AC.tComeca({ v: trsDe('academia')[0].id }); S.wk.ser[0][0].kg = ''; desenhar(true)");
+  a.clicar("registrar", { e: "0", i: "0" });
+  assert.match(texto(a), /data-i="0" aria-pressed="false"[^]*?<\/div><p class="erro" id="sererr" role="alert">Digite o peso em kg/);
+  assert.match(texto(a), /id="k0-0"[^>]*aria-invalid="true" aria-describedby="sererr"/);
+  a.preencher({ e: "0", i: "0", k: "kg" }, "20"); a.rodar("desenhar()");
+  assert.doesNotMatch(texto(a), /sererr/);
+});
+test("Detalhes · alarme na janela dos dias do treino, com desfazer, e silenciar só com alarme", () => {
+  const a = novo("S.semAl = {}; S.semTr = {}; S.semana = {0:['academia','corrida'],1:[],2:['corrida','academia'],3:[],4:[],5:[],6:[]}; S.disp = [0,2,4]; trGarante();");
+  a.rodar("S.lemb = {}; AC.semOpen()"); assert.doesNotMatch(texto(a), /Silenciar alarmes/); a.clicar("semCancel");
+  const id = a.rodar("trsDe('academia')[0].id");
+  a.rodar(`S.semTr = {0:{academia:"${id}"},2:{academia:"${id}"}}; trsDe('academia')[0].dias = undefined`);
+  a.clicar("tDias", { v: id }); assert.match(a.no("#dlg").innerHTML, /data-a="tdAlarme" aria-checked="false"/);
+  a.clicar("tdAlarme"); a.preencher({ f: "tdh" }, "06:30"); a.clicar("tdTog", { v: "4" }); a.clicar("tdSalva");
+  for (const d of [0, 2, 4]) igual(a, `alDe(${d}, "academia")`, "06:30");
+  igual(a, "S.semana[2].join()", "academia,corrida");
+  a.rodar("AC.semOpen()"); assert.match(texto(a), /Silenciar alarmes por 7 dias/); a.clicar("semCancel");
+  a.clicar("desfazer");
+  igual(a, "nAl(S)", 0); igual(a, "S.semana[2].join()", "corrida,academia"); igual(a, "S.semana[4].length", 0);
+  a.rodar("S.semAl = {0:{academia:'07:00'},2:{academia:'19:00'}}"); a.clicar("tDias", { v: id });
+  assert.match(a.no("#dlg").innerHTML, /Cada dia tem um horário/); a.clicar("tdTog", { v: "4" }); a.clicar("tdSalva");
+  igual(a, "[0,2,4].map(d => alDe(d, 'academia')).join()", "07:00,19:00,07:00");
+  a.clicar("tDias", { v: id }); a.clicar("tdAlarme"); a.clicar("tdSalva"); igual(a, "nAl(S)", 0);
 });

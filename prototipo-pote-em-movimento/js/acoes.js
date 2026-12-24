@@ -4,7 +4,7 @@ const prox = e => { const x = XS()[e]; return S.wk.ser[e].findIndex(s => !serieF
 function registrar(e, i, certo) {
   const x = XS()[e], s = S.wk.ser[e][i], [k, r] = numerosDaSerie(x, s);
   const vazio = v => String(v ?? "").trim() === "";
-  const kErr = isNaN(k) ? (vazio(s.kg) ? "Preencha a carga de hoje em kg. Na dúvida, comece leve: um peso que dê para fazer todas as repetições." : "A carga precisa ser um número, como 22,5.") : k >= 1000 ? "A carga está acima do que o app aceita." : "";
+  const kErr = isNaN(k) ? (vazio(s.kg) ? "Digite o peso em kg. Na dúvida, comece leve." : "A carga precisa ser um número, como 22,5.") : k >= 1000 ? "A carga está acima do que o app aceita." : "";
   const rErr = !Number.isSafeInteger(r) || r < 1 ? (vazio(s.reps) ? (x.tempo ? "Preencha o tempo em segundos." : "Preencha as repetições.") : x.tempo ? "Preencha o tempo em segundos inteiros." : "Preencha as repetições com um número inteiro.")
     : !x.tempo && !repeticoesValidas(r) ? "As repetições estão acima do que o app aceita." : "";
   S.wk.er = [kErr, rErr].filter(Boolean).join(" ");
@@ -167,7 +167,7 @@ const AC = {
   semAlTodos(d) { const c = semCtx(), a = (c.semAl = c.semAl || {}), i = +d.d, h = alDe(i, d.v, c); if (!h) return;
     const pl = semPlano(c), dias = DIAS.map((_, o) => o).filter(o => o !== i && pl[o].includes(d.v));
     dias.forEach(o => { (a[o] = a[o] || {})[d.v] = h; semOrdemPorAlarme(c, o); });
-    T.semReord = null; desenhar(); toast(`Alarme de ${ativCurto(d.v)} às ${h} também em ${dias.map(o => DIAS_L[o]).join(", ")}`);
+    T.semReord = null; desenhar(); toast(`Alarme de ${ativCurto(d.v)} às ${h} também ${listaE(dias.map(naDia))}`);
     const b = $(`[data-a=semAlTodos][data-d="${i}"][data-v="${d.v}"]`); if (b) b.focus(); },
   semRecuperaAdiada() {
     if (!S.semanaAdiada || JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) return;
@@ -388,7 +388,7 @@ const AC = {
   finalizar() {
     if (!S.wk) return;
     const feitasAgora = feitas(), fs = nSer() - feitasAgora, ft = Math.ceil((tMin() - tempoWk()) / 60), k = fichaK();
-    if (fs > 0 || ft > 0) return abrir("Ainda não dá para contar este treino", `<p class="mt">Para contar na semana, falta:</p><ul style="padding-left:21px;margin-top:5px">${fs > 0 ? `<li>registrar ${fs} ${fs === 1 ? "série" : "séries"}</li>` : ""}${ft > 0 ? `<li>completar ${ft} min de treino</li>` : ""}</ul>
+    if (fs > 0 || ft > 0) return abrir("Ainda não dá para contar este treino", `<p class="mt">Para contar na semana, falta:</p><ul style="padding-left:21px;margin-top:5px">${fs > 0 ? `<li>registrar ${fs} ${fs === 1 ? "série" : "séries"}</li>` : ""}${ft > 0 ? `<li>treinar por mais ${ft} min</li>` : ""}</ul>
       <button class="btn" data-a="fechar">Continuar treino</button>
       ${feitasAgora ? '<p class="s p2 mt">Você pode guardar as séries feitas como sessão parcial. A meta e o pote ficam iguais.</p><button class="btn b2" data-a="salvarParcial">Salvar sessão parcial</button>' : ""}<button class="lk mt" style="color:var(--erro)" data-a="descartar">Descartar treino</button>`);
     largar();
@@ -846,19 +846,25 @@ const AC = {
     if (S.semEd) { semVoltaTreino(t.id); encerrarHistoricoFicha(); dizer(`${t.nome} escolhido para o dia`); return; }
     S.tela = "treino"; desenhar(true); encerrarHistoricoFicha(); dizer(`${t.nome} salvo`);
     if (era) AC.tDias({ v: t.id, novo: 1 }); },
-  tDias(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tdId = t.id; T.tdNovo = !!d.novo; T.td = d.novo ? [] : trDias(t); T.tm = null; tdAbre(); },
+  tDias(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tdId = t.id; T.tdNovo = !!d.novo; T.td = d.novo ? [] : trDias(t); T.tdAl = ""; T.tdAlM = false; T.tm = null; tdAbre(); },
   tdTog(d) { const i = +d.v; if (!dispDe().includes(i)) return; T.td = T.td.includes(i) ? T.td.filter(x => x !== i) : T.td.concat(i).sort(); tdAbre(); const b = dlg.querySelector(`[data-a="tdTog"][data-v="${i}"]`); if (b) b.focus(); },
+  tdAlarme() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return; const k = ativDe(t.pk);
+    T.tdAl = tdHora(t) ? "" : DIAS.map((_, o) => alDe(o, k)).concat(DIAS.flatMap((_, o) => Object.values(S.semAl?.[o] || {}))).find(Boolean) || "18:00"; T.tdAlM = true;
+    tdAbre(); dizer(T.tdAl ? `Alarme às ${T.tdAl}` : "Alarme desligado"); dlg.querySelector('[data-a="tdAlarme"]')?.focus(); },
   tdDepois() { dlg.close(); dizer("Dá para escolher os dias depois, no ⋮ do treino"); },
   tdSalva() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return dlg.close();
     const antes = T.tdNovo ? [] : trDias(t), k = ativDe(t.pk), original = semPlano();
-    const dias = DIAS.map((_, d) => d).filter(d => antes.includes(d) !== T.td.includes(d));
+    const hora = tdHora(t), poeAl = DIAS.map((_, d) => d).filter(d => T.td.includes(d) && alDe(d, k) !== hora && (T.tdAlM || !alDe(d, k)));
+    const dias = DIAS.map((_, d) => d).filter(d => antes.includes(d) !== T.td.includes(d) || poeAl.includes(d));
     if (!dias.length) { dlg.close(); return; }
     const mudancas = dias.map(dia => ({ dia, antes: estadoDaAtividade(original, dia, k) }));
     if (dias.includes(HOJE_D)) fixaHoje();
-    const trocas = trSetDias(t, T.td, antes), editada = semPlano();
+    const trocas = trSetDias(t, T.td, antes);
+    poeAl.forEach(d => { const a = ((S.semAl ||= {})[d] ||= {}); if (hora) { a[k] = hora; semOrdemPorAlarme(S, d); } else delete a[k]; });
+    const editada = semPlano();
     for (const m of mudancas) m.depois = estadoDaAtividade(editada, m.dia, k);
     desenhar(); dlg.close();
-    const msg = trocas.length ? `${capD(trocas[0][0])} passou de ${trocas[0][1]} para ${t.nome}${trocas.length > 1 ? ` e mais ${trocas.length - 1} ${trocas.length === 2 ? "dia" : "dias"}` : ""}` : `${t.nome}: ${diasTx(trDias(t))}`;
+    const msg = trocas.length ? `${capD(trocas[0][0])} passou de ${trocas[0][1]} para ${t.nome}${trocas.length > 1 ? ` e mais ${trocas.length - 1} ${trocas.length === 2 ? "dia" : "dias"}` : ""}` : `${t.nome}: ${diasTx(trDias(t))}${alTreino(t)}`;
     toastDesf(msg, () => desfazDiasDaFicha(k, mudancas), S.tela === "pers" ? "ficha" : null); },
   persDescarta() { limparDesfazer("ficha"); const t = edTr(), v = JSON.parse(S.persBk || "null");
     if (t && S.edNovo) S.treinos = S.treinos.filter(x => x !== t);

@@ -612,6 +612,7 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .tdia svg{width:18px;height:18px;flex:none;color:var(--nomex)}
 .tdia span{text-decoration:underline;text-underline-offset:3px}
 .cfg .tdia{margin-top:0}
+.tdal{display:flex;align-items:center;gap:var(--e2);min-width:0}.tdal input{flex:0 1 10rem;width:10rem;min-width:0}
 .tdn{list-style:none;padding:0;margin:var(--e3) 0 0}
 .tdn li{display:flex;gap:var(--e2);align-items:flex-start;margin-top:var(--e1)}
 .tdn svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--nomex)}

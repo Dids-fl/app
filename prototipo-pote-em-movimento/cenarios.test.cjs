@@ -720,7 +720,7 @@ test("P2-20 · uma aula de funcional de 50 min conta; 20 min ainda não", () => 
   a.clicar("aulaIni");
   min(a, 20);
   a.clicar("finalizar");
-  assert.match(modal(a), /completar 10 min/);
+  assert.match(modal(a), /treinar por mais 10 min/);
   a.clicar("fechar");
   min(a, 30);
   a.clicar("finalizar");

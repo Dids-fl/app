@@ -80,7 +80,7 @@ function salvaMetaProx(metas) {
    no máximo 60 avisos (o iPhone guarda 64), renovados a cada abertura do app. */
 const LEMB_NATIVO = !!window.poteNativo?.lembretes, LEMB_DIAS = 28, LEMB_MAX = 60;
 let lembPerm = "";
-window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!window.poteInativo && ["inicio", "semana", "perfil"].includes(S.tela)) desenhar(); };
+window.poteLembretes = st => { if (st === lembPerm) return; lembPerm = st; if (!window.poteInativo && ["inicio", "semana", "perfil"].includes(S.tela)) desenhar(); if (dlg.open && dlg.querySelector("[data-a=tdAlarme]")) tdAbre(); };
 /* dia real em que o treino foi visto como feito ou a meta como cumprida: vale para aquele dia ou até a segunda seguinte */
 function lembMarcas() {
   const hoje = DATA_TREINO_ISO, v = S.lembVisto || {}, plano = [...new Set(Object.values(semPlano()).flat())];
@@ -148,7 +148,7 @@ function lembretesLista(c = S) {
   }
   return L.sort((a, b) => a.em - b.em).slice(0, LEMB_MAX - cob.length).concat(cob).sort((a, b) => a.em - b.em);
 }
-const lembAviso = c => !nAl(c) ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alarmes tocam no app do celular.</p>'
+const lembAviso = (c, tem = nAl(c)) => !tem ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alarmes tocam no app do celular.</p>'
   : modoDemo ? '<p class="s p2 mt">Na demonstração, os alarmes não tocam.</p>'
   : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>`
   : lembPerm === "perguntar" ? `<div class="nota mt">${I.info} Para os alarmes tocarem, ligue as notificações. <button class="lk" data-a="lembPede">Ligar avisos</button></div>` : "";

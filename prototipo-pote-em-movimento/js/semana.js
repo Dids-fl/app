@@ -297,7 +297,7 @@ function semanaTela() {
     <h2 class="sech">O que fazer em cada dia</h2>
     ${semEditor(c)}
     <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>${lembAviso(c)}
-    <button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>
+    ${mudo || nAl(c) ? `<button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>` : ""}
     <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana. Só conta o treino feito no dia combinado. Mudar o dia de hoje vale a partir da próxima semana.</p>`;
 }
 /* botões dos dias disponíveis (4 + 3) */
