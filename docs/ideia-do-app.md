@@ -478,6 +478,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **24/12/2026 · Vibração no iPhone:** "Reduzir Movimento" não corta mais a vibração, os pulsos ficaram mais fortes e, em desenvolvimento, o terminal do Expo mostra cada pedido e o erro do iPhone, se houver.
 - **24/12/2026 · Seus dias numa tela só:** "Seus dias" e "Sua semana" viraram uma tela. Os sete dias ficam numa linha e o treino de cada um aparece logo abaixo ao tocar. "Mudar" abre atividades, ordem e alarme do dia. O que foi mudado à mão fica quando outro dia é tocado. A pessoa segura o botão ali mesmo para se comprometer.
 - **24/12/2026 · Perfil mais curto:** saiu o "Tom do porquinho", que já não mudava nenhuma fala do app. "Excluir conta e dados" saiu de Privacidade e dados e virou a última opção do Perfil, em vermelho.
+- **24/12/2026 · Excluir segurando no Perfil:** o fim do Perfil tem o próprio botão "Segure para excluir conta e dados", que enche em 1,8 segundo com vibração crescente, sem abrir janela antes. O toque curto só mostra "Continue segurando até encher." e a opção de um toque saiu. Teclado e leitor de tela passam por uma confirmação. Arrastar o dedo por cima do botão rola a tela e não exclui.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

@@ -5,7 +5,7 @@ const { abrirApp } = createRequire(import.meta.url)("./fluxos-harness.cjs"), a =
 const { docs, email } = JSON.parse(a.rodar("JSON.stringify({ docs: DOCS, email: EMPRESA.email })"));
 const contato = email ? `Escreva para <a href="mailto:${email}">${email}</a> com o e-mail da sua conta.` : "O contato para pedir por e-mail ainda será definido.";
 const excluir = ["Excluir sua conta do Pote", [
-  ["Pelo app", "Abra Perfil e toque em Excluir conta e dados, no fim da tela. Segure o botão até encher."],
+  ["Pelo app", "Abra Perfil, vá até o fim da tela e segure o botão Segure para excluir conta e dados até ele encher."],
   ["Sem o app", contato],
   ["O que sai", "Treinos, metas, pote, refeições, dados de saúde, fotos, a cópia da nuvem e o e-mail do cadastro."],
   ["Assinatura", "Excluir a conta não cancela a cobrança. Cancele na App Store ou no Google Play."]]];

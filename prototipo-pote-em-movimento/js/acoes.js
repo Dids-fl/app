@@ -217,9 +217,7 @@ const AC = {
     T.semDia = null;
     AC.qNext();
   },
-  /* na semana do cadastro, o toque curto só pede para continuar segurando. Teclado e leitor de tela confirmam direto */
-  /* toque curto num botão de segurar: explica e mostra o caminho de um toque. Teclado e leitor de tela (detail 0) confirmam direto */
-  segToca(d, e, b) { if (!e || e.detail === 0) return AC[d.ok](d, e, b); const x = b.nextElementSibling; if (x?.hidden) { x.hidden = false; dizer("Continue segurando até encher."); } },
+  /* na semana do cadastro, o toque curto só pede para continuar segurando. Teclado e leitor de tela (detail 0) confirmam direto */
   qSegura(d, e) { if (e && e.detail === 0) return AC.qNext(); if (T.segDica) return; T.segDica = true; desenhar(); },
   desfazer() {
     const voltar = T.desf;
@@ -793,9 +791,10 @@ const AC = {
   nuvemDesliga() { confirmar("Desligar a cópia na nuvem?", "A cópia será apagada do servidor e o código deixa de valer. Os dados deste aparelho continuam aqui.", "nuvemDesligaOk", "Desligar e apagar", true); },
   async nuvemDesligaOk() { fechaE(); const n = nuvemLe(); try { const { id, prova } = await nuvemChaves(n.codigo); await nuvemPede("apagar", { id, prova }); clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); desenhar(); toast("Cópia apagada da nuvem"); } catch (e) { toast(nuvemErroTx(e)); } },
   exportar(d, e, b) { return botaoAnda(b, "Juntando seus dados", pronto => exportaDados(pronto)); },
-  excluir() { abrir("Excluir conta e dados?", `<ul class="ganha"><li>${I.treino}<span>Saem deste aparelho os treinos, as metas, o pote, as refeições, os dados de saúde e as fotos.</span></li><li>${I.potinho}<span>Se você assina pela loja do celular, <b>cancele lá</b>: excluir a conta não cancela a cobrança.</span></li></ul><p class="mt">Não dá para desfazer.</p>
-    <button class="btn er segura longo" data-a="segToca" data-ok="excluiOk" data-ms="1800" aria-label="Excluir tudo"><i aria-hidden="true"></i><span>Segure para excluir tudo</span></button>
-    <div hidden><p class="s p2 centro mt" role="status">Continue segurando até encher.</p><button class="lk" style="display:block;margin:0 auto;color:var(--erro)" data-a="excluiOk">Excluir com um toque</button></div><button class="btn b2" data-a="fechar">Voltar</button>`); },
+  /* o botão do Perfil exclui segurando. O toque curto só explica; teclado e leitor de tela (detail 0), que não seguram, passam por uma confirmação */
+  excluir(d, e) { if (e && e.detail) { const x = $("#exctx"); if (x) x.textContent = "Continue segurando até encher."; return; }
+    abrir("Excluir conta e dados?", `<ul class="ganha"><li>${I.treino}<span>Saem deste aparelho os treinos, as metas, o pote, as refeições, os dados de saúde e as fotos.</span></li><li>${I.potinho}<span>Se você assina pela loja do celular, <b>cancele lá</b>: excluir a conta não cancela a cobrança.</span></li></ul><p class="mt">Não dá para desfazer.</p>
+    <button class="btn er" data-a="excluiOk">Excluir tudo</button><button class="btn b2" data-a="fechar">Voltar</button>`); },
   async excluiOk() { fechaE(); const nu = nuvemLe(), ct = contaLe();
     if (ct) { try { await contaPede("excluir", { sessao: ct.sessao }); } catch (e) { if (e.cod !== "sessao") return abrir("Nada foi excluído", `<p class="mt">Não deu para excluir a conta no servidor. Confira a internet e tente de novo.</p>${FECHAR}`); } contaPoe(null); }
     if (nu?.codigo) { try { const { id, prova } = await nuvemChaves(nu.codigo); await nuvemPede("apagar", { id, prova }); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para apagar a cópia da nuvem. Confira a internet e tente de novo.</p>${FECHAR}`); } clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); } for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },

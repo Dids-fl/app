@@ -3154,16 +3154,16 @@ test("Regras visuais · tokens só com Fibonacci, três tamanhos de texto e um r
   assert.deepEqual([...new Set([...css.matchAll(/--t-[a-z]+:([\d.]+)rem/g)].map(x => x[1]))], ["1", "1.3125", "2.125"]);
   assert.deepEqual([...new Set([...css.matchAll(/--r-(?:fino|medio|grande|pilula):(\d+)px/g)].map(x => x[1]))], ["21"]);
 });
-test("Excluir conta · segurar confirma, toque curto só mostra o caminho de um toque e teclado confirma direto", () => {
+test("Excluir conta · o botão do Perfil exclui segurando, toque curto só explica e teclado passa por confirmação", () => {
   const a = novo();
-  a.clicar("excluir");
-  const m = modal(a);
-  assert.match(m, /class="btn er segura longo" data-a="segToca" data-ok="excluiOk"/);
-  assert.match(m, /<div hidden>[\s\S]*data-a="excluiOk">Excluir com um toque/);
-  a.rodar('globalThis.__x = { hidden: true }; globalThis.__n = 0; AC.excluiOk = () => { __n++; }; AC.segToca({ ok: "excluiOk" }, { detail: 1 }, { nextElementSibling: __x })');
-  assert.deepEqual(JSON.parse(a.rodar("JSON.stringify([__x.hidden, __n])")), [false, 0]);
-  a.rodar('AC.segToca({ ok: "excluiOk" }, { detail: 0 }, {})');
-  assert.equal(a.rodar("__n"), 1);
+  a.clicar("ir", { v: "perfil" });
+  assert.match(texto(a), /class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"[\s\S]*Segure para excluir conta e dados/);
+  assert.match(texto(a), /A assinatura você cancela na loja/);
+  a.rodar("globalThis.__n = 0; globalThis.__abrir = 0; AC.excluiOk = () => { __n++; }; const __a = abrir; abrir = (...x) => { __abrir++; return __a(...x); }; AC.excluir({}, { detail: 1 })");
+  assert.deepEqual(JSON.parse(a.rodar("JSON.stringify([__n, __abrir])")), [0, 0], "toque curto não exclui nem abre janela");
+  a.rodar("AC.excluir({}, { detail: 0 })");
+  assert.equal(a.rodar("__n"), 0, "teclado ainda confirma na janela");
+  assert.match(modal(a), /data-a="excluiOk">Excluir tudo</);
 });
 test("Início · quem já treinou vê três cartões de relance; quem não treinou vê o que falta para começar", () => {
   const a = novo();
