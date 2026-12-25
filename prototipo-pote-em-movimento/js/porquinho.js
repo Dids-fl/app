@@ -2,13 +2,17 @@
    Patinhas soltas e tênis. Cada movimento é uma função do tempo (0 a 1): o mesmo t desenha sempre a mesma pose, e t = 1 é a pose parada.
    Usa tenis, halter, potinho e ONG_SIMB, de desenhos.js. O porquinho do resto do app continua sendo o porco() */
 const PORQ = (() => {
-const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sg=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k,eo=k=>1-(1-k)**3,ei=k=>k*k,eio=k=>k<.5?4*k**3:1-(-2*k+2)**3/2,f1=v=>v.toFixed(1),sob=k=>k<=0||k>=1?0:Math.sin(k*Math.PI);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sg=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k,eo=k=>1-(1-k)**3,ei=k=>k*k,eio=k=>k<.5?4*k**3:1-(-2*k+2)**3/2,f1=v=>v.toFixed(2),sob=k=>k<=0||k>=1?0:Math.sin(k*Math.PI);
 const L2="var(--pele2)",TI="var(--tinta)";
 const linha=(d,w=4.5,c=TI)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 /* trilhas: [[ms,valor,ritmo],...]. Cada canal tem o seu tempo; o estado sai só de t */
 const RIT={l:k=>k,o:eo,i:ei,io:k=>k<.5?2*k*k:1-(-2*k+2)**2/2,b:k=>1+2.2*(k-1)**3+1.2*(k-1)**2};
 const mx=(a,b,k)=>typeof a==="number"?a+(b-a)*k:Array.isArray(a)?a.map((v,i)=>mx(v,b[i],k)):Object.fromEntries(Object.keys(a).map(c=>[c,mx(a[c],b[c],k)]));
 const tr=(t,p)=>{if(t<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(t<p[i][0])return mx(p[i-1][1],p[i][1],RIT[p[i][2]||"io"](sg(t,p[i-1][0],p[i][0])));return p[p.length-1][1]};
+/* curva contínua por todos os pontos, sem parar em cada um e sem passar do valor deles */
+const su=(t,p)=>{const n=p.length-1;if(t<=p[0][0])return p[0][1];if(t>=p[n][0])return p[n][1];let i=0;while(t>=p[i+1][0])i++;
+ const inc=j=>(p[j+1][1]-p[j][1])/(p[j+1][0]-p[j][0]),m=j=>{if(!j||j===n)return 0;const a=inc(j-1),b=inc(j);return a*b<=0?0:2*a*b/(a+b)};
+ const h=p[i+1][0]-p[i][0],k=(t-p[i][0])/h,q=k*k,c=q*k;return (2*c-3*q+1)*p[i][1]+(c-2*q+k)*h*m(i)+(3*q-2*c)*p[i+1][1]+(c-q)*h*m(i+1)};
 const bate=(t,c,l)=>{const d=Math.abs(t-c)/l;return d>=1?0:(1+Math.cos(d*Math.PI))/2};
 /* rosto: e,d pálpebras (0 fecha, 1 abre); q pálpebra de baixo; h fecha sorrindo; o olhar; se,sd sobrancelhas [altura, ponta de dentro, arco]; w,c,t,a boca [largura, curva, torta, abertura]; g dentes cerrados */
 const R=(x={})=>({e:.95,d:.95,q:0,h:0,o:[0,0],se:[0,1,2],sd:[0,1,2],w:8,c:3,t:1,a:0,g:0,...x});
@@ -82,24 +86,37 @@ const MOV={
 const POSE=Object.fromEntries(Object.entries(MOV).map(([k,f])=>[k,t=>f(t*DUR[k])]));
 const quadro=c=>`<svg viewBox="-36 -34 182 139" aria-hidden="true">${c}</svg>`;
 const CORA='<path d="M294 99c-4-4-11-8-11-14a6 6 0 0 1 11-3.500 6 6 0 0 1 11 3.500c0 6-7 10-11 14z"/>';
-const potin=(h,sq=0,pulso=1)=>{let p=potinho(h).replace(/<text[^]*?<\/text>/,"").replace(/<circle id="moeda"[^>]*>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(294 89) scale(${pulso.toFixed(3)}) translate(-294 -89)">${CORA}</g>`);if(!h)p=p.replace(/<g id="moe"[^]*?<\/g>/,"");return `<g transform="translate(-84 35) translate(294 123) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)}) translate(-294 -123)">${p}</g>`};
-/* a abertura roda sozinha, em círculo: dois levantamentos, uma moeda em cada um, e a virada do mês. A folhinha troca de página,
-   a doação sai do pote e ele recomeça vazio. u: instante dentro da volta; n: quantas voltas já deu (o mês anda junto) */
-const REP=2450,VIRA=2*REP,VOLTA=VIRA+2300,MOEDA=15;
-const kaC=u=>u>=VIRA||u<0?1:tr(u%REP,[[0,1],[260,1],[470,.86,"io"],[660,1.1,"io"],[800,.92,"i"],[960,.86,"l"],[1130,-.16,"o"],[1420,0,"io"],[2000,0],[2450,1,"io"]]);
-const caiMoeda=m=>m>0&&m<1?`<ellipse cx="222" cy="${f1(mix(2,60,m*m))}" rx="${f1(2+6*Math.abs(Math.cos(m*5)))}" ry="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`:"";
+/* parado, o pote é o mesmo texto do quadro anterior */
+let poVez="",poFeito="";
+const potin=(h,sq=0,pulso=1)=>{const ch=[h.toFixed(1),sq.toFixed(3),pulso.toFixed(3)].join();if(ch===poVez)return poFeito;let p=potinho(h).replace(/<text[^]*?<\/text>/,"").replace(/<circle id="moeda"[^>]*>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(294 89) scale(${pulso.toFixed(3)}) translate(-294 -89)">${CORA}</g>`);if(!h)p=p.replace(/<g id="moe"[^]*?<\/g>/,"");poVez=ch;return poFeito=`<g transform="translate(-84 35) translate(294 123) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)}) translate(-294 -123)">${p}</g>`};
+/* a abertura roda sozinha, em círculo: dois levantamentos, uma moeda em cada um, e a virada do mês. A folha velha enrola, se solta do
+   calendário e some no ar; a doação sai do pote e ele recomeça vazio. u: instante dentro da volta; n: quantas voltas já deu */
+const REP=2600,VIRA=2*REP,VOLTA=VIRA+3300,MOEDA=15;
+const kaC=u=>u>=VIRA||u<0?1:su(u%REP,[[0,1],[260,1],[560,1.09],[860,.8],[1200,-.1],[1500,0],[1950,0],[2550,1],[REP,1]]);
+const caiMoeda=m=>`<ellipse opacity="${+(m>0&&m<1)}" cx="222" cy="${f1(mix(2,60,m*m))}" rx="${f1(2+6*Math.abs(Math.cos(m*5)))}" ry="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`;
 const mesCurto=k=>{const m=MESES[(+MES_ISO.slice(5)-1+k)%12];return m[0].toUpperCase()+m.slice(1,3)};
-const pagina=(tx,k=1)=>`<g transform="translate(160 -36) scale(1 ${k.toFixed(3)})"><rect x="-22" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text y="23" text-anchor="middle" fill="${TI}" style="font:700 15px var(--f-placar)">${tx}</text></g>`;
-const folhinha=(k,n)=>`${pagina(mesCurto(k>0?n+1:n))}${k>0&&k<1?pagina(mesCurto(n),Math.cos(k*Math.PI/2)):""}<rect x="138" y="-43" width="44" height="10" rx="4" fill="var(--dado)" stroke="${TI}" stroke-width="2.500"/>`;
-const sai=z=>[0,1,2,3].map(i=>{const k=sg(z,900+i*130,1650+i*130);if(k<=0||k>=1)return"";const x=222+[-9,7,-2,11][i],y=mix(14,-38,eo(k)),o=(1-k*k).toFixed(2);
- return k<.35?`<circle cx="${x}" cy="${f1(y)}" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`:`<g opacity="${o}" fill="var(--calor)" transform="translate(${x} ${f1(y)}) scale(.75) translate(-294 -90)">${CORA}</g>`}).join("");
-function abertura(u=0,n=0){const mes=u>=VIRA,t=mes?0:u%REP,z=u-VIRA,b=mes?0:MOEDA*Math.floor(u/REP),tre=t>800&&t<980?Math.sin(t/14)*.8:0;
- const pg=mes?tr(z,[[0,2*MOEDA],[900,2*MOEDA],[1650,0,"io"]]):tr(t,[[0,b],[1740,b],[2060,b+MOEDA+1.5,"o"],[2300,b+MOEDA]]),q=mes?0:tr(t,[[0,0],[1740,0],[1800,.06,"o"],[1920,-.025],[2060,0]]),co=1+.16*(mes?bate(z,1000,220):bate(t,1900,170));
- const f=mes?tr(z,[[0,ver(F.foco,0,2)],[260,ver(F.calmo,4,-4),"o"],[950,ver(F.calmo,4,-4)],[1250,ver(F.alegre,4,0)],[1950,ver(F.alegre,4,0)],[2300,ver(F.foco,0,2)]])
-  :tr(t,[[0,ver(F.foco,0,2)],[110,ver(F.calmo,4,0),"o"],[300,ver(F.calmo,4,0)],[430,ver(F.foco,0,3)],[660,ver(F.foco,0,3)],[790,F.forca],[1180,F.forca],[1420,ver(F.calmo,4,-3)],[1740,ver(F.calmo,4,1)],[1960,F.alegre],[2150,F.alegre],[2450,ver(F.foco,0,2)]]);
- return `<svg viewBox="0 -46 264 196" aria-hidden="true">${folhinha(mes?sg(z,300,800):0,n)}<g transform="translate(${f1(36+tre)} 42)">${barraC(u,kaC,f)}</g>${mes?sai(z):caiMoeda(sg(t,1420,1740))}<g transform="translate(12 -16)">${potin(pg,q,co)}</g></svg>`}
-/* com reduzir movimento, três quadros parados contam a mesma história: vazio, com moedas, mês novo */
-const PARADOS=[0,VIRA-700,VIRA+2200];
+const pagina=tx=>`<rect x="138" y="-28" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text x="160" y="-5" text-anchor="middle" fill="${TI}" style="font:700 15px var(--f-placar)">${tx}</text>`;
+/* a folha de papel, presa em cima: a dobra fica perto do topo e um canto sobe antes do outro. c: quanto a ponta de baixo virou, em radianos */
+const CORTES=[0,.05,.1,.16,.22,.29,.37,.46,.56,.66,.76,.85,.92,.97,1],LF=31;
+const borda=(c,lado)=>{let y=0,z=0;return CORTES.map((s,i)=>{if(i){const a=CORTES[i-1],m=(a+s)/2,g=c*(1-(1-m)**3);y+=(s-a)*LF*Math.cos(g);z+=(s-a)*LF*Math.sin(g)}const b=(1-s)*LF,canto=b<5?5-Math.sqrt(25-(5-b)**2):0;return [lado*(22-canto)/(1-z/140),y]})};
+function folha(tx,c,dif){const e=borda(c-dif,-1),d=borda(c+dif,1),v=CORTES.findIndex((s,i)=>i&&c*(1-(1-s)**3)>Math.PI/2),vira=v<0?CORTES.length:v,meio=Math.cos(c*.85),k=7;
+ const forma=(a,b)=>b-a>1?"M"+[...e.slice(a,b),...d.slice(a,b).reverse()].map(([x,y])=>`${f1(x)} ${f1(y)}`).join("L")+"z":"M0 0",lado=(p,cor)=>`<path d="${p}" fill="${cor}" stroke="${TI}" stroke-width="2.500" stroke-linejoin="round"/>`;
+ const gira=Math.atan2(d[k][1]-e[k][1],d[k][0]-e[k][0])*180/Math.PI;
+ return lado(forma(0,vira+1),"#fff")+`<text transform="translate(0 ${f1((e[k][1]+d[k][1])/2)}) rotate(${f1(gira)}) scale(1 ${Math.max(.01,meio).toFixed(3)})" y="5.700" text-anchor="middle" fill="${TI}" opacity="${cl(meio*4).toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`+lado(vira<CORTES.length?forma(vira,CORTES.length):"M0 0","#DADAE2")}
+/* vira por cima do calendário, solta, desvira no ar com o mês antigo à vista, plana para a esquerda e se desfaz */
+function voa(z,tx){if(z<=250||z>=2850)return"";
+ const c=su(z,[[250,0],[1050,2.5],[1200,2.6],[1850,.35],[2300,-.45],[2850,.35]]),dif=su(z,[[250,0],[600,.32],[1050,.12],[1500,-.2],[2000,.12],[2850,0]]),d=su(z,[[1000,0],[1500,.36],[2150,.7],[2850,1]]),y=su(z,[[1000,0],[1450,-9],[2150,8],[2850,0]]),r=su(z,[[1000,0],[1500,-12],[2150,12],[2850,-2]]),o=1-su(z,[[1800,0],[2850,1]]);
+ return `<g opacity="${o.toFixed(3)}" transform="translate(${f1(160-108*d)} ${f1(-25+y)}) rotate(${f1(r)}) scale(${(1-.18*d).toFixed(3)})">${folha(tx,c,dif)}</g>`}
+const folhinha=(z,n)=>`${pagina(mesCurto(z>250?n+1:n))}<rect x="138" y="-35" width="44" height="10" rx="4" fill="var(--dado)" stroke="${TI}" stroke-width="2.500"/>${voa(z,mesCurto(n))}`;
+/* a moeda gira de lado e volta como coração */
+const sai=z=>[0,1,2,3].map(i=>{const k=sg(z,1450+i*150,2450+i*150),x=222+[-9,7,-2,11][i]+3*Math.sin(k*5+i),y=mix(16,-38,eio(k)*.4+k*.6),g=Math.cos(cl(k/.6)*Math.PI),l=Math.max(.04,Math.abs(g)).toFixed(3);
+ return `<g opacity="${(cl(k*8)*cl((1-k)*3)).toFixed(3)}" transform="translate(${f1(x)} ${f1(y)}) scale(${l} 1)"><circle r="6" opacity="${+(g>0)}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/><g opacity="${+(g<=0)}" fill="var(--calor)" transform="scale(.75) translate(-294 -90)">${CORA}</g></g>`}).join("");
+function abertura(u=0,n=0){const mes=u>=VIRA,t=mes?0:u%REP,z=u-VIRA,b=mes?0:MOEDA*Math.floor(u/REP);
+ const pg=mes?su(z,[[0,2*MOEDA],[1450,2*MOEDA],[2450,0]]):su(t,[[0,b],[1880,b],[2170,b+MOEDA+1.5],[2420,b+MOEDA]]),q=mes?0:su(t,[[0,0],[1850,0],[1950,.05],[2090,-.02],[2260,0]]),co=1+.16*(mes?bate(z,1500,260):bate(t,2060,200));
+ const f=mes?tr(z,[[0,ver(F.foco,0,2)],[320,ver(F.calmo,4,-4)],[950,ver(F.calmo,4,-4)],[1550,ver(F.calmo,-1,-4)],[1800,ver(F.calmo,-1,-4)],[2150,ver(F.alegre,4,0)],[2750,ver(F.alegre,4,0)],[3250,ver(F.foco,0,2)]])
+  :tr(t,[[0,ver(F.foco,0,2)],[520,ver(F.foco,0,3)],[820,F.forca],[1150,F.forca],[1480,ver(F.calmo,4,-3)],[1700,ver(F.calmo,4,-2)],[2050,F.alegre],[2250,F.alegre],[REP,ver(F.foco,0,2)]]);
+ RESP=.01*Math.sin(u/VOLTA*Math.PI*10);const porco=barraC(u,kaC,f);RESP=0;
+ return `<svg viewBox="0 -46 264 196" aria-hidden="true">${folhinha(mes?z:0,n)}<g transform="translate(36 42)">${porco}</g>${sai(mes?z:0)}${caiMoeda(mes?0:sg(t,1540,1890))}<g transform="translate(12 -16)">${potin(pg,q,co)}</g></svg>`}
 const sombra=(x=80,rx=52)=>`<ellipse cx="${x}" cy="122" rx="${rx}" ry="4" fill="#000" opacity=".22"/>`,bri=d=>linha(d,5,"#fff").replace("/>",' opacity=".35"/>');
 const olho=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#121212"/><circle cx="${x+r*.32}" cy="${y-r*.36}" r="${r*.3}" fill="#fff"/>`;
 const CAUSA={
@@ -112,7 +129,17 @@ const CAUSA={
 const vidro=ong=>`<svg class="vidro" viewBox="254 8 80 122" aria-hidden="true">${potinho(0).replace(/<text[^]*?<\/text>/,"").replace(/<g id="moe"[^]*?<\/g>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(-79.400 -15) scale(1.270)">${ONG_SIMB[ong]||ONG_SIMB.patas}</g>`)}</svg>`;
 /* quem está na tela: a chave muda quando muda a pergunta ou a resposta, e só então o movimento recomeça */
 let vez=0,visto="";
-const cena=(sel,d)=>{const e=$(sel);if(e)e.innerHTML=d};
+/* o desenho é montado uma vez; a cada quadro só mudam os atributos que mudaram. Remontar tudo a 60 quadros por segundo travava no celular.
+   Só quando entra ou sai uma forma (a boca abre, a moeda aparece) a cena é montada de novo */
+const MONTADO=new WeakMap(),nomeDe=p=>/^[^\s>]*/.exec(p)[0],atrs=p=>[...p.slice(0,p.indexOf(">")).matchAll(/([\w-]+)="([^"]*)"/g)];
+const cena=(sel,d)=>{const e=$(sel);if(!e)return;const ps=d.split("<").slice(1),a=MONTADO.get(e);
+ if(a&&a.ps.length===ps.length&&a.nos[0]?.parentNode===e&&ps.every((p,i)=>p===a.ps[i]||nomeDe(p)===nomeDe(a.ps[i]))){
+  let k=-1;ps.forEach((p,i)=>{if(p[0]==="/")return;k++;if(p===a.ps[i])return;const no=a.nos[k],velho=new Map(atrs(a.ps[i]).map(m=>[m[1],m[2]]));
+   for(const[,c,v]of atrs(p)){if(velho.get(c)!==v)no.setAttribute(c,v);velho.delete(c)}
+   for(const c of velho.keys())no.removeAttribute(c);
+   const tx=p.slice(p.indexOf(">")+1);if(tx!==a.ps[i].slice(a.ps[i].indexOf(">")+1))no.textContent=tx});
+  a.ps=ps;return}
+ e.innerHTML=d;const nos=[...(e.querySelectorAll?.("*")||[])];if(nos.length===ps.filter(p=>p[0]!=="/").length)MONTADO.set(e,{ps,nos});else MONTADO.delete(e)};
 function para(){vez++;visto="";PIS=1;RESP=0}
 /* toque: a pessoa escolheu uma opção. O movimento é pequeno, dentro do cartão, e foi pedido: toca sempre, também na opção já
    marcada e com reduzir movimento. Sem toque, reduzir movimento deixa só a pose final */
@@ -124,11 +151,11 @@ function vive(d){if(calmo.matches)return;const v=vez,espera=ms=>setTimeout(g,ms)
  function g(){if(v!==vez)return;if(document.hidden||window.poteInativo)return espera(2000);const t0=performance.now();
   (function q(){if(v!==vez)return;const t=performance.now()-t0;PIS=1-bate(t,700,95);RESP=.012*sob(sg(t,0,1500));d();if(t<1500)requestAnimationFrame(q);else{PIS=1;RESP=0;espera(1900)}})()}
  espera(1500)}
-/* a abertura, volta após volta, até a pessoa seguir. Com o app escondido, espera */
-function laco(){const v=vez;let u=0,ant=performance.now(),i=0;
- (function q(){if(v!==vez)return;if(document.hidden||window.poteInativo){ant=0;return void setTimeout(q,1000)}
-  if(calmo.matches){cena("#obcena",abertura(PARADOS[i%3],Math.floor(i/3)));i++;return void setTimeout(q,2400)}
-  const a=performance.now();u+=ant?Math.min(a-ant,100):0;ant=a;cena("#obcena",abertura(u%VOLTA,Math.floor(u/VOLTA)));requestAnimationFrame(q)})()}
+/* a abertura, volta após volta, até a pessoa seguir. Com o app escondido, espera. É a ilustração que explica o app, pequena e parada
+   no lugar: roda também com reduzir movimento, porque os quadros soltos pareciam travamento */
+function laco(){const v=vez;let u=0,ant=0;
+ (function q(a){if(v!==vez)return;if(document.hidden||window.poteInativo){ant=0;return void setTimeout(()=>requestAnimationFrame(q),1000)}
+  if(a){u+=ant?Math.min(a-ant,100):0;ant=a;cena("#obcena",abertura(u%VOLTA,Math.floor(u/VOLTA)))}requestAnimationFrame(q)})()}
 const escolhido="#tela .obc[aria-checked=true] .fig";
 /* chamada depois de cada desenho da tela */
 function anima(){

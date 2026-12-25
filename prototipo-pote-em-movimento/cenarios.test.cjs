@@ -1657,14 +1657,15 @@ test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta
 });
 test("Abertura · o pote enche no mês, zera na virada e a folhinha passa para o mês seguinte", () => {
   const a = abrirApp(), q = (u, n = 0) => r(a, `PORQ.abertura(${u}, ${n})`), cheio = s => s.includes('id="moe"'), mes = s => s.match(/<text[^>]*>([^<]+)</)[1], [m1, m2, m3] = [0, 1, 2].map(k => r(a, `cap(MESES[(+MES_ISO.slice(5) - 1 + ${k}) % 12].slice(0, 3))`));
-  assert.deepEqual([cheio(q(0)), cheio(q(2400)), cheio(q(4800)), cheio(q(7100))], [false, true, true, false]);
-  assert.deepEqual([mes(q(4800)), mes(q(7100)), mes(q(0, 1)), mes(q(7100, 1))], [m1, m2, m2, m3]);
+  assert.deepEqual([cheio(q(0)), cheio(q(2550)), cheio(q(5100)), cheio(q(8000))], [false, true, true, false]);
+  assert.deepEqual([mes(q(5100)), mes(q(8000)), mes(q(0, 1)), mes(q(8000, 1))], [m1, m2, m2, m3]);
+  const meses = u => [...q(u).matchAll(/<text[^>]*>([^<]+)</g)].map(m => m[1]); assert.deepEqual([meses(5300), meses(6400), meses(8300)], [[m1], [m2, m1], [m2]]);
   assert.match(tela(a), /role="img" aria-label="O porquinho levanta[^"]*mês vira/);
 });
 test("Cadastro · os desenhos saem inteiros em qualquer instante e o Refazer segue com a lista", () => {
   const a = abrirApp(); a.clicar("abreOk");
   assert.doesNotMatch(r(a, `[...OPS.obj[2], ...OPS.exp[2]].map(([v]) => PORQ.pose(v)).join("") + Object.keys(ONGS).map(k => PORQ.causa(k) + PORQ.vidro(k)).join("")`), /NaN|undefined|Infinity|<text/);
-  assert.doesNotMatch(r(a, `Array.from({ length: 145 }, (_, i) => PORQ.abertura(i * 50, i % 14)).join("")`), /NaN|undefined|Infinity/);
+  assert.doesNotMatch(r(a, `Array.from({ length: 170 }, (_, i) => PORQ.abertura(i * 50, i % 14)).join("")`), /NaN|undefined|Infinity/);
   noPasso(a, "exp"); assert.match(tela(a), />Estou voltando a treinar</);
   const b = novo(); b.clicar("refazer"); assert.match(tela(b), /class="op"/); assert.doesNotMatch(tela(b), /class="obc"/);
 });

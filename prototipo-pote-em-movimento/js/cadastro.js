@@ -316,7 +316,7 @@ const qTopo = () => { const q = S.q, p = qPct();
 const naAbertura = () => S.q?.modo === "ob" && !S.q.i && !!S.q.abre && !BLOQ;
 function aberturaTela() {
   return `<div class="obabre"><h1 tabindex="-1">Você treina,<br>a Pote doa</h1><p class="p2 mt">Cada treino aumenta a doação para a sua ONG. No fim do mês, o pote recomeça.</p>
-    <div class="obcena" id="obcena" role="img" aria-label="O porquinho levanta a barra e as moedas caem no pote. Quando o mês vira, a doação sai e o pote fica vazio.">${PORQ.abertura()}</div></div>
+    <div class="obcena" id="obcena" role="img" aria-label="O porquinho levanta a barra e as moedas caem no pote. Quando o mês vira, a folha do calendário voa, a doação sai e o pote fica vazio.">${PORQ.abertura()}</div></div>
     <div class="qrod fixa"><button class="btn" data-a="abreOk">Começar</button></div>`;
 }
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
