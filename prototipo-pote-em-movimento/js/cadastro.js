@@ -93,9 +93,9 @@ function novoQ(modo) {
   const metas = modo === "prox" ? S.prox : zero().prox;
   const ant = modo === "prox";
   /* abre: 1 mostra a abertura, 0 já na primeira pergunta */
-  /* tudo o que tem alternativas já vem com uma sugestão marcada, menos os dados da própria pessoa */
-  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : "saude", exp: ant ? S.exp || null : "ini", g: metas.g, r: metas.r, x: { ...metas.x },
-    ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 7, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
+  /* objetivo, ponto de partida e ONG começam sem nada marcado: a pessoa escolhe. No Refazer, vêm as respostas dela */
+  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, g: metas.g, r: metas.r, x: { ...metas.x },
+    ong: ant ? S.ong || "patas" : null, nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 8, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
 /* roletas de rolar em "Sobre você": cada uma começa no próprio nome (Dia, Mês, Ano, cm, kg), que vale como em branco.
@@ -270,8 +270,8 @@ function voltarPassoQ(passo) {
   desenhar(true);
 }
 const OPS = {
-  obj: ["Seu objetivo", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"]]],
-  exp: ["Seu ponto de partida", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
+  obj: ["Qual seu objetivo?", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"]]],
+  exp: ["Qual seu ponto de partida?", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
 /* metas sugeridas pelo objetivo e pela experiência, até a pessoa mexer nelas */
 const metasPadrao = (obj, exp) => { const m = { forca: [3, 0], gordura: [2, 2], saude: [2, 1], correr: [1, 2] }[obj] || [2, 1];
@@ -315,12 +315,14 @@ const qTopo = () => { const q = S.q, p = qPct();
 /* a abertura: o porquinho treina, o pote enche e, na virada do mês, a doação sai e ele recomeça. Roda sozinha */
 const naAbertura = () => S.q?.modo === "ob" && !S.q.i && !!S.q.abre && !BLOQ;
 function aberturaTela() {
-  return `<div class="obabre"><h1 tabindex="-1">Você treina,<br>a Pote doa</h1><p class="p2 mt">Cada treino aumenta a doação para a sua ONG. No fim do mês, o pote recomeça.</p>
+  return `<div class="obabre"><h1 tabindex="-1">Você treina, a Pote doa</h1><p class="p2 mt">Cada treino aumenta a doação para a sua ONG. No fim do mês, o pote recomeça.</p>
     <div class="obcena" id="obcena" role="img" aria-label="O porquinho levanta a barra e as moedas caem no pote. Quando o mês vira, a folha do calendário voa, a doação sai e o pote fica vazio.">${PORQ.abertura()}</div></div>
     <div class="qrod fixa"><button class="btn" data-a="abreOk">Começar</button></div>`;
 }
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
-const obCartoes = (op, atual) => `<div class="obcs" role="radiogroup">${op.map(([v, l], i) => `<button class="obc" ${attrsRadio(atual === v, i === 0 && !op.some(([k]) => k === atual))} data-a="qOp" data-v="${v}"><span class="fig">${PORQ.pose(v)}</span><span class="nm">${l.replace(/ (\d) ano$/, " $1&nbsp;ano")}</span></button>`).join("")}</div>`;
+/* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */
+const semResposta = () => T.qFalta === "qops" ? " falta" : "";
+const obCartoes = (op, atual) => `<div class="obcs${semResposta()}" id="qops" role="radiogroup" aria-label="Opções">${op.map(([v, l], i) => `<button class="obc" ${attrsRadio(atual === v, i === 0 && !op.some(([k]) => k === atual))} data-a="qOp" data-v="${v}"><span class="fig">${PORQ.pose(v)}</span><span class="nm">${l.replace(/ (\d) ano$/, " $1&nbsp;ano")}</span></button>`).join("")}</div>`;
 function questionario() {
   const q = S.q, ps = passos(), st = ps[q.i];
   const topo = qTopo();
@@ -328,7 +330,7 @@ function questionario() {
   const rod = (txt, dis, antes) => `<div class="qrod${fixa}">${antes || ""}<button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
   if (naAbertura()) return aberturaTela();
-  if (OPS[st] && q.modo === "ob") return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][2], q[st])}${rod("", !q[st])}`;
+  if (OPS[st] && q.modo === "ob") return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][2], q[st])}${rod()}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>
     <div class="qdados"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"${T.qFalta === "qnome" ? ' aria-invalid="true"' : ""} value="${esc(q.nome || "")}"></div>
@@ -345,10 +347,10 @@ function questionario() {
     ${rod("", !!e, `<p class="qtotal" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
   if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1>
     <div class="obcausa"><svg id="obcausa" viewBox="0 0 160 128" aria-hidden="true">${PORQ.causa(q.ong)}</svg>${PORQ.vidro(q.ong)}</div>
-    <div class="obongs" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${ONGS[k].causa}</span></button>`).join("")}</div>
+    <div class="obongs${semResposta()}" id="qops" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${ONGS[k].causa}</span></button>`).join("")}</div>
     <p class="p2 obregra">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
     ${q.ong ? `<button class="lk" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
-    ${rod("", !q.ong)}`;
+    ${rod()}`;
   if (st === "rec") { const r = recomenda(q), pl = PLANOS[S.troca?.plano || S.plano];
     const ag = [r.g].filter(Boolean).flatMap(n => progTreinos(n).filter(t => !trsDe(PROGS[n][0]).some(x => x.nome === t)));
     return `${topo}<h1 tabindex="-1">Seu novo plano</h1><p class="p2 mt">${r.pq}. Dá para trocar depois.</p>

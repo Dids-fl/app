@@ -1436,14 +1436,14 @@ const AC = {
   nomeOk() { S.nome = String(dlg.querySelector("#nomeT")?.value || "").trim().slice(0, 40); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
   /* questionário */
   abreOk() { S.q.abre = 0; desenhar(true); },
-  qOp(d) { vibrar(12); PORQ.toque(); const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
+  qOp(d) { vibrar(12); T.qFalta = null; PORQ.toque(); const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
   qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
     if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
   qSexo(d) { S.q.sexo = d.v; if (T.qFalta === "qsexo") T.qFalta = null; desenhar(); },
   rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); rolaDia(); gravar(); },
-  qOng(d) { S.q.ong = d.v; vibrar(12); PORQ.toque(); desenhar(); },
+  qOng(d) { T.qFalta = null; S.q.ong = d.v; vibrar(12); PORQ.toque(); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
     const q = S.q, anterior = q.i;
@@ -1455,6 +1455,7 @@ const AC = {
   },
   qBack() {
     const q = S.q;
+    T.qFalta = null;
     if (BLOQ) BLOQ = false;
     else if (T.entrarConta) T.entrarConta = false;
     else if (q.voltarResumo) {
@@ -1468,6 +1469,10 @@ const AC = {
   qNext() {
     const q = S.q, st = passos()[q.i];
     if (BLOQ) { BLOQ = false; return desenhar(true); }
+    if (q.modo === "ob" && (OPS[st] && !q[st] || st === "time" && !q.ong)) {
+      T.qFalta = "qops"; desenhar(); const el = $("#qops");
+      $("#qops button")?.focus({ preventScroll: true }); treme(el); dizer("Escolha uma opção"); return;
+    }
     if (st === "nome") {
       rolasValem(q);
       const d = qDadosLer(q), menor = !d.erro && anosDe(d.nasc) < 18;
@@ -1476,7 +1481,7 @@ const AC = {
       const vai = T.qFalta || T.qErro?.[0];
       if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
         alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
-      if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i, abre: 0 }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
+      if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i, abre: 0, obj: q.obj }, metasPadrao(q.obj)); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }
     if (q.i >= passos().length - 1) { concluirQ(); encerrarHistoricoQ(); return desenhar(true); }

@@ -126,7 +126,7 @@ const CAUSA={
  livro:t=>{const k=tr(t,[[0,0],[.12,0],[.5,1,"b"]]),p=0;return sombra(80,58)+`<path d="M12 52q34-12 68 6 34-18 68-6v62q-36-10-68 7-32-17-68-7z" fill="#8A4B3C"/><path d="M20 46q30-8 60 10v60q-30-15-60-9z" fill="#F7F1E4"/><path d="M140 46q-30-8-60 10v60q30-15 60-9z" fill="#E6DCC8"/>${linha("M31 63q19-3 38 6M31 78q19-3 38 6M31 93q19-3 38 6M129 78q-19-3-38 6M129 93q-19-3-38 6",3.5,"#A89D89")}<path d="M112 48v22l6-5 6 5V46z" fill="var(--calor)"/><g transform="translate(80 ${f1(mix(52,22,k)-5*p)}) scale(${f1(mix(.3,1,k))}) rotate(${f1((1-k)*-60)})"><path d="M0-19l5.600 11.900 13 1.700-9.500 9 2.400 12.900L0 10.200l-11.500 6.300 2.400-12.900-9.500-9 13-1.700z" fill="var(--ambar)" stroke="var(--ambar)" stroke-width="4" stroke-linejoin="round"/></g>${linha("M44 28v10M39 33h10M116 24v8M112 28h8",3.5,"var(--txt2)")}`}
 };
 /* o pote da ONG escolhida: vazio, com o símbolo dela na etiqueta */
-const vidro=ong=>`<svg class="vidro" viewBox="254 8 80 122" aria-hidden="true">${potinho(0).replace(/<text[^]*?<\/text>/,"").replace(/<g id="moe"[^]*?<\/g>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(-79.400 -15) scale(1.270)">${ONG_SIMB[ong]||ONG_SIMB.patas}</g>`)}</svg>`;
+const vidro=ong=>`<svg class="vidro" viewBox="254 8 80 122" aria-hidden="true">${potinho(0).replace(/<text[^]*?<\/text>/,"").replace(/<g id="moe"[^]*?<\/g>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(-79.400 -15) scale(1.270)">${ong?ONG_SIMB[ong]||ONG_SIMB.patas:CORA}</g>`)}</svg>`;
 /* quem está na tela: a chave muda quando muda a pergunta ou a resposta, e só então o movimento recomeça */
 let vez=0,visto="";
 /* o desenho é montado uma vez; a cada quadro só mudam os atributos que mudaram. Remontar tudo a 60 quadros por segundo travava no celular.
@@ -160,7 +160,7 @@ const escolhido="#tela .obc[aria-checked=true] .fig";
 /* chamada depois de cada desenho da tela */
 function anima(){
  const q=S.q,st=q?.modo==="ob"&&!BLOQ&&!precisaConta()&&!window.poteInativo?passos()[q.i]:"";
- const chave=st==="obj"&&q.abre?"abre":st==="obj"||st==="exp"?st+q[st]:st==="time"?st+q.ong:"";
+ const chave=st==="obj"&&q.abre?"abre":(st==="obj"||st==="exp")&&q[st]?st+q[st]:st==="time"&&q.ong?st+q.ong:"";
  const pediu=pedido;pedido=false;
  if(!chave)return visto?para():undefined;
  if(chave===visto)return;
@@ -170,6 +170,7 @@ function anima(){
  const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t)));if(p)roda(DUR[p],d,()=>vive(()=>d(1)),pediu)}
 /* resposta do cadastro -> movimento */
 const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"};
-const causa=(ong,t)=>(CAUSA[ong]||CAUSA.patas)(t);
+/* sem ONG escolhida, o porquinho olha para o pote */
+const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
 return{anima,toque,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1))};
 })();

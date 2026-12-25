@@ -3,7 +3,7 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
-const CABEM = ["Seu objetivo", "Sobre você", "Seu ponto de partida", "Quem você ajuda", "Seus dias", "Escolha seu plano", "Crie sua conta"];
+const CABEM = ["Qual seu objetivo?", "Sobre você", "Qual seu ponto de partida?", "Quem você ajuda", "Seus dias", "Escolha seu plano", "Crie sua conta"];
 
 // O app do iPhone avisa a página que ela "carregou" a cada passo do histórico, como faz a WebView do iOS.
 const comoNoApp = () => {
@@ -37,7 +37,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     }
   };
   const passos = {
-    "Seu objetivo": async () => {
+    "Qual seu objetivo?": async () => {
       // cada toque numa opção toca a animação dela: ao trocar, ao tocar de novo na marcada e com reduzir movimento ligado
       const mexe = async (tx, quando) => { await toca(tx); assert.ok(await p.evaluate(() => new Promise(ok => { const vistos = new Set(), t0 = performance.now(); (function q() { vistos.add(document.querySelector(".obc[aria-checked=true] .fig").innerHTML); if (vistos.size >= 6 || performance.now() - t0 > 4000) ok(vistos.size >= 6); else requestAnimationFrame(q); })(); })), `${nome}: ${tx} não se mexeu ${quando}`); };
       for (const tx of ["Perder gordura", "Ter mais disposição", "Correr melhor", "Ficar mais forte"]) await mexe(tx, "ao ser escolhido");
@@ -63,11 +63,11 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
       await p.locator("#tela .qrod .btn").click();
       assert.ok(await p.evaluate(() => { const el = document.querySelector("#qsexo"), s = getComputedStyle(el), v = document.createElement("i"); v.style.color = "var(--erro)"; el.append(v); const cor = getComputedStyle(v).color; v.remove(); return el.classList.contains("treme") && s.animationName === "treme" && s.outlineStyle === "solid" && s.outlineColor === cor; }), `${nome}: o sexo não chacoalhou em vermelho`);
       await toca("Feminino"); },
-    "Seu ponto de partida": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
+    "Qual seu ponto de partida?": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
   };
   await p.goto(ENDERECO);
   // a abertura: Entrar à vista, a cena roda sozinha, enche o pote e o zera na virada do mês, sem rolar em nenhum aparelho
-  assert.match(await p.evaluate(() => document.querySelector("#tela h1").textContent), /a Pote doa/, nome); assert.ok(await p.locator("header button").isVisible(), `${nome}: sem Entrar na abertura`); await lado("abertura");
+  assert.match(await p.evaluate(() => document.querySelector("#tela h1").textContent), /a Pote doa/, nome); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector("#tela h1")).fontSize), "21px", nome); assert.ok(await p.locator("header button").isVisible(), `${nome}: sem Entrar na abertura`); await lado("abertura");
   assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: a abertura rola sem precisar`);
   const mesAntes = await p.evaluate(() => document.querySelector("#obcena text").textContent); await p.locator("#obcena #moe").waitFor({ state: "attached" });
   await p.waitForFunction(m => !document.querySelector("#obcena #moe") && document.querySelectorAll("#obcena text").length === 1 && document.querySelector("#obcena text").textContent !== m, mesAntes, { timeout: 20000 }).catch(() => { throw new Error(`${nome}: o pote não zerou na virada do mês`); });
@@ -75,6 +75,13 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   for (let i = 0; i < 20 && await p.evaluate(() => !!S.q); i++) {
     const h = await p.evaluate(() => document.querySelector("#tela h1").textContent);
     telas.push(h); await lado(h);
+    // todos os títulos do cadastro têm o mesmo tamanho e ficam em uma linha
+    assert.deepEqual(await p.evaluate(() => { const t = document.querySelector("#tela h1"), c = getComputedStyle(t), v = document.createRange(); v.selectNodeContents(t); return [c.fontSize, v.getBoundingClientRect().height < 40, t.scrollWidth <= t.clientWidth]; }), ["21px", true, true], `${nome}: o título de ${h} mudou de tamanho ou quebrou`);
+    // nada vem marcado: Continuar sem escolher chacoalha as opções em vermelho e não sai da tela
+    if (["Qual seu objetivo?", "Qual seu ponto de partida?", "Quem você ajuda"].includes(h)) {
+      assert.equal(await p.locator('#tela [aria-checked="true"]').count(), 0, `${nome}: ${h} veio com opção marcada`); await p.locator("#tela .qrod .btn").first().click();
+      assert.ok(await p.evaluate(() => { const e = document.querySelector("#qops"), v = document.createElement("i"); v.style.color = "var(--erro)"; e.append(v); const cor = getComputedStyle(v).color; v.remove(); return e.classList.contains("treme") && getComputedStyle(e.querySelector("button")).borderTopColor === cor; }), `${nome}: ${h} não avisou que falta escolher`);
+    }
     // num celular comum, estas perguntas cabem inteiras: nada de rolar por alguns pontos
     if (aparelho === "iPhone 13" && CABEM.includes(h)) assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: ${h} rola sem precisar`);
     if (h === "Crie sua conta") await toca("Agora não");
