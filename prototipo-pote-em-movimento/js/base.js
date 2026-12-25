@@ -91,14 +91,17 @@ const PLANOS = {
   basico: { nome: "Básico", m: 19.90, pote: 5, prot: 0 }
 };
 /* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui.
-   Primeiro o que separa o Pro do Solidário; o que só aquele plano tem sai em negrito */
+   A lista é a mesma, na mesma ordem, para os três: primeiro o que muda, no fim o que todos trazem */
 const BENEF = [
-  ["Proteção de sequência", "", "1 proteção de sequência por mês", "2 proteções de sequência por mês"],
-  ["Certificado", "Certificado da doação", "Certificado da doação", "Certificado com selo Solidário"],
+  ["Proteção de sequência", "", "1 proteção de sequência/mês", "2 proteções de sequência/mês"],
+  ["Selo Solidário", "", "", "Selo Solidário"],
   ["Progressão de carga", "", "Progressão de carga", "Progressão de carga"],
-  ["Treinos prontos", "Treinos para iniciantes", "Todos os treinos prontos", "Todos os treinos prontos"],
+  ["Todos os treinos prontos", "", "Todos os treinos prontos", "Todos os treinos prontos"],
   ["Montar o meu", "Até 3 treinos seus", "Treinos seus sem limite", "Treinos seus sem limite"],
-  ["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"]
+  ["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"],
+  ["Treinos de iniciante", "Treinos de iniciante", "Treinos de iniciante", "Treinos de iniciante"],
+  ["Certificado", "Certificado da doação", "Certificado da doação", "Certificado da doação"],
+  ["Atividades", "As 7 atividades", "As 7 atividades", "As 7 atividades"]
 ];
 /* compromisso de novembro na conta de exemplo: 6 de academia + 6 de corrida / caminhada por semana, mais 6 de cada outra atividade (S.mods) */
 const META_EXEMPLO = { g: 6, r: 6 };
@@ -109,7 +112,8 @@ const GLOSSARIO = {
   "Progressão de carga": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
   "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar.",
   "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera.",
-  "Certificado": "Um comprovante mensal do valor que os seus treinos somaram na doação da Pote. O padrão traz o valor e a ONG; o do Solidário leva um selo extra.",
+  "Certificado": "Um comprovante mensal do valor que os seus treinos somaram na doação da Pote. Traz o valor e a ONG.",
+  "Selo Solidário": "Uma marca extra no certificado de quem assina o Solidário.",
   "Pote, times e liga": "Pote: quanto os seus treinos somam na doação da empresa Pote para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."
 };
 /* treinos de novembro antes de hoje; cada um guarda a ONG do momento */

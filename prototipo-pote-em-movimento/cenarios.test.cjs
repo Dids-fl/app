@@ -552,7 +552,7 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   const a = abrirApp();
   r(a, "S.q = novoQ('ob'); S.contaIniciada = true");
   assert.equal(r(a, "passos().includes('lemb')"), true);
-  assert.equal(r(a, "passos().join()"), "obj,nome,exp,metas,time,lemb,previ,planos,conta");
+  assert.equal(r(a, "passos().join()"), "obj,nome,exp,metas,time,lemb,planos,conta");
   r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().indexOf("lemb") }); desenhar(true)`);
   assert.match(tela(a), /<h1 tabindex="-1">Seus dias</);
   assert.match(tela(a), /Só contam os treinos feitos nesses dias/);
@@ -760,7 +760,7 @@ test("P3-02 · sem jargão de protótipo na 1ª tela e no cartão Hoje", () => {
 });
 test("Cadastro · não pergunta mais idade em faixas nem limitação, e a limitação segue no Perfil", () => {
   const a = abrirApp();
-  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,metas,time,lemb,previ,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
+  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,metas,time,lemb,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
   const b = novo("S.saude = { lim: ['joelho'], em: '01/11/2026' }"); r(b, "AC.refazer(); S.q.i = passos().length - 1; AC.qNext()");
   assert.equal(r(b, "S.q"), null); assert.equal(r(b, "S.saude.em"), "01/11/2026", "refazer o plano não mexe na limitação guardada");
 });
@@ -1182,7 +1182,7 @@ test("A3 P3-17, 20 e 21 · pausa no teste, exportação legível e exclusão", (
 const ateConta = a => { r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { idade: "maior", disp: [0, 2, 4] }, { i: passos().indexOf("conta") }); S.q.semana = semSugere(S.q, S.q.disp); desenhar(true)`); };
 test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com quatro métodos e saída", () => {
   const a = abrirApp();
-  assert.match(tela(a), /<h1 tabindex="-1">Levante o halter</);
+  assert.match(tela(a), /<h1 tabindex="-1">Você treina,<br>a Pote doa</);
   assert.match(a.no("header").innerHTML, /data-a="contaModo" data-v="entrar">Entrar</);
   a.clicar("contaModo", { v: "entrar" });
   assert.match(tela(a), />Entre na sua conta<\/h1>/);
@@ -1190,7 +1190,7 @@ test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com qua
   a.clicar("contaMetodo", { v: "email" });
   assert.match(modal(a), /Abrir conta de exemplo/);
   a.clicar("fechar"); a.clicar("contaModo", { v: "criar" });
-  assert.match(tela(a), /Levante o halter/, "voltar leva de novo ao começo");
+  assert.match(tela(a), /a Pote doa/, "voltar leva de novo ao começo");
   ateConta(a);
   assert.match(tela(a), /Crie sua conta/); assert.match(tela(a), /data-a="qNext">Agora não</);
   for (const [v, nome] of [["apple", "Apple"], ["google", "Google"], ["email", "e-mail"], ["telefone", "telefone"]]) {
@@ -1223,12 +1223,12 @@ test("Conta excluída · a tela de acesso continua visível ao reler os dados ap
   const a = novo();
   r(a, "salvar()");
   await r(a, "AC.excluiOk()");
-  assert.match(tela(a), /Levante o halter/);
+  assert.match(tela(a), /a Pote doa/);
   assert.equal(r(a, "localStorage.getItem(KEY)"), null);
 
   r(a, "ler(); desenhar(true)");
   assert.equal(r(a, "S.ob"), false);
-  assert.match(tela(a), /Levante o halter/);
+  assert.match(tela(a), /a Pote doa/);
   a.clicar("contaModo", { v: "entrar" });
   assert.match(tela(a), />Entre na sua conta<\/h1>/);
 });
@@ -1647,18 +1647,25 @@ test("Dias por mês · o começo avisa que vale por um mês; manter os dias fica
 
 /* ---------- 22/12/2026: cadastro novo, planos, avisos de cobrança e fim de treino ---------- */
 const noPasso = (a, p, extra = "{}") => r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { nome: "Ana Paula" }, ${extra}, { i: passos().indexOf("${p}") }); desenhar(true)`);
-test("Abertura · o halter leva à doação, Começar leva ao objetivo e Voltar traz de volta", () => {
+test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta", () => {
   const a = abrirApp(), entrar = () => /data-v="entrar">Entrar</.test(a.no("header").innerHTML);
-  assert.match(tela(a), /Levante o halter[^]*data-a="abreHalter"/); assert.ok(entrar()); assert.equal(r(a, "localStorage.getItem(KEY)"), null);
-  a.clicar("abreHalter"); a.avancar(4000);
-  assert.match(tela(a), /Você treina,<br>a Pote doa[^]*data-a="abreOk">Começar</); textoLimpo(a, "abertura");
+  assert.match(tela(a), /Você treina,<br>a Pote doa[^]*data-a="abreOk">Começar</); assert.doesNotMatch(tela(a), /Levante o halter/); textoLimpo(a, "abertura");
+  assert.ok(entrar()); assert.equal(r(a, "localStorage.getItem(KEY)"), null);
   a.clicar("abreOk"); assert.match(tela(a), /Seu objetivo/); assert.equal((tela(a).match(/class="obc"/g) || []).length, 4);
   a.clicar("qBack"); assert.match(tela(a), /Você treina/); assert.ok(entrar());
   a.clicar("abreOk"); a.clicar("qOp", { v: "correr" }); a.clicar("qNext"); assert.match(tela(a), /Sobre você/);
 });
+test("Abertura · o pote enche no mês, zera na virada e a folhinha passa para o mês seguinte", () => {
+  const a = abrirApp(), q = (u, n = 0) => r(a, `PORQ.abertura(${u}, ${n})`), cheio = s => s.includes('id="moe"'), mes = s => s.match(/<text[^>]*>([^<]+)</)[1], [m1, m2, m3] = [0, 1, 2].map(k => r(a, `cap(MESES[(+MES_ISO.slice(5) - 1 + ${k}) % 12].slice(0, 3))`));
+  assert.deepEqual([cheio(q(0)), cheio(q(2400)), cheio(q(4800)), cheio(q(7100))], [false, true, true, false]);
+  assert.deepEqual([mes(q(4800)), mes(q(7100)), mes(q(0, 1)), mes(q(7100, 1))], [m1, m2, m2, m3]);
+  assert.match(tela(a), /role="img" aria-label="O porquinho levanta[^"]*mês vira/);
+});
 test("Cadastro · os desenhos saem inteiros em qualquer instante e o Refazer segue com a lista", () => {
   const a = abrirApp(); a.clicar("abreOk");
-  assert.doesNotMatch(r(a, `[...OPS.obj[2], ...OPS.exp[2]].map(([v]) => PORQ.pose(v)).join("") + Object.keys(ONGS).map(k => PORQ.causa(k) + PORQ.vidro(k)).join("") + ["nunca", "volta", "ini", "exp"].map(PORQ.ano).join("") + [0, .13, .3, .5, .66, .7, 1].map(PORQ.abertura).join("")`), /NaN|undefined|Infinity|<text/);
+  assert.doesNotMatch(r(a, `[...OPS.obj[2], ...OPS.exp[2]].map(([v]) => PORQ.pose(v)).join("") + Object.keys(ONGS).map(k => PORQ.causa(k) + PORQ.vidro(k)).join("")`), /NaN|undefined|Infinity|<text/);
+  assert.doesNotMatch(r(a, `Array.from({ length: 145 }, (_, i) => PORQ.abertura(i * 50, i % 14)).join("")`), /NaN|undefined|Infinity/);
+  noPasso(a, "exp"); assert.match(tela(a), />Estou voltando a treinar</);
   const b = novo(); b.clicar("refazer"); assert.match(tela(b), /class="op"/); assert.doesNotMatch(tela(b), /class="obc"/);
 });
 test("Plano · barra a partir de 20% e nada guardado antes de a pessoa dizer que é adulta", () => {
@@ -1685,7 +1692,7 @@ test("Plano · cada atividade tem o seu contador, e o total aparece embaixo", ()
 test("Plano · quem parou em O que treinar ou Vezes por semana volta na lista de metas", () => {
   for (const [i, p] of [[3, "exp"], [4, "metas"], [5, "metas"], [6, "time"], [11, "planos"], [12, "conta"]]) {
     const a = abrirApp(); r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; S.q.v = 3; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 6);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 7);
   }
 });
 /* preenche "Sobre você" de uma vez, como quem rolou todas as roletas */
@@ -1735,29 +1742,28 @@ test("Plano · do começo ao fim só com as sugestões, com texto limpo em cada 
     assert.ok(vistos.length < 20, "o cadastro parou em " + p);
     if (p === "nome") sobreVoce(a);
     if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 3); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
-    if (p === "previ") assert.match(tela(a), /Daqui a um ano[^]*Ana, [^]*156[^]*não é promessa/);
     if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
     a.clicar("qNext");
   }
-  assert.equal(vistos.join(), "obj,nome,exp,metas,time,lemb,previ,planos");
+  assert.equal(vistos.join(), "obj,nome,exp,metas,time,lemb,planos");
   assert.equal(r(a, "S.nome"), "Ana"); assert.equal(r(a, "metaSem()"), 3); regras(a);
 });
 test("Cadastro novo · o nome não vira código na tela", () => {
   const a = abrirApp();
-  for (const p of ["previ", "planos"]) { noPasso(a, p, '{ nome: "<img/src=x>" }'); assert.doesNotMatch(tela(a), /<img/, p); }
+  for (const p of ["planos"]) { noPasso(a, p, '{ nome: "<img/src=x>" }'); assert.doesNotMatch(tela(a), /<img/, p); }
 });
 test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => {
-  for (const [i, p] of [[0, "nome"], [2, "exp"], [3, "metas"], [4, "time"], [5, "time"], [6, "lemb"], [8, "previ"]]) {
+  for (const [i, p] of [[0, "nome"], [2, "exp"], [3, "metas"], [4, "time"], [5, "time"], [6, "lemb"], [8, "planos"]]) {
     const a = abrirApp();
     r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; delete S.q.v; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 6);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 7);
   }
-  for (const [i, p] of [[1, "nome"], [5, "metas"], [6, "time"], [9, "previ"], [10, "previ"], [11, "previ"], [12, "planos"]]) {
+  for (const [i, p] of [[1, "nome"], [5, "metas"], [6, "time"], [9, "planos"], [10, "planos"], [11, "planos"], [12, "planos"]]) {
     const a = abrirApp();
     r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.nasc = ${i > 3 ? '"25/03/1995"' : '""'}; S.q.v = 2; salvar()`);
     assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "ordem de 22/12");
   }
-  for (const [i, p] of [[1, "nome"], [5, "lemb"], [6, "previ"], [7, "previ"], [8, "planos"], [9, "conta"]]) {
+  for (const [i, p] of [[1, "nome"], [5, "lemb"], [6, "planos"], [7, "planos"], [8, "planos"], [9, "conta"]]) {
     const a = abrirApp();
     r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.nasc = "25/03/1995"; S.q.v = 5; salvar()`);
     assert.equal(r(a.recarregar(), "passos()[S.q.i]"), p, "quando havia o círculo de 100%");
@@ -1768,13 +1774,14 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*><span>([^<]+)<\/span>/g)].map(m => [m[2], m[1]]);
   assert.deepEqual(nomes, [["Solidário", "false"], ["Pro", "true"], ["Básico", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
-  assert.match(lista(), /A Pote doa até R\$ 10 por mês[^]*Todos os treinos prontos[^]*3 fotos do prato/); assert.doesNotMatch(lista(), /Não inclui/);
-  a.clicar("plSel", { v: "solidario" }); assert.match(lista(), /A Pote doa até R\$ 20 por mês[^]*2 proteções[^]*selo Solidário/);
-  a.clicar("plSel", { v: "basico" }); assert.match(lista(), /A Pote doa até R\$ 5 por mês[^]*Não inclui: <\/span>Proteção[^]*Não inclui: <\/span>Progressão de carga[^]*para iniciantes/);
-  const so = () => [...lista().matchAll(/class="so">[^]*?<span>([^<]+)</g)].map(m => m[1]);
-  a.clicar("plSel", { v: "solidario" }); assert.deepEqual(so(), ["2 proteções de sequência por mês", "Certificado com selo Solidário"], "só o que o Solidário tem a mais fica em negrito");
-  assert.match(tela(a), /id="moe" class="enche" style="--de:/, "o pote enche na troca"); r(a, "desenhar()"); assert.doesNotMatch(tela(a), /class="enche"/);
-  a.clicar("plSel", { v: "pro" }); assert.match(tela(a), /--de:-/, "e esvazia"); assert.deepEqual(so(), ["1 proteção de sequência por mês"]);
+  const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<span>([^]*?)<\/span>(?:<em[^>]*>([^<]+)<\/em>)?<\/li>/g)].map(([, c, tx, d]) => [c === "nao" ? "✕" : "✓", tx.replace(/<span class="sr">Não inclui: <\/span>/, "").replace(/<[^>]+>/g, ""), d || ""].join(" ").trim());
+  const fim = ["✓ Treinos de iniciante", "✓ Certificado da doação", "✓ As 7 atividades"];
+  assert.deepEqual(linhas(), ["✓ A Pote doa até R$ 10/mês +R$ 5", "✓ 1 proteção de sequência/mês +1", "✕ Selo Solidário só no Solidário", "✓ Progressão de carga ganha", "✓ Todos os treinos prontos ganha", "✓ Treinos seus sem limite mais", "✓ 3 fotos do prato por dia +2", ...fim]); assert.match(tela(a), /Comparado ao Básico/);
+  a.clicar("plSel", { v: "solidario" });
+  assert.deepEqual(linhas(), ["✓ A Pote doa até R$ 20/mês +R$ 10", "✓ 2 proteções de sequência/mês +1", "✓ Selo Solidário ganha", "✓ Progressão de carga", "✓ Todos os treinos prontos", "✓ Treinos seus sem limite", "✓ 3 fotos do prato por dia", ...fim]); assert.match(tela(a), /Comparado ao Pro/);
+  a.clicar("plSel", { v: "basico" });
+  assert.deepEqual(linhas(), ["✓ A Pote doa até R$ 5/mês −R$ 5", "✕ Proteção de sequência −1", "✕ Selo Solidário só no Solidário", "✕ Progressão de carga perde", "✕ Todos os treinos prontos perde", "✓ Até 3 treinos seus menos", "✓ 1 foto do prato por dia −2", ...fim]);
+  assert.equal((tela(a).match(/class="recom">Recomendado</g) || []).length, 1); assert.match(tela(a), /aria-label="Pro, [^"]*, recomendado"/);
   assert.match(tela(a), /Avisamos <span class="pl2">2 dias <\/span>antes\. Cancele quando quiser/);
   assert.equal((lista().match(/<li/g) || []).length, 1 + r(a, "BENEF.length"));
   for (const v of ["termos", "priv"]) assert.match(tela(a), new RegExp(`data-a="doc" data-v="${v}"`));
@@ -1860,7 +1867,7 @@ test("Compromisso · toque curto não confirma e só pede para continuar seguran
   assert.match(tela(a), /3 treinos por semana, com descanso entre eles/); assert.match(tela(a), /Segure para se comprometer/);
   r(a, "AC.qSegura({}, { detail: 1 })"); assert.equal(r(a, "passos()[S.q.i]"), "lemb");
   assert.match(tela(a), /Continue segurando até encher/); assert.doesNotMatch(tela(a), /com um toque|data-a="qNext"/);
-  r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "previ");
+  r(a, "AC.qSegura({}, { detail: 0 })"); assert.equal(r(a, "passos()[S.q.i]"), "planos");
 });
 test("Compromisso · a vibração cresce enquanto o botão enche e para ao soltar", () => {
   const a = abrirApp(); r(a, "var vib = []; navigator.vibrate = p => { vib.push([Date.now(), p]); return true; }; segCresce(1100)");

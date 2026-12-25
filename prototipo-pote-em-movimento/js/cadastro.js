@@ -28,8 +28,17 @@ const dadosLegiveis = () => {
 const precoPlano = plano => `${brl(plano.m)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano])}, do ${PLANOS[S.troca.plano].nome}` : precoPlano(P());
-const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_NIVEL = { basico: 14, pro: 27, solidario: 46 };
-/* nome e preço dos três lado a lado, sempre à vista; o que muda com o plano fica embaixo, sem rolar. O resto está em Dúvidas */
+const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_RECOM = "pro", PL_NUM = { "Proteção de sequência": [0, 1, 2], "Foto do prato": [1, 3, 3] };
+/* o que este plano ganha ou perde perto do vizinho: o recomendado se compara ao Básico; os outros, ao recomendado */
+const plRef = sel => sel === PL_RECOM ? "basico" : PL_RECOM;
+const plMais = (n, un = "") => n ? `${n > 0 ? "+" : "−"}${un}${Math.abs(n)}` : "";
+function plDif(b, sel) {
+  const c = PL_COL[sel], r = PL_COL[plRef(sel)], num = PL_NUM[b[0]];
+  if (!b[c] && !b[r]) return ["", `só no ${PLANOS[PL_ORDEM.find(k => b[PL_COL[k]])].nome}`];
+  const n = num ? num[c - 1] - num[r - 1] : b[c] === b[r] ? 0 : c - r;
+  return [n > 0 ? "sobe" : n ? "desce" : "", num ? plMais(n) : !n ? "" : !b[r] ? "ganha" : !b[c] ? "perde" : n > 0 ? "mais" : "menos"];
+}
+/* nome e preço dos três lado a lado, sempre à vista. Embaixo, a mesma lista para todos, na mesma ordem: o que muda é o ✓, o ✕ e a diferença. O resto está em Dúvidas */
 function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano);
   const igual = !ob && sel === S.plano, x = PLANOS[sel], agendada = !ob && !igual && S.troca?.plano === sel;
@@ -38,16 +47,16 @@ function planosHtml(ctx) {
     : igual ? S.cancel ? acessoTx() : emTeste() ? `Grátis até ${fimTeste()}.` : `Renova em ${renova()}.`
     : sobe(sel) ? emTeste() ? `Libera na hora. Grátis até ${fimTeste()}.` : "Libera na hora."
     : `Vale a partir de ${emTeste() ? fimTeste() : renova()}.`;
-  const de = PL_NIVEL[T.plDe]; T.plDe = null;
+  const dPote = x.pote - PLANOS[plRef(sel)].pote, lin = (cl, ico, tx, [tom, d]) => `<li${cl ? ` class="${cl}"` : ""}>${ico}<span>${tx}</span>${d ? `<em${tom ? ` class="${tom}"` : ""}>${d}</em>` : ""}</li>`;
   const botao = ob ? '<button class="btn" data-a="qNext">Começar o teste grátis</button>'
     : semAcesso() ? `<button class="btn" data-a="plTroca">Voltar com o ${x.nome}</button>`
     : S.troca && (igual || agendada) ? `<button class="btn" data-a="plCancelaTroca">Manter o ${P().nome}</button>`
     : igual ? `<p class="plseu">${I.check}<b>Seu plano</b></p>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome}</button>`;
   return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${comNome("este é o seu caminho.")}</p>` : ""}
-    <div class="segs tres" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}"><span>${PLANOS[k].nome}</span><b>${brl(PLANOS[k].m)}</b></button>`).join("")}</div>
-    <section class="plb" aria-label="Plano ${x.nome}"><svg class="plj" viewBox="256 36 76 92" aria-hidden="true">${potinho(PL_NIVEL[sel], de, true).replace(/R\$[^<]*/, brl(x.pote).replace(",00", ""))}</svg>
-      <ul class="plt"><li class="din">${I.potinho}<b>A Pote doa até ${brl(x.pote).replace(",00", "")} por mês</b></li>
-      ${BENEF.map(b => { const v = b[PL_COL[sel]], so = v && b.filter(o => o === v).length === 1; return `<li${v ? so ? ' class="so"' : "" : ' class="nao"'}>${v ? I.check : I.traco}<span>${v || `<span class="sr">Não inclui: </span>${b[0]}`}</span></li>`; }).join("")}</ul></section>
+    <div class="segs tres plseg" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}${k === PL_RECOM ? ", recomendado" : ""}"><span>${PLANOS[k].nome}</span><b>${brl(PLANOS[k].m)}</b>${k === PL_RECOM ? '<i class="recom">Recomendado</i>' : ""}</button>`).join("")}</div>
+    <section class="plb" aria-label="Plano ${x.nome}"><p class="plcol"><span>No ${x.nome}</span><span>Comparado ao ${PLANOS[plRef(sel)].nome}</span></p>
+      <ul class="plt">${lin("din", I.potinho, `A Pote doa até ${brl(x.pote).replace(",00", "")}/mês`, [dPote > 0 ? "sobe" : "desce", plMais(dPote, "R$ ")])}
+      ${BENEF.map(b => { const v = b[PL_COL[sel]]; return lin(v ? "" : "nao", v ? I.check : I.tirar, v || `<span class="sr">Não inclui: </span>${b[0]}`, plDif(b, sel)); }).join("")}</ul></section>
     <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x)}<span class="pla">Avisamos <span class="pl2">2 dias </span>antes. Cancele quando quiser.</span>` : vigencia}</p>
       ${botao}
       <div class="pllk"><button class="lk" data-a="plDuv">Dúvidas</button><button class="lk" data-a="doc" data-v="termos">Termos</button><button class="lk" data-a="doc" data-v="priv">Privacidade</button></div></div>`;
@@ -83,10 +92,10 @@ function duvidasHtml(x) {
 function novoQ(modo) {
   const metas = modo === "prox" ? S.prox : zero().prox;
   const ant = modo === "prox";
-  /* abre: 1 mostra a abertura com o halter, 2 depois de levantar, 0 já na primeira pergunta */
+  /* abre: 1 mostra a abertura, 0 já na primeira pergunta */
   /* tudo o que tem alternativas já vem com uma sugestão marcada, menos os dados da própria pessoa */
   return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : "saude", exp: ant ? S.exp || null : "ini", g: metas.g, r: metas.r, x: { ...metas.x },
-    ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 6, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
+    ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 7, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
 /* roletas de rolar em "Sobre você": cada uma começa no próprio nome (Dia, Mês, Ano, cm, kg), que vale como em branco.
@@ -262,7 +271,7 @@ function voltarPassoQ(passo) {
 }
 const OPS = {
   obj: ["Seu objetivo", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"]]],
-  exp: ["Seu ponto de partida", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
+  exp: ["Seu ponto de partida", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
 /* metas sugeridas pelo objetivo e pela experiência, até a pessoa mexer nelas */
 const metasPadrao = (obj, exp) => { const m = { forca: [3, 0], gordura: [2, 2], saude: [2, 1], correr: [1, 2] }[obj] || [2, 1];
@@ -303,13 +312,12 @@ function contaTela() {
 const qPct = () => { const n = passos().length; return S.q.modo === "ob" ? Math.round(20 + 80 * S.q.i / (n - 1)) : Math.round((S.q.i + 1) / n * 100); };
 const qTopo = () => { const q = S.q, p = qPct();
   return `<div class="qtopo">${q.i || q.modo !== "ob" || !q.abre ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>${q.modo === "ob" ? "" : `<span class="s p2 n">${q.i + 1} de ${passos().length}</span>`}</div>`; };
-/* a abertura: a pessoa toca no halter, o porquinho levanta a barra e a moeda cai no pote */
+/* a abertura: o porquinho treina, o pote enche e, na virada do mês, a doação sai e ele recomeça. Roda sozinha */
 const naAbertura = () => S.q?.modo === "ob" && !S.q.i && !!S.q.abre && !BLOQ;
 function aberturaTela() {
-  const deu = S.q.abre === 2;
-  return `<div class="obabre${deu ? " deu" : ""}"><h1 tabindex="-1">${deu ? "Você treina,<br>a Pote doa" : "Levante o halter"}</h1><p class="p2 mt">${deu ? "Cada treino aumenta a doação para a ONG que você escolher." : "E veja o que acontece no pote."}</p>
-    <div class="obcena" id="obcena">${PORQ.abertura(deu ? 1 : 0)}</div></div>
-    <div class="qrod fixa">${deu ? '<button class="btn" data-a="abreOk">Começar</button>' : `<button class="btn obhal" data-a="abreHalter" aria-label="Levantar o halter"><svg viewBox="0 0 88 31" aria-hidden="true">${halter(0, 0)}</svg></button>`}</div>`;
+  return `<div class="obabre"><h1 tabindex="-1">Você treina,<br>a Pote doa</h1><p class="p2 mt">Cada treino aumenta a doação para a sua ONG. No fim do mês, o pote recomeça.</p>
+    <div class="obcena" id="obcena" role="img" aria-label="O porquinho levanta a barra e as moedas caem no pote. Quando o mês vira, a doação sai e o pote fica vazio.">${PORQ.abertura()}</div></div>
+    <div class="qrod fixa"><button class="btn" data-a="abreOk">Começar</button></div>`;
 }
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
 const obCartoes = (op, atual) => `<div class="obcs" role="radiogroup">${op.map(([v, l], i) => `<button class="obc" ${attrsRadio(atual === v, i === 0 && !op.some(([k]) => k === atual))} data-a="qOp" data-v="${v}"><span class="fig">${PORQ.pose(v)}</span><span class="nm">${l.replace(/ (\d) ano$/, " $1&nbsp;ano")}</span></button>`).join("")}</div>`;
@@ -330,7 +338,6 @@ function questionario() {
       ${T.qErro ? `<p id="qder" class="erro" role="alert">${T.qErro[1]}</p>` : ""}
       <div><span class="rot" id="qsx">Sexo</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
     ${rod()}`;
-  if (st === "previ") return `${topo}${previsaoTela()}${rod("Ver o meu plano")}`;
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Mínimo de 2 por semana.${q.modo === "ob" ? " Depois do cadastro, dá para ajustar estas metas por 7 dias." : ""}</p>
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
@@ -388,16 +395,4 @@ function diasTela(q) {
 function entradaQ(q) {
   const e = HOJE_D ? { dias: DIAS_ENTRADA, cabe: q.semana ? cabeNaEntrada(semPlano(q), DIAS_ENTRADA) : null } : null, m = ATIV_KS().map(k => (k === "academia" ? q.g : k === "corrida" ? q.r : (q.x || {})[k]) || 0), tot = m.reduce((a, b) => a + b, 0);
   return { e, tot, n: metasEntrada(m, e).reduce((a, b) => a + b, 0) };
-}
-/* ---------- cadastro: daqui a um ano. São estimativas gerais por objetivo, sem prometer peso nem resultado ---------- */
-const PREV = { forca: "Mais força", gordura: "Corpo mais ativo", saude: "Mais disposição", correr: "Mais fôlego" };
-function previsaoTela() {
-  const q = S.q, n = qTot(q), tit = PREV[q.obj] || PREV.saude, ano = +DATA_TREINO_ISO.slice(0, 4) + 1, horas = Math.round(((n - q.r) * 45 + q.r * 30) * 52 / 60);
-  const num = (v, tx, antes = "", depois = "") => `<div><b data-n="${v}" data-antes="${antes}" data-depois="${depois}"${antes ? ' class="din"' : ""}>${antes}${v}${depois}</b><span>${tx}</span></div>`;
-  return `<h1 tabindex="-1">Daqui a um ano</h1><p class="p2 mt">${comNome(`${MES_N} de ${ano}`)}, com ${n} ${n === 1 ? "treino" : "treinos"} por semana.</p>
-    <figure class="prev"><figcaption><b>${tit}</b><span class="s p2">Curva ilustrativa</span></figcaption>
-      <svg viewBox="0 18 332 206" role="img" aria-label="${tit}: sobe mais rápido nos primeiros meses e segue subindo até um ano"><g id="obcurva">${PORQ.ano(q.exp)}</g></svg>
-      <div class="prevx"><span>Hoje</span><span>6 meses</span><span>1 ano</span></div></figure>
-    <div class="prevn">${num(n * 52, "treinos")}${num(horas, "em movimento", "", " h")}${num(PLANOS[q.plano].pote * 12, "até, para a ONG", "R$ ")}</div>
-    <p class="p2 obregra">É uma estimativa, não é promessa nem orientação de saúde. A doação é paga pela Pote depois do teste grátis, até o teto do plano.</p>`;
 }

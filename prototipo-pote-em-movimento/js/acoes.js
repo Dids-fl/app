@@ -647,7 +647,7 @@ const AC = {
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
   planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.tela = "planos"; desenhar(true); },
-  plSel(d) { T.plDe = S.q ? S.q.plano : S.planoSel; if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
+  plSel(d) { if (S.q) S.q.plano = d.v; else S.planoSel = d.v; desenhar(); },
   plDuv() { abrir("Dúvidas", plDuvidas()); },
   plTroca() {
     const x = PLANOS[S.planoSel];
@@ -1435,7 +1435,6 @@ const AC = {
   nomeAbre() { abrir("Seu nome", `<label class="rot mt" for="nomeT">Como podemos te chamar?</label><input id="nomeT" class="campo" maxlength="40" autocomplete="given-name" value="${esc(S.nome || "")}"><button class="btn" data-a="nomeOk">Salvar</button>${FECHAR}`); },
   nomeOk() { S.nome = String(dlg.querySelector("#nomeT")?.value || "").trim().slice(0, 40); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
   /* questionário */
-  abreHalter(d, e, b) { b?.classList?.add("vai"); PORQ.levanta(() => { if (!naAbertura()) return; S.q.abre = 2; desenhar(true); }); },
   abreOk() { S.q.abre = 0; desenhar(true); },
   qOp(d) { vibrar(12); PORQ.toque(); const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
   qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
@@ -1462,7 +1461,7 @@ const AC = {
       delete q.voltarResumo;
       return voltarPassoQ(passoResumo());
     } else if (q.i) return voltarPassoQ(q.i - 1);
-    else if (q.modo === "ob") q.abre = 2;
+    else if (q.modo === "ob") q.abre = 1;
     else { S.q = null; S.tela = "perfil"; encerrarHistoricoQ(); }
     desenhar(true);
   },

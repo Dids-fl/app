@@ -51,7 +51,7 @@ const barraC=(t,kt,f,o={})=>{const k=kt(t),b=altB(k),lag=(altB(kt(t-55))-b)*.45,
  return porq({y:mix(-4,0,cl(k)),sy:1-.11*k,fy:mix(-18,-7,cl(k)),f,or:(kt(t)-kt(t-90))*16,E:[5,b],D:[105,b],
  atras:[-22,132].map(x=>`<ellipse cx="${x}" cy="100" rx="${f1(15-5*h)}" ry="${f1(3.500-h)}" fill="#000" opacity=".22"/>`).join(""),
  obj:linha(`M13 ${f1(b+5)}H97`,4,"#000").replace("/>",' opacity=".13"/>')+barraP(b,ANILHAS,Math.min(lag,CHAO-b)),...o})};
-const DUR={forca:2300,corda:2300,sol:2200,corre:2300,nunca:2600,volta:2300,menos:2500,mais:2600,festa:900};
+const DUR={forca:2300,corda:2300,sol:2200,corre:2300,nunca:2600,volta:2300,menos:2500,mais:2600};
 const MOV={
  /* desce com controle, firma, empurra rápido, segura */
  forca:t=>barraC(t,u=>tr(u,[[0,0],[120,-.06],[720,1.02,"io"],[930,1.1,"o"],[1060,.82,"i"],[1260,-.14,"o"],[1560,0,"io"]]),tr(t,[[0,F.orgulho],[180,ver(F.foco,0,3)],[760,ver(F.foco,0,3)],[940,F.forca],[1300,F.forca],[1600,F.orgulho]])),
@@ -77,19 +77,29 @@ const MOV={
   const E=[-13-arco(e),mix(72,36,e)],D=[120+arco(d),mix(72,36,d)];return porq({x:1.5*(e-d),r:-1.6*(e-d),sy:1+.015*(e+d-1),or:(A(t-90)-e+B(t-90)-d)*-10,f:tr(t,[[0,ver(F.calmo,2,0)],[420,ver(F.foco,0,3)],[600,ver(F.foco,-3.5,2)],[900,ver(F.foco,-3.5,-1)],[1350,ver(F.foco,0,1)],[1500,ver(F.foco,3.5,2)],[1800,ver(F.foco,3.5,-1)],[2150,ver(F.calmo,2,0)]]),E,D,obj:peso(...E,.46,f1(10*e-5))+peso(...D,.46,f1(5-10*d))})},
  /* puxa o peso grande sem esforço aparente, segura olhando para você, pousa */
  mais:t=>{const L=u=>tr(u,[[0,0],[480,0],[600,.12,"i"],[860,1.05,"o"],[1040,1],[1480,1],[1780,0,"i"]]),l=L(t),k=tr(t,[[0,0],[420,1],[620,1],[860,-.3,"o"],[1100,0],[1760,0],[1850,.8,"o"],[2100,0]]),X=121+4*sob(cl(l)),Y=99-34*l,z=tr(t,[[0,0],[1950,0],[2200,1,"b"]]);
-  return porq({x:-3*l,r:tr(t,[[0,0],[420,3],[860,-3,"o"],[1480,-2],[1800,1],[2100,0]]),sy:1-.07*k,or:(L(t-90)-l)*14,f:tr(t,[[0,F.orgulho],[200,ver(F.foco,4,3)],[560,ver(F.foco,4,3)],[680,R({...F.foco,g:0,c:-1})],[960,ver(F.orgulho,0,0)],[1480,ver(F.orgulho,0,0)],[1600,ver(F.orgulho,4,2)],[1950,ver(F.orgulho,0,0)],[2060,R({...F.orgulho,e:0,h:1,se:[1,1,3]}),"o"],[2260,R({...F.orgulho,e:0,h:1,se:[1,1,3]})],[2400,F.orgulho]]),E:[-10,60-3*l],D:[X,Y-41],atras:`<ellipse cx="121" cy="100" rx="${f1(20-7*l)}" ry="${f1(3.500-1.200*l)}" fill="#000" opacity=".22"/>`,obj:kettle(X,Y),fx:z>.02?estrela(138,36,1.1*z)+estrela(128,22,.7*z):""})},
- festa:t=>{const n=tr(t,[[0,60],[160,66],[420,34,"b"]]);return porq({ar:0,sy:tr(t,[[0,1],[130,.92,"o"],[380,1.03,"o"],[600,1]]),r:tr(t,[[0,4],[300,0]]),or:tr(t,[[0,0],[160,-8],[460,6,"o"],[700,0]]),f:tr(t,[[0,ver(F.calmo,2.5,-1)],[180,ver(F.calmo,0,0)],[420,F.alegre]]),E:[-8,n],D:[118,n]})}
+  return porq({x:-3*l,r:tr(t,[[0,0],[420,3],[860,-3,"o"],[1480,-2],[1800,1],[2100,0]]),sy:1-.07*k,or:(L(t-90)-l)*14,f:tr(t,[[0,F.orgulho],[200,ver(F.foco,4,3)],[560,ver(F.foco,4,3)],[680,R({...F.foco,g:0,c:-1})],[960,ver(F.orgulho,0,0)],[1480,ver(F.orgulho,0,0)],[1600,ver(F.orgulho,4,2)],[1950,ver(F.orgulho,0,0)],[2060,R({...F.orgulho,e:0,h:1,se:[1,1,3]}),"o"],[2260,R({...F.orgulho,e:0,h:1,se:[1,1,3]})],[2400,F.orgulho]]),E:[-10,60-3*l],D:[X,Y-41],atras:`<ellipse cx="121" cy="100" rx="${f1(20-7*l)}" ry="${f1(3.500-1.200*l)}" fill="#000" opacity=".22"/>`,obj:kettle(X,Y),fx:z>.02?estrela(138,36,1.1*z)+estrela(128,22,.7*z):""})}
 };
 const POSE=Object.fromEntries(Object.entries(MOV).map(([k,f])=>[k,t=>f(t*DUR[k])]));
 const quadro=c=>`<svg viewBox="-36 -34 182 139" aria-hidden="true">${c}</svg>`;
 const CORA='<path d="M294 99c-4-4-11-8-11-14a6 6 0 0 1 11-3.500 6 6 0 0 1 11 3.500c0 6-7 10-11 14z"/>';
 const potin=(h,sq=0,pulso=1)=>{let p=potinho(h).replace(/<text[^]*?<\/text>/,"").replace(/<circle id="moeda"[^>]*>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(294 89) scale(${pulso.toFixed(3)}) translate(-294 -89)">${CORA}</g>`);if(!h)p=p.replace(/<g id="moe"[^]*?<\/g>/,"");return `<g transform="translate(-84 35) translate(294 123) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)}) translate(-294 -123)">${p}</g>`};
-/* confere o pote, respira, firma, a barra trava um instante e sobe; a moeda cai e ele acompanha com o olhar */
-const DAB=2800;
-function abertura(n){const t=n*DAB,ka=u=>tr(u,[[0,1],[260,1],[470,.86,"io"],[660,1.1,"io"],[800,.92,"i"],[960,.86,"l"],[1130,-.16,"o"],[1420,0,"io"]]),tre=t>800&&t<980?Math.sin(t/14)*.8:0;
- const m=sg(t,1420,1740),pg=tr(t,[[0,0],[1740,0],[2060,14.5,"o"],[2300,13]]),q=tr(t,[[0,0],[1740,0],[1800,.06,"o"],[1920,-.025],[2060,0]]),co=1+.16*bate(t,1900,170);
- const f=tr(t,[[0,ver(F.foco,0,2)],[110,ver(F.calmo,4,0),"o"],[300,ver(F.calmo,4,0)],[430,ver(F.foco,0,3)],[660,ver(F.foco,0,3)],[790,F.forca],[1180,F.forca],[1420,ver(F.calmo,4,-3)],[1740,ver(F.calmo,4,1)],[1980,ver(F.orgulho,4,1)],[2250,ver(F.orgulho,4,1)],[2450,F.alegre]]);
- return `<svg viewBox="0 -8 264 158" aria-hidden="true"><g transform="translate(${f1(36+tre)} 42)">${barraC(t,ka,f)}</g>${m>0&&m<1?`<ellipse cx="222" cy="${f1(mix(2,60,m*m))}" rx="${f1(2+6*Math.abs(Math.cos(m*5)))}" ry="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`:""}<g transform="translate(12 -16)">${potin(pg,q,co)}</g></svg>`}
+/* a abertura roda sozinha, em círculo: dois levantamentos, uma moeda em cada um, e a virada do mês. A folhinha troca de página,
+   a doação sai do pote e ele recomeça vazio. u: instante dentro da volta; n: quantas voltas já deu (o mês anda junto) */
+const REP=2450,VIRA=2*REP,VOLTA=VIRA+2300,MOEDA=15;
+const kaC=u=>u>=VIRA||u<0?1:tr(u%REP,[[0,1],[260,1],[470,.86,"io"],[660,1.1,"io"],[800,.92,"i"],[960,.86,"l"],[1130,-.16,"o"],[1420,0,"io"],[2000,0],[2450,1,"io"]]);
+const caiMoeda=m=>m>0&&m<1?`<ellipse cx="222" cy="${f1(mix(2,60,m*m))}" rx="${f1(2+6*Math.abs(Math.cos(m*5)))}" ry="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`:"";
+const mesCurto=k=>{const m=MESES[(+MES_ISO.slice(5)-1+k)%12];return m[0].toUpperCase()+m.slice(1,3)};
+const pagina=(tx,k=1)=>`<g transform="translate(160 -36) scale(1 ${k.toFixed(3)})"><rect x="-22" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text y="23" text-anchor="middle" fill="${TI}" style="font:700 15px var(--f-placar)">${tx}</text></g>`;
+const folhinha=(k,n)=>`${pagina(mesCurto(k>0?n+1:n))}${k>0&&k<1?pagina(mesCurto(n),Math.cos(k*Math.PI/2)):""}<rect x="138" y="-43" width="44" height="10" rx="4" fill="var(--dado)" stroke="${TI}" stroke-width="2.500"/>`;
+const sai=z=>[0,1,2,3].map(i=>{const k=sg(z,900+i*130,1650+i*130);if(k<=0||k>=1)return"";const x=222+[-9,7,-2,11][i],y=mix(14,-38,eo(k)),o=(1-k*k).toFixed(2);
+ return k<.35?`<circle cx="${x}" cy="${f1(y)}" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`:`<g opacity="${o}" fill="var(--calor)" transform="translate(${x} ${f1(y)}) scale(.75) translate(-294 -90)">${CORA}</g>`}).join("");
+function abertura(u=0,n=0){const mes=u>=VIRA,t=mes?0:u%REP,z=u-VIRA,b=mes?0:MOEDA*Math.floor(u/REP),tre=t>800&&t<980?Math.sin(t/14)*.8:0;
+ const pg=mes?tr(z,[[0,2*MOEDA],[900,2*MOEDA],[1650,0,"io"]]):tr(t,[[0,b],[1740,b],[2060,b+MOEDA+1.5,"o"],[2300,b+MOEDA]]),q=mes?0:tr(t,[[0,0],[1740,0],[1800,.06,"o"],[1920,-.025],[2060,0]]),co=1+.16*(mes?bate(z,1000,220):bate(t,1900,170));
+ const f=mes?tr(z,[[0,ver(F.foco,0,2)],[260,ver(F.calmo,4,-4),"o"],[950,ver(F.calmo,4,-4)],[1250,ver(F.alegre,4,0)],[1950,ver(F.alegre,4,0)],[2300,ver(F.foco,0,2)]])
+  :tr(t,[[0,ver(F.foco,0,2)],[110,ver(F.calmo,4,0),"o"],[300,ver(F.calmo,4,0)],[430,ver(F.foco,0,3)],[660,ver(F.foco,0,3)],[790,F.forca],[1180,F.forca],[1420,ver(F.calmo,4,-3)],[1740,ver(F.calmo,4,1)],[1960,F.alegre],[2150,F.alegre],[2450,ver(F.foco,0,2)]]);
+ return `<svg viewBox="0 -46 264 196" aria-hidden="true">${folhinha(mes?sg(z,300,800):0,n)}<g transform="translate(${f1(36+tre)} 42)">${barraC(u,kaC,f)}</g>${mes?sai(z):caiMoeda(sg(t,1420,1740))}<g transform="translate(12 -16)">${potin(pg,q,co)}</g></svg>`}
+/* com reduzir movimento, três quadros parados contam a mesma história: vazio, com moedas, mês novo */
+const PARADOS=[0,VIRA-700,VIRA+2200];
 const sombra=(x=80,rx=52)=>`<ellipse cx="${x}" cy="122" rx="${rx}" ry="4" fill="#000" opacity=".22"/>`,bri=d=>linha(d,5,"#fff").replace("/>",' opacity=".35"/>');
 const olho=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#121212"/><circle cx="${x+r*.32}" cy="${y-r*.36}" r="${r*.3}" fill="#fff"/>`;
 const CAUSA={
@@ -100,10 +110,6 @@ const CAUSA={
 };
 /* o pote da ONG escolhida: vazio, com o símbolo dela na etiqueta */
 const vidro=ong=>`<svg class="vidro" viewBox="254 8 80 122" aria-hidden="true">${potinho(0).replace(/<text[^]*?<\/text>/,"").replace(/<g id="moe"[^]*?<\/g>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(-79.400 -15) scale(1.270)">${ONG_SIMB[ong]||ONG_SIMB.patas}</g>`)}</svg>`;
-/* a linha cresce e o porquinho sobe junto, andando; no fim, comemora. y0: a altura de onde a pessoa parte */
-const DAN=3000,X=m=>24+m/12*262,altura=(m,y0)=>y0-(y0-86)*(1-Math.exp(-m/4.2))/(1-Math.exp(-12/4.2)),sobeAno=t=>tr(t*DAN,[[0,0],[180,0],[2050,1,"io"]]);
-function curva(t,y0=200){const Y=m=>altura(m,y0);const z=t*3000,k=tr(z,[[0,0],[180,0],[2050,1,"io"]]),m=12*k,n=Math.max(1,Math.ceil(m*3)),p=Array.from({length:n+1},(_,i)=>`${f1(X(m*i/n))} ${f1(Y(m*i/n))}`).join("L"),fa=k*Math.PI*9,h=k<1?Math.abs(Math.sin(fa))*4:0,pe=(b,a)=>[b+7*Math.cos(a),100-7*Math.max(0,Math.sin(a)),-8*Math.max(0,Math.sin(a))];
- return `<path d="M${p}L${f1(X(m))} 222L24 222Z" fill="var(--dado)" opacity=".16"/><path d="M${p}" fill="none" stroke="var(--dado)" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="${y0}" r="6" fill="var(--bfun)"/>${[3,6].map(v=>`<circle cx="${f1(X(v))}" cy="${f1(Y(v))}" r="${f1(6*Math.max(0,RIT.b(sg(m,v,v+1.2))-(m<=v?1:0)))}" fill="var(--dado)" stroke="var(--sup)" stroke-width="3"/>`).join("")}<g transform="translate(${f1(X(m))} ${f1(Y(m)-2)}) scale(.62) translate(-55 -101)">${k<1?porq({y:-h,r:mix(9,4,k),or:-3+3*Math.cos(2*fa),f:ver(F.calmo,3,-2),E:[-10+6*Math.cos(fa),60-3*Math.cos(fa)],D:[120-6*Math.cos(fa),58+3*Math.cos(fa)],pes:k>0?[pe(37,fa+Math.PI),pe(73,fa)]:undefined}):MOV.festa(z-2050)}</g>`}
 /* quem está na tela: a chave muda quando muda a pergunta ou a resposta, e só então o movimento recomeça */
 let vez=0,visto="";
 const cena=(sel,d)=>{const e=$(sel);if(e)e.innerHTML=d};
@@ -118,26 +124,25 @@ function vive(d){if(calmo.matches)return;const v=vez,espera=ms=>setTimeout(g,ms)
  function g(){if(v!==vez)return;if(document.hidden||window.poteInativo)return espera(2000);const t0=performance.now();
   (function q(){if(v!==vez)return;const t=performance.now()-t0;PIS=1-bate(t,700,95);RESP=.012*sob(sg(t,0,1500));d();if(t<1500)requestAnimationFrame(q);else{PIS=1;RESP=0;espera(1900)}})()}
  espera(1500)}
-const escolhido="#tela .obc[aria-checked=true] .fig",daAbertura=t=>cena("#obcena",abertura(t));
+/* a abertura, volta após volta, até a pessoa seguir. Com o app escondido, espera */
+function laco(){const v=vez;let u=0,ant=performance.now(),i=0;
+ (function q(){if(v!==vez)return;if(document.hidden||window.poteInativo){ant=0;return void setTimeout(q,1000)}
+  if(calmo.matches){cena("#obcena",abertura(PARADOS[i%3],Math.floor(i/3)));i++;return void setTimeout(q,2400)}
+  const a=performance.now();u+=ant?Math.min(a-ant,100):0;ant=a;cena("#obcena",abertura(u%VOLTA,Math.floor(u/VOLTA)));requestAnimationFrame(q)})()}
+const escolhido="#tela .obc[aria-checked=true] .fig";
 /* chamada depois de cada desenho da tela */
 function anima(){
  const q=S.q,st=q?.modo==="ob"&&!BLOQ&&!precisaConta()&&!window.poteInativo?passos()[q.i]:"";
- const chave=st==="obj"&&q.abre?"abre"+q.abre:st==="obj"||st==="exp"?st+q[st]:st==="time"?st+q.ong:st==="previ"?st:"";
+ const chave=st==="obj"&&q.abre?"abre":st==="obj"||st==="exp"?st+q[st]:st==="time"?st+q.ong:"";
  const pediu=pedido;pedido=false;
  if(!chave)return visto?para():undefined;
  if(chave===visto)return;
  para();visto=chave;
- if(st==="obj"&&q.abre){if(q.abre===2)vive(()=>daAbertura(1));return}
+ if(st==="obj"&&q.abre)return laco();
  if(st==="time")return roda(1800,t=>cena("#obcausa",causa(q.ong,t)),undefined,pediu);
- if(st==="previ")return roda(DAN,t=>{cena("#obcurva",curva(t,PARTIDA[q.exp]));const k=sobeAno(t);$$("#tela [data-n]").forEach(b=>{b.textContent=(b.dataset.antes||"")+Math.round(b.dataset.n*k)+(b.dataset.depois||"")})});
  const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t)));if(p)roda(DUR[p],d,()=>vive(()=>d(1)),pediu)}
-/* a pessoa tocou no halter */
-let subindo=false;
-function levanta(fim){if(subindo)return;subindo=true;let bateu=false;const acaba=()=>{if(!subindo)return;subindo=false;clearTimeout(garante);fim()},garante=setTimeout(acaba,DAB+600);   // sem quadros de animação, segue assim mesmo
-
- roda(DAB,t=>{daAbertura(t);if(t*DAB>1740&&!bateu){bateu=true;vibrar(25)}},acaba,true)}
 /* resposta do cadastro -> movimento */
-const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"},PARTIDA={nunca:200,volta:190,ini:180,exp:166};
+const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"};
 const causa=(ong,t)=>(CAUSA[ong]||CAUSA.patas)(t);
-return{anima,toque,levanta,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1)),ano:exp=>curva(1,PARTIDA[exp])};
+return{anima,toque,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1))};
 })();
