@@ -108,7 +108,11 @@ function curva(t,y0=200){const Y=m=>altura(m,y0);const z=t*3000,k=tr(z,[[0,0],[1
 let vez=0,visto="";
 const cena=(sel,d)=>{const e=$(sel);if(e)e.innerHTML=d};
 function para(){vez++;visto="";PIS=1;RESP=0}
-function roda(ms,f,fim){const v=++vez;PIS=1;RESP=0;if(calmo.matches){f(1);fim?.();return}const t0=performance.now();(function q(){if(v!==vez)return;const t=Math.min(1,(performance.now()-t0)/ms);f(t);if(t<1)requestAnimationFrame(q);else fim?.()})()}
+/* toque: a pessoa escolheu uma opção. O movimento é pequeno, dentro do cartão, e foi pedido: toca sempre, também na opção já
+   marcada e com reduzir movimento. Sem toque, reduzir movimento deixa só a pose final */
+let pedido=false;
+const toque=()=>{pedido=true;visto=""};
+function roda(ms,f,fim,sempre){const v=++vez;PIS=1;RESP=0;if(calmo.matches&&!sempre){f(1);fim?.();return}const t0=performance.now();(function q(){if(v!==vez)return;const t=Math.min(1,(performance.now()-t0)/ms);f(t);if(t<1)requestAnimationFrame(q);else fim?.()})()}
 /* parado, ele só respira e pisca de vez em quando */
 function vive(d){if(calmo.matches)return;const v=vez,espera=ms=>setTimeout(g,ms);
  function g(){if(v!==vez)return;if(document.hidden||window.poteInativo)return espera(2000);const t0=performance.now();
@@ -119,20 +123,21 @@ const escolhido="#tela .obc[aria-checked=true] .fig",daAbertura=t=>cena("#obcena
 function anima(){
  const q=S.q,st=q?.modo==="ob"&&!BLOQ&&!precisaConta()&&!window.poteInativo?passos()[q.i]:"";
  const chave=st==="obj"&&q.abre?"abre"+q.abre:st==="obj"||st==="exp"?st+q[st]:st==="time"?st+q.ong:st==="previ"?st:"";
+ const pediu=pedido;pedido=false;
  if(!chave)return visto?para():undefined;
  if(chave===visto)return;
  para();visto=chave;
  if(st==="obj"&&q.abre){if(q.abre===2)vive(()=>daAbertura(1));return}
- if(st==="time")return roda(1800,t=>cena("#obcausa",causa(q.ong,t)));
+ if(st==="time")return roda(1800,t=>cena("#obcausa",causa(q.ong,t)),undefined,pediu);
  if(st==="previ")return roda(DAN,t=>{cena("#obcurva",curva(t,PARTIDA[q.exp]));const k=sobeAno(t);$$("#tela [data-n]").forEach(b=>{b.textContent=(b.dataset.antes||"")+Math.round(b.dataset.n*k)+(b.dataset.depois||"")})});
- const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t)));if(p)roda(DUR[p],d,()=>vive(()=>d(1)))}
+ const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t)));if(p)roda(DUR[p],d,()=>vive(()=>d(1)),pediu)}
 /* a pessoa tocou no halter */
 let subindo=false;
 function levanta(fim){if(subindo)return;subindo=true;let bateu=false;const acaba=()=>{if(!subindo)return;subindo=false;clearTimeout(garante);fim()},garante=setTimeout(acaba,DAB+600);   // sem quadros de animação, segue assim mesmo
 
- roda(DAB,t=>{daAbertura(t);if(t*DAB>1740&&!bateu){bateu=true;vibrar(25)}},acaba)}
+ roda(DAB,t=>{daAbertura(t);if(t*DAB>1740&&!bateu){bateu=true;vibrar(25)}},acaba,true)}
 /* resposta do cadastro -> movimento */
 const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"},PARTIDA={nunca:200,volta:190,ini:180,exp:166};
 const causa=(ong,t)=>(CAUSA[ong]||CAUSA.patas)(t);
-return{anima,levanta,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1)),ano:exp=>curva(1,PARTIDA[exp])};
+return{anima,toque,levanta,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1)),ano:exp=>curva(1,PARTIDA[exp])};
 })();

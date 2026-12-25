@@ -1650,7 +1650,7 @@ const noPasso = (a, p, extra = "{}") => r(a, `S.contaIniciada = true; S.q = Obje
 test("Abertura · o halter leva à doação, Começar leva ao objetivo e Voltar traz de volta", () => {
   const a = abrirApp(), entrar = () => /data-v="entrar">Entrar</.test(a.no("header").innerHTML);
   assert.match(tela(a), /Levante o halter[^]*data-a="abreHalter"/); assert.ok(entrar()); assert.equal(r(a, "localStorage.getItem(KEY)"), null);
-  r(a, "calmo.matches = true"); a.clicar("abreHalter");
+  a.clicar("abreHalter"); a.avancar(4000);
   assert.match(tela(a), /Você treina,<br>a Pote doa[^]*data-a="abreOk">Começar</); textoLimpo(a, "abertura");
   a.clicar("abreOk"); assert.match(tela(a), /Seu objetivo/); assert.equal((tela(a).match(/class="obc"/g) || []).length, 4);
   a.clicar("qBack"); assert.match(tela(a), /Você treina/); assert.ok(entrar());
