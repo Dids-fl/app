@@ -1332,7 +1332,7 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (max-width:340px){.plt li,.plrod>p{letter-spacing:-.035em}}
 @media (max-width:389px){.pl2{display:none}}
 @media (max-width:374px){#tela .pllk{gap:0}.pllk .lk{letter-spacing:-.02em}}
-@media (max-height:700px){.plsub{display:none}#app:not(.grande) #tela:has(.segs)>.qtopo{margin-bottom:0}#app:not(.grande) .segs,#app:not(.grande) .qtopo+.segs,#app:not(.grande) .plb{margin-top:var(--e2)}#app:not(.grande) .plt li{line-height:1.4}#app:not(.grande) .plrod{padding-top:var(--e1)}}
+@media (max-height:700px){.plsub{display:none}#app:not(.grande) #tela:has(.segs)>.qtopo{margin-bottom:0}#app:not(.grande) .segs,#app:not(.grande) .qtopo+.segs,#app:not(.grande) .plb{margin-top:var(--e2)}#app:not(.grande) .plt li{padding:0;line-height:1.4}#app:not(.grande) .plcol{line-height:1.3}#app:not(.grande) .plrod{padding-top:var(--e1)}}
 @media (max-height:600px){#app:not(.grande) #tela:has(.segs) h1{font-size:var(--t-l) !important}#app:not(.grande) .plt li{padding:0;line-height:1.4}#app:not(.grande) .segs{margin-top:var(--e1);padding:0}#app:not(.grande) .plb{margin-top:var(--e1)}#app:not(.grande) .plrod{padding-top:0}#app:not(.grande) .qtopo+.segs{margin-top:0}#app:not(.grande) #tela:has(.segs)>.qtopo{margin-bottom:0}}
 /* cadastro: abertura, cartões com o porquinho, a causa */
 :root[data-tema=escuro] :is(.obcena,.obc){--ferro:#A1A1A8}
