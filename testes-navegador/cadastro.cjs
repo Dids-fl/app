@@ -75,8 +75,9 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   for (let i = 0; i < 20 && await p.evaluate(() => !!S.q); i++) {
     const h = await p.evaluate(() => document.querySelector("#tela h1").textContent);
     telas.push(h); await lado(h);
-    // todos os títulos do cadastro têm o mesmo tamanho e ficam em uma linha
-    assert.deepEqual(await p.evaluate(() => { const t = document.querySelector("#tela h1"), c = getComputedStyle(t), v = document.createRange(); v.selectNodeContents(t); return [c.fontSize, v.getBoundingClientRect().height < 40, t.scrollWidth <= t.clientWidth]; }), ["21px", true, true], `${nome}: o título de ${h} mudou de tamanho ou quebrou`);
+    // todos os títulos do cadastro têm o mesmo tamanho e cabem em uma linha. Mede com a Arial: a letra padrão muda de um computador para outro
+    assert.deepEqual(await p.evaluate(() => { const t = document.querySelector("#tela h1"), antes = t.getAttribute("style"), v = document.createRange(); t.style.setProperty("font-family", "Arial", "important"); t.style.whiteSpace = "nowrap"; v.selectNodeContents(t);
+      const r = [getComputedStyle(t).fontSize, v.getBoundingClientRect().width <= t.clientWidth]; antes === null ? t.removeAttribute("style") : t.setAttribute("style", antes); return r; }), ["21px", true], `${nome}: o título de ${h} mudou de tamanho ou não cabe em uma linha`);
     // nada vem marcado: Continuar sem escolher chacoalha as opções em vermelho e não sai da tela
     if (["Qual seu objetivo?", "Qual seu ponto de partida?", "Quem você ajuda"].includes(h)) {
       assert.equal(await p.locator('#tela [aria-checked="true"]').count(), 0, `${nome}: ${h} veio com opção marcada`); await p.locator("#tela .qrod .btn").first().click();
