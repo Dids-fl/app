@@ -69,6 +69,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 | `index.html` | A página: política de conteúdo e a lista dos arquivos, na ordem em que carregam. |
 | `estilo.css` | Todos os estilos, com os tokens no topo, em variáveis CSS. |
 | `js/base.js`, `js/estado.js`, `js/desenhos.js` | Datas e textos, o que fica guardado e os desenhos em SVG. |
+| `js/porquinho.js` | O porquinho do cadastro: poses e movimentos. |
 | `js/telas.js`, `js/academia.js`, `js/percurso.js`, `js/fim.js`, `js/exercicio.js`, `js/treinos.js`, `js/semana.js` | Início e treinos: academia, corrida com mapa, fim de treino, exercícios, meus treinos e semana. |
 | `js/progresso.js`, `js/perfil.js`, `js/calorias.js`, `js/cadastro.js` | Progresso, Perfil com Impacto e gráficos de evolução, Calorias, e o cadastro com os planos. |
 | `js/desenhar.js`, `js/acoes.js`, `js/inicio.js` | Monta a tela, responde aos toques (`AC`) e liga tudo. |
