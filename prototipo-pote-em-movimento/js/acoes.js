@@ -1435,7 +1435,9 @@ const AC = {
   nomeAbre() { abrir("Seu nome", `<label class="rot mt" for="nomeT">Como podemos te chamar?</label><input id="nomeT" class="campo" maxlength="40" autocomplete="given-name" value="${esc(S.nome || "")}"><button class="btn" data-a="nomeOk">Salvar</button>${FECHAR}`); },
   nomeOk() { S.nome = String(dlg.querySelector("#nomeT")?.value || "").trim().slice(0, 40); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
   /* questionário */
-  qOp(d) { const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
+  abreHalter(d, e, b) { b?.classList?.add("vai"); PORQ.levanta(() => { if (!naAbertura()) return; S.q.abre = 2; desenhar(true); }); },
+  abreOk() { S.q.abre = 0; desenhar(true); },
+  qOp(d) { vibrar(12); const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
   qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
     if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
@@ -1460,7 +1462,8 @@ const AC = {
       delete q.voltarResumo;
       return voltarPassoQ(passoResumo());
     } else if (q.i) return voltarPassoQ(q.i - 1);
-    else if (q.modo !== "ob") { S.q = null; S.tela = "perfil"; encerrarHistoricoQ(); }
+    else if (q.modo === "ob") q.abre = 2;
+    else { S.q = null; S.tela = "perfil"; encerrarHistoricoQ(); }
     desenhar(true);
   },
   qNext() {
@@ -1474,7 +1477,7 @@ const AC = {
       const vai = T.qFalta || T.qErro?.[0];
       if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
         alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
-      if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
+      if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i, abre: 0 }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }
     if (q.i >= passos().length - 1) { concluirQ(); encerrarHistoricoQ(); return desenhar(true); }

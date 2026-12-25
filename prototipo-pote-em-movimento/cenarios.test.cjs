@@ -1182,7 +1182,7 @@ test("A3 P3-17, 20 e 21 · pausa no teste, exportação legível e exclusão", (
 const ateConta = a => { r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { idade: "maior", disp: [0, 2, 4] }, { i: passos().indexOf("conta") }); S.q.semana = semSugere(S.q, S.q.disp); desenhar(true)`); };
 test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com quatro métodos e saída", () => {
   const a = abrirApp();
-  assert.match(tela(a), /<h1 tabindex="-1">Seu objetivo</);
+  assert.match(tela(a), /<h1 tabindex="-1">Levante o halter</);
   assert.match(a.no("header").innerHTML, /data-a="contaModo" data-v="entrar">Entrar</);
   a.clicar("contaModo", { v: "entrar" });
   assert.match(tela(a), />Entre na sua conta<\/h1>/);
@@ -1190,7 +1190,7 @@ test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com qua
   a.clicar("contaMetodo", { v: "email" });
   assert.match(modal(a), /Abrir conta de exemplo/);
   a.clicar("fechar"); a.clicar("contaModo", { v: "criar" });
-  assert.match(tela(a), /Seu objetivo/, "voltar leva de novo ao começo");
+  assert.match(tela(a), /Levante o halter/, "voltar leva de novo ao começo");
   ateConta(a);
   assert.match(tela(a), /Crie sua conta/); assert.match(tela(a), /data-a="qNext">Agora não</);
   for (const [v, nome] of [["apple", "Apple"], ["google", "Google"], ["email", "e-mail"], ["telefone", "telefone"]]) {
@@ -1223,12 +1223,12 @@ test("Conta excluída · a tela de acesso continua visível ao reler os dados ap
   const a = novo();
   r(a, "salvar()");
   await r(a, "AC.excluiOk()");
-  assert.match(tela(a), /Seu objetivo/);
+  assert.match(tela(a), /Levante o halter/);
   assert.equal(r(a, "localStorage.getItem(KEY)"), null);
 
   r(a, "ler(); desenhar(true)");
   assert.equal(r(a, "S.ob"), false);
-  assert.match(tela(a), /Seu objetivo/);
+  assert.match(tela(a), /Levante o halter/);
   a.clicar("contaModo", { v: "entrar" });
   assert.match(tela(a), />Entre na sua conta<\/h1>/);
 });
@@ -1647,8 +1647,22 @@ test("Dias por mês · o começo avisa que vale por um mês; manter os dias fica
 
 /* ---------- 22/12/2026: cadastro novo, planos, avisos de cobrança e fim de treino ---------- */
 const noPasso = (a, p, extra = "{}") => r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { nome: "Ana Paula" }, ${extra}, { i: passos().indexOf("${p}") }); desenhar(true)`);
+test("Abertura · o halter leva à doação, Começar leva ao objetivo e Voltar traz de volta", () => {
+  const a = abrirApp(), entrar = () => /data-v="entrar">Entrar</.test(a.no("header").innerHTML);
+  assert.match(tela(a), /Levante o halter[^]*data-a="abreHalter"/); assert.ok(entrar()); assert.equal(r(a, "localStorage.getItem(KEY)"), null);
+  r(a, "calmo.matches = true"); a.clicar("abreHalter");
+  assert.match(tela(a), /Você treina,<br>a Pote doa[^]*data-a="abreOk">Começar</); textoLimpo(a, "abertura");
+  a.clicar("abreOk"); assert.match(tela(a), /Seu objetivo/); assert.equal((tela(a).match(/class="obc"/g) || []).length, 4);
+  a.clicar("qBack"); assert.match(tela(a), /Você treina/); assert.ok(entrar());
+  a.clicar("abreOk"); a.clicar("qOp", { v: "correr" }); a.clicar("qNext"); assert.match(tela(a), /Sobre você/);
+});
+test("Cadastro · os desenhos saem inteiros em qualquer instante e o Refazer segue com a lista", () => {
+  const a = abrirApp(); a.clicar("abreOk");
+  assert.doesNotMatch(r(a, `[...OPS.obj[2], ...OPS.exp[2]].map(([v]) => PORQ.pose(v)).join("") + Object.keys(ONGS).map(k => PORQ.causa(k) + PORQ.vidro(k)).join("") + ["nunca", "volta", "ini", "exp"].map(PORQ.ano).join("") + [0, .13, .3, .5, .66, .7, 1].map(PORQ.abertura).join("")`), /NaN|undefined|Infinity|<text/);
+  const b = novo(); b.clicar("refazer"); assert.match(tela(b), /class="op"/); assert.doesNotMatch(tela(b), /class="obc"/);
+});
 test("Plano · barra a partir de 20% e nada guardado antes de a pessoa dizer que é adulta", () => {
-  const a = abrirApp();
+  const a = abrirApp(); a.clicar("abreOk");
   assert.match(tela(a), /Seu objetivo/);
   assert.match(tela(a), /aria-valuenow="20"/);
   a.clicar("qOp", { v: "forca" });

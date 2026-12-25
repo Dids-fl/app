@@ -60,6 +60,11 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     "Seu ponto de partida": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
   };
   await p.goto(ENDERECO);
+  // a abertura: Entrar à vista, tocar no halter leva à frase da doação, sem rolar em nenhum aparelho
+  assert.equal(await p.evaluate(() => document.querySelector("#tela h1").textContent), "Levante o halter", nome); assert.ok(await p.locator("header button").isVisible(), `${nome}: sem Entrar na abertura`);
+  await p.click('[data-a="abreHalter"]'); await p.locator('[data-a="abreOk"]').waitFor(); await lado("abertura");
+  assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: a abertura rola sem precisar`);
+  await p.click('[data-a="abreOk"]');
   for (let i = 0; i < 20 && await p.evaluate(() => !!S.q); i++) {
     const h = await p.evaluate(() => document.querySelector("#tela h1").textContent);
     telas.push(h); await lado(h);

@@ -149,8 +149,8 @@ function desenhar(topo) {
   const semTopo = !qz && (S.tela !== "perfil" || !!T.ps);   // logo, ONG e dia simulado só no Perfil
   $("#app").classList.toggle("sem-topo", semTopo);
   $("#app").classList.toggle("em-conta", conta);
-  /* no meio do plano, só a pergunta: logo e aviso de protótipo ficam na primeira tela */
-  const meio = !!qz && !conta && S.q && (S.q.modo !== "ob" || S.q.i > 0) && !modoDemo;
+  /* no meio do plano, só a pergunta: logo e aviso de protótipo ficam na abertura */
+  const meio = !!qz && !conta && S.q && !naAbertura() && !modoDemo;
   $("#app").classList.toggle("sem-topo", semTopo || meio);
   $("#cenario").innerHTML = LOJA || semTopo || conta || meio ? "" : faixa;
   const mes = !qz && precisaDiasMes();
@@ -174,7 +174,7 @@ function desenhar(topo) {
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false;
-  acadDepois(); animar(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  acadDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
   if (!qz && !mes && !fim && S.tela === "inicio" && !dlg.open) avisaPerdas();
 }
 /* faixa de sem internet, nas telas todas */

@@ -83,8 +83,9 @@ function duvidasHtml(x) {
 function novoQ(modo) {
   const metas = modo === "prox" ? S.prox : zero().prox;
   const ant = modo === "prox";
+  /* abre: 1 mostra a abertura com o halter, 2 depois de levantar, 0 já na primeira pergunta */
   /* tudo o que tem alternativas já vem com uma sugestão marcada, menos os dados da própria pessoa */
-  return { modo, i: 0, obj: ant ? S.obj || null : "saude", exp: ant ? S.exp || null : "ini", g: metas.g, r: metas.r, x: { ...metas.x },
+  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : "saude", exp: ant ? S.exp || null : "ini", g: metas.g, r: metas.r, x: { ...metas.x },
     ong: S.ong || "patas", nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 6, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
@@ -301,13 +302,25 @@ function contaTela() {
 /* no cadastro, a barra já começa em 20%; no Refazer, segue contando os passos */
 const qPct = () => { const n = passos().length; return S.q.modo === "ob" ? Math.round(20 + 80 * S.q.i / (n - 1)) : Math.round((S.q.i + 1) / n * 100); };
 const qTopo = () => { const q = S.q, p = qPct();
-  return `<div class="qtopo">${q.i || q.modo !== "ob" ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>${q.modo === "ob" ? "" : `<span class="s p2 n">${q.i + 1} de ${passos().length}</span>`}</div>`; };
+  return `<div class="qtopo">${q.i || q.modo !== "ob" || !q.abre ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>${q.modo === "ob" ? "" : `<span class="s p2 n">${q.i + 1} de ${passos().length}</span>`}</div>`; };
+/* a abertura: a pessoa toca no halter, o porquinho levanta a barra e a moeda cai no pote */
+const naAbertura = () => S.q?.modo === "ob" && !S.q.i && !!S.q.abre && !BLOQ;
+function aberturaTela() {
+  const deu = S.q.abre === 2;
+  return `<div class="obabre${deu ? " deu" : ""}"><h1 tabindex="-1">${deu ? "Você treina,<br>a Pote doa" : "Levante o halter"}</h1><p class="p2 mt">${deu ? "Cada treino aumenta a doação para a ONG que você escolher." : "E veja o que acontece no pote."}</p>
+    <div class="obcena" id="obcena">${PORQ.abertura(deu ? 1 : 0)}</div></div>
+    <div class="qrod fixa">${deu ? '<button class="btn" data-a="abreOk">Começar</button>' : `<button class="btn obhal" data-a="abreHalter" aria-label="Levantar o halter"><svg viewBox="0 0 88 31" aria-hidden="true">${halter(0, 0)}</svg></button>`}</div>`;
+}
+/* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
+const obCartoes = (op, atual) => `<div class="obcs" role="radiogroup">${op.map(([v, l], i) => `<button class="obc" ${attrsRadio(atual === v, i === 0 && !op.some(([k]) => k === atual))} data-a="qOp" data-v="${v}"><span class="fig">${PORQ.pose(v)}</span><span class="nm">${l.replace(/ (\d) ano$/, " $1&nbsp;ano")}</span></button>`).join("")}</div>`;
 function questionario() {
   const q = S.q, ps = passos(), st = ps[q.i];
   const topo = qTopo();
   const fixa = st === "pronto" ? "" : st === "nome" ? " fixa sempre" : " fixa";   // com dois botões, o rodapé rola junto em telas baixas
   const rod = (txt, dis, antes) => `<div class="qrod${fixa}">${antes || ""}<button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
+  if (naAbertura()) return aberturaTela();
+  if (OPS[st] && q.modo === "ob") return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][2], q[st])}${rod("", !q[st])}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>
     <div class="qdados"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"${T.qFalta === "qnome" ? ' aria-invalid="true"' : ""} value="${esc(q.nome || "")}"></div>
@@ -323,10 +336,11 @@ function questionario() {
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
     ${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
     ${rod("", !!e, `<p class="qtotal" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
-  if (st === "time") return `${topo}<div class="ongp"><h1 tabindex="-1">Quem você ajuda</h1><p class="p2 mt">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
-    <svg viewBox="256 22 76 106" aria-hidden="true">${potinho(18).replace(/<text[^]*<\/text>/, "").replace('<g fill="var(--calor)">', '<g fill="var(--calor)" transform="translate(0 6)">')}<circle class="mq" cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6"/></svg></div>
-    <div class="mt juntas">${radios("qOng", Object.keys(ONGS).map(k => [k, ONGS[k].nome, ONGS[k].causa]), q.ong)}</div>
-    ${q.ong ? `<button class="lk mt" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
+  if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1>
+    <div class="obcausa"><svg id="obcausa" viewBox="0 0 160 128" aria-hidden="true">${PORQ.causa(q.ong)}</svg>${PORQ.vidro(q.ong)}</div>
+    <div class="obongs" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${ONGS[k].causa}</span></button>`).join("")}</div>
+    <p class="p2 obregra">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
+    ${q.ong ? `<button class="lk" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
     ${rod("", !q.ong)}`;
   if (st === "rec") { const r = recomenda(q), pl = PLANOS[S.troca?.plano || S.plano];
     const ag = [r.g].filter(Boolean).flatMap(n => progTreinos(n).filter(t => !trsDe(PROGS[n][0]).some(x => x.nome === t)));
@@ -376,26 +390,14 @@ function entradaQ(q) {
   return { e, tot, n: metasEntrada(m, e).reduce((a, b) => a + b, 0) };
 }
 /* ---------- cadastro: daqui a um ano. São estimativas gerais por objetivo, sem prometer peso nem resultado ---------- */
-const PREV = {
-  forca: ["Mais força", ["Os movimentos ficam firmes", "As primeiras cargas sobem", "A força aparece no dia a dia", "Você levanta mais do que hoje"]],
-  gordura: ["Corpo mais ativo", ["A rotina começa a pegar", "Mais fôlego nos treinos", "Treino e comida andam juntos", "Hábito firme, mais fácil de manter"]],
-  saude: ["Mais disposição", ["A rotina começa a pegar", "Escadas cansam menos", "Mais energia no dia a dia", "Treinar já faz parte da vida"]],
-  correr: ["Mais fôlego", ["Correr e caminhar sem parar", "Perto dos 5 km", "Os 5 km ficam mais leves", "Pronto para tentar os 10 km"]]
-};
+const PREV = { forca: "Mais força", gordura: "Corpo mais ativo", saude: "Mais disposição", correr: "Mais fôlego" };
 function previsaoTela() {
-  const q = S.q, n = qTot(q), [tit, M] = PREV[q.obj] || PREV.saude, ano = +DATA_TREINO_ISO.slice(0, 4) + 1, pl = PLANOS[q.plano];
-  const horas = Math.round(((n - q.r) * 45 + q.r * 30) * 52 / 60), y0 = { nunca: 128, volta: 114, ini: 104, exp: 90 }[q.exp] || 104, yF = 34, meses = [1, 3, 6, 12];
-  const X = m => 18 + m / 12 * 296, Y = m => y0 - (y0 - yF) * (1 - Math.exp(-m / 4.2)) / (1 - Math.exp(-12 / 4.2));
-  const pts = Array.from({ length: 25 }, (_, i) => `${X(i / 2).toFixed(1)} ${Y(i / 2).toFixed(1)}`).join("L");
-  const jaCorre = q.obj === "correr" && q.exp === "exp" ? ["O ritmo fica mais constante", "Os 5 km ficam mais leves", "Mais fôlego nas subidas", "Seu melhor ano de corrida"] : M;
-  return `<h1 tabindex="-1">Daqui a um ano</h1><p class="p2 mt">${comNome(`${MES_N} de ${ano}`)}, cumprindo ${n} ${n === 1 ? "treino" : "treinos"} por semana.</p>
+  const q = S.q, n = qTot(q), tit = PREV[q.obj] || PREV.saude, ano = +DATA_TREINO_ISO.slice(0, 4) + 1, horas = Math.round(((n - q.r) * 45 + q.r * 30) * 52 / 60);
+  const num = (v, tx, antes = "", depois = "") => `<div><b data-n="${v}" data-antes="${antes}" data-depois="${depois}"${antes ? ' class="din"' : ""}>${antes}${v}${depois}</b><span>${tx}</span></div>`;
+  return `<h1 tabindex="-1">Daqui a um ano</h1><p class="p2 mt">${comNome(`${MES_N} de ${ano}`)}, com ${n} ${n === 1 ? "treino" : "treinos"} por semana.</p>
     <figure class="prev"><figcaption><b>${tit}</b><span class="s p2">Curva ilustrativa</span></figcaption>
-      <svg viewBox="0 0 332 168" role="img" aria-label="${tit}: sobe mais rápido nos primeiros meses e segue subindo até um ano">
-        <path d="M18 ${y0}H314" stroke="var(--bfun)" stroke-width="1.5" stroke-dasharray="4 5" fill="none"/><path d="M${pts}L314 146L18 146Z" fill="var(--dado)" opacity=".16"/>
-        <path class="prevl" d="M${pts}" pathLength="100" fill="none" stroke="var(--dado)" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="18" cy="${y0}" r="5" fill="var(--bfun)"/>${meses.map(m => `<circle cx="${X(m).toFixed(1)}" cy="${Y(m).toFixed(1)}" r="${m === 12 ? 9 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2.5"/>`).join("")}
-        <g font-size="12" fill="var(--txt2)" text-anchor="middle"><text x="20" y="163">Hoje</text><text x="${X(3)}" y="163">3 meses</text><text x="${X(6)}" y="163">6 meses</text><text x="304" y="163">1 ano</text></g></svg></figure>
-    <div class="stats prevn"><div><b>${n * 52}</b><small>treinos</small></div><div><b>${horas} h</b><small>em movimento</small></div><div><b class="din">${brl(pl.pote * 12).replace(",00", "")}</b><small>até, para a ONG</small></div></div>
-    <ol class="linhat mt2">${jaCorre.map((t, i) => `<li${i === 3 ? ' class="fim"' : ""}>${i === 3 ? I.estrela : I.check}<span><b>${["1 mês", "3 meses", "6 meses", "1 ano"][i]}</b> ${t}</span></li>`).join("")}</ol>
-    <p class="s p2 mt2">Estimativa feita com as suas respostas. Cada corpo reage de um jeito: não é promessa nem orientação de saúde. O valor é o teto do ${pl.nome}, pago pela Pote depois do teste grátis.</p>`;
+      <svg viewBox="0 18 332 206" role="img" aria-label="${tit}: sobe mais rápido nos primeiros meses e segue subindo até um ano"><g id="obcurva">${PORQ.ano(q.exp)}</g></svg>
+      <div class="prevx"><span>Hoje</span><span>6 meses</span><span>1 ano</span></div></figure>
+    <div class="prevn">${num(n * 52, "treinos")}${num(horas, "em movimento", "", " h")}${num(PLANOS[q.plano].pote * 12, "até, para a ONG", "R$ ")}</div>
+    <p class="p2 obregra">É uma estimativa, não é promessa nem orientação de saúde. A doação é paga pela Pote depois do teste grátis, até o teto do plano.</p>`;
 }
