@@ -93,17 +93,25 @@ const AC = {
   pularVolta() { S.pulHoje = []; desenhar(); dizer("Atividades de hoje de volta"); },
   semIr(d) { S.tela = "treino"; S.sub.treino = d.v; desenhar(true); },
   /* o treino sugerido da conta nova: salva e, se hoje é dia combinado, já começa */
-  primeiro() {
-    if (treinoAtivo() || !semTreinos()) return;
-    const hoje = !!hojeK(), t = salvaSugerido();
-    if (hoje) return AC.tComeca({ v: t.id });
-    desenhar(true); toast(`${t.nome} está em Meus treinos`);
+  tutAbre() { S.tut = { l: faltaTreino(), i: 0, esc: {} }; desenhar(true); },
+  tutOp(d) { S.tut.esc[S.tut.l[S.tut.i]] = d.v; T.tutFalta = false; vibrar(12); desenhar(); },
+  tutVolta() { S.tut.i = Math.max(0, S.tut.i - 1); T.tutFalta = false; desenhar(true); },
+  tutPula() { delete S.tut.esc[S.tut.l[S.tut.i]]; AC.tutSegue({ pula: true }); },
+  tutSegue(d) {
+    const t = S.tut, k = t.l[t.i];
+    if (!d?.pula && !t.esc[k]) { T.tutFalta = true; desenhar(); const el = $("#tutops"); $("#tutops button")?.focus({ preventScroll: true }); treme(el); dizer("Escolha uma opção"); return; }
+    T.tutFalta = false;
+    if (++t.i < t.l.length) return desenhar(true);
+    S.tut = null; trGarante();
+    t.l.forEach(k => { if (t.esc[k]) tutAplica(k, t.esc[k]); });
+    desenhar(true);
+    if (Object.keys(t.esc).length) toast(faltaTreino().length ? "Escolhas guardadas" : "Tudo pronto para treinar");
   },
   hojeIr(d) {
     const k = d.v;
     T.trAuto = true;
     const treino = !treinoAtivo() && trDoDia(k, HOJE_D);
-    if (treino) return AC.tComeca({ v: treino.id });
+    if (treino) return treino.id === "livre-bike" ? AC.livreIni({ v: k }) : AC.tComeca({ v: treino.id });
     S.tela = "treino";
     S.sub.treino = k;
     desenhar(true);
@@ -432,8 +440,8 @@ const AC = {
   },
   /* corrida */
   tipoRun(d) { S.tipoRun = d.v; desenhar(); },
-  bikeModo(d) { T.bikeModo = d.v; desenhar(); },
-  livreIni(d) { if (treinoAtivo() || !LIVRES[d.v]) return; const parada = d.v === "bike" && T.bikeModo === "indoor"; AC.tComeca({ v: "livre-" + d.v }); if (parada) AC.runModo({ v: "indoor" }); },
+  bikeModo(d) { S.bikeModo = d.v; desenhar(); },
+  livreIni(d) { if (treinoAtivo() || !LIVRES[d.v]) return; const parada = d.v === "bike" && S.bikeModo === "indoor"; AC.tComeca({ v: "livre-" + d.v }); if (parada) AC.runModo({ v: "indoor" }); },
   livreTodas(d) { AC.irHist(); AC.histK({ v: d.v }); },
   aulaIni() { if (S.wk || S.run) return; S.wk = { k: "funcional", aula: true, ong: S.ong, nome: "Aula de funcional", lista: [], ini: Date.now(), mais: 0, ab: 0, at: -1, er: "", ser: [] }; S.rest = null; S.tela = "treino"; S.sub.treino = "funcional"; desenhar(true); dizer("Aula começou"); },
   runIni(treino) { const k = cK(); S.run = { k, pk: treino.pk, ong: S.ong, nome: treino.nome, lista: copia(treino.l), etapa: 0, etIni: 0, st: "gravando", t: 0, anc: Date.now() + 3000, cont: true, vel: 1, vale: !cFeita(k), extra: cFeita(k), ...(calFixo() || CARDIO[k].tempo ? {} : { gps: novoGps() }) }; kmAntes = 0; gpsSt = "procura"; gpsAcerta(); desenhar(true); dizer("Começa em 3 segundos"); },

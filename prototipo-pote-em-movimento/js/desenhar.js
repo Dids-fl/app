@@ -154,13 +154,13 @@ function desenhar(topo) {
   $("#app").classList.toggle("sem-topo", semTopo || meio);
   $("#cenario").innerHTML = LOJA || semTopo || conta || meio ? "" : faixa;
   const mes = !qz && precisaDiasMes();
-  const fim = !qz && !mes && fimAtivo();
-  m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : fim ? fimTela() : V[S.tela]();
+  const fim = !qz && !mes && fimAtivo(), tut = !qz && !mes && !fim && tutAtivo();
+  m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : fim ? fimTela() : tut ? tutTela() : V[S.tela]();
   if (observaGraficosEvolucao) {
     observaGraficosEvolucao.disconnect();
     m.querySelectorAll("svg.evol-graf").forEach(g => observaGraficosEvolucao.observe(g));
   }
-  const nv = $("nav"); nv.hidden = !!qz || mes || fim;
+  const nv = $("nav"); nv.hidden = !!qz || mes || fim || tut;
   nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${abaDe(k) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   if (NATIVO_ABAS && !window.poteInativo) {
     avisaApp({ tipo: "barra", vis: !nv.hidden });
@@ -175,7 +175,7 @@ function desenhar(topo) {
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false;
   acadDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
-  if (!qz && !mes && !fim && S.tela === "inicio" && !dlg.open) avisaPerdas();
+  if (!qz && !mes && !fim && !tut && S.tela === "inicio" && !dlg.open) avisaPerdas();
 }
 /* faixa de sem internet, nas telas todas */
 const semNet = () => { const el = $("#semnet"); if (el) el.hidden = navigator.onLine !== false; };

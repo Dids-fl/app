@@ -566,6 +566,7 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(S.disp)")), [0, 2, 5]);
   assert.equal(r(a, "Object.values(semPlano()).flat().length"), 3);
   assert.equal(r(a, "[1, 3, 4, 6].every(d => !semPlano()[d].length)"), true);
+  assert.match(tela(a), /id="tutops"/); while (r(a, "!!S.tut")) a.clicar("tutPula");
   assert.match(tela(a), /Escolha seu primeiro treino/);
   regras(a); textoLimpo(a);
 });
@@ -1032,7 +1033,7 @@ test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mos
   r(a, "montaSemana(S.q)");
   r(a, "concluirQ(); desenhar(true)");
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify([0,1,2,3,4].map(d => trDoDia('academia', d) || null))")), [null, null, null, null, null]);
-  assert.match(tela(a), /data-a="primeiro">Começar</);
+  a.clicar("tutPula"); assert.match(tela(a), /data-a="tutAbre">Escolher treino</);
   a.clicar("expOpen", { v: "academia" });
   assert.equal(r(a, "S.tela"), "explorar");
   a.clicar("hojeIr", { v: "academia" });

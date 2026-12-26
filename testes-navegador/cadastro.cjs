@@ -96,11 +96,16 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   }
   if (app) assert.deepEqual(await p.evaluate(() => window.roletas), [], `${nome}: sobrou roleta do celular na tela`);
   assert.deepEqual(await p.evaluate(() => [S.ob, S.nome, S.tela]), [true, "Ana", "inicio"], `${nome}: parou em ${telas.at(-1)}`);
+  // o tutorial da primeira entrada: um treino para cada atividade; sem escolher, avisa
+  for (let i = 0; i < 9 && await p.evaluate(() => !!S.tut); i++) {
+    const h = await p.evaluate(() => document.querySelector("#tela h1").textContent), falta = () => p.evaluate(() => S.tut?.i); await lado(`tutorial de ${h}`);
+    await p.click('[data-a="tutSegue"]'); assert.equal(await falta(), i, `${nome}: ${h} seguiu sem escolha`);
+    await p.locator("#tela .op").first().click(); await p.click('[data-a="tutSegue"]'); await p.waitForFunction(i => S.tut?.i !== i, i);
+  }
+  assert.deepEqual(await p.evaluate(() => [S.tut, faltaTreino().length, S.treinos.length > 0, document.querySelector(".comeco").children.length]), [null, 0, true, 3], `${nome}: o tutorial não deixou os treinos prontos`);
   for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
   await p.reload();
   assert.deepEqual(await p.evaluate(() => [S.nome, S.corpo.altura, calMeta() > 1000]), ["Ana", 168, true], `${nome}: o plano não ficou guardado`);
-  await p.locator('#tela .btn[data-a="primeiro"]').click();
-  assert.deepEqual(await p.evaluate(() => [S.treinos.length, hojeFila().length ? !!S.wk : !S.wk]), [2, true], `${nome}: o treino sugerido não ficou pronto`);
   assert.deepEqual(erros, [], nome);
   await contexto.close();
   console.log("ok", nome, `(${telas.length} telas)`);

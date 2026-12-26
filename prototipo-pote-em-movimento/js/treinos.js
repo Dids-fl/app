@@ -424,7 +424,7 @@ function livreLinha(h, k) {
   return `<li>${tem ? `<button class="slin tlin" data-a="verRota" data-v="${id}" aria-label="Ver no mapa: ${tit}, ${sub}">${dentro}${I.seta}</button>` : `<div class="slin tlin">${dentro}</div>`}</li>`;
 }
 function livreTela(k) {
-  const pk = k === "corrida" ? S.tipoRun : k, modo = T.bikeModo || "rua", ult = livreHist(k), aqui = ondeEstou();
+  const pk = k === "corrida" ? S.tipoRun : k, modo = S.bikeModo || "rua", ult = livreHist(k), aqui = ondeEstou();
   const ops = k === "corrida" ? [["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => [v, l, "tipoRun", S.tipoRun === v]) : MODOS_C.bike.map(([v, l]) => [v, l, "bikeModo", modo === v]);
   const gps = k === "corrida" || modo === "rua", C = k === "bike" && !gps ? { tempo: true, min: 1200 } : CARDIO[k];
   return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1></div>
