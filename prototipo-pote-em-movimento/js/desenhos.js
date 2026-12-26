@@ -356,6 +356,8 @@ function semanaLista() {
   if (ativMeta("academia")) ls.push(["academia", I.treino, "Academia", gymSem(), ativMeta("academia"), T.novoG, "feita"]);
   if (ativMeta("corrida")) ls.push(["corrida", TENIS, "Corrida / caminhada", runSem(), ativMeta("corrida"), T.novoR, "feita"]);
   MODS.filter(m => ativMeta(m.k) > 0).forEach(m => ls.push([m.k, ic(m.d), m.n, modSem(m), ativMeta(m.k), nm && nm.k === m.k ? nm.i : undefined, ["pilates", "funcional"].includes(m.k) ? "feito" : "feita"]));
+  /* entrou no fim da semana, sem dia combinado até domingo */
+  if (!ls.length) return '<p class="p2 mt">A meta da semana começa na segunda-feira.</p>';
   return `<ul class="slista">${ls.map(([k, ico, n, f, t, novo, g]) => { const ok = t && f >= t;
     const rot = `${n}: ${f} de ${t} nesta semana${at === k ? ", em andamento" : ok ? `. ${n} da semana ${g}` : ""}. Abrir`;
     return `<li><button class="slin${k === hj ? " hoje" : ""}" data-a="semIr" data-v="${k}" aria-label="${rot}">${ico}<span class="nm">${n}</span><span class="pts" aria-hidden="true">${Array.from({ length: t }, (_, i) => `<u class="${i < f ? "f" : ""}${i === novo ? " novo" : ""}"></u>`).join("")}</span><b class="vn" aria-hidden="true">${f}<small>/${t}</small></b>${ok ? I.certo.replace("<svg", '<svg class="ok"') : I.seta}</button></li>`; }).join("")}</ul>`;

@@ -185,12 +185,12 @@ function falaPosTreino() {
 }
 /* quem ainda não fez nenhum treino vê o que já ficou pronto e o que falta; depois do primeiro, os cartões de relance */
 const novato = () => !S.contaExemplo && !historico().length;
-const comecoPassos = () => [["Objetivo definido", true], ["Semana montada", true], ["Escolha seu primeiro treino", !faltaTreino().length]];
+const comecoPassos = () => [["Objetivo definido", true], ["Semana montada", true], ["Escolha seu primeiro treino", !primeiroFalta()]];
 function comecoHtml() {
   const L = comecoPassos(), n = L.filter(x => x[1]).length, ja = L.findIndex(x => !x[1]);
   return `<p class="s p2"><b>${n} de ${L.length}</b> prontos para começar</p><div class="comeco" aria-hidden="true">${L.map(x => `<i${x[1] ? ' class="f"' : ""}></i>`).join("")}</div>
     <ol class="comecol">${L.map(([t, ok], i) => `<li class="${ok ? "ok" : i === ja ? "ja" : ""}">${ok ? I.certo : I.vazio}<span>${t}<span class="sr">${ok ? ": feito" : ": falta"}</span></span></li>`).join("")}</ol>
-    ${n < L.length ? `<button class="btn${semTreinos() ? "" : " b2"}" data-a="tutAbre">Escolher treino</button>` : ""}`;
+    ${n < L.length ? `<button class="btn${semTreinos() ? "" : " b2"}" data-a="primeiro">Escolher treino</button>` : ""}`;
 }
 /* anel em partes: cada parte feita aproxima o círculo de fechar */
 function anelPartes(feitas, total) {
@@ -214,40 +214,8 @@ const vazioHtml = (t, tx, bt = "") => `<div class="vaz"><svg viewBox="-24 -6 158
 const BT_TREINAR = '<button class="btn" data-a="ir" data-v="treino">Escolher um treino</button>';
 /* conta nova: ainda não há treino, então o Início convida a escolher o primeiro */
 const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.length && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };
-/* atividades combinadas que ainda não têm treino. Corrida, caminhada e bicicleta não precisam: é só tocar em Iniciar */
-const faltaTreino = () => ativsK().filter(k => !LIVRES[k] && !trsAtiv(k).length);
-/* ---------- tutorial da primeira entrada: um treino para cada atividade do cadastro ----------
-   S.tut = { l: atividades, i: posição, esc: { atividade: escolha } }. Nada entra em Meus treinos antes do fim */
-const tutAtivo = () => !!(S.ob && S.tut && S.tela === "inicio" && S.tut.l[S.tut.i] && !treinoAtivo());
-function tutOps(k) {
-  if (k === "corrida") return [["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([id, nome]) => ({ id, nome }));
-  if (k === "bike") return MODOS_C.bike.map(([id, nome]) => ({ id, nome }));
-  const prontos = expOps(k).filter(r => temPro() || !recInter(r));
-  if (k !== "academia") return prontos.map((r, i) => ({ id: r.id, nome: r.nome, rec: r, sub: tResumo(r.pk, r.l), itens: tNomes(r.pk, r.l), top: !i }));
-  /* na academia, os programas que cabem na meta; o indicado pelas respostas vem primeiro */
-  const g = metasAtuais().g || 1, ind = recomenda({ g, r: 0, exp: S.exp, obj: S.obj, plano: temPro() ? S.plano : "basico" }).g;
-  const progs = Object.keys(PROGS).filter(n => PROGS[n][0] === k && (n === ind || temPro() && progTreinos(n).length <= Math.max(2, g))).sort((a, b) => (b === ind) - (a === ind));
-  return progs.map(n => ({ id: "prog:" + n, nome: n, prog: n, sub: `${progTreinos(n).length} treinos que se alternam`, itens: progTreinos(n).join(" · "), top: n === ind }))
-    .concat(iniciante(S.exp) || !temPro() ? prontos.filter(r => r.rec && !recInter(r)).map(r => ({ id: r.id, nome: r.nome, rec: r, sub: tResumo(r.pk, r.l), itens: tNomes(r.pk, r.l) })) : []);
-}
-const TUT_TX = { corrida: "Você vai correr ou caminhar? Não precisa montar treino: é só tocar em Iniciar.", bike: "Onde você pedala? Não precisa montar treino: é só tocar em Iniciar." };
-function tutTela() {
-  const { l, i, esc: E } = S.tut, k = l[i], ops = tutOps(k), p = Math.round((i + 1) / l.length * 100);
-  return `<div class="qtopo">${i ? `<button data-a="tutVolta" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Escolha dos treinos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>${l.length > 1 ? `<span class="s p2 n">${i + 1} de ${l.length}</span>` : ""}</div>
-    <h1 class="tuth" tabindex="-1">${ativIco(k)}${ativNome(k)}</h1><p class="p2 mt">${TUT_TX[k] || "Escolha o treino para começar. Dá para trocar quando quiser."}</p>
-    <div class="tutops${T.tutFalta ? " falta" : ""}" id="tutops" role="radiogroup" aria-label="Opções de ${ativNome(k)}">${ops.map((o, j) => `<button class="op" ${attrsRadio(E[k] === o.id, !E[k] && !j)} data-a="tutOp" data-v="${esc(o.id)}"><span class="tx">${o.top && ops.length > 1 ? "<em>Recomendado</em>" : ""}<b>${esc(o.nome)}</b>${o.sub ? `<small>${o.sub}</small><small>${esc(o.itens)}</small>` : ""}</span>${E[k] === o.id ? `<span class="mk">${I.certo}</span>` : ""}</button>`).join("")}</div>
-    <div class="qrod fixa"><button class="btn" data-a="tutSegue">${i < l.length - 1 ? "Continuar" : "Concluir"}</button>${LIVRES[k] ? "" : '<button class="lk" data-a="tutPula">Escolher depois</button>'}</div>`;
-}
-/* põe a escolha em Meus treinos. Um programa com vários treinos alterna entre os dias combinados, a partir do próximo */
-function tutAplica(k, id) {
-  const o = tutOps(k).find(x => x.id === id); if (!o) return;
-  const dias = (pl => DIAS.map((_, i) => (HOJE_D + i) % 7).filter(d => pl[d].includes(k)))(semPlano()), poe = (d, t) => { (S.semTr[d] ||= {})[k] = t; };
-  S.semTr ||= {};
-  if (k === "bike") S.bikeModo = id;
-  else if (k === "corrida") { S.tipoRun = id; dias.forEach(d => poe(d, "livre-" + id)); }
-  else if (o.prog) { aplicaPrograma(o.prog); const ids = S.treinos.filter(t => t.orig === "prog:" + o.prog).map(t => t.id); dias.forEach((d, i) => poe(d, ids[i % ids.length])); }
-  else S.treinos.push({ id: `t${Date.now()}-${k}`, pk: k, nome: o.nome, de: DATA_CENARIO.slice(0, 5), l: copia(o.rec.l).map(it => itNormK(k, it)), orig: o.rec.id });
-}
+/* a atividade em que a pessoa escolhe o primeiro treino, enquanto não tem nenhum. Corrida, caminhada e bicicleta não têm treino para escolher */
+const primeiroFalta = () => { const L = ativsK().filter(k => !LIVRES[k]); return L.some(k => trsAtiv(k).length) ? null : L.find(k => k === hojeK()) || L[0] || null; };
 function hojeCard() {
   const fila = hojeFila(), ativo = treinoAtivo(), h = ativo || fila[0], pl = semPlano(), pul = (S.pulHoje || []).length;
   const treino = h && !ativo && trDoDia(h, HOJE_D), seguir = fila.find(k => k !== h);

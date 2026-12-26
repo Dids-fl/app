@@ -894,7 +894,7 @@ test("P1-01 · cadastro no sábado tem semana de entrada possível e coerente", 
   igual(a, "Object.values(semPlano()).flat().length", 6);
   assert.doesNotMatch(texto(a), /Semana de entrada/);
   assert.match(a.rodar("notaEntrada()"), /Semana de entrada/);
-  igual(a, "comecoPassos().at(-1).join()", "Escolha seu primeiro treino,false");
+  assert.match(a.no("#tela").innerHTML, /Escolha seu primeiro treino/);
   igual(a, "semanas().at(-1)[2]", a.rodar("metaSemAtual()"));
 });
 test("P1-01 · confirmação do cadastro avisa a semana de entrada", () => {
@@ -1048,48 +1048,32 @@ test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o 
   a.clicar("ir", { v: "impacto" });
   assert.match(texto(a), /Depois do teste, cada treino da meta separa cerca de <b class="din">R\$ \d+,\d\d<\/b>/);
 });
-/* conta que acabou de sair do cadastro, com 7 dias livres */
-const recemChegada = (q, exp = "volta") => {
+/* conta que acabou de sair do cadastro */
+const recemChegada = q => {
   const a = novo();
-  a.rodar(`S.q = Object.assign(novoQ("ob"), ${JSON.stringify({ exp, obj: "forca", ong: "patas", disp: [0, 1, 2, 3, 4, 5, 6], ...q })}); montaSemana(S.q); concluirQ(); desenhar(true)`);
+  a.rodar(`S.q = Object.assign(novoQ("ob"), ${JSON.stringify({ exp: "volta", obj: "forca", ong: "patas", disp: [0, 1, 2, 3, 4, 5, 6], ...q })}); montaSemana(S.q); concluirQ(); desenhar(true)`);
   return a;
 };
-test("Tutorial · na primeira entrada, uma tela de escolha para cada atividade do cadastro", () => {
-  const a = recemChegada({ g: 2, r: 1, x: { bike: 1, pilates: 1 } });
-  igual(a, "S.tut.l.join()", "academia,corrida,bike,pilates");
-  assert.match(texto(a), /1 de 4/); assert.match(texto(a), /Academia<\/h1>/); assert.match(texto(a), /Recomendado<\/em><b>Corpo todo A\/B/);
-  igual(a, "$('nav').hidden", true);
-  assert.doesNotMatch(texto(a), /aria-checked="true"/, "nada vem marcado");
-  assert.doesNotMatch(texto(a), /Costas e bíceps/, "quem está voltando não vê o intermediário");
-  a.clicar("tutSegue"); igual(a, "S.tut.i", 0); assert.match(texto(a), /class="tutops falta"/);
-  a.clicar("tutOp", { v: "prog:Corpo todo A/B" }); a.clicar("tutSegue");
-  igual(a, "S.treinos.length", 0);
-  a.clicar("tutOp", { v: "caminhada" }); a.clicar("tutSegue");
-  a.clicar("tutOp", { v: "indoor" }); a.clicar("tutVolta"); assert.match(texto(a), /aria-checked="true"[^>]*data-v="caminhada"/); a.clicar("tutSegue"); a.clicar("tutSegue");
-  assert.match(texto(a), /Pilates<\/h1>/); assert.match(texto(a), />Concluir</);
-  a.clicar("tutOp", { v: "r-pilates-0" }); a.clicar("tutSegue");
-  igual(a, "S.tut", null); igual(a, "$('nav').hidden", false);
-  igual(a, "S.treinos.map(t => t.nome).join()", "Corpo todo A,Corpo todo B,Core para iniciantes");
-  igual(a, "new Set(DIAS.map((_, d) => d).filter(d => semPlano()[d].includes('academia')).map(d => trDoDia('academia', d).nome)).size", 2);
-  igual(a, "DIAS.map((_, d) => d).filter(d => semPlano()[d].includes('corrida')).every(d => trDoDia('corrida', d).pk === 'caminhada')", true);
-  igual(a, "S.bikeModo", "indoor");
-  assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="tutAbre"|Sugerido para você|Faça o primeiro treino/);
-});
-test("Tutorial · deixar para depois mantém o passo aberto no Início, que reabre só o que falta", () => {
+test("Início · a conta nova abre no Início, com 3 passos e sem treino sugerido; Escolher treino leva à aba Treino", () => {
   const a = recemChegada({ g: 2, r: 0, x: { pilates: 1 } });
-  a.clicar("tutPula"); a.clicar("tutPula");
-  igual(a, "S.treinos.length", 0); assert.match(texto(a), /<b>2 de 3<\/b> prontos para começar/);
-  assert.doesNotMatch(texto(a), /id="hjT"/); assert.match(texto(a), /data-a="tutAbre">Escolher treino</);
-  a.clicar("tutAbre"); a.clicar("tutOp", { v: "prog:Corpo todo A/B" }); a.clicar("tutSegue"); a.clicar("tutPula");
-  assert.match(texto(a), /class="btn b2" data-a="tutAbre"/);
-  a.clicar("tutAbre"); igual(a, "S.tut.l.join()", "pilates");
+  igual(a, "S.tela", "inicio"); igual(a, "$('nav').hidden", false);
+  assert.match(texto(a), /<b>2 de 3<\/b> prontos para começar/); assert.match(texto(a), /Escolha seu primeiro treino/);
+  assert.doesNotMatch(texto(a), /Sugerido para você|Faça o primeiro treino|id="hjT"/);
+  assert.match(texto(a), /class="btn" data-a="primeiro">Escolher treino</);
+  a.clicar("primeiro");
+  igual(a, "S.tela + S.sub.treino", "treinoacademia"); igual(a, "S.treinos.length", 0);
+  assert.match(texto(a), /Meus treinos \(0\)/); assert.match(texto(a), /Treinos recomendados/);
+  a.rodar("aplicaPrograma('Corpo todo A/B')"); a.clicar("ir", { v: "inicio" });
+  assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
 });
-test("Tutorial · no Básico só aparecem treinos de iniciante; fechar o app no meio não perde a escolha", () => {
-  const a = recemChegada({ g: 4, r: 0, x: { natacao: 1 }, plano: "basico" }, "exp");
-  igual(a, "tutOps('academia').map(o => o.nome).join()", "Corpo todo A/B,Superiores para começar");
-  igual(a, "tutOps('natacao').some(o => recInter(o.rec))", false);
-  a.clicar("tutOp", { v: "prog:Corpo todo A/B" }); a.clicar("tutSegue");
-  a.rodar("salvar(); ler(); desenhar(true)"); igual(a, "S.tut.i + S.tut.esc.academia", "1prog:Corpo todo A/B"); assert.match(texto(a), /Natação<\/h1>/);
+test("Início · quem só corre ou pedala não tem treino para escolher", () => {
+  const a = recemChegada({ g: 0, r: 1, x: { bike: 1 } });
+  assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
+});
+test("Início · sem dia combinado até domingo, Sua semana avisa que a meta começa na segunda", () => {
+  const a = recemChegada({ g: 2, r: 0, x: {}, disp: [0, 2] });
+  igual(a, "metaSemAtual()", 0);
+  assert.match(texto(a), /A meta da semana começa na segunda-feira\./); assert.doesNotMatch(texto(a), /<ul class="slista"><\/ul>/);
 });
 test("Pote · a etiqueta mostra o símbolo da ONG escolhida", () => {
   const a = novo(), simb = new Set(["patas", "prato", "mar", "livro"].map(k => a.rodar(`S.ong = "${k}"; potinho(10).match(/<g fill="var\\(--calor\\)">.*<\\/g>/)[0]`)));
