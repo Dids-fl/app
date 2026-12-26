@@ -52,7 +52,7 @@ function planosHtml(ctx) {
     : semAcesso() ? `<button class="btn" data-a="plTroca">Voltar com o ${x.nome}</button>`
     : S.troca && (igual || agendada) ? `<button class="btn" data-a="plCancelaTroca">Manter o ${P().nome}</button>`
     : igual ? `<p class="plseu">${I.check}<b>Seu plano</b></p>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome}</button>`;
-  return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${comNome("este é o seu caminho.")}</p>` : ""}
+  return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${qTot(S.q)} treinos por semana${S.q.ong ? `, ${ONGS[S.q.ong].para.replace(/^para ([ao]) /, "pel$1 ")}` : ""}.</p>` : ""}
     <div class="segs tres plseg" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}${k === PL_RECOM ? ", recomendado" : ""}"><span>${PLANOS[k].nome}</span><b>${brl(PLANOS[k].m)}</b>${k === PL_RECOM ? '<i class="recom">Recomendado</i>' : ""}</button>`).join("")}</div>
     <section class="plb" aria-label="Plano ${x.nome}"><p class="plcol"><span>No ${x.nome}</span><span>Comparado ao ${PLANOS[plRef(sel)].nome}</span></p>
       <ul class="plt">${lin("din", I.potinho, `A Pote doa até ${brl(x.pote).replace(",00", "")}/mês`, [dPote > 0 ? "sobe" : "desce", plMais(dPote, "R$ ")])}
@@ -189,7 +189,6 @@ const passos = () => S.q.modo === "ob" ? modoDemo || semContas() ? PASSOS_DEMO :
 const passoResumo = () => { const i = passos().indexOf("planos"); return i < 0 ? passos().length - 1 : i; };
 const primeiroNome = (c = S.q?.modo === "ob" ? S.q : S) => String(c.nome || "").trim().split(/\s+/)[0].slice(0, 20);
 /* "Ana, seu plano está pronto" ou, sem nome, "Seu plano está pronto" */
-const comNome = t => { const n = primeiroNome(); return n ? `${esc(n)}, ${t}` : cap(t); };
 /* dias sugeridos conforme o número de treinos, com descanso entre eles */
 const diasSugeridos = n => ({ 1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4] }[n] || [0, 1, 2, 3, 4, 5]);
 let BLOQ = false;

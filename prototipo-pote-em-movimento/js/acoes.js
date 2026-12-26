@@ -1425,7 +1425,12 @@ const AC = {
     });
   },
   /* fim de treino e aviso de cobrança */
-  fimProx() { const f = S.fimT; if (!f) return; f.i++; if (f.i >= f.ps.length) return AC.fimSai(); desenhar(true); if (f.ps[f.i] !== "nota") vibrar([20, 60, 30]); },
+  fimProx() { const f = S.fimT; if (!f) return; f.i++; if (f.i >= f.ps.length) return AC.fimSai(); T.metaV = false; desenhar(true);
+    const st = f.ps[f.i], bate = () => vibrar([20, 60, 30]); clearTimeout(T.metaT);
+    if (st !== "meta") { if (st !== "nota") bate(); return; }
+    /* na sequência, o celular vibra quando o número vira. Depois da cena, redesenhar a tela não a repete */
+    const aqui = () => S.fimT === f && f.ps[f.i] === "meta", { fim } = metaTempo(metaDias().length), ms = calmo.matches ? 0 : fim;
+    T.metaT = setTimeout(() => { if (!aqui()) return; bate(); T.metaT = setTimeout(() => { if (aqui()) T.metaV = true; }, 3000); }, ms); },
   fimSai() { const f = S.fimT; S.fimT = null; T.nota = 0; if (f) T.festa = { de: f.antes.nivel }; desenhar(true); },
   fimNota(d) { T.nota = Math.max(1, Math.min(5, +d.v)); desenhar(); },
   fimNotaOk() { if (!T.nota) return; S.notaApp = { v: T.nota, em: DATA_TREINO_ISO }; AC.fimProx(); toast("Obrigado pela nota!"); },

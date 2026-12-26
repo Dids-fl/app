@@ -1841,6 +1841,33 @@ test("Fim de treino · resumo, meta e nota vêm antes do Início, em telas separ
   assert.match(tela(a), /tabindex="-1">Início/); assert.equal(a.no("nav").hidden, false);
   ficha(a, "academia"); assert.match(tela(a), /Sessão extra feita/); assert.deepEqual(estagios(a), ["resumo"], "quem adiou a nota não vê de novo no mesmo dia");
 });
+test("Fim de treino · a sequência sobe do número antigo para o novo e não repete a cena", () => {
+  const nums = a => [...tela(a).matchAll(/class="(nd|nv)"[^>]*>(\d+)</g)].map(m => m[2]).join();
+  const a = novo("S.metasAtuais = { g: 1, r: 0 }; S.mods = {}; S.notaApp = { v: 5 }; S.semHist = [{ n: 3, m: 3 }, { n: 3, m: 3 }]"); ficha(a, "academia");
+  a.clicar("fimProx"); assert.equal(nums(a), "2,3"); assert.match(tela(a), /auge vai[^]*3 semanas seguidas/);
+  r(a, "T.metaV = true; desenhar()"); assert.doesNotMatch(tela(a), /auge vai|confete/); assert.match(tela(a), /3 semanas seguidas/);
+  const b = novo("S.metasAtuais = { g: 1, r: 0 }; S.mods = {}; S.notaApp = { v: 5 }; S.semHist = []"); ficha(b, "academia");
+  b.clicar("fimProx"); assert.equal(nums(b), "0,1");
+  r(b, "delete S.fimT.antes.seq; desenhar()"); assert.equal(nums(b), "0,1", "treino salvo antes desta versão");
+  for (const n of [1, 2, 5, 7]) assert.ok(r(b, `metaTempo(${n}).fim`) <= 3300, "a cena é curta com dias treinados: " + n);
+});
+test("Fim de treino · um ✓ por dia treinado, em ordem, no máximo 7", () => {
+  const dia = (d, tipo, mais = "") => `{ data: 'x', dia: isoMais(DOMINGO, ${d - 6}), nome: 'A', tipo: '${tipo}', ong: S.ong, centavos: 0${mais} }`;
+  const a = novo("S.metasAtuais = { g: 3, r: 1 }; S.mods = {}");
+  r(a, `S.novos = [${[dia(4, "gym"), dia(0, "gym"), dia(1, "gym", ", extra: true"), dia(2, "run"), dia(2, "gym")]}]`);
+  assert.equal(r(a, "metaDias().join()"), "0,2,4");
+  r(a, "S.fimT = { dia: DATA_TREINO_ISO, o: 0, ps: ['meta'], i: 0, antes: fimAntes(), msg: '', ganho: 0 }");
+  assert.match(r(a, "fimTela()"), /4 de 4 treinos: segunda-feira, quarta-feira, sexta-feira"/);
+  assert.deepEqual([...r(a, "fimTela()").matchAll(/<\/i>(\S+?)<\/span>/g)].map(m => m[1]), ["Seg", "Qua", "Sex"]);
+  const b = novo("S.metasAtuais = { g: 6, r: 6 }; S.mods = {}");
+  r(b, `S.novos = [${[0, 1, 2, 3, 4, 5].flatMap(d => [dia(d, "gym"), dia(d === 5 ? 6 : d, "run")])}]`);
+  assert.equal(r(b, "metaDias().join()"), "0,1,2,3,4,5,6", "12 treinos, 7 dias");
+});
+test("Planos · a frase do cadastro usa a meta e a ONG da pessoa", () => {
+  const a = novo("S.q = { ...S.q, modo: 'ob', plano: 'pro', g: 3, r: 1, x: {}, ong: 'mar' }");
+  assert.match(r(a, "planosHtml('ob')"), /4 treinos por semana, pelo Mar Limpo\./);
+  assert.match(r(a, "S.q.ong = 'patas'; planosHtml('ob')"), /pela Patas Felizes\./);
+});
 test("Fim de treino · encher o pote ganha a própria tela", () => {
   const a = novo("S.metasAtuais = { g: 3, r: 0 }; S.mods = {}; S.notaApp = { v: 5 }; S.testeAte = Date.now() - 1; S.novos = [{ data: '09/11', dia: '2026-11-09', nome: 'A', tipo: 'gym', ong: S.ong, centavos: TETO() * 100 - 1 }]");
   r(a, "var ini = fimAntes(); registraTreino('B', 'gym', S.ong); S.novos.at(-1).centavos = 1; abreFim(ini, 'x'); S.tela = 'inicio'; desenhar(true)");

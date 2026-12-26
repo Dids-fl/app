@@ -1220,11 +1220,36 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .ganhos .seg{display:flex;gap:5px;margin-top:var(--e2)}.ganhos .seg i{height:8px;border:0;background:var(--fill)}.ganhos .seg i.f{background:var(--dado)}.ganhos .seg i.novo{background:var(--dado)}
 .auge{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e3);min-height:calc(100% - 100px);text-align:center;overflow:hidden}
 .nota5.auge{min-height:calc(100% - 164px)}
-.augef{position:relative;width:200px;animation:pop .6s var(--curva)}.fogao{display:block;width:100%}.augef b{position:absolute;left:0;right:0;bottom:17%;font-family:var(--f-placar);font-size:var(--t-xxl);line-height:1;font-weight:var(--p-placar);color:#3A1A05}
+/* a sequência subindo (metaCena, em fim.js). A cena parada é a final; .vai faz a chama crescer a cada treino e o número virar em --fim */
+.metac{display:block;width:min(100%,340px);overflow:visible}.metac text{font-family:var(--f-placar);font-size:30px;font-weight:var(--p-placar);fill:#3A1A05}
+/* a tela corta o que passa da borda: a sobra dos lados deixa a chama crescer no impacto */
+.auge:has(.metac){margin-inline:-21px;padding-inline:21px}
+.metac .nd,.metac .antes{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.vai .grau,.vai .soco{transform-origin:3.5px 18.5px}
+.vai .grau{animation:grau .42s var(--curva) var(--d) both}
+.vai .soco{animation:soco .55s var(--curva) var(--fim) both}
+.vai .nd{animation:numSai .16s ease-in var(--fim) both}
+.vai .nv{animation:numVem .45s var(--curva) calc(var(--fim) + 60ms) both}
+.vai .antes{animation:numSai .01s linear var(--fim) both}
+.vai .fest{animation:surgeJa .01s linear var(--fim) both}
+.vai .fest .pc{animation:pula .7s var(--curva) var(--fim) 2,respira 3.2s ease-in-out calc(var(--fim) + 1.4s) infinite}
+.vai .fest .sb{animation:sombraPula .7s var(--curva) var(--fim) 2,sombra 3.2s ease-in-out calc(var(--fim) + 1.4s) infinite}
+.vai .fest .mao{animation:maoPula .7s var(--curva) var(--fim) 2,maoRespira 3.2s ease-in-out calc(var(--fim) + 1.65s) infinite}
+.vai .bolas i{animation:bola .45s var(--curva) var(--d) both}
+.vai .metatx{animation:surgeJa .3s ease-out var(--fim) both}}
+@keyframes bola{0%{opacity:.2;transform:scale(.6)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes grau{0%{transform:scale(var(--k))}60%{transform:scale(1.06)}100%{transform:none}}
+@keyframes soco{0%,100%{transform:none}30%{transform:scale(1.15)}65%{transform:scale(.97)}}
+@keyframes numSai{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-12px)}}
+@keyframes numVem{0%{opacity:0;transform:translateY(12px) scale(.6)}55%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:none}}
+@keyframes surgeJa{from{opacity:0}to{opacity:1}}
 .augep{width:min(56vw,220px)}.augeo{width:194px}.auge .num{font-size:var(--t-xxl);color:var(--pote);line-height:1}
-.bolas{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2);margin-top:var(--e2)}.bolas i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--dado);color:var(--txdado);animation:pop .45s var(--curva) var(--d) both}.bolas svg{width:22px;height:22px}
+.bolas{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e3) var(--e2);margin-top:var(--e2)}.bolas:not(:has(span:nth-child(7))){column-gap:var(--e3)}.bolas i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--dado);color:var(--txdado)}.bolas span{display:grid;grid-template-columns:40px;justify-items:center;gap:var(--e1);color:var(--txt2);font-size:var(--t-s);line-height:1}
+@media (max-width:360px),(max-height:640px){.bolas i{width:32px;height:32px}.bolas span{grid-template-columns:32px}.metac{width:min(100%,250px)}}
+.bolas svg{width:22px;height:22px}
 .estrelas{display:flex;justify-content:center}.estrelas button{display:grid;place-items:center;width:60px;height:60px;color:var(--txt2)}.estrelas svg{width:40px;height:40px}.estrelas .on{color:var(--pote)}.estrelas .on svg path{fill:currentColor}
-.confete{position:absolute;inset:0;pointer-events:none}.confete i{position:absolute;left:var(--x);top:-16px;width:9px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:cai2 2.4s linear var(--t) 1 both}
+.confete{position:absolute;inset:0;pointer-events:none}.confete i{position:absolute;left:var(--x);top:-16px;width:9px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:cai2 2.4s linear calc(var(--t) + var(--fim,0ms)) 1 both}
 @keyframes cai2{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(88vh) rotate(540deg)}}
 /* ==== 22/12/2026: chave que estica, pílula que desliza, segurar para excluir, botão que vira progresso e esqueleto que vira conteúdo ==== */
 .sw::after{transition:width .16s var(--curva),transform .16s var(--curva)}
@@ -1264,7 +1289,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 /* planos: primeiro o que a pessoa ganha */
 .ganha li>svg{width:34px;height:34px;padding:5px;border-radius:50%;background:var(--fill)}
 @media (prefers-reduced-motion:reduce){.sw.foi::after,.sw.foi::before,.chega>li,.chega>li::after,.esq,.mapa::before,.recf::before{animation:none !important}.chega>li::after,.mapa::before{opacity:0}.anda>i{animation-duration:.01s}}
-@media (prefers-reduced-motion:reduce){.confete{display:none}.ganhos li,.augef,.bolas i{animation:none}.qbar i{transition:none}}
+@media (prefers-reduced-motion:reduce){.confete{display:none}.ganhos li{animation:none}.qbar i{transition:none}}
 /* celulares estreitos: colunas menores para o texto de 16 caber */
 @media (max-width:374px){.abas.grade button{flex-basis:calc((100% - var(--e1))/2)}.abas button{padding-inline:3px}.hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 2.9rem 2.6rem 40px;gap:3px}.stp button{flex-basis:40px}.cfg .stp{width:117px !important}.hvb{gap:3px}.hvb button{padding-inline:3px}.rdias{gap:3px}nav button{letter-spacing:-.05em}}
 @media (max-width:349px){nav button:not([aria-current]){font-size:0;gap:0}nav button{padding-inline:0}}

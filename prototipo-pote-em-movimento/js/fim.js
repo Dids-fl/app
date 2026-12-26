@@ -1,6 +1,6 @@
 /* ---------- fim de treino: o que a pessoa fez e ganhou, antes de voltar ao Início ----------
    Telas em ordem: resumo do treino, meta da semana cumprida, pote cheio e, por último, a nota do app. Só entram as que aconteceram */
-const fimAntes = () => ({ n: semN(), pote: pote(), nivel: nivelPote() });
+const fimAntes = () => ({ n: semN(), pote: pote(), nivel: nivelPote(), seq: seq() });
 function abreFim(antes, msg, r = null) {
   const o = S.novos.length - 1, h = S.novos[o]; if (!h) return;
   const teto = TETO(), v = pote(), ps = ["resumo"], N = S.notaApp || {}; let marco = 0;
@@ -11,7 +11,18 @@ function abreFim(antes, msg, r = null) {
   S.fimT = { dia: DATA_TREINO_ISO, o, ps, i: 0, ...(marco ? { marco } : {}), antes, msg, ganho: Math.round((v - antes.pote) * 100) / 100, r };
 }
 const fimAtivo = () => { const f = S.fimT; return !!f && S.tela === "inicio" && f.dia === DATA_TREINO_ISO && !!S.novos[f.o] && !treinoAtivo(); };
-const FOGO = '<svg class="fogao" viewBox="-7 -1 21 21" aria-hidden="true"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" transform="translate(-3)" fill="#F07A2B"/><path d="M4.500 18.300c-2.200 0-3.700-1.500-3.700-3.500 0-1.700 1.200-2.600 1.900-3.600.6 1 1.200 1.500 1.900 1.700-.1-1.200.2-2.100.8-3 .9 1.300 2.700 2.800 2.700 4.900 0 2-1.500 3.500-3.600 3.500z" fill="#FFC94D"/></svg>';
+/* a semana fechou: cada dia treinado aumenta a chama no mesmo tanto (tam, de 20% ao tamanho cheio), o último vira o número da sequência e o porquinho comemora.
+   O CSS (.vai) move; sem ele, ou com reduzir movimento, fica a cena final. fim: quando o número vira, em ms */
+const metaTempo = dias => { const g = Math.max(1, dias), passo = 380; return { g, passo, fim: 450 + g * passo }; };
+/* os dias (0 = segunda) com treino que contou para a meta desta semana, em ordem. Dois treinos no mesmo dia são um dia só; sessão extra ou parcial não entra */
+const metaDias = () => [...new Set(ativsK().flatMap(k => { const tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k;
+  return (S.contaExemplo ? FEITOS.filter(f => SEM_ATUAL.has(f[0]) && f[2] === tipo).map(f => evolData({ data: f[0] })) : [])
+    .concat(novosSem().filter(x => x.tipo === tipo && !x.extra).map(diaDe)).map(diaSem).sort((a, b) => a - b).slice(0, ativMeta(k)); }))].sort((a, b) => a - b);
+function metaCena(dias, de, s) {
+  const { g, passo } = metaTempo(dias), tam = i => .2 + .8 * i / g, num = (c, v) => `<text class="${c}" text-anchor="middle">${v}</text>`;
+  return `<svg class="metac vivo" viewBox="0 0 296 212" aria-hidden="true"><g transform="translate(39.5 2.5) scale(11)">${Array.from({ length: g }, (_, i) => `<g class="grau" style="--k:${(tam(i) / tam(i + 1)).toFixed(3)};--d:${300 + i * passo}ms">`).join("")}<g class="soco"><g class="fogo"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" transform="translate(-3)" fill="#F07A2B"/><path class="miolo" d="M4.500 18.300c-2.200 0-3.700-1.500-3.700-3.500 0-1.700 1.200-2.600 1.900-3.600.6 1 1.200 1.500 1.900 1.700-.1-1.200.2-2.100.8-3 .9 1.300 2.700 2.800 2.700 4.900 0 2-1.500 3.500-3.600 3.500z" fill="#FFC94D"/></g><g transform="translate(3.5 17) scale(.1163)">${num("nd", de)}${num("nv", s)}</g></g>${"</g>".repeat(g)}</g>
+    <g class="antes">${porco(174, 114, .88)}</g><g class="fest">${porco(174, 114, .88, "feliz")}</g></svg>`;
+}
 const confete = () => `<div class="confete" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--t:${(i * 53) % 90 / 100}s;--c:var(--${["acao", "ambar", "dado", "calor"][i % 4]})"></i>`).join("")}</div>`;
 /* os números do treino: o primeiro é o principal */
 function fimNumeros(h, r) {
@@ -27,10 +38,10 @@ function fimNumeros(h, r) {
 function fimTela() {
   const f = S.fimT, st = f.ps[f.i], h = S.novos[f.o], nome = primeiroNome(S);
   const rod = (tx = "Continuar", a = "fimProx", mais = "", dis = false) => `<div class="qrod fixa"><button class="btn" data-a="${a}" ${dis ? "disabled" : ""}>${tx}</button>${mais}</div>`;
-  if (st === "meta") { const s = seq(), n = metaSemAtual();
-    return `<section class="auge">${confete()}<div class="augef">${FOGO}<b>${s}</b></div><h1 tabindex="-1">Semana completa!</h1>
-      <p class="p2">${s === 1 ? "Sua sequência começou: 1 semana." : `${s} semanas seguidas cumprindo a meta.`}</p>
-      <div class="bolas" role="img" aria-label="${n} de ${n} treinos">${n <= 12 ? Array.from({ length: n }, (_, i) => `<i style="--d:${i * 70}ms">${I.check}</i>`).join("") : `<b>${n} de ${n} treinos</b>`}</div></section>${rod("Continuar", "fimProx", '<button class="btn b2 mt" data-a="convidar">Convidar um amigo</button>')}`; }
+  if (st === "meta") { const s = seq(), n = metaSemAtual(), dias = metaDias(), { passo, fim } = metaTempo(dias.length), vai = !T.metaV, de = Math.max(0, Math.min(f.antes.seq ?? s, s - 1));
+    return `<section class="auge${vai ? " vai" : ""}" style="--fim:${fim}ms">${vai ? confete() : ""}${metaCena(dias.length, de, s)}<h1 tabindex="-1">Semana completa!</h1>
+      <p class="p2 metatx">${s === 1 ? "Sua sequência começou: 1 semana." : `${s} semanas seguidas cumprindo a meta.`}</p>
+      <div class="bolas" role="img" aria-label="${n} de ${n} treinos: ${dias.map(d => DIAS_L[d]).join(", ")}">${dias.map((d, i) => `<span><i style="--d:${300 + i * passo}ms">${I.check}</i>${DIAS[d]}</span>`).join("")}</div></section>${rod("Continuar", "fimProx", '<button class="btn b2 mt" data-a="convidar">Convidar um amigo</button>')}`; }
   if (st === "marco") return marcoTela(f, rod);
   if (st === "pote") return `<section class="auge pote">${confete()}<svg class="augep" viewBox="250 22 88 108" aria-hidden="true">${potinho(46, 46 * f.antes.nivel)}</svg><h1 tabindex="-1">Você encheu o pote!</h1>
       <p class="num din">${brl(pote())}</p><p class="p2">A Pote doa ${ONGS[S.ong].para} em ${diaDoacao()}. Os próximos treinos de ${MES_N} contam para a meta.</p></section>${rod()}`;
