@@ -499,6 +499,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **26/12/2026 · Preços sem centavos:** R$ 19, R$ 29 e R$ 39, no lugar de 19,90, 29,90 e 39,90. O preço fica mais curto de ler e o primeiro número continua o mesmo. No Pro sobram cerca de R$ 0,70 a menos por assinante. Falta confirmar na App Store e no Google Play se aceitam valores inteiros em real.
 - **26/12/2026 · Ano inteiro na roleta:** em "Sobre você", o ano aparecia como "20..." no iPhone, porque dia, mês e ano tinham a mesma largura. A coluna do ano ficou mais larga e, se faltar espaço, o valor encolhe em vez de ser cortado.
 - **26/12/2026 · Moldura no plano recomendado:** o Pro tem uma moldura azul fixa, da cor da etiqueta "Recomendado", mesmo com outro plano escolhido. O verde continua mostrando só o plano escolhido.
+- **26/12/2026 · Planos só com ✓ e ✕:** saiu a coluna da direita ("Comparado ao", +1, ganha, perde). A lista é a mesma nos três planos, dos recursos de todos aos só do Solidário, e muda o ✓ ou o ✕. A exceção é o valor da doação, que muda porque os três doam. O que o Básico traz em menor quantidade (treinos de iniciante, até 3 treinos seus, 1 foto por dia) fica em Dúvidas.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

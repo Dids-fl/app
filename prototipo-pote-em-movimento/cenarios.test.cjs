@@ -1791,13 +1791,13 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*><span>([^<]+)<\/span>/g)].map(m => [m[2], m[1]]);
   assert.deepEqual(nomes, [["Solidário", "false"], ["Pro", "true"], ["Básico", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
-  const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<span>([^]*?)<\/span>(?:<em[^>]*>([^<]+)<\/em>)?<\/li>/g)].map(([, c, tx, d]) => [c === "nao" ? "✕" : "✓", tx.replace(/<span class="sr">Não inclui: <\/span>/, "").replace(/<[^>]+>/g, ""), d || ""].join(" ").trim());
-  const fim = ["✓ Treinos de iniciante", "✓ Certificado da doação", "✓ As 7 atividades"];
-  assert.deepEqual(linhas(), ["✓ A Pote doa até R$ 10/mês +R$ 5", "✓ 1 proteção de sequência/mês +1", "✕ Selo Solidário só no Solidário", "✓ Progressão de carga ganha", "✓ Todos os treinos prontos ganha", "✓ Treinos seus sem limite mais", "✓ 3 fotos do prato por dia +2", ...fim]); assert.match(tela(a), /Comparado ao Básico/);
-  a.clicar("plSel", { v: "solidario" });
-  assert.deepEqual(linhas(), ["✓ A Pote doa até R$ 20/mês +R$ 10", "✓ 2 proteções de sequência/mês +1", "✓ Selo Solidário ganha", "✓ Progressão de carga", "✓ Todos os treinos prontos", "✓ Treinos seus sem limite", "✓ 3 fotos do prato por dia", ...fim]); assert.match(tela(a), /Comparado ao Pro/);
-  a.clicar("plSel", { v: "basico" });
-  assert.deepEqual(linhas(), ["✓ A Pote doa até R$ 5/mês −R$ 5", "✕ Proteção de sequência −1", "✕ Selo Solidário só no Solidário", "✕ Progressão de carga perde", "✕ Todos os treinos prontos perde", "✓ Até 3 treinos seus menos", "✓ 1 foto do prato por dia −2", ...fim]);
+  const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<\/svg><span>([^]*?)<\/span><\/li>/g)].map(([, c, tx]) => `${c === "nao" ? "✕" : "✓"} ${tx.replace(/<span class="sr">Não inclui: <\/span>/, "")}`);
+  const recursos = ["As 7 atividades", "Certificado da doação", "Todos os treinos prontos", "Treinos seus sem limite", "Progressão de carga", "3 fotos do prato por dia", "Proteção de sequência", "Proteção extra todo mês", "Selo Solidário"];
+  for (const [plano, pote, tem] of [["pro", 10, 7], ["solidario", 20, 9], ["basico", 5, 2]]) {
+    if (plano !== "pro") a.clicar("plSel", { v: plano });
+    assert.deepEqual(linhas(), [`✓ A Pote doa até R$ ${pote}/mês`, ...recursos.map((x, i) => `${i < tem ? "✓" : "✕"} ${x}`)], plano);
+    assert.doesNotMatch(lista(), /<em|ganha|perde/); assert.doesNotMatch(tela(a), /Comparado ao/);
+  }
   assert.equal((tela(a).match(/class="recom">Recomendado</g) || []).length, 1); assert.match(tela(a), /aria-label="Pro, [^"]*, recomendado"/);
   assert.match(tela(a), /Avisamos <span class="pl2">2 dias <\/span>antes\. Cancele quando quiser/);
   assert.equal((lista().match(/<li/g) || []).length, 1 + r(a, "BENEF.length"));

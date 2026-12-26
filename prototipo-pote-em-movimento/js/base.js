@@ -90,28 +90,28 @@ const PLANOS = {
   pro: { nome: "Pro", m: 29, pote: 10, prot: 1 },
   basico: { nome: "Básico", m: 19, pote: 5, prot: 0 }
 };
-/* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui.
-   A lista é a mesma, na mesma ordem, para os três: primeiro o que muda, no fim o que todos trazem */
+/* a lista dos planos: [recurso, primeiro plano que o traz], com 1 = Básico, 2 = Pro e 3 = Solidário.
+   O texto é o mesmo nos três planos: só o ✓ e o ✕ mudam. O que o Básico traz em menor quantidade está no glossário */
 const BENEF = [
-  ["Proteção de sequência", "", "1 proteção de sequência/mês", "2 proteções de sequência/mês"],
-  ["Selo Solidário", "", "", "Selo Solidário"],
-  ["Progressão de carga", "", "Progressão de carga", "Progressão de carga"],
-  ["Todos os treinos prontos", "", "Todos os treinos prontos", "Todos os treinos prontos"],
-  ["Montar o meu", "Até 3 treinos seus", "Treinos seus sem limite", "Treinos seus sem limite"],
-  ["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"],
-  ["Treinos de iniciante", "Treinos de iniciante", "Treinos de iniciante", "Treinos de iniciante"],
-  ["Certificado", "Certificado da doação", "Certificado da doação", "Certificado da doação"],
-  ["Atividades", "As 7 atividades", "As 7 atividades", "As 7 atividades"]
+  ["As 7 atividades", 1],
+  ["Certificado da doação", 1],
+  ["Todos os treinos prontos", 2],
+  ["Treinos seus sem limite", 2],
+  ["Progressão de carga", 2],
+  ["3 fotos do prato por dia", 2],
+  ["Proteção de sequência", 2],
+  ["Proteção extra todo mês", 3],
+  ["Selo Solidário", 3]
 ];
 /* compromisso de novembro na conta de exemplo: 6 de academia + 6 de corrida / caminhada por semana, mais 6 de cada outra atividade (S.mods) */
 const META_EXEMPLO = { g: 6, r: 6 };
 /* o que cada termo dos planos quer dizer, a um toque */
 const GLOSSARIO = {
-  "Treinos prontos": "Fichas e treinos montados pelo app, prontos para começar.",
-  "Montar o meu": "Criar os seus próprios treinos, escolhendo exercícios ou etapas.",
+  "Treinos prontos": "Fichas e treinos montados pelo app, prontos para começar. O Básico traz os de iniciante; o Pro e o Solidário, todos.",
+  "Montar o meu": "Criar os seus próprios treinos, escolhendo exercícios ou etapas. Até 3 no Básico, sem limite no Pro e no Solidário.",
   "Progressão de carga": "Gráfico da carga de cada exercício e a estimativa do máximo para 1 repetição.",
-  "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar.",
-  "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera.",
+  "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar. É 1 foto por dia no Básico e 3 no Pro e no Solidário.",
+  "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera. É 1 por mês no Pro e 2 no Solidário; o Básico não tem.",
   "Certificado": "Um comprovante mensal do valor que os seus treinos somaram na doação da Pote. Traz o valor e a ONG.",
   "Selo Solidário": "Uma marca extra no certificado de quem assina o Solidário.",
   "Pote, times e liga": "Pote: quanto os seus treinos somam na doação da empresa Pote para a ONG. Times: as pessoas que apoiam a mesma ONG. Liga: um ranking semanal de pontos por treino."

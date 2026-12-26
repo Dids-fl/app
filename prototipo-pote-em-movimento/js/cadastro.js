@@ -29,17 +29,8 @@ const dadosLegiveis = () => {
 const precoCurto = plano => brl(plano.m).replace(",00", ""), precoPlano = plano => `${precoCurto(plano)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano])}, do ${PLANOS[S.troca.plano].nome}` : precoPlano(P());
-const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_RECOM = "pro", PL_NUM = { "Proteção de sequência": [0, 1, 2], "Foto do prato": [1, 3, 3] };
-/* o que este plano ganha ou perde perto do vizinho: o recomendado se compara ao Básico; os outros, ao recomendado */
-const plRef = sel => sel === PL_RECOM ? "basico" : PL_RECOM;
-const plMais = (n, un = "") => n ? `${n > 0 ? "+" : "−"}${un}${Math.abs(n)}` : "";
-function plDif(b, sel) {
-  const c = PL_COL[sel], r = PL_COL[plRef(sel)], num = PL_NUM[b[0]];
-  if (!b[c] && !b[r]) return ["", `só no ${PLANOS[PL_ORDEM.find(k => b[PL_COL[k]])].nome}`];
-  const n = num ? num[c - 1] - num[r - 1] : b[c] === b[r] ? 0 : c - r;
-  return [n > 0 ? "sobe" : n ? "desce" : "", num ? plMais(n) : !n ? "" : !b[r] ? "ganha" : !b[c] ? "perde" : n > 0 ? "mais" : "menos"];
-}
-/* nome e preço dos três lado a lado, sempre à vista. Embaixo, a mesma lista para todos, na mesma ordem: o que muda é o ✓, o ✕ e a diferença. O resto está em Dúvidas */
+const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_RECOM = "pro";
+/* nome e preço dos três lado a lado, sempre à vista. Embaixo, a mesma lista para todos, na mesma ordem: o que muda é o ✓, o ✕ e o valor da doação. O resto está em Dúvidas */
 function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano);
   const igual = !ob && sel === S.plano, x = PLANOS[sel], agendada = !ob && !igual && S.troca?.plano === sel;
@@ -48,16 +39,14 @@ function planosHtml(ctx) {
     : igual ? S.cancel ? acessoTx() : emTeste() ? `Grátis até ${fimTeste()}.` : `Renova em ${renova()}.`
     : sobe(sel) ? emTeste() ? `Libera na hora. Grátis até ${fimTeste()}.` : "Libera na hora."
     : `Vale a partir de ${emTeste() ? fimTeste() : renova()}.`;
-  const dPote = x.pote - PLANOS[plRef(sel)].pote, lin = (cl, ico, tx, [tom, d]) => `<li${cl ? ` class="${cl}"` : ""}>${ico}<span>${tx}</span>${d ? `<em${tom ? ` class="${tom}"` : ""}>${d}</em>` : ""}</li>`;
   const botao = ob ? '<button class="btn" data-a="qNext">Começar o teste grátis</button>'
     : semAcesso() ? `<button class="btn" data-a="plTroca">Voltar com o ${x.nome}</button>`
     : S.troca && (igual || agendada) ? `<button class="btn" data-a="plCancelaTroca">Manter o ${P().nome}</button>`
     : igual ? `<p class="plseu">${I.check}<b>Seu plano</b></p>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome}</button>`;
   return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${qTot(S.q)} treinos por semana${S.q.ong ? `, ${ONGS[S.q.ong].para.replace(/^para ([ao]) /, "pel$1 ")}` : ""}.</p>` : ""}
     <div class="segs tres plseg" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}${k === PL_RECOM ? ", recomendado" : ""}"><span>${PLANOS[k].nome}</span><b>${precoCurto(PLANOS[k])}</b>${k === PL_RECOM ? '<i class="recom">Recomendado</i>' : ""}</button>`).join("")}</div>
-    <section class="plb" aria-label="Plano ${x.nome}"><p class="plcol"><span>No ${x.nome}</span><span>Comparado ao ${PLANOS[plRef(sel)].nome}</span></p>
-      <ul class="plt">${lin("din", I.potinho, `A Pote doa até ${brl(x.pote).replace(",00", "")}/mês`, [dPote > 0 ? "sobe" : "desce", plMais(dPote, "R$ ")])}
-      ${BENEF.map(b => { const v = b[PL_COL[sel]]; return lin(v ? "" : "nao", v ? I.check : I.tirar, v || `<span class="sr">Não inclui: </span>${b[0]}`, plDif(b, sel)); }).join("")}</ul></section>
+    <section class="plb" aria-label="Plano ${x.nome}"><ul class="plt"><li class="din">${I.potinho}<span>A Pote doa até ${brl(x.pote).replace(",00", "")}/mês</span></li>
+      ${BENEF.map(([tx, desde]) => PL_COL[sel] >= desde ? `<li>${I.check}<span>${tx}</span></li>` : `<li class="nao">${I.tirar}<span><span class="sr">Não inclui: </span>${tx}</span></li>`).join("")}</ul></section>
     <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x)}<span class="pla">Avisamos <span class="pl2">2 dias </span>antes. Cancele quando quiser.</span>` : vigencia}</p>
       ${botao}
       <div class="pllk"><button class="lk" data-a="plDuv">Dúvidas</button><button class="lk" data-a="doc" data-v="termos">Termos</button><button class="lk" data-a="doc" data-v="priv">Privacidade</button></div></div>`;

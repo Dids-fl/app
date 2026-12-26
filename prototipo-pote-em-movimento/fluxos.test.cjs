@@ -1643,7 +1643,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.clicar("fechar");
   assert.match(texto(a), /Você já usou a foto de hoje\. Amanhã tem de novo\. No Pro e no Solidário são 3 por dia\./);
   assert.match(texto(a), /0 de 1 foto disponíveis hoje/);
-  assert.equal(a.rodar("JSON.stringify(BENEF.find(b => b[0] === 'Foto do prato'))"), JSON.stringify(["Foto do prato", "1 foto do prato por dia", "3 fotos do prato por dia", "3 fotos do prato por dia"]));
+  assert.equal(a.rodar("BENEF.find(b => /fotos do prato/.test(b[0])).join()"), "3 fotos do prato por dia,2"); assert.match(a.rodar("GLOSSARIO['Foto do prato']"), /1 foto por dia no Básico e 3 no Pro e no Solidário/);
 });
 test("Foto do prato · pede consentimento, mostra alimentos, porção em toques e refeição, e deixa esconder os números", async () => {
   const a = novo();
