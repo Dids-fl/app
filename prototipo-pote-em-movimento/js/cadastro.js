@@ -25,7 +25,8 @@ const dadosLegiveis = () => {
     preferencias: { aparencia: S.tema, pausa: S.pausa || null }
   };
 };
-const precoPlano = plano => `${brl(plano.m)} por mês`;
+/* preço inteiro sai sem os centavos: R$ 29 */
+const precoCurto = plano => brl(plano.m).replace(",00", ""), precoPlano = plano => `${precoCurto(plano)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano])}, do ${PLANOS[S.troca.plano].nome}` : precoPlano(P());
 const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_RECOM = "pro", PL_NUM = { "Proteção de sequência": [0, 1, 2], "Foto do prato": [1, 3, 3] };
@@ -53,7 +54,7 @@ function planosHtml(ctx) {
     : S.troca && (igual || agendada) ? `<button class="btn" data-a="plCancelaTroca">Manter o ${P().nome}</button>`
     : igual ? `<p class="plseu">${I.check}<b>Seu plano</b></p>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome}</button>`;
   return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${qTot(S.q)} treinos por semana${S.q.ong ? `, ${ONGS[S.q.ong].para.replace(/^para ([ao]) /, "pel$1 ")}` : ""}.</p>` : ""}
-    <div class="segs tres plseg" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}${k === PL_RECOM ? ", recomendado" : ""}"><span>${PLANOS[k].nome}</span><b>${brl(PLANOS[k].m)}</b>${k === PL_RECOM ? '<i class="recom">Recomendado</i>' : ""}</button>`).join("")}</div>
+    <div class="segs tres plseg" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}${k === PL_RECOM ? ", recomendado" : ""}"><span>${PLANOS[k].nome}</span><b>${precoCurto(PLANOS[k])}</b>${k === PL_RECOM ? '<i class="recom">Recomendado</i>' : ""}</button>`).join("")}</div>
     <section class="plb" aria-label="Plano ${x.nome}"><p class="plcol"><span>No ${x.nome}</span><span>Comparado ao ${PLANOS[plRef(sel)].nome}</span></p>
       <ul class="plt">${lin("din", I.potinho, `A Pote doa até ${brl(x.pote).replace(",00", "")}/mês`, [dPote > 0 ? "sobe" : "desce", plMais(dPote, "R$ ")])}
       ${BENEF.map(b => { const v = b[PL_COL[sel]]; return lin(v ? "" : "nao", v ? I.check : I.tirar, v || `<span class="sr">Não inclui: </span>${b[0]}`, plDif(b, sel)); }).join("")}</ul></section>

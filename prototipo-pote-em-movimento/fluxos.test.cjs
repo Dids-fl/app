@@ -750,7 +750,7 @@ test("Demonstração · abrir e sair preserva ficha pessoal e separa o inventár
 test("Cadastro · conta antiga do anual passa para o mensal", () => {
   let a = novo("S.plano = 'pro'; S.troca = { plano: 'pro', ciclo: 'anual' }"); a.rodar("S.ciclo = 'anual'; salvar()");
   a = a.recarregar();
-  igual(a, "S.ciclo", undefined); igual(a, "S.troca", null); igual(a, "precoPlano(P())", a.rodar("brl(29.9)") + " por mês");
+  igual(a, "S.ciclo", undefined); igual(a, "S.troca", null); igual(a, "precoPlano(P())", "R$ 29 por mês");
 });
 
 test("Cadastro · rascunho antigo perde a limitação e volta à tela dos dados", () => {
@@ -764,7 +764,7 @@ test("Cadastro · preço recorrente acompanha o plano no rodapé do teste", () =
   const a = abrirApp();
   a.rodar("S.q.i = passos().indexOf('planos')");
   a.clicar("plSel", { v: "basico" });
-  assert.match(texto(a), /7 dias grátis, depois R\$ 19,90 por mês/);
+  assert.match(texto(a), /7 dias grátis, depois R\$ 19 por mês/);
   assert.match(texto(a), /Começar o teste grátis/);
 });
 
@@ -806,7 +806,7 @@ test("Planos · confirmação inclui preço, vigência e simulação", () => {
   a.clicar("planos");
   a.clicar("plSel", { v: "basico" });
   a.clicar("plTroca");
-  assert.match(modal(a), /19,90 por mês.*na renovação, em 14 de dezembro/);
+  assert.match(modal(a), /R\$ 19 por mês.*na renovação, em 14 de dezembro/);
   a.clicar("plDuv"); assert.match(modal(a), /Versão de teste: nada é cobrado/);
   a.clicar("cancelar");
   assert.match(modal(a), /o pote para de encher/);
@@ -2903,7 +2903,7 @@ test("Cancelamento · depois do fim, o treino conta para a meta e a sequência, 
 test("Cancelamento · reativar confirma o preço, renova a partir de hoje e o pote volta", () => {
   let [a, ap] = cancelada();
   a = vaiPara(ap, meioDia(2027, 1, 5)); treinar(a);
-  a.clicar("reativar"); assert.match(modal(a), /29,90[^]*a partir de hoje/); igual(a, "semAcesso()", true);
+  a.clicar("reativar"); assert.match(modal(a), /R\$ 29 por mês[^]*a partir de hoje/); igual(a, "semAcesso()", true);
   a.clicar("reativarOk"); igual(a, "semAcesso()", false); igual(a, "renova()", "5 de fevereiro");
   igual(a, "pote()", 0);   // o treino feito sem plano não ganha valor depois
   a = vaiPara(ap, meioDia(2027, 1, 6)); treinar(a); igual(a, "lancs().length", 1); assert.ok(a.rodar("pote()") > 0);
@@ -2911,10 +2911,10 @@ test("Cancelamento · reativar confirma o preço, renova a partir de hoje e o po
 test("Cancelamento · troca agendada entra ao reativar, e escolher outro plano também reativa", () => {
   let [a, ap] = cancelada("S.troca = { plano: 'basico' };");
   a = vaiPara(ap, meioDia(2027, 1, 5)); igual(a, "S.plano", "pro");
-  a.clicar("reativar"); assert.match(modal(a), /Básico[^]*19,90/); a.clicar("reativarOk");
+  a.clicar("reativar"); assert.match(modal(a), /Básico[^]*R\$ 19 por mês/); a.clicar("reativarOk");
   igual(a, "S.plano", "basico"); igual(a, "S.troca", null); igual(a, "renova()", "5 de fevereiro");
   [a, ap] = cancelada(); a = vaiPara(ap, meioDia(2027, 1, 5));
-  a.clicar("planos"); a.clicar("plSel", { v: "solidario" }); a.clicar("plTroca"); assert.match(modal(a), /39,90[^]*a partir de hoje/);
+  a.clicar("planos"); a.clicar("plSel", { v: "solidario" }); a.clicar("plTroca"); assert.match(modal(a), /R\$ 39 por mês[^]*a partir de hoje/);
   a.clicar("plTrocaOk"); igual(a, "S.plano", "solidario"); igual(a, "semAcesso()", false); igual(a, "S.cancel", false);
 });
 test("Cancelamento · no teste grátis, o pote para quando o teste acaba", () => {

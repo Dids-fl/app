@@ -88,6 +88,7 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 - [ ] **Bloqueia:** abrir a versão com a página embutida em iPhone e Android de verdade. A Apple ainda pode pedir mais telas nativas
 - [ ] **Bloqueia:** confirmar o identificador `com.didsfl.pote` antes do primeiro envio. Depois ele não muda
 - [ ] Endereços públicos de privacidade, termos e exclusão de conta (páginas prontas em `legal/`, com textos em rascunho)
+- [ ] Confirmar que as duas lojas aceitam R$ 19, R$ 29 e R$ 39, sem centavos
 - [ ] Widget conferido na tela inicial, nos dois sistemas
 - [ ] iPad: abrir em tamanho de iPhone e conferir
 - [ ] Ícone, telas de divulgação, descrição e classificação de idade

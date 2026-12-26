@@ -873,7 +873,7 @@ test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
 test("Planos · só mensais, com o preço dos três sempre à vista", () => {
   const a = novo();
   for (const p of ["basico", "pro", "solidario"]) { r(a, `S.planoSel = "${p}"`); const t = r(a, "planosHtml('perfil')");
-    assert.match(t, /Solidário<\/span><b>R\$ 39,90<[^]*Pro<\/span><b>R\$ 29,90<[^]*Básico<\/span><b>R\$ 19,90</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
+    assert.match(t, /Solidário<\/span><b>R\$ 39<[^]*Pro<\/span><b>R\$ 29<[^]*Básico<\/span><b>R\$ 19</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
 });
 test("P3-22 · a ONG começa em branco, e dá para trocar", () => {
   const a = abrirApp();
@@ -996,8 +996,8 @@ test("A2 P1-01 · com troca agendada no teste, o aviso de cobrança mostra o pla
   assert.doesNotMatch(tela(a), /primeira cobrança/);
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /primeira cobrança, de R\$ 19,90 por mês, do Básico/);
-  assert.doesNotMatch(tela(a), /primeira cobrança, de R\$ 29,90/);
+  assert.match(tela(a), /primeira cobrança, de R\$ 19 por mês, do Básico/);
+  assert.doesNotMatch(tela(a), /primeira cobrança, de R\$ 29/);
   textoLimpo(a);
 });
 test("A2 P2-01 · a meta de entrada é proporcional ao total, não à cheia", () => {
@@ -1116,10 +1116,10 @@ test("A3 P3-16 · busca de aparelhos com '1 exercício'", () => {
   assert.match(r(a, "acCat()"), /· 1 exercício</);
   assert.doesNotMatch(r(a, "acCat()"), /· 1 exercícios/);
 });
-test("A3 P3-06 · preço do plano com centavos em toda parte", () => {
+test("A3 P3-06 · preço do plano num formato só, sem centavos", () => {
   const a = novo();
   r(a, "S.tela = 'perfil'; desenhar(true)"); a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /R\$ \d+,\d\d por mês/); assert.doesNotMatch(tela(a) + modal(a), /por ano|anual/);
+  assert.match(tela(a), /R\$ 29 por mês/); assert.doesNotMatch(tela(a) + modal(a), /por ano|anual|[123]9,\d\d/);
 });
 const NIVEL_DO = a => r(a, "[...NIVEL_INTER].join('|')");
 test("A3 P3-08 · um nome só para cada treino de corrida", () => {
@@ -1279,7 +1279,7 @@ test("V · trocar de plano com a pausa ligada mantém a pausa e mostra o preço 
   assert.equal(r(a, "S.troca.plano"), "basico");
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /R\$ 19,90 por mês, do Básico/);
+  assert.match(tela(a), /R\$ 19 por mês, do Básico/);
   regras(a);
 });
 test("V · natação: ritmo impossível continua impossível depois de trocar a piscina", () => {
@@ -1815,7 +1815,7 @@ test("Planos · Dúvidas traz o teste grátis, as respostas e nenhuma avaliaçã
   const a = abrirApp(); noPasso(a, "planos"); a.clicar("plDuv");
   const t = modal(a);
   assert.match(t, /data-a="restaurar">Restaurar compra/);
-  assert.match(t, /Como funciona o teste grátis[^]*Primeira cobrança, de R\$ 29,90 por mês/);
+  assert.match(t, /Como funciona o teste grátis[^]*Primeira cobrança, de R\$ 29 por mês/);
   assert.doesNotMatch(t, /Avaliações|Quem treina com o Pote|—/);
   for (const d of ["Vale a pena", "esquecer de cancelar", "Como eu cancelo", "reembolso", "perder um dia", "nada é cobrado"]) assert.match(t, new RegExp(d));
   assert.match(t, /Avisamos 2 dias antes do fim do teste e 2 dias antes de cada renovação/);
@@ -1827,7 +1827,7 @@ test("Cobrança · aviso 2 dias antes do fim do teste e de cada renovação, mes
   assert.equal(L.length, 4);
   assert.equal(r(a, "avisoCobranca()"), "");
   a.avancar(5 * 86400000); r(a, "S.tela = 'inicio'; desenhar(true)");
-  assert.match(tela(a), /Seu teste grátis acaba em 2 dias[^]*Cobrança de R\$ 29,90 por mês em 21 de novembro/);
+  assert.match(tela(a), /Seu teste grátis acaba em 2 dias[^]*Cobrança de R\$ 29 por mês em 21 de novembro/);
   a.clicar("cobOk", { v: r(a, "fimTesteIso()") }); assert.doesNotMatch(tela(a), /acaba em/);
   r(a, "S.cobVisto = null; S.cancel = true"); assert.match(r(a, "avisoCobranca()"), /nada será cobrado/);
   assert.doesNotMatch(r(a, "JSON.stringify(avisosCobranca())"), /próxima cobrança|renova em/);

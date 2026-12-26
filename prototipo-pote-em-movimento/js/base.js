@@ -86,9 +86,9 @@ const ONGS = {
 /* fica aqui porque o relógio de desenhar.js pode rodar antes de inicio.js chegar */
 const campoDeTexto = el => el && el.matches && el.matches("input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea");
 const PLANOS = {
-  solidario: { nome: "Solidário", m: 39.90, pote: 20, prot: 2 },
-  pro: { nome: "Pro", m: 29.90, pote: 10, prot: 1 },
-  basico: { nome: "Básico", m: 19.90, pote: 5, prot: 0 }
+  solidario: { nome: "Solidário", m: 39, pote: 20, prot: 2 },
+  pro: { nome: "Pro", m: 29, pote: 10, prot: 1 },
+  basico: { nome: "Básico", m: 19, pote: 5, prot: 0 }
 };
 /* o que cada plano traz, numa linha: [nome, básico, pro, solidário]. Vazio: o plano não inclui.
    A lista é a mesma, na mesma ordem, para os três: primeiro o que muda, no fim o que todos trazem */

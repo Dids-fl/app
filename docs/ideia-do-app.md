@@ -24,7 +24,7 @@ Um app de academia por assinatura em que cada treino verificado libera uma doaç
 7. Se o usuário cumprir 100%, todo o pote vai para a ONG.
 8. No fim do mês, o app mostra quanto foi liberado e gera o certificado para compartilhar.
 
-**Exemplo (plano Pro, R$29,90, pote de R$10):** compromisso de 3x por semana num mês de 4 semanas = 12 treinos → cada treino libera R$0,83. Se fizer 10 dos 12, R$8,33 vão para a ONG e R$1,67 ficam com o app.
+**Exemplo (plano Pro, R$29, pote de R$10):** compromisso de 3x por semana num mês de 4 semanas = 12 treinos → cada treino libera R$0,83. Se fizer 10 dos 12, R$8,33 vão para a ONG e R$1,67 ficam com o app.
 
 ### Regras do compromisso
 
@@ -496,6 +496,8 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **25/12/2026 · Cadastro sem opção marcada e títulos iguais:** objetivo, ponto de partida e ONG começam em branco. Sem escolher, Continuar chacoalha as opções com contorno vermelho, como em "Sobre você". Enquanto não há ONG, o porquinho olha para o pote com um coração. Um cadastro guardado antes desta mudança volta em branco só nas perguntas ainda não confirmadas; no Refazer do Perfil, as respostas da pessoa seguem marcadas. Os títulos viraram "Qual seu objetivo?" e "Qual seu ponto de partida?", e todos os do cadastro têm 21 pontos, o menor tamanho que já aparecia, em uma linha.
 - **26/12/2026 · Um porquinho só no app todo:** o porquinho do cadastro (patinhas soltas e tênis) substituiu o antigo no Início, na fala depois do treino, na conta, na nota e nas telas sem treinos. As orelhas não mudaram. As mãos ganharam contorno, para não sumir na frente do corpo. O corpo agora faz a pose, em vez de só as mãos: inclina, estica ou levanta a ponta do pé. Na corrida e na dúvida ele amassa e estica de leve. O sorriso ficou mais largo e a sobrancelha de foco, mais firme. No Início, as mãos acompanham a respiração, o pulo e o balanço. O logo e o ícone não mudaram.
 - **26/12/2026 · A sequência sobe na tela:** ao fechar a semana, a chama começa pequena com o número anterior, cresce a cada dia treinado (um ✓ com o dia embaixo, em três letras; dois treinos no mesmo dia são um ✓ só, no máximo 7) e, no último, o número vira, o celular vibra e o porquinho comemora. A chama vai de 20% ao tamanho cheio em passos iguais. O número vira em até 3,1 segundos, conforme os dias treinados; Continuar funciona desde o início e, com reduzir movimento, aparece só o resultado. Os marcos seguem com a moeda. Na tela de planos do cadastro, "este é o seu caminho" deu lugar à meta e à ONG da pessoa ("4 treinos por semana, pelo Mar Limpo"); em telas baixas a frase continua escondida para os planos caberem.
+- **26/12/2026 · Preços sem centavos:** R$ 19, R$ 29 e R$ 39, no lugar de 19,90, 29,90 e 39,90. O preço fica mais curto de ler e o primeiro número continua o mesmo. No Pro sobram cerca de R$ 0,70 a menos por assinante. Falta confirmar na App Store e no Google Play se aceitam valores inteiros em real.
+- **26/12/2026 · Ano inteiro na roleta:** em "Sobre você", o ano aparecia como "20..." no iPhone, porque dia, mês e ano tinham a mesma largura. A coluna do ano ficou mais larga e, se faltar espaço, o valor encolhe em vez de ser cortado.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
@@ -597,8 +599,8 @@ Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "q
 
 | | Básico | **Pro** (recomendado) | Solidário |
 |---|---|---|---|
-| Mensal | R$19,90 | **R$29,90** | R$39,90 |
-| Anual (2 meses grátis) | R$199 (de R$238,80) | **R$299 (de R$358,80)** | R$399 (de R$478,80) |
+| Mensal (desde 26/12/2026) | R$19 | **R$29** | R$39 |
+| Anual (fora do app, só histórico) | R$199 (de R$238,80) | **R$299 (de R$358,80)** | R$399 (de R$478,80) |
 | Pote do time por mês | até R$5 | **até R$10** | até R$20 |
 | Registro de academia e corrida, trilha, pote, times, liga | ✓ | ✓ | ✓ |
 | Treinos prontos | só iniciante | todos | todos |
@@ -626,12 +628,12 @@ Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "q
 
 O pote também é receita da empresa: paga taxa da loja e imposto antes de ser doado.
 
-| Plano Pro (R$29,90) | Valor aproximado |
+| Plano Pro (R$29) | Valor aproximado |
 |---|---|
-| Taxa da loja (15%) | R$4,50 |
-| Imposto (Simples, 6% a 15% conforme o enquadramento; confirmar com contador) | R$1,80 a R$4,50 |
+| Taxa da loja (15%) | R$4,35 |
+| Imposto (Simples, 6% a 15% conforme o enquadramento; confirmar com contador) | R$1,74 a R$4,35 |
 | Pote da ONG (no máximo) | R$10 |
-| **Sobra para o app, com 100% de cumprimento** | **cerca de R$11 a R$13** |
+| **Sobra para o app, com 100% de cumprimento** | **cerca de R$10 a R$13** |
 
 - **Regra de ouro:** o app precisa fechar a conta mesmo que todos cumpram 100%. Os treinos perdidos são lucro extra, não a base do negócio.
 - Pote de cerca de 1/3 do preço: abaixo de R$8, o certificado fica fraco para postar.
