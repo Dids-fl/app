@@ -35,7 +35,7 @@ function fimTela() {
   if (st === "pote") return `<section class="auge pote">${confete()}<svg class="augep" viewBox="250 22 88 108" aria-hidden="true">${potinho(46, 46 * f.antes.nivel)}</svg><h1 tabindex="-1">Você encheu o pote!</h1>
       <p class="num din">${brl(pote())}</p><p class="p2">A Pote doa ${ONGS[S.ong].para} em ${diaDoacao()}. Os próximos treinos de ${MES_N} contam para a meta.</p></section>${rod()}`;
   if (st === "nota") { const v = T.nota || 0;
-    return `<section class="auge nota5"><svg class="augeo" viewBox="-6 -8 122 112" aria-hidden="true">${porco(0, 0, 1, v > 3)}</svg><h1 tabindex="-1">Gostou do Pote?</h1>
+    return `<section class="auge nota5"><svg class="augeo" viewBox="-24 -6 158 112" aria-hidden="true">${porco(0, 0, 1, v > 3 ? "feliz" : "calmo")}</svg><h1 tabindex="-1">Gostou do Pote?</h1>
       <div class="estrelas" role="radiogroup" aria-label="Nota de 1 a 5">${[1, 2, 3, 4, 5].map(i => `<button ${attrsRadio(v === i, !v && i === 1)} class="${i <= v ? "on" : ""}" data-a="fimNota" data-v="${i}" aria-label="${i} ${i === 1 ? "estrela" : "estrelas"}">${I.estrela}</button>`).join("")}</div>
       <p class="s p2">A nota fica só neste aparelho.</p></section>${rod("Enviar nota", "fimNotaOk", '<button class="btn b2 mt" data-a="fimDepois">Agora não</button>', !v)}`; }
   const r = f.r, N = fimNumeros(h, r), [pri, ...outros] = N, n = semN(), meta = metaSemAtual(), s = seq(), tr = trajetoDe(h), sp = h.sp || [], pior = Math.max(1, ...sp);

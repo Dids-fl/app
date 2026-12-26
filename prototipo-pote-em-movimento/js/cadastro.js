@@ -304,7 +304,7 @@ function contaTela() {
       ${contasUrl() ? "" : '<p class="conta-nota p2">Versão de demonstração. Contas online indisponíveis.</p>'}
     </div>
     <div class="conta-porco" aria-hidden="true">
-      <svg viewBox="0 6 110 82" preserveAspectRatio="xMidYMax meet">${porco(0, 0, 1, false)}</svg>
+      <svg viewBox="0 -3 110 88" preserveAspectRatio="xMidYMax meet">${porco(0, 0, 1, "espia")}</svg>
     </div>
   </section>`;
 }

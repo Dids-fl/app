@@ -174,7 +174,7 @@ function falaPosTreino() {
   if (!treino || treinoAtivo()) return "";
   const nome = esc(treino.nome);
   return `<div class="fala-treino">
-    <svg viewBox="-12 -12 134 126" aria-hidden="true">${porco(0, 0, 1, true)}</svg>
+    <svg viewBox="-24 -26 158 158" aria-hidden="true">${porco(0, 0, 1, "feliz")}</svg>
     <p class="s"><span class="sr">O porquinho diz </span>${treino.motivo
       ? `Encerramos <b>${nome}</b>. ${esc(treino.motivo)}`
       : treino.manual ? `Anotei <b>${nome}</b>. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.${S.pausa ? " Com a pausa ligada, a sequência fica parada." : ""}`
@@ -209,7 +209,7 @@ function relance() {
     ${u ? c("irHist", "", anelCheio(1), ativIco(TIPO_K(u.tipo)), qd, "último treino", `Último treino: ${esc(u.nome)}, ${qd.toLowerCase()}. Abrir o histórico`) : c("irHist", "", anelCheio(0), I.treino, "0", "treinos", "Abrir o histórico")}</div>`;
 }
 /* tela vazia: desenho, uma frase e um próximo passo */
-const vazioHtml = (t, tx, bt = "") => `<div class="vaz"><svg viewBox="-20 -6 150 122" aria-hidden="true"><ellipse cx="55" cy="108" rx="48" ry="5" fill="var(--fill)"/>${porco(0, 0, 1, true)}</svg><h2>${t}</h2><p>${tx}</p>${bt}</div>`;
+const vazioHtml = (t, tx, bt = "") => `<div class="vaz"><svg viewBox="-24 -6 158 114" aria-hidden="true">${porco(0, 0, 1, "feliz")}</svg><h2>${t}</h2><p>${tx}</p>${bt}</div>`;
 const BT_TREINAR = '<button class="btn" data-a="ir" data-v="treino">Escolher um treino</button>';
 /* conta nova: ainda não há treino, então o Início convida a escolher o primeiro */
 const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.length && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };

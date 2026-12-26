@@ -62,25 +62,6 @@ const LOGO_COR = { alca: "var(--txt)", pele: "var(--pele)", pele2: "var(--pele2)
 const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M130 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", "M258 48V150Q258 180 288 180H298M232 96H298", "M318 140H402A42 42 0 1 0 390 168"];
 const MARCA = `<svg viewBox="20 25 216 216" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
 const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
-/* porquinho de frente, no estilo de mascote de app: corpo redondo, olhos grandes, formas chapadas sem contorno.
-   Faixa verde de academia, moedinhas saltando do alto da cabeça. feliz: olhos fechados e boca aberta */
-const porco = (x, y, e, feliz) => `<g transform="translate(${x} ${y}) scale(${e})">
-  <ellipse class="sb" cx="55" cy="99" rx="40" ry="4" fill="var(--ferro)" opacity=".25"/><g class="faisca" aria-hidden="true"><circle cx="55" cy="6" r="4" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/><circle cx="55" cy="6" r="3.2" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/><circle cx="55" cy="6" r="3.6" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/></g><g class="pc">
-  <rect x="29" y="84" width="20" height="15" rx="7" fill="var(--pele2)"/><rect x="61" y="84" width="20" height="15" rx="7" fill="var(--pele2)"/>
-  <path class="ore e" d="M20 30Q8 2 38 12z" fill="var(--pele2)"/><path class="ore d" d="M90 30Q102 2 72 12z" fill="var(--pele2)"/>
-  <path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/>
-  <ellipse cx="7" cy="66" rx="6" ry="10" fill="var(--pele2)"/><ellipse cx="103" cy="66" rx="6" ry="10" fill="var(--pele2)"/>
-  <ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>
-  <path d="M24 20Q40 12 56 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
-  ${feliz
-    ? '<path d="M29 55q9-8 18 0M63 55q9-8 18 0" fill="none" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/><path d="M28 41q9-5 19-2M82 41q-9-5-19-2" fill="none" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/>'
-    : '<g class="olhos"><ellipse cx="38" cy="54" rx="10" ry="9.5" fill="#fff"/><ellipse cx="72" cy="54" rx="10" ry="9.5" fill="#fff"/><g class="pup"><circle cx="40.5" cy="55.5" r="5.4" fill="var(--tinta)"/><circle cx="69.5" cy="55.5" r="5.4" fill="var(--tinta)"/><circle cx="42.3" cy="53.4" r="1.7" fill="#fff"/><circle cx="71.3" cy="53.4" r="1.7" fill="#fff"/></g><clipPath id="olhoE"><ellipse cx="38" cy="54" rx="10.6" ry="10.1"/></clipPath><clipPath id="olhoD"><ellipse cx="72" cy="54" rx="10.6" ry="10.1"/></clipPath><g clip-path="url(#olhoE)"><g class="palp"><rect x="26" y="23" width="24" height="21" fill="var(--pele)"/><path d="M26.5 43.2h23" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></g></g><g clip-path="url(#olhoD)"><g class="palp"><rect x="60" y="23" width="24" height="21" fill="var(--pele)"/><path d="M60.5 43.2h23" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></g></g></g><path d="M28 42.5l19 2M82 42.5l-19 2" stroke="var(--tinta)" stroke-width="4.5" stroke-linecap="round"/>'}
-  <ellipse cx="22" cy="72" rx="6" ry="3.5" fill="var(--calor)" opacity=".18"/><ellipse cx="88" cy="72" rx="6" ry="3.5" fill="var(--calor)" opacity=".18"/>
-  <ellipse cx="55" cy="70" rx="15" ry="10.5" fill="var(--pele2)"/><ellipse cx="55" cy="66.5" rx="9" ry="3" fill="#fff" opacity=".3"/>
-  <ellipse cx="50" cy="71" rx="2.6" ry="4" fill="var(--tinta)"/><ellipse cx="60" cy="71" rx="2.6" ry="4" fill="var(--tinta)"/>
-  ${feliz
-    ? '<path d="M44 83h22q-3 8-11 8t-11-8z" fill="var(--tinta)"/><path d="M47 83.5h16v2.5h-16z" fill="#fff"/>'
-    : '<path d="M47 86q9 3 16-3" fill="none" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/>'}</g></g>`;
 const halter = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><rect x="18" y="12" width="52" height="7" rx="3.500"/><rect x="10" width="11" height="31" rx="5"/><rect x="0" y="6" width="9" height="19" rx="4"/><rect x="67" width="11" height="31" rx="5"/><rect x="79" y="6" width="9" height="19" rx="4"/></g>`;
 const tenis = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><path d="M2 22c0-8 4-14 10-16l6 6c6 2 14 2 22 4 6 2 8 5 8 8v2H2z"/><rect x="0" y="26" width="50" height="5" rx="2.500" fill="var(--dado)"/></g>`;
 /* o pote é um pote de vidro: as moedas sobem conforme o valor do mês (h vai de 0 a 46). A etiqueta mostra o símbolo da ONG e o valor */
@@ -138,7 +119,7 @@ const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais
 /* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : ""}" viewBox="${o.toque ? "0 -18 358 168" : "0 26 358 124"}" aria-hidden="true">
   <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--dado)" opacity=".22"/>
-  ${o.toque ? lousa() : ""}${porco(112, 34, .95, feliz)}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
+  ${o.toque ? lousa() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
   { k: "bike", n: "Bicicleta", d: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3.5 7.5M8 6h3M15.5 9l-1-3h2.5"/>' },

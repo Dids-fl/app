@@ -1,6 +1,7 @@
-/* ---------- porquinho do cadastro ----------
-   Patinhas soltas e tênis. Cada movimento é uma função do tempo (0 a 1): o mesmo t desenha sempre a mesma pose, e t = 1 é a pose parada.
-   Usa tenis, halter, potinho e ONG_SIMB, de desenhos.js. O porquinho do resto do app continua sendo o porco() */
+/* ---------- porquinho ----------
+   O mesmo em todo o app: patinhas soltas e tênis. No cadastro ele faz os movimentos abaixo; nas outras telas, porco() (no fim do arquivo)
+   desenha a pose, e o CSS (.vivo) dá vida a ela. Cada movimento é uma função do tempo (0 a 1): o mesmo t desenha sempre a mesma pose, e t = 1 é a pose parada.
+   Usa tenis, halter, potinho e ONG_SIMB, de desenhos.js */
 const PORQ = (() => {
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sg=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k,eo=k=>1-(1-k)**3,ei=k=>k*k,eio=k=>k<.5?4*k**3:1-(-2*k+2)**3/2,f1=v=>v.toFixed(2),sob=k=>k<=0||k>=1?0:Math.sin(k*Math.PI);
 const L2="var(--pele2)",TI="var(--tinta)";
@@ -16,32 +17,35 @@ const su=(t,p)=>{const n=p.length-1;if(t<=p[0][0])return p[0][1];if(t>=p[n][0])r
 const bate=(t,c,l)=>{const d=Math.abs(t-c)/l;return d>=1?0:(1+Math.cos(d*Math.PI))/2};
 /* rosto: e,d pálpebras (0 fecha, 1 abre); q pálpebra de baixo; h fecha sorrindo; o olhar; se,sd sobrancelhas [altura, ponta de dentro, arco]; w,c,t,a boca [largura, curva, torta, abertura]; g dentes cerrados */
 const R=(x={})=>({e:.95,d:.95,q:0,h:0,o:[0,0],se:[0,1,2],sd:[0,1,2],w:8,c:3,t:1,a:0,g:0,...x});
-const F={calmo:R(),foco:R({e:.8,d:.8,q:.05,se:[2.5,3.5,.5],sd:[2.5,3.5,.5],w:6.5,c:.5,t:.6}),
+const F={calmo:R(),foco:R({e:.76,d:.76,q:.05,se:[2.5,4.5,.5],sd:[2.5,4.5,.5],w:6.5,c:.5,t:.6}),
  forca:R({e:.44,d:.44,q:.2,se:[4.5,5,-1],sd:[4.5,5,-1],w:10,c:0,t:0,g:1}),
  orgulho:R({e:.82,d:.82,q:.1,se:[-1.5,0,3],sd:[-3.5,-.5,4],w:9.5,c:4,t:2.2}),
- alegre:R({e:.95,d:.95,q:.13,se:[-3.5,0,4],sd:[-3.5,0,4],w:10,c:4,t:.8,a:3.8}),
+ alegre:R({e:.95,d:.95,q:.13,se:[-3.5,0,4],sd:[-3.5,0,4],w:13.5,c:4,t:.4,a:3.8}),
  duvida:R({e:.86,d:1,se:[1,2,0],sd:[-6,-1,4.5],w:6,c:-1.5,t:-1.8}),
  sono:R({e:.28,d:.28,se:[0,-2,2],sd:[0,-2,2],w:6,c:-1,t:0})};
 const ver=(f,x,y)=>({...f,o:[x,y]});
 let PIS=1,RESP=0;
-function rosto(f){
+/* olho fechado que o CSS mostra por um instante, para piscar */
+const PALP=[38,72].map(x=>`<g class="palp"><ellipse cx="${x}" cy="54" rx="14" ry="13" fill="var(--pele)"/>${linha(`M${x-9} 55q9 5 18 0`)}</g>`).join("");
+function rosto(f,vivo){
  const olho1=(x,ab,m)=>{const cy=54,rx=10,ry=9.5,a=ab*PIS,cor="var(--pele)";
   if(a<.1)return linha(`M${x-9} ${cy+(f.h>.5?2:1)}q9 ${f.h>.5?-7:5} 18 0`);
   const tampa=(y,cima)=>{const s=cl((y-cy)/(ry+.8),-.999,.999),w=(rx+.8)*Math.sqrt(1-s*s),g=cima?s>0:s<0;return `<path d="M${f1(x-w)} ${f1(y)}A${rx+.8} ${ry+.8} 0 ${+g} ${+cima} ${f1(x+w)} ${f1(y)}Q${x} ${f1(y+(cima?-2.5:-4.5))} ${f1(x-w)} ${f1(y)}z" fill="${cor}"/>`+(cima?linha(`M${f1(x-w)} ${f1(y)}Q${x} ${f1(y-2.5)} ${f1(x+w)} ${f1(y)}`,3):"")};
   const [vx,vy]=[(m?-1.6:1.6)+f.o[0]*.75,.8+f.o[1]*.75],vd=Math.min(1,3.3/(Math.hypot(vx,vy*1.1)||1)),px=x+vx*vd,py=cy+vy*vd,yc=cy+ry-a*(2*ry),yb=cy+ry-f.q*2*ry;
-  return `<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/><circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="${TI}"/><circle cx="${f1(px+2)}" cy="${f1(py-2.2)}" r="1.900" fill="#fff"/>`+(f.q*PIS>.02&&a>.1?tampa(Math.max(yb,yc+2),0):"")+(a<.97?tampa(yc,1):"")};
+  return `<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/>${vivo?'<g class="pup">':""}<circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="${TI}"/><circle cx="${f1(px+2)}" cy="${f1(py-2.2)}" r="1.900" fill="#fff"/>${vivo?"</g>":""}`+(f.q*PIS>.02&&a>.1?tampa(Math.max(yb,yc+2),0):"")+(a<.97?tampa(yc,1):"")};
  const s=([y,i,c],m)=>{const X=v=>m?110-v:v;return linha(`M${X(28)} ${f1(41+y)}Q${X(37.5)} ${f1(41+y+i/2-c)} ${X(47)} ${f1(41+y+i)}`)};
  let b;const [x1,x2,y1,y2]=[55-f.w,55+f.w,86+f.t/2,86-f.t];
  if(f.g>.35){const h=2.5+6*f.g;b=`<rect x="${f1(55-f.w-1)}" y="${f1(86-h/2)}" width="${f1(2*f.w+2)}" height="${f1(h)}" rx="${f1(Math.min(4,h/2))}" fill="${TI}"/>`+(h>6?`<rect x="${f1(57-f.w)}" y="${f1(88-h/2)}" width="${f1(2*f.w-4)}" height="${f1(h-4)}" rx="1.500" fill="#fff"/><path d="M52 ${f1(88-h/2)}v${f1(h-4)}M58 ${f1(88-h/2)}v${f1(h-4)}" stroke="${TI}" stroke-width="1.200"/>`:"")}
  else if(f.a>.6)b=`<path d="M${f1(x1)} ${f1(y1-2)}Q55 ${f1(85+f.c*.5)} ${f1(x2)} ${f1(y2-2)}Q55 ${f1(86+f.c+f.a*2.4)} ${f1(x1)} ${f1(y1-2)}z" fill="${TI}" stroke="${TI}" stroke-width="3" stroke-linejoin="round"/>`+(f.a>2.5?linha(`M${f1(x1+3)} ${f1(85.8)}Q55 ${f1(87+f.c*.5)} ${f1(x2-3)} ${f1(85)}`,2,"#fff"):"");
  else b=linha(`M${f1(x1)} ${f1(y1)}Q55 ${f1(86+f.c*1.5)} ${f1(x2)} ${f1(y2)}`,3.2);
- return olho1(38,f.e,0)+olho1(72,f.d,1)+s(f.se,0)+s(f.sd,1)+`<ellipse cx="55" cy="70" rx="15" ry="10.500" fill="${L2}"/><ellipse cx="55" cy="66.500" rx="9" ry="3" fill="#fff" opacity=".3"/><ellipse cx="50" cy="71" rx="2.600" ry="4" fill="${TI}"/><ellipse cx="60" cy="71" rx="2.600" ry="4" fill="${TI}"/>`+b}
-/* camadas: sombra, atrás, tênis, corpo com orelhas, rosto, objeto, mãos. x,y,r mexem só o corpo; o tênis fica no chão, salvo em pes */
-function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx=""}={}){
- sy+=RESP;const sx=1+(1-sy)*.7,e=1-cl(-ar/60,0,.5),mao=h=>`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="10" fill="${L2}"/>`;
+ return olho1(38,f.e,0)+olho1(72,f.d,1)+(vivo&&f.e>.1?PALP:"")+s(f.se,0)+s(f.sd,1)+`<ellipse cx="55" cy="70" rx="15" ry="10.500" fill="${L2}"/><ellipse cx="55" cy="66.500" rx="9" ry="3" fill="#fff" opacity=".3"/><ellipse cx="50" cy="71" rx="2.600" ry="4" fill="${TI}"/><ellipse cx="60" cy="71" rx="2.600" ry="4" fill="${TI}"/>`+b}
+/* camadas: sombra, atrás, tênis, corpo com orelhas, rosto, objeto, mãos. x,y,r mexem só o corpo; o tênis fica no chão, salvo em pes.
+   As mãos têm contorno porque, na frente do corpo, a cor delas quase some. vivo: põe as classes que o CSS anima */
+function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",vivo=false}={}){
+ sy+=RESP;const sx=1+(1-sy)*.7,e=1-cl(-ar/60,0,.5),k=c=>vivo?` class="${c}"`:"",mao=(h,c)=>`<circle${k("mao "+c)} cx="${f1(h[0])}" cy="${f1(h[1])}" r="9.500" fill="${L2}" stroke="var(--pele3)" stroke-width="1.700"/>`;
  const pe=([a,yy,g,v=1])=>`<g transform="translate(${f1(a)} ${f1(yy)}) rotate(${f1(g)}) scale(${v*.82} .82) translate(-20 -31)">${tenis(0,0)}</g>`;
- const ore=(d,g,c)=>`<path d="${d}" fill="${L2}" transform="rotate(${f1(g)} ${c} 22)"/>`;
- return `<ellipse cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28)}${ore("M90 30Q102 2 72 12z",or,82)}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/><ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f)}</g></g>${obj}${mao(E)}${mao(D)}${fx}`}
+ const ore=(d,g,c,l)=>`<path${k("ore "+l)} d="${d}" fill="${L2}" transform="rotate(${f1(g)} ${c} 22)"/>`;
+ return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/><ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
 const FE="var(--ferro)";
 const barraP=(y,ds,lag=0)=>`<rect x="-29" y="${f1(y-2.5)}" width="168" height="5" rx="2.500" fill="${FE}"/>${ds.map(([x,w,h,c])=>[x,110-x-w].map(v=>`<rect x="${v}" y="${f1(y-h/2+lag)}" width="${w}" height="${h}" rx="4" fill="${c||FE}"/>`).join("")).join("")}`;
 const peso=(x,y,e=.38,r=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${e}) translate(-44 -15.500)">${halter(0,0)}</g>`;
@@ -56,32 +60,34 @@ const barraC=(t,kt,f,o={})=>{const k=kt(t),b=altB(k),lag=(altB(kt(t-55))-b)*.45,
  atras:[-22,132].map(x=>`<ellipse cx="${x}" cy="100" rx="${f1(15-5*h)}" ry="${f1(3.500-h)}" fill="#000" opacity=".22"/>`).join(""),
  obj:linha(`M13 ${f1(b+5)}H97`,4,"#000").replace("/>",' opacity=".13"/>')+barraP(b,ANILHAS,Math.min(lag,CHAO-b)),...o})};
 const DUR={forca:2300,corda:2300,sol:2200,corre:2300,nunca:2600,volta:2300,menos:2500,mais:2600};
+/* quanto da pose final já está no corpo. Com volta, o movimento sai dessa mesma pose, sem salto ao tocar */
+const firma=(t,D,a,volta)=>eio(sg(t,D*a,D*.86))+(volta?1-eio(sg(t,0,280)):0);
 const MOV={
  /* desce com controle, firma, empurra rápido, segura */
  forca:t=>barraC(t,u=>tr(u,[[0,0],[120,-.06],[720,1.02,"io"],[930,1.1,"o"],[1060,.82,"i"],[1260,-.14,"o"],[1560,0,"io"]]),tr(t,[[0,F.orgulho],[180,ver(F.foco,0,3)],[760,ver(F.foco,0,3)],[940,F.forca],[1300,F.forca],[1600,F.orgulho]])),
  /* pulos baixos, de quem sabe pular corda; a corda para na frente do tênis */
- corda:t=>{const v=u=>tr(u,[[0,0],[160,-.05,"o"],[560,.55,"i"],[1440,2.45,"l"],[1900,3,"o"]]),p=v(t),J=q=>bate(q,1,.24)+bate(q,2,.24),h=J(p),ar=-10*h,m=34+66*Math.cos(2*Math.PI*p),an=2*Math.PI*p,g=t<1900&&t>160?1:0,my=62+ar*.5+2.5*g*Math.sin(an),mx1=2*g*Math.cos(an),c=(m-my/4)/.75,frac=((p%1)+1)%1,tras=frac>.002&&frac<.5,co=linha(`M${f1(-11-mx1)} ${f1(my)}C-29 ${f1(c)} 139 ${f1(c)} ${f1(121+mx1)} ${f1(my)}`,4,"var(--calor)");
-  return porq({ar,sy:1-.05*(bate(p,.72,.1)+bate(p,1.72,.1))-.07*(bate(p,1.27,.12)+bate(p,2.27,.12))+.02*h,or:9*(J(p-.09)-h),f:tr(t,[[0,F.alegre],[260,ver(F.foco,0,1)],[1750,ver(F.foco,0,1)],[2050,F.alegre]]),E:[-11-mx1,my],D:[121+mx1,my],atras:tras?co:"",obj:tras?"":co})},
+ corda:t=>{const F1=firma(t,DUR.corda,.6,1),v=u=>tr(u,[[0,0],[160,-.05,"o"],[560,.55,"i"],[1440,2.45,"l"],[1900,3,"o"]]),p=v(t),J=q=>bate(q,1,.24)+bate(q,2,.24),h=J(p),ar=-10*h,m=34+66*Math.cos(2*Math.PI*p),an=2*Math.PI*p,g=t<1900&&t>160?1:0,my=62+ar*.5+2.5*g*Math.sin(an),mx1=2*g*Math.cos(an),c=(m-my/4)/.75,frac=((p%1)+1)%1,tras=frac>.002&&frac<.5,co=linha(`M${f1(-11-mx1)} ${f1(my)}C-29 ${f1(c)} 139 ${f1(c)} ${f1(121+mx1)} ${f1(my)}`,4,"var(--calor)");
+  return porq({ar,x:-F1,r:-5*F1,pes:[[35-3*F1,100+ar,0,-1],[75+8*F1,100+ar-4*F1,-18*F1]],sy:1-.05*(bate(p,.72,.1)+bate(p,1.72,.1))-.07*(bate(p,1.27,.12)+bate(p,2.27,.12))+.02*h,or:9*(J(p-.09)-h),f:tr(t,[[0,F.alegre],[260,ver(F.foco,0,1)],[1750,ver(F.foco,0,1)],[2050,F.alegre]]),E:[-11-mx1,my],D:[121+mx1,my],atras:tras?co:"",obj:tras?"":co})},
  /* acorda: inspira, o sol sobe, os olhos abrem depois */
- sol:t=>{const n=tr(t,[[0,66],[420,72,"io"],[820,26,"o"],[1080,32,"io"]]),s=tr(t,[[0,34],[380,37],[980,20,"o"],[1250,25,"io"]]);
-  return porq({sy:tr(t,[[0,.95],[420,.9],[780,1.05,"o"],[1050,.99],[1250,1]]),or:tr(t,[[0,-12],[520,-14],[900,6,"o"],[1200,0]]),fy:tr(t,[[0,3],[450,4],[800,-4,"o"],[1200,0]]),f:tr(t,[[0,F.sono],[480,R({...F.sono,e:.12,d:.12})],[800,R({e:1,d:1,se:[-5,0,4],sd:[-5,0,4],w:6,c:2})],[1150,R({e:1,d:1,se:[-4,0,4],sd:[-4,0,4],w:8,c:3})],[1420,F.alegre]]),E:[-8,n],D:[118,tr(t-50,[[0,66],[420,72,"io"],[820,26,"o"],[1080,32,"io"]])],
+ sol:t=>{const F1=firma(t,DUR.sol,.35),n=tr(t,[[0,66],[420,72,"io"],[820,26,"o"],[1080,32,"io"]]),s=tr(t,[[0,34],[380,37],[980,20,"o"],[1250,25,"io"]]);
+  return porq({pes:[[35-5*F1,100,0,-1],[75+5*F1,100,0]],sy:.05*F1+tr(t,[[0,.95],[420,.9],[780,1.05,"o"],[1050,.99],[1250,1]]),or:tr(t,[[0,-12],[520,-14],[900,6,"o"],[1200,0]]),fy:tr(t,[[0,3],[450,4],[800,-4,"o"],[1200,0]]),f:tr(t,[[0,F.sono],[480,R({...F.sono,e:.12,d:.12})],[800,R({e:1,d:1,se:[-5,0,4],sd:[-5,0,4],w:6,c:2})],[1150,R({e:1,d:1,se:[-4,0,4],sd:[-4,0,4],w:8,c:3})],[1420,F.alegre]]),E:[-8-4*F1,n-19*F1],D:[118+4*F1,tr(t-50,[[0,66],[420,72,"io"],[820,26,"o"],[1080,32,"io"]])-19*F1],
   atras:`<g transform="translate(55 ${f1(s)})"><circle r="44" fill="var(--ambar)"/>${Array.from({length:9},(_,i)=>{const z=tr(t,[[0,.001],[720+Math.abs(i-4)*55,.001],[980+Math.abs(i-4)*55,1,"b"]]);return `<rect x="-3" y="${f1(-49-9*z)}" width="6" height="${f1(9*z)}" rx="3" fill="var(--ambar)" transform="rotate(${-72+i*18})"/>`}).join("")}</g>`})},
  /* passada com contato e voo; os braços vão ao contrário das pernas */
  corre:t=>{const z=tr(t,[[0,0],[300,.05,"i"],[1800,.93,"l"],[2300,1,"o"]]),a=.3+10*Math.PI*z,vel=tr(t,[[0,0],[300,1],[1800,1],[2300,0]]),pe=(h,b)=>{const c=Math.cos(b),s=Math.sin(b);return [h+22*c,99-14*Math.max(0,-s)-(c<-.5?5:0),c<0?-c*40:-c*12]};
-  return porq({y:-3-3.5*Math.abs(Math.sin(a)),r:tr(t,[[0,7],[260,2],[560,11,"o"],[1800,10],[2300,7]]),or:-5-3*Math.sin(2*a)*vel,f:tr(t,[[0,ver(F.foco,3,0)],[1900,ver(F.foco,3,0)],[2200,ver(F.orgulho,2.5,0)]]),fx1:3,E:[-6+10*Math.cos(a),60-7*Math.cos(a)],D:[122-7*Math.cos(a),50-9*Math.cos(a)],pes:[pe(46,a+Math.PI),pe(64,a)],atras:[[-10,18,20],[-14,34,14],[-12,76,12]].map(([x,y,w],i)=>{const q=(t/260+i*.37)%1,d=vel*q*12;return linha(`M${f1(x-d)} ${y}h${f1(-w*(1-.45*vel*q))}`,4,"var(--dado)")}).join("")})},
+  return porq({sy:1+vel*(.07*Math.abs(Math.sin(a))-.045),y:-3-3.5*Math.abs(Math.sin(a)),r:tr(t,[[0,7],[260,2],[560,11,"o"],[1800,10],[2300,7]]),or:-5-3*Math.sin(2*a)*vel,f:tr(t,[[0,ver(F.foco,3,0)],[1900,ver(F.foco,3,0)],[2200,ver(F.orgulho,2.5,0)]]),fx1:3,E:[-6+10*Math.cos(a),60-7*Math.cos(a)],D:[122-7*Math.cos(a),50-9*Math.cos(a)],pes:[pe(46,a+Math.PI),pe(64,a)],atras:[[-10,18,20],[-14,34,14],[-12,76,12]].map(([x,y,w],i)=>{const q=(t/260+i*.37)%1,d=vel*q*12;return linha(`M${f1(x-d)} ${y}h${f1(-w*(1-.45*vel*q))}`,4,"var(--dado)")}).join("")})},
  /* olha primeiro, o corpo vai depois; coça; olha para você; volta ao halter */
  nunca:t=>{const g=t>980&&t<1560?3.5*Math.sin((t-980)/580*Math.PI*4):0,m=tr(t,[[0,[120,60]],[640,[121,64]],[960,[101,5],"o"]]),i=tr(t,[[0,0],[1000,0],[1240,1,"b"]]);
-  return porq({x:tr(t,[[0,0],[260,0],[620,-3,"o"]]),r:tr(t,[[0,0],[260,0],[620,-4,"o"],[1650,-4],[1850,-1.5],[2250,-1.5],[2500,-3]]),or:tr(t,[[0,0],[380,0],[700,7,"o"],[1000,0]]),f:tr(t,[[0,F.calmo],[160,F.calmo],[260,ver(F.calmo,-4,3),"o"],[820,ver(F.calmo,-4,3)],[1080,ver(F.duvida,-4,3)],[1650,ver(F.duvida,-4,3)],[1760,ver(F.duvida,0,0),"o"],[2250,ver(F.duvida,0,0)],[2380,ver(F.duvida,-4,3),"o"]]),E:[-10,60],D:[m[0]+g,m[1]],obj:peso(-14,92,.5),fx:`<g transform="translate(126 ${f1(-6-4*i)}) scale(${(.7+.3*i).toFixed(2)})" opacity="${cl(i).toFixed(2)}">${linha("M-7-8a7.500 7.500 0 1 1 10 8q-3 2-3 6",4.5,"var(--txt2)")}<circle cx="0" cy="13.500" r="3" fill="var(--txt2)"/></g>`})},
+  return porq({sy:1-.05*bate(t,840,200)+.03*bate(t,1090,170)-.03*bate(t,1720,150),x:tr(t,[[0,0],[260,0],[620,-3,"o"]]),r:tr(t,[[0,0],[260,0],[620,-4,"o"],[1650,-4],[1850,-1.5],[2250,-1.5],[2500,-3]]),or:tr(t,[[0,0],[380,0],[700,7,"o"],[1000,0]]),f:tr(t,[[0,F.calmo],[160,F.calmo],[260,ver(F.calmo,-4,3),"o"],[820,ver(F.calmo,-4,3)],[1080,ver(F.duvida,-4,3)],[1650,ver(F.duvida,-4,3)],[1760,ver(F.duvida,0,0),"o"],[2250,ver(F.duvida,0,0)],[2380,ver(F.duvida,-4,3),"o"]]),E:[-10,60],D:[m[0]+g,m[1]],obj:peso(-14,92,.5),fx:`<g transform="translate(126 ${f1(-6-4*i)}) scale(${(.7+.3*i).toFixed(2)})" opacity="${cl(i).toFixed(2)}">${linha("M-7-8a7.500 7.500 0 1 1 10 8q-3 2-3 6",4.5,"var(--txt2)")}<circle cx="0" cy="13.500" r="3" fill="var(--txt2)"/></g>`})},
  /* chega em dois passos, pousa a bolsa e cumprimenta com o queixo */
- volta:t=>{const x=tr(t,[[0,-14],[260,-7,"io"],[520,0,"io"]]),bo=tr(t,[[0,-9],[520,-9],[680,0,"i"],[740,-1.5,"o"],[820,0,"i"]]),pa=(b,ini)=>{const k=sg(t,ini,ini+260);return [b-14*(1-eio(k)),100-6*sob(k),-8*sob(k)]},w=t>980&&t<1720?11*Math.sin((t-980)/740*Math.PI*4)*(1-.45*sg(t,980,1720)):0,m=tr(t,[[0,[120+x,60]],[620,[120,62]],[940,[119,18],"b"]]),B=-13+x;
-  return porq({x,y:-2*(bate(t,130,130)+bate(t,390,130)),sy:1-.05*bate(t,700,110),r:tr(t,[[0,4],[520,3],[700,-2],[1000,3,"o"]])+w*.12,fy:tr(t,[[0,0],[760,2],[900,-5,"o"],[1150,0]]),or:tr(t,[[0,-6],[520,4,"o"],[800,-5],[1050,0]]),f:tr(t,[[0,ver(F.calmo,2,0)],[540,ver(F.calmo,-3,3)],[760,ver(F.calmo,0,0)],[940,F.alegre],[1800,F.alegre]]),E:[B,71+bo],D:[m[0]+w,m[1]+Math.abs(w)*.15],pes:[[...pa(35,260),-1],pa(75,0)],
+ volta:t=>{const F1=firma(t,DUR.volta,.3),x=tr(t,[[0,-14],[260,-7,"io"],[520,0,"io"]]),bo=tr(t,[[0,-9],[520,-9],[680,0,"i"],[740,-1.5,"o"],[820,0,"i"]]),pa=(b,ini)=>{const k=sg(t,ini,ini+260);return [b-14*(1-eio(k)),100-6*sob(k),-8*sob(k)]},w=t>980&&t<1720?11*Math.sin((t-980)/740*Math.PI*4)*(1-.45*sg(t,980,1720)):0,m=tr(t,[[0,[120+x,60]],[620,[120,62]],[940,[119,18],"b"]]),B=-13+x;
+  return porq({x:x-2*F1,y:-2*(bate(t,130,130)+bate(t,390,130)),sy:1-.05*bate(t,700,110),r:-5*F1+tr(t,[[0,4],[520,3],[700,-2],[1000,3,"o"]])+w*.12,fy:tr(t,[[0,0],[760,2],[900,-5,"o"],[1150,0]]),or:tr(t,[[0,-6],[520,4,"o"],[800,-5],[1050,0]]),f:tr(t,[[0,ver(F.calmo,2,0)],[540,ver(F.calmo,-3,3)],[760,ver(F.calmo,0,0)],[940,F.alegre],[1800,F.alegre]]),E:[B,71+bo],D:[m[0]+w,m[1]+Math.abs(w)*.15],pes:[[...pa(35,260),-1],pa(75,0)],
   obj:`<g transform="translate(${f1(B)} ${f1(bo)}) rotate(${f1(t<680?(t<260?5:-4)*Math.sin(t/80)*.7:0)} 0 71)">${linha("M-10 83Q0 60 10 83",3.5,FE)}<rect x="-20" y="80" width="40" height="19" rx="8" fill="var(--calor)"/><path d="M-10 80v19M10 80v19" stroke="#fff" stroke-width="3" opacity=".55"/></g>`,fx:t>920?linhas(119,18):""})},
  /* rosca alternada: sobe rápido, desce devagar; o olhar acompanha */
- menos:t=>{const A=u=>tr(u,[[0,0],[560,0],[880,1.04,"o"],[1050,1],[1600,0,"io"]]),B=u=>tr(u,[[0,1],[480,0,"io"],[1450,0],[1780,1.04,"o"],[1960,1]]),e=A(t),d=B(t),arco=k=>5*sob(cl(k));
-  const E=[-13-arco(e),mix(72,36,e)],D=[120+arco(d),mix(72,36,d)];return porq({x:1.5*(e-d),r:-1.6*(e-d),sy:1+.015*(e+d-1),or:(A(t-90)-e+B(t-90)-d)*-10,f:tr(t,[[0,ver(F.calmo,2,0)],[420,ver(F.foco,0,3)],[600,ver(F.foco,-3.5,2)],[900,ver(F.foco,-3.5,-1)],[1350,ver(F.foco,0,1)],[1500,ver(F.foco,3.5,2)],[1800,ver(F.foco,3.5,-1)],[2150,ver(F.calmo,2,0)]]),E,D,obj:peso(...E,.46,f1(10*e-5))+peso(...D,.46,f1(5-10*d))})},
+ menos:t=>{const F1=firma(t,DUR.menos,.6,1),A=u=>tr(u,[[0,0],[560,0],[880,1.04,"o"],[1050,1],[1600,0,"io"]]),B=u=>tr(u,[[0,1],[480,0,"io"],[1450,0],[1780,1.04,"o"],[1960,1]]),e=A(t),d=B(t),arco=k=>5*sob(cl(k));
+  const E=[-13-arco(e),mix(72,36,e)],D=[120+arco(d),mix(72,36,d)];return porq({x:1.5*(e-d)-4*F1,r:-1.6*(e-d)-4*F1,sy:1+.015*(e+d-1),or:(A(t-90)-e+B(t-90)-d)*-10,f:tr(t,[[0,ver(F.calmo,2,0)],[420,ver(F.foco,0,3)],[600,ver(F.foco,-3.5,2)],[900,ver(F.foco,-3.5,-1)],[1350,ver(F.foco,0,1)],[1500,ver(F.foco,3.5,2)],[1800,ver(F.foco,3.5,-1)],[2150,ver(F.calmo,2,0)]]),E,D,obj:peso(...E,.46,f1(10*e-5))+peso(...D,.46,f1(5-10*d))})},
  /* puxa o peso grande sem esforço aparente, segura olhando para você, pousa */
- mais:t=>{const L=u=>tr(u,[[0,0],[480,0],[600,.12,"i"],[860,1.05,"o"],[1040,1],[1480,1],[1780,0,"i"]]),l=L(t),k=tr(t,[[0,0],[420,1],[620,1],[860,-.3,"o"],[1100,0],[1760,0],[1850,.8,"o"],[2100,0]]),X=121+4*sob(cl(l)),Y=99-34*l,z=tr(t,[[0,0],[1950,0],[2200,1,"b"]]);
-  return porq({x:-3*l,r:tr(t,[[0,0],[420,3],[860,-3,"o"],[1480,-2],[1800,1],[2100,0]]),sy:1-.07*k,or:(L(t-90)-l)*14,f:tr(t,[[0,F.orgulho],[200,ver(F.foco,4,3)],[560,ver(F.foco,4,3)],[680,R({...F.foco,g:0,c:-1})],[960,ver(F.orgulho,0,0)],[1480,ver(F.orgulho,0,0)],[1600,ver(F.orgulho,4,2)],[1950,ver(F.orgulho,0,0)],[2060,R({...F.orgulho,e:0,h:1,se:[1,1,3]}),"o"],[2260,R({...F.orgulho,e:0,h:1,se:[1,1,3]})],[2400,F.orgulho]]),E:[-10,60-3*l],D:[X,Y-41],atras:`<ellipse cx="121" cy="100" rx="${f1(20-7*l)}" ry="${f1(3.500-1.200*l)}" fill="#000" opacity=".22"/>`,obj:kettle(X,Y),fx:z>.02?estrela(138,36,1.1*z)+estrela(128,22,.7*z):""})}
+ mais:t=>{const F1=firma(t,DUR.mais,.6,1),L=u=>tr(u,[[0,0],[480,0],[600,.12,"i"],[860,1.05,"o"],[1040,1],[1480,1],[1780,0,"i"]]),l=L(t),k=tr(t,[[0,0],[420,1],[620,1],[860,-.3,"o"],[1100,0],[1760,0],[1850,.8,"o"],[2100,0]]),X=121+4*sob(cl(l)),Y=99-34*l,z=tr(t,[[0,0],[1950,0],[2200,1,"b"]]);
+  return porq({x:-3*l-5*F1,pes:[[35-7*F1,100,0,-1],[75+2*F1,100,0]],r:-8*F1+tr(t,[[0,0],[420,3],[860,-3,"o"],[1480,-2],[1800,1],[2100,0]]),sy:1-.07*k,or:(L(t-90)-l)*14,f:tr(t,[[0,F.orgulho],[200,ver(F.foco,4,3)],[560,ver(F.foco,4,3)],[680,R({...F.foco,g:0,c:-1})],[960,ver(F.orgulho,0,0)],[1480,ver(F.orgulho,0,0)],[1600,ver(F.orgulho,4,2)],[1950,ver(F.orgulho,0,0)],[2060,R({...F.orgulho,e:0,h:1,se:[1,1,3]}),"o"],[2260,R({...F.orgulho,e:0,h:1,se:[1,1,3]})],[2400,F.orgulho]]),E:[-10+F1,60-3*l-6*F1],D:[X,Y-41],atras:`<ellipse cx="121" cy="100" rx="${f1(20-7*l)}" ry="${f1(3.500-1.200*l)}" fill="#000" opacity=".22"/>`,obj:kettle(X,Y),fx:z>.02?estrela(138,36,1.1*z)+estrela(128,22,.7*z):""})}
 };
 const POSE=Object.fromEntries(Object.entries(MOV).map(([k,f])=>[k,t=>f(t*DUR[k])]));
 const quadro=c=>`<svg viewBox="-36 -34 182 139" aria-hidden="true">${c}</svg>`;
@@ -172,5 +178,9 @@ function anima(){
 const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"};
 /* sem ONG escolhida, o porquinho olha para o pote */
 const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
-return{anima,toque,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1))};
+/* fora do cadastro. calmo: pronto para treinar; feliz: mãos para cima; espia: olha para cima, com as mãos na beira da tela */
+const JEITO={calmo:{f:F.orgulho,E:[-9,63],D:[119,63]},feliz:{f:{...F.alegre,e:0,d:0,h:1},r:-3,E:[-12,24],D:[121,20],pes:[[32,100,0,-1],[79,97,-16]]},espia:{f:{...ver(F.calmo,0,-5),se:[-2,0,3],sd:[-2,0,3]},E:[20,82],D:[90,82]}};
+return{anima,toque,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1)),jeito:v=>porq({...JEITO[v],vivo:true})};
 })();
+/* o porquinho das outras telas. As moedinhas saltam do alto da cabeça quando a pessoa toca nele, no Início */
+const porco=(x,y,e,jeito="calmo")=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito)}</g>`;

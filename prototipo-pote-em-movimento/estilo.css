@@ -12,7 +12,7 @@
   --vermelho-100:#FEE2E2;--vermelho-200:#FECACA;--vermelho-300:#FCA5A5;--vermelho-400:#F87171;--vermelho-500:#EF4444;--vermelho-600:#DC2626;--vermelho-700:#B91C1C;--vermelho-800:#991B1B;--vermelho-900:#7F1D1D;--vermelho-e1:#3B1515;
   --cinza-050:#F8FAFC;--cinza-100:#F4F4F5;--cinza-200:#E4E4E7;--cinza-300:#D4D4D8;--cinza-400:#A1A1AA;--cinza-500:#71717A;--cinza-600:#52525B;--cinza-700:#3F3F46;--cinza-800:#27272A;--cinza-900:#18181B;
   --grafite-e1:#2E2E2E;--grafite-e2:#262626;--grafite-e3:#1E1E1E;--grafite-e4:#121212;--grafite-e5:#0A0A0A;
-  --pele-300:#F2AE9C;--pele-500:#DD8672;
+  --pele-300:#F2AE9C;--pele-500:#DD8672;--pele-700:#B05742;
   --branco:#FFFFFF;
   /* ---- tokens de design (espelhados em tokens.json para o app nativo) ---- */
   /* cor: superfícies e texto */
@@ -26,7 +26,7 @@
   /* cor: estados. Cada um tem texto e fundo e sempre vai com ícone e palavra. Vermelho só para alerta, pausa e falha */
   --ok:var(--dado);--ok-fundo:var(--ciano-100);--erro:var(--vermelho-700);--erro-fundo:var(--vermelho-100);--pend:var(--ambar-800);--pend-fundo:var(--ambar-100);
   /* cor: ilustração */
-  --ilus:var(--lima-200);--ambar:var(--ambar-400);--pele:var(--pele-300);--pele2:var(--pele-500);--tinta:var(--grafite-e4);--morro:var(--lima-300);--ferro:var(--cinza-800);
+  --ilus:var(--lima-200);--ambar:var(--ambar-400);--pele:var(--pele-300);--pele2:var(--pele-500);--pele3:var(--pele-700);--tinta:var(--grafite-e4);--morro:var(--lima-300);--ferro:var(--cinza-800);
   /* espaço: só números de Fibonacci (1, 2, 3, 5, 8, 13, 21, 34, 55). Alturas e ícones seguem a grade de 4 */
   --e1:5px;--e2:8px;--e3:13px;--e4:21px;--e6:21px;--e8:34px;--e12:55px;
   /* tipo: três tamanhos por tela. Texto 16, destaque 21, título e número grande 34 */
@@ -166,14 +166,19 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 /* porquinho vivo no Início: entra pulando, respira, pisca, olha para o pote, mexe as orelhas.
    Ao tocar, alterna três reações (pulo com moeda, balanço, giro) e solta moedinhas. Com reduzir movimento, ficam respirar, piscar, olhar e orelhas; saem a entrada pulando, as reações, a chama e as moedinhas */
 .tporco{position:absolute;left:30%;top:29%;width:31%;height:62%;border-radius:50%}
-.vivo .pc,.vivo .sb,.vivo .ore,.vivo .faisca circle{transform-box:fill-box}
+.vivo .pc,.vivo .sb,.vivo .ore,.vivo .mao,.vivo .faisca circle{transform-box:fill-box}
 .vivo .pc{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
 .vivo .sb{transform-origin:50% 50%;animation:sombra 3.2s ease-in-out infinite}
-.palp{transform:translateY(-1px)}
+.palp{opacity:0}
 .vivo .palp{animation:palpebra 5.2s infinite}
 .vivo .pup{animation:olha 9s ease-in-out infinite}
 .vivo .ore.e{transform-origin:90% 90%;animation:orelhaE 6s ease-in-out infinite}
 .vivo .ore.d{transform-origin:10% 90%;animation:orelhaD 6s ease-in-out 1.3s infinite}
+/* as mãos são soltas: seguem o corpo com um pequeno atraso e, no pulo, sobem mais que ele */
+.vivo .mao{animation:maoRespira 3.2s ease-in-out .25s infinite}
+.vivo .pula .mao{animation:maoPula 700ms var(--curva)}
+.vivo .balanca .mao{animation:maoBalanca 750ms ease-in-out .06s}
+.vivo .entra .mao{animation:maoEntra 900ms ease-out both}
 .faisca circle{opacity:0}.vivo .faisca circle{transform-origin:50% 50%}
 .vivo .pc.entra{animation:entra 900ms cubic-bezier(.3,1.4,.5,1) both}
 .vivo .sb.entra{animation:sombraEntra 900ms ease-out both}
@@ -185,8 +190,12 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .vivo .faisca.estoura circle:nth-child(3){--x:24px;--y:-24px;animation-delay:120ms}
 .hero .fala.pop{animation:fala 350ms cubic-bezier(.3,1.5,.5,1)}
 @keyframes respira{50%{transform:translateY(-2.5px) scale(1.02,.98)}}
+@keyframes maoRespira{50%{transform:translateY(-2px)}}
+@keyframes maoPula{0%,100%{transform:none}18%{transform:translateY(8px)}52%{transform:translateY(-21px)}80%{transform:translateY(4px)}}
+@keyframes maoBalanca{0%,100%{transform:none}25%{transform:translateY(-8px)}55%{transform:translateY(5px)}80%{transform:translateY(-3px)}}
+@keyframes maoEntra{0%{transform:translateY(-13px)}45%{transform:translateY(-8px)}65%{transform:translateY(5px)}100%{transform:none}}
 @keyframes sombra{50%{transform:scaleX(.94)}}
-@keyframes palpebra{0%,90%,98%,100%{transform:translateY(-1px)}93%,94.5%{transform:translateY(20.5px)}}
+@keyframes palpebra{0%,92.4%,95.1%,100%{opacity:0}92.5%,95%{opacity:1}}
 @keyframes olha{0%,30%,62%,100%{transform:none}36%,54%{transform:translate(3px,-1px)}68%,82%{transform:translate(-2.5px,.5px)}}
 @keyframes orelhaE{0%,80%,100%{transform:none}85%{transform:rotate(-14deg)}90%{transform:rotate(4deg)}}
 @keyframes orelhaD{0%,80%,100%{transform:none}85%{transform:rotate(14deg)}90%{transform:rotate(-4deg)}}
@@ -199,7 +208,7 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes fala{0%{transform:scale(.85)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.vivo .fogo,.vivo .fogo .miolo,.vivo .faisca circle{animation:none!important}
   .vivo .pc.entra,.vivo .sb.entra,.hero .fala.pop{animation:acende .5s ease-out both!important}
-  .vivo .pc.pula,.vivo .pc.balanca{animation:respira 3.2s ease-in-out infinite!important}.vivo .sb.pula{animation:sombra 3.2s ease-in-out infinite!important}}
+  .vivo .pc.pula,.vivo .pc.balanca{animation:respira 3.2s ease-in-out infinite!important}.vivo :is(.pula,.balanca,.entra) .mao{animation:maoRespira 3.2s ease-in-out .25s infinite!important}.vivo .sb.pula{animation:sombra 3.2s ease-in-out infinite!important}}
 .cena .etq2,.augep .etq2{font-size:8.6px !important}.cena .etq,.augep .etq{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:10.5px;fill:#121212}
 .cai{animation:cai 1s ease-in .15s both}
 @keyframes cai{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
@@ -734,8 +743,6 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .conta-nota{margin-top:var(--e4)}
 .conta-porco{position:relative;flex:1 0 89px;overflow:hidden;}
 .conta-porco>svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(116vw,580px);height:100%;max-height:420px}
-.conta-porco .pup{transform:translateY(-5.5px)}
-.conta-porco .olhos+path{transform:translateY(-3px)}
 .qtopo{display:flex;align-items:center;gap:var(--e2);margin-bottom:var(--e3)}
 .qtopo button{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .qtopo button svg{width:24px;height:24px}
@@ -1214,7 +1221,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .auge{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e3);min-height:calc(100% - 100px);text-align:center;overflow:hidden}
 .nota5.auge{min-height:calc(100% - 164px)}
 .augef{position:relative;width:200px;animation:pop .6s var(--curva)}.fogao{display:block;width:100%}.augef b{position:absolute;left:0;right:0;bottom:17%;font-family:var(--f-placar);font-size:var(--t-xxl);line-height:1;font-weight:var(--p-placar);color:#3A1A05}
-.augep{width:min(56vw,220px)}.augeo{width:150px}.auge .num{font-size:var(--t-xxl);color:var(--pote);line-height:1}
+.augep{width:min(56vw,220px)}.augeo{width:194px}.auge .num{font-size:var(--t-xxl);color:var(--pote);line-height:1}
 .bolas{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2);margin-top:var(--e2)}.bolas i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--dado);color:var(--txdado);animation:pop .45s var(--curva) var(--d) both}.bolas svg{width:22px;height:22px}
 .estrelas{display:flex;justify-content:center}.estrelas button{display:grid;place-items:center;width:60px;height:60px;color:var(--txt2)}.estrelas svg{width:40px;height:40px}.estrelas .on{color:var(--pote)}.estrelas .on svg path{fill:currentColor}
 .confete{position:absolute;inset:0;pointer-events:none}.confete i{position:absolute;left:var(--x);top:-16px;width:9px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:cai2 2.4s linear var(--t) 1 both}
@@ -1335,7 +1342,7 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (max-height:700px){.plsub{display:none}#app:not(.grande) #tela:has(.segs)>.qtopo{margin-bottom:0}#app:not(.grande) .segs,#app:not(.grande) .qtopo+.segs,#app:not(.grande) .plb{margin-top:var(--e2)}#app:not(.grande) .plt li{padding:0;line-height:1.4}#app:not(.grande) .plcol{line-height:1.3}#app:not(.grande) .plrod{padding-top:var(--e1)}}
 @media (max-height:600px){#app:not(.grande) #tela:has(.segs) h1{font-size:var(--t-l) !important}#app:not(.grande) .plt li{padding:0;line-height:1.4}#app:not(.grande) .segs{margin-top:var(--e1);padding:0}#app:not(.grande) .plb{margin-top:var(--e1)}#app:not(.grande) .plrod{padding-top:0}#app:not(.grande) .qtopo+.segs{margin-top:0}#app:not(.grande) #tela:has(.segs)>.qtopo{margin-bottom:0}}
 /* cadastro: abertura, cartões com o porquinho, a causa */
-:root[data-tema=escuro] :is(.obcena,.obc){--ferro:#A1A1A8}
+:root[data-tema=escuro] :is(.obcena,.obc,.obcausa,.porco){--ferro:#A1A1A8}
 .obabre{display:flex;flex-direction:column;flex:1 0 auto !important}.obcena{margin:auto 0;padding:var(--e4) 0}.obcena svg{display:block;width:100%;max-height:44vh;overflow:visible;will-change:transform}
 .obcs,.obongs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2)}.obcs{margin-top:var(--e4)}.obongs{margin-top:var(--e2)}
 .obc,.obongs button{border:2px solid transparent;border-radius:var(--r-grande);background:var(--sup);text-align:left}.obc[aria-checked=true],.obongs [aria-checked=true]{border-color:var(--acao)}:is(.obcs,.obongs).falta button{border-color:var(--erro)}.obc:active,.obongs button:active{transform:scale(.98)}
