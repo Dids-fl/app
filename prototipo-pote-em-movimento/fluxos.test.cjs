@@ -9,6 +9,8 @@ function novo(extra = "") {
   a.rodar('S = Object.assign(zero(), { ob: true, contaExemplo: false, semG: 0, metasAtuais: { g: 1, r: 1 }, mods: { bike: 1, natacao: 1, danca: 1, funcional: 1, pilates: 1 } }); trGarante(); ' + extra);
   return a;
 }
+/* conta com algum treino e mais de uma semana: a partir daí o Início mostra Sua semana */
+const comSemana = a => a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -20); S.novos.push({ nome: 'Treino A', tipo: 'gym', dia: isoMais(DATA_TREINO_ISO, -15), data: '', ong: S.ong, centavos: 0 })");
 const igual = (a, codigo, esperado) => assert.equal(a.rodar(codigo), esperado);
 const render = (a, codigo, texto) => assert.match(a.rodar(codigo), texto);
 const texto = a => a.no("#tela").innerHTML;
@@ -830,7 +832,7 @@ test("Início · compromisso pausado e única retomada do treino continuam visí
   const a = novo();
   agenda(a, {5:["academia","corrida"]});
   render(a, "V.inicio()", /aria-label="Iniciar treino · Corpo todo [AB] · Hoje"/);
-  render(a, "V.inicio()", /data-a="semIr" data-v="corrida" aria-label="Corrida \/ caminhada: 0 de \d+ nesta semana\. Abrir"/);
+  render(a, "semanaLista()", /data-a="semIr" data-v="corrida" aria-label="Corrida \/ caminhada: 0 de \d+ nesta semana\. Abrir"/);
   a.clicar("pausaOk", { v: "semana" });
   treino(a, "academia");
   a.clicar("ir", { v: "inicio" });
@@ -1081,10 +1083,17 @@ test("Início · quem só corre ou pedala não tem treino para escolher", () => 
   const a = recemChegada({ g: 0, r: 1, x: { bike: 1 } });
   assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
 });
+test("Início · Sua semana só aparece depois do primeiro treino e de 7 dias de conta", () => {
+  const a = recemChegada({ g: 2, r: 0, x: {} }), ve = () => /Sua semana/.test(a.rodar("V.inicio()"));
+  assert.equal(ve(), false, "conta nova"); a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -20)"); assert.equal(ve(), false, "sem treino, nada a mostrar");
+  comSemana(a); a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -6)"); assert.equal(ve(), false, "primeira semana");
+  a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -7)"); assert.equal(ve(), true);
+  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /data-a="semOpen"[^]*Minha semana/, "os dias seguem no Perfil");
+});
 test("Início · sem dia combinado até domingo, Sua semana avisa que a meta começa na segunda", () => {
   const a = recemChegada({ g: 2, r: 0, x: {}, disp: [0, 2] });
   igual(a, "metaSemAtual()", 0);
-  assert.match(texto(a), /A meta da semana começa na segunda-feira\./); assert.doesNotMatch(texto(a), /<ul class="slista"><\/ul>/);
+  const h = a.rodar("semanaLista()"); assert.match(h, /A meta da semana começa na segunda-feira\./); assert.doesNotMatch(h, /<ul class="slista"><\/ul>/);
 });
 test("Pote · a etiqueta mostra o símbolo da ONG escolhida", () => {
   const a = novo(), simb = new Set(["patas", "prato", "mar", "livro"].map(k => a.rodar(`S.ong = "${k}"; potinho(10).match(/<g fill="var\\(--calor\\)">.*<\\/g>/)[0]`)));
@@ -1125,6 +1134,8 @@ test("Início simples · trilha de 3 passos e semana em linhas, sem botões repe
   agenda(a, {5:["academia","corrida"]});
   a.clicar("ir", { v: "inicio" });
   assert.match(texto(a), /aria-label="Como o Pote funciona"[\s\S]*Treine[\s\S]*Bata a meta[\s\S]*O pote enche/);
+  assert.equal((texto(a).match(/>Iniciar treino</g) || []).length, 1);
+  comSemana(a); a.rodar("desenhar(true)");
   assert.match(texto(a), /class="slin hoje" data-a="semIr" data-v="academia"/);
   assert.equal((texto(a).match(/>Iniciar treino</g) || []).length, 1);
   assert.doesNotMatch(texto(a), /A seguir hoje/);

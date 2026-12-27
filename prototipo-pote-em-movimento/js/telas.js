@@ -15,8 +15,8 @@ const V = {
     ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
     ${avisoCobranca() || potePara() || pedeMetas() || pedeAvisos()}${falaPosTreino()}
     ${semTreinos() ? "" : hojeCard()}${novato() ? `<section class="card mt" aria-label="Para começar">${comecoHtml()}</section>` : relance()}
-    <div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
-    ${semanaLista()}`;
+    ${temSemana() ? `<div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar dias</button></div>
+    ${semanaLista()}` : ""}`;
   },
   treino() {
     let k = S.wk ? S.wk.k || "academia" : S.run ? S.run.k || "corrida" : S.sub.treino;

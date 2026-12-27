@@ -235,6 +235,8 @@ function falaPosTreino() {
 }
 /* quem ainda não fez nenhum treino vê o que já ficou pronto e o que falta; depois do primeiro, os cartões de relance */
 const novato = () => !S.contaExemplo && !historico().length;
+/* Sua semana, no Início, só depois de ter o que mostrar: algum treino e uma semana de conta. Antes disso, os dias se mudam no Perfil */
+const temSemana = () => !novato() && (!!S.contaExemplo || !S.cadastro || DATA_TREINO_ISO >= isoMais(S.cadastro, 7));
 const comecoPassos = () => [["Objetivo definido", true], ["Semana montada", true], ["Escolha seu primeiro treino", !primeiroFalta()]];
 function comecoHtml() {
   const L = comecoPassos(), n = L.filter(x => x[1]).length, ja = L.findIndex(x => !x[1]);

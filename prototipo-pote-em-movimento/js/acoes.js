@@ -369,7 +369,7 @@ const AC = {
   tentaSalvar() { toast(salvar() ? "Salvo" : "Ainda não deu para salvar"); },
   lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },
   lembPede() { S.lembPediu = true; avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: true }, true); desenhar(); },
-  lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar em Editar dias"); },
+  lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar no Perfil, em Minha semana"); },
   porco() {
     const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
     reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);

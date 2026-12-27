@@ -29,7 +29,7 @@ const dadosLegiveis = () => {
 const precoCurto = plano => brl(plano.m).replace(",00", ""), precoPlano = plano => `${precoCurto(plano)} por mês`;
 /* com uma troca agendada, a próxima cobrança já é a do plano novo */
 const precoCobranca = () => S.troca ? `${precoPlano(PLANOS[S.troca.plano])}, do ${PLANOS[S.troca.plano].nome}` : precoPlano(P());
-const PL_ORDEM = ["solidario", "pro", "basico"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_RECOM = "pro";
+const PL_ORDEM = ["basico", "pro", "solidario"], PL_COL = { basico: 1, pro: 2, solidario: 3 }, PL_RECOM = "pro";
 /* nome e preço dos três lado a lado, sempre à vista. Embaixo, a mesma lista para todos, na mesma ordem: o que muda é o ✓, o ✕ e o valor da doação. O resto está em Dúvidas */
 function planosHtml(ctx) {
   const ob = ctx === "ob", sel = ob ? S.q.plano : (S.planoSel || S.plano);

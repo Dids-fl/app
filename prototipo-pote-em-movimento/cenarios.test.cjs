@@ -873,7 +873,7 @@ test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
 test("Planos · só mensais, com o preço dos três sempre à vista", () => {
   const a = novo();
   for (const p of ["basico", "pro", "solidario"]) { r(a, `S.planoSel = "${p}"`); const t = r(a, "planosHtml('perfil')");
-    assert.match(t, /Solidário<\/span><b>R\$ 39<[^]*Pro<\/span><b>R\$ 29<[^]*Básico<\/span><b>R\$ 19</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
+    assert.match(t, /Básico<\/span><b>R\$ 19<[^]*Pro<\/span><b>R\$ 29<[^]*Solidário<\/span><b>R\$ 39</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
 });
 test("P3-22 · a ONG começa em branco, e dá para trocar", () => {
   const a = abrirApp();
@@ -1789,7 +1789,7 @@ test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => 
 test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seguem o plano tocado", () => {
   const a = abrirApp(); noPasso(a, "planos");
   const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*><span>([^<]+)<\/span>/g)].map(m => [m[2], m[1]]);
-  assert.deepEqual(nomes, [["Solidário", "false"], ["Pro", "true"], ["Básico", "false"]]);
+  assert.deepEqual(nomes, [["Básico", "false"], ["Pro", "true"], ["Solidário", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
   const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<\/svg><span>([^]*?)<\/span><\/li>/g)].map(([, c, tx]) => `${c === "nao" ? "✕" : "✓"} ${tx.replace(/<span class="sr">Não inclui: <\/span>/, "")}`);
   const recursos = ["As 7 atividades", "Certificado da doação", "Todos os treinos prontos", "Treinos seus sem limite", "Progressão de carga", "3 fotos do prato por dia", "Proteção de sequência", "Proteção extra todo mês", "Selo Solidário"];
