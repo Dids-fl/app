@@ -4,12 +4,12 @@ const EMPRESA = { nome: "", cnpj: "", endereco: "", email: "", encarregado: "" }
 const empresaTx = () => EMPRESA.nome && EMPRESA.cnpj && EMPRESA.email ? `${EMPRESA.nome}, CNPJ ${EMPRESA.cnpj}${EMPRESA.endereco ? `, ${EMPRESA.endereco}` : ""}. Fale com a gente em ${EMPRESA.email}.${EMPRESA.encarregado ? ` Encarregado de dados: ${EMPRESA.encarregado}.` : ""}` : "";
 const DOCS = {
   priv: ["Política de privacidade", [
-    ["O que guardamos", "Seu primeiro nome, data de nascimento, altura, peso e sexo (dá para escolher “Não dizer”). Também objetivo, experiência, a nota que você der ao app, metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. Se você criar uma conta, seu e-mail. Em Calorias, os alimentos e porções de cada refeição e a sua meta do dia. A foto do prato em si não é guardada."],
+    ["O que guardamos", "Seu primeiro nome, data de nascimento, altura, peso e sexo (dá para escolher “Não dizer”). Também objetivo, experiência, a nota que você der ao app, metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com alarmes e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. O vídeo do treino que você gravar vai direto para a galeria do seu celular: o Pote não guarda nem envia o vídeo. Se você criar uma conta, seu e-mail. Em Calorias, os alimentos e porções de cada refeição e a sua meta do dia. A foto do prato em si não é guardada."],
     ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. A data de nascimento confirma que você tem 18 anos ou mais e, com altura, peso e sexo, calcula a sua meta de calorias. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
     ["Onde fica", "Só neste aparelho. O trajeto dos treinos ao ar livre também. Se você ligar a cópia na nuvem, os dados vão para um servidor da Cloudflare já criptografados: só o seu código abre. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
     ["Avisos, widget e convite", "Os lembretes são criados no próprio celular, e você escolhe se quer recebê-los. O widget mostra na tela inicial o pote e o treino do dia, sem dados de saúde nem de lugar. O convite leva só um texto e o endereço do app, e quem escolhe para quem mandar é você."],
     ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. O mapa vem do OpenFreeMap, com dados do OpenStreetMap: ele recebe seu IP e a região do mapa que aparece na tela, sem o trajeto. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA. Se você criar uma conta, o Resend recebe seu e-mail para enviar o código. Alguns desses serviços ficam fora do Brasil."],
-    ["Por que podemos usar", "Para cumprir o que você contratou, no caso de treinos, metas e plano. Com a sua autorização, no caso de saúde, câmera, fotos, localização e avisos. Você pode retirar a autorização quando quiser. Não vendemos seus dados nem mostramos anúncios."],
+    ["Por que podemos usar", "Para cumprir o que você contratou, no caso de treinos, metas e plano. Com a sua autorização, no caso de saúde, câmera, microfone, fotos, localização e avisos. Você pode retirar a autorização quando quiser. Não vendemos seus dados nem mostramos anúncios."],
     ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho, a cópia da nuvem e o e-mail do cadastro."],
     ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, saber com quem eles foram compartilhados e retirar a autorização das limitações físicas quando quiser. Quase tudo isso está em Perfil, Privacidade e dados. A exclusão fica no fim do Perfil. Se não resolvermos, você pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD)."],
     ["Contato", empresaTx() || "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
@@ -92,6 +92,27 @@ const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 const NATIVO_ABAS = !!window.poteNativo?.abas;
 let ultAviso = {}, abaAcesa = null, jaAcendeu = false;
 function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
+/* a câmera do treino é do app, numa janelinha por cima da página. A página só diz se ela deve estar aberta, a altura da barra do
+   descanso (para não cobri-la) e se há uma folha na frente. Quem grava, salva na galeria e fecha é o app, que conta por poteGravacao */
+function gravadorAcerta() {
+  if (!podeGravar() || window.poteInativo) return;
+  if (!S.wk) T.gravador = null;
+  const d = $("#desc"), t = d && !d.hidden && d.getBoundingClientRect?.().top;
+  avisaApp(T.gravador ? { tipo: "gravar", abre: true, folha: !!dlg.open, base: t > 0 ? Math.round(innerHeight - t) : 0 } : { tipo: "gravar", abre: false });
+}
+const GRAV_TX = { salvo: "Vídeo salvo na galeria", limite: "A gravação parou nos 10 minutos. O vídeo está na galeria", erro: "A gravação parou. Tente de novo", naosalvou: "O vídeo não foi salvo. Veja se há espaço no celular" };
+const GRAV_BLOQ = { semcamera: ["A câmera está bloqueada", "Para gravar o treino, permita a câmera nos ajustes do celular."], semgaleria: ["A galeria está bloqueada", "O vídeo fica na sua galeria. Permita adicionar fotos nos ajustes do celular."] };
+window.poteGravacao = e => {
+  if (e === "aberta" || e === "fechada" || GRAV_BLOQ[e]) {
+    const antes = T.gravador; T.gravador = e === "aberta" && S.wk ? "aberta" : null;
+    if (window.poteInativo) return;
+    if (antes !== T.gravador) desenhar(); else gravadorAcerta();
+    if (GRAV_BLOQ[e]) abrir(GRAV_BLOQ[e][0], `<p class="mt">${GRAV_BLOQ[e][1]}</p><button class="btn" data-a="lembAjustes">Abrir ajustes</button>${FECHAR}`);
+  } else if (GRAV_TX[e]) { if (window.poteInativo) T.gravRecado = GRAV_TX[e]; else dizer(GRAV_TX[e]); }
+};
+/* a câmera do celular para fotografar aparelhos não abre com a do treino ligada */
+document.addEventListener("click", e => { if (T.gravador && e.target.closest?.("input[capture]")) { T.gravador = null; gravadorAcerta(); } }, true);
+if (typeof MutationObserver === "function") new MutationObserver(gravadorAcerta).observe(dlg, { attributes: true, attributeFilter: ["open"] });
 window.poteAba = (t, ativa) => {
   window.poteNativo.aba = t;
   clearTimeout(mapaFolga);
@@ -102,6 +123,7 @@ window.poteAba = (t, ativa) => {
   const estavaParada = window.poteInativo, abriuApp = !jaAcendeu && t === "inicio";
   abaAcesa = t; jaAcendeu = true; window.poteInativo = false; ultAviso = {};
   if (estavaParada) ler();
+  if (T.gravRecado) { dizer(T.gravRecado); T.gravRecado = null; }
   /* o cadastro terminou em outra aba: a marca dele no histórico desta aba faria o primeiro Voltar não funcionar */
   if (!S.q && window.history?.state?.[HIST_Q]) window.history.replaceState({ [HIST_ABA]: t }, "");
   /* o app fechou no editor de treino e abriu de novo no Início: desenhar pede a aba Treino, onde o editor continua */
@@ -171,7 +193,7 @@ function desenhar(topo) {
     if (window.poteNativo.widget && !modoDemo && !S.q) avisaApp({ tipo: "widget", quadros: widgetQuadros() });
   }
   gpsAcerta(); mapaAcerta();
-  descanso(); barra(); corStatus();
+  descanso(); barra(); corStatus(); gravadorAcerta();
   m.scrollTop = topo ? 0 : y; rolasPosiciona(); rolasAoApp(true);
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
@@ -202,7 +224,7 @@ function animar() {
   const o = $(".mini .ouro"); if (o) requestAnimationFrame(() => requestAnimationFrame(() => o.style.transform = `translateY(${o.dataset.y}px)`));
 }
 /* o aviso rápido sobe quando a barra do descanso aparece, para não cobri-la */
-const deskH = d => { const st = document.documentElement.style, t = !d.hidden && d.getBoundingClientRect?.().top; if (st.setProperty) t > 0 ? st.setProperty("--toast-b", Math.round(innerHeight - t + 12) + "px") : st.removeProperty?.("--toast-b"); };
+const deskH = d => { gravadorAcerta(); const st = document.documentElement.style, t = !d.hidden && d.getBoundingClientRect?.().top; if (st.setProperty) t > 0 ? st.setProperty("--toast-b", Math.round(innerHeight - t + 12) + "px") : st.removeProperty?.("--toast-b"); };
 function descanso() {
   const d = $("#desc"), r = S.rest && S.wk && S.tela === "treino" && FICHAS[S.sub.treino] ? (S.rest - Date.now()) / 1000 : 0;
   if (r <= 0) { if (S.rest && S.wk && Date.now() >= S.rest) { S.rest = null; salvar(); vibrar([30, 80, 30]); dizer("Descanso terminado"); } if (!d.hidden) { d.hidden = true; d.innerHTML = ""; deskH(d); } return; }

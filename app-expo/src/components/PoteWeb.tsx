@@ -13,22 +13,28 @@ import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewType
 import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete } from "./lembretes";
 import { PAGINA } from "../pagina/pagina";
 import { atualizaWidget, TEM_WIDGET } from "../widget";
+import { TEM_GRAVACAO, type EstadoGravacao } from "./gravacao";
 import { leRoletas, TEM_ROLETAS, type PropsRoleta, type Roleta } from "./roletas";
 import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, sistema, loja, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, sistema, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
-     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), arquivo (a cópia dos dados, em JSON; texto vazio apaga a que ficou), tema (claro ou escuro, para a barra de status) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo) e window.poteArquivo(deu certo);
+     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), arquivo (a cópia dos dados, em JSON; texto vazio apaga a que ficou), tema (claro ou escuro, para a barra de status), gravar (abre ou fecha a câmera do treino, por cima da página) e sair;
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo), window.poteArquivo(deu certo) e window.poteGravacao(estado);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 /* sem o módulo da Apple, importar a roleta derrubaria o app: só carregamos quando ele existe */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const RoletaDoCelular = TEM_ROLETAS ? (require("./Roleta") as { default: React.ComponentType<PropsRoleta> }).default : null;
+
+/* o mesmo vale para a câmera do treino */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const Gravacao = TEM_GRAVACAO ? (require("./Gravador") as typeof import("./Gravador")) : null;
+const Gravador = Gravacao?.default;
 
 const js = (v: unknown) => JSON.stringify(v);
 const rotaDe = (t: string) => { const a = ABAS.find(x => x.t === t); return a ? (a.rota === "index" ? "/" : `/${a.rota}`) : null; };
@@ -84,6 +90,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const [roletas, setRoletas] = useState<Roleta[]>([]);
   const [corte, setCorte] = useState(0);
   const [tremor, setTremor] = useState({ c: "", vez: 0 });
+  const [gravador, setGravador] = useState<{ folha: boolean; base: number; saindo: boolean } | null>(null);
+  const camera = useRef<"fechada" | "pedindo" | "aberta">("fechada");
   /* a aba aberta carrega primeiro; as outras entram depois, uma de cada vez, para não disputar a internet e o processador */
   const [montada, setMontada] = useState(false);
   useEffect(() => {
@@ -110,6 +118,14 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     }`);
   }, [aba, injeta]);
 
+  const avisaGravacao = useCallback((estado: EstadoGravacao) => injeta(`window.poteGravacao && window.poteGravacao(${js(estado)});`), [injeta]);
+  /* a janela salva o que estiver gravando e só então chama fechouCamera */
+  const saiDaCamera = useCallback(() => {
+    if (camera.current === "pedindo") camera.current = "fechada";
+    setGravador(g => g && { ...g, saindo: true });
+  }, []);
+  const fechouCamera = useCallback(() => { camera.current = "fechada"; setGravador(null); avisaGravacao("fechada"); }, [avisaGravacao]);
+
   useFocusEffect(
     useCallback(() => {
       focada.current = true;
@@ -122,17 +138,18 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         injeta("window.poteVoltar && window.poteVoltar();");
         return true;
       });
-      return () => { focada.current = false; setFocadaNaTela(false); voltar.remove(); sincronizaAba(); };
-    }, [sincronizaAba, injeta]),
+      return () => { focada.current = false; setFocadaNaTela(false); saiDaCamera(); voltar.remove(); sincronizaAba(); };
+    }, [sincronizaAba, injeta, saiDaCamera]),
   );
 
   /* o celular fechou a página para liberar memória: sem isto, a aba fica em branco. A aba à vista recarrega já; as outras, quando a pessoa voltar a elas */
   const paginaCaiu = useCallback(() => {
     carregada.current = false;
     setRoletas([]);
+    saiDaCamera();
     setChave(k => k + 1);
     if (!focada.current) setMontada(false);
-  }, []);
+  }, [saiDaCamera]);
 
   const avisaLembretes = useCallback((estado: EstadoLembretes) => {
     injeta(`window.poteLembretes && window.poteLembretes(${js(estado)});`);
@@ -149,7 +166,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, gravar: ${TEM_GRAVACAO}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -160,7 +177,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
     if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown; abre?: boolean; folha?: boolean; base?: unknown };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -171,6 +188,19 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista, m.pedir !== false));
     else if (m.tipo === "roletas" && RoletaDoCelular) { if (focada.current) { setRoletas(antes => leRoletas(m.roletas, antes)); setCorte(typeof m.corte === "number" ? m.corte : 0); } }
     else if (m.tipo === "rolaTreme" && focada.current) setTremor(t => ({ c: String(m.c), vez: t.vez + 1 }));
+    else if (m.tipo === "gravar" && Gravacao && focada.current) {
+      if (!m.abre) return saiDaCamera();
+      const lugar = { folha: !!m.folha, base: typeof m.base === "number" ? m.base : 0, saindo: false };
+      if (camera.current === "aberta") return setGravador(g => g && lugar);
+      if (camera.current === "pedindo") return;
+      camera.current = "pedindo";
+      const pode = await Gravacao.pedeGravacao().catch(() => "semcamera" as const);
+      if ((camera.current as string) !== "pedindo") return avisaGravacao("fechada"); // a pessoa saiu da tela enquanto o celular perguntava
+      if (pode !== "ok") { camera.current = "fechada"; return avisaGravacao(pode); }
+      camera.current = "aberta";
+      setGravador(lugar);
+      avisaGravacao("aberta");
+    }
     else if (m.tipo === "tatil" && focada.current) vibraNoCelular(m.ms);
     else if (m.tipo === "widget" && focada.current) atualizaWidget(m.quadros);
     else if (m.tipo === "convidar" && focada.current && m.texto) Share.share({ message: m.texto }).catch(() => {});
@@ -251,6 +281,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
           ))}
         </View>
       )}
+      {Gravador && gravador && <Gravador {...gravador} base={Math.max(folga, gravador.base)} aoEstado={avisaGravacao} aoFechar={fechouCamera} />}
     </View>
   );
 }

@@ -2027,3 +2027,21 @@ test("Cadastro · o porquinho gravando sai inteiro em qualquer instante e a volt
   assert.match(g(0, 75), />1:15</); assert.match(g(0, 600), />0:00</);
   const i = nums(g(0)), f = nums(g(6799.9)); assert.equal(i.length, f.length); assert.ok(i.every((v, k) => Math.abs(v - f[k]) < .3), "o fim da volta é o começo");
 });
+test("Gravar treino · o botão abre a câmera do app, e o fim do treino a fecha", () => {
+  const a = novo(), ficha = () => r(a, "academia('academia')"), msgs = () => JSON.parse(r(a, "JSON.stringify(MSG)")).filter(m => m.tipo === "gravar"), ult = () => msgs().at(-1);
+  r(a, "S.sub.treino = 'academia'; S.tela = 'treino'; AC.iniciar({ pk: 'academia', nome: 'Treino A', l: persPadrao('academia') })");
+  assert.ok(r(a, "!!S.wk")); assert.doesNotMatch(ficha(), /data-a="gravador"/, "sem o app que grava, não há botão");
+  r(a, "globalThis.MSG = []; window.poteNativo = { gravar: true }; window.ReactNativeWebView = { postMessage: m => MSG.push(JSON.parse(m)) }");
+  const onde = () => ficha().indexOf('data-a="gravador"') < ficha().indexOf('data-a="exAdd"');
+  r(a, "S.grava = true"); assert.equal(onde(), true, "quem grava vê no começo"); r(a, "S.grava = false"); assert.equal(onde(), false, "os outros, no fim");
+  assert.equal(ficha().split('data-a="gravador"').length, 2, "um botão só");
+  r(a, "AC.gravador({})"); assert.equal(ult().abre, true); assert.match(ficha(), /Gravar treino/, "só muda quando o app confirma");
+  r(a, "poteGravacao('aberta')"); assert.match(ficha(), /Fechar câmera[^]*vagagrava/);
+  r(a, "poteGravacao('gravando'); poteGravacao('salvo'); poteGravacao('naoexiste')"); assert.equal(r(a, "T.gravador"), "aberta", "salvar um vídeo não fecha a câmera");
+  r(a, "poteGravacao('fechada')"); assert.match(ficha(), /Gravar treino/); assert.equal(ult().abre, false);
+  r(a, "AC.gravador({}); poteGravacao('semcamera')"); assert.match(modal(a), /câmera está bloqueada[^]*lembAjustes/); assert.equal(r(a, "T.gravador"), null);
+  r(a, "AC.gravador({}); poteGravacao('semgaleria')"); assert.match(modal(a), /galeria está bloqueada/);
+  r(a, "AC.gravador({}); poteGravacao('aberta'); AC.descartaOk()"); assert.equal(r(a, "S.wk"), null); assert.equal(ult().abre, false, "sem treino, a câmera fecha");
+  r(a, "poteGravacao('aberta')"); assert.equal(r(a, "T.gravador"), null, "resposta atrasada não reabre"); assert.equal(ult().abre, false);
+  r(a, "window.poteInativo = true; poteGravacao('salvo')"); assert.equal(r(a, "T.gravRecado"), "Vídeo salvo na galeria", "quem mudou de aba lê o recado ao voltar");
+});

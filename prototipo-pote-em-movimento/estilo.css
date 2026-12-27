@@ -298,6 +298,8 @@ div#desc{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:cente
 #desc .bs .pr{background:var(--acao);color:var(--txacao);border-color:var(--acao)}
 .maisser{display:flex;align-items:center;justify-content:center;gap:var(--e1);width:calc(100% - var(--e1));min-height:48px;margin-top:var(--e1);border-radius:var(--r-fino);color:var(--foco);font-weight:var(--p-medio)}
 .maisser svg{width:18px;height:18px}
+/* a janela da câmera fica por cima: sobra espaço para rolar o fim da ficha para longe dela */
+.vagagrava{height:200px}
 .bitag{display:flex;align-items:center;gap:var(--e1);font-size:var(--t-s);color:var(--dado);margin:0 0 var(--e1)}.bitag svg{width:16px;height:16px}
 #desc>div{min-width:0}#desc .dprox{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rlista{margin:var(--e1) 0 0;padding-left:21px}

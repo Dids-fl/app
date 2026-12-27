@@ -1461,6 +1461,7 @@ const AC = {
   /* questionário */
   abreOk() { S.q.abre = 0; desenhar(true); },
   qOp(d) { vibrar(12); T.qFalta = null; PORQ.toque(); const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
+  gravador() { if (!podeGravar() || !S.wk) return; vibrar(12); const abre = !T.gravador; T.gravador = abre ? "pedindo" : null; gravadorAcerta(); if (!abre) desenhar(); },
   qGrava(d) { if (!S.q || passos()[S.q.i] !== "grava") return; vibrar(12); S.q.grava = !!d.v; AC.qNext(); },
   qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
     if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
