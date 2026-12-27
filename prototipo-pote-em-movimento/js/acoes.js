@@ -64,7 +64,7 @@ function abrirSaidaFicha(destino = null) {
     <button class="btn" data-a="persFica">Continuar editando</button>
     <button class="btn er" data-a="persSai">Descartar e sair</button>`);
 }
-const SOBRE = [[IC_PLANO, "Cobrança", "Nada é cobrado. Preços e planos são exemplos."], [I.potinho, "Doações", "ONGs, valores, times e ligas são fictícios."], [I.perfil, "Conta", "Ainda não existe. Tudo fica neste aparelho."], [I.camera, "Fotos de comida", "O resultado é um exemplo."], [I.relogio, "Avisos", "Os alarmes só tocam no app do celular."]];
+const SOBRE = [[IC_PLANO, "Cobrança", "Nada é cobrado. Preços e planos são exemplos."], [I.potinho, "Doações", "ONGs, valores, times e ligas são fictícios."], [I.perfil, "Conta", "Ainda não existe. Tudo fica neste aparelho."], [I.camera, "Fotos de comida", "O resultado é um exemplo."], [I.relogio, "Avisos", "As notificações só chegam no app do celular."]];
 const AC = {
   ir(d) {
     if (d.v === "impacto") { T.irImp = true; d = { ...d, v: "perfil" }; }
@@ -157,13 +157,13 @@ const AC = {
     desenhar(); dizer(`${ativCurto(d.v)} agora é o ${n + 1}º de ${DIAS_L[d.d]}`);
     const b = $(`[data-a=semMov][data-d="${d.d}"][data-v="${d.v}"][data-x="${d.x}"]`); if (b && !b.disabled) b.focus(); else { const o = $(`[data-a=semMov][data-d="${d.d}"][data-v="${d.v}"]:not(:disabled)`); if (o) o.focus(); } },
   semAl(d) { const c = semCtx(), a = (c.semAl = c.semAl || {}), dia = (a[d.d] = a[d.d] || {});
-    if (Object.hasOwn(dia, d.v)) { delete dia[d.v]; dizer(`Alarme de ${ativCurto(d.v)} desligado`); }
-    else { dia[d.v] = DIAS.map((_, o) => alDe(o, d.v, c)).find(Boolean) || Object.values(dia).find(Boolean) || "18:00"; dizer(`Alarme de ${ativCurto(d.v)} às ${dia[d.v]}${semOrdemPorAlarme(c, +d.d) ? `. ${semReordTx(+d.d, d.v, c)}` : ""}`); }
+    if (Object.hasOwn(dia, d.v)) { delete dia[d.v]; dizer(`Notificação de ${ativCurto(d.v)} desligada`); }
+    else { dia[d.v] = DIAS.map((_, o) => alDe(o, d.v, c)).find(Boolean) || Object.values(dia).find(Boolean) || "18:00"; dizer(`Notificação de ${ativCurto(d.v)} às ${dia[d.v]}${semOrdemPorAlarme(c, +d.d) ? `. ${semReordTx(+d.d, d.v, c)}` : ""}`); }
     T.semReord = null; desenhar(); const b = $(`[data-a=semAl][data-d="${d.d}"][data-v="${d.v}"]`); if (b) b.focus(); },
   semAlTodos(d) { const c = semCtx(), a = (c.semAl = c.semAl || {}), i = +d.d, h = alDe(i, d.v, c); if (!h) return;
     const pl = semPlano(c), dias = DIAS.map((_, o) => o).filter(o => o !== i && pl[o].includes(d.v));
     dias.forEach(o => { (a[o] = a[o] || {})[d.v] = h; semOrdemPorAlarme(c, o); });
-    T.semReord = null; desenhar(); toast(`Alarme de ${ativCurto(d.v)} às ${h} também ${listaE(dias.map(naDia))}`);
+    T.semReord = null; desenhar(); toast(`Notificação de ${ativCurto(d.v)} às ${h} também ${listaE(dias.map(naDia))}`);
     const b = $(`[data-a=semAlTodos][data-d="${i}"][data-v="${d.v}"]`); if (b) b.focus(); },
   semRecuperaAdiada() {
     if (!S.semanaAdiada || JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) return;
@@ -192,7 +192,7 @@ const AC = {
   semCancel(d = {}) {
     if (!d.ok && JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) {
       const mudo = semRascunho().lemb?.silencioAte !== semDados().lemb?.silencioAte;
-      return abrir("Descartar alterações?", `<p class="mt">As mudanças nesta semana${mudo ? ", incluindo silenciar ou reativar os alarmes," : ""} serão perdidas.</p>
+      return abrir("Descartar alterações?", `<p class="mt">As mudanças nesta semana${mudo ? ", incluindo silenciar ou reativar as notificações," : ""} serão perdidas.</p>
         <button class="btn er" data-a="semCancel" data-ok="1">Descartar</button><button class="btn b2" data-a="fechar">Continuar editando</button>`);
     }
     if (dlg.open) fechaE();
@@ -736,7 +736,7 @@ const AC = {
   refazer() { S.q = novoQ("prox"); marcarPassoQ(null); desenhar(true); },
   pausar() {
     abrir("Pausar o compromisso", `<p class="mt">Para doença, lesão ou viagem. Não precisa explicar o motivo, e não há limite de uso.</p>
-      <ul style="padding-left:21px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li>${emTeste() ? `<li>O teste grátis continua correndo durante a pausa: termina em ${fimTeste()}.</li>` : ""}</ul>
+      <ul style="padding-left:21px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>As notificações param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li>${emTeste() ? `<li>O teste grátis continua correndo durante a pausa: termina em ${fimTeste()}.</li>` : ""}</ul>
       <button class="btn" data-a="pausaOk" data-v="semana">Pausar só esta semana</button><button class="btn b2" data-a="pausaOk" data-v="aberta">Pausar até eu voltar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
   pausaOk(d) { fechaE(); S.pausa = d.v; S.pausaDe = DATA_TREINO_ISO; desenhar(); dizer("Pausa ligada"); },
@@ -749,7 +749,7 @@ const AC = {
       delete c.lemb.silencioData;
     } else Object.assign(c.lemb, silencioSemanal());
     desenhar();
-    dizer(reativar ? "Alarmes reativados" : "Alarmes silenciados por 7 dias");
+    dizer(reativar ? "Notificações reativadas" : "Notificações silenciadas por 7 dias");
   },
   tema(d) { S.tema = d.v; desenhar(); }, fonte(d) { S.fonte = +d.v; desenhar(); },
   trocaOng() { T.ongSel = S.ong; modalTrocaOng(); },
@@ -868,7 +868,7 @@ const AC = {
   tdTog(d) { const i = +d.v; if (!dispDe().includes(i)) return; T.td = T.td.includes(i) ? T.td.filter(x => x !== i) : T.td.concat(i).sort(); tdAbre(); const b = dlg.querySelector(`[data-a="tdTog"][data-v="${i}"]`); if (b) b.focus(); },
   tdAlarme() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return; const k = ativDe(t.pk);
     T.tdAl = tdHora(t) ? "" : DIAS.map((_, o) => alDe(o, k)).concat(DIAS.flatMap((_, o) => Object.values(S.semAl?.[o] || {}))).find(Boolean) || "18:00"; T.tdAlM = true;
-    tdAbre(); dizer(T.tdAl ? `Alarme às ${T.tdAl}` : "Alarme desligado"); dlg.querySelector('[data-a="tdAlarme"]')?.focus(); },
+    tdAbre(); dizer(T.tdAl ? `Notificação às ${T.tdAl}` : "Notificação desligada"); dlg.querySelector('[data-a="tdAlarme"]')?.focus(); },
   tdDepois() { dlg.close(); dizer("Dá para escolher os dias depois, no ⋮ do treino"); },
   tdSalva() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return dlg.close();
     const antes = T.tdNovo ? [] : trDias(t), k = ativDe(t.pk), original = semPlano();

@@ -578,7 +578,7 @@ test("Agenda · silenciar em rascunho não altera o Perfil antes de salvar", () 
   agenda(a, {6:["pilates"]}, {6:{pilates:"08:30"}});
   a.clicar("semOpen");
   a.clicar("mudo");
-  render(a, "alMotivo(semRascunho())", /silenciados/);
+  render(a, "alMotivo(semRascunho())", /silenciadas/);
   render(a, "alMotivo()", /08:30/);
   a.clicar("semCancel");
   render(a, "alMotivo()", /08:30/);
@@ -3311,14 +3311,14 @@ test("Detalhes · o aviso da série sem peso fica junto dela e some ao digitar",
 });
 test("Detalhes · alarme na janela dos dias do treino, com desfazer, e silenciar só com alarme", () => {
   const a = novo("S.semAl = {}; S.semTr = {}; S.semana = {0:['academia','corrida'],1:[],2:['corrida','academia'],3:[],4:[],5:[],6:[]}; S.disp = [0,2,4]; trGarante();");
-  a.rodar("S.lemb = {}; AC.semOpen()"); assert.doesNotMatch(texto(a), /Silenciar alarmes/); a.clicar("semCancel");
+  a.rodar("S.lemb = {}; AC.semOpen()"); assert.doesNotMatch(texto(a), /Silenciar notificações/); a.clicar("semCancel");
   const id = a.rodar("trsDe('academia')[0].id");
   a.rodar(`S.semTr = {0:{academia:"${id}"},2:{academia:"${id}"}}; trsDe('academia')[0].dias = undefined`);
   a.clicar("tDias", { v: id }); assert.match(a.no("#dlg").innerHTML, /data-a="tdAlarme" aria-checked="false"/);
   a.clicar("tdAlarme"); a.preencher({ f: "tdh" }, "06:30"); a.clicar("tdTog", { v: "4" }); a.clicar("tdSalva");
   for (const d of [0, 2, 4]) igual(a, `alDe(${d}, "academia")`, "06:30");
   igual(a, "S.semana[2].join()", "academia,corrida");
-  a.rodar("AC.semOpen()"); assert.match(texto(a), /Silenciar alarmes por 7 dias/); a.clicar("semCancel");
+  a.rodar("AC.semOpen()"); assert.match(texto(a), /Silenciar notificações por 7 dias/); a.clicar("semCancel");
   a.clicar("desfazer");
   igual(a, "nAl(S)", 0); igual(a, "S.semana[2].join()", "corrida,academia"); igual(a, "S.semana[4].length", 0);
   a.rodar("S.semAl = {0:{academia:'07:00'},2:{academia:'19:00'}}"); a.clicar("tDias", { v: id });

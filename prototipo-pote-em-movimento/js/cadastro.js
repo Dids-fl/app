@@ -13,7 +13,7 @@ const dadosLegiveis = () => {
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
     minhaSemana: Object.fromEntries(DIAS_L.map((d, i) => [d, (pl[i] || []).map(k => ({
-      atividade: ativNome(k), treino: trDoDia(k, i)?.nome ?? null, alarme: alDe(i, k) || null
+      atividade: ativNome(k), treino: trDoDia(k, i)?.nome ?? null, notificacao: alDe(i, k) || null
     }))])),
     treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null,
       ...(n.t == null ? {} : { duracaoSegundos: n.t }), ...(n.m == null ? {} : { distanciaMetros: n.m }),

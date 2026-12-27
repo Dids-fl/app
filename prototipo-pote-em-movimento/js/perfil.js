@@ -116,7 +116,7 @@ function avisoCobranca() {
 function pedeAvisos() {
   if (!LEMB_NATIVO || modoDemo || lembPerm !== "perguntar" || S.lembPediu || !S.ob) return "";
   if (!S.novos.length && !(emTeste() && diasAte(fimTesteIso()) <= AVISO_DIAS + 2)) return "";
-  return `<div class="nota mt cobra" role="note"><p>${I.relogio}<span><b>Quer que a gente avise?</b> Na hora do seu treino e 2 dias antes de qualquer cobrança.</span></p>
+  return `<div class="nota mt cobra" role="note"><p>${I.sino}<span><b>Quer que a gente avise?</b> Na hora do seu treino e 2 dias antes de qualquer cobrança.</span></p>
     <div class="duas"><button class="btn b2 pq" data-a="lembDepois">Agora não</button><button class="btn b2 pq" data-a="lembPede">Quero avisos</button></div></div>`;
 }
 /* widget da tela inicial: um quadro por dia, hoje e os 6 seguintes. Só o pote e o treino, nada de saúde nem de lugar */
@@ -150,20 +150,20 @@ function lembretesLista(c = S) {
   }
   return L.sort((a, b) => a.em - b.em).slice(0, LEMB_MAX - cob.length).concat(cob).sort((a, b) => a.em - b.em);
 }
-const lembAviso = (c, tem = nAl(c)) => !tem ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">Os alarmes tocam no app do celular.</p>'
-  : modoDemo ? '<p class="s p2 mt">Na demonstração, os alarmes não tocam.</p>'
+const lembAviso = (c, tem = nAl(c)) => !tem ? "" : !LEMB_NATIVO ? '<p class="s p2 mt">As notificações chegam no app do celular.</p>'
+  : modoDemo ? '<p class="s p2 mt">Na demonstração, as notificações não chegam.</p>'
   : lembPerm === "negado" ? `<div class="nota mt">${I.info} As notificações estão desligadas neste celular. <button class="lk" data-a="lembAjustes">Abrir ajustes</button></div>`
-  : lembPerm === "perguntar" ? `<div class="nota mt">${I.info} Para os alarmes tocarem, ligue as notificações. <button class="lk" data-a="lembPede">Ligar avisos</button></div>` : "";
+  : lembPerm === "perguntar" ? `<div class="nota mt">${I.info} Para receber o aviso na hora do treino, ligue as notificações. <button class="lk" data-a="lembPede">Ligar notificações</button></div>` : "";
 /* próximo alarme da semana, ou por que nenhum vai tocar */
 const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && (!metaSemAtual() || semN() < metaSemAtual());
 function alMotivo(c = S) {
-  if (S.pausa) return "Pausa ligada: nenhum alarme.";
-  if (alarmesSilenciados(c)) return `Alarmes silenciados até ${c.lemb.silencioData}.`;
-  if (metaSemAtual() && semN() >= metaSemAtual()) return "Semana cumprida: os alarmes voltam na segunda.";
+  if (S.pausa) return "Pausa ligada: nenhuma notificação.";
+  if (alarmesSilenciados(c)) return `Notificações silenciadas até ${c.lemb.silencioData}.`;
+  if (metaSemAtual() && semN() >= metaSemAtual()) return "Semana cumprida: as notificações voltam na segunda.";
   if (LEMB_NATIVO && !modoDemo) {
     const p = lembretesLista(c).find(x => x.k), d = p && new Date(p.em);
-    if (p) return `Próximo alarme: ${diaReal(d) === diaReal() ? "hoje" : DIAS_L[(d.getDay() + 6) % 7]}, ${dataLonga(diaReal(d))}, às ${dd(d.getHours())}:${dd(d.getMinutes())} (${ativCurto(p.k).toLowerCase()}).`;
-    return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
+    if (p) return `Próxima notificação: ${diaReal(d) === diaReal() ? "hoje" : DIAS_L[(d.getDay() + 6) % 7]}, ${dataLonga(diaReal(d))}, às ${dd(d.getHours())}:${dd(d.getMinutes())} (${ativCurto(p.k).toLowerCase()}).`;
+    return nAl(c) ? "Nenhuma notificação prevista nos próximos dias." : "Nenhuma notificação. Dá para pôr uma em cada treino.";
   }
   const pl = semPlano(c);
   const agora = new Date(), horaAtual = `${dd(agora.getHours())}:${dd(agora.getMinutes())}`;
@@ -172,9 +172,9 @@ function alMotivo(c = S) {
     const alarmes = pl[d].filter(k => pendenteNoDia(k, j))
       .map(k => ({ k, hora: alDe(d, k, c) })).filter(a => a.hora && (j > 0 || a.hora >= horaAtual));
     const primeiro = alarmes.sort((a, b) => a.hora.localeCompare(b.hora))[0];
-    if (primeiro) return `Próximo alarme: ${j ? DIAS_L[d] : "hoje"}, ${dataLonga(isoMais(DATA_TREINO_ISO, j))}, às ${primeiro.hora} (${ativCurto(primeiro.k).toLowerCase()}).`;
+    if (primeiro) return `Próxima notificação: ${j ? DIAS_L[d] : "hoje"}, ${dataLonga(isoMais(DATA_TREINO_ISO, j))}, às ${primeiro.hora} (${ativCurto(primeiro.k).toLowerCase()}).`;
   }
-  return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
+  return nAl(c) ? "Nenhuma notificação prevista nos próximos dias." : "Nenhuma notificação. Dá para pôr uma em cada treino.";
 }
 const PSEC = { personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tema: "Aparência", time: "ONG (seu time)", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function evolSeletor(acao, titulo, opcoes, selecionada) {

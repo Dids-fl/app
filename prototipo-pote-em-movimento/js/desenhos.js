@@ -10,6 +10,7 @@ const I = {
   check: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
   traco: ic('<path d="M7 12h10"/>'),
   relogio: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  sino: ic('<path d="M6 10a6 6 0 0 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/>'),
   vazio: ic('<circle cx="12" cy="12" r="8.5"/>'),
   certo: ic('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.8"/>'),
   marcado: ic('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>'),

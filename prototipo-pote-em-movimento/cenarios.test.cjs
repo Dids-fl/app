@@ -42,7 +42,7 @@ function regras(a, onde = "") {
 function textoLimpo(a, onde = "") {
   for (const html of [tela(a), a.no("#dlg").open ? modal(a) : ""]) {
     const t = html.replace(/<[^>]*>/g, " ");
-    const ruim = t.match(/\b(undefined|NaN|null)\b|\[object |Infinity|(?<![\d,.])1 (dias|exercícios|treinos|séries|etapas|semanas|pessoas|alarmes|minutos|repetições|piscinas|equipamentos)\b|[^.]\.\.(?!\.)|cenário|simulad/i);
+    const ruim = t.match(/\b(undefined|NaN|null)\b|\[object |Infinity|(?<![\d,.])1 (dias|exercícios|treinos|séries|etapas|semanas|pessoas|alarmes|notificações|minutos|repetições|piscinas|equipamentos)\b|[^.]\.\.(?!\.)|cenário|simulad/i);
     assert.ok(!ruim, `texto quebrado "${ruim && ruim[0]}" ${onde}: …${ruim && t.slice(Math.max(0, ruim.index - 80), ruim.index + 40)}…`);
   }
 }
@@ -501,7 +501,7 @@ for (let d = 0; d <= 6; d++) {
     if (d) assert.match(r(a, "notaEntrada()"), new RegExp(`começou ${d >= 5 ? "no" : "na"} `));
     const amanha = (d + 1) % 7;
     r(a, `S.semana = Object.fromEntries(DIAS.map((_, i) => [i, i === ${amanha} || i === ${d} ? ["academia"] : []])); S.semAl = { ${amanha}: { academia: "07:00" } }; S.lemb = { mudo: false }`);
-    assert.match(r(a, "alMotivo()"), new RegExp(`Próximo alarme: ${["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"][amanha]}, ${10 + d} de novembro, às 07:00`));
+    assert.match(r(a, "alMotivo()"), new RegExp(`Próxima notificação: ${["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"][amanha]}, ${10 + d} de novembro, às 07:00`));
     /* perfil: carência das metas com as datas do dia */
     r(a, "S.tela = 'perfil'; T.ps = 'metas'; desenhar(true)");
     assert.match(r(a, "perfil()"), new RegExp(`até ${16 + d} de novembro, dá para corrigir`));
@@ -828,7 +828,7 @@ test("P3-15 · Cancelar com mudança pede confirmação", () => {
   const a = novo();
   a.clicar("semOpen"); a.clicar("mudo"); a.clicar("semCancel");
   assert.match(modal(a), /Descartar alterações\?/);
-  assert.match(modal(a), /silenciar ou reativar os alarmes/);
+  assert.match(modal(a), /silenciar ou reativar as notificações/);
   assert.equal(r(a, "S.tela"), "semana");
   a.clicar("semCancel", { ok: "1" });
   assert.notEqual(r(a, "S.tela"), "semana");
@@ -1552,8 +1552,8 @@ test("Dados exportados · semana traz ordem, fichas e alarmes com nomes legívei
   a = a.recarregar();
   const dia = JSON.parse(r(a, "JSON.stringify(dadosLegiveis().minhaSemana[DIAS_L[HOJE_D]])"));
   assert.deepEqual(dia, [
-    { atividade: "Pilates", treino: "Pilates solo", alarme: "18:30" },
-    { atividade: "Corrida / caminhada", treino: "Corrida", alarme: null }
+    { atividade: "Pilates", treino: "Pilates solo", notificacao: "18:30" },
+    { atividade: "Corrida / caminhada", treino: "Corrida", notificacao: null }
   ]);
 });
 
@@ -1574,16 +1574,16 @@ test("Minha semana · silêncio vence em sete dias e o prazo sobrevive ao reload
   a.clicar("semOpen");
   a.clicar("mudo");
   a.clicar("semSalva");
-  assert.match(r(a, "alMotivo()"), /silenciados até 18\/11/);
+  assert.match(r(a, "alMotivo()"), /silenciadas até 18\/11/);
   assert.equal(r(a, "alarmesAtivos(S)"), false);
   min(a, 7 * 24 * 60 - 1);
   a = a.recarregar();
   assert.equal(r(a, "alarmesAtivos(S)"), false);
   min(a, 1);
   assert.equal(r(a, "alarmesAtivos(S)"), true);
-  assert.match(r(a, "alMotivo()"), /Próximo alarme/);
+  assert.match(r(a, "alMotivo()"), /Próxima notificação/);
   a.clicar("semOpen");
-  assert.match(tela(a), /Silenciar alarmes por 7 dias/);
+  assert.match(tela(a), /Silenciar notificações por 7 dias/);
   a.clicar("semCancel");
   r(a, "S.lemb = {mudo:true}; salvar()");
   a = a.recarregar();

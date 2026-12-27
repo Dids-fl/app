@@ -177,7 +177,7 @@ function semOrdemPorAlarme(c, d) {
   if (novo.join() === l.join()) return false;
   semAplicaOrdem(c, d, l, novo); return true;
 }
-const semReordTx = (d, k, c = semCtx()) => `${ativCurto(k)} agora é o ${semPlano(c)[d].indexOf(k) + 1}º de ${DIAS_L[d]}, pelo horário do alarme`;
+const semReordTx = (d, k, c = semCtx()) => `${ativCurto(k)} agora é o ${semPlano(c)[d].indexOf(k) + 1}º de ${DIAS_L[d]}, pelo horário da notificação`;
 function ordemDoDiaEmEdicao(c, d, ativas) {
   const ordem = c.ordensDesmarcadas?.[d];
   if (!ordem) return null;
@@ -276,11 +276,11 @@ function hojeCard() {
   const alarmes = alarmesAtivos(S), al = alarmes && h && !ativo && alDe(HOJE_D, h);
   const alProx = alarmes && seguir && alDe(HOJE_D, seguir);
   const fezHoje = ativsK().some(feitoHoje), faltaSem = S.pausa ? 0 : metaSemAtual() - semN();
-  return `<section class="hj" aria-labelledby="hjT"><p class="s p2 hj-topo" id="hjT"><span>Hoje · ${DIAS_L[HOJE_D]}</span>${al ? `<span class="hal">${I.relogio}<span class="sr">alarme às </span>${al}</span>` : ""}</p>
+  return `<section class="hj" aria-labelledby="hjT"><p class="s p2 hj-topo" id="hjT"><span>Hoje · ${DIAS_L[HOJE_D]}</span>${al ? `<span class="hal">${I.sino}<span class="sr">notificação às </span>${al}</span>` : ""}</p>
     ${h ? `<div class="hl"><span class="hic">${ativIco(h)}</span><div><h2>${ativNome(h)}</h2><p class="s p2">${ativo ? `${esc(S.wk?.nome || S.run?.nome || (S.run ? cNome(h) : FICHAS[h].nome))} · ${S.run?.st === "pausado" ? "pausada" : "em andamento"}` : treino ? `${esc(treino.nome)} · ${tResumo(treino.pk, treino.l)}` : "Crie ou escolha um treino."}</p></div></div>
       ${botaoHoje(h, treino, true)}
 `
-    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · alarme às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}</p>` : ""}</div></div>`}
+    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · notificação às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}</p>` : ""}</div></div>`}
     ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : h && regPendentes().includes(h) ? `<button class="btn b2" data-a="treinei" data-v="${h}" aria-label="Já treinei essa atividade: registrar ${ativNome(h).toLowerCase()} feita hoje">${I.certo}Já treinei essa atividade</button>`
       : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
       + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular atividade atual: ${ativNome(h).toLowerCase()}, e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular atividade atual</button>` : ""))}
@@ -327,7 +327,7 @@ function semanaTela() {
     <h2 class="sech">O que fazer em cada dia</h2>
     ${semEditor(c)}
     <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>${lembAviso(c)}
-    ${mudo || nAl(c) ? `<button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar alarmes" : "Silenciar alarmes por 7 dias"}</button>` : ""}
+    ${mudo || nAl(c) ? `<button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar notificações" : "Silenciar notificações por 7 dias"}</button>` : ""}
     <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana. Só conta o treino feito no dia combinado. Mudar o dia de hoje vale a partir da próxima semana.</p>`;
 }
 /* botões dos dias disponíveis (4 + 3) */
@@ -336,11 +336,11 @@ const dispChips = (c, acao) => `<div class="dias d4" role="group" aria-label="Di
 const alDe = (i, k, c = S) => ((c.semAl || {})[i] || {})[k] || "";
 const nAl = c => { const pl = semPlano(c); return DIAS.reduce((t, _, i) => t + pl[i].filter(k => alDe(i, k, c)).length, 0); };
 /* ordem dos treinos do dia, com setas para mover e um alarme para cada um */
-const semOrdem = (i, l, c = S) => `<p class="s p2 sordt">${c === S.q ? "Ordem e alarmes" : "Ordem, treinos e alarmes"}</p><ol class="sord">${l.map((k, j) => {
+const semOrdem = (i, l, c = S) => `<p class="s p2 sordt">${c === S.q ? "Ordem e notificações" : "Ordem, treinos e notificações"}</p><ol class="sord">${l.map((k, j) => {
   const al = alDe(i, k, c), temAlarme = Object.hasOwn(c.semAl?.[i] || {}, k), nm = ativCurto(k);
   return `<li class="sit"><div class="sl1"><b aria-hidden="true">${j + 1}</b>${ativIco(k)}<span class="snm">${nm}</span>
     ${l.length > 1 ? `<button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="-1" ${j ? "" : "disabled"} aria-label="${j ? `Subir ${nm} para ${j}º` : `${nm} já é o primeiro`}">${I.sobe}</button><button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="1" ${j < l.length - 1 ? "" : "disabled"} aria-label="${j < l.length - 1 ? `Descer ${nm} para ${j + 2}º` : `${nm} já é o último`}">${I.desce}</button>` : ""}</div>
-    <div class="sl2"><span class="salw">${I.relogio}<span aria-hidden="true">Alarme</span><button class="sw" role="switch" data-a="semAl" data-d="${i}" data-v="${k}" aria-checked="${temAlarme}" aria-label="Alarme de ${nm} ${naDia(i)}"></button></span>${temAlarme ? `<input type="time" value="${al}" data-f="semh" data-d="${i}" data-v="${k}" aria-label="Horário do alarme de ${nm} ${naDia(i)}">${DIAS.some((_, o) => o !== i && semPlano(c)[o].includes(k)) ? `<button class="lk s" data-a="semAlTodos" data-d="${i}" data-v="${k}" aria-label="Usar este horário de ${nm} nos outros dias">Usar nos outros dias</button>` : ""}` : ""}</div>${c === S.q ? "" : semTrSel(i, k, c)}</li>`; }).join("")}</ol>`;
+    <div class="sl2"><span class="salw">${I.sino}<span aria-hidden="true">Notificação</span><button class="sw" role="switch" data-a="semAl" data-d="${i}" data-v="${k}" aria-checked="${temAlarme}" aria-label="Notificação de ${nm} ${naDia(i)}"></button></span>${temAlarme ? `<input type="time" value="${al}" data-f="semh" data-d="${i}" data-v="${k}" aria-label="Horário da notificação de ${nm} ${naDia(i)}">${DIAS.some((_, o) => o !== i && semPlano(c)[o].includes(k)) ? `<button class="lk s" data-a="semAlTodos" data-d="${i}" data-v="${k}" aria-label="Usar este horário de ${nm} nos outros dias">Usar nos outros dias</button>` : ""}` : ""}</div>${c === S.q ? "" : semTrSel(i, k, c)}</li>`; }).join("")}</ol>`;
 /* Cada modalidade pode escolher uma ficha existente, criar ou explorar. */
 const semTrDados = (i, k) => `data-i="${i}" data-k="${k}"`;
 const semTrTitulo = (i, k) => `Treino de ${ativCurto(k)} ${naDia(i)}`;

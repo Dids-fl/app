@@ -223,7 +223,7 @@ function persTela() {
   return `<div class="rtopo"><button class="btn b2" data-a="persCancel">Cancelar</button><h1 tabindex="-1">${S.edNovo ? "Novo treino" : "Editar treino"}</h1><button class="btn" data-a="persBack">Salvar</button></div>
     <p class="p2" style="text-align:center">${persNome(pk)}${t.aluno ? " · para aluno" : ""}${S.semEd ? ` · ${capD(S.semEd.d)}` : ""}</p>
     <label class="rot" for="tnome">Nome do treino</label><input id="tnome" class="campo" data-f="tnome" value="${esc(t.nome)}" autocomplete="off" maxlength="40">
-    ${S.edNovo || t.aluno ? "" : (dd => `<div class="cfg mt"><span>Dias</span><button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias deste treino: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}${alTreino(t)}. Escolher dias e alarme">${I.calendario}<span>${diasTx(dd)}${alTreino(t)}</span></button></div>`)(trDias(t))}
+    ${S.edNovo || t.aluno ? "" : (dd => `<div class="cfg mt"><span>Dias</span><button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias deste treino: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}${alTreino(t)}. Escolher dias e notificação">${I.calendario}<span>${diasTx(dd)}${alTreino(t)}</span></button></div>`)(trDias(t))}
     ${T.perr ? `<p id="pers-erro" class="erro mt" role="alert">${esc(T.perr)}</p>` : ""}
     ${l.length ? l.map((it, i) => rotCard(pk, it, i, l.length)).join("") + add : `<p class="p2 mt2">Ainda sem ${ex ? "exercícios" : "etapas"}. ${ex ? "Comece pelo primeiro." : "Comece pela primeira."}</p>${add}`}`;
 }
@@ -359,12 +359,12 @@ function trSetDias(t, D, antes) {
 }
 /* alarme do treino na janela dos dias: sem mexer, vale o que já está em cada dia */
 const tdHora = t => T.tdAlM ? T.tdAl : T.td.concat(T.tdNovo ? [] : trDias(t)).map(d => alDe(d, ativDe(t.pk))).find(Boolean) || "";
-const alTreino = t => { const hs = [...new Set(trDias(t).map(d => alDe(d, ativDe(t.pk))).filter(Boolean))]; return hs.length > 1 ? " · com alarme" : hs.length ? ` · alarme às ${hs[0]}` : ""; };
+const alTreino = t => { const hs = [...new Set(trDias(t).map(d => alDe(d, ativDe(t.pk))).filter(Boolean))]; return hs.length > 1 ? " · com notificação" : hs.length ? ` · notificação às ${hs[0]}` : ""; };
 function tdAlarmeTx(t) {
   if (!T.td.length) return "";
   const h = tdHora(t), k = ativDe(t.pk), varios = !T.tdAlM && new Set(T.td.map(d => alDe(d, k)).filter(Boolean)).size > 1;
-  return `<div class="cfg mt"><span class="ml">${I.relogio}Alarme</span><span class="tdal">${h ? `<input type="time" value="${h}" data-f="tdh" aria-label="Horário do alarme">` : ""}<button class="sw" role="switch" data-a="tdAlarme" aria-checked="${!!h}" aria-label="Alarme nos dias deste treino"></button></span></div>
-    ${varios ? '<p class="s p2">Cada dia tem um horário. Mudar aqui vale para todos.</p>' : ""}${h && alarmesSilenciados(S) ? `<p class="s p2 mt">Alarmes silenciados até ${S.lemb.silencioData}.</p>` : ""}${lembAviso(S, h)}`;
+  return `<div class="cfg mt"><span class="ml">${I.sino}Notificação</span><span class="tdal">${h ? `<input type="time" value="${h}" data-f="tdh" aria-label="Horário da notificação">` : ""}<button class="sw" role="switch" data-a="tdAlarme" aria-checked="${!!h}" aria-label="Notificação nos dias deste treino"></button></span></div>
+    ${varios ? '<p class="s p2">Cada dia tem um horário. Mudar aqui vale para todos.</p>' : ""}${h && alarmesSilenciados(S) ? `<p class="s p2 mt">Notificações silenciadas até ${S.lemb.silencioData}.</p>` : ""}${lembAviso(S, h)}`;
 }
 /* janela para escolher os dias de um treino, com o que muda antes de salvar */
 function tdHtml() {
@@ -379,11 +379,11 @@ function tdHtml() {
     ${tdAlarmeTx(t)}
     <button class="btn mt2" data-a="tdSalva">Salvar</button><button class="btn b2 mt" data-a="${T.tdNovo ? "tdDepois" : "fechar"}">${T.tdNovo ? "Depois" : "Cancelar"}</button>`;
 }
-const tdAbre = () => abrir(T.tdNovo ? "Em quais dias você faz este treino?" : "Dias e alarme", tdHtml());
+const tdAbre = () => abrir(T.tdNovo ? "Em quais dias você faz este treino?" : "Dias e notificação", tdHtml());
 /* o que dá para fazer com um treino: no ⋮ do treino em destaque e na folha dos outros */
 const tMenuHtml = t => `<div class="rmenu" role="group" aria-label="Opções de ${esc(t.nome)}">
       <button data-a="persOpen" data-v="${t.id}">${I.editar}Editar</button>
-      <button data-a="tDias" data-v="${t.id}">${I.calendario}Dias e alarme</button>
+      <button data-a="tDias" data-v="${t.id}">${I.calendario}Dias e notificação</button>
       <button data-a="tRenomear" data-v="${t.id}">${I.nota}Renomear</button>
       <button data-a="tDup" data-v="${t.id}">${I.mais}Duplicar</button>
       <button data-a="tEnvia" data-v="${t.id}">${I.enviar}Enviar por link</button>
