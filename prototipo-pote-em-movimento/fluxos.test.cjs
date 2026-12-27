@@ -1899,8 +1899,8 @@ test("Treino · um treino em destaque com o único Iniciar; os outros são linha
   const a = novo("S.treinos.push({ ...S.treinos.find(t => t.pk === 'academia'), id: 'outro', nome: 'Outro <b>x</b>' })");
   a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "academia" });
   const t = texto(a), n = a.rodar("trsDe('academia').length"), onde = x => { const i = t.indexOf(x); assert.ok(i >= 0, x); return i; };
-  assert.match(t, /<h1 tabindex="-1">Treino<\/h1>/); assert.ok(n > 1);
-  assert.ok(onde('data-a="tComeca"') < onde("Outros treinos") && onde("Outros treinos") < onde("Minha academia"));
+  assert.match(t, /<h1 tabindex="-1">Seus treinos<\/h1>/); assert.ok(n > 1);
+  assert.ok(onde('data-a="tComeca"') < onde('</section>') && onde('</section>') < onde("Adicionar novo treino") && onde("Adicionar novo treino") < onde("Outros treinos") && onde("Outros treinos") < onde("Minha academia"));
   assert.equal(t.split('data-a="tComeca"').length - 1, 1); assert.equal(t.split('data-a="tVer"').length - 1, n - 1, "nenhum treino some nem repete");
   a.clicar("tVer", { v: "outro" });
   assert.match(modal(a), /Outro &lt;b&gt;x[^]*<ol class="tvl">[^]*data-a="tComeca" data-v="outro"/);

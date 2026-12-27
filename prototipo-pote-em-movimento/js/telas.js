@@ -31,7 +31,7 @@ const V = {
     if (S.wk || S.run) return conteudo;
     /* duas atividades cabem numa linha, com o nome ao lado do ícone; com mais, o nome vai embaixo e a grade quebra */
     const escolha = ops.length < 2 ? "" : `<div class="${ops.length === 2 ? "tsel" : "abas grade"}" role="group" aria-label="Atividade">${ops.map(([v, l, d]) => `<button data-a="sub" data-k="treino" data-v="${v}" aria-pressed="${k === v}">${d}<span>${l}</span></button>`).join("")}</div>`;
-    return `<div class="tah"><h1 tabindex="-1">Treino</h1></div>${escolha}${avisoMetas}${conteudo}`;
+    return `<div class="tah"><h1 tabindex="-1">Seus treinos</h1></div>${escolha}${avisoMetas}${conteudo}`;
   },
   progresso() {
     if (!["semana", "evol", "hist"].includes(S.sub.progresso)) S.sub.progresso = S.sub.progresso === "liga" ? "semana" : "evol";
