@@ -162,6 +162,6 @@ function concluirQ() {
   S = Object.assign(zero(), keep, { ob: true, contaExemplo: false, testeAte: Date.now() + 7 * 86400000, semG: 0, entrada: HOJE_D ? { dias: DIAS_ENTRADA, cabe: cabeNaEntrada(semPlano(q), DIAS_ENTRADA) } : null,
     metasAtuais: { g: q.g, r: q.r }, ong: q.ong, ong0: q.ong, plano: q.plano, prox: { g: q.g, r: q.r, x: { ...q.x } }, mods: { ...q.x }, progDez: r.g,
     lemb: {}, semana: semPlano(q), semAl: semCamposAtivos(q, "semAl"), disp: q.disp.slice(), diasFixos: !!q.diasFixos, dispMes: MES_CENARIO, semanaAdiada: null, corpo, cal: calDoCorpo(corpo, q.obj),
-    nome: (q.nome || "").trim().slice(0, 40), obj: q.obj, exp: q.exp, grava: q.grava ?? null, cadastro: DATA_TREINO_ISO, calDia: DATA_TREINO_ISO, semHist: [], treinos: [], semTr: {} });
+    nome: (q.nome || "").trim().slice(0, 40), obj: q.obj, exp: q.exp, grava: q.grava ?? null, personal: q.personal || null, cadastro: DATA_TREINO_ISO, calDia: DATA_TREINO_ISO, semHist: [], treinos: [], semTr: {} });
 }
 

@@ -13,7 +13,7 @@ Atualizado em 22/12/2026. Este documento descreve o que o código faz e o que ai
 
 | Dado | Para quê | Onde fica | Quando some |
 |---|---|---|---|
-| Nome (opcional), objetivo e experiência | Personalizar o app | Aparelho | Ao excluir a conta |
+| Nome (opcional), objetivo, experiência, se grava os treinos e se treina com personal ou é personal | Personalizar o app | Aparelho | Ao excluir a conta |
 | Treinos, metas, semana e alarmes | Funcionamento do app | Aparelho | Ao excluir a conta |
 | Trajeto de corrida, caminhada e bicicleta | Distância, ritmo e mapa | Aparelho | Com o treino ou a conta |
 | **Data de nascimento, altura, peso e sexo** | Confirmar os 18 anos e calcular a meta de calorias. Só a data é obrigatória | Aparelho | Com a conta. Altura, peso e sexo da meta mudam em Calorias |

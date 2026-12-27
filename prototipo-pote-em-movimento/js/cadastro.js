@@ -8,7 +8,7 @@ const dadosLegiveis = () => {
   const tipo = t => t === "gym" ? "Academia" : t === "run" ? "Corrida / caminhada" : ativNome(t);
   const pl = S.ob ? semPlano() : {};
   return {
-    conta: { nome: S.nome || null, nascimento: S.corpo?.nasc || null, alturaCm: S.corpo?.altura || null, pesoKg: S.corpo?.peso || null, sexo: SEXOS.find(([k]) => k === S.corpo?.sexo)?.[1] || null, objetivo: rotuloQ("obj", S.obj), experiencia: rotuloQ("exp", S.exp), gravaTreinos: S.grava ?? null, contaDeExemplo: !!S.contaExemplo },
+    conta: { nome: S.nome || null, nascimento: S.corpo?.nasc || null, alturaCm: S.corpo?.altura || null, pesoKg: S.corpo?.peso || null, sexo: SEXOS.find(([k]) => k === S.corpo?.sexo)?.[1] || null, objetivo: rotuloQ("obj", S.obj), experiencia: rotuloQ("exp", S.exp), gravaTreinos: S.grava ?? null, comoTreina: PERSONAL.find(([k]) => k === S.personal)?.[1] || null, contaDeExemplo: !!S.contaExemplo },
     plano: S.ob ? { nome: P().nome, precoPorMes: P().m, testeGratisAte: emTeste() ? fimTeste() : null, trocaAgendada: S.troca ? PLANOS[S.troca.plano].nome : null, renovacaoCancelada: !!S.cancel } : null,
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
@@ -84,8 +84,8 @@ function novoQ(modo) {
   const ant = modo === "prox";
   /* abre: 1 mostra a abertura, 0 já na primeira pergunta */
   /* objetivo, ponto de partida e ONG começam sem nada marcado: a pessoa escolhe. No Refazer, vêm as respostas dela */
-  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, grava: null, g: metas.g, r: metas.r, x: { ...metas.x },
-    ong: ant ? S.ong || "patas" : null, nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 8, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
+  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, grava: null, personal: null, g: metas.g, r: metas.r, x: { ...metas.x },
+    ong: ant ? S.ong || "patas" : null, nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 9, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
 /* roletas de rolar em "Sobre você": cada uma começa no próprio nome (Dia, Mês, Ano, cm, kg), que vale como em branco.
@@ -175,7 +175,7 @@ function qDadosLer(q) {
 }
 const corpoDoQ = q => { const { erro, ...c } = qDadosLer(q); return erro ? null : c; };
 /* "Você grava seus treinos?" só aparece quando o app do celular já sabe gravar: antes disso, o Sim prometeria o que não existe */
-const podeGravar = () => !!window.poteNativo?.gravar;
+const podeGravar = comCamera;
 const comGrava = l => podeGravar() ? l.flatMap(p => p === "exp" ? [p, "grava"] : [p]) : l;
 const passos = () => S.q.modo === "ob" ? comGrava(modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB) : PASSOS_PROX;
 /* de onde se volta depois de corrigir uma resposta no resumo dos planos */
@@ -317,6 +317,11 @@ function aberturaTela() {
 const gravaTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Você grava seus treinos?</h1>
     <div class="obcena" id="obcena" role="img" aria-label="O porquinho treina com halteres na frente de um celular no tripé, que grava o treino.">${PORQ.grava()}</div></div>
     <div class="qrod fixa"><button class="btn" data-a="qGrava" data-v="1">Sim</button><button class="btn jaconta" data-a="qGrava" data-v="">Não</button></div>`;
+/* no mesmo formato, com três respostas. Por enquanto a resposta só fica guardada: o app ainda não tem nada próprio para personal */
+const PERSONAL = [["so", "Eu treino sozinho"], ["com", "Eu treino com personal"], ["sou", "Eu sou personal"]];
+const personalTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Como você treina?</h1>
+    <div class="obcena" id="obcena" role="img" aria-label="Um porquinho levanta halteres e outro, o personal, apita com a prancheta na mão.">${PORQ.dupla()}</div></div>
+    <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l}</button>`).join("")}</div>`;
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
 /* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */
 const semResposta = () => T.qFalta === "qops" ? " falta" : "";
@@ -329,6 +334,7 @@ function questionario() {
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
   if (naAbertura()) return aberturaTela();
   if (st === "grava") return gravaTela();
+  if (st === "personal") return personalTela();
   if (OPS[st] && q.modo === "ob") return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][2], q[st])}${rod()}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>

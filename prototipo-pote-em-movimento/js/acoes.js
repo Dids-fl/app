@@ -1463,6 +1463,7 @@ const AC = {
   qOp(d) { vibrar(12); T.qFalta = null; PORQ.toque(); const st = passos()[S.q.i]; S.q[st] = d.v; if ((st === "obj" || st === "exp") && S.q.modo === "ob" && !S.q.metasMexidas) Object.assign(S.q, metasPadrao(S.q.obj, S.q.exp)); desenhar(); },
   gravador() { if (!podeGravar() || !S.wk) return; vibrar(12); const abre = !T.gravador; T.gravador = abre ? "pedindo" : null; gravadorAcerta(); if (!abre) desenhar(); },
   qGrava(d) { if (!S.q || passos()[S.q.i] !== "grava") return; vibrar(12); S.q.grava = !!d.v; AC.qNext(); },
+  qPersonal(d) { if (!S.q || passos()[S.q.i] !== "personal" || !PERSONAL.some(([k]) => k === d.v)) return; vibrar(12); S.q.personal = d.v; AC.qNext(); },
   qMeta(d) { S.q.metasMexidas = true; S.q.semana = null;   // a semana sugerida é refeita com as metas novas
     if (d.k === "g" || d.k === "r") S.q[d.k] = Math.max(0, Math.min(6, S.q[d.k] + +d.v)); else { const v = Math.max(0, Math.min(6, (S.q.x[d.k] || 0) + +d.v)); if (v) S.q.x[d.k] = v; else delete S.q.x[d.k]; } desenhar();
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
@@ -1499,7 +1500,7 @@ const AC = {
       T.qFalta = "qops"; desenhar(); const el = $("#qops");
       $("#qops button")?.focus({ preventScroll: true }); treme(el); dizer("Escolha uma opção"); return;
     }
-    if (st === "grava" && typeof q.grava !== "boolean") return;
+    if (st === "grava" && typeof q.grava !== "boolean" || st === "personal" && !q.personal) return;
     if (st === "nome") {
       rolasValem(q);
       const d = qDadosLer(q), menor = !d.erro && anosDe(d.nasc) < 18;

@@ -3,7 +3,7 @@
 const { spawn } = require("node:child_process"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const PORTA = "8799", ENDERECO = process.argv[2] || `http://127.0.0.1:${PORTA}/index.html`;
 
-const CABEM = ["Qual seu objetivo?", "Sobre você", "Qual seu ponto de partida?", "Quem você ajuda", "Seus dias", "Escolha seu plano", "Crie sua conta"];
+const CABEM = ["Qual seu objetivo?", "Sobre você", "Qual seu ponto de partida?", "Como você treina?", "Quem você ajuda", "Seus dias", "Escolha seu plano", "Crie sua conta"];
 
 // O app do iPhone avisa a página que ela "carregou" a cada passo do histórico, como faz a WebView do iOS.
 const comoNoApp = () => {

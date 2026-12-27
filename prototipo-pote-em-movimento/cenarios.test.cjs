@@ -552,7 +552,7 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   const a = abrirApp();
   r(a, "S.q = novoQ('ob'); S.contaIniciada = true");
   assert.equal(r(a, "passos().includes('lemb')"), true);
-  assert.equal(r(a, "passos().join()"), "obj,nome,exp,metas,time,lemb,planos,conta");
+  assert.equal(r(a, "passos().join()"), "obj,nome,exp,personal,metas,time,lemb,planos,conta");
   r(a, `Object.assign(S.q, { ong: "patas", g: 2, r: 1, x: {}, i: passos().indexOf("lemb") }); desenhar(true)`);
   assert.match(tela(a), /<h1 tabindex="-1">Seus dias</);
   assert.match(tela(a), /Só contam os treinos feitos nesses dias/);
@@ -760,7 +760,7 @@ test("P3-02 · sem jargão de protótipo na 1ª tela e no cartão Hoje", () => {
 });
 test("Cadastro · não pergunta mais idade em faixas nem limitação, e a limitação segue no Perfil", () => {
   const a = abrirApp();
-  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,metas,time,lemb,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
+  assert.equal(r(a, "PASSOS_OB.join()"), "obj,nome,exp,personal,metas,time,lemb,planos,conta"); assert.equal(r(a, "PASSOS_PROX.join()"), "obj,exp,metas,rec");
   const b = novo("S.saude = { lim: ['joelho'], em: '01/11/2026' }"); r(b, "AC.refazer(); S.q.i = passos().length - 1; AC.qNext()");
   assert.equal(r(b, "S.q"), null); assert.equal(r(b, "S.saude.em"), "01/11/2026", "refazer o plano não mexe na limitação guardada");
 });
@@ -1674,7 +1674,7 @@ test("Cadastro · objetivo, ponto de partida e ONG começam sem nada marcado e p
   assert.doesNotMatch(r(a, "PORQ.causa(null) + PORQ.vidro(null)"), /NaN|undefined/);
   /* cadastro guardado quando as opções vinham marcadas: só o que já foi confirmado continua */
   const m = i => r(a, `(() => { const o = { q: { modo: "ob", v: 7, i: ${i}, obj: "forca", exp: "ini", ong: "patas" } }; migraQ(o); return [o.q.obj, o.q.exp, o.q.ong, o.q.v].join(); })()`);
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map(m), [",,,8", "forca,,,8", "forca,,,8", "forca,ini,,8", "forca,ini,,8", "forca,ini,patas,8"]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(m), [",,,9", "forca,,,9", "forca,,,9", "forca,ini,,9", "forca,ini,,9", "forca,ini,patas,9"]);
   const b = novo(); b.clicar("refazer"); assert.equal((tela(b).match(/aria-checked="true"/g) || []).length, r(b, "S.obj") ? 1 : 0);
 });
 test("Cadastro · os desenhos saem inteiros em qualquer instante e o Refazer segue com a lista", () => {
@@ -1708,7 +1708,7 @@ test("Plano · cada atividade tem o seu contador, e o total aparece embaixo", ()
 test("Plano · quem parou em O que treinar ou Vezes por semana volta na lista de metas", () => {
   for (const [i, p] of [[3, "exp"], [4, "metas"], [5, "metas"], [6, "time"], [11, "planos"], [12, "conta"]]) {
     const a = abrirApp(); r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; S.q.v = 3; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 8);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 9);
   }
 });
 /* preenche "Sobre você" de uma vez, como quem rolou todas as roletas */
@@ -1758,11 +1758,12 @@ test("Plano · do começo ao fim com uma escolha em cada pergunta, com texto lim
     assert.ok(vistos.length < 20, "o cadastro parou em " + p);
     if (p === "nome") sobreVoce(a);
     if (p === "obj") a.clicar("qOp", { v: "saude" }); if (p === "exp") a.clicar("qOp", { v: "ini" }); if (p === "time") a.clicar("qOng", { v: "patas" });
+    if (p === "personal") { a.clicar("qPersonal", { v: "com" }); continue; }
     if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 3); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
     if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
     a.clicar("qNext");
   }
-  assert.equal(vistos.join(), "obj,nome,exp,metas,time,lemb,planos");
+  assert.equal(vistos.join(), "obj,nome,exp,personal,metas,time,lemb,planos");
   assert.equal(r(a, "S.nome"), "Ana"); assert.equal(r(a, "metaSem()"), 3); regras(a);
 });
 test("Cadastro novo · o nome não vira código na tela", () => {
@@ -1773,7 +1774,7 @@ test("Cadastro novo · rascunho da ordem antiga volta na mesma pergunta", () => 
   for (const [i, p] of [[0, "nome"], [2, "exp"], [3, "metas"], [4, "time"], [5, "time"], [6, "lemb"], [8, "planos"]]) {
     const a = abrirApp();
     r(a, `S.contaIniciada = true; S.q.i = ${i}; S.q.idade = "maior"; S.q.nasc = "25/03/1995"; delete S.q.v; salvar()`);
-    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 8);
+    const b = a.recarregar(); assert.equal(r(b, "passos()[S.q.i]"), p); assert.equal(r(b, "S.q.v"), 9);
   }
   for (const [i, p] of [[1, "nome"], [5, "metas"], [6, "time"], [9, "planos"], [10, "planos"], [11, "planos"], [12, "planos"]]) {
     const a = abrirApp();
@@ -2011,11 +2012,11 @@ test("Fim do treino · a moeda cai no porquinho uma vez, e só quando o pote gan
 });
 test("Cadastro · a pergunta da gravação só aparece no app que grava, e a resposta fica na conta", () => {
   const a = abrirApp(); a.clicar("abreOk"); assert.equal(r(a, "passos().includes('grava')"), false);
-  r(a, "window.poteNativo = { gravar: true }"); assert.equal(r(a, "passos().join()"), "obj,nome,exp,grava,metas,time,lemb,planos,conta");
+  r(a, "window.poteNativo = { gravar: true }"); assert.equal(r(a, "passos().join()"), "obj,nome,exp,grava,personal,metas,time,lemb,planos,conta");
   for (const [v, vale] of [["1", true], ["", false]]) {
     noPasso(a, "grava"); assert.match(tela(a), /<h1[^>]*>Você grava seus treinos\?<[^]*id="obcena"[^]*>Sim<[^]*>Não</);
     a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "grava", "sem resposta, não passa");
-    a.clicar("qGrava", { v }); assert.equal(r(a, "passos()[S.q.i]"), "metas"); assert.equal(r(a, "S.q.grava"), vale);
+    a.clicar("qGrava", { v }); assert.equal(r(a, "passos()[S.q.i]"), "personal"); assert.equal(r(a, "S.q.grava"), vale);
     a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "grava"); a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "exp");
   }
   r(a, "S.q.grava = true; S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.grava"), true); assert.equal(r(a, "dadosLegiveis().conta.gravaTreinos"), true);
@@ -2026,6 +2027,29 @@ test("Cadastro · o porquinho gravando sai inteiro em qualquer instante e a volt
   assert.doesNotMatch(r(a, "Array.from({ length: 137 }, (_, i) => PORQ.grava(i * 50, i)).join('')"), /NaN|undefined|Infinity/);
   assert.match(g(0, 75), />1:15</); assert.match(g(0, 600), />0:00</);
   const i = nums(g(0)), f = nums(g(6799.9)); assert.equal(i.length, f.length); assert.ok(i.every((v, k) => Math.abs(v - f[k]) < .3), "o fim da volta é o começo");
+});
+test("Cadastro · Como você treina? vem depois da gravação, aceita as três respostas e guarda na conta", () => {
+  const a = abrirApp();
+  for (const v of ["so", "com", "sou"]) {
+    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Eu treino sozinho<[^]*>Eu treino com personal<[^]*>Eu sou personal</); textoLimpo(a, "personal");
+    a.clicar("qNext"); a.clicar("qPersonal", { v: "outro" }); assert.equal(r(a, "passos()[S.q.i]"), "personal", "sem resposta, não passa");
+    a.clicar("qPersonal", { v }); assert.equal(r(a, "passos()[S.q.i]"), "metas"); assert.equal(r(a, "S.q.personal"), v);
+    a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "personal");
+  }
+  r(a, "S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.personal"), "sou"); assert.equal(r(a, "dadosLegiveis().conta.comoTreina"), "Eu sou personal");
+  r(a, "AC.refazer()"); assert.equal(r(a, "passos().includes('personal')"), false, "o Refazer não pergunta de novo");
+});
+test("Cadastro · quem parou no meio antes de Como você treina? volta na mesma pergunta, com e sem câmera", () => {
+  const antes = ["obj", "nome", "exp", "metas", "time", "lemb", "planos", "conta"], comG = antes.flatMap(p => p === "exp" ? [p, "grava"] : [p]), a = abrirApp();
+  for (const [v, cam, lista] of [[7, false, antes], [8, false, antes], [7, true, antes], [8, true, comG]]) lista.forEach((p, i) => {
+    r(a, `window.poteNativo = ${cam ? "{ gravar: true }" : "undefined"}; globalThis.O = { q: Object.assign(novoQ("ob"), { v: ${v}, i: ${i}, nasc: "25/03/1995" }) }; migraQ(O); S.q = O.q`);
+    assert.equal(r(a, "passos()[S.q.i]"), p, `v${v} ${cam} ${p}`); assert.equal(r(a, "S.q.v"), 9);
+  });
+});
+test("Cadastro · o personal e o aluno saem inteiros em qualquer instante, e a volta fecha sem salto", () => {
+  const a = abrirApp(), g = u => r(a, `PORQ.dupla(${u})`), nums = t => t.match(/-?\d+\.?\d*/g).map(Number);
+  assert.doesNotMatch(r(a, "Array.from({ length: 109 }, (_, i) => PORQ.dupla(i * 50)).join('')"), /NaN|undefined|Infinity/);
+  const i = nums(g(0)), f = nums(g(5399.9)); assert.equal(i.length, f.length); assert.ok(i.every((v, k) => Math.abs(v - f[k]) < .3), "o fim da volta é o começo");
 });
 test("Gravar treino · o botão abre a câmera do app, e o fim do treino a fecha", () => {
   const a = novo(), ficha = () => r(a, "academia('academia')"), msgs = () => JSON.parse(r(a, "JSON.stringify(MSG)")).filter(m => m.tipo === "gravar"), ult = () => msgs().at(-1);

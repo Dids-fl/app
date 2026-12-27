@@ -168,6 +168,27 @@ function grava(u=0,s=0){const A=v=>sobeR(v),B=v=>sobeR(v-ROSCA/2),e=A(u),d=B(u),
  const cena1=o=>porq({x:1.5*(e-d),r:-1.6*(e-d),sy:1+.015*(e+d-.5),or:(A(u-90)-e+B(u-90)-d)*-10,f:f(o),E,D,obj:peso(...E,.46,f1(10*e-5))+peso(...D,.46,f1(5-10*d))}),ele=cena1(),nele=cena1([0,0]);PIS=1;RESP=0;
  return `<svg viewBox="-4 -48 268 198" aria-hidden="true"><g transform="translate(44 -10) scale(1.460)">${ele}</g><g transform="translate(222 0)"><ellipse cx="0" cy="142" rx="36" ry="4" fill="#000" opacity=".22"/>${linha("M0 92L-25 140M0 92L25 140M0 92V136",5,FE)}<circle cx="0" cy="93" r="6.500" fill="${FE}"/><rect x="-17" y="78" width="34" height="12" rx="5" fill="${FE}"/><rect x="-38" y="-42" width="76" height="126" rx="13" fill="#1C1C1F" stroke="${FE}" stroke-width="2.500"/>
   <clipPath id="cpcel"><rect x="-32.500" y="-36.500" width="65" height="115" rx="8"/></clipPath><g clip-path="url(#cpcel)"><path d="M-33-37H33V79H-33z" fill="#DCEBF7"/><path d="M-33 42H33V79H-33z" fill="#B9D3E8"/><g transform="translate(-18.700 9) scale(.34)">${nele}</g><rect x="-19" y="-32" width="38" height="14" rx="7" fill="#1C1C1F" opacity=".82"/><circle cx="-11" cy="-25" r="3.300" fill="#FF4B4B" opacity="${(.65+.35*Math.cos(u/FILMA*Math.PI*12)).toFixed(2)}"/><text x="5" y="-21" text-anchor="middle" fill="#fff" style="font:700 11px var(--f-placar)">${Math.floor(s/60)%10}:${String(s%60).padStart(2,"0")}</text><circle cx="0" cy="65" r="8.500" fill="none" stroke="#fff" stroke-width="2.500"/><rect x="-3.600" y="61.400" width="7.200" height="7.200" rx="2" fill="#FF4B4B"/></g></g></svg>`}
+/* "Como você treina?": o aluno levanta os halteres e o personal, mais ao fundo e num tom mais escuro, apita. u: instante dentro da volta */
+const prancheta=(x,y,r=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)})"><rect x="-17" y="-25" width="34" height="46" rx="5" fill="var(--dado)"/><rect x="-13" y="-19" width="26" height="36" rx="2.500" fill="#fff"/><rect x="-8" y="-29" width="16" height="8" rx="3" fill="${FE}"/>${[-11,-2,7].map(v=>linha(`M-9 ${v}l2 2 3.500-4`,2.2,"var(--dado)")+linha(`M0 ${v}H9`,2.2,"#A1A1A8")).join("")}</g>`;
+const cordao=`<path d="M40 90C46 104 66 104 86 84" fill="none" stroke="var(--calor)" stroke-width="3.500" stroke-linecap="round"/>`;
+/* s: sopro, 0 a 1; z: tremor do apito */
+const apito=(s,z,y)=>`<g transform="translate(0 ${f1(y)})">${s>.03?[-32,0,32].map(a=>`<g transform="translate(35 85) rotate(${a})" opacity="${cl(s*2.500).toFixed(2)}">${linha(`M${f1(-28-3*s)} 0H${f1(-30-12*s)}`,4,"var(--ambar)")}</g>`).join(""):""}<g transform="translate(37 82) rotate(${f1(-6+z)}) scale(1.500)"><path d="M-3-5H15V1.500H7.300A7.500 7.500 0 1 1-3-5z" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.300" stroke-linejoin="round"/><circle cx="0" cy="2.500" r="2.500" fill="var(--ambar-700)"/></g></g>`;
+const bochecha=(b,y)=>b<.02?"":`<g fill="var(--pele2)" opacity="${(.55*cl(b)).toFixed(2)}">${[[24,64],[86,62]].map(([x,v])=>`<ellipse cx="${x}" cy="${f1(v+y)}" rx="${f1(6+3.500*b)}" ry="${f1(5+3*b)}"/>`).join("")}</g>`;
+const testeira=`<path d="M14.500 27Q55 15 95.500 27L99.500 35Q55 22 10.500 35z" fill="var(--calor)"/>`;
+/* duas repetições: a primeira sai fácil, com um apito; a segunda empaca no meio, ganha um apito de incentivo e outro, longo, no alto */
+const VDUPLA=5400;
+const kDupla=u=>tr(((u%VDUPLA)+VDUPLA)%VDUPLA,[[0,0],[200,-.05],[760,1.05,"o"],[900,1],[1300,1],[2050,0,"io"],[2300,0],[2450,-.06],[2950,.5,"o"],[3500,.55,"l"],[3950,1.05,"o"],[4100,1],[4550,1],[5250,0,"io"],[VDUPLA,0]]);
+const sopro=u=>Math.max(...[[760,1240],[3060,3420],[3880,4640]].map(([a,b])=>cl((u-a)/90)*cl((b-u)/130)));
+const puxa=u=>Math.max(bate(u,620,200),bate(u,2920,180),bate(u,3740,180));
+function dupla(u=0){
+ const k=kDupla(u),q=cl(k),s=sopro(u),p=puxa(u),emp=u>2850&&u<3650?Math.sin(u/28)*1.1*bate(u,3250,400):0,treme=s*2.500*Math.sin(u/24),pulso=s*(.8+.2*Math.sin(u/38));
+ const fA=tr(u,[[0,ver(F.foco,2,1)],[250,ver(F.foco,0,2)],[640,F.forca],[1250,F.forca],[1650,ver(F.foco,0,1)],[2250,ver(F.foco,3,1)],[2550,ver(F.foco,0,2)],[2850,F.forca],[4300,F.forca],[4750,ver(F.alegre,2,0)],[5150,ver(F.alegre,2,0)],[VDUPLA,ver(F.foco,2,1)]]);
+ const olha=R({e:.85,d:.85,se:[0,1,2],sd:[0,1,2],w:2,c:0,o:[-3.500,1]}),sopra=R({e:0,d:0,h:1,se:[-2,0,3],sd:[-2,0,3],w:2,c:0,o:[-3.500,1]}),bravo=R({e:.95,d:.95,se:[-5,1,3],sd:[-5,1,3],w:2,c:0,o:[-3.500,1]});
+ const fP=tr(u,[[0,olha],[480,olha],[680,bravo],[800,sopra],[1240,sopra],[1450,olha],[2700,olha],[2900,bravo],[3420,bravo],[3700,bravo],[3900,sopra],[4640,sopra],[4850,olha],[VDUPLA,olha]]);
+ const E=[mix(1,-3,q)+emp*.6,mix(68,-9,k)+emp],D=[110-E[0]+emp,E[1]-emp*2];
+ const aluno=porq({x:emp*.5,y:-1.500*q,sy:.96+.06*k-.05*bate(u,2440,200)-.03*bate(u,200,180),or:(kDupla(u-90)-k)*12,f:fA,E,D,obj:peso(...E,.44)+peso(...D,.44,f1(emp*2))}).replace('opacity=".35"/>','opacity=".35"/>'+testeira);
+ const alto=-3*p+1.500*s,prof=porq({r:1-4*s,sy:1+.045*p-.015*s+.006*Math.sin(u/VDUPLA*Math.PI*8),or:7*s*Math.sin(u/60)*.4+4*p,f:fP,E:[20,89+alto],D:[116,84-1.500*p],obj:bochecha(Math.max(p*.7,pulso),alto)+cordao+prancheta(104,76-1.500*p,8+1.500*s),fx:apito(pulso,treme,alto)});
+ return `<svg viewBox="-4 -14 268 164" aria-hidden="true"><g style="--pele:#DE9080;--pele2:#C26C5A;--pele3:#944634" transform="translate(151 32) scale(.880)">${prof}</g><g transform="translate(19 31) scale(1.080)">${aluno}</g></svg>`}
 const sombra=(x=80,rx=52)=>`<ellipse cx="${x}" cy="122" rx="${rx}" ry="4" fill="#000" opacity=".22"/>`,bri=d=>linha(d,5,"#fff").replace("/>",' opacity=".35"/>');
 const olho=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#121212"/><circle cx="${x+r*.32}" cy="${y-r*.36}" r="${r*.3}" fill="#fff"/>`;
 const CAUSA={
@@ -202,7 +223,7 @@ function vive(d){if(calmo.matches)return;const v=vez,espera=ms=>setTimeout(g,ms)
  function g(){if(v!==vez)return;if(document.hidden||window.poteInativo)return espera(2000);const t0=performance.now();
   (function q(){if(v!==vez)return;const t=performance.now()-t0;PIS=1-bate(t,700,95);RESP=.012*sob(sg(t,0,1500));d();if(t<1500)requestAnimationFrame(q);else{PIS=1;RESP=0;espera(1900)}})()}
  espera(1500)}
-/* a abertura e a pergunta da gravação, volta após volta, até a pessoa seguir. Com o app escondido, espera. É a ilustração que explica o app, pequena e parada
+/* a abertura e as perguntas da gravação e do personal, volta após volta, até a pessoa seguir. Com o app escondido, espera. É a ilustração que explica o app, pequena e parada
    no lugar: roda também com reduzir movimento, porque os quadros soltos pareciam travamento */
 function laco(quadroDe){const v=vez;let u=0,ant=0;
  (function q(a){if(v!==vez)return;if(document.hidden||window.poteInativo){ant=0;return void setTimeout(()=>requestAnimationFrame(q),1000)}
@@ -211,13 +232,14 @@ const escolhido="#tela .obc[aria-checked=true] .fig";
 /* chamada depois de cada desenho da tela */
 function anima(){
  const q=S.q,st=q?.modo==="ob"&&!BLOQ&&!precisaConta()&&!window.poteInativo?passos()[q.i]:"";
- const chave=st==="obj"&&q.abre?"abre":st==="grava"?st:(st==="obj"||st==="exp")&&q[st]?st+q[st]:st==="time"&&q.ong?st+q.ong:"";
+ const chave=st==="obj"&&q.abre?"abre":st==="grava"||st==="personal"?st:(st==="obj"||st==="exp")&&q[st]?st+q[st]:st==="time"&&q.ong?st+q.ong:"";
  const pediu=pedido;pedido=false;
  if(!chave)return visto?para():undefined;
  if(chave===visto)return;
  para();visto=chave;
  if(st==="obj"&&q.abre)return laco(u=>abertura(u%VOLTA,Math.floor(u/VOLTA)));
  if(st==="grava")return laco(u=>grava(u%FILMA,Math.floor(u/1000)));
+ if(st==="personal")return laco(u=>dupla(u%VDUPLA));
  if(st==="time")return roda(1800,t=>cena("#obcausa",causa(q.ong,t)),undefined,pediu);
  const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t),p));if(p)roda(DUR[p],d,()=>vive(()=>d(1)),pediu)}
 /* resposta do cadastro -> movimento */
@@ -226,7 +248,7 @@ const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",massa:"massa
 const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
 /* fora do cadastro. calmo: pronto para treinar; feliz: mãos para cima; espia: olha para cima, com as mãos na beira da tela */
 const JEITO={calmo:{f:F.orgulho,E:[-9,63],D:[119,63]},feliz:{f:{...F.alegre,e:0,d:0,h:1},r:-3,E:[-12,24],D:[121,20],pes:[[32,100,0,-1],[79,97,-16]]},espia:{f:{...ver(F.calmo,0,-5),se:[-2,0,3],sd:[-2,0,3]},E:[20,82],D:[90,82]}};
-return{anima,toque,abertura,grava,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:v=>porq({...JEITO[v],vivo:true})};
+return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:v=>porq({...JEITO[v],vivo:true})};
 })();
 /* o porquinho das outras telas. As moedinhas saltam do alto da cabeça quando a pessoa toca nele, no Início */
 const porco=(x,y,e,jeito="calmo")=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito)}</g>`;

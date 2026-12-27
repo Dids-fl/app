@@ -1,10 +1,14 @@
 /* ---------- estado ---------- */
 const KEY = chaveNoModo("pote-movimento-v2");
-const PASSOS_OB = ["obj", "nome", "exp", "metas", "time", "lemb", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "rec"];
+const PASSOS_OB = ["obj", "nome", "exp", "personal", "metas", "time", "lemb", "planos", "conta"], PASSOS_DEMO = PASSOS_OB.filter(p => p !== "conta"), PASSOS_PROX = ["obj", "exp", "metas", "rec"];
+/* a pergunta da gravação, logo depois de "exp", só existe no app que grava */
+const comCamera = () => !!window.poteNativo?.gravar, lugarOb = p => { const i = PASSOS_OB.indexOf(p); return i > PASSOS_OB.indexOf("exp") && comCamera() ? i + 1 : i; };
 /* plano começado e salvo quando a ordem das perguntas era outra: volta na mesma pergunta */
 function migraQ(o) {
-  const q = o.q; if (!q || q.v === 8) return;
-  if (q.v === 7) { semMarcar(q); return; }
+  const q = o.q; if (!q || q.v === 9) return;
+  /* "Como você treina?" entrou antes das metas: quem já tinha passado dali segue na mesma pergunta */
+  if (q.v === 7 || q.v === 8) { const v = q.v; if (q.modo === "ob" && q.i > PASSOS_OB.indexOf("exp") + (v === 8 && comCamera() ? 1 : 0)) q.i += v === 7 && comCamera() ? 2 : 1;
+    if (v === 7) semMarcar(q); q.v = 9; return; }
   const ob = q.modo === "ob", v = q.v || 1, v2 = ["obj", "conta", "nome", "idade", "exp", "metas", "lim", "time", "lemb", "pronto", "cria", "previ", "planos"];
   const antiga = v === 6 ? ob ? ["obj", "nome", "exp", "metas", "time", "lemb", "previ", "planos", "conta"] : ["obj", "exp", "metas", "rec"]
     : v === 5 ? ob ? ["obj", "nome", "exp", "metas", "time", "lemb", "cria", "previ", "planos", "conta"] : ["obj", "exp", "metas", "rec"]
@@ -15,14 +19,15 @@ function migraQ(o) {
   const nova = antes === "conta" && v === 2 ? "nome" : antes === "planos" && v < 2 ? "lemb" : { ativ: "metas", vezes: "metas", idade: "nome", lim: ob ? "time" : "rec", pronto: "planos", cria: "planos", previ: "planos" }[antes] || antes;
   if (ob && (q.i || q.idade)) o.contaIniciada = true;
   /* a faixa de idade virou data de nascimento: quem ainda não disse volta à tela dos dados */
-  q.i = Math.max(0, (ob ? modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX).indexOf(ob && nova !== "obj" && !nascIso(q.nasc) ? "nome" : nova));
+  const vai = ob && nova !== "obj" && !nascIso(q.nasc) ? "nome" : nova;
+  q.i = Math.max(0, !ob ? PASSOS_PROX.indexOf(vai) : vai === "conta" && (modoDemo || semContas()) ? 0 : lugarOb(vai));
   ["idade", "lim", "limOk", "limOutra", "ativ", "ciclo"].forEach(k => delete q[k]);
   q.obj ||= "saude"; q.exp ||= "ini"; q.ong ||= "patas"; if (q.abre) q.abre = 1;
   semMarcar(q);
 }
 /* as três escolhas vinham marcadas: a que a pessoa ainda não confirmou volta em branco */
-function semMarcar(q) { q.v = 8; if (q.modo !== "ob" || q.voltarResumo) return;
-  [["obj", "obj"], ["exp", "exp"], ["time", "ong"]].forEach(([p, c]) => { if (q.i <= PASSOS_OB.indexOf(p)) q[c] = null; }); }
+function semMarcar(q) { q.v = 9; if (q.modo !== "ob" || q.voltarResumo) return;
+  [["obj", "obj"], ["exp", "exp"], ["time", "ong"]].forEach(([p, c]) => { if (q.i <= lugarOb(p)) q[c] = null; }); }
 /* "25/03/1995" vira "1995-03-25"; data que não existe, futura ou de mais de 100 anos vira "" */
 const nascIso = tx => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(tx || "").trim()); if (!m) return "";
   const iso = `${m[3]}-${m[2]}-${m[1]}`, d = new Date(iso + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === iso && iso <= DATA_TREINO_ISO && anosDe(iso) <= 100 ? iso : ""; };
