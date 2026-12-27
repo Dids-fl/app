@@ -43,10 +43,16 @@ let fila: Promise<unknown> = Promise.resolve();
 async function agenda(lista: Lembrete[], pedir: boolean): Promise<EstadoLembretes> {
   const chave = JSON.stringify(lista);
   try {
-    const p = await permitido(pedir && lista.length > 0);
+    // Sem nenhum aviso (conta excluída, alarmes desligados), os antigos saem mesmo que a permissão tenha mudado.
+    if (!lista.length) {
+      if (chave !== agendada) await Notifications.cancelAllScheduledNotificationsAsync();
+      agendada = chave;
+      return "vazio";
+    }
+    const p = await permitido(pedir);
     if (p !== true) {
       agendada = null;
-      return lista.length ? p : "vazio";
+      return p;
     }
     if (chave !== agendada) {
       agendada = null;
@@ -60,7 +66,7 @@ async function agenda(lista: Lembrete[], pedir: boolean): Promise<EstadoLembrete
       }
       agendada = chave;
     }
-    return lista.length ? "ok" : "vazio";
+    return "ok";
   } catch {
     return "erro";
   }

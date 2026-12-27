@@ -10,12 +10,14 @@ const centavosPorMes = () => {
   const M = {}; S.novos.forEach(n => { const m = mesDe(n); if (n.centavos > 0 && m < MES_ISO) M[m] = (M[m] || 0) + n.centavos; });
   return M;
 };
+/* o que um mês definiu para cada ONG: { ong: centavos } */
+const centavosDoMes = mes => S.novos.reduce((v, n) => { if (n.centavos > 0 && mesDe(n) === mes) v[n.ong] = (v[n.ong] || 0) + n.centavos; return v; }, {});
 /* tudo o que os treinos da pessoa já definiram de doação, desde o começo; na conta de exemplo, outubro entra como nos detalhes do Impacto */
 const poteTotal = () => (Math.round(pote() * 100) + (S.contaExemplo ? TETO() * 50 : Object.values(centavosPorMes()).reduce((a, b) => a + b, 0))) / 100;
 function mesesAnteriores() {
   if (S.contaExemplo) return "";
   const L = Object.entries(centavosPorMes()).sort((a, b) => b[0].localeCompare(a[0]));
-  return L.length ? `<section class="card mt2" aria-labelledby="mant"><h2 id="mant">Meses anteriores</h2><ul class="cmp mt">${L.map(([m, c]) => `<li><span class="nm"><b>${cap(MESES[+m.slice(5) - 1])}</b><small>${m.slice(0, 4)}</small></span><span class="r"><b>${brl(c / 100)}</b></span></li>`).join("")}</ul></section>` : "";
+  return L.length ? `<section class="card mt2" aria-labelledby="mant"><h2 id="mant">Meses anteriores</h2><ul class="cmp mt">${L.map(([m, c]) => `<li><span class="nm"><b>${cap(MESES[+m.slice(5) - 1])}</b><small>${m.slice(0, 4)}. ${Object.keys(centavosDoMes(m)).map(k => ONGS[k]?.nome).filter(Boolean).join(" e ")}. Doação em ${diaDoacao(m)}</small></span><span class="r"><b>${brl(c / 100)}</b></span></li>`).join("")}</ul></section>` : "";
 }
 const potePara = () => semAcesso() ? `<div class="nota mt"><b>O pote está parado.</b> ${acessoTx()} Você continua registrando treinos e refeições, sem os recursos dos planos.<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : "";
 const pedeMetas = () => !S.fixo && !S.contaExemplo && dataCurta(DOMINGO) === FECHA ? `<div class="nota mt cobra"><p>${I.info}<span>${cap(MES_N)} termina neste domingo.</span></p><button class="lk" data-a="refazer">Escolher as metas de ${MES_P}</button></div>` : "";

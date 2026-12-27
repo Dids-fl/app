@@ -48,6 +48,17 @@ function runCalc(t) { let m = 0; const sp = []; let last = 0; for (let s = 0; s 
 /* distância total, tempo de cada km e tempo do km atual: do GPS ou, na conta de exemplo, da simulação */
 const runMedida = t => S.run?.gps ? { m: S.run.gps.m, sp: S.run.gps.sp, resto: Math.max(0, tempoNoModo(S.run.k, t) - S.run.gps.km) } : runCalc(t);
 const tempoRun = () => !S.run ? 0 : S.run.st === "gravando" ? Math.min(4 * 3600, S.run.t + Math.max(0, Date.now() - S.run.anc) / 1000 * S.run.vel) : S.run.t;
+/* de tempos em tempos a sessão guarda que ainda está sendo medida. Se o app ficou fechado (20 min com GPS, 2 h sem), ela pausa no último momento medido */
+function runVe() {
+  const r = S.run; if (!r || r.st !== "gravando" || r.cont || calFixo() || window.poteInativo || document.hidden) return false;
+  const agora = Date.now(), v = Math.max(r.visto || agora, Math.min(r.anc, agora));
+  if (agora - v > (r.gps && temDistanciaSimulada(r.k) ? 1200000 : PARADO)) {
+    r.t = Math.min(4 * 3600, r.t + (v - r.anc) / 1000 * r.vel); r.st = "pausado"; r.buraco = Math.round((agora - v) / 1000); r.visto = v; if (r.gps) r.gps.novo = true;
+    salvar(); return true;
+  }
+  if (!r.visto || agora - r.visto > 15000) { r.visto = agora; salvar(); }
+  return false;
+}
 /* segundos que faltam na contagem antes de gravar */
 const runCont = () => S.run?.cont && S.run.st === "gravando" ? Math.max(0, Math.ceil((S.run.anc - Date.now()) / 1000)) : 0;
 const ritmoV = (t, m) => m > 20 ? mmss(t / (m / 1000)) : "–";
@@ -118,6 +129,7 @@ function metrosEntre(a, b) {
 let gpsLido = null, gpsVigia = null, gpsSt = "procura", gpsSaltos = 0, gpsSalvo = 0, gpsSujo = false, telaLock = null;
 function gpsPonto(pos) {
   const r = S.run, c = pos?.coords; if (!r?.gps || !c || !temDistanciaSimulada(r.k)) return;
+  if (runVe()) return desenhar();
   if (!(c.accuracy <= GPS_PREC)) return gpsEstado("fraco");
   gpsEstado("ok"); if (!r.gps.sim) ondeP = [c.latitude, c.longitude];
   if (r.st !== "gravando" || r.cont) return;

@@ -173,15 +173,15 @@ const FICHAS = {
     { id: "pto", nome: "Prancha com toque no ombro", desc: 45, n: 3, so: true, ant: null, hist: [],
       passos: ["Fique em prancha alta, com as mãos abaixo dos ombros.", "Toque o ombro oposto com uma das mãos sem girar o quadril.", "Alterne as mãos."] }] },
   pilates: { nome: "Pilates solo", min: 30, exs: [
-    { id: "cem", nome: "Hundred", desc: 30, n: 2, so: true, ant: null, hist: [],
+    { id: "cem", nome: "Hundred", desc: 30, n: 3, so: true, ant: null, hist: [],
       passos: ["Deite, suba a cabeça e os ombros e estique os braços ao lado do corpo.", "Balance os braços para cima e para baixo, curtinho.", "Inspire em 5 batidas e solte o ar em 5."] },
-    { id: "rol", nome: "Rolamento para cima", desc: 30, n: 2, so: true, ant: null, hist: [],
+    { id: "rol", nome: "Rolamento para cima", desc: 30, n: 3, so: true, ant: null, hist: [],
       passos: ["Deite com os braços estendidos acima da cabeça.", "Enrole a coluna, uma vértebra por vez, até sentar.", "Desça do mesmo jeito, devagar."] },
-    { id: "cir", nome: "Círculos com uma perna", desc: 30, n: 2, so: true, ant: null, hist: [],
+    { id: "cir", nome: "Círculos com uma perna", desc: 30, n: 3, so: true, ant: null, hist: [],
       passos: ["Deite e estique uma perna para o teto.", "Desenhe círculos pequenos com a perna, sem mexer o quadril.", "Inverta o sentido e depois troque de perna."] },
-    { id: "pon", nome: "Ponte", desc: 30, n: 2, so: true, ant: null, hist: [],
+    { id: "pon", nome: "Ponte", desc: 30, n: 3, so: true, ant: null, hist: [],
       passos: ["Deite com os joelhos dobrados e os pés no chão.", "Suba o quadril até alinhar joelhos, quadril e ombros.", "Desça devagar, uma vértebra por vez."] },
-    { id: "tes", nome: "Tesoura", desc: 30, n: 2, so: true, ant: null, hist: [],
+    { id: "tes", nome: "Tesoura", desc: 30, n: 3, so: true, ant: null, hist: [],
       passos: ["Deite, suba a cabeça e as duas pernas.", "Puxe uma perna em direção ao rosto e baixe a outra.", "Troque as pernas no ritmo da respiração."] }] }
 };
 /* exercícios que dá para incluir em cada atividade: os da base (exercicios.js) do tipo certo */

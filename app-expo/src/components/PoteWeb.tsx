@@ -113,6 +113,14 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     }, [sincronizaAba, injeta]),
   );
 
+  /* o celular fechou a página para liberar memória: sem isto, a aba fica em branco. A aba à vista recarrega já; as outras, quando a pessoa voltar a elas */
+  const paginaCaiu = useCallback(() => {
+    carregada.current = false;
+    setRoletas([]);
+    setChave(k => k + 1);
+    if (!focada.current) setMontada(false);
+  }, []);
+
   const avisaLembretes = useCallback((estado: EstadoLembretes) => {
     injeta(`window.poteLembretes && window.poteLembretes(${js(estado)});`);
   }, [injeta]);
@@ -192,6 +200,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         onLoadStart={() => { carregada.current = false; setRoletas([]); }}
         onLoad={() => { carregada.current = true; sincronizaAba(); }}
         onMessage={aoMensagem}
+        onContentProcessDidTerminate={paginaCaiu}
+        onRenderProcessGone={paginaCaiu}
         onError={() => setErro(true)}
         onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) setErro(true); }}
         startInLoadingState

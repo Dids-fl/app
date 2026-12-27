@@ -55,12 +55,15 @@ const novosMes = () => S.novos.filter(n => mesDe(n) === MES_ISO);
 const semHist = () => S.semHist || [];
 const histSem = d => S.contaExemplo ? null : semHist().find(w => dataCurta(w.ate) === d);
 const protUsadas = () => S.contaExemplo ? 1 : semHist().filter(w => w.e === "prot" && w.ate.slice(0, 7) === MES_ISO).length;
-/* treino que atravessa a meia-noite fica no dia em que começou */
+/* treino que atravessa a meia-noite, ou que ficou aberto por dias, fica no dia em que começou: o app só passa de dia depois que ele se resolve.
+   A tela de fim desse treino também espera a pessoa ver */
 function diaDoApp() {
   if (calFixo()) return ISO_CENARIO;
-  const real = diaReal(), t = S.wk?.dia || S.run?.dia;
-  return t && t === isoMais(real, -1) ? t : real;
+  const real = diaReal(), t = S.wk?.dia || S.run?.dia || (S.fimT?.real === real ? S.fimT.dia : null);
+  return t && t < real && t >= (S.calDia || t) ? t : real;
 }
+/* dias em pausa já encerrada: [primeiro dia, dia da volta]. O dia da volta já vale */
+const diaPausado = iso => (S.pausas || []).some(([de, ate]) => iso >= de && iso < ate);
 /* conta feita antes de o app seguir o calendário real: os treinos do dia fixo passam para o dia do cadastro */
 function migraCadastro() {
   if (!Number.isInteger(S.cadastroD)) return;
@@ -73,12 +76,16 @@ function migraCadastro() {
 function fechaSemana() {
   const k = Object.fromEntries(ATIV_KS().map(a => [a, [ativMeta(a), ativFeitas(a)]]).filter(([, [m, f]]) => m || f));
   const n = semN(), m = metaSemAtual(), w = { ate: DOMINGO, n, m, k };
-  if (S.pausa) w.e = "pausa";
+  const antes = seqAnt();
+  if (S.pausa || n < m && [0, 1, 2, 3, 4, 5, 6].some(d => diaPausado(isoMais(SEGUNDA, d)))) w.e = "pausa";
   else if (n < m) { if (seqAnt() > 0 && protUsadas() < protPlano()) w.e = "prot"; }
   else if (S.testeAte && DOMINGO <= fimTesteIso()) w.e = "teste";
   (S.semHist ||= []).push(w);
+  /* a semana que não fechou a meta é contada uma vez, na próxima abertura do Início */
+  if (n < m && w.e !== "pausa") { const v = S.virada?.sem;
+    S.virada = { ...S.virada, sem: { ate: DOMINGO, n, m, prot: w.e === "prot", antes: Math.max(antes, v?.antes || 0), semanas: (v?.semanas || 0) + 1 } }; }
   S.entrada = null; S.perdasVistas = [];
-  if (S.pausa === "semana") S.pausa = null;
+  if (S.pausa === "semana") S.pausa = S.pausaDe = null;
 }
 /* passa os dias um a um até hoje: fecha semanas, troca as metas no mês novo e aplica a troca de plano na renovação */
 function acertaCalendario() {
@@ -92,7 +99,8 @@ function acertaCalendario() {
     poeCalendario(antes); fixarLancamentos();
     while (DOMINGO < hoje) {
       const mes = MES_ISO; aplicaTroca(DOMINGO); fechaSemana(); poeCalendario(isoMais(DOMINGO, 1));
-      if (mes !== MES_ISO) { S.metasAtuais = { g: S.prox.g || 0, r: S.prox.r || 0 }; S.mods = { ...S.prox.x }; }
+      if (mes !== MES_ISO) { const v = centavosDoMes(mes); if (Object.keys(v).length) S.virada = { ...S.virada, mes: { mes, v } };
+        S.metasAtuais = { g: S.prox.g || 0, r: S.prox.r || 0 }; S.mods = { ...S.prox.x }; }
     }
     S.semG = semHist().length; S.pulHoje = [];
   }
@@ -332,7 +340,23 @@ const antDe = x => {
   const validas = ultimas?.map(s => s && numerosDeSerieValidos(...s) ? s : null);
   return validas?.some(Boolean) ? validas : S.contaExemplo ? x.ant : undefined;
 };
-const tempoWk = () => S.wk ? Math.min(3600 * 5, (Date.now() - S.wk.ini) / 1000 + S.wk.mais) : 0;
+/* treino parado: depois de 2 h sem registrar série, o relógio volta para a última série (ou para o tempo mínimo da ficha, se ela veio antes) */
+const PARADO = 2 * 3600000;
+const ultWk = () => S.wk.ult || S.wk.ini, wkParado = () => !!S.wk && Date.now() - ultWk() > PARADO;
+const tempoWk = () => {
+  if (!S.wk) return 0;
+  const ate = em => (em - S.wk.ini) / 1000 + S.wk.mais, t = ate(Date.now());
+  return Math.min(3600 * 5, wkParado() ? Math.max(ate(ultWk()), Math.min(t, tMin())) : t);
+};
+/* série registrada: quem volta depois de uma parada longa continua do tempo que estava na tela */
+function tocaWk() {
+  const agora = Date.now();
+  if (wkParado()) S.wk.mais = tempoWk() - (agora - S.wk.ini) / 1000;
+  S.wk.ult = agora;
+}
+/* ficou aberto de um dia para o outro e ninguém mexeu mais nele */
+const abertoDeOutroDia = () => !calFixo() && (S.wk ? !!S.wk.dia && S.wk.dia < diaReal() && wkParado()
+  : !!S.run?.dia && S.run.dia < diaReal() && S.run.st === "pausado" && Date.now() - (S.run.visto || S.run.anc) > PARADO);
 const feitas = () => S.wk ? XS().reduce((n, x, e) => n + S.wk.ser[e].filter(s => serieFeita(x, s)).length, 0) : 0;
 /* série nova começa com o que foi feito na mesma série da última vez; uma série a mais repete a última */
 const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)], p = x.plano && x.plano.ser[i];

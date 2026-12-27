@@ -1394,3 +1394,5 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 .grande .obongs{grid-template-columns:minmax(0,1fr)}
 @media (max-height:700px){.obcena{padding:var(--e2) 0}}
 @media (max-height:600px){#app:not(.grande) .plt li{line-height:1.3}.obcena{padding:var(--e1) 0}.obcena svg{max-height:27vh}.obc svg{max-height:89px}}
+/* ajuste oferecido logo abaixo de um aviso: afastado do texto e do botão principal */
+#app .btn.ajusta{margin:var(--e3) 0}

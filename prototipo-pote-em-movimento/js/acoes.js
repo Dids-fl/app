@@ -11,6 +11,7 @@ function registrar(e, i, certo) {
   if (S.wk.er) { S.wk.erAt = [e, i]; S.wk.erK = [kErr && "kg", rErr && "reps"].filter(Boolean); desenhar(); const c = $(`#${kErr ? "k" : "r"}${e}-${i}`); if (c) c.focus(); return; }
   S.wk.erAt = null;
   if ((k >= 300 || (!x.tempo && r > 100)) && !certo) return abrir(`${val(x, s.kg, s.reps)}. Está certo?`, `<p class="mt">É bem acima do comum. Confira se não sobrou um número.</p><button class="btn" data-a="fechar">Corrigir</button><button class="btn b2" data-a="certo" data-e="${e}" data-i="${i}">Está certo</button>`);
+  tocaWk();
   const corr = s.ok; s.ok = true; delete s.velho;
   if (s.tp === "d" && s.dr) s.dr.forEach((q, n) => { if (vazio(q.kg)) q.kg = quedaSug(s, n); if (vazio(q.reps)) q.reps = s.reps; });
   if (!corr && !x.so) { const nx = S.wk.ser[e][i + 1]; if (nx && !nx.ok && vazio(nx.kg)) nx.kg = s.kg; }
@@ -60,7 +61,7 @@ const persMudou = () => { const t = edTr(); return !!t && (JSON.stringify(t) !==
 function abrirSaidaFicha(destino = null) {
   T.persDestino = destino;
   abrir("Sair da edição?", `<p class="mt">As mudanças que você fez neste treino serão descartadas.</p>
-    <button class="btn" data-a="fechar">Continuar editando</button>
+    <button class="btn" data-a="persFica">Continuar editando</button>
     <button class="btn er" data-a="persSai">Descartar e sair</button>`);
 }
 const SOBRE = [[IC_PLANO, "Cobrança", "Nada é cobrado. Preços e planos são exemplos."], [I.potinho, "Doações", "ONGs, valores, times e ligas são fictícios."], [I.perfil, "Conta", "Ainda não existe. Tudo fica neste aparelho."], [I.camera, "Fotos de comida", "O resultado é um exemplo."], [I.relogio, "Avisos", "Os alarmes só tocam no app do celular."]];
@@ -383,18 +384,18 @@ const AC = {
   finalizar() {
     if (!S.wk) return;
     const feitasAgora = feitas(), fs = nSer() - feitasAgora, ft = Math.ceil((tMin() - tempoWk()) / 60), k = fichaK();
-    if (fs > 0 || ft > 0) return abrir("Ainda não dá para contar este treino", `<p class="mt">Para contar na semana, falta:</p><ul style="padding-left:21px;margin-top:5px">${fs > 0 ? `<li>registrar ${fs} ${fs === 1 ? "série" : "séries"}</li>` : ""}${ft > 0 ? `<li>treinar por mais ${ft} min</li>` : ""}</ul>
+    const extra = feitoHoje(k) || !vale(k);
+    if (fs > 0 || ft > 0) return abrir(extra ? "O treino ainda não acabou" : "Ainda não dá para contar este treino", `<p class="mt">${extra ? "Para registrar a sessão extra completa, falta:" : "Para contar na semana, falta:"}</p><ul style="padding-left:21px;margin-top:5px">${fs > 0 ? `<li>registrar ${fs} ${fs === 1 ? "série" : "séries"}</li>` : ""}${ft > 0 ? `<li>treinar por mais ${ft} min</li>` : ""}</ul>
       <button class="btn" data-a="fechar">Continuar treino</button>
       ${feitasAgora ? '<p class="s p2 mt">Você pode guardar as séries feitas como sessão parcial. A meta e o pote ficam iguais.</p><button class="btn b2" data-a="salvarParcial">Salvar sessão parcial</button>' : ""}<button class="lk mt" style="color:var(--erro)" data-a="descartar">Descartar treino</button>`);
     largar();
-    const extra = feitoHoje(k) || !vale(k);
     const series = seriesDaFicha(), vol = volumeDe(series);
     const rec = XS().map((x, e) => (r => r ? `${x.nome}: ${val(x, r.s[0], r.s[1])} (${r.tipos.join(", ")})` : "")(recordeNoTreino(x, e))).filter(Boolean);
     registraCargas(series); T.festa = { de: nivelPote() }; vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
     const resumo = { nome, data: DATA_CENARIO.slice(0, 5), dur, vol, ser: feitasAgora, rec, ant, tid: S.wk.tid, mudou: !!S.wk.mudou, lista: copia(S.wk.lista) };
-    const antes = fimAntes(), msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste(), { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), dur, nser: feitasAgora, fx: XS().map((x, e) => [x.nome, S.wk.ser[e].filter(q => serieFeita(x, q)).length]).filter(x => x[1]) });
+    const antes = fimAntes(), msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste() || S.testeAte !== null && S.wk.ini < S.testeAte, { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), dur, nser: feitasAgora, fx: XS().map((x, e) => [x.nome, S.wk.ser[e].filter(q => serieFeita(x, q)).length]).filter(x => x[1]) });
     if (k === "academia" && !extra) T.novoG = gymSem() - 1;
     abreFim(antes, msg, resumo);
     encerraFicha(msg);
@@ -415,7 +416,7 @@ const AC = {
   descartaOk() { fechaE(); if (S.wk) S.ultimoTreino = { nome: S.wk.nome || FICHAS[fichaK()]?.nome || "o treino", valor: 0, ong: S.ong, motivo: "Ele foi descartado: a meta e o pote ficam iguais." }; S.wk = S.rest = null; S.tela = "inicio"; desenhar(true); },
   dmTempo() { S.wk.mais += 300; V.dm = true; desenhar(); },
   dmSer() {
-    largar();
+    largar(); tocaWk();
     XS().forEach((x, e) => S.wk.ser[e].forEach(s => {
       if (serieFeita(x, s)) return;
       const [kg, r] = numerosDaSerie(x, s);
@@ -425,6 +426,15 @@ const AC = {
     }));
     S.wk.at = -1; S.rest = null; V.dm = true; desenhar();
   },
+  /* treino que ficou aberto de outro dia */
+  abertoFim() { fechaE(); if (S.wk) AC.finalizar(); else if (S.run) AC.runFim(); },
+  buraco(d) { const r = S.run; if (!r?.buraco) return; const b = r.buraco; delete r.buraco; fechaE();
+    if (d.v === "soma") { r.t = Math.min(4 * 3600, r.t + b); AC.runVolta(); } else desenhar(); },
+  hojeInclui(d) { const k = d.v; if (!podeIncluirHoje(k)) return;
+    S.disp = [...new Set(dispDe().concat(HOJE_D))].sort(); const pl = semPlano(); pl[HOJE_D].push(k); S.semana = pl; S.compHoje = null; fixaHoje();
+    /* a meta da semana de entrada acompanha o dia que entrou, sem diminuir a de nenhuma atividade */
+    if (S.entrada) { const c = cabeNaEntrada(pl, S.entrada.dias); S.entrada.cabe = c.map((n, i) => Math.max(n, S.entrada.cabe?.[i] || 0)); }
+    desenhar(); toast("Hoje entrou nos seus dias"); },
   /* corrida */
   tipoRun(d) { S.tipoRun = d.v; desenhar(); },
   bikeModo(d) { T.bikeModo = d.v; desenhar(); },
@@ -537,7 +547,7 @@ const AC = {
   recSalva() { if (!T.recArq) return; const u = URL.createObjectURL(T.recArq), a = document.createElement("a"); a.href = u; a.download = T.recArq.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast("Imagem salva nos downloads"); },
   verRota(d) { const h = historico().find(x => `${x.data}-${x.o}` === d.v); if (h) abrir(esc(h.nome), sessaoGpsHtml(h, `${diaCompleto(h.dia)}. ${dadosDoTreino(h)}`)); },
   runPausa() { S.run.t = tempoRun(); delete S.run.cont; S.run.st = "pausado"; if (S.run.gps) S.run.gps.novo = true; gpsAcerta(); desenhar(); dizer("Pausada"); },
-  runVolta() { delete S.run.cont; S.run.anc = Date.now(); S.run.st = "gravando"; S.run.auto = false; gpsAcerta(); desenhar(); dizer("Gravando"); },
+  runVolta() { delete S.run.cont; S.run.anc = Date.now(); S.run.st = "gravando"; S.run.auto = false; S.run.visto = Date.now(); gpsAcerta(); desenhar(); dizer("Gravando"); },
   runVel() { S.run.t = tempoRun(); delete S.run.cont; S.run.anc = Date.now(); S.run.vel = S.run.vel > 1 ? 1 : 20; V.dmr = true; desenhar(); },
   runFim() {
     const t = tempoRun(), k = cK(), m = cDist(k, t), C = cRegra(k), pisc = S.run.pisc || 25;
@@ -713,9 +723,15 @@ const AC = {
   qDiasFixos() { S.q.diasFixos = !S.q.diasFixos; desenhar(); },
   semFixo() { const c = semRascunho(); c.diasFixos = !c.diasFixos; desenhar(); },
   mesFixo() { if (T.mes) { T.mes.fixo = !T.mes.fixo; desenhar(); } },
-  mesDisp(d) { if (!T.mes) return; const L = T.mes.disp, i = +d.v; T.mes.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); desenhar(); },
-  mesOk() { const m = T.mes; if (!m || !m.disp.length) return;
-    if (m.disp.slice().sort().join() !== dispDe().slice().sort().join()) { S.semana = semSugere(S, m.disp, semPlano()); S.disp = m.disp.slice().sort(); S.compHoje = null; fixaHoje(); }
+  mesDisp(d) { if (!T.mes) return; const L = T.mes.disp, i = +d.v; T.mes.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); T.mes.metas = null; desenhar(); },
+  mesMetaCabe() { const m = T.mes && metasQueCabem(diasMesCtx()); if (!m) return; T.mes.metas = m; desenhar(); dizer("Meta ajustada aos dias"); },
+  qMetaCabe() { const q = S.q, m = q && metasQueCabem(q); if (!m) return;
+    Object.entries(m).forEach(([k, v]) => { if (k === "academia") q.g = v; else if (k === "corrida") q.r = v; else q.x[k] = v; }); desenhar(); dizer("Meta ajustada aos dias"); },
+  mesOk() { const m = T.mes; if (!m || !m.disp.length || lacunasSemana(diasMesCtx()).length) return;
+    /* a meta ajustada vale para este mês e para os próximos, até a pessoa escolher outra */
+    if (m.metas) { fixarLancamentos(); const L = [S.metasAtuais = { ...metasAtuais() }, S.prox = { ...S.prox, x: { ...S.prox.x } }]; S.mods = { ...S.mods };
+      Object.entries(m.metas).forEach(([k, v]) => { const c = k === "academia" ? "g" : k === "corrida" ? "r" : null; if (c) L.forEach(o => { o[c] = v; }); else S.mods[k] = S.prox.x[k] = v; }); }
+    if (m.disp.slice().sort().join() !== dispDe().slice().sort().join() || lacunasSemana(S).length) { S.semana = semSugere(S, m.disp, semPlano()); S.disp = m.disp.slice().sort(); S.compHoje = null; fixaHoje(); }
     S.dispMes = MES_CENARIO; S.diasFixos = m.fixo; T.mes = null; S.tela = "inicio"; desenhar(true); dizer("Dias do mês salvos"); },
   simMes() { S.semRasc = S.semEd = null; S.dispMes = "10/2026"; T.mes = null; S.tela = "inicio"; desenhar(true); },
   refazer() { S.q = novoQ("prox"); marcarPassoQ(null); desenhar(true); },
@@ -724,8 +740,9 @@ const AC = {
       <ul style="padding-left:21px;margin-top:8px" class="s"><li>A sequência não sobe nem zera.</li><li>Os alarmes param.</li><li>Treinos que você não fizer não separam dinheiro, então o pote pode não encher.</li><li>A pausa não altera o estado da assinatura.</li>${emTeste() ? `<li>O teste grátis continua correndo durante a pausa: termina em ${fimTeste()}.</li>` : ""}</ul>
       <button class="btn" data-a="pausaOk" data-v="semana">Pausar só esta semana</button><button class="btn b2" data-a="pausaOk" data-v="aberta">Pausar até eu voltar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
   },
-  pausaOk(d) { fechaE(); S.pausa = d.v; desenhar(); dizer("Pausa ligada"); },
-  retomar() { S.pausa = null; desenhar(); dizer("Compromisso retomado"); },
+  pausaOk(d) { fechaE(); S.pausa = d.v; S.pausaDe = DATA_TREINO_ISO; desenhar(); dizer("Pausa ligada"); },
+  /* os dias que ficaram em pausa não viram treino perdido nem quebram a sequência */
+  retomar() { const de = S.pausaDe || SEGUNDA; if (S.pausa && de < DATA_TREINO_ISO) (S.pausas ||= []).push([de, DATA_TREINO_ISO]); S.pausa = S.pausaDe = null; desenhar(); dizer("Compromisso retomado"); },
   mudo() {
     const c = semRascunho(), reativar = alarmesSilenciados(c);
     if (reativar) {
@@ -792,7 +809,11 @@ const AC = {
     <button class="btn er" data-a="excluiOk">Excluir tudo</button><button class="btn b2" data-a="fechar">Voltar</button>`); },
   async excluiOk() { fechaE(); const nu = nuvemLe(), ct = contaLe();
     if (ct) { try { await contaPede("excluir", { sessao: ct.sessao }); } catch (e) { if (e.cod !== "sessao") return abrir("Nada foi excluído", `<p class="mt">Não deu para excluir a conta no servidor. Confira a internet e tente de novo.</p>${FECHAR}`); } contaPoe(null); }
-    if (nu?.codigo) { try { const { id, prova } = await nuvemChaves(nu.codigo); await nuvemPede("apagar", { id, prova }); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para apagar a cópia da nuvem. Confira a internet e tente de novo.</p>${FECHAR}`); } clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); } for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob"); desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
+    if (nu?.codigo) { try { const { id, prova } = await nuvemChaves(nu.codigo); await nuvemPede("apagar", { id, prova }); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para apagar a cópia da nuvem. Confira a internet e tente de novo.</p>${FECHAR}`); } clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); } for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob");
+    /* no celular ficam os avisos já agendados e o widget: saem junto */
+    if (window.poteNativo?.lembretes) avisaApp({ tipo: "lembretes", lista: [], pedir: false }, true);
+    if (window.poteNativo?.widget) avisaApp({ tipo: "widget", quadros: [] }, true);
+    desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
   persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
     T.pm = T.pd = T.pn = T.padd = T.tm = T.perr = null; S.tela = "pers"; protegerHistoricoFicha(); desenhar(true); },
@@ -873,6 +894,8 @@ const AC = {
     encerrarHistoricoFicha();
     dizer("Mudanças descartadas");
   },
+  /* no app, a pergunta pode ter aberto em outra aba: desenhar leva de volta ao editor, na aba Treino */
+  persFica() { fechaE(); if (NATIVO_ABAS && window.poteNativo.aba !== "treino") desenhar(); },
   persSai() {
     const destino = T.persDestino;
     T.persDestino = null;

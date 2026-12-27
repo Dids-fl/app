@@ -5,23 +5,24 @@ function academia(k) {
   if (S.wk.aula) return aulaTela();
   const EXS = XS(), N_SER = nSer(), T_MIN = tMin();
   const fz = feitas(), tudo = fz === N_SER, falta = Math.ceil((T_MIN - tempoWk()) / 60), f = fz / N_SER, f0 = T.miniF ?? f; T.miniF = f;
+  const extra = feitoHoje(k) || !vale(k), inclui = incluiHojeBt(k);
   const vol = S.wk.ser.flatMap((ss, e) => EXS[e].so ? [] : ss.filter(q => serieFeita(EXS[e], q)).map(q => num(q.kg) * num(q.reps))).reduce((a, b) => a + b, 0) + volQuedas();
   return `<div class="topo"><div class="linha"><h1 tabindex="-1">${esc(S.wk.nome || F.nome)}</h1>
-    <div class="acoes">${!emTeste() && proxValor() > 0 ? anilhaMini(f0, f, !!T.flash) : ""}<button class="btn fz${tudo ? "" : " b2"}" data-a="finalizar">Finalizar</button></div></div>
-    <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div>${EXS.every(x => x.so) ? "" : `<div><small>Volume</small><b>${vol.toLocaleString("pt-BR")} kg</b></div>`}<div><small>Séries</small><b>${fz}/${N_SER}</b></div></div><p class="s p2 tmin">Para contar: ${N_SER === 1 ? "a série" : `todas as ${N_SER} séries`} e ${Math.ceil(T_MIN / 60)} min de treino.</p></div>
+    <div class="acoes">${!extra && !emTeste() && proxValor() > 0 ? anilhaMini(f0, f, !!T.flash) : ""}<button class="btn fz${tudo ? "" : " b2"}" data-a="finalizar">Finalizar</button></div></div>
+    <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div>${EXS.every(x => x.so) ? "" : `<div><small>Volume</small><b>${vol.toLocaleString("pt-BR")} kg</b></div>`}<div><small>Séries</small><b>${fz}/${N_SER}</b></div></div><p class="s p2 tmin">${extra ? EXTRA_CURTA : `Para contar: ${N_SER === 1 ? "a série" : `todas as ${N_SER} séries`} e ${Math.ceil(T_MIN / 60)} min de treino.`}</p></div>${inclui}
     ${EXS.map(exercicio).join("")}
     <button class="btn b2 mt" data-a="exAdd">${I.mais}Adicionar exercício</button>
-    ${tudo ? `<div class="pronto" role="status"><p class="est co">${I.certo}${N_SER === 1 ? "A série foi registrada" : `Todas as ${N_SER} séries registradas`}</p><p class="s p2 mt">${falta > 0 ? `Para contar na semana, o treino precisa de mais ${falta} min. Dá para corrigir séries enquanto isso.` : emTeste() || proxValor() === 0 || metaDaAtivCumprida(k) ? `Pode finalizar. ${impactoDoTreino(emTeste(), emTeste() ? 0 : proxValor(), ongDoTreino(S.wk), metaDaAtivCumprida(k))}` : "Pode finalizar. O valor é separado para a ONG na hora."}</p><button class="btn ${falta > 0 ? "b2" : ""}" data-a="finalizar">${falta > 0 ? "Ver o que falta" : "Finalizar treino"}</button></div>` : ""}
+    ${tudo ? `<div class="pronto" role="status"><p class="est co">${I.certo}${N_SER === 1 ? "A série foi registrada" : `Todas as ${N_SER} séries registradas`}</p><p class="s p2 mt">${falta > 0 ? `Para ${extra ? "a sessão ficar completa" : "contar na semana"}, o treino precisa de mais ${falta} min. Dá para corrigir séries enquanto isso.` : extra ? "Pode finalizar. A sessão extra entra no histórico, e a meta e o pote ficam iguais." : emTeste() || proxValor() === 0 || metaDaAtivCumprida(k) ? `Pode finalizar. ${impactoDoTreino(emTeste(), emTeste() ? 0 : proxValor(), ongDoTreino(S.wk), metaDaAtivCumprida(k))}` : "Pode finalizar. O valor é separado para a ONG na hora."}</p><button class="btn ${falta > 0 ? "b2" : ""}" data-a="finalizar">${falta > 0 ? "Ver o que falta" : "Finalizar treino"}</button></div>` : ""}
     <button class="lk" style="color:var(--erro);margin-top:13px" data-a="descartar">Descartar treino</button>
     ${LOJA ? "" : `<details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><p class="s p2" style="margin-bottom:8px">O treino conta com todas as séries feitas e pelo menos ${Math.ceil(T_MIN / 60)} min.</p>
     <div class="ctl"><button data-a="dmTempo">Avançar 5 min</button><button data-a="dmSer">Preencher séries</button></div></details>`}`;
 }
 /* aula guiada: conta pelo tempo, como a dança */
-const aulaFalta = () => { const f = Math.ceil((AULA_MIN - tempoWk()) / 60); return f > 0 ? `Faltam ${f} min para contar.` : "Já conta. Finalize quando a aula acabar."; };
+const aulaFalta = () => { const f = Math.ceil((AULA_MIN - tempoWk()) / 60); return f > 0 ? `Faltam ${f} min para ${feitoHoje("funcional") || !vale("funcional") ? "a sessão extra ficar completa" : "contar"}.` : feitoHoje("funcional") || !vale("funcional") ? "Pode finalizar. A sessão extra não muda a meta nem o pote." : "Já conta. Finalize quando a aula acabar."; };
 function aulaTela() {
   return `<div class="topo"><div class="linha"><h1 tabindex="-1">${esc(S.wk.nome)}</h1><div class="acoes"><button class="btn fz" data-a="finalizar">Finalizar</button></div></div>
     <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div><div><small>Para contar</small><b>${AULA_MIN / 60} min</b></div></div></div>
-    <p class="mt">Siga a aula do professor. O cronômetro corre sozinho e a aula conta a partir de ${AULA_MIN / 60} min.</p>
+    ${foraHtml("funcional")}<p class="mt">Siga a aula do professor. O cronômetro corre sozinho e a aula conta a partir de ${AULA_MIN / 60} min.</p>
     <p class="s p2 mt" role="status" id="aula-st">${aulaFalta()}</p>
     <button class="lk" style="color:var(--erro);margin-top:13px" data-a="descartar">Descartar aula</button>
     ${LOJA ? "" : `<details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl"><button data-a="dmTempo">Avançar 5 min</button></div></details>`}`;

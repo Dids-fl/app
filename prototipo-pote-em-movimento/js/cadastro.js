@@ -374,7 +374,7 @@ function fraseSemana(q) {
 }
 function diasTela(q) {
   if (!q.semana) montaSemana(q);
-  const pl = semPlano(q), ent = entradaQ(q);
+  const pl = semPlano(q), ent = entradaQ(q), falta = q.disp.length > 0 && lacunasSemana(q).length > 0;
   return `<h1 tabindex="-1">Seus dias</h1><p class="p2 mt">Quando você pode treinar? Só contam os treinos feitos nesses dias. Vale para este mês.</p>
     <div class="dias d7 mt2" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((d, i) => `<button data-a="qDisp" data-v="${i}" aria-pressed="${q.disp.includes(i)}" aria-label="${DIAS_L[i]}">${d[0]}</button>`).join("")}</div>
     <div class="dsem">${q.disp.map(i => { const aberto = T.semDia === i, dia = capD(i);
@@ -382,8 +382,8 @@ function diasTela(q) {
         <span class="dats">${pl[i].map(k => { const al = alDe(i, k, q); return `<span>${ativIco(k)}<span>${ativCurto(k)}${al ? ` ${al}` : ""}</span></span>`; }).join("") || "Dia livre"}</span><span class="p2">${aberto ? "Fechar" : "Mudar"}</span></button>
         <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? semEdita(i, q, pl[i]) : ""}</div></section>`; }).join("")}</div>
     ${ent.e && q.disp.length ? `<p class="s p2 mt"><b>Esta semana:</b> ${ent.n ? `${ent.n} ${ent.n === 1 ? "treino" : "treinos"} até domingo.${ent.n < ent.tot ? ` Depois, ${ent.tot} por semana.` : ""}` : `sem dia combinado até domingo. A meta de ${ent.tot} começa na segunda.`}</p>` : ""}
-    <div class="qrod fixa"><p class="s p2" id="segtx" role="status">${T.segDica ? "Continue segurando até encher." : fraseSemana(q)}</p>
-      <button class="btn segura" data-a="qSegura" data-ok="qNext" ${q.disp.length ? "" : "disabled"}><i aria-hidden="true"></i><span>Segure para se comprometer</span></button></div>`;
+    <div class="qrod fixa"><p class="${falta ? "erro" : "s p2"}" id="segtx" role="status">${falta ? faltaDiasTx(q) : T.segDica ? "Continue segurando até encher." : fraseSemana(q)}</p>${falta ? ajustaMetaBt(q, "qMetaCabe") : ""}
+      <button class="btn segura" data-a="qSegura" data-ok="qNext" ${q.disp.length && !falta ? "" : "disabled"}><i aria-hidden="true"></i><span>Segure para se comprometer</span></button></div>`;
 }
 function entradaQ(q) {
   const e = HOJE_D ? { dias: DIAS_ENTRADA, cabe: q.semana ? cabeNaEntrada(semPlano(q), DIAS_ENTRADA) : null } : null, m = ATIV_KS().map(k => (k === "academia" ? q.g : k === "corrida" ? q.r : (q.x || {})[k]) || 0), tot = m.reduce((a, b) => a + b, 0);

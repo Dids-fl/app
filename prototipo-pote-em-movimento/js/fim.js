@@ -8,7 +8,7 @@ function abreFim(antes, msg, r = null) {
   if (antes.pote < teto - .004 && v >= teto - .004) ps.push("pote");
   /* a nota vem depois do auge: numa conquista ou a partir do 3º treino. Quem adia só vê de novo em 60 dias */
   if (!h.parcial && !N.v && (!N.em || isoMais(N.em, 60) <= DATA_TREINO_ISO) && (ps.length > 1 || S.novos.filter(x => !x.parcial).length >= 3)) ps.push("nota");
-  S.fimT = { dia: DATA_TREINO_ISO, o, ps, i: 0, ...(marco ? { marco } : {}), antes, msg, ganho: Math.round((v - antes.pote) * 100) / 100, r };
+  S.fimT = { dia: DATA_TREINO_ISO, ...(!calFixo() && DATA_TREINO_ISO !== diaReal() ? { real: diaReal() } : {}), o, ps, i: 0, ...(marco ? { marco } : {}), antes, msg, ganho: Math.round((v - antes.pote) * 100) / 100, r };
 }
 const fimAtivo = () => { const f = S.fimT; return !!f && S.tela === "inicio" && f.dia === DATA_TREINO_ISO && !!S.novos[f.o] && !treinoAtivo(); };
 /* a semana fechou: cada dia treinado aumenta a chama no mesmo tanto (tam, de 20% ao tamanho cheio), o último vira o número da sequência e o porquinho comemora.

@@ -238,8 +238,8 @@ const RECS = () => ({
     ["Superiores para começar", "Bom para quem está começando", [["supreto", 3], ["desenv", 3], ["elevlat", 3], ["flexao", 3], ["supra", 3]]]],
   funcional: [["Circuito metabólico", "Para perder gordura", [["burpee", 3], ["kbswing", 3], ["escalador", 3], ["boxjump", 3]]],
     ["Força com kettlebell", "Para ganhar força", [["kbs", 4], ["gob", 4], ["remreneg", 3], ["thrusterha", 3]]]],
-  pilates: [["Core para iniciantes", "Bom para quem está começando", [["cem", 2], ["rol", 2], [bid("Criss-Cross"), 2], [bid("Teaser"), 2]]],
-    ["Coluna e postura", "Para aliviar as costas", [[bid("Cisne (Swan)"), 2], [bid("Serrote (Saw)"), 2], [bid("Nado (Swimming)"), 2], ["pon", 2]]]],
+  pilates: [["Core para iniciantes", "Bom para quem está começando", [["cem", 3], ["rol", 3], ["cir", 3], [bid("Criss-Cross"), 3], [bid("Teaser"), 3]]],
+    ["Coluna e postura", "Para aliviar as costas", [["rol", 3], [bid("Cisne (Swan)"), 3], [bid("Serrote (Saw)"), 3], [bid("Nado (Swimming)"), 3], ["pon", 3]]]],
   corrida: [["Intervalado leve", "Para ganhar velocidade", [["Caminhada para aquecer", 5, "min"], ["Tiros", 6, "× 400 m"], ["Caminhada para soltar", 5, "min"]]],
     ["Ritmo para os 5 km", "Para quem quer correr 5 km", [["Caminhada para aquecer", 10, "min"], ["Ritmo de prova", 15, "min"], ["Caminhada para soltar", 5, "min"]]]],
   caminhada: [["Caminhada com subidas", "Para gastar mais energia", [["Caminhada leve", 5, "min"], ["Subida", 4, "× 3 min"], ["Alongamento", 5, "min"]]],
@@ -404,7 +404,7 @@ function treinosAba(k) {
   const aviso = gym ? (k === "academia" ? runFeita() : da) : (k === "corrida" ? gymHoje() : da);
   return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1></div>
     ${temDistanciaSimulada(k) ? `<p class="s p2">${medicaoTx()}</p>` : ""}
-    ${!vale(k) && !feitoHoje(k) ? `<p class="p2">${FORA_TX}</p>` : gym ? (feitoHoje(k) ? `<p class="p2">${EXTRA_TX}</p>` : "") : `<p class="p2">${!cFeita(k) ? `Conta a partir de ${cMinTodos(k).replace(" ", "&nbsp;")}` : EXTRA_TX}</p>`}
+    ${!vale(k) && !feitoHoje(k) ? foraHtml(k) || `<p class="p2">${FORA_TX}</p>` : gym ? (feitoHoje(k) ? `<p class="p2">${EXTRA_TX}</p>` : "") : `<p class="p2">${!cFeita(k) ? `Conta a partir de ${cMinTodos(k).replace(" ", "&nbsp;")}` : EXTRA_TX}</p>`}
     ${aviso ? `<div class="mt">${da}</div>` : ""}
     ${k !== "corrida" ? "" : `<div class="esc" role="radiogroup" aria-label="Tipo de atividade" style="margin-top:var(--e3)">${[["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => `<button ${attrsRadio(S.tipoRun === v)} aria-pressed="${S.tipoRun === v}" data-a="tipoRun" data-v="${v}">${l}</button>`).join("")}</div>`}
     ${ord.length ? `<h2 class="sech">Meus treinos (${ts.length})</h2>${trCard(ord[0], ord[0].id === hid, !hid)}` : ""}
@@ -431,7 +431,7 @@ function livreTela(k) {
     <div class="esc" role="radiogroup" aria-label="${k === "corrida" ? "Tipo de atividade" : "Onde você pedala"}" style="margin-top:var(--e3)">${ops.map(([v, l, a, on]) => `<button ${attrsRadio(on)} aria-pressed="${on}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>
     ${gps && aqui ? mapaHtml("aqui", [[aqui]]) : ""}
     <button class="btn livre-ini mt" data-a="livreIni" data-v="${pk}" aria-label="Iniciar ${pk === "bike" ? "pedal" : pk}">${I.play}Iniciar</button>
-    <p class="s p2 mt">${!vale(k) && !feitoHoje(k) ? FORA_TX : cFeita(k) ? EXTRA_TX : `Conta a partir de ${cMinTx(k, C).replace(" ", "&nbsp;")}.`}</p>
+    ${foraHtml(k) || `<p class="s p2 mt">${!vale(k) && !feitoHoje(k) ? FORA_TX : cFeita(k) ? EXTRA_TX : `Conta a partir de ${cMinTx(k, C).replace(" ", "&nbsp;")}.`}</p>`}
     ${gps && calFixo() ? `<p class="s p2">${medicaoTx()}</p>` : ""}
     ${(a => a ? `<div class="mt">${a}</div>` : "")(descansoAviso())}
     ${ult.length ? `<h2 class="sech">Últimas</h2><ul class="slista">${ult.map(h => livreLinha(h, k)).join("")}</ul><button class="lk" data-a="livreTodas" data-v="${k}">Ver todas</button>` : ""}`;

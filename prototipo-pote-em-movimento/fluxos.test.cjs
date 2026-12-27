@@ -2827,7 +2827,8 @@ test("Calendário · treino que passa da meia-noite conta no dia em que começou
   a.clicar("dmSer"); ap.agora = new Date(2026, 11, 14, 0, 20).getTime(); a.rodar("desenhar()");
   igual(a, "DATA_CENARIO", "13/12/2026");
   a.clicar("finalizar");
-  igual(a, "S.novos[0].dia", "2026-12-13"); igual(a, "DATA_CENARIO", "14/12/2026"); igual(a, "semHist()[0].n", 1); igual(a, "semN()", 0);
+  igual(a, "S.novos[0].dia", "2026-12-13"); igual(a, "fimAtivo()", true);   // a comemoração também espera
+  a.clicar("fimSai"); igual(a, "DATA_CENARIO", "14/12/2026"); igual(a, "semHist()[0].n", 1); igual(a, "semN()", 0);
 });
 
 test("Calendário · teste grátis, renovação, troca e cancelamento seguem as datas", () => {
@@ -3299,4 +3300,110 @@ test("Detalhes · alarme na janela dos dias do treino, com desfazer, e silenciar
   assert.match(a.no("#dlg").innerHTML, /Cada dia tem um horário/); a.clicar("tdTog", { v: "4" }); a.clicar("tdSalva");
   igual(a, "[0,2,4].map(d => alDe(d, 'academia')).join()", "07:00,19:00,07:00");
   a.clicar("tDias", { v: id }); a.clicar("tdAlarme"); a.clicar("tdSalva"); igual(a, "nAl(S)", 0);
+});
+
+/* ---------- voltar ao app depois de um tempo ---------- */
+const folha = a => a.no("#dlg").open ? a.no("#dlg").innerHTML : "";
+const sabado = (h, m = 0) => new Date(2026, 11, 12, h, m).getTime();
+/* treino de sábado com todas as séries registradas às 10h50, e o app fechado sem finalizar */
+function esquecido(series = "dmSer") {
+  const [a, ap] = contaEm(sabado(10));
+  a.clicar("tComeca", { v: a.rodar("trsDe('academia')[0].id") }); ap.agora = sabado(10, 50);
+  if (series === "dmSer") a.clicar("dmSer"); else if (series) a.rodar("const x = XS()[0], s = S.wk.ser[0][0]; s.kg = '10'; s.reps = '10'; registrar(0, 0, true)");
+  a.rodar("salvar()"); return ap;
+}
+test("Volta · treino esquecido entra no dia em que foi feito, com o tempo até a última série", () => {
+  for (const [y, m, d, h] of [[2026, 12, 13, 12], [2026, 12, 15, 12], [2026, 12, 30, 12]]) {
+    const a = vaiPara(esquecido(), meioDia(y, m, d, h));
+    igual(a, "DATA_CENARIO", "12/12/2026"); assert.match(folha(a), /Treino aberto[^]*sábado, 12 de dezembro[^]*50 min[^]*Finalizar treino/); assert.doesNotMatch(folha(a), /perdido/);
+    a.clicar("abertoFim");
+    igual(a, "S.novos.length", 1); igual(a, "S.novos[0].dia", "2026-12-12"); igual(a, "S.novos[0].dur", 3000); igual(a, "!!S.novos[0].extra", false); igual(a, "fimAtivo()", true);
+    a.clicar("fimSai"); igual(a, "DATA_TREINO_ISO", `${y}-12-${d}`);
+    igual(a, "(semHist()[0]?.n ?? semN())", 1); assert.doesNotMatch(folha(a), /sábado/);
+  }
+});
+test("Volta · treino esquecido no teste grátis continua sem valor depois que o teste acaba", () => {
+  const [a0, ap] = contaEm(sabado(10), "S.testeAte = Date.now() + 86400000");
+  a0.clicar("tComeca", { v: a0.rodar("trsDe('academia')[0].id") }); ap.agora = sabado(10, 50); a0.clicar("dmSer"); a0.rodar("salvar()");
+  const a = vaiPara(ap, meioDia(2026, 12, 15)); a.clicar("abertoFim"); igual(a, "S.novos[0].centavos", 0); igual(a, "S.novos[0].teste", true);
+});
+test("Volta · treino esquecido incompleto vira sessão parcial, e o vazio só pode ser descartado", () => {
+  let a = vaiPara(esquecido("uma"), meioDia(2026, 12, 15));
+  assert.match(folha(a), /Faltaram \d+ séries[^]*Salvar sessão parcial/); assert.doesNotMatch(folha(a), /abertoFim/);
+  a.clicar("salvarParcial"); igual(a, "S.novos[0].parcial", true); igual(a, "S.novos[0].dia", "2026-12-12");
+  a = vaiPara(esquecido(""), meioDia(2026, 12, 15));
+  assert.match(folha(a), /Nenhuma série foi registrada/); assert.doesNotMatch(folha(a), /abertoFim|salvarParcial/);
+  a.clicar("descartaOk"); igual(a, "S.wk", null); igual(a, "DATA_CENARIO", "15/12/2026"); igual(a, "S.novos.length", 0);
+});
+test("Volta · no mesmo dia, o tempo parado não entra na duração e dá para continuar", () => {
+  const ap = esquecido("uma"), a = vaiPara(ap, sabado(15));
+  assert.equal(folha(a), ""); igual(a, "Math.round(tempoWk() / 60)", 50);
+  a.rodar("const s1 = S.wk.ser[0][1]; s1.kg = '10'; s1.reps = '10'; registrar(0, 1, true)"); ap.agora = sabado(15, 10);
+  igual(a, "Math.round(tempoWk() / 60)", 60);
+});
+test("Volta · corrida reaberta horas depois pausa no último momento medido e pergunta", () => {
+  for (const [v, seg] of [[undefined, 600], ["soma", 600 + 7200]]) {
+    const [a, ap] = contaEm(meioDia(2026, 12, 12), "S.metasAtuais = { g: 0, r: 2 }; S.semana = null");
+    a.rodar("AC.runIni({ pk: 'corrida', nome: 'Corrida', l: [] }); S.run.gps = novoGps(); AC.runJa(); runVe()"); ap.agora += 600000; a.rodar("runVe(); salvar()");
+    ap.agora += 7200000; const b = vaiPara(ap, ap.agora); b.rodar("runVe() && desenhar()");
+    igual(b, "S.run.st", "pausado"); igual(b, "Math.round(tempoRun())", 600); assert.match(folha(b), /Você continuou treinando\?[^]*2 horas sem medir[^]*Não, manter/);
+    b.clicar("buraco", v ? { v } : {}); igual(b, "Math.round(tempoRun())", seg); igual(b, "S.run.st", v ? "gravando" : "pausado");
+  }
+});
+test("Volta · aula sem GPS com o celular guardado por 1 h continua contando", () => {
+  const [a, ap] = contaEm(meioDia(2026, 12, 12), "S.mods = { danca: 1 }; S.semana = null");
+  a.rodar("S.sub.treino = 'danca'; AC.runIni({ pk: 'danca', nome: 'Aula', l: [] }); AC.runJa(); runVe()"); ap.agora += 3600000;
+  igual(a, "runVe()", false); igual(a, "S.run.st", "gravando"); igual(a, "Math.round(tempoRun())", 3600);
+});
+test("Pausa · os dias parados não viram treino perdido nem quebram a sequência", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1));
+  treinar(a); a = vaiPara(ap, meioDia(2026, 12, 2)); treinar(a);
+  a = vaiPara(ap, meioDia(2026, 12, 7)); igual(a, "seqAnt()", 1); a.rodar("AC.pausaOk({ v: 'aberta' }); salvar()");
+  a = vaiPara(ap, meioDia(2026, 12, 11)); a.clicar("retomar"); a.rodar("S.tela = 'inicio'; desenhar(true); salvar()");
+  igual(a, "perdas().length", 0); assert.equal(folha(a), "");
+  a = vaiPara(ap, meioDia(2026, 12, 12)); igual(a, "perdas().map(p => p.dia).join()", "2026-12-11");
+  a = vaiPara(ap, meioDia(2026, 12, 14)); igual(a, "semHist().at(-1).e", "pausa"); igual(a, "seqAnt()", 1); igual(a, "protUsadas()", 0); igual(a, "S.virada?.sem", undefined);
+  /* pausar e retomar no mesmo dia não protege a semana */
+  a.rodar("AC.pausaOk({ v: 'aberta' }); AC.retomar(); salvar()"); a = vaiPara(ap, meioDia(2026, 12, 21)); igual(a, "semHist().at(-1).e", "prot");
+});
+test("Virada · a semana sem a meta aparece uma vez, com a proteção ou o recomeço", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1));
+  treinar(a); a = vaiPara(ap, meioDia(2026, 12, 2)); treinar(a); a = vaiPara(ap, meioDia(2026, 12, 7)); assert.equal(folha(a), "");
+  a = vaiPara(ap, meioDia(2026, 12, 14)); assert.match(folha(a), /Semana protegida[^]*0 de 2 treinos[^]*continua: 2 semanas/);
+  a = vaiPara(ap, meioDia(2026, 12, 14)); assert.equal(folha(a), "", "só uma vez");
+  a = vaiPara(ap, meioDia(2026, 12, 21)); assert.match(folha(a), /Sequência recomeçou[^]*sequência de 2 semanas acabou/);
+});
+test("Virada · o mês fechado diz quanto definiu, para qual ONG e quando é a doação", () => {
+  let [a, ap] = contaEm(meioDia(2026, 12, 1)); treinar(a); const v = a.rodar("brl(pote())");
+  a = vaiPara(ap, meioDia(2026, 12, 28)); assert.match(folha(a), /Dezembro fechou/); assert.ok(folha(a).includes(v)); assert.match(folha(a), /Doação da Pote: 31 de dezembro[^]*O pote de janeiro começa do zero/);
+  assert.match(a.rodar("mesesAnteriores()"), /Doação em 31 de dezembro/); assert.doesNotMatch(folha(a), /undefined|NaN/);
+});
+test("Metas e dias · o cadastro e os dias do mês não aceitam uma meta que não cabe", () => {
+  const c = abrirApp(); c.rodar('S.q = Object.assign(novoQ("ob"), { g: 3, r: 0, x: {}, ong: "patas", disp: [1] }); montaSemana(S.q)');
+  assert.match(c.rodar("diasTela(S.q)"), /1 dia para uma meta de 3\. Escolha mais dias\.[^]*qSegura[^>]*disabled/);
+  c.rodar("S.q.disp = [1, 3]; montaSemana(S.q)"); assert.match(c.rodar("diasTela(S.q)"), /Mudar a meta para 2/); c.clicar("qMetaCabe");
+  igual(c, "S.q.g", 2); assert.doesNotMatch(c.rodar("diasTela(S.q)"), /class="erro"|qSegura[^>]*disabled/);
+  const [a] = contaEm(meioDia(2026, 12, 1), "S.metasAtuais.g = 4; S.prox.g = 4; S.diasFixos = false; S.dispMes = '11/2026'");
+  assert.match(texto(a), /Dias do mês/); a.rodar("T.mes.disp = []"); a.clicar("mesDisp", { v: 0 }); a.clicar("mesDisp", { v: 2 });
+  assert.match(texto(a), /2 dias para uma meta de 4/); a.clicar("mesOk"); igual(a, "S.dispMes", "11/2026");
+  a.clicar("mesMetaCabe"); assert.match(texto(a), /Meta deste mês: Academia, 2 por semana/); a.clicar("mesOk");
+  igual(a, "S.dispMes", "12/2026"); igual(a, "metasAtuais().g", 2); igual(a, "S.prox.g", 2); igual(a, "S.disp.join()", "0,2"); igual(a, "lacunasSemana(S).length", 0);
+});
+test("Primeiro treino · em dia fora dos combinados, o app avisa e deixa incluir hoje", () => {
+  const [a] = contaEm(meioDia(2026, 12, 12), "S.semana = { 0: ['academia'], 1: [], 2: ['academia'], 3: [], 4: [], 5: [], 6: [] }; S.disp = [0, 2]; S.entrada = { dias: 2, cabe: cabeNaEntrada(semPlano(), 2) }");
+  igual(a, "metaSemAtual()", 0); a.clicar("tComeca", { v: a.rodar("trsDe('academia')[0].id") });
+  assert.match(texto(a), /Sessão extra: entra no histórico[^]*Incluir hoje nos meus dias/); assert.doesNotMatch(texto(a), /Para contar:/);
+  a.clicar("finalizar"); assert.doesNotMatch(folha(a), /contar na semana/); a.clicar("fechar");
+  a.clicar("hojeInclui", { v: "academia" }); assert.match(texto(a), /Para contar:/); igual(a, "metaSemAtual()", 1); igual(a, "S.disp.join()", "0,2,5");
+  a.clicar("dmSer"); a.avancar(60 * 60000); a.clicar("finalizar"); igual(a, "!!S.novos[0].extra", false); igual(a, "semN()", 1);
+  igual(a, "podeIncluirHoje('corrida')", false);
+});
+test("Treinos prontos · toda ficha do app chega ao tempo mínimo para contar", () => {
+  const a = novo(); igual(a, "JSON.stringify(Object.keys(FICHAS).flatMap(k => [persPadrao(k), ...recsDe(k).map(t => t.l)].map(l => minEx(exsDaLista(k, l)))).filter(m => m < PISO_FICHA / 60))", "[]");
+  igual(a, "recsDe('pilates').every(t => exsDaLista('pilates', t.l).length === 5)", true);
+});
+test("App nativo · excluir a conta tira os avisos e o widget do celular", async () => {
+  const [a] = contaEm(meioDia(2026, 12, 12)); a.rodar("var env = []; window.poteNativo = { lembretes: true, widget: true }; window.ReactNativeWebView = { postMessage: t => env.push(JSON.parse(t)) }");
+  await a.rodar("AC.excluiOk()"); const m = JSON.parse(a.rodar("JSON.stringify(env)"));
+  assert.deepEqual(m.filter(x => x.tipo === "lembretes").at(-1), { tipo: "lembretes", lista: [], pedir: false }); assert.deepEqual(m.filter(x => x.tipo === "widget").at(-1), { tipo: "widget", quadros: [] });
 });

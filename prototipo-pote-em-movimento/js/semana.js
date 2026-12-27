@@ -38,7 +38,7 @@ const feitoHoje = k => novosHoje().some(n => !n.parcial && n.tipo === (k === "ac
 const ORD_D = [0, 2, 4, 1, 3, 5, 6];
 /* a semana pode ser a do app (S) ou a do questionário (S.q), que ainda não tem metas gravadas */
 const semK = c => c === S.q ? ["academia", "corrida"].filter(k => (k === "academia" ? c.g : c.r) > 0).concat(MODS.filter(m => c.x[m.k]).map(m => m.k)) : ativsK();
-const semMeta = (c, k) => c === S.q ? (k === "academia" ? c.g : k === "corrida" ? c.r : c.x[k] || 0) : ativMetaPadrao(k);
+const semMeta = (c, k) => c.metaMes?.[k] ?? (c === S.q ? (k === "academia" ? c.g : k === "corrida" ? c.r : c.x[k] || 0) : ativMetaPadrao(k));
 const semDados = () => ({ semana: semPlano(), semAl: S.semAl || {}, semTr: S.semTr || {}, lemb: { ...S.lemb }, disp: dispDe().slice(), diasFixos: !!S.diasFixos });
 /* dias de treino por mês: escolhidos no cadastro e no começo de cada mês, a não ser que fiquem fixos */
 /* MES_CENARIO é o mês da semana atual, junto do calendário */
@@ -47,13 +47,26 @@ const precisaDiasMes = () => !!S.dispMes && S.dispMes !== MES_CENARIO && !S.dias
 const fixoSw = (on, acao) => `<div class="cfg mt"><span>Manter estes dias todo mês</span><button class="sw" role="switch" aria-checked="${!!on}" data-a="${acao}" aria-label="Manter estes dias todo mês" aria-describedby="dfx-tx"></button></div>
   <p class="s p2" id="dfx-tx">${on ? "Ligado: nos próximos meses, os dias continuam os mesmos." : "Vale só para este mês. No começo do próximo, o app pergunta de novo."}</p>`;
 const diasBotoes = (ds, acao) => `<div class="dias d4${acao ? "" : " trava"}" role="group" aria-label="${acao ? "Dias em que você pode treinar" : "Seus dias deste mês"}">${DIAS.map((x, d) => `<button ${acao ? `data-a="${acao}" data-v="${d}"` : 'aria-disabled="true"'} aria-pressed="${ds.includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>`;
+/* a semana como ficaria com os dias escolhidos na tela */
+const diasMesCtx = () => { const m = T.mes, c = { ...S, disp: m.disp, metaMes: m.metas }; c.semana = semSugere(c, m.disp, semPlano(c)); return c; };
+/* metas que cabem nos dias: { atividade: treinos }, ou null quando só escolher mais dias resolve */
+function metasQueCabem(c) {
+  const f = lacunasSemana(c); if (!f.length || f.some(([, dias]) => !dias)) return null;
+  const tot = semK(c).reduce((a, k) => a + semMeta(c, k), 0) - f.reduce((a, [, dias, meta]) => a + meta - dias, 0);
+  return tot < META_MINIMA ? null : Object.fromEntries(f.map(([k, dias]) => [k, dias]));
+}
+/* a meta não cabe nos dias: diz o que falta e oferece o ajuste. Sem resolver, não dá para confirmar */
+const faltaDiasTx = c => `${textoLacunas(lacunasSemana(c))}${metasQueCabem(c) ? "" : " Escolha mais dias."}`;
+const ajustaMetaBt = (c, acao) => { const m = metasQueCabem(c), v = m && Object.values(m);
+  return m ? `<button class="btn b2 ajusta" data-a="${acao}">${v.length === 1 ? `Mudar a meta para ${v[0]}` : "Ajustar as metas aos dias"}</button>` : ""; };
 function diasMesTela() {
-  const m = T.mes ||= { disp: dispDe().slice(), fixo: false };
+  const m = T.mes ||= { disp: dispDe().slice(), fixo: false }, c = diasMesCtx(), falta = m.disp.length > 0 && lacunasSemana(c).length > 0;
   return `<h1 tabindex="-1">Dias do mês</h1><p class="p2 mt">Mês novo. Em quais dias você pode treinar? Só contam para a meta e para o pote os treinos feitos nesses dias.</p>
     ${diasBotoes(m.disp, "mesDisp")}
-    <p class="s p2 mt" role="status">${m.disp.length ? `${m.disp.length} ${m.disp.length === 1 ? "dia escolhido" : "dias escolhidos"}` : "Nenhum dia escolhido."}</p>
+    <p class="${falta ? "erro" : "s p2 mt"}" role="status">${falta ? faltaDiasTx(c) : m.disp.length ? `${m.disp.length} ${m.disp.length === 1 ? "dia escolhido" : "dias escolhidos"}${m.metas ? `. Meta deste mês: ${semK(c).map(k => `${ativCurto(k)}, ${semMeta(c, k)}`).join("; ")} por semana.` : ""}` : "Nenhum dia escolhido."}</p>
+    ${falta ? ajustaMetaBt(c, "mesMetaCabe") : ""}
     ${fixoSw(m.fixo, "mesFixo")}
-    <div class="qrod"><button class="btn" data-a="mesOk" ${m.disp.length ? "" : "disabled"}>Confirmar dias</button></div>`;
+    <div class="qrod"><button class="btn" data-a="mesOk" ${m.disp.length && !falta ? "" : "disabled"}>Confirmar dias</button></div>`;
 }
 /* treinos combinados que passaram sem ser feitos, desde o cadastro */
 const tipoDe = k => k === "academia" ? "gym" : k === "corrida" ? "run" : k;
@@ -61,7 +74,7 @@ function perdas() {
   if (S.pausa || !S.ob && !S.contaExemplo) return [];
   const pl = semPlano(), L = [];
   for (let d = 0; d < HOJE_D; d++) {
-    const dia = isoMais(SEGUNDA, d), data = dataCurta(dia); if (S.cadastro && dia < S.cadastro) continue;
+    const dia = isoMais(SEGUNDA, d), data = dataCurta(dia); if (S.cadastro && dia < S.cadastro || diaPausado(dia)) continue;
     pl[d].forEach(k => { const t = tipoDe(k);
       if (!(S.contaExemplo ? FEITOS : []).some(f => f[0] === data && f[2] === t) && !(S.novos || []).some(n => diaDe(n) === dia && n.tipo === t && !n.parcial)) L.push({ d, data, dia, k }); });
   }
@@ -73,6 +86,38 @@ function avisaPerdas() {
   L.forEach(p => vistas.push(`${p.data}:${p.k}`)); gravar();
   abrir(L.length === 1 ? "Treino perdido" : `${L.length} treinos perdidos`, `<ul class="perd">${L.map(p => `<li>${ativIco(p.k)}<span><b>${ativCurto(p.k)}</b><span class="s p2">${capD(p.d)}${p.dia ? `, ${dataLonga(p.dia)}` : ""}</span></span></li>`).join("")}</ul>
     <p class="s p2 mt">${L.length === 1 ? "Não conta" : "Não contam"} para a meta${emTeste() ? "" : " nem para o pote"}. Treino feito em outro dia não substitui.</p>${FECHAR}`);
+}
+/* treino que ficou aberto de outro dia: entra no dia em que foi feito, com o tempo até a última série */
+function avisaAberto() {
+  if (!abertoDeOutroDia()) return false;
+  const quando = `${DIAS_L[diaSem(DATA_TREINO_ISO)]}, ${dataLonga(DATA_TREINO_ISO)}`;
+  if (S.run) { abrir("Treino aberto", `<p class="mt"><b>${esc(S.run.nome || cNome(cK()))}</b>, de ${quando}, ficou sem finalizar. O tempo parou em ${mmss(tempoRun())}.</p>
+    <button class="btn" data-a="abertoFim">Ver e finalizar</button>`); return true; }
+  const fz = feitas(), fs = nSer() - fz, nome = esc(S.wk.nome || FICHAS[fichaK()].nome), min = Math.max(1, Math.round(tempoWk() / 60));
+  abrir("Treino aberto", `<p class="mt"><b>${nome}</b>, de ${quando}, ficou sem finalizar. ${fs <= 0 ? `Ele entra nesse dia, com ${min} min.` : fz ? `${fs === 1 ? "Faltou 1 série" : `Faltaram ${fs} séries`}: dá para guardar o que foi feito, sem mudar a meta nem o pote.` : "Nenhuma série foi registrada."}</p>
+    ${fs <= 0 ? '<button class="btn" data-a="abertoFim">Finalizar treino</button>' : fz ? '<button class="btn" data-a="salvarParcial">Salvar sessão parcial</button>' : ""}
+    <button class="btn er" data-a="descartaOk">Descartar</button>`);
+  return true;
+}
+/* o app ficou muito tempo sem medir a sessão: a pessoa diz se continuou treinando */
+function avisaBuraco() {
+  const b = S.run?.buraco; if (!b) return false;
+  abrir("Você continuou treinando?", `<p class="mt">O app ficou ${b >= 5400 ? `${Math.round(b / 3600)} horas` : `${Math.round(b / 60)} min`} sem medir. A sessão está pausada em ${mmss(S.run.t)}.</p>
+    <button class="btn" data-a="buraco">Não, manter ${mmss(S.run.t)}</button><button class="btn b2" data-a="buraco" data-v="soma">Sim, somar esse tempo</button>`);
+  return true;
+}
+/* na virada: quanto o mês definiu para a ONG e a semana que não fechou a meta. Aparece uma vez */
+function avisaVirada() {
+  const { mes, sem } = S.virada || {}; if (!mes && !sem) return false;
+  S.virada = null; gravar();
+  const mesHtml = mes ? (ks => `<p class="big din mt">${brl(ks.reduce((a, k) => a + mes.v[k], 0) / 100)}</p>
+    ${ks.length === 1 ? `<p>definidos ${ONGS[ks[0]].para}</p>` : `<p>definidos no mês</p>${ks.map(k => `<p class="s">${brl(mes.v[k] / 100)} ${ONGS[k].para}</p>`).join("")}`}
+    <p class="s p2 mt">Doação da Pote: ${diaDoacao(mes.mes)}. O pote de ${MES_N} começa do zero.</p>`)(Object.keys(mes.v)) : "";
+  const s = seqAnt(), sems = n => `${n} ${n === 1 ? "semana" : "semanas"}`;
+  const semHtml = sem ? `<p class="mt">${sem.semanas > 1 ? `A meta não foi cumprida em ${sems(sem.semanas)}. Na última, até ${dataLonga(sem.ate)}, você fez` : `Na semana até ${dataLonga(sem.ate)}, você fez`} <b>${sem.n} de ${sem.m} ${sem.m === 1 ? "treino" : "treinos"}</b>.</p>
+    <p class="mt">${sem.prot ? `A proteção do seu plano cobriu a semana. A sequência continua: ${sems(s)}.` : sem.antes ? `A sequência de ${sems(sem.antes)} acabou. Cumpra a meta desta semana para começar outra.` : "Cumpra a meta desta semana para começar uma sequência."}</p>` : "";
+  abrir(mes ? `${cap(MESES[+mes.mes.slice(5) - 1])} fechou` : sem.prot ? "Semana protegida" : sem.antes ? "Sequência recomeçou" : "Semana encerrada", `${mesHtml}${semHtml}<button class="btn" data-a="fechar">Entendi</button>`);
+  return true;
 }
 const semRascunho = () => S.semRasc ||= copia(semDados());
 const semCtx = () => S.q?.modo === "ob" ? S.q : semRascunho();
@@ -107,6 +152,11 @@ const combinadoHoje = () => S.compHoje?.data === DATA_CENARIO ? S.compHoje.l.fil
 const fixaHoje = () => { if (S.compHoje?.data !== DATA_CENARIO) S.compHoje = { data: DATA_CENARIO, l: semPlano()[HOJE_D].slice() }; };
 /* só conta treino feito no dia combinado, na atividade combinada (conta sem semana salva: segue o padrão) */
 const vale = k => !S.semana || combinadoHoje().includes(k);
+/* no começo da conta, antes do primeiro treino, dá para incluir o dia de hoje: quem se cadastra fora dos seus dias pode começar já */
+const podeIncluirHoje = k => !calFixo() && !!S.semana && carencia() && ativsK().includes(k) && !vale(k) && !S.novos.some(n => !n.parcial);
+const incluiHojeBt = k => podeIncluirHoje(k) ? `<button class="btn b2 ajusta" data-a="hojeInclui" data-v="${k}">Incluir hoje nos meus dias</button>` : "";
+const foraHtml = k => podeIncluirHoje(k) ? `<p class="p2 mt">Hoje não está nos seus dias: o treino seria sessão extra, sem mudar a meta nem o pote.</p>${incluiHojeBt(k)}` : "";
+const EXTRA_CURTA = "Sessão extra: entra no histórico, sem mudar a meta nem o pote.";
 const FORA_TX = "Hoje não está combinado para esta atividade. O treino entra no histórico como sessão extra, sem mudar a meta nem o pote.";
 // Horários e fichas de atividades desmarcadas continuam no rascunho até salvar.
 /* grava a nova ordem do dia, mantendo a posição guardada das atividades desmarcadas */
