@@ -63,12 +63,12 @@ const DUR={massa:2500,podio:2600,forca:2300,corda:2300,sol:2200,corre:2300,nunca
 /* quanto da pose final já está no corpo. Com volta, o movimento sai dessa mesma pose, sem salto ao tocar */
 const firma=(t,D,a,volta)=>eio(sg(t,D*a,D*.86))+(volta?1-eio(sg(t,0,280)):0);
 /* ganhar massa: a cabeça de sempre num corpo de fisiculturista, desenhado em volta de x = 0.
-   sobe e dobra: ombro e cotovelo, 0 braço baixo, 1 pose; bi: bíceps cheio; pe: quanto cada lado do peito saltou; y: o tronco abaixa */
+   sobe e dobra: ombro e cotovelo, 1 na pose; o cotovelo fica sempre dobrado; bi: bíceps cheio; pe: quanto cada lado do peito saltou; y: o tronco abaixa */
 const P1="var(--pele)",L3="var(--pele3)",sh=(d,c=P1,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`,risco=(d,w=1.6)=>linha(d,w,L3),dois=s=>`<g>${s}</g><g transform="scale(-1 1)">${s}</g>`;
 const cabeca=o=>porq({pes:[],...o}).replace(/^<ellipse[^>]*>/,"").replace(/<circle cx="[^"]*" cy="[^"]*" r="9\.500"[^>]*>/g,"");
 const PERNA=sh("M2 112L31 108C43 118 45 134 34 146C39 152 37 162 28 170H15C10 163 10 154 12 147C5 138 1 126 2 112z")+sh("M31 108C43 118 45 134 34 146C36 134 36 120 31 108zM34 146C39 152 37 162 28 170H24C31 162 33 154 30 147z",L2,.75)+risco("M22 137C21 140 21 142 23 145")
  +`<g transform="translate(12 149.650) scale(.85)">${tenis(0,0)}</g>`;
-const SHORTS=`<path d="M0 110H25.500C35 113 42.500 121 44.500 131Q26 138 5 135L0 122z" fill="var(--dado)"/><path d="M33.500 114.500Q39 122 39.500 133" fill="none" stroke="#fff" stroke-width="2.200" opacity=".75"/>`;
+const SHORTS=`<path d="M0 109H26.500C38 112 47 122 50 141Q28 149 3.500 145L0 126z" fill="var(--dado)"/><path d="M35 114.500Q43.500 124 45 142.500" fill="none" stroke="#fff" stroke-width="2.200" opacity=".75"/>`;
 function forte({sobe=1,dobra=1,bi=1,pe=[0,0],y=0,f=F.orgulho,or=0,r=0}={}){
  const g=8*(1-bi),braco=`<g transform="rotate(${f1(52*(1-sobe))} 46 62)">${sh(`M44 54C50 ${f1(34+g)} 76 ${f1(26+g)} 88 48C95 58 92 70 84 76C72 88 54 86 42 76z`)}${sh("M92 62C92 72 86 76 80 79C68 87 54 85 42 76C58 78 76 76 92 62z",L2,.8)}${risco(`M63 ${f1(42+g)}C67 ${f1(37+g)} 72 ${f1(37+g)} 76 ${f1(40+g)}`)}
  <g transform="rotate(${f1(112*(1-dobra))} 84 65)">${sh("M73 60C70 48 75 36 80 20L94 18C106 32 109 52 98 66C91 76 76 76 73 60z")}${sh("M94 18C106 32 109 52 98 66C95 69 92 70 89 70C99 56 99 38 89 19z",L2,.75)}${risco("M84 36C81 44 81 50 84 56")}<circle cx="87" cy="13" r="10.500" fill="${L2}" stroke="${L3}" stroke-width="1.700"/>${risco("M82 9.500q3.500-2.500 7 0M81.500 14q3.500-2 7 0",1.4)}</g></g>${sh("M24 52C34 40 54 40 60 54C64 68 56 78 47 80C38 76 30 66 24 52z")}${sh("M60 54C64 68 56 78 47 80C44 79 42 77 40 75C52 73 57 64 56 48z",L2,.75)}${risco("M46 50C50 57 50 63 47 69")}`;
@@ -76,7 +76,7 @@ function forte({sobe=1,dobra=1,bi=1,pe=[0,0],y=0,f=F.orgulho,or=0,r=0}={}){
  return `<ellipse cx="0" cy="176" rx="66" ry="5" fill="#000" opacity=".22"/>${dois(PERNA)}<g transform="translate(0 ${f1(y)}) rotate(${f1(r)} 0 112) translate(0 112) scale(1 ${(1+RESP).toFixed(4)}) translate(0 -112)">`
   +dois(sh("M0 42H26C44 50 54 64 53 82C50 96 34 100 27 116H0z",L2)+sh("M0 22C24 24 32 40 46 50L0 62z")+sh("M30 34C36 42 40 46 48 50L36 52C34 46 32 40 30 34z",L2,.7)+sh("M0 40H22C40 46 50 60 49 78C46 94 30 98 25 116H0z")+sh("M49 78C46 94 30 98 25 116H18C22 100 34 92 40 80z",L2,.7))
   +dois(sh("M0 86H17C21 96 19 108 15 118H0z",L2,.85)+[[91,13],[99.5,12.5],[108,11.5]].map(([a,w])=>`<rect x="1.200" y="${a-3.7}" width="${w}" height="7.400" rx="3.200" fill="${P1}"/>`).join(""))
-  +dois(SHORTS)+`<path d="M-25.500 111.500H25.500" stroke="#fff" stroke-width="3" opacity=".55"/>`
+  +dois(SHORTS)+`<path d="M-26.500 110.500H26.500" stroke="#fff" stroke-width="3" opacity=".55"/>`
   +`${peito(pe[0])}<g transform="scale(-1 1)">${peito(pe[1])}</g>${dois(braco)}${risco("M0 66V83",1.8)}<clipPath id="cptrap"><path d="M-60 56L-46 50C-32 40-24 24 0 22C24 24 32 40 46 50L60 56V90H-60z"/></clipPath><g clip-path="url(#cptrap)">${sh("M-34.500 33C-33 49 -22 58.800 0 58.800S33 49 34.500 33z",L2,.8)}</g>`
   +`<g transform="translate(0 -11) scale(.72) translate(-55 0)">${cabeca({f,or})}</g></g>`}
 /* treinar para competição: o degrau do meio sobe debaixo dele. d: quanto o degrau está baixo */
@@ -89,9 +89,9 @@ function podio({d=0,ar=0,sy=1,m=0,f=F.alegre,or=0,c=1}={}){
  return `<ellipse cx="55" cy="136" rx="98" ry="5" fill="#000" opacity=".22"/><path d="M-41 118q0-4 4-4H12V136H-41z" fill="var(--ferro)"/><path d="M98 122h49q4 0 4 4V136H98z" fill="var(--ferro)"/>${num(-16,130.5,2,1,"--sup")}${num(126,133.5,3,.82,"--sup")}<clipPath id="cpdeg"><path d="M0 60H110V136H0z"/></clipPath><g clip-path="url(#cpdeg)"><path d="M6 ${f1(topo+4)}q0-4 4-4H100q4 0 4 4V${f1(topo+36)}H6z" fill="var(--dado)"/><rect x="6" y="${f1(topo)}" width="98" height="6" rx="3" fill="#fff" opacity=".35"/>${num(55,topo+28.5,1,1.9,"--txdado")}</g>${CONFETE.map(papel).join("")}`
   +`<g transform="translate(0 ${f1(d)})">${porq({ar,sy,f,or,E:[35,h+ar],D:[75,h+ar],pes:[[35,100+ar,0,-1],[75,100+ar,0]],obj:`<g transform="translate(55 ${f1(h+4+ar)}) scale(1.150)">${TROFEU}</g>`})}</g>`}
 const MOV={
- /* o cotovelo só estica com o braço baixo, para caber no cartão. Abaixa os braços, toma impulso, sobe para a pose com força e dança o peito, um lado de cada vez */
- massa:t=>{const S1=u=>tr(u,[[0,1],[80,1],[380,0,"io"],[860,-.05],[1120,1.07,"o"],[1280,1,"io"]]),s=S1(t);
-  return forte({sobe:s,dobra:tr(t,[[0,1],[240,1],[540,0,"io"],[720,-.03],[930,1,"io"],[1120,1.04,"o"],[1280,1,"io"]]),bi:tr(t,[[0,1],[500,0],[900,.2],[1150,1.6,"o"],[1420,1]]),y:tr(t,[[0,0],[480,1],[740,4,"io"],[1040,-2.5,"o"],[1260,0,"io"]]),pe:[bate(t,1560,95)+bate(t,1940,95),bate(t,1750,95)+bate(t,2130,95)],r:1.2*(bate(t,1750,140)+bate(t,2130,140)-bate(t,1560,140)-bate(t,1940,140)),
+ /* abaixa um pouco os braços, sem desdobrar, toma impulso, sobe para a pose com força e dança o peito, um lado de cada vez */
+ massa:t=>{const S1=u=>tr(u,[[0,1],[80,1],[430,.46,"io"],[800,.4],[1100,1.07,"o"],[1280,1,"io"]]),s=S1(t);
+  return forte({sobe:s,dobra:tr(t,[[0,1],[120,1],[500,.97,"io"],[780,.96],[1040,1.04,"o"],[1280,1,"io"]]),bi:tr(t,[[0,1],[500,0],[900,.2],[1150,1.6,"o"],[1420,1]]),y:tr(t,[[0,0],[480,1],[740,4,"io"],[1040,-2.5,"o"],[1260,0,"io"]]),pe:[bate(t,1560,95)+bate(t,1940,95),bate(t,1750,95)+bate(t,2130,95)],r:1.2*(bate(t,1750,140)+bate(t,2130,140)-bate(t,1560,140)-bate(t,1940,140)),
    or:(S1(t-90)-s)*12,f:tr(t,[[0,F.orgulho],[260,ver(F.foco,0,2)],[780,ver(F.foco,0,2)],[1020,F.forca],[1320,F.forca],[1520,F.orgulho]])})},
  /* o degrau desce, ele agacha e salta; o degrau sobe, ele cai em cima e ergue o troféu */
  podio:t=>{const M=u=>tr(u,[[0,0],[380,7,"io"],[1120,7],[1420,-6,"o"],[1640,0,"io"]]),ar=-48*sob(sg(t,620,1130));
