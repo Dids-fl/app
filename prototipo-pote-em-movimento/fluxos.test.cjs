@@ -1949,7 +1949,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
 test("Loja · sem demonstração, sem ferramentas de teste e só com botões que funcionam", () => {
   const loja = (sistema = "ios", busca = "") => abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo: { loja: true, sistema } }, busca);
   const a = loja();
-  assert.match(texto(a), /data-a="copiaRec"><u>Já uso o Pote/);
+  assert.match(texto(a), /data-a="copiaRec">Já uso o Pote/);
   assert.doesNotMatch(a.no("header").innerHTML, /data-v="entrar"/);
   assert.equal(a.no("#cenario").innerHTML, "");
   assert.equal(a.rodar("passos().includes('conta')"), false);

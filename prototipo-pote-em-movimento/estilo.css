@@ -727,7 +727,8 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 /* conta e questionário */
 #app.em-conta>.cenario{display:none}
 #app.em-conta>main{padding:0}
-.jaconta{display:block;min-height:48px;margin-top:var(--e2);padding:var(--e2) 0;color:var(--txt2);text-align:left;line-height:1.4}.jaconta u{color:var(--foco);font-weight:var(--p-medio);text-underline-offset:3px}.jaconta:active{opacity:.7}
+/* o Começar com as cores trocadas; a borda desenha o botão no tema escuro, em que o fundo é igual ao da tela */
+#tela .btn.jaconta{margin-top:var(--e2);padding:var(--e1) var(--e2);line-height:1.3;border:2px solid var(--acao);background:var(--txacao);color:var(--acao)}
 .conta-inicio{display:flex;flex-direction:column;min-height:100%}
 .conta-form{width:min(calc(100% - var(--e8)),344px);margin-inline:auto;padding-block:clamp(13px,4dvh,34px) var(--e3);text-align:center}
 .conta-form h1{margin-bottom:var(--e4)}

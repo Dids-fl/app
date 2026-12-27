@@ -1183,7 +1183,7 @@ const ateConta = a => { r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ(
 test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com quatro métodos e saída", () => {
   const a = abrirApp();
   assert.match(tela(a), /<h1 tabindex="-1">Você treina, a Pote doa</);
-  assert.match(tela(a), /data-a="abreOk">Começar<\/button><button class="jaconta" data-a="contaModo" data-v="entrar">Já tem uma conta\? <u>Clique aqui para entrar<\/u>/); assert.doesNotMatch(a.no("header").innerHTML, /<button/);
+  assert.match(tela(a), /data-a="abreOk">Começar<\/button><button class="btn jaconta" data-a="contaModo" data-v="entrar">Já tem uma conta\? Clique aqui para entrar</); assert.doesNotMatch(a.no("header").innerHTML, /<button/);
   a.clicar("contaModo", { v: "entrar" });
   assert.match(tela(a), />Entre na sua conta<\/h1>/);
   assert.match(tela(a), /Entrar com Google/);
