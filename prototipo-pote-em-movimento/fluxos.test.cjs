@@ -1949,7 +1949,7 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
 test("Loja · sem demonstração, sem ferramentas de teste e só com botões que funcionam", () => {
   const loja = (sistema = "ios", busca = "") => abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo: { loja: true, sistema } }, busca);
   const a = loja();
-  assert.match(a.no("header").innerHTML, /data-a="copiaRec">Já uso o Pote/);
+  assert.match(texto(a), /data-a="copiaRec"><u>Já uso o Pote/);
   assert.doesNotMatch(a.no("header").innerHTML, /data-v="entrar"/);
   assert.equal(a.no("#cenario").innerHTML, "");
   assert.equal(a.rodar("passos().includes('conta')"), false);
@@ -1977,7 +1977,7 @@ test("Loja · sem demonstração, sem ferramentas de teste e só com botões que
   assert.equal(d.rodar("location.search"), "?demo=exemplo&lado&hoje=2");
   /* no navegador e no Expo Go, tudo continua como antes */
   const w = abrirApp({ ...aparelhoEm(Date.UTC(2026, 11, 14, 15)), nativo: { dev: true, sistema: "ios" } });
-  assert.match(w.no("header").innerHTML, /data-v="entrar">Entrar/);
+  assert.match(texto(w), /data-v="entrar">Já tem uma conta/);
   assert.match(w.no("#cenario").innerHTML, /Protótipo/);
   assert.equal(w.rodar("passos().includes('conta')"), true);
   assert.match(w.rodar("contaMetodos('Criar conta com')"), /Google[\s\S]*Apple/);

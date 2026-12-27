@@ -142,8 +142,7 @@ function desenhar(topo) {
   if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
   acertaCalendario();
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
-  const alternarConta = qz && !conta && !modoDemo && S.q?.modo === "ob" && !S.q.i && !S.ob && !BLOQ ? semContas() ? `<button class="conta-alterna" data-a="copiaRec">Já uso o Pote</button>` : `<button class="conta-alterna" data-a="contaModo" data-v="entrar">Entrar</button>` : "";
-  $("header").innerHTML = `${MARCA}${MARCA_NOME}${qz ? alternarConta : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
+  $("header").innerHTML = `${MARCA}${MARCA_NOME}${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<button class="lk sobrev" data-a="sobre">' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Plano de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</button>'
     + (simAnos ? '<button class="lk" data-a="simZera">Recomeçar</button><button class="lk" data-a="sairDemo">Sair</button>' : modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
   const semTopo = !qz && (S.tela !== "perfil" || !!T.ps);   // logo, ONG e dia simulado só no Perfil

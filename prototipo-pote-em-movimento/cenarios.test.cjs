@@ -1183,7 +1183,7 @@ const ateConta = a => { r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ(
 test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com quatro métodos e saída", () => {
   const a = abrirApp();
   assert.match(tela(a), /<h1 tabindex="-1">Você treina, a Pote doa</);
-  assert.match(a.no("header").innerHTML, /data-a="contaModo" data-v="entrar">Entrar</);
+  assert.match(tela(a), /data-a="abreOk">Começar<\/button><button class="jaconta" data-a="contaModo" data-v="entrar">Já tem uma conta\? <u>Clique aqui para entrar<\/u>/); assert.doesNotMatch(a.no("header").innerHTML, /<button/);
   a.clicar("contaModo", { v: "entrar" });
   assert.match(tela(a), />Entre na sua conta<\/h1>/);
   assert.match(tela(a), /Entrar com Google/);
@@ -1648,7 +1648,7 @@ test("Dias por mês · o começo avisa que vale por um mês; manter os dias fica
 /* ---------- 22/12/2026: cadastro novo, planos, avisos de cobrança e fim de treino ---------- */
 const noPasso = (a, p, extra = "{}") => r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { nome: "Ana Paula", obj: "saude", exp: "ini", ong: "patas" }, ${extra}, { i: passos().indexOf("${p}") }); desenhar(true)`);
 test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta", () => {
-  const a = abrirApp(), entrar = () => /data-v="entrar">Entrar</.test(a.no("header").innerHTML);
+  const a = abrirApp(), entrar = () => /data-v="entrar">Já tem uma conta/.test(tela(a));
   assert.match(tela(a), /Você treina, a Pote doa[^]*data-a="abreOk">Começar</); assert.doesNotMatch(tela(a), /Levante o halter/); textoLimpo(a, "abertura");
   assert.ok(entrar()); assert.equal(r(a, "localStorage.getItem(KEY)"), null);
   a.clicar("abreOk"); assert.match(tela(a), /Qual seu objetivo\?/); assert.equal((tela(a).match(/class="obc"/g) || []).length, 6);

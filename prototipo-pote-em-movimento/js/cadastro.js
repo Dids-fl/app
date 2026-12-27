@@ -303,10 +303,12 @@ const qTopo = () => { const q = S.q, p = qPct();
   return `<div class="qtopo">${q.i || q.modo !== "ob" || !q.abre ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>${q.modo === "ob" ? "" : `<span class="s p2 n">${q.i + 1} de ${passos().length}</span>`}</div>`; };
 /* a abertura: o porquinho treina, o pote enche e, na virada do mês, a doação sai e ele recomeça. Roda sozinha */
 const naAbertura = () => S.q?.modo === "ob" && !S.q.i && !!S.q.abre && !BLOQ;
+const jaTemConta = () => modoDemo || S.ob ? "" : semContas() ? `<button class="jaconta" data-a="copiaRec"><u>Já uso o Pote</u></button>`
+  : `<button class="jaconta" data-a="contaModo" data-v="entrar">Já tem uma conta? <u>Clique aqui para entrar</u></button>`;
 function aberturaTela() {
   return `<div class="obabre"><h1 tabindex="-1">Você treina, a Pote doa</h1><p class="p2 mt">Cada treino aumenta a doação para a sua ONG. No fim do mês, o pote recomeça.</p>
     <div class="obcena" id="obcena" role="img" aria-label="O porquinho levanta a barra e as moedas caem no pote. Quando o mês vira, a folha do calendário voa, a doação sai e o pote fica vazio.">${PORQ.abertura()}</div></div>
-    <div class="qrod fixa"><button class="btn" data-a="abreOk">Começar</button></div>`;
+    <div class="qrod fixa"><button class="btn" data-a="abreOk">Começar</button>${jaTemConta()}</div>`;
 }
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
 /* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */

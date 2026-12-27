@@ -727,13 +727,13 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 /* conta e questionário */
 #app.em-conta>.cenario{display:none}
 #app.em-conta>main{padding:0}
-.conta-alterna{margin-left:auto;min-height:48px;padding:var(--e2) var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);color:var(--foco);font-size:var(--t-s);font-weight:var(--p-forte);text-align:center}
+.jaconta{display:block;min-height:48px;margin-top:var(--e2);padding:var(--e2) 0;color:var(--txt2);text-align:left;line-height:1.4}.jaconta u{color:var(--foco);font-weight:var(--p-medio);text-underline-offset:3px}.jaconta:active{opacity:.7}
 .conta-inicio{display:flex;flex-direction:column;min-height:100%}
 .conta-form{width:min(calc(100% - var(--e8)),344px);margin-inline:auto;padding-block:clamp(13px,4dvh,34px) var(--e3);text-align:center}
 .conta-form h1{margin-bottom:var(--e4)}
 .conta-metodos{display:grid;gap:var(--e2)}
 .conta-metodo{display:flex;align-items:center;justify-content:center;gap:var(--e2);min-width:0;min-height:48px;padding:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup);color:var(--txt);font-size:var(--t-s);font-weight:var(--p-forte);text-align:center}
-.conta-metodo:is(:hover,:active),.conta-alterna:is(:hover,:active){background:var(--suave);border-color:var(--bfun)}
+.conta-metodo:is(:hover,:active){background:var(--suave);border-color:var(--bfun)}
 .conta-metodo.conta-principal{background:var(--acao);border-color:var(--acao);color:var(--txacao)}
 .conta-metodo.conta-principal:is(:hover,:active){filter:brightness(.94)}
 .conta-metodo svg{width:18px;height:18px;flex:none}
