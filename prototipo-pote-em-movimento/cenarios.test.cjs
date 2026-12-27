@@ -1651,7 +1651,7 @@ test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta
   const a = abrirApp(), entrar = () => /data-v="entrar">Entrar</.test(a.no("header").innerHTML);
   assert.match(tela(a), /Você treina, a Pote doa[^]*data-a="abreOk">Começar</); assert.doesNotMatch(tela(a), /Levante o halter/); textoLimpo(a, "abertura");
   assert.ok(entrar()); assert.equal(r(a, "localStorage.getItem(KEY)"), null);
-  a.clicar("abreOk"); assert.match(tela(a), /Qual seu objetivo\?/); assert.equal((tela(a).match(/class="obc"/g) || []).length, 4);
+  a.clicar("abreOk"); assert.match(tela(a), /Qual seu objetivo\?/); assert.equal((tela(a).match(/class="obc"/g) || []).length, 6);
   a.clicar("qBack"); assert.match(tela(a), /Você treina/); assert.ok(entrar());
   a.clicar("abreOk"); a.clicar("qOp", { v: "correr" }); a.clicar("qNext"); assert.match(tela(a), /Sobre você/);
 });

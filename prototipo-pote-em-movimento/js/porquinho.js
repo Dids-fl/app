@@ -59,10 +59,44 @@ const barraC=(t,kt,f,o={})=>{const k=kt(t),b=altB(k),lag=(altB(kt(t-55))-b)*.45,
  return porq({y:mix(-4,0,cl(k)),sy:1-.11*k,fy:mix(-18,-7,cl(k)),f,or:(kt(t)-kt(t-90))*16,E:[5,b],D:[105,b],
  atras:[-22,132].map(x=>`<ellipse cx="${x}" cy="100" rx="${f1(15-5*h)}" ry="${f1(3.500-h)}" fill="#000" opacity=".22"/>`).join(""),
  obj:linha(`M13 ${f1(b+5)}H97`,4,"#000").replace("/>",' opacity=".13"/>')+barraP(b,ANILHAS,Math.min(lag,CHAO-b)),...o})};
-const DUR={forca:2300,corda:2300,sol:2200,corre:2300,nunca:2600,volta:2300,menos:2500,mais:2600};
+const DUR={massa:2500,podio:2600,forca:2300,corda:2300,sol:2200,corre:2300,nunca:2600,volta:2300,menos:2500,mais:2600};
 /* quanto da pose final já está no corpo. Com volta, o movimento sai dessa mesma pose, sem salto ao tocar */
 const firma=(t,D,a,volta)=>eio(sg(t,D*a,D*.86))+(volta?1-eio(sg(t,0,280)):0);
+/* ganhar massa: a cabeça de sempre num corpo de fisiculturista, desenhado em volta de x = 0.
+   sobe e dobra: ombro e cotovelo, 0 braço baixo, 1 pose; bi: bíceps cheio; pe: quanto cada lado do peito saltou; y: o tronco abaixa */
+const P1="var(--pele)",L3="var(--pele3)",sh=(d,c=P1,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`,risco=(d,w=1.6)=>linha(d,w,L3),dois=s=>`<g>${s}</g><g transform="scale(-1 1)">${s}</g>`;
+const cabeca=o=>porq({pes:[],...o}).replace(/^<ellipse[^>]*>/,"").replace(/<circle cx="[^"]*" cy="[^"]*" r="9\.500"[^>]*>/g,"");
+const PERNA=sh("M2 112L31 108C43 118 45 134 34 146C39 152 37 162 28 170H15C10 163 10 154 12 147C5 138 1 126 2 112z")+sh("M31 108C43 118 45 134 34 146C36 134 36 120 31 108zM34 146C39 152 37 162 28 170H24C31 162 33 154 30 147z",L2,.75)+risco("M22 137C21 140 21 142 23 145")
+ +`<g transform="translate(12 149.650) scale(.85)">${tenis(0,0)}</g>`;
+const SHORTS=`<path d="M0 110H25.500C35 113 42.500 121 44.500 131Q26 138 5 135L0 122z" fill="var(--dado)"/><path d="M33.500 114.500Q39 122 39.500 133" fill="none" stroke="#fff" stroke-width="2.200" opacity=".75"/>`;
+function forte({sobe=1,dobra=1,bi=1,pe=[0,0],y=0,f=F.orgulho,or=0,r=0}={}){
+ const g=8*(1-bi),braco=`<g transform="rotate(${f1(52*(1-sobe))} 46 62)">${sh(`M44 54C50 ${f1(34+g)} 76 ${f1(26+g)} 88 48C95 58 92 70 84 76C72 88 54 86 42 76z`)}${sh("M92 62C92 72 86 76 80 79C68 87 54 85 42 76C58 78 76 76 92 62z",L2,.8)}${risco(`M63 ${f1(42+g)}C67 ${f1(37+g)} 72 ${f1(37+g)} 76 ${f1(40+g)}`)}
+ <g transform="rotate(${f1(112*(1-dobra))} 84 65)">${sh("M73 60C70 48 75 36 80 20L94 18C106 32 109 52 98 66C91 76 76 76 73 60z")}${sh("M94 18C106 32 109 52 98 66C95 69 92 70 89 70C99 56 99 38 89 19z",L2,.75)}${risco("M84 36C81 44 81 50 84 56")}<circle cx="87" cy="13" r="10.500" fill="${L2}" stroke="${L3}" stroke-width="1.700"/>${risco("M82 9.500q3.500-2.500 7 0M81.500 14q3.500-2 7 0",1.4)}</g></g>${sh("M24 52C34 40 54 40 60 54C64 68 56 78 47 80C38 76 30 66 24 52z")}${sh("M60 54C64 68 56 78 47 80C44 79 42 77 40 75C52 73 57 64 56 48z",L2,.75)}${risco("M46 50C50 57 50 63 47 69")}`;
+ const peito=k=>`<g transform="translate(0 ${f1(-3.500*k)})">${sh("M0 60C10 52 34 50 43 60C47 74 40 88 24 91C12 92 4 88 0 84z",L2)}${sh("M1.200 57C12 49 34 48 42 57C46 70 39 83 24 86C12 87 4 84 1.200 80z")}</g>`;
+ return `<ellipse cx="0" cy="176" rx="66" ry="5" fill="#000" opacity=".22"/>${dois(PERNA)}<g transform="translate(0 ${f1(y)}) rotate(${f1(r)} 0 112) translate(0 112) scale(1 ${(1+RESP).toFixed(4)}) translate(0 -112)">`
+  +dois(sh("M0 42H26C44 50 54 64 53 82C50 96 34 100 27 116H0z",L2)+sh("M0 22C24 24 32 40 46 50L0 62z")+sh("M30 34C36 42 40 46 48 50L36 52C34 46 32 40 30 34z",L2,.7)+sh("M0 40H22C40 46 50 60 49 78C46 94 30 98 25 116H0z")+sh("M49 78C46 94 30 98 25 116H18C22 100 34 92 40 80z",L2,.7))
+  +dois(sh("M0 86H17C21 96 19 108 15 118H0z",L2,.85)+[[91,13],[99.5,12.5],[108,11.5]].map(([a,w])=>`<rect x="1.200" y="${a-3.7}" width="${w}" height="7.400" rx="3.200" fill="${P1}"/>`).join(""))
+  +dois(SHORTS)+`<path d="M-25.500 111.500H25.500" stroke="#fff" stroke-width="3" opacity=".55"/>`
+  +`${peito(pe[0])}<g transform="scale(-1 1)">${peito(pe[1])}</g>${dois(braco)}${risco("M0 66V83",1.8)}<clipPath id="cptrap"><path d="M-60 56L-46 50C-32 40-24 24 0 22C24 24 32 40 46 50L60 56V90H-60z"/></clipPath><g clip-path="url(#cptrap)">${sh("M-34.500 33C-33 49 -22 58.800 0 58.800S33 49 34.500 33z",L2,.8)}</g>`
+  +`<g transform="translate(0 -11) scale(.72) translate(-55 0)">${cabeca({f,or})}</g></g>`}
+/* treinar para competição: o degrau do meio sobe debaixo dele. d: quanto o degrau está baixo */
+const TROFEU=`<path d="M-15-33C-28-34-27-15-11-14M15-33C28-34 27-15 11-14" fill="none" stroke="var(--ambar)" stroke-width="4.500"/><path d="M-17-39H17C17-20 12-10 0-9C-12-10-17-20-17-39z" fill="var(--ambar)"/><path d="M-11-34C-11-23-9-17-5-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M-3.500-10H3.500V-3H-3.500z" fill="#C98A10"/><rect x="-11" y="-4" width="22" height="7" rx="2.500" fill="#C98A10"/><path transform="translate(0 -26) scale(1.150)" d="M0-6L1.800-2 6-1.800 2.800 1 3.800 5.200 0 2.900-3.800 5.200-2.800 1-6-1.800-1.800-2z" fill="#fff"/>`;
+const CONFETE=[[-30,-18,20,"--dado"],[-14,-38,-30,"--calor"],[128,-34,35,"--dado"],[142,-14,-20,"--ambar"],[-40,8,-15,"--ambar"],[150,14,25,"--calor"],[8,-34,10,"--ambar"],[104,-40,-25,"--calor"]];
+function podio({d=0,ar=0,sy=1,m=0,f=F.alegre,or=0,c=1}={}){
+ const num=(x,y,n,e,cor)=>`<g transform="translate(${x} ${f1(y)}) scale(${e})">${linha(["M-3-6L1-9V0","M-3.500-6.500C-3-10 3.500-10 3.500-6.500C3.500-4 0-2.500-3.500 0H3.500","M-3-9H3L0-5.500C5-5.500 4.500 0 0 0C-2 0-3-.5-3.500-1.500"][n-1],2.4,`var(${cor})`)}</g>`,h=-7+m,topo=100+d;
+ /* o confete sai de trás dele, passa do lugar e desce devagar até parar */
+ const papel=([x,y,r,cor],i)=>{const k=cl(c*1.35-i*.045),q=eo(cl(k*1.6)),b=22*sob(cl(k*1.1-.1));return `<rect x="-3.500" y="-2" width="7" height="4" rx="1.500" transform="translate(${f1(mix(55,x,q))} ${f1(mix(20,y,q)-b)}) rotate(${f1(r+(1-k)*420*(i%2?1:-1))})" fill="var(${cor})" opacity="${cl(k*6).toFixed(2)}"/>`};
+ return `<ellipse cx="55" cy="136" rx="98" ry="5" fill="#000" opacity=".22"/><path d="M-41 118q0-4 4-4H12V136H-41z" fill="var(--ferro)"/><path d="M98 122h49q4 0 4 4V136H98z" fill="var(--ferro)"/>${num(-16,130.5,2,1,"--sup")}${num(126,133.5,3,.82,"--sup")}<clipPath id="cpdeg"><path d="M0 60H110V136H0z"/></clipPath><g clip-path="url(#cpdeg)"><path d="M6 ${f1(topo+4)}q0-4 4-4H100q4 0 4 4V${f1(topo+36)}H6z" fill="var(--dado)"/><rect x="6" y="${f1(topo)}" width="98" height="6" rx="3" fill="#fff" opacity=".35"/>${num(55,topo+28.5,1,1.9,"--txdado")}</g>${CONFETE.map(papel).join("")}`
+  +`<g transform="translate(0 ${f1(d)})">${porq({ar,sy,f,or,E:[35,h+ar],D:[75,h+ar],pes:[[35,100+ar,0,-1],[75,100+ar,0]],obj:`<g transform="translate(55 ${f1(h+4+ar)}) scale(1.150)">${TROFEU}</g>`})}</g>`}
 const MOV={
+ /* o cotovelo só estica com o braço baixo, para caber no cartão. Abaixa os braços, toma impulso, sobe para a pose com força e dança o peito, um lado de cada vez */
+ massa:t=>{const S1=u=>tr(u,[[0,1],[80,1],[380,0,"io"],[860,-.05],[1120,1.07,"o"],[1280,1,"io"]]),s=S1(t);
+  return forte({sobe:s,dobra:tr(t,[[0,1],[240,1],[540,0,"io"],[720,-.03],[930,1,"io"],[1120,1.04,"o"],[1280,1,"io"]]),bi:tr(t,[[0,1],[500,0],[900,.2],[1150,1.6,"o"],[1420,1]]),y:tr(t,[[0,0],[480,1],[740,4,"io"],[1040,-2.5,"o"],[1260,0,"io"]]),pe:[bate(t,1560,95)+bate(t,1940,95),bate(t,1750,95)+bate(t,2130,95)],r:1.2*(bate(t,1750,140)+bate(t,2130,140)-bate(t,1560,140)-bate(t,1940,140)),
+   or:(S1(t-90)-s)*12,f:tr(t,[[0,F.orgulho],[260,ver(F.foco,0,2)],[780,ver(F.foco,0,2)],[1020,F.forca],[1320,F.forca],[1520,F.orgulho]])})},
+ /* o degrau desce, ele agacha e salta; o degrau sobe, ele cai em cima e ergue o troféu */
+ podio:t=>{const M=u=>tr(u,[[0,0],[380,7,"io"],[1120,7],[1420,-6,"o"],[1640,0,"io"]]),ar=-48*sob(sg(t,620,1130));
+  return podio({d:tr(t,[[0,0],[380,36,"io"],[720,36],[980,0,"o"]]),ar:t<720?ar:ar*(1-.35*sg(t,720,1130)),sy:1-.11*bate(t,560,170)+.05*bate(t,800,160)-.1*bate(t,1190,120),m:M(t),or:(M(t-90)-M(t))*1.4,c:t<240?1-sg(t,0,240):sg(t,1180,2500),
+   f:tr(t,[[0,F.alegre],[260,ver(F.foco,0,2)],[640,ver(F.foco,0,-3)],[1130,ver(F.foco,0,-3)],[1320,R({...F.alegre,e:0,d:0,h:1})],[1850,R({...F.alegre,e:0,d:0,h:1})],[2050,F.alegre]])})},
  /* desce com controle, firma, empurra rápido, segura */
  forca:t=>barraC(t,u=>tr(u,[[0,0],[120,-.06],[720,1.02,"io"],[930,1.1,"o"],[1060,.82,"i"],[1260,-.14,"o"],[1560,0,"io"]]),tr(t,[[0,F.orgulho],[180,ver(F.foco,0,3)],[760,ver(F.foco,0,3)],[940,F.forca],[1300,F.forca],[1600,F.orgulho]])),
  /* pulos baixos, de quem sabe pular corda; a corda para na frente do tênis */
@@ -90,7 +124,9 @@ const MOV={
   return porq({x:-3*l-5*F1,pes:[[35-7*F1,100,0,-1],[75+2*F1,100,0]],r:-8*F1+tr(t,[[0,0],[420,3],[860,-3,"o"],[1480,-2],[1800,1],[2100,0]]),sy:1-.07*k,or:(L(t-90)-l)*14,f:tr(t,[[0,F.orgulho],[200,ver(F.foco,4,3)],[560,ver(F.foco,4,3)],[680,R({...F.foco,g:0,c:-1})],[960,ver(F.orgulho,0,0)],[1480,ver(F.orgulho,0,0)],[1600,ver(F.orgulho,4,2)],[1950,ver(F.orgulho,0,0)],[2060,R({...F.orgulho,e:0,h:1,se:[1,1,3]}),"o"],[2260,R({...F.orgulho,e:0,h:1,se:[1,1,3]})],[2400,F.orgulho]]),E:[-10+F1,60-3*l-6*F1],D:[X,Y-41],atras:`<ellipse cx="121" cy="100" rx="${f1(20-7*l)}" ry="${f1(3.500-1.200*l)}" fill="#000" opacity=".22"/>`,obj:kettle(X,Y),fx:z>.02?estrela(138,36,1.1*z)+estrela(128,22,.7*z):""})}
 };
 const POSE=Object.fromEntries(Object.entries(MOV).map(([k,f])=>[k,t=>f(t*DUR[k])]));
-const quadro=c=>`<svg viewBox="-36 -34 182 139" aria-hidden="true">${c}</svg>`;
+/* o corpo inteiro e o pódio pedem um quadro mais alto */
+const VISTA={massa:"-110 -20 220 200",podio:"-55 -60 220 200"};
+const quadro=(c,p)=>`<svg viewBox="${VISTA[p]||"-36 -34 182 139"}" aria-hidden="true">${c}</svg>`;
 const CORA='<path d="M294 99c-4-4-11-8-11-14a6 6 0 0 1 11-3.500 6 6 0 0 1 11 3.500c0 6-7 10-11 14z"/>';
 /* parado, o pote é o mesmo texto do quadro anterior */
 let poVez="",poFeito="";
@@ -173,14 +209,14 @@ function anima(){
  para();visto=chave;
  if(st==="obj"&&q.abre)return laco();
  if(st==="time")return roda(1800,t=>cena("#obcausa",causa(q.ong,t)),undefined,pediu);
- const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t)));if(p)roda(DUR[p],d,()=>vive(()=>d(1)),pediu)}
+ const p=OPC[q[st]],d=t=>cena(escolhido,quadro(POSE[p](t),p));if(p)roda(DUR[p],d,()=>vive(()=>d(1)),pediu)}
 /* resposta do cadastro -> movimento */
-const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"};
+const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",massa:"massa",competir:"podio",nunca:"nunca",volta:"volta",ini:"menos",exp:"mais"};
 /* sem ONG escolhida, o porquinho olha para o pote */
 const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
 /* fora do cadastro. calmo: pronto para treinar; feliz: mãos para cima; espia: olha para cima, com as mãos na beira da tela */
 const JEITO={calmo:{f:F.orgulho,E:[-9,63],D:[119,63]},feliz:{f:{...F.alegre,e:0,d:0,h:1},r:-3,E:[-12,24],D:[121,20],pes:[[32,100,0,-1],[79,97,-16]]},espia:{f:{...ver(F.calmo,0,-5),se:[-2,0,3],sd:[-2,0,3]},E:[20,82],D:[90,82]}};
-return{anima,toque,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1)),jeito:v=>porq({...JEITO[v],vivo:true})};
+return{anima,toque,abertura,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:v=>porq({...JEITO[v],vivo:true})};
 })();
 /* o porquinho das outras telas. As moedinhas saltam do alto da cabeça quando a pessoa toca nele, no Início */
 const porco=(x,y,e,jeito="calmo")=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--pote)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito)}</g>`;

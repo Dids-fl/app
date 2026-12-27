@@ -565,7 +565,7 @@ function pratoDescricaoForm(voz) {
     <div class="acbot mt2"><button class="btn" data-a="pratoSalvarDescricao">Registrar comida</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
 /* a meta de calorias já nasce pronta para quem informou altura e peso no cadastro */
-const CAL_OBJ_DE = { forca: "ganhar", gordura: "perder" };
+const CAL_OBJ_DE = { forca: "ganhar", massa: "ganhar", gordura: "perder" };
 const calDoCorpo = (c, obj) => c?.altura && c.peso ? { dias: {}, perfil: { peso: c.peso, altura: c.altura, idade: anosDe(c.nasc), nasc: c.nasc, sexo: c.sexo, obj: CAL_OBJ_DE[obj] || "manter" } } : null;
 function calMetaForm() {
   return `${calMetaCampos((S.cal && S.cal.perfil) || { ...S.corpo, obj: CAL_OBJ_DE[S.obj] })}

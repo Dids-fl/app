@@ -259,11 +259,11 @@ function voltarPassoQ(passo) {
   desenhar(true);
 }
 const OPS = {
-  obj: ["Qual seu objetivo?", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"]]],
+  obj: ["Qual seu objetivo?", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"], ["massa", "Ganhar massa muscular"], ["competir", "Treinar para competição"]]],
   exp: ["Qual seu ponto de partida?", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
 /* metas sugeridas pelo objetivo e pela experiência, até a pessoa mexer nelas */
-const metasPadrao = (obj, exp) => { const m = { forca: [3, 0], gordura: [2, 2], saude: [2, 1], correr: [1, 2] }[obj] || [2, 1];
+const metasPadrao = (obj, exp) => { const m = { forca: [3, 0], gordura: [2, 2], saude: [2, 1], correr: [1, 2], massa: [4, 0], competir: [3, 2] }[obj] || [2, 1];
   return iniciante(exp) ? { g: Math.min(m[0], 2), r: Math.min(m[1], obj === "correr" ? 2 : 1) } : { g: m[0], r: m[1] }; };
 /* no Básico, os treinos prontos são os de iniciante */
 const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m"]);
@@ -272,7 +272,7 @@ function recomenda(q) {
   const nov = q.exp === "nunca" || q.exp === "volta", bas = (q.plano || S.troca?.plano || S.plano) === "basico";
   const g = !q.g ? null : bas ? "Corpo todo A/B" : q.g <= 2 ? (nov ? "Corpo todo A/B" : "Superior/Inferior") : q.g === 3 ? (nov ? "Corpo todo A/B" : "A·B·C") : q.g === 4 ? "Superior/Inferior" : "Push·Pull·Legs";
   const r = !q.r ? null : bas || nov || q.obj !== "correr" ? "Do zero aos 5 km" : "Rumo aos 10 km";
-  const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${q.obj ? ` e quer ${{ forca: "ganhar força e massa", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor" }[q.obj]}` : ""}`;
+  const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${q.obj ? ` e quer ${{ forca: "ficar mais forte", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor", massa: "ganhar massa muscular", competir: "treinar para competição" }[q.obj]}` : ""}`;
   return { g, r, pq };
 }
 /* e-mail na frente, telefone logo abaixo, Google e Apple lado a lado */

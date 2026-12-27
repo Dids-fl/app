@@ -1048,6 +1048,17 @@ test("Personas · cancelar no teste não fala de saldo e o Impacto diz quanto o 
   a.clicar("ir", { v: "impacto" });
   assert.match(texto(a), /Depois do teste, cada treino da meta separa cerca de <b class="din">R\$ \d+,\d\d<\/b>/);
 });
+test("Cadastro · ganhar massa e treinar para competição entram no objetivo, com metas, calorias e porquinho próprios", () => {
+  const a = novo();
+  a.rodar(`S.q = Object.assign(novoQ("ob"), { abre: 0 }); desenhar(true)`);
+  assert.match(texto(a), /data-v="massa"[^]*Ganhar massa muscular/); assert.match(texto(a), /data-v="competir"[^]*Treinar para competição/);
+  a.clicar("qOp", { v: "massa" }); igual(a, "S.q.obj + S.q.g + S.q.r", "massa" + a.rodar("Object.values(metasPadrao('massa', S.q.exp)).join('')"));
+  igual(a, "Object.values(metasPadrao('massa', 'exp')).join()", "4,0"); igual(a, "Object.values(metasPadrao('competir', 'exp')).join()", "3,2"); igual(a, "Object.values(metasPadrao('massa', 'nunca')).join()", "2,0");
+  igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'massa').perfil.obj", "ganhar");
+  igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'competir').perfil.obj", "manter");
+  assert.equal(a.rodar("new Set(['forca','gordura','saude','correr','massa','competir'].map(v => PORQ.pose(v))).size"), 6);
+  assert.doesNotMatch(a.rodar("PORQ.pose('massa') + PORQ.pose('competir')"), /NaN|undefined/);
+});
 /* conta que acabou de sair do cadastro */
 const recemChegada = q => {
   const a = novo();

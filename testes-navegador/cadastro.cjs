@@ -40,7 +40,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     "Qual seu objetivo?": async () => {
       // cada toque numa opção toca a animação dela: ao trocar, ao tocar de novo na marcada e com reduzir movimento ligado
       const mexe = async (tx, quando) => { await toca(tx); assert.ok(await p.evaluate(() => new Promise(ok => { const vistos = new Set(), t0 = performance.now(); (function q() { vistos.add(document.querySelector(".obc[aria-checked=true] .fig").innerHTML); if (vistos.size >= 6 || performance.now() - t0 > 4000) ok(vistos.size >= 6); else requestAnimationFrame(q); })(); })), `${nome}: ${tx} não se mexeu ${quando}`); };
-      for (const tx of ["Perder gordura", "Ter mais disposição", "Correr melhor", "Ficar mais forte"]) await mexe(tx, "ao ser escolhido");
+      for (const tx of ["Perder gordura", "Ter mais disposição", "Correr melhor", "Ganhar massa muscular", "Treinar para competição", "Ficar mais forte"]) await mexe(tx, "ao ser escolhido");
       await mexe("Ficar mais forte", "no segundo toque"); await p.emulateMedia({ reducedMotion: "reduce" });
       await mexe("Correr melhor", "com reduzir movimento"); await mexe("Ficar mais forte", "com reduzir movimento"); await p.emulateMedia({ reducedMotion: null }); },
     "Sobre você": async () => { await p.fill("#qnome", "Ana");
