@@ -27,7 +27,11 @@ const V = {
     if (S.prox.g && !metasAtuais().g) futuras.unshift("Academia");
     if (S.prox.r && !metasAtuais().r) futuras.unshift("Corrida / caminhada");
     const avisoMetas = !S.wk && !S.run && futuras.length ? `<p class="s p2 mt">No planejamento de ${MES_P}: ${futuras.join(", ")}.</p>` : "";
-    return `${avisoMetas}${S.wk || S.run || ops.length < 2 ? "" : `<div class="abas grade" role="group" aria-label="Atividade">${ops.map(([v, l, d]) => `<button data-a="sub" data-k="treino" data-v="${v}" aria-pressed="${k === v}">${d}<span>${l}</span></button>`).join("")}</div>`}${FICHAS[k] ? academia(k) : corrida()}`;
+    const conteudo = FICHAS[k] ? academia(k) : corrida();
+    if (S.wk || S.run) return conteudo;
+    /* duas atividades cabem numa linha, com o nome ao lado do ícone; com mais, o nome vai embaixo e a grade quebra */
+    const escolha = ops.length < 2 ? "" : `<div class="${ops.length === 2 ? "tsel" : "abas grade"}" role="group" aria-label="Atividade">${ops.map(([v, l, d]) => `<button data-a="sub" data-k="treino" data-v="${v}" aria-pressed="${k === v}">${d}<span>${l}</span></button>`).join("")}</div>`;
+    return `<div class="tah"><h1 tabindex="-1">Treino</h1></div>${escolha}${avisoMetas}${conteudo}`;
   },
   progresso() {
     if (!["semana", "evol", "hist"].includes(S.sub.progresso)) S.sub.progresso = S.sub.progresso === "liga" ? "semana" : "evol";
@@ -46,7 +50,6 @@ const V = {
   explorar() { return LIVRES[S.expK] ? livreTela(ativDe(S.expK)) : explorarTela(); },
   treinei() { return treineiTela(); },
   avulso() { return avulsoTela(); },
-  novo() { return LIVRES[S.novoK] ? livreTela(ativDe(S.novoK)) : novoTela(); },
   semana() { return semanaTela(); },
   planos() { const origem = planosOrigem(); return `<div class="qtopo"><button data-a="ir" data-v="${origem}" aria-label="Voltar ao ${origem}">${I.voltar}</button><h1 tabindex="-1">Planos</h1></div>${planosHtml("perfil")}`; }
 };

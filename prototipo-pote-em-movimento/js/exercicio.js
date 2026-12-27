@@ -65,7 +65,7 @@ function aplicaPrograma(nome) {
   trGarante(); const [pk, lista] = p, novos = [];
   lista.forEach(([n, l], i) => {
     if (trsDe(pk).some(t => t.nome === n)) return;
-    S.treinos.push({ id: `prog-${pk}-${Date.now()}-${i}`, pk, nome: n, de: DATA_CENARIO.slice(0, 5), l: progItens(pk, l), orig: "prog:" + nome });
+    S.treinos.push({ id: `prog-${pk}-${Date.now()}-${i}`, pk, nome: n, de: DATA_CENARIO.slice(0, 5), l: recNaAcademia(pk, progItens(pk, l)).map(it => itNormK(pk, it)), orig: "prog:" + nome });
     novos.push(n);
   });
   return novos;
@@ -113,7 +113,6 @@ const acTopo = n => `<div class="qtopo"><button data-a="acBack" aria-label="${T.
 const mini = (k, b, alt) => b ? `<img class="acmini" src="${blobURL(k, b)}" alt="${alt}">` : "";
 function acadLista() {
   const q = normTxt((T.ac && T.ac.q) || ""), L = ACAD.list.filter(x => !q || normTxt(x.nome + " " + eqNome(x.idEquipamento)).includes(q));
-  if (!ACAD.list.length) return `<div class="vazio"><span aria-hidden="true">${I.treino}</span><h2>Sua academia ainda está vazia</h2><p class="s p2 mt">Fotografe uma máquina e o app sugere qual é e que exercícios dá para fazer nela.</p></div>`;
   if (!L.length) return `<p class="p2 mt">Nada com esse nome no inventário.</p>`;
   return `<div class="acgrid">${L.map(x => `<button class="acitem" data-a="acItem" data-v="${x.id}"><span class="ph">${x.thumb ? `<img src="${blobURL(x.id + ":t", x.thumb)}" alt="">` : I.treino}</span><b>${esc(x.nome)}</b><span class="ct">${(n => `${n} ${n === 1 ? "exercício" : "exercícios"}`)((x.exercicios || []).length)}</span></button>`).join("")}</div>`;
 }

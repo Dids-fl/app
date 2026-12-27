@@ -86,7 +86,7 @@ if (window.visualViewport?.addEventListener) {
 document.addEventListener("touchstart", () => {}, { passive: true });
 escuroSis.addEventListener("change", () => { tema(); corStatus(); });
 const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
-const abaDe = k => S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "novo"));
+const abaDe = k => S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar"));
 const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 /* No app do Expo com a barra de abas nativa, cada aba é uma cópia da página. Só a aba visível grava;
    ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */

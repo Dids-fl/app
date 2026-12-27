@@ -147,8 +147,8 @@ const ler = () => {
     migraQ(o); migraCiclo(o);
     if (r && !o.paleta2 && o.tema === "sistema") o.tema = "escuro";
     S = Object.assign(zero(), o, { paleta2: true });
-    /* quem fechou o app no Explorar, em Novo treino ou no editor destas atividades volta na tela simples */
-    if (/^(corrida|caminhada|bike)$/.test({ pers: S.persK, explorar: S.expK, novo: S.novoK }[S.tela])) { S.tela = "treino"; S.edNovo = false; }
+    /* quem fechou o app no Explorar ou no editor destas atividades volta na tela simples; Novo treino virou uma folha da aba Treino */
+    if (S.tela === "novo" || /^(corrida|caminhada|bike)$/.test({ pers: S.persK, explorar: S.expK }[S.tela])) { S.tela = "treino"; S.edNovo = false; }
     if (!(qTot(S.prox || {}) >= META_MINIMA)) {
       const atuais = { ...metasAtuais(), x: { ...S.mods } };
       S.prox = qTot(atuais) >= META_MINIMA ? atuais : zero().prox;

@@ -262,7 +262,8 @@ function relance() {
     ${u ? c("irHist", "", anelCheio(1), ativIco(TIPO_K(u.tipo)), qd, "último treino", `Último treino: ${esc(u.nome)}, ${qd.toLowerCase()}. Abrir o histórico`) : c("irHist", "", anelCheio(0), I.treino, "0", "treinos", "Abrir o histórico")}</div>`;
 }
 /* tela vazia: desenho, uma frase e um próximo passo */
-const vazioHtml = (t, tx, bt = "") => `<div class="vaz"><svg viewBox="-24 -6 158 114" aria-hidden="true">${porco(0, 0, 1, "feliz")}</svg><h2>${t}</h2><p>${tx}</p>${bt}</div>`;
+const vazioSvg = () => `<svg viewBox="-24 -6 158 114" aria-hidden="true">${porco(0, 0, 1, "feliz")}</svg>`;
+const vazioHtml = (t, tx, bt = "") => `<div class="vaz">${vazioSvg()}<h2>${t}</h2><p>${tx}</p>${bt}</div>`;
 const BT_TREINAR = '<button class="btn" data-a="ir" data-v="treino">Escolher um treino</button>';
 /* conta nova: ainda não há treino, então o Início convida a escolher o primeiro */
 const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.some(t => !t.aluno) && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };
@@ -385,11 +386,11 @@ const toastDesf = (t, volta, escopo = null, duracao = 6000) => { const el = $("#
 function acad() {
   const A = T.ac || (T.ac = { st: "lista" }), st = A.st;
   if (st === "carregando") return `<h1 tabindex="-1">Minha academia</h1><p class="sr" role="status">Carregando seu cadastro…</p><div aria-hidden="true"><div class="esq c"></div><div class="esq c"></div><div class="esq c"></div></div>`;
-  if (st === "lista") return `${acTopo(0)}<h1 tabindex="-1">Minha academia</h1><p class="p2 mt">${ACAD.list.length ? `${ACAD.list.length} ${ACAD.list.length === 1 ? "equipamento cadastrado" : "equipamentos cadastrados"}. As fotos e o inventário ficam só neste aparelho.` : "Cadastre as máquinas da sua academia. As fotos e o inventário ficam só neste aparelho."}</p>
+  if (st === "lista") return `${acTopo(0)}<h1 tabindex="-1">Minha academia</h1><p class="p2 mt">Conte aqui os aparelhos e exercícios que você viu na sua academia. Assim o app recomenda exercícios feitos para você.</p>
     ${ACAD.mem ? `<p class="erro">Este navegador não guarda o inventário: ele some ao fechar o app.</p>` : ""}
-    <button class="btn mt2" data-a="acAdd">Adicionar pela foto</button><button class="btn b2 mt" data-a="acManual">Cadastrar pelo nome</button>
-    ${ACAD.list.length ? `<label class="rot" for="acq">Buscar no inventário</label><input id="acq" class="campo" data-f="acq" value="${esc(A.q || "")}" autocomplete="off">` : ""}
-    <div id="aclist">${acadLista()}</div>`;
+    <div class="acops">${acOpcoes()}<button class="lk" data-a="acManual">Cadastrar pelo nome</button></div>
+    ${ACAD.list.length ? `<h2 class="mt2">Suas máquinas (${ACAD.list.length})</h2><label class="rot" for="acq">Buscar</label><input id="acq" class="campo" data-f="acq" value="${esc(A.q || "")}" autocomplete="off">
+    <div id="aclist">${acadLista()}</div>` : ""}<p class="s p2 mt2">As fotos ficam só neste aparelho.</p>`;
   if (st === "foto") return `${acTopo(1)}<h1 tabindex="-1">Foto da máquina</h1><p class="p2 mt">Fotografe o aparelho vazio, inteiro no quadro e sem pessoas ao fundo. Dê um passo para trás se precisar.</p>
     ${A.foto ? `<img class="acprev" src="${blobURL("ac:foto", A.foto)}" alt="Prévia da foto"><button class="btn" data-a="acNext">Continuar</button>${fileBtn("acfoto", "Refazer foto", "btn b2 mt")}`
       : `${fileBtn("acfoto", "Adicionar foto ou imagem", "btn mt2")}<p class="s p2 mt" style="text-align:center">No celular, abre a câmera. No computador, escolha um arquivo.</p>`}`;

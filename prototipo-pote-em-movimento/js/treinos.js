@@ -1,13 +1,10 @@
-/* ---------- Minha academia em destaque: os últimos aparelhos com foto, nome e 2 exercícios recomendados ---------- */
-function acDestaque() {
-  const L = ACAD.list.slice().sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)), n = L.length;
-  const recs = x => (x.exercicios || []).filter(id => EX[id]).slice(0, 2).map(exName).join(" · ") || "Sem exercícios ainda";
-  const it = x => `<button class="acd" data-a="acVer" data-v="${x.id}" aria-label="${esc(x.nome)}. Exercícios: ${esc(recs(x))}"><span class="ph">${x.thumb ? `<img src="${blobURL(x.id + ":t", x.thumb)}" alt="">` : I.treino}</span><span><b>${esc(x.nome)}</b><small>${esc(recs(x))}</small></span></button>`;
-  return `<section class="card acdest mt2" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia</h2>${n ? `<button class="lk" data-a="acOpen">Ver ${n > 3 ? `todos (${n})` : "inventário"}</button>` : ""}</div>
-    <p class="s p2 acdesc">Conte aqui os aparelhos e exercícios que você viu na sua academia. Assim o app recomenda exercícios feitos para você.</p>
-    ${n ? `<div class="acdl">${L.slice(0, 3).map(it).join("")}</div>` : ""}
-    <div class="acbot mt2"><button class="btn b2 ic" data-a="acFoto">${I.camera}Fotografar máquina</button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>${qualVozOk() ? `<button class="btn b2 ic" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : ""}</div></section>`;
-}
+/* ---------- Minha academia: na aba Treino, só a linha que abre; as fotos e as descrições ficam lá dentro ---------- */
+const linhaAbre = (acao, ico, t, leg = "") => `<div class="tlinha"><button class="mrow" ${acao}>${ico}<span>${t}</span>${I.seta}</button>${leg ? `<p class="p2">${leg}</p>` : ""}</div>`;
+const acLinha = () => linhaAbre('data-a="acOpen"', I.predio, "Minha academia", "Diga quais máquinas tem na sua academia para fazermos treinos direcionados para você");
+/* botões de escolha, um embaixo do outro: [atributos, ícone, texto] */
+const opcoes = l => `<div class="mop">${l.map(([at, ico, t]) => `<button ${at}>${ico}<span>${t}</span></button>`).join("")}</div>`;
+const acOpcoes = () => opcoes([['data-a="acAdd"', I.camera, "Fotografar máquina"], ['data-a="qualAbre" data-v="ex"', I.teclado, "Descrever um exercício em texto"]]
+  .concat(qualVozOk() ? [['data-a="qualAbre" data-v="ex" data-voz="1"', I.mic, "Descrever um exercício em áudio"]] : []));
 /* ---------- "Qual é?": a pessoa descreve um exercício ou aparelho (texto ou voz) e o app mostra os 5 mais prováveis.
    Tudo no aparelho: as palavras viram marcas (músculo, equipamento, movimento) e cada item da base soma pontos pelas marcas que tem ---------- */
 const QPARA = new Set("a o as os um uma uns umas de da do das dos e em no na nos nas num numa com sem para pra pro pros que se eu ele ela isso esse essa este esta tipo ao aos por pelo pela vi vejo faz fazendo fica ficar coisa cara pessoa onde tem era foi ser ta esta estava assim mais bem bom meio la ali aqui muito pouco ate".split(" "));
@@ -383,38 +380,44 @@ function tdHtml() {
     <button class="btn mt2" data-a="tdSalva">Salvar</button><button class="btn b2 mt" data-a="${T.tdNovo ? "tdDepois" : "fechar"}">${T.tdNovo ? "Depois" : "Cancelar"}</button>`;
 }
 const tdAbre = () => abrir(T.tdNovo ? "Em quais dias você faz este treino?" : "Dias e alarme", tdHtml());
-/* um cartão por treino: começar com um toque; editar, renomear, duplicar e remover no ⋮ */
-const trCard = (t, hoje, prim) => { const nm = esc(t.nome);
-  return `<section class="ts${hoje ? " hj2" : ""}" aria-label="${nm}${hoje ? ", treino de hoje" : ""}"><div class="tsh"><h2>${nm}</h2>${hoje ? `<span class="mrc salvo">${I.calendario}Hoje</span>` : ""}
-      <button class="ib" data-a="tMenu" data-v="${t.id}" aria-expanded="${T.tm === t.id}" aria-label="Opções de ${nm}">${I.pontos}</button></div>
-    ${T.tm === t.id ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}">
+/* o que dá para fazer com um treino: no ⋮ do treino em destaque e na folha dos outros */
+const tMenuHtml = t => `<div class="rmenu" role="group" aria-label="Opções de ${esc(t.nome)}">
       <button data-a="persOpen" data-v="${t.id}">${I.editar}Editar</button>
       <button data-a="tDias" data-v="${t.id}">${I.calendario}Dias e alarme</button>
       <button data-a="tRenomear" data-v="${t.id}">${I.nota}Renomear</button>
       <button data-a="tDup" data-v="${t.id}">${I.mais}Duplicar</button>
       <button data-a="tEnvia" data-v="${t.id}">${I.enviar}Enviar por link</button>
-      <button class="er" data-a="tDel" data-v="${t.id}">${I.tirar}Remover</button></div>` : ""}
-    <p class="s p2 mt">${tResumo(t.pk, t.l)}</p>
-    <p class="s mt tnm">${esc(tNomes(t.pk, t.l))}</p>
-    ${(dd => `<button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias de ${nm}: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}${alTreino(t)}. Escolher dias e alarme">${I.calendario}<span>${diasTx(dd)}${alTreino(t)}</span></button>`)(trDias(t))}
-    <button class="btn ${hoje || prim ? "" : "b2"} mt" data-a="tComeca" data-v="${t.id}" aria-label="Iniciar treino: ${nm}">Iniciar treino</button></section>`; };
+      <button class="er" data-a="tDel" data-v="${t.id}">${I.tirar}Remover</button></div>`;
+/* "Quarta-feira", "Seg, Qui" ou "Sem dia marcado", com o alarme se houver */
+const tQuando = t => { const d = trDias(t); return `${d.length === 1 ? capD(d[0]) : d.length ? diasTx(d) : "Sem dia marcado"}${alTreino(t)}`; };
+const tCurto = t => tResumo(t.pk, t.l).replace("cerca de ", "");
+/* o treino em destaque: o de hoje ou, sem treino hoje, o próximo da semana. É o único botão verde da tela */
+const trDestaque = (t, hoje) => { const nm = esc(t.nome);
+  return `<section class="tdest" aria-label="${nm}${hoje ? ", treino de hoje" : ""}"><div class="tdl"><b${hoje ? ' class="hoje"' : ""}>${hoje ? "Hoje" : tQuando(t)}</b><button class="ib" data-a="tMenu" data-v="${t.id}" aria-expanded="${T.tm === t.id}" aria-label="Opções de ${nm}">${I.pontos}</button></div>
+    ${T.tm === t.id ? tMenuHtml(t) : ""}<h2>${nm}</h2><p class="p2">${tCurto(t)}</p>
+    <button class="btn" data-a="tComeca" data-v="${t.id}" aria-label="Iniciar treino: ${nm}">Iniciar treino</button></section>`; };
+const trLinha = t => { const nm = esc(t.nome), q = tQuando(t);
+  return `<li><button class="slin tlin" data-a="tVer" data-v="${t.id}" aria-label="${nm}, ${q}. Ver treino">${ativIco(ativDe(t.pk))}<span><span class="nm">${nm}</span><span class="s p2">${q}</span></span>${I.seta}</button></li>`; };
+/* folha de um treino da lista: o que tem nele, iniciar e as opções */
+const tVerHtml = t => `<p class="p2">${tQuando(t)} · ${tCurto(t)}</p>
+    <ol class="tvl">${(FICHAS[t.pk] ? exsDaLista(t.pk, t.l) : t.l).map(x => `<li>${esc(x.nome)}</li>`).join("")}</ol>
+    <button class="btn" data-a="tComeca" data-v="${t.id}">Iniciar treino</button>${tMenuHtml(t)}`;
 function treinosAba(k) {
   const gym = !!FICHAS[k], pk = k === "corrida" ? S.tipoRun : k, ts = trsDe(pk), da = descansoAviso();
   const hj = semPlano()[HOJE_D].includes(k) && pendenteHoje(k) ? trDoDia(k, HOJE_D) : null, hid = hj && hj.pk === pk ? hj.id : null;
-  const ord = hid ? ts.filter(t => t.id === hid).concat(ts.filter(t => t.id !== hid)) : ts;
-  const aviso = gym ? (k === "academia" ? runFeita() : da) : (k === "corrida" ? gymHoje() : da);
-  return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1></div>
-    ${temDistanciaSimulada(k) ? `<p class="s p2">${medicaoTx()}</p>` : ""}
-    ${!vale(k) && !feitoHoje(k) ? foraHtml(k) || `<p class="p2">${FORA_TX}</p>` : gym ? (feitoHoje(k) ? `<p class="p2">${EXTRA_TX}</p>` : "") : `<p class="p2">${!cFeita(k) ? `Conta a partir de ${cMinTodos(k).replace(" ", "&nbsp;")}` : EXTRA_TX}</p>`}
-    ${aviso ? `<div class="mt">${da}</div>` : ""}
-    ${k !== "corrida" ? "" : `<div class="esc" role="radiogroup" aria-label="Tipo de atividade" style="margin-top:var(--e3)">${[["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => `<button ${attrsRadio(S.tipoRun === v)} aria-pressed="${S.tipoRun === v}" data-a="tipoRun" data-v="${v}">${l}</button>`).join("")}</div>`}
-    ${ord.length ? `<h2 class="sech">Meus treinos (${ts.length})</h2>${trCard(ord[0], ord[0].id === hid, !hid)}` : ""}
-    ${k === "academia" ? acDestaque() : ""}
-    ${ts.length ? `<div class="tacoes"><button class="btn b2" data-a="tNovo" data-v="${pk}">${I.mais}Novo treino</button><button class="btn b2" data-a="expOpen" data-v="${pk}">${I.lupa}Explorar</button></div>` : ""}
-    ${k === "academia" ? "" : qualVozOk() ? `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>`}
-    ${k === "funcional" ? `<button class="btn b2 mt" data-a="aulaIni">${I.relogio}Fazer uma aula guiada por tempo</button><p class="s p2 mt">Para aula coletiva: conta a partir de ${AULA_MIN / 60} min, sem registrar séries.</p>` : ""}
-    ${ord.length > 1 ? `<h2 class="sech">Outros treinos (${ord.length - 1})</h2>${ord.slice(1).map(t => trCard(t, false, !hid)).join("")}` : ord.length ? "" : `<h2 class="sech">Meus treinos (0)</h2>${vazioHtml("Nenhum treino ainda", "Escolha um pronto ou monte o seu.")}${novoOpcoes(pk, "treino")}`}
-    ${alunosTreinos(pk)}`;
+  /* sem treino hoje, o destaque é o do próximo dia combinado */
+  const prox = [1, 2, 3, 4, 5, 6, 7].map(i => (HOJE_D + i) % 7).filter(d => semPlano()[d].includes(k)).map(d => trDoDia(k, d)?.id).find(id => ts.some(t => t.id === id));
+  const um = ts.find(t => t.id === hid) || ts.find(t => t.id === prox) || ts[0], outros = ts.filter(t => t !== um);
+  const aviso = gym ? (k === "academia" ? runFeita() : da) : (k === "corrida" ? gymHoje() : da), feito = gym ? feitoHoje(k) : vale(k) && cFeita(k);
+  return `<div class="tblocos">${temDistanciaSimulada(k) && calFixo() ? `<p class="s p2">${medicaoTx()}</p>` : ""}
+    ${aviso ? da : ""}
+    ${um ? `${feito ? '<p class="p2">Já contou hoje. Outro treino entra como sessão extra.</p>' : ""}${trDestaque(um, um.id === hid)}
+      <div class="touts"><div class="tcab"><h2>${outros.length ? "Outros treinos" : "Seus treinos"}</h2><button data-a="tNovo" data-v="${pk}" aria-label="Novo treino">${I.mais}Novo</button></div>
+      ${outros.length ? `<ul class="slista">${outros.map(trLinha).join("")}</ul>` : ""}</div>`
+      : `<section class="tprim" aria-labelledby="tprim-t">${vazioSvg()}<h2 id="tprim-t">Escolha seu primeiro treino</h2>${novoOpcoes(pk, nProprios() > 0 || semAcesso())}</section>`}
+    ${k === "funcional" ? linhaAbre('data-a="aulaIni"', I.relogio, "Aula guiada por tempo", `Conta a partir de ${AULA_MIN / 60} min, sem registrar séries`) : ""}
+    ${k === "academia" ? acLinha() : linhaAbre(`data-a="qualAbre" data-v="ex"${qualVozOk() ? ' data-voz="1"' : ""}`, qualVozOk() ? I.mic : I.teclado, "Descrever um exercício")}
+    ${alunosTreinos(pk)}</div>`;
 }
 /* corrida, caminhada e bicicleta: escolher o tipo, iniciar e rever as últimas */
 const livreHist = k => historico().filter(h => TIPO_K(h.tipo) === k).slice(0, 3);
@@ -429,10 +432,9 @@ function livreTela(k) {
   const pk = k === "corrida" ? S.tipoRun : k, modo = T.bikeModo || "rua", ult = livreHist(k), aqui = ondeEstou();
   const ops = k === "corrida" ? [["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => [v, l, "tipoRun", S.tipoRun === v]) : MODOS_C.bike.map(([v, l]) => [v, l, "bikeModo", modo === v]);
   const gps = k === "corrida" || modo === "rua", C = k === "bike" && !gps ? { tempo: true, min: 1200 } : CARDIO[k];
-  return `<div class="tah"><h1 tabindex="-1">${ativNome(k)}</h1></div>
-    <div class="esc" role="radiogroup" aria-label="${k === "corrida" ? "Tipo de atividade" : "Onde você pedala"}" style="margin-top:var(--e3)">${ops.map(([v, l, a, on]) => `<button ${attrsRadio(on)} aria-pressed="${on}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>
+  return `<div class="esc" role="radiogroup" aria-label="${k === "corrida" ? "Tipo de atividade" : "Onde você pedala"}" style="margin-top:var(--e3)">${ops.map(([v, l, a, on]) => `<button ${attrsRadio(on)} aria-pressed="${on}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>
     ${gps && aqui ? mapaHtml("aqui", [[aqui]]) : ""}
-    <button class="btn livre-ini mt" data-a="livreIni" data-v="${pk}" aria-label="Iniciar ${pk === "bike" ? "pedal" : pk}">${I.play}Iniciar</button>
+    <button class="btn livre-ini mt2" data-a="livreIni" data-v="${pk}" aria-label="Iniciar ${pk === "bike" ? "pedal" : pk}">${I.play}Iniciar</button>
     ${foraHtml(k) || `<p class="s p2 mt">${!vale(k) && !feitoHoje(k) ? FORA_TX : cFeita(k) ? EXTRA_TX : `Conta a partir de ${cMinTx(k, C).replace(" ", "&nbsp;")}.`}</p>`}
     ${gps && calFixo() ? `<p class="s p2">${medicaoTx()}</p>` : ""}
     ${(a => a ? `<div class="mt">${a}</div>` : "")(descansoAviso())}
@@ -450,21 +452,10 @@ function ondeEstou() {
   }
   return ondeP;
 }
-/* novo treino: primeiro a escolha entre um recomendado e criar do zero */
-function novoTela() {
-  const pk = S.novoK;
-  return `<div class="qtopo"><button data-a="novoVolta" aria-label="Voltar aos seus treinos">${I.voltar}</button></div>
-    <h1 tabindex="-1">Novo treino</h1><p class="p2">${persNome(pk)}</p>
-    ${novoOpcoes(pk)}`;
-}
-/* as duas saídas para ter um treino: um recomendado ou criar do zero */
-function novoOpcoes(pk, de = "novo") {
-  const n = expOps(pk).length;
-  return `<div class="nops">
-      <button class="nop" data-a="expOpen" data-v="${pk}" data-de="${de}" aria-label="Treinos recomendados, ${n} opções. Escolha um pronto e ajuste depois."><span class="nic">${I.estrela}</span><span class="ntx"><b>Treinos recomendados</b><small>Escolha um pronto e ajuste depois</small></span><b class="bdg2" aria-hidden="true">${n}</b></button>
-      <button class="nop" data-a="tNovoZero" data-v="${pk}" aria-label="Criar do zero. Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}."><span class="nic">${I.editar}</span><span class="ntx"><b>Criar do zero</b><small>Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}</small></span>${I.seta}</button>
-      ${opcaoPersonal("linkCola", I.link, "Receber por link", "Abra um treino que enviaram para você")}</div>
-    ${temPro() ? "" : semAcesso() ? `<p class="s p2 mt">Criar treinos faz parte dos planos. Os que você já tem continuam aqui. <button class="lk" data-a="reativar">Reativar</button></p>` : `<p class="s p2 mt">Plano Básico: ${nProprios()} de ${LIMITE_FICHAS_BASICAS} treinos seus${limiteDeFichas() ? ". Para criar outro, remova um ou mude de plano." : "."} <button class="lk" data-a="planos">Ver planos</button></p>`}`;
+/* as três saídas para ter um treino: na aba vazia e na folha Novo treino */
+function novoOpcoes(pk, limite = true) {
+  return `${opcoes([[`data-a="expOpen" data-v="${pk}" data-de="treino"`, I.estrela, "Ver treinos recomendados"], [`data-a="tNovoZero" data-v="${pk}"`, I.editar, "Criar do zero"], ['data-a="linkCola"', I.link, "Receber treino por link"]])}
+    ${!limite || temPro() ? "" : semAcesso() ? `<p class="s p2 mt">Criar treinos faz parte dos planos. Os que você já tem continuam aqui. <button class="lk" data-a="reativar">Reativar</button></p>` : `<p class="s p2 mt">Plano Básico: ${nProprios()} de ${LIMITE_FICHAS_BASICAS} treinos seus${limiteDeFichas() ? ". Para criar outro, remova um ou mude de plano." : "."} <button class="lk" data-a="planos">Ver planos</button></p>`}`;
 }
 /* Treinei essa atividade: escolher o treino feito entre os seus, os recomendados ou um avulso.
    Nada aqui entra nos seus treinos: só fica anotado como o treino feito hoje */
@@ -511,15 +502,45 @@ function avulsoTela() {
     <p class="erro mt" id="avErr" role="alert">${T.avErr || ""}</p>
     <button class="btn mt" data-a="avOk">Registrar treino</button>`;
 }
+/* ---------- recomendados com as máquinas da Minha academia ----------
+   Só quem cadastrou alguma máquina vê diferença. Barra, halteres e peso do corpo toda academia tem: a troca só acontece
+   no que pede uma máquina, polia ou Smith que a pessoa não cadastrou */
+const exBase = id => EX[FICHA_BASE[id] || id];
+const PEDE_MAQUINA = new Set(["mq", "cb", "sm"]), LIVRE_EQ = new Set(["ba", "ez", "ha", "an", "pc"]);
+const REC_FORA = /muscle|kipping|burpee|salto|jump|explos|arqueiro|unilateral|pistol|nuca/;
+const recTemMaquina = (id, minha) => { const b = exBase(id); return !b || !PEDE_MAQUINA.has(b.equip) || minha.has(exCanon(b.id)); };
+/* troca pelo mesmo músculo: primeiro o que as máquinas da pessoa fazem, depois peso livre; de iniciante antes */
+function recTroca(id, minha, usados) {
+  const x = exBase(id); if (!x) return null;
+  const c = BASE.lista.filter(b => TIPOS_DE.academia.includes(b.tipo) && b.grupo === x.grupo && !usados.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)) && (minha.has(exCanon(b.id)) || LIVRE_EQ.has(b.equip)));
+  const nota = b => (minha.has(exCanon(b.id)) ? 4 : 0) + (b.nivel === "Iniciante" ? 2 : 0) + (b.registro === "carga" ? 1 : 0);
+  const b = c.reduce((m, q) => !m || nota(q) > nota(m) ? q : m, null);
+  return b && exCanon(b.id);
+}
+function recNaAcademia(pk, l) {
+  const minha = pk === "academia" ? exsMinhaAcad() : null; if (!minha?.size || l.every(it => recTemMaquina(it.id, minha))) return l;
+  const usados = new Set(l.map(it => exCanon(it.id)));
+  return l.map(it => { if (recTemMaquina(it.id, minha)) return it; const id = recTroca(it.id, minha, usados); if (!id) return it; usados.add(id); return { id, n: it.ser ? it.ser.length : it.n || 3 }; });
+}
+/* um treino de corpo todo só com as máquinas cadastradas: um exercício por músculo, do maior para o menor */
+function recDasMaquinas() {
+  const minha = exsMinhaAcad(), l = [];
+  for (const g of ["qu", "pe", "co", "po", "om", "gl", "bi", "tc", "pa", "cr"]) {
+    const c = BASE.lista.filter(b => b.grupo === g && b.tipo === "M" && PEDE_MAQUINA.has(b.equip) && minha.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)));
+    const b = c.find(q => q.equip === "mq" && q.nivel === "Iniciante") || c.find(q => q.nivel === "Iniciante") || c[0];
+    if (b && l.length < 6) l.push({ id: exCanon(b.id), n: 3 });
+  }
+  return l.length < 3 ? [] : [{ id: "r-academia-maquinas", pk: "academia", nome: "Com as suas máquinas", por: "Feito para a sua academia", rec: true, maquinas: true, l }];
+}
 /* explorar: o treino base do app e os recomendados, para pôr nos seus treinos */
-const expOps = pk => [trPadrao(pk)].concat(recsDe(pk).sort((a, b) => recInter(a) - recInter(b)));
+const expOps = pk => (pk === "academia" ? recDasMaquinas() : []).concat([trPadrao(pk)], recsDe(pk).sort((a, b) => recInter(a) - recInter(b))).map(r => { const l = recNaAcademia(pk, r.l); return l === r.l ? r : { ...r, l, ajustado: true }; });
 /* corrida e caminhada dividem a aba: fora da Minha semana, o Explorar mostra as duas */
 const expPks = (pk, semana) => !semana && (pk === "corrida" || pk === "caminhada") ? ["corrida", "caminhada"] : [pk];
 function explorarTela() {
   const pk = S.expK, ts = trsDe(pk), dia = S.expDe === "semana" ? S.semEd?.d : undefined;
   const semana = dia !== undefined;
   return `<div class="qtopo"><button data-a="expVolta" aria-label="${semana ? "Voltar à Minha semana" : "Voltar aos seus treinos"}">${I.voltar}</button></div>
-    <h1 tabindex="-1">${semana ? "Recomendados" : "Explorar"}</h1><p class="p2">${semana ? `${persNome(pk)} · ${capD(dia)}` : `Ideias de treino de ${persNome(pk).toLowerCase()}`}</p>
+    <h1 tabindex="-1">Recomendados</h1><p class="p2">${persNome(pk)}${semana ? ` · ${capD(dia)}` : ""}${expOps(pk).some(r => r.ajustado || r.maquinas) ? ". Ajustados às máquinas da sua academia" : ""}</p>
     ${temDistanciaSimulada(ativDe(pk)) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}
     ${expPks(pk, semana).map((gk, _, gs) => `${gs.length > 1 ? `<h2 class="sech">${persNome(gk)}</h2>` : ""}${expOps(gk).map(r => {
       const pk = gk, ts = trsDe(gk), salvo = ts.find(t => t.orig === r.id);

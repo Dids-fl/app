@@ -449,7 +449,7 @@ function corrida() {
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
       <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas || S.run?.m0 ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
       <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m${S.run?.m0 ? `, mais ${S.run.m0} m antes da troca de piscina` : ""}. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
-    <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>
+    <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>${S.run.extra ? incluiHojeBt(k) : ""}
     ${etapasEmCurso()}
     ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `${mapaHtml("run", S.run.gps.tr, k)}<p class="s p2 mt">Deixe o app aberto e a tela acesa: com o celular bloqueado, o GPS para.</p>` : k === "natacao" ? "" : rota(m)}
     ${S.run.auto ? `<p class="erro" role="alert">A gravação pausou sozinha depois de 4 horas.</p>` : ""}

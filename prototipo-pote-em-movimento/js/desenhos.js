@@ -16,6 +16,7 @@ const I = {
   caixa: ic('<rect x="4" y="4" width="16" height="16" rx="4"/>'),
   caixaOk: ic('<rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor"/><path d="M8 12.3l2.8 2.8L16 9.8" stroke="var(--sup)"/>'),
   voltar: ic('<path d="M15 5l-7 7 7 7"/>'),
+  predio: ic('<path d="M7 1.5v6M17 1.5v6M4.5 3v3M19.5 3v3M7 4.5h10M3 22V11h18v11M1.5 22h21M9.5 22v-6h5v6"/>', 1.7),
   tirar: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
   mais: ic('<path d="M12 5v14M5 12h14"/>'),
   pontos: ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/>', 3.2),

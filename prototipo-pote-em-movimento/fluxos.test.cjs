@@ -1075,7 +1075,7 @@ test("Início · a conta nova abre no Início, com 3 passos e sem treino sugerid
   assert.match(texto(a), /class="btn" data-a="primeiro">Escolher treino</);
   a.clicar("primeiro");
   igual(a, "S.tela + S.sub.treino", "treinoacademia"); igual(a, "S.treinos.length", 0);
-  assert.match(texto(a), /Meus treinos \(0\)/); assert.match(texto(a), /Treinos recomendados/);
+  assert.match(texto(a), /Escolha seu primeiro treino[^]*Ver treinos recomendados[^]*Criar do zero[^]*Receber treino por link/); assert.doesNotMatch(texto(a), /class="btn"/, "sem botão verde na aba vazia");
   a.rodar("aplicaPrograma('Corpo todo A/B')"); a.clicar("ir", { v: "inicio" });
   assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
 });
@@ -1571,27 +1571,32 @@ test("Liga · pontos de exemplo perto dos seus, só os 5 primeiros e você na li
   assert.match(curta, /<td colspan="3">…<\/td>[\s\S]*<td>14º<\/td>[\s\S]*<tr class="eu"><td>15º<\/td><td>Você<\/td>/);
   assert.doesNotMatch(curta, /<td>8º<\/td>/);
 });
-test("Minha academia em destaque · cartão no Treino com foto e descrição; o botão de descrever aparece em toda atividade", () => {
+test("Minha academia · no Treino é só uma linha; foto, texto e áudio ficam lá dentro, com as máquinas", () => {
   const a = novo();
   a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "academia" });
-  const t = texto(a);
-  assert.match(t, /<section class="card acdest[^"]*" aria-labelledby="acdt"><div class="acdh"><h2 id="acdt">Minha academia<\/h2>/);
-  assert.match(t, /Conte aqui os aparelhos e exercícios que você viu na sua academia\. Assim o app recomenda exercícios feitos para você\./);
-  assert.doesNotMatch(t, /Fotografe uma máquina/);
-  // os botões ficam no cartão, todos com a mesma cor (class="btn ic"); sem reconhecimento de voz, só os dois primeiros
-  assert.match(t, /<div class="acbot mt2"><button class="btn b2 ic" data-a="acFoto">[\s\S]*?Fotografar máquina<\/button><button class="btn b2 ic" data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto<\/button><\/div><\/section>/);
-  assert.equal((t.match(/data-a="qualAbre"/g) || []).length, 1);
-  a.rodar("ACAD.list.push({ id: 'eqT', nome: 'Leg press da academia', idEquipamento: 'leg45', exercicios: POTE_EQ.porId.leg45.exercicios.slice(), thumb: null, atualizado: 1 }); desenhar(true)");
-  assert.match(texto(a), /data-a="acVer" data-v="eqT"[\s\S]*Leg press da academia<\/b><small>Leg press 45°/);
-  a.clicar("sub", { k: "treino", v: "pilates" });
-  assert.doesNotMatch(texto(a), /acdest/);
-  assert.match(texto(a), /data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto</);
-  a.rodar("window.webkitSpeechRecognition = function () {}; desenhar(true)");
-  assert.match(texto(a), /data-voz="1">[\s\S]*?Descrever um exercício em áudio</);
-  a.clicar("sub", { k: "treino", v: "academia" });
-  assert.match(texto(a), /Descrever um exercício em texto<\/button><button class="btn b2 ic" data-a="qualAbre" data-v="ex" data-voz="1">[\s\S]*?Descrever um exercício em áudio<\/button><\/div><\/section>/);
-  assert.equal((texto(a).match(/data-a="qualAbre"/g) || []).length, 2);
-  assert.doesNotMatch(texto(a), /Viu um exercício/);
+  assert.match(texto(a), /data-a="acOpen">[\s\S]*?<span>Minha academia<\/span>[\s\S]*Diga quais máquinas tem na sua academia para fazermos treinos direcionados para você/);
+  assert.doesNotMatch(texto(a), /Fotografar máquina|Descrever um exercício/);
+  a.clicar("acOpen"); a.rodar("T.ac = { st: 'lista' }; desenhar(true)");
+  assert.match(texto(a), /Conte aqui os aparelhos e exercícios que você viu na sua academia\. Assim o app recomenda exercícios feitos para você\./);
+  assert.match(texto(a), /data-a="acAdd">[\s\S]*?Fotografar máquina[\s\S]*?data-a="qualAbre" data-v="ex">[\s\S]*?Descrever um exercício em texto[\s\S]*data-a="acManual"/);
+  assert.equal((texto(a).match(/data-a="qualAbre"/g) || []).length, 1); assert.doesNotMatch(texto(a), /Suas máquinas/);
+  a.rodar("window.webkitSpeechRecognition = function () {}; ACAD.list.push({ id: 'eqT', nome: 'Leg press da academia', idEquipamento: 'leg45', exercicios: POTE_EQ.porId.leg45.exercicios.slice(), thumb: null, atualizado: 1 }); desenhar(true)");
+  assert.match(texto(a), /data-voz="1">[\s\S]*?Descrever um exercício em áudio[\s\S]*Suas máquinas \(1\)[\s\S]*Leg press da academia/);
+  a.rodar("S.tela = 'treino'"); a.clicar("sub", { k: "treino", v: "pilates" });
+  assert.doesNotMatch(texto(a), /Minha academia/); assert.match(texto(a), /data-a="qualAbre"[^>]*>[\s\S]*?Descrever um exercício</);
+});
+test("Recomendados · respeitam as máquinas cadastradas, sem mexer em quem não cadastrou nem nos treinos salvos", () => {
+  const a = novo(), ids = "JSON.stringify(expOps('academia').map(r => [r.id, r.l.map(i => exCanon(i.id))]))", antes = JSON.parse(a.rodar(ids)), salvos = a.rodar("JSON.stringify(S.treinos)");
+  const poe = l => a.rodar(`ACAD.list = ${JSON.stringify(l)}.map(id => ({ id: "x" + id, nome: id, idEquipamento: id, exercicios: POTE_EQ.porId[id].exercicios.slice() }))`);
+  assert.ok(antes.some(([, l]) => l.includes("leg")) && !antes.some(([id]) => id === "r-academia-maquinas"));
+  poe(["halteres"]); const so = JSON.parse(a.rodar(ids)); assert.ok(!so.some(([, l]) => l.includes("leg") || l.includes("pux")), "sai o que pede máquina que não existe lá");
+  const grupo = id => a.rodar(`exBase("${id}").grupo`);
+  antes.forEach(([id, l]) => { const d = so.find(x => x[0] === id)[1]; assert.equal(new Set(d).size, l.length, id); l.forEach((x, i) => assert.equal(grupo(d[i]), grupo(x), `${id}: ${x} e ${d[i]}`)); });
+  poe(["leg45", "supmaq", "remadamaq", "mesaflex"]); const com = JSON.parse(a.rodar(ids));
+  assert.equal(com[0][0], "r-academia-maquinas"); assert.ok(com[0][1].length >= 4); assert.equal(a.rodar("recDasMaquinas()[0].l.every(i => exsMinhaAcad().has(i.id))"), true);
+  assert.ok(com[1][1].includes("leg"), "a máquina que existe fica");
+  assert.equal(a.rodar("JSON.stringify(S.treinos)"), salvos);
+  a.clicar("expOpen", { v: "academia" }); assert.match(texto(a), /Ajustados às máquinas da sua academia/); a.clicar("expAdd", { v: "r-academia-maquinas" }); igual(a, "S.treinos.at(-1).nome", "Com as suas máquinas"); assert.equal(a.rodar("S.treinos.at(-1).l.every(i => i.ser.length === 3)"), true);
 });
 test("Qual é? · descrição em palavras traz os 5 mais prováveis, de exercício ou de aparelho", () => {
   const a = novo();
@@ -1890,13 +1895,21 @@ test("Calorias · macros exibem registrado e meta ao lado e preservam voltas com
   assert.match(c, /<b>125<\/b><small> \/ 100 g[^]*<b>313<\/b><small> \/ 250 g/);
   assert.match(c, /class="calmacro-volta"/);
 });
-test("Treino · o primeiro treino vem antes de Minha academia, e os outros depois", () => {
-  const a = novo("S.treinos.push({ ...S.treinos.find(t => t.pk === 'academia'), id: 'outro' })");
-  const t = a.rodar("treinosAba('academia')"), n = a.rodar("trsDe('academia').length"), onde = x => { const i = t.indexOf(x); assert.ok(i >= 0, x); return i; };
-  assert.ok(n > 1);
-  assert.ok(onde(`Meus treinos (${n})`) < onde('data-a="tComeca"') && onde('data-a="tComeca"') < onde("Minha academia"));
-  assert.ok(onde("Minha academia") < onde(`Outros treinos (${n - 1})`));
-  assert.equal(t.split('data-a="tComeca"').length - 1, n, "nenhum treino some nem repete");
+test("Treino · um treino em destaque com o único Iniciar; os outros são linhas que abrem numa folha", () => {
+  const a = novo("S.treinos.push({ ...S.treinos.find(t => t.pk === 'academia'), id: 'outro', nome: 'Outro <b>x</b>' })");
+  a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "academia" });
+  const t = texto(a), n = a.rodar("trsDe('academia').length"), onde = x => { const i = t.indexOf(x); assert.ok(i >= 0, x); return i; };
+  assert.match(t, /<h1 tabindex="-1">Treino<\/h1>/); assert.ok(n > 1);
+  assert.ok(onde('data-a="tComeca"') < onde("Outros treinos") && onde("Outros treinos") < onde("Minha academia"));
+  assert.equal(t.split('data-a="tComeca"').length - 1, 1); assert.equal(t.split('data-a="tVer"').length - 1, n - 1, "nenhum treino some nem repete");
+  a.clicar("tVer", { v: "outro" });
+  assert.match(modal(a), /Outro &lt;b&gt;x[^]*<ol class="tvl">[^]*data-a="tComeca" data-v="outro"/);
+  for (const x of ["persOpen", "tDias", "tRenomear", "tDup", "tEnvia", "tDel"]) assert.ok(modal(a).includes(`data-a="${x}" data-v="outro"`), x);
+  a.clicar("tDup", { v: "outro" }); igual(a, "dlg.open", false); igual(a, "trsDe('academia').length", n + 1);
+  a.clicar("tVer", { v: "outro" }); a.clicar("persOpen", { v: "outro" }); igual(a, "S.tela + dlg.open", "persfalse"); a.clicar("persCancel"); igual(a, "S.tela", "treino");
+  a.clicar("tNovo", { v: "academia" }); assert.match(modal(a), /Ver treinos recomendados[^]*Criar do zero[^]*Receber treino por link/);
+  a.clicar("expOpen", { v: "academia", de: "treino" }); igual(a, "S.tela + dlg.open", "explorarfalse");
+  a.rodar("S.tela = 'treino'"); a.clicar("tVer", { v: "outro" }); a.clicar("tComeca", { v: "outro" }); igual(a, "!!S.wk && !dlg.open", true);
 });
 test("Progresso · dia feito em parte mostra um arco do tamanho do que foi feito", () => {
   const a = novo();
@@ -3182,7 +3195,7 @@ test("Ruas · natação não segue rua, e a rota guardada continua a do GPS", ()
   igual(a, "mapaSolto.has('hx')", false);
 });
 test("Corrida simples · quem fechou o app no editor ou no Explorar antigo volta na tela nova", () => {
-  for (const [tela, campo] of [["pers", "persK"], ["explorar", "expK"], ["novo", "novoK"]]) {
+  for (const [tela, campo] of [["pers", "persK"], ["explorar", "expK"]]) {
     let a = novo("S.sub.treino = 'bike'");
     a.rodar(`S.tela = "${tela}"; S.${campo} = "bike"; S.edId = "t-bike"; salvar()`);
     a = a.recarregar();
@@ -3193,6 +3206,7 @@ test("Corrida simples · quem fechou o app no editor ou no Explorar antigo volta
     a = a.recarregar();
     igual(a, "S.tela", tela);
   }
+  let a = novo(); a.rodar('S.tela = "novo"; S.novoK = "academia"; salvar()'); a = a.recarregar(); igual(a, "S.tela", "treino");
 });
 
 test("Fluidez · o domingo guardado é igual ao calculado, em qualquer dia de três anos", () => {
@@ -3408,6 +3422,12 @@ test("Primeiro treino · em dia fora dos combinados, o app avisa e deixa incluir
   a.clicar("hojeInclui", { v: "academia" }); assert.match(texto(a), /Para contar:/); igual(a, "metaSemAtual()", 1); igual(a, "S.disp.join()", "0,2,5");
   a.clicar("dmSer"); a.avancar(60 * 60000); a.clicar("finalizar"); igual(a, "!!S.novos[0].extra", false); igual(a, "semN()", 1);
   igual(a, "podeIncluirHoje('corrida')", false);
+});
+test("Primeiro treino · natação em dia fora dos combinados: o aviso só aparece no treino, e incluir hoje faz contar", () => {
+  const [a] = contaEm(meioDia(2026, 12, 12), "S.mods = { natacao: 1 }; S.metasAtuais.x = { natacao: 1 }; S.semana = { 0: ['natacao'], 1: [], 2: ['academia'], 3: [], 4: [], 5: [], 6: [] }; S.disp = [0, 2]; S.entrada = { dias: 2, cabe: cabeNaEntrada(semPlano(), 2) }; S.treinos.push({ id: 'nat', pk: 'natacao', nome: 'Nado', l: persPadrao('natacao') })");
+  a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "natacao" }); assert.doesNotMatch(texto(a), /Incluir hoje|sessão extra/);
+  a.clicar("tComeca", { v: a.rodar("trsDe('natacao')[0].id") }); igual(a, "S.run.vale", false); assert.match(texto(a), /Incluir hoje nos meus dias/);
+  a.clicar("hojeInclui", { v: "natacao" }); igual(a, "S.run.vale + '/' + S.run.extra", "true/false"); assert.doesNotMatch(texto(a), /Incluir hoje/);
 });
 test("Treinos prontos · toda ficha do app chega ao tempo mínimo para contar", () => {
   const a = novo(); igual(a, "JSON.stringify(Object.keys(FICHAS).flatMap(k => [persPadrao(k), ...recsDe(k).map(t => t.l)].map(l => minEx(exsDaLista(k, l)))).filter(m => m < PISO_FICHA / 60))", "[]");

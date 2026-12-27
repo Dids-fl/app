@@ -606,7 +606,6 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 /* treinos salvos e recomendados: o marcador diz de onde veio cada um */
 .ts{background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);padding:var(--e3) var(--e4) var(--e4);margin-top:var(--e3)}
 .ts.r{border-style:dashed;border-color:var(--bfun)}
-.ts.hj2{border:1.5px solid var(--dado)}
 .tsh h2{flex:1;min-width:0}
 .tsh{align-items:center}
 .tsh .ib{flex:none;margin:-8px -13px -8px 0}
@@ -617,7 +616,6 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .nic svg{width:24px;height:24px}
 .ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ntx small{color:var(--txt2);font-size:var(--t-s);font-weight:normal}
-.bdg2{flex:none;min-width:32px;height:32px;padding:0 8px;border-radius:var(--r-grande);background:var(--dado);color:var(--txdado);display:grid;place-items:center;font-size:var(--t-s)}
 .recl{margin:var(--e3) 0 0;padding-left:var(--e6)}.recl li{padding:var(--e1) 0}.recl li>*{display:block}.recl li::marker{color:var(--txt2)}
 .alnum{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3)}.alnum b{display:block;font-family:var(--f-placar);font-size:var(--t-xl);font-weight:var(--p-placar);line-height:1.1}.alnum small{display:block;font-size:var(--t-s);color:var(--txt2)}
 .slin.alin{grid-template-columns:1fr auto;gap:2px var(--e3);align-content:center}.alin .s{grid-column:1/-1}
@@ -632,9 +630,6 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .tdn svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--nomex)}
 .tah{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e4)} .tah h1{min-width:0;overflow-wrap:anywhere}
 .tah .lk{flex:none}
-.tacoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}
-.tacoes .btn{gap:5px;min-height:48px}
-.tacoes .btn svg{width:20px;height:20px}
 .ts>.rmenu{margin-top:var(--e2)}
 .tsh{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--e2)}
 .tsh h2{font-size:var(--t-l);line-height:1.25;color:var(--nomex)}
@@ -851,13 +846,24 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .filebtn:focus-within{outline:3px solid var(--foco);outline-offset:2px}
 /* Minha academia em destaque no Treino: foto, nome identificado e exercícios recomendados */
-.acdest .acdh{display:flex;align-items:center;justify-content:space-between;gap:var(--e2)}
-.acdl{display:grid;gap:var(--e2);margin-top:var(--e3)}
-.acd{display:grid;grid-template-columns:72px 1fr;gap:var(--e3);align-items:center;width:100%;min-height:64px;padding:var(--e2);text-align:left;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino)}
-.acd .ph{width:72px;height:54px;border-radius:var(--r-mini);overflow:hidden;background:var(--suave);display:grid;place-items:center;color:var(--txt2)}
-.acd .ph svg{width:28px;height:28px}.acd img{width:100%;height:100%;object-fit:cover;display:block}
-.acd b{display:block;line-height:1.25}.acd small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--txt2)}
-.acbot{display:grid;gap:var(--e2)}
+.tah+.tsel,.tah+.abas{margin-top:var(--e4)}
+.tsel{display:flex;gap:var(--e1);padding:var(--e1);background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio)}
+.tsel button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:var(--e2);min-height:48px;padding:var(--e1) var(--e2);border-radius:var(--r-fino);color:var(--txt2);font-weight:var(--p-medio);line-height:1.2;text-align:left}
+.tsel button[aria-pressed=true]{background:var(--suave);color:var(--txt);box-shadow:inset 0 0 0 2px var(--acao)}
+.tsel svg{width:21px;height:21px;flex:none}
+.tblocos{display:flex;flex-direction:column;gap:var(--e4);margin-top:var(--e4)}.tblocos>*{margin-top:0;margin-bottom:0}
+.tprim,.tdest{display:flex;flex-direction:column;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-medio);padding:var(--e4)}
+.tprim{gap:var(--e4)}.tprim>svg{width:144px;height:auto;align-self:center;margin-top:var(--e3)}
+.tdest{gap:var(--e1)}.tdest>h2{font-family:var(--f-placar);font-size:var(--t-xl);line-height:1.1;font-weight:var(--p-placar);overflow-wrap:anywhere}.tdest>.btn{margin-top:var(--e3)}.tdest .rmenu{margin:var(--e2) 0}
+.tdl{display:flex;align-items:center;justify-content:space-between;gap:var(--e2)}.tdl b{font-weight:var(--p-medio);color:var(--txt2)}.tdl .hoje{color:var(--dado)}.tdl .ib{flex:none;margin:-13px -13px -13px 0}
+.tcab{display:flex;align-items:center;justify-content:space-between;gap:var(--e2)}.tcab button{display:flex;align-items:center;gap:var(--e1);min-width:48px;min-height:48px;font-weight:var(--p-medio)}.tcab svg{width:21px;height:21px}
+.touts .slin{min-height:64px}
+.mop{display:grid;gap:var(--e2)}.mop button{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:var(--e3) var(--e4);border-radius:var(--r-fino);background:var(--sup);border:1px solid var(--borda);color:var(--txt);font-weight:var(--p-medio);line-height:1.25;text-align:left}
+.mop svg{width:24px;height:24px;flex:none}.tprim .mop button{background:var(--suave);border-color:transparent}dialog .mop{margin-top:var(--e4)}dialog .mop button{background:var(--fundo)}@media (max-width:340px){.tprim{padding:var(--e3)}.mop button{padding-inline:var(--e3)}}
+.mrow{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:64px;padding:var(--e3) var(--e4);border-radius:var(--r-medio);background:var(--sup);border:1px solid var(--borda);font-weight:var(--p-medio);text-align:left}
+.mrow span{flex:1;min-width:0}.mrow svg{width:28px;height:28px;flex:none}.mrow>svg:last-child{width:20px;height:20px;color:var(--txt2)}.tlinha p{margin:var(--e2) var(--e2) 0;text-wrap:balance}
+.acops{margin-top:var(--e4)}.acops .lk{margin-top:var(--e2)}
+.tvl{margin:var(--e3) 0 0;padding-left:var(--e4)}.tvl li{padding:2px 0}dialog>.rmenu{margin:var(--e3) 0 0}
 .calfoto{background:var(--sup);color:var(--txt);border-radius:var(--r-grande);padding:var(--e2) var(--e2) var(--e2)}
 .calfoto>p{display:flex;align-items:center;justify-content:center;gap:var(--e2);font-weight:var(--p-medio);margin:2px 0 var(--e2)}
 .calfoto>p svg{width:20px;height:20px}
@@ -1318,7 +1324,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .hero .tx>.lk{margin-inline:0;text-align:left}
 .conta-topo{padding-inline:var(--e4)}
 /* o espaço separa; linha só onde há escolha ou campo */
-.card,.vis,.pc,.ex,.rc,.hv,.ts,.nop,.sdia,.avx,.slista,.hero,.dica,.acd,.acitem,.calal li,.calref li,.calhist-totais div,.calrefeicoes details,.prlista li,.qres li,.atal button,.evol-metricas button,.abas,.fala-treino>p{border-color:transparent}
+.card,.vis,.pc,.ex,.rc,.hv,.ts,.nop,.tsel,.tprim,.tdest,.mrow,.mop button,.sdia,.avx,.slista,.hero,.dica,.acitem,.calal li,.calref li,.calhist-totais div,.calrefeicoes details,.prlista li,.qres li,.atal button,.evol-metricas button,.abas,.fala-treino>p{border-color:transparent}
 .lin,.lin:last-of-type,.cmp li,.cmp li:last-child,.hero .valor,.topo,.ser,#desc,.kpi,.kpi div+div,.rmenu button+button,.pk,.slista li+li,.rev-ficha label,.sit,.seqb,.menu button,.inc li,.inc li:last-child,.perd li,.hit,th,td,.extrato li,.calrefeicoes li,.calrefeicoes .refvazia,.esqs li,.compara th,.compara td,nav{border-top:0;border-bottom:0}
 .kpi div+div{border-left:0}
 .sep,.sem-separador{height:0;border:0;background:none;margin:var(--e8) 0 0}

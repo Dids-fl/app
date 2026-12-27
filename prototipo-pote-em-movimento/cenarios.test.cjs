@@ -922,7 +922,7 @@ test("P3-28 · nome vazio na Minha academia mostra o erro", () => {
 test("P3-29 · o limite do Básico aparece antes, com link para os planos", () => {
   const a = novo("S.plano = 'basico';");
   r(a, "S.novoK = 'academia'");
-  assert.match(r(a, "novoTela()"), /Plano Básico: \d de 3 treinos seus.*data-a="planos"/);
+  assert.match(r(a, "novoOpcoes('academia')"), /Plano Básico: \d de 3 treinos seus.*data-a="planos"/);
 });
 test("Progresso · remove o Desafio do Porquinho e mantém Liga e meta coletiva", () => {
   const a = novo("S.duelo = true");
@@ -1037,14 +1037,14 @@ test("A2 P2-05 · conta nova: o dia pede para escolher treino e Meus treinos mos
   assert.equal(r(a, "S.tela"), "explorar");
   a.clicar("hojeIr", { v: "academia" });
   assert.equal(r(a, "S.tela"), "treino");
-  assert.match(tela(a), /Meus treinos \(0\)/);
+  assert.match(tela(a), /Escolha seu primeiro treino/);
   assert.match(tela(a), /data-a="expOpen" data-v="academia" data-de="treino"/);
   assert.match(tela(a), /data-a="tNovoZero" data-v="academia"/);
   a.clicar("expOpen", { v: "academia", de: "treino" });
   a.clicar("expAdd", { v: "p-academia" });
   if (a.no("#dlg").open) a.clicar("fechar");
   a.clicar("expVolta");
-  assert.match(tela(a), /Meus treinos \(1\)/);
+  assert.match(tela(a), /Seus treinos/); assert.match(tela(a), /data-a="tComeca"/);
   assert.equal(r(a, "trDoDia('academia', 0)?.pk"), "academia");
   regras(a); textoLimpo(a);
 });

@@ -434,6 +434,7 @@ const AC = {
     S.disp = [...new Set(dispDe().concat(HOJE_D))].sort(); const pl = semPlano(); pl[HOJE_D].push(k); S.semana = pl; S.compHoje = null; fixaHoje();
     /* a meta da semana de entrada acompanha o dia que entrou, sem diminuir a de nenhuma atividade */
     if (S.entrada) { const c = cabeNaEntrada(pl, S.entrada.dias); S.entrada.cabe = c.map((n, i) => Math.max(n, S.entrada.cabe?.[i] || 0)); }
+    if (S.run?.k === k) Object.assign(S.run, { vale: !cFeita(k), extra: cFeita(k) });
     desenhar(); toast("Hoje entrou nos seus dias"); },
   /* corrida */
   tipoRun(d) { S.tipoRun = d.v; desenhar(); },
@@ -815,7 +816,7 @@ const AC = {
     if (window.poteNativo?.arquivo) avisaApp({ tipo: "arquivo", texto: "" }, true);
     desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
-  persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
+  persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; if (dlg.open) fechaE(); S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
     T.pm = T.pd = T.pn = T.padd = T.tm = T.perr = null; S.tela = "pers"; protegerHistoricoFicha(); desenhar(true); },
   persBack() { const t = edTr(); if (!t) return;
     if (S.edNovo && limiteDeFichas()) return avisoLimiteDeFichas();
@@ -886,7 +887,7 @@ const AC = {
   persDescarta() { limparDesfazer("ficha"); const t = edTr(), v = JSON.parse(S.persBk || "null");
     if (t && S.edNovo) S.treinos = S.treinos.filter(x => x !== t);
     else { if (t && v) Object.assign(t, v); const b = JSON.parse(S.persBkSem || "null"); if (b) { S.semana = b.s; S.semTr = b.t; S.semAl = b.a; } }
-    S.tela = S.edNovo ? "novo" : "treino"; S.edNovo = false; T.perr = null; T.padd = null;
+    S.tela = "treino"; S.edNovo = false; T.perr = null; T.padd = null;
   },
   persCancel(d = {}) {
     if (!d.ok && persMudou()) return abrirSaidaFicha(null);
@@ -935,12 +936,13 @@ const AC = {
     fechaE(); AC.comecaFicha({ ...t, l: lista });
   },
   comecaFicha(t) {
+    if (dlg.open) fechaE();
     T.tm = null; S.tela = "treino"; S.sub.treino = ativDe(t.pk);
     if (FICHAS[t.pk]) return AC.iniciar(t);
     AC.runIni(t);
   },
-  tNovo(d) { if (LIVRES[d.v]) return; S.novoK = d.v; T.tm = null; S.tela = "novo"; desenhar(true); },
-  novoVolta() { S.tela = "treino"; desenhar(true); },
+  tNovo(d) { if (LIVRES[d.v]) return; S.novoK = d.v; if (T.tm) { T.tm = null; desenhar(); } abrir("Novo treino", novoOpcoes(d.v)); },
+  tVer(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v && !treinoEmRascunho(x)); if (!t) return; if (T.tm) { T.tm = null; desenhar(); } abrir(esc(t.nome), tVerHtml(t)); },
   tNovoZero(d) { if (LIVRES[d.v]) return; S.novoK = d.v; if (limiteDeFichas()) return avisoLimiteDeFichas();
     const pk = d.v, nome = nomeLivreDaFicha(pk, n => `Meu treino ${n}`);
     const t = { id: "t" + Date.now(), pk, nome, de: DATA_CENARIO.slice(0, 5), l: [] };
@@ -949,14 +951,14 @@ const AC = {
   tDup(d) { if (limiteDeFichas()) return avisoLimiteDeFichas();
     trGarante(); const i = S.treinos.findIndex(x => x.id === d.v), t = S.treinos[i]; if (!t) return;
     const nome = nomeLivreDaFicha(t.pk, n => `${t.nome} (cópia${n === 1 ? "" : ` ${n}`})`);
-    const c = { ...copia(t), id: "t" + Date.now(), nome, orig: null }; S.treinos.splice(i + 1, 0, c); T.tm = null; desenhar(); dizer(`${c.nome} criado`); },
+    const c = { ...copia(t), id: "t" + Date.now(), nome, orig: null }; S.treinos.splice(i + 1, 0, c); T.tm = null; if (dlg.open) fechaE(); desenhar(); dizer(`${c.nome} criado`); },
   /* personal e aluno (js/personal.js) */
   async tEnvia(d) {
     trGarante(); const t = S.treinos.find(x => x.id === d.v && !treinoEmRascunho(x)); if (!t || !PK_ENVIA.includes(t.pk)) return;
     if (!t.l.length) return toast("Este treino está vazio");
     if (T.tm) { T.tm = null; desenhar(); } if (dlg.open) fechaE();
     const url = await linkDoTreino(t); if (url.length > LINK_MAX) return toast("Este treino é grande demais para um link");
-    return enviaTexto("Enviar treino", `Treino “${t.nome}” no Pote. Abra o link, ou copie esta mensagem e cole no app em Novo treino, Receber por link:`, url, "Link copiado");
+    return enviaTexto("Enviar treino", `Treino “${t.nome}” no Pote. Abra o link, ou copie esta mensagem e cole no app em Novo treino, Receber treino por link:`, url, "Link copiado");
   },
   alunoTreino() { abrir("Treino de quê?", `<div class="ex mt">${PK_ENVIA.map(k => `<button class="pk" data-a="alunoNovo" data-v="${k}"><span>${persNome(k)}</span></button>`).join("")}</div>${FECHAR}`); },
   alunoNovo(d) {
@@ -1037,6 +1039,7 @@ const AC = {
   },
   expOpen(d) {
     if (LIVRES[d.v]) return AC.semIr({ v: ativDe(d.v) });
+    if (dlg.open) fechaE();
     S.expK = d.v; S.expDe = d.de || "treino"; T.tm = null; S.tela = "explorar";
     if (d.historico !== false && S.expDe === "treino") marcarSubTela("explorar", { atividade: d.v });
     desenhar(true);
@@ -1140,8 +1143,6 @@ const AC = {
     destino?.();
   },
   acAdd() { T.ac = { st: "foto" }; desenhar(true); },
-  acFoto() { T.acFrom = S.tela; S.tela = "acad"; marcarSubTela("acad"); T.ac = { st: "foto" }; desenhar(true); },
-  acVer(d) { S.acItem = d.v; AC.acOpen(); },
   pratoCamera(d = {}) {
     barraFechar();
     const estado = T.barras = { codigo: "", modo: d.modo === "codigo" || d.modo === "rotulo" ? d.modo : pratoRestam() ? "foto" : "codigo" };
