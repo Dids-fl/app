@@ -8,7 +8,7 @@ const dadosLegiveis = () => {
   const tipo = t => t === "gym" ? "Academia" : t === "run" ? "Corrida / caminhada" : ativNome(t);
   const pl = S.ob ? semPlano() : {};
   return {
-    conta: { nome: S.nome || null, nascimento: S.corpo?.nasc || null, alturaCm: S.corpo?.altura || null, pesoKg: S.corpo?.peso || null, sexo: SEXOS.find(([k]) => k === S.corpo?.sexo)?.[1] || null, objetivo: rotuloQ("obj", S.obj), experiencia: rotuloQ("exp", S.exp), contaDeExemplo: !!S.contaExemplo },
+    conta: { nome: S.nome || null, nascimento: S.corpo?.nasc || null, alturaCm: S.corpo?.altura || null, pesoKg: S.corpo?.peso || null, sexo: SEXOS.find(([k]) => k === S.corpo?.sexo)?.[1] || null, objetivo: rotuloQ("obj", S.obj), experiencia: rotuloQ("exp", S.exp), gravaTreinos: S.grava ?? null, contaDeExemplo: !!S.contaExemplo },
     plano: S.ob ? { nome: P().nome, precoPorMes: P().m, testeGratisAte: emTeste() ? fimTeste() : null, trocaAgendada: S.troca ? PLANOS[S.troca.plano].nome : null, renovacaoCancelada: !!S.cancel } : null,
     ong: ONGS[S.ong]?.nome || null,
     metasPorSemana: S.ob ? Object.fromEntries(ATIV_KS().map(k => [ativNome(k), ativMetaPadrao(k)]).filter(([, v]) => v > 0)) : {},
@@ -84,7 +84,7 @@ function novoQ(modo) {
   const ant = modo === "prox";
   /* abre: 1 mostra a abertura, 0 já na primeira pergunta */
   /* objetivo, ponto de partida e ONG começam sem nada marcado: a pessoa escolhe. No Refazer, vêm as respostas dela */
-  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, g: metas.g, r: metas.r, x: { ...metas.x },
+  return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, grava: null, g: metas.g, r: metas.r, x: { ...metas.x },
     ong: ant ? S.ong || "patas" : null, nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 8, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
@@ -174,7 +174,10 @@ function qDadosLer(q) {
   return { nasc, altura: Math.round(altura) || null, peso: Math.round(peso * 10) / 10 || null, sexo: q.sexo || "n" };
 }
 const corpoDoQ = q => { const { erro, ...c } = qDadosLer(q); return erro ? null : c; };
-const passos = () => S.q.modo === "ob" ? modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB : PASSOS_PROX;
+/* "Você grava seus treinos?" só aparece quando o app do celular já sabe gravar: antes disso, o Sim prometeria o que não existe */
+const podeGravar = () => !!window.poteNativo?.gravar;
+const comGrava = l => podeGravar() ? l.flatMap(p => p === "exp" ? [p, "grava"] : [p]) : l;
+const passos = () => S.q.modo === "ob" ? comGrava(modoDemo || semContas() ? PASSOS_DEMO : PASSOS_OB) : PASSOS_PROX;
 /* de onde se volta depois de corrigir uma resposta no resumo dos planos */
 const passoResumo = () => { const i = passos().indexOf("planos"); return i < 0 ? passos().length - 1 : i; };
 const primeiroNome = (c = S.q?.modo === "ob" ? S.q : S) => String(c.nome || "").trim().split(/\s+/)[0].slice(0, 20);
@@ -310,6 +313,10 @@ function aberturaTela() {
     <div class="obcena" id="obcena" role="img" aria-label="O porquinho levanta a barra e as moedas caem no pote. Quando o mês vira, a folha do calendário voa, a doação sai e o pote fica vazio.">${PORQ.abertura()}</div></div>
     <div class="qrod fixa"><button class="btn" data-a="abreOk">Começar</button>${jaTemConta()}</div>`;
 }
+/* parecida com a abertura: a pergunta em cima, o porquinho no meio e as duas respostas embaixo, que já seguem */
+const gravaTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Você grava seus treinos?</h1>
+    <div class="obcena" id="obcena" role="img" aria-label="O porquinho treina com halteres na frente de um celular no tripé, que grava o treino.">${PORQ.grava()}</div></div>
+    <div class="qrod fixa"><button class="btn" data-a="qGrava" data-v="1">Sim</button><button class="btn jaconta" data-a="qGrava" data-v="">Não</button></div>`;
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
 /* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */
 const semResposta = () => T.qFalta === "qops" ? " falta" : "";
@@ -321,6 +328,7 @@ function questionario() {
   const rod = (txt, dis, antes) => `<div class="qrod${fixa}">${antes || ""}<button class="btn" data-a="qNext" ${dis ? "disabled" : ""}>${txt || "Continuar"}</button></div>`;
   if (BLOQ) return `${topo}<h1 tabindex="-1">Só para adultos</h1><p class="mt">O Pote é para maiores de 18 anos: tem assinatura, ranking e dinheiro para ONGs. Nenhum dado seu foi guardado.</p>${rod("Corrigir a data")}`;
   if (naAbertura()) return aberturaTela();
+  if (st === "grava") return gravaTela();
   if (OPS[st] && q.modo === "ob") return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][2], q[st])}${rod()}`;
   if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 mt">Para calcular a sua meta de calorias.</p>

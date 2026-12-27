@@ -2009,3 +2009,21 @@ test("Fim do treino · a moeda cai no porquinho uma vez, e só quando o pote gan
   r(a, "T.moedaV = null; S.fimT.ganho = 0"); assert.doesNotMatch(r(a, "fimTela()"), /mcofre|cena ganha/, "teste grátis ou pote cheio");
   r(a, "S.fimT.ganho = 1; S.novos[S.fimT.o].parcial = true"); assert.doesNotMatch(r(a, "fimTela()"), /mcofre|cena ganha/, "treino parcial");
 });
+test("Cadastro · a pergunta da gravação só aparece no app que grava, e a resposta fica na conta", () => {
+  const a = abrirApp(); a.clicar("abreOk"); assert.equal(r(a, "passos().includes('grava')"), false);
+  r(a, "window.poteNativo = { gravar: true }"); assert.equal(r(a, "passos().join()"), "obj,nome,exp,grava,metas,time,lemb,planos,conta");
+  for (const [v, vale] of [["1", true], ["", false]]) {
+    noPasso(a, "grava"); assert.match(tela(a), /<h1[^>]*>Você grava seus treinos\?<[^]*id="obcena"[^]*>Sim<[^]*>Não</);
+    a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "grava", "sem resposta, não passa");
+    a.clicar("qGrava", { v }); assert.equal(r(a, "passos()[S.q.i]"), "metas"); assert.equal(r(a, "S.q.grava"), vale);
+    a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "grava"); a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "exp");
+  }
+  r(a, "S.q.grava = true; S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.grava"), true); assert.equal(r(a, "dadosLegiveis().conta.gravaTreinos"), true);
+  r(a, "AC.refazer()"); assert.equal(r(a, "passos().includes('grava')"), false, "o Refazer não pergunta de novo");
+});
+test("Cadastro · o porquinho gravando sai inteiro em qualquer instante e a volta fecha sem salto", () => {
+  const a = abrirApp(), g = (u, s = 0) => r(a, `PORQ.grava(${u}, ${s})`), nums = t => t.match(/-?\d+\.?\d*/g).map(Number);
+  assert.doesNotMatch(r(a, "Array.from({ length: 137 }, (_, i) => PORQ.grava(i * 50, i)).join('')"), /NaN|undefined|Infinity/);
+  assert.match(g(0, 75), />1:15</); assert.match(g(0, 600), />0:00</);
+  const i = nums(g(0)), f = nums(g(6799.9)); assert.equal(i.length, f.length); assert.ok(i.every((v, k) => Math.abs(v - f[k]) < .3), "o fim da volta é o começo");
+});
