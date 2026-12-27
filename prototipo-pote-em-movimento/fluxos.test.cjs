@@ -1901,6 +1901,7 @@ test("Treino · um treino em destaque com o único Iniciar; os outros são linha
   const t = texto(a), n = a.rodar("trsDe('academia').length"), onde = x => { const i = t.indexOf(x); assert.ok(i >= 0, x); return i; };
   assert.match(t, /<h1 tabindex="-1">Seus treinos<\/h1>/); assert.ok(n > 1);
   assert.ok(onde('data-a="tComeca"') < onde('</section>') && onde('</section>') < onde("Outros treinos") && onde("Outros treinos") < onde("Adicionar novo treino") && onde("Adicionar novo treino") < onde("Minha academia"));
+  assert.match(t, /<ul class="slista">(?:(?!<\/ul>)[^])*data-a="tVer"(?:(?!<\/ul>)[^])*data-a="tNovo"[^>]*>(?:(?!<li>)[^])*<\/ul>/, "adicionar é a última linha da mesma lista");
   assert.equal(t.split('data-a="tComeca"').length - 1, 1); assert.equal(t.split('data-a="tVer"').length - 1, n - 1, "nenhum treino some nem repete");
   a.clicar("tVer", { v: "outro" });
   assert.match(modal(a), /Outro &lt;b&gt;x[^]*<ol class="tvl">[^]*data-a="tComeca" data-v="outro"/);

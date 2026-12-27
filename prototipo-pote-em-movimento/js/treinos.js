@@ -412,8 +412,7 @@ function treinosAba(k) {
   return `<div class="tblocos">${temDistanciaSimulada(k) && calFixo() ? `<p class="s p2">${medicaoTx()}</p>` : ""}
     ${aviso ? da : ""}
     ${um ? `${feito ? '<p class="p2">Já contou hoje. Outro treino entra como sessão extra.</p>' : ""}${trDestaque(um, um.id === hid)}
-      ${outros.length ? `<div class="touts"><h2>Outros treinos</h2><ul class="slista">${outros.map(trLinha).join("")}</ul></div>` : ""}
-      <button class="btn ic" data-a="tNovo" data-v="${pk}">${I.mais}Adicionar novo treino</button>`
+      <div class="touts">${outros.length ? "<h2>Outros treinos</h2>" : ""}<ul class="slista">${outros.map(trLinha).join("")}<li><button class="slin tlin" data-a="tNovo" data-v="${pk}">${I.mais}<span class="nm">Adicionar novo treino</span>${I.seta}</button></li></ul></div>`
       : `<section class="tprim" aria-labelledby="tprim-t">${vazioSvg()}<h2 id="tprim-t">Escolha seu primeiro treino</h2>${novoOpcoes(pk, nProprios() > 0 || semAcesso())}</section>`}
     ${k === "funcional" ? linhaAbre('data-a="aulaIni"', I.relogio, "Aula guiada por tempo", `Conta a partir de ${AULA_MIN / 60} min, sem registrar séries`) : ""}
     ${k === "academia" ? acLinha() : linhaAbre(`data-a="qualAbre" data-v="ex"${qualVozOk() ? ' data-voz="1"' : ""}`, qualVozOk() ? I.mic : I.teclado, "Descrever um exercício")}

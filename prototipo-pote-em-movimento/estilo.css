@@ -856,7 +856,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .tprim{gap:var(--e4)}.tprim>svg{width:144px;height:auto;align-self:center;margin-top:var(--e3)}
 .tdest{gap:var(--e1)}.tdest>h2{font-family:var(--f-placar);font-size:var(--t-xl);line-height:1.1;font-weight:var(--p-placar);overflow-wrap:anywhere}.tdest>.btn{margin-top:var(--e3)}.tdest .rmenu{margin:var(--e2) 0}
 .tdl{display:flex;align-items:center;justify-content:space-between;gap:var(--e2)}.tdl b{font-weight:var(--p-medio);color:var(--txt2)}.tdl .hoje{color:var(--dado)}.tdl .ib{flex:none;margin:-13px -13px -13px 0}
-.touts>h2{margin:0 0 var(--e3)}
+.touts>h2{margin:0 0 var(--e3)}.touts>.slista{margin-top:0}
 .touts .slin{min-height:64px}
 .mop{display:grid;gap:var(--e2)}.mop button{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:var(--e3) var(--e4);border-radius:var(--r-fino);background:var(--sup);border:1px solid var(--borda);color:var(--txt);font-weight:var(--p-medio);line-height:1.25;text-align:left}
 .mop svg{width:24px;height:24px;flex:none}.tprim .mop button{background:var(--suave);border-color:transparent}dialog .mop{margin-top:var(--e4)}dialog .mop button{background:var(--fundo)}@media (max-width:340px){.tprim{padding:var(--e3)}.mop button{padding-inline:var(--e3)}}
