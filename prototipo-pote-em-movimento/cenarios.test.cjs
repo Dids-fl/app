@@ -1999,3 +1999,13 @@ test("Conta por e-mail · sem servidor ligado, o app não pede e-mail; os textos
   execFileSync(process.execPath, [path.join(__dirname, "legal.mjs"), "--confere"]);
   if (fs.existsSync(path.join(__dirname, "../app-expo/gera-pagina.mjs"))) execFileSync(process.execPath, [path.join(__dirname, "../app-expo/gera-pagina.mjs"), "--confere"]);
 });
+
+test("Fim do treino · a moeda cai no porquinho uma vez, e só quando o pote ganha", () => {
+  const a = abrirApp(); a.clicar("reiniciar");
+  r(a, "var ini = fimAntes(); registraTreino('B', 'gym', S.ong); abreFim(ini, 'x'); S.tela = 'inicio'");
+  r(a, "S.fimT.ganho = 1; T.moedaV = null");
+  assert.match(r(a, "fimTela()"), /class="cena ganha"[\s\S]*class="mcofre"[\s\S]*class="porco"/, "a moeda fica atrás do porquinho");
+  r(a, "T.moedaV = S.fimT.o"); assert.doesNotMatch(r(a, "fimTela()"), /mcofre|cena ganha/, "voltar à tela não repete");
+  r(a, "T.moedaV = null; S.fimT.ganho = 0"); assert.doesNotMatch(r(a, "fimTela()"), /mcofre|cena ganha/, "teste grátis ou pote cheio");
+  r(a, "S.fimT.ganho = 1; S.novos[S.fimT.o].parcial = true"); assert.doesNotMatch(r(a, "fimTela()"), /mcofre|cena ganha/, "treino parcial");
+});

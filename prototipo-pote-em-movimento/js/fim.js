@@ -53,7 +53,7 @@ function fimTela() {
   const tit = h.parcial ? "Sessão parcial salva" : h.manual ? "Treino registrado" : h.extra ? "Sessão extra feita" : "Treino concluído";
   const pct = (a, b) => Math.round((a - b) / b * 100), sinal = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), falta = Math.max(0, meta - n);
   const comp = r?.ant ? [r.vol && r.ant.vol ? `volume ${sinal(pct(r.vol, r.ant.vol))}%` : "", r.ant.dur && r.dur ? `tempo ${sinal(Math.round((r.dur - r.ant.dur) / 60))} min` : ""].filter(Boolean).join(" · ") : "";
-  return `<section class="fimt"><div class="fimc">${cena(!h.parcial, h.tipo === "gym" ? "halter" : h.tipo === "run" ? "tenis" : "", { de: f.antes.nivel })}</div>
+  return `<section class="fimt"><div class="fimc">${cena(!h.parcial, h.tipo === "gym" ? "halter" : h.tipo === "run" ? "tenis" : "", { de: f.antes.nivel, ganha: f.ganho > 0 && !h.parcial ? T.moedaV === f.o ? 1 : 2 : 0 })}</div>
     <h1 tabindex="-1">${tit}${nome && !h.parcial ? `, ${esc(nome)}` : ""}!</h1><p class="p2">${esc(h.nome)}</p>
     ${pri ? `<div class="fimn"><p class="fimg"><b>${pri[1]}</b>${pri[2] ? ` <span>${pri[2]}</span>` : ""}<small>${pri[0]}</small></p>${outros.length ? `<div class="fimo">${outros.map(([l, v, u]) => `<p><b>${v}</b>${u ? ` <span>${u}</span>` : ""}<small>${l}</small></p>`).join("")}</div>` : ""}</div>` : ""}
     ${tr.length ? mapaHtml("hfim", tr, TIPO_K(h.tipo)) : ""}

@@ -194,6 +194,8 @@ function encheDeNovo() {
 }
 function animar() {
   if ($(".vivo") && !T.porcoVisto) { T.porcoVisto = true; reage(".vivo .pc", "entra"); reage(".vivo .sb", "entra"); }
+  /* a moeda do treino cai uma vez só: voltar à tela não repete */
+  if ($(".ganha") && S.fimT) { const o = S.fimT.o; clearTimeout(T.moedaT); T.moedaT = setTimeout(() => { T.moedaV = o; }, 2600); }
   const o = $(".mini .ouro"); if (o) requestAnimationFrame(() => requestAnimationFrame(() => o.style.transform = `translateY(${o.dataset.y}px)`));
 }
 /* o aviso rápido sobe quando a barra do descanso aparece, para não cobri-la */
