@@ -169,7 +169,7 @@ const salvar = () => {
   let ok = true;
   try { localStorage.setItem(KEY, dados); } catch (e) { ok = false; }
   $("#semsalvar").hidden = ok;   // a faixa some sozinha quando volta a gravar
-  if (ok) nuvemMarca(dados.length);
+  if (ok) { nuvemMarca(dados.length); acompMarca(); }
   return ok;
 };
 /* ---------- cópia dos dados: arquivo ou nuvem ----------
@@ -183,9 +183,9 @@ const codigoLimpo = t => String(t || "").toUpperCase().replace(/^\s*POTE/, "").r
 const codigoVale = c => c.length === 24 && [...c].every(x => ALFABETO.includes(x));
 const codigoTx = c => "POTE-" + c.match(/.{4}/g).join("-");
 const novoCodigo = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => ALFABETO[b & 31]).join("");
-async function nuvemChaves(codigo) {
+async function nuvemChaves(codigo, sal = "pote-copia-1") {
   const te = new TextEncoder(), base = await crypto.subtle.importKey("raw", te.encode(codigo), "HKDF", false, ["deriveBits", "deriveKey"]);
-  const alg = info => ({ name: "HKDF", hash: "SHA-256", salt: te.encode("pote-copia-1"), info: te.encode(info) });
+  const alg = info => ({ name: "HKDF", hash: "SHA-256", salt: te.encode(sal), info: te.encode(info) });
   const hx = async (info, n) => [...new Uint8Array(await crypto.subtle.deriveBits(alg(info), base, n))].map(b => b.toString(16).padStart(2, "0")).join("");
   return { id: await hx("id", 128), prova: await hx("prova", 256), chave: await crypto.subtle.deriveKey(alg("chave"), base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]) };
 }

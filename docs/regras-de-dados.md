@@ -1,6 +1,6 @@
 # Regras de dados
 
-Atualizado em 22/12/2026. Este documento descreve o que o código faz e o que ainda precisa ser decidido. Não substitui a política de privacidade nem o parecer de um advogado de proteção de dados (LGPD).
+Atualizado em 27/12/2026. Este documento descreve o que o código faz e o que ainda precisa ser decidido. Não substitui a política de privacidade nem o parecer de um advogado de proteção de dados (LGPD).
 
 ## Princípios
 
@@ -22,6 +22,8 @@ Atualizado em 22/12/2026. Este documento descreve o que o código faz e o que ai
 | Fotos da Minha Academia | Reconhecer aparelhos | Aparelho. O reconhecimento também roda nele | Ao excluir o aparelho cadastrado ou a conta |
 | Plano e ONG escolhida | Regras do pote | Aparelho | Ao excluir a conta |
 | Cópia na nuvem (opcional) | Recuperar em outro celular | Servidor, criptografada antes de sair | Ao desligar a nuvem ou excluir a conta |
+| Resumo para o personal (opcional) | O personal ver treinos feitos e cargas | Servidor, criptografado antes de sair | Ao parar de compartilhar ou excluir a conta. Sem uso, deixa de abrir em 90 dias |
+| Lista de alunos de quem é personal (nome e código do link) | Abrir o resumo de cada um | Aparelho do personal, fora da cópia e da exportação dos códigos. O resumo não fica guardado | Ao parar de acompanhar ou excluir a conta |
 
 Peso, refeições e trajetos também revelam hábitos e saúde. Eles recebem o mesmo cuidado das limitações físicas.
 
@@ -30,6 +32,8 @@ Peso, refeições e trajetos também revelam hábitos e saúde. Eles recebem o m
 | Para onde | O que vai | Quando |
 |---|---|---|
 | Servidor da nuvem | Pacote criptografado, número da cópia e prova. **As fotos da Minha Academia não entram** | Só se a pessoa ligar a nuvem |
+| Servidor da nuvem, para o personal | Resumo criptografado: primeiro nome, treinos dos últimos 90 dias (dia, duração, distância, séries) e cargas. **Não vão** peso, saúde, calorias, trajeto, plano nem pote | Só depois de a pessoa autorizar, até ela parar |
+| Treino por link | O treino vai dentro do endereço, depois do `#`, que não é enviado a servidor. Quem recebe o link lê | Só quando a pessoa envia |
 | Servidor do prato (Cloudflare Workers AI) | Foto reduzida, plano e um número sorteado do aparelho. A foto não é guardada pelo Pote | Só ao fotografar prato ou rótulo |
 | Open Food Facts | Só o código de barras | Só ao buscar um código |
 | OpenFreeMap (mapas) | Endereço de internet e a região do mapa mostrada. O trajeto não é enviado: o encaixe nas ruas é feito no aparelho | Ao abrir um treino com mapa |

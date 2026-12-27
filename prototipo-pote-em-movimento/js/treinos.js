@@ -224,9 +224,9 @@ function persTela() {
   const pk = S.persK = t.pk, ex = !!FICHAS[pk], l = persLista();
   const add = `<button class="btn mt2" data-a="pAddAbre">${I.mais}Adicionar ${ex ? "exercício" : "etapa"}</button>`;
   return `<div class="rtopo"><button class="btn b2" data-a="persCancel">Cancelar</button><h1 tabindex="-1">${S.edNovo ? "Novo treino" : "Editar treino"}</h1><button class="btn" data-a="persBack">Salvar</button></div>
-    <p class="p2" style="text-align:center">${persNome(pk)}${S.semEd ? ` · ${capD(S.semEd.d)}` : ""}</p>
+    <p class="p2" style="text-align:center">${persNome(pk)}${t.aluno ? " · para aluno" : ""}${S.semEd ? ` · ${capD(S.semEd.d)}` : ""}</p>
     <label class="rot" for="tnome">Nome do treino</label><input id="tnome" class="campo" data-f="tnome" value="${esc(t.nome)}" autocomplete="off" maxlength="40">
-    ${S.edNovo ? "" : (dd => `<div class="cfg mt"><span>Dias</span><button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias deste treino: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}${alTreino(t)}. Escolher dias e alarme">${I.calendario}<span>${diasTx(dd)}${alTreino(t)}</span></button></div>`)(trDias(t))}
+    ${S.edNovo || t.aluno ? "" : (dd => `<div class="cfg mt"><span>Dias</span><button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias deste treino: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}${alTreino(t)}. Escolher dias e alarme">${I.calendario}<span>${diasTx(dd)}${alTreino(t)}</span></button></div>`)(trDias(t))}
     ${T.perr ? `<p id="pers-erro" class="erro mt" role="alert">${esc(T.perr)}</p>` : ""}
     ${l.length ? l.map((it, i) => rotCard(pk, it, i, l.length)).join("") + add : `<p class="p2 mt2">Ainda sem ${ex ? "exercícios" : "etapas"}. ${ex ? "Comece pelo primeiro." : "Comece pela primeira."}</p>${add}`}`;
 }
@@ -272,7 +272,7 @@ const treinoEmRascunho = t => S.edNovo && t.id === S.edId;
 /* corrida, caminhada e bicicleta não têm treino para montar: é tocar em Iniciar. As fichas antigas continuam guardadas em S.treinos, sem aparecer */
 const LIVRES = { corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta" };
 const trLivre = pk => ({ id: "livre-" + pk, pk, nome: LIVRES[pk], l: [], orig: "livre" });
-const trsDe = pk => { trGarante(); if (LIVRES[pk]) return [trLivre(pk)]; return S.treinos.filter(t => t.pk === pk && !treinoEmRascunho(t)); };
+const trsDe = pk => { trGarante(); if (LIVRES[pk]) return [trLivre(pk)]; return S.treinos.filter(t => t.pk === pk && !t.aluno && !treinoEmRascunho(t)); };
 function nomeLivreDaFicha(pk, nomePara) {
   const nomes = new Set(trsDe(pk).map(t => norm(t.nome).trim()));
   let n = 1;
@@ -392,6 +392,7 @@ const trCard = (t, hoje, prim) => { const nm = esc(t.nome);
       <button data-a="tDias" data-v="${t.id}">${I.calendario}Dias e alarme</button>
       <button data-a="tRenomear" data-v="${t.id}">${I.nota}Renomear</button>
       <button data-a="tDup" data-v="${t.id}">${I.mais}Duplicar</button>
+      <button data-a="tEnvia" data-v="${t.id}">${I.enviar}Enviar por link</button>
       <button class="er" data-a="tDel" data-v="${t.id}">${I.tirar}Remover</button></div>` : ""}
     <p class="s p2 mt">${tResumo(t.pk, t.l)}</p>
     <p class="s mt tnm">${esc(tNomes(t.pk, t.l))}</p>
@@ -412,7 +413,8 @@ function treinosAba(k) {
     ${ts.length ? `<div class="tacoes"><button class="btn b2" data-a="tNovo" data-v="${pk}">${I.mais}Novo treino</button><button class="btn b2" data-a="expOpen" data-v="${pk}">${I.lupa}Explorar</button></div>` : ""}
     ${k === "academia" ? "" : qualVozOk() ? `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex" data-voz="1">${I.mic}Descrever um exercício em áudio</button>` : `<button class="btn b2 ic mt" data-a="qualAbre" data-v="ex">${I.teclado}Descrever um exercício em texto</button>`}
     ${k === "funcional" ? `<button class="btn b2 mt" data-a="aulaIni">${I.relogio}Fazer uma aula guiada por tempo</button><p class="s p2 mt">Para aula coletiva: conta a partir de ${AULA_MIN / 60} min, sem registrar séries.</p>` : ""}
-    ${ord.length > 1 ? `<h2 class="sech">Outros treinos (${ord.length - 1})</h2>${ord.slice(1).map(t => trCard(t, false, !hid)).join("")}` : ord.length ? "" : `<h2 class="sech">Meus treinos (0)</h2>${vazioHtml("Nenhum treino ainda", "Escolha um pronto ou monte o seu.")}${novoOpcoes(pk, "treino")}`}`;
+    ${ord.length > 1 ? `<h2 class="sech">Outros treinos (${ord.length - 1})</h2>${ord.slice(1).map(t => trCard(t, false, !hid)).join("")}` : ord.length ? "" : `<h2 class="sech">Meus treinos (0)</h2>${vazioHtml("Nenhum treino ainda", "Escolha um pronto ou monte o seu.")}${novoOpcoes(pk, "treino")}`}
+    ${alunosTreinos(pk)}`;
 }
 /* corrida, caminhada e bicicleta: escolher o tipo, iniciar e rever as últimas */
 const livreHist = k => historico().filter(h => TIPO_K(h.tipo) === k).slice(0, 3);
@@ -460,7 +462,8 @@ function novoOpcoes(pk, de = "novo") {
   const n = expOps(pk).length;
   return `<div class="nops">
       <button class="nop" data-a="expOpen" data-v="${pk}" data-de="${de}" aria-label="Treinos recomendados, ${n} opções. Escolha um pronto e ajuste depois."><span class="nic">${I.estrela}</span><span class="ntx"><b>Treinos recomendados</b><small>Escolha um pronto e ajuste depois</small></span><b class="bdg2" aria-hidden="true">${n}</b></button>
-      <button class="nop" data-a="tNovoZero" data-v="${pk}" aria-label="Criar do zero. Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}."><span class="nic">${I.editar}</span><span class="ntx"><b>Criar do zero</b><small>Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}</small></span>${I.seta}</button></div>
+      <button class="nop" data-a="tNovoZero" data-v="${pk}" aria-label="Criar do zero. Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}."><span class="nic">${I.editar}</span><span class="ntx"><b>Criar do zero</b><small>Monte com ${FICHAS[pk] ? "os seus exercícios" : "as suas etapas"}</small></span>${I.seta}</button>
+      ${opcaoPersonal("linkCola", I.link, "Receber por link", "Abra um treino que enviaram para você")}</div>
     ${temPro() ? "" : semAcesso() ? `<p class="s p2 mt">Criar treinos faz parte dos planos. Os que você já tem continuam aqui. <button class="lk" data-a="reativar">Reativar</button></p>` : `<p class="s p2 mt">Plano Básico: ${nProprios()} de ${LIMITE_FICHAS_BASICAS} treinos seus${limiteDeFichas() ? ". Para criar outro, remova um ou mude de plano." : "."} <button class="lk" data-a="planos">Ver planos</button></p>`}`;
 }
 /* Treinei essa atividade: escolher o treino feito entre os seus, os recomendados ou um avulso.

@@ -1,5 +1,7 @@
 /* o último arquivo: lê o que está guardado, liga os toques e desenha a primeira tela */
 ler();
+linkGuarda();
+window.addEventListener("hashchange", () => { linkGuarda(); if (S.ob && !S.q && !dlg.open) linkAbre(); });
 function abrirModoDemo(modo) {
   if (LOJA) return;
   /* no Expo Go, quem troca de modo é o app: vale para as cinco abas */

@@ -7,6 +7,16 @@ Guarda a cópia dos dados do Pote para a pessoa recuperar em outro celular.
 - **Dois aparelhos:** cada gravação diz de qual versão partiu. Se outro aparelho gravou antes, o app pergunta qual cópia vale.
 - **Não entram:** as fotos da Minha Academia.
 
+## Acompanhamento do personal
+
+As rotas `/acompanha/guardar`, `/acompanha/ler` e `/acompanha/apagar` guardam o resumo que o aluno autorizou o personal a ver.
+
+- **Também criptografado no aparelho.** A chave vai no link que o aluno envia, depois do `#`, e não chega ao servidor.
+- **O personal só lê.** Trocar e apagar pedem outra prova, que nunca sai do aparelho do aluno.
+- **Prazo:** sem atualização por 90 dias, o resumo deixa de ser entregue e sai do banco quando outro é criado.
+
+Quem já tinha o banco publicado roda o `esquema.sql` de novo: ele só cria o que falta.
+
 ## Publicar (feito por você, na sua conta da Cloudflare)
 
 ```

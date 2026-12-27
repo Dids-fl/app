@@ -265,7 +265,7 @@ function relance() {
 const vazioHtml = (t, tx, bt = "") => `<div class="vaz"><svg viewBox="-24 -6 158 114" aria-hidden="true">${porco(0, 0, 1, "feliz")}</svg><h2>${t}</h2><p>${tx}</p>${bt}</div>`;
 const BT_TREINAR = '<button class="btn" data-a="ir" data-v="treino">Escolher um treino</button>';
 /* conta nova: ainda não há treino, então o Início convida a escolher o primeiro */
-const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.length && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };
+const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.some(t => !t.aluno) && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };
 /* a atividade em que a pessoa escolhe o primeiro treino, enquanto não tem nenhum. Corrida, caminhada e bicicleta não têm treino para escolher */
 const primeiroFalta = () => { const L = ativsK().filter(k => !LIVRES[k]); return L.some(k => trsAtiv(k).length) ? null : L.find(k => k === hojeK()) || L[0] || null; };
 function hojeCard() {

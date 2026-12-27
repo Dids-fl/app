@@ -58,6 +58,7 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 ## 6. Servidores
 
 - [ ] **Bloqueia:** publicar `servidor-nuvem`, `servidor-prato` e `servidor-contas` e testar do celular
+- [ ] Link de treino abrindo direto no app publicado (endereço ligado ao app no iPhone e no Android)
 - [ ] Aviso automático de queda, erro e gasto
 - [ ] Restaurar uma cópia do banco, na prática, uma vez
 - [ ] Definir quando apagar cópias sem uso

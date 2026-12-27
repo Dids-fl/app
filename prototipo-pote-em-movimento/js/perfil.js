@@ -176,7 +176,7 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhum alarme previsto nos próximos dias." : "Nenhum alarme. Dá para pôr um em cada treino.";
 }
-const PSEC = { copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tema: "Aparência", time: "ONG (seu time)", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+const PSEC = { personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tema: "Aparência", time: "ONG (seu time)", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
 function evolSeletor(acao, titulo, opcoes, selecionada) {
   return `<div class="abas grade" role="group" aria-label="${titulo}">${opcoes.map(([k, nome, ico]) =>
     `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
@@ -452,7 +452,7 @@ function perfil() {
   const sec = {
     impacto: () => `${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}`,
     conta: () => contaLe() ? `<div class="card mt"><p class="p2">Você entrou com</p><p><b>${esc(contaLe().email)}</b></p></div><p class="p2 mt">Seus treinos ficam neste aparelho. Para levá-los a outro celular, ligue a cópia dos dados.</p><button class="btn b2 mt" data-a="contaSai">Sair da conta</button>` : `<p class="p2 mt">Crie uma conta para abrir o Pote em outro celular.</p>${contaMetodos("Criar conta com")}`,
-    copia: copiaTela,
+    personal: personalAjuste, copia: copiaTela,
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button></div>
   <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. ${EMPRESA.email ? `Contato de privacidade: ${esc(EMPRESA.email)}` : "Contato de privacidade: a definir antes do lançamento."}</p>`,
     plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)}</p><p>A Pote doa até ${brl(p.pote).replace(",00", "")} por mês</p>
@@ -476,6 +476,7 @@ function perfil() {
     <div class="rbt mt" role="group" aria-label="Adicionar limitação">${[["joelho", "Joelho"], ["ombro", "Ombro"], ["lombar", "Lombar"]].filter(([k]) => !S.saude?.lim.includes(k)).map(([k, l]) => `<button class="pill" data-a="saudeAdd" data-v="${k}">${I.mais}${l}</button>`).join("")}</div>` : ""}
     ${S.saude ? `<button class="btn b2 mt2" data-a="saudeDel">Apagar dados de saúde</button>` : ""}`
   };
+  if (T.ps === "personal" && T.aluno) return alunoTela();
   if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ao Perfil">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
   /* painel: seis cartões com o estado de cada coisa; cada um abre o seu ajuste */
   const pc = (k, ico, v, rot, cls = "") => `<button class="pc${cls}" data-a="psAbre" data-v="${k}">${ico}<b>${v}</b><small>${rot}</small></button>`;
@@ -489,7 +490,7 @@ function perfil() {
     ${pc("pausa", IC_PAUSA, S.pausa ? "Ligada" : "Desligada", "Pausa", S.pausa ? " liga" : "")}
     ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
   </div>
-  ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
+  ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("personal", personalCurto())}${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
   ${grupo("Aplicativo", lin("tema", temaL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
   ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${semContas() ? "" : lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}${LOJA ? "" : `<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`}`)}
   <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>

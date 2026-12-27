@@ -41,6 +41,9 @@ const I = {
   play: ic('<circle cx="12" cy="12" r="8.5"/><path d="M10 8.6l5 3.4-5 3.4z" fill="currentColor"/>'),
   meta: ic('<circle cx="12" cy="12" r="8.5" opacity=".35"/><path d="M12 3.5a8.5 8.5 0 0 1 8 11.4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
   potinho: ic('<path d="M8 3h8M7 6h10"/><path d="M7 6c-1.5 1.2-2 2.6-2 4.5V18a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7.5c0-1.9-.5-3.3-2-4.5"/><path d="M12 10.6c-1-1.3-3-.5-2.6 1 .3 1 2.6 2.5 2.6 2.5s2.3-1.5 2.6-2.5c.4-1.5-1.6-2.3-2.6-1z" fill="currentColor" stroke="none"/>'),
+  link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/>'),
+  enviar: ic('<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>'),
+  pessoas: ic('<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 15c1.8.8 3 2.3 3.5 4.5"/>'),
   pular: ic('<path d="M5 17V7l7 5zM12 17V7l7 5z"/>'),
   seta: '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   baixo: '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>'

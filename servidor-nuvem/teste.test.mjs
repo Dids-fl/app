@@ -36,3 +36,26 @@ test("/up diz que está de pé, sem origem e sem segredo", async () => {
   const r = await srv.fetch(new Request("https://pote.teste/up"), {});
   assert.equal(r.status, 200); assert.equal(await r.text(), "ok");
 });
+
+const leitura = "e".repeat(64), dono = "f".repeat(64);
+test("acompanhamento: quem tem o link lê, e só o aluno troca e apaga", async () => {
+  const e = amb(), linhas = () => e.DB.db.prepare("SELECT * FROM acompanha").all();
+  assert.equal((await pede(e, "acompanha/guardar", { id, dono, leitura, dados }))[0], 200);
+  assert.equal((await pede(e, "acompanha/guardar", { id, dono, leitura, dados: "1.0.REVG" }))[0], 200); assert.equal(linhas().length, 1);
+  const [st, r] = await pede(e, "acompanha/ler", { id, leitura }); assert.equal(st, 200); assert.equal(r.dados, "1.0.REVG");
+  assert.equal((await pede(e, "acompanha/ler", { id, leitura: outra }))[0], 404);
+  for (const intruso of [leitura, outra]) { assert.equal((await pede(e, "acompanha/guardar", { id, dono: intruso, leitura, dados }))[0], 403); await pede(e, "acompanha/apagar", { id, dono: intruso }); }
+  assert.equal(linhas()[0].dados, "1.0.REVG"); assert.ok(!JSON.stringify(linhas()).includes(leitura) && !JSON.stringify(linhas()).includes(dono), "o banco não guarda as provas");
+  assert.equal((await pede(e, "ler", { id, prova: leitura }))[0], 404, "o link do personal não abre a cópia dos dados");
+  await pede(e, "acompanha/apagar", { id, dono }); assert.equal((await pede(e, "acompanha/ler", { id, leitura }))[0], 404); assert.equal(linhas().length, 0);
+});
+test("acompanhamento: vence em 90 dias, recusa formato e excesso, e não gasta o teto das cópias", async () => {
+  const e = amb({ NOVAS_DIA: "1" }), id2 = "d".repeat(32);
+  for (const c of [{ id: "x", dono, leitura, dados }, { id, dono: "x", leitura, dados }, { id, dono, dados }, { id, dono, leitura, dados: "<b>" }]) assert.equal((await pede(e, "acompanha/guardar", c))[0], 400);
+  assert.equal((await pede(e, "acompanha/guardar", { id, dono, leitura, dados: "1.0." + "A".repeat(200_000) }))[0], 413);
+  assert.equal((await pede(e, "acompanha/outra", { id, dono, leitura }))[0], 404); assert.equal((await pede(e, "acompanha/ler", { id, leitura }, "https://outro.site"))[0], 403);
+  assert.equal((await pede(e, "acompanha/guardar", { id, dono, leitura, dados }))[0], 200); assert.equal((await pede(e, "acompanha/guardar", { id: id2, dono, leitura, dados }))[0], 503);
+  assert.equal((await pede(e, "guardar", { id, prova, base: 0, dados }))[0], 200);
+  e.DB.db.exec("UPDATE acompanha SET em = em - 91 * 86400000; DELETE FROM novas"); assert.equal((await pede(e, "acompanha/ler", { id, leitura }))[0], 404);
+  assert.equal((await pede(e, "acompanha/guardar", { id: id2, dono, leitura, dados }))[0], 200); assert.equal(e.DB.db.prepare("SELECT count(*) n FROM acompanha").get().n, 1, "o vencido é apagado");
+});

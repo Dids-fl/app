@@ -2031,12 +2031,12 @@ test("Cadastro · o porquinho gravando sai inteiro em qualquer instante e a volt
 test("Cadastro · Como você treina? vem depois da gravação, aceita as três respostas e guarda na conta", () => {
   const a = abrirApp();
   for (const v of ["so", "com", "sou"]) {
-    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Eu treino sozinho<[^]*>Eu treino com personal<[^]*>Eu sou personal</); textoLimpo(a, "personal");
+    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Treino por conta própria<[^]*>Treino com personal<[^]*>Sou personal</); textoLimpo(a, "personal");
     a.clicar("qNext"); a.clicar("qPersonal", { v: "outro" }); assert.equal(r(a, "passos()[S.q.i]"), "personal", "sem resposta, não passa");
     a.clicar("qPersonal", { v }); assert.equal(r(a, "passos()[S.q.i]"), "metas"); assert.equal(r(a, "S.q.personal"), v);
     a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "personal");
   }
-  r(a, "S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.personal"), "sou"); assert.equal(r(a, "dadosLegiveis().conta.comoTreina"), "Eu sou personal");
+  r(a, "S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.personal"), "sou"); assert.equal(r(a, "dadosLegiveis().conta.comoTreina"), "Sou personal");
   r(a, "AC.refazer()"); assert.equal(r(a, "passos().includes('personal')"), false, "o Refazer não pergunta de novo");
 });
 test("Cadastro · quem parou no meio antes de Como você treina? volta na mesma pergunta, com e sem câmera", () => {

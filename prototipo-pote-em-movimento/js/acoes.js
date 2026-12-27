@@ -222,7 +222,7 @@ const AC = {
     const mudou = voltar();
     desenhar(); dizer(mudou === false ? "Já houve outra mudança." : "Desfeito");
   },
-  psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; desenhar(true); }, psVolta() { const k = T.ps; T.ps = null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
+  psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; T.ps = null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
   irCarga() { S.tela = "progresso"; S.sub.progresso = "evol"; T.evolParte = "treino"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
   irProg() { S.tela = "progresso"; desenhar(true); },
@@ -645,9 +645,7 @@ const AC = {
   /* convite: só um texto e o endereço do app. Sem lista de contatos e sem dado de treino */
   async convidar() {
     const url = POTE_SITE, tx = "Estou treinando com o Pote: cada treino meu soma numa doação para uma ONG. Treina comigo?";
-    if (window.poteNativo?.convida) return avisaApp({ tipo: "convidar", texto: `${tx} ${url}` }, true);
-    if (navigator.share) try { return await navigator.share({ title: "Pote", text: tx, url }); } catch (e) { if (e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(`${tx} ${url}`); toast("Convite copiado"); } catch (e) { abrir("Convidar um amigo", `<p class="mt">${tx}</p><p class="mt" style="overflow-wrap:anywhere"><b>${url}</b></p>${FECHAR}`); }
+    return enviaTexto("Convidar um amigo", tx, url, "Convite copiado");
   },
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
@@ -809,6 +807,7 @@ const AC = {
     <button class="btn er" data-a="excluiOk">Excluir tudo</button><button class="btn b2" data-a="fechar">Voltar</button>`); },
   async excluiOk() { fechaE(); const nu = nuvemLe(), ct = contaLe();
     if (ct) { try { await contaPede("excluir", { sessao: ct.sessao }); } catch (e) { if (e.cod !== "sessao") return abrir("Nada foi excluído", `<p class="mt">Não deu para excluir a conta no servidor. Confira a internet e tente de novo.</p>${FECHAR}`); } contaPoe(null); }
+    if (acompLe()) { try { await acompApaga(); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para parar o compartilhamento com o personal. Confira a internet e tente de novo.</p>${FECHAR}`); } } alunosPoe([]);
     if (nu?.codigo) { try { const { id, prova } = await nuvemChaves(nu.codigo); await nuvemPede("apagar", { id, prova }); } catch (e) { return abrir("Nada foi excluído", `<p class="mt">Não deu para apagar a cópia da nuvem. Confira a internet e tente de novo.</p>${FECHAR}`); } clearTimeout(nuvemT); nuvemT = 0; nuvemPoe(null); } for (const x of ACAD.list.slice()) await acadDel(x.id); await rascunhoLimpar(); await acadLimparCadastro(); T.ac = null; try { localStorage.removeItem(KEY); } catch (e) {} S = Object.assign(zero(), { tema: S.tema, fonte: S.fonte }); S.q = novoQ("ob");
     /* no celular ficam os avisos já agendados e o widget: saem junto */
     if (window.poteNativo?.lembretes) avisaApp({ tipo: "lembretes", lista: [], pedir: false }, true);
@@ -857,11 +856,12 @@ const AC = {
     if (era) {
       const k = ativDe(t.pk);
       if (S.semEd) preservaDiasSemFicha(k, semRascunho());
-      preservaDiasSemFicha(k, S);
+      if (!t.aluno) preservaDiasSemFicha(k, S);
     }
     t.nome = t.nome.trim(); T.perr = null; S.edNovo = false; T.padd = null;
     if (S.semEd) { semVoltaTreino(t.id); encerrarHistoricoFicha(); dizer(`${t.nome} escolhido para o dia`); return; }
     S.tela = "treino"; desenhar(true); encerrarHistoricoFicha(); dizer(`${t.nome} salvo`);
+    if (era && t.aluno) return abrir("Treino salvo", `<p class="mt"><b>${esc(t.nome)}</b> está pronto para enviar.</p><button class="btn" data-a="tEnvia" data-v="${esc(t.id)}">${I.enviar}Enviar para aluno</button><button class="btn b2" data-a="fechar">Depois</button>`);
     if (era) AC.tDias({ v: t.id, novo: 1 }); },
   tDias(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tdId = t.id; T.tdNovo = !!d.novo; T.td = d.novo ? [] : trDias(t); T.tdAl = ""; T.tdAlM = false; T.tm = null; tdAbre(); },
   tdTog(d) { const i = +d.v; if (!dispDe().includes(i)) return; T.td = T.td.includes(i) ? T.td.filter(x => x !== i) : T.td.concat(i).sort(); tdAbre(); const b = dlg.querySelector(`[data-a="tdTog"][data-v="${i}"]`); if (b) b.focus(); },
@@ -950,6 +950,65 @@ const AC = {
     trGarante(); const i = S.treinos.findIndex(x => x.id === d.v), t = S.treinos[i]; if (!t) return;
     const nome = nomeLivreDaFicha(t.pk, n => `${t.nome} (cópia${n === 1 ? "" : ` ${n}`})`);
     const c = { ...copia(t), id: "t" + Date.now(), nome, orig: null }; S.treinos.splice(i + 1, 0, c); T.tm = null; desenhar(); dizer(`${c.nome} criado`); },
+  /* personal e aluno (js/personal.js) */
+  async tEnvia(d) {
+    trGarante(); const t = S.treinos.find(x => x.id === d.v && !treinoEmRascunho(x)); if (!t || !PK_ENVIA.includes(t.pk)) return;
+    if (!t.l.length) return toast("Este treino está vazio");
+    if (T.tm) { T.tm = null; desenhar(); } if (dlg.open) fechaE();
+    const url = await linkDoTreino(t); if (url.length > LINK_MAX) return toast("Este treino é grande demais para um link");
+    return enviaTexto("Enviar treino", `Treino “${t.nome}” no Pote. Abra o link, ou copie esta mensagem e cole no app em Novo treino, Receber por link:`, url, "Link copiado");
+  },
+  alunoTreino() { abrir("Treino de quê?", `<div class="ex mt">${PK_ENVIA.map(k => `<button class="pk" data-a="alunoNovo" data-v="${k}"><span>${persNome(k)}</span></button>`).join("")}</div>${FECHAR}`); },
+  alunoNovo(d) {
+    if (!PK_ENVIA.includes(d.v)) return; if (dlg.open) fechaE();
+    if (treinoAtivo()) return toast("Termine o treino aberto antes de montar outro");
+    if (limiteDeFichas()) return avisoLimiteDeFichas();
+    trGarante(); const usados = new Set(trsAluno(d.v).map(t => norm(t.nome))); let n = 1; while (usados.has(norm(`Treino de aluno ${n}`))) n++;
+    const t = { id: "t" + Date.now(), pk: d.v, nome: `Treino de aluno ${n}`, de: DATA_CENARIO.slice(0, 5), l: [], aluno: true };
+    S.novoK = d.v; S.sub.treino = d.v; S.treinos.push(t); AC.persOpen({ v: t.id, novo: 1 });
+  },
+  linkCola() { abrir("Colar link", campoLink()); $("#link-tx", dlg)?.focus(); },
+  async linkOk() {
+    const er = await linkUsa($("#link-tx", dlg)?.value), e = $("#link-er", dlg);
+    if (er && e) { e.textContent = er; e.hidden = false; }
+  },
+  recAdd() {
+    const r = T.rec; if (!r) return; if (limiteDeFichas()) return avisoLimiteDeFichas();
+    T.rec = null; fechaE(); const t = recebeGrava(r), aqui = !NATIVO_ABAS || window.poteNativo.aba === "treino";
+    if (treinoAtivo()) { desenhar(); return toast(`${t.nome} entrou nos seus treinos`); }
+    S.sub.treino = r.pk; T.tm = null; S.tela = "treino"; desenhar(true);
+    if (aqui) AC.tDias({ v: t.id, novo: 1 }); dizer(`${t.nome} entrou nos seus treinos`);
+  },
+  persTipo(d) { if (!PERSONAL.some(([k]) => k === d.v)) return; S.personal = d.v; desenhar(); },
+  alunosAbre() { AC.psAbre({ v: "personal" }); },
+  alunoAbre(d) { const x = alunosLe()[+d.i]; if (x) return alunoBusca(x.codigo); },
+  alunoRele() { if (T.aluno) return alunoBusca(T.aluno.codigo); },
+  alunoTodos() { if (T.aluno) { T.aluno.todos = true; desenhar(); } },
+  alunoVolta() { T.aluno = null; desenhar(true); },
+  alunoOk() {
+    const x = T.alunoNovo; if (!x) return; T.alunoNovo = null; fechaE();
+    const L = alunosLe(); if (!L.some(q => q.codigo === x.codigo)) alunosPoe(L.concat({ ...x, desde: DATA_TREINO_ISO }));
+    AC.psAbre({ v: "personal" }); return alunoBusca(x.codigo);
+  },
+  alunoTira() { confirmar("Parar de acompanhar?", "Os treinos e as cargas deste aluno saem do seu Pote. Para voltar, use o mesmo link.", "alunoTiraOk", "Parar", true); },
+  alunoTiraOk() { fechaE(); const c = T.aluno?.codigo; T.aluno = null; alunosPoe(alunosLe().filter(x => x.codigo !== c)); desenhar(true); toast("Aluno removido"); },
+  acompPede() {
+    if (calFixo() || simAnos) return toast("Dados simulados não podem ser compartilhados");
+    abrir("Autorizar seu personal?", `<h3 class="mt">O que será compartilhado</h3><p class="s">Seu primeiro nome, os treinos dos últimos ${ACOMP_DIAS} dias (dia, duração, distância e séries) e as cargas de cada exercício.</p>
+      <h3 class="mt">O que fica só com você</h3><p class="s">Peso, saúde, calorias, lugar dos treinos, plano e pote.</p>
+      <p class="s mt">Quem tiver o link pode ver. Envie só para o seu personal. Dá para parar quando quiser.</p>
+      <button class="btn" data-a="acompOk">Autorizar</button><button class="btn b2" data-a="fechar">Agora não</button>`);
+  },
+  async acompOk(d, e, b) {
+    if (acompLe() || !nuvemUrl() || calFixo() || simAnos) return;
+    acompPoe({ codigo: novoCodigo(), dono: [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, "0")).join(""), desde: DATA_TREINO_ISO });
+    const ok = await botaoAnda(b, "Criando o link", async pronto => { const r = await acompEnvia(); if (r) await pronto?.(); return r; });
+    if (!ok) { acompPoe(null); desenhar(); return abrir("O link não foi criado", `<p class="mt">Não deu para falar com o servidor. Confira a internet e tente de novo.</p>${FECHAR}`); }
+    desenhar(); abrir("Link criado", `<p class="mt">Envie para o seu personal. Os próximos treinos aparecem lá sozinhos.</p><button class="btn" data-a="acompManda">${I.enviar}Enviar link</button>${FECHAR}`);
+  },
+  acompManda() { if (!acompLe()) return; if (dlg.open) fechaE(); return enviaTexto("Enviar link", "Autorizei você a acompanhar meus treinos no Pote. Abra o link, ou copie esta mensagem e cole no app em Perfil, Personal:", acompLink(), "Link copiado"); },
+  acompPara() { confirmar("Parar de compartilhar?", "O resumo é apagado do servidor e o link deixa de valer. Seus treinos continuam aqui.", "acompParaOk", "Parar e apagar", true); },
+  async acompParaOk() { fechaE(); try { await acompApaga(); desenhar(); toast("Compartilhamento encerrado"); } catch (e) { toast("Não deu para apagar agora. Confira a internet e tente de novo."); } },
   tDel(d) {
     trGarante();
     const t = S.treinos.find(x => x.id === d.v);

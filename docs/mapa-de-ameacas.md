@@ -37,6 +37,8 @@ Risco = chance × estrago, depois das proteções de hoje.
 |---|---|---|---|---|
 | 1 | Alguém pega o celular desbloqueado e lê treinos, saúde e o código da nuvem | Bloqueio do próprio celular | Código no cofre do sistema; bloqueio opcional por rosto ou digital | Médio |
 | 2 | Texto malicioso em nome, treino ou arquivo de cópia vira código na tela | Textos passam por `esc()`; a cópia é conferida e pede confirmação; a política de conteúdo (CSP) bloqueia código de fora da lista | Conferência completa da cópia | Médio |
+| 2b | Um link de treino montado para enganar põe texto malicioso, exercício falso ou um pacote enorme | Tudo é conferido de novo ao abrir, com limites de tamanho; nada entra sem a pessoa tocar em Adicionar | Avaliar limite de links por dia | Baixo |
+| 2c | O link de acompanhamento cai na mão de outra pessoa | O link só lê, sem saúde nem lugar; parar de compartilhar apaga na hora | Mostrar ao aluno quantas pessoas abriram | Médio |
 | 3 | Uma biblioteca de fora é adulterada | Versões fixas | Hospedar junto do app ou conferir a integridade | Médio |
 | 4 | Invasão do GitHub troca a página que o app abre | Histórico do Git | Verificação em duas etapas, proteção do ramo principal e app final com a página embutida | **Alto** |
 | 5 | O app nativo abre uma página que não é do Pote e ela usa a ponte com o celular | A ponte aceita só tipos conhecidos | Aceitar só o endereço oficial, na navegação e nas mensagens | **Alto** |

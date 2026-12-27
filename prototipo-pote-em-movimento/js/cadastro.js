@@ -19,6 +19,7 @@ const dadosLegiveis = () => {
       ...(n.t == null ? {} : { duracaoSegundos: n.t }), ...(n.m == null ? {} : { distanciaMetros: n.m }),
       ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
     meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => itInfo(t.pk, it).nome) })),
+    acompanhamento: (a => a ? { autorizadoEm: a.desde, atualizadoEm: a.em ? new Date(a.em).toISOString() : null } : null)(acompLe()), alunosQueAcompanho: alunosLe().map(a => a.nome),
     dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
     calorias: S.cal ? { dadosDaMeta: S.cal.perfil || null, metaPorDia: calMeta() || null, dias: Object.fromEntries(Object.entries(S.cal.dias || {}).map(([d, L]) => [d, L.map(r => ({ refeicao: refNome(r.ref), alimentos: r.itens.map(x => ({ nome: x.nome, ...(x.unidade === "mL" ? { mililitros: gDe(x) } : { gramas: gDe(x) }), kcal: kcalDe(x),
       ...(x.codigo ? { codigoDeBarras: x.codigo, fonte: "Open Food Facts" } : {}) })) }))])) } : null,
@@ -318,7 +319,7 @@ const gravaTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Você g
     <div class="obcena" id="obcena" role="img" aria-label="O porquinho treina com halteres na frente de um celular no tripé, que grava o treino.">${PORQ.grava()}</div></div>
     <div class="qrod fixa"><button class="btn" data-a="qGrava" data-v="1">Sim</button><button class="btn jaconta" data-a="qGrava" data-v="">Não</button></div>`;
 /* no mesmo formato, com três respostas. Por enquanto a resposta só fica guardada: o app ainda não tem nada próprio para personal */
-const PERSONAL = [["so", "Eu treino sozinho"], ["com", "Eu treino com personal"], ["sou", "Eu sou personal"]];
+const PERSONAL = [["so", "Treino por conta própria"], ["com", "Treino com personal"], ["sou", "Sou personal"]];
 const personalTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Como você treina?</h1>
     <div class="obcena" id="obcena" role="img" aria-label="Um porquinho levanta halteres e outro, o personal, apita com a prancheta na mão.">${PORQ.dupla()}</div></div>
     <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l}</button>`).join("")}</div>`;

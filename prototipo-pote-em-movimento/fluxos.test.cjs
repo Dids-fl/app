@@ -3427,3 +3427,81 @@ test("App nativo · no Android, a cópia dos dados sai pelo app e abre de novo n
   a.rodar("poteArquivo(true)"); assert.equal(folha(a), ""); a.rodar("poteArquivo(false)"); assert.match(folha(a), /Não deu para exportar/);
   a.rodar("window.poteNativo = {}"); await a.rodar("exportaDados()"); assert.match(folha(a), /Atualize o app/);
 });
+/* ---------- treino por link e acompanhamento do personal ---------- */
+const comLink = async () => {
+  const a = novo("S.personal = 'sou'"), ID = "globalThis.TA.id";
+  a.clicar("alunoTreino"); assert.match(modal(a), /Treino de quê\?[^]*Academia[^]*Natação/); a.clicar("alunoNovo", { v: "academia" });
+  igual(a, "S.tela", "pers"); assert.match(texto(a), /Treino de aluno/);
+  a.rodar("globalThis.TA = edTr(); TA.nome = 'Peito <b>A</b>'; S.exProp = { academia: [{ id: 'u-1', nome: 'Rosca do Zé', reg: 'carga' }] }; TA.l = [{ id: 'supreto', n: 3 }, { id: 'u-1', n: 2 }, { id: 'prancha', n: 2 }].map(i => itNormK('academia', i)); TA.l[0].ser.forEach(q => { q.kg = '40'; }); TA.l[0].nota = 'Banco <i>4</i>'; TA.l[0].bi = true; TA.l[1].ser[0].tp = 'a'");
+  return { a, ID, url: await a.rodar("linkDoTreino(TA)") };
+};
+test("Personal · monta o treino do aluno sem mexer na própria semana e envia por link", async () => {
+  const { a } = await comLink(), semana = a.rodar("JSON.stringify(semPlano())"), env = [];
+  a.clicar("persBack"); igual(a, "S.tela", "treino"); assert.match(modal(a), /Treino salvo[^]*data-a="tEnvia"/);
+  igual(a, "trsDe('academia').some(t => t.aluno)", false); igual(a, "trsAluno('academia').length", 1); assert.equal(a.rodar("JSON.stringify(semPlano())"), semana);
+  assert.match(a.rodar("treinosAba('academia')"), /Para alunos \(1\)[^]*Peito &lt;b&gt;A/); igual(a, "nProprios()", 1);
+  a.rodar("window.poteNativo = { convida: true }; globalThis.MSG = []; window.ReactNativeWebView = { postMessage: m => MSG.push(JSON.parse(m)) }");
+  await a.rodar("AC.tEnvia({ v: TA.id })"); const m = a.rodar("MSG.filter(x => x.tipo === 'convidar').map(x => x.texto).join('|')");
+  assert.match(m, /https:\/\/dids-fl\.github\.io\/app\/prototipo-pote-em-movimento\/#treino=1\.[01]\.[\w-]+\.fim$/);
+  /* o aluno cola a mensagem inteira */
+  const b = novo("S.personal = 'com'"); assert.equal(await b.rodar(`linkUsa(${JSON.stringify(m)})`), "");
+  assert.match(modal(b), /Treino recebido[^]*Peito &lt;b&gt;A&lt;\/b&gt;[^]*3 × 10 · 40 kg[^]*Banco &lt;i&gt;4[^]*Rosca do Zé/); assert.doesNotMatch(modal(b), /<i>4/);
+  const antes = b.rodar("S.treinos.length"); b.clicar("recAdd"); igual(b, "S.treinos.length", antes + 1);
+  const t = JSON.parse(b.rodar("JSON.stringify(S.treinos.at(-1))")); assert.equal(t.l.length, 3); assert.equal(t.l[0].ser[0].kg, "40"); assert.equal(t.l[0].bi, true); assert.equal(t.l[1].ser[0].tp, "a"); assert.match(t.l[1].id, /^u-/); assert.ok(t.l[2].ser[0].t); assert.equal(t.aluno, undefined);
+  igual(b, "exPor('academia', S.treinos.at(-1).l[1].id).nome", "Rosca do Zé"); igual(b, "personalAtalho()", "");
+  assert.match(modal(b), /Em quais dias/); assert.match(b.rodar("treinosAba('academia')"), /Peito &lt;b&gt;A/);
+  await b.rodar(`linkUsa(${JSON.stringify(m)})`); b.clicar("recAdd"); igual(b, "S.treinos.at(-1).nome", "Peito <b>A</b> (2)"); igual(b, "S.exProp.academia.length", 1);
+});
+test("Personal · link cortado, de outro site ou montado para enganar não entra", async () => {
+  const { url } = await comLink(), b = novo();
+  for (const x of ["", "https://exemplo.com", url.slice(0, -10), url.replace("treino=1", "treino=2"), "#treino=1.0.QUJD.fim", "#aluno=POTE-123"]) assert.notEqual(await b.rodar(`linkUsa(${JSON.stringify(x)})`), "", x);
+  igual(b, "$('#dlg').open", false);
+  const le = o => JSON.parse(b.rodar(`JSON.stringify(treinoDoLink(${JSON.stringify(o)}))`)), s = [{ kg: "<b>", r: "0" }];
+  for (const o of [null, {}, { v: 1, k: "corrida", l: [] }, { v: 1, k: "academia", l: [] }, { v: 1, k: "constructor", l: [{ i: "supreto", s }] }, { v: 1, k: "academia", l: [{ i: "constructor", s }, { i: "__proto__", s }, 3, { i: "supreto", s: [] }] }]) assert.equal(le(o), null);
+  const r = le({ v: 1, k: "academia", n: "x".repeat(99), l: [{ i: "supreto", d: 1e9, n: "y".repeat(999), s: Array(99).fill({ kg: "<b>", r: "5000", tp: "x" }) }, { i: "nada", s }] });
+  assert.equal(r.nome.length, 40); assert.equal(r.fora, 1); assert.deepEqual([r.l[0].desc, r.l[0].nota.length, r.l[0].ser.length, r.l[0].ser[0]], [60, 300, 20, { kg: "", r: "10", r2: "" }]);
+  /* texto enorme escondido num link curto */
+  const { gzipSync } = require("node:zlib"), bomba = gzipSync(Buffer.alloc(5e6, 32)).toString("base64url"); assert.equal(await b.rodar(`leLinkTreino("1.1.${bomba}.fim")`), null);
+});
+test("Personal · no Básico, o treino recebido segue o limite de treinos próprios", async () => {
+  const { url } = await comLink(), b = novo("S.plano = 'basico'; for (let i = 0; i < 3; i++) S.treinos.push({ id: 'm' + i, pk: 'academia', nome: 'M' + i, l: persPadrao('academia') })");
+  await b.rodar(`linkUsa(${JSON.stringify(url)})`); const n = b.rodar("S.treinos.length"); b.clicar("recAdd"); igual(b, "S.treinos.length", n); assert.match(modal(b), /Limite do plano Básico/);
+});
+test("Personal · etapas de natação também vão por link", async () => {
+  const a = novo(), url = await a.rodar("linkDoTreino({ pk: 'natacao', nome: 'Nado', l: persPadrao('natacao') })"), b = novo();
+  assert.equal(await b.rodar(`linkUsa(${JSON.stringify(url)})`), ""); assert.match(modal(b), /Crawl em tiros[^]*4 × 50/); b.clicar("recAdd");
+  igual(b, "JSON.stringify(S.treinos.at(-1).l.map(({ faixa, ...e }) => e))", a.rodar("JSON.stringify(persPadrao('natacao'))"));
+});
+test("Personal · o aluno autoriza, o personal vê treinos e cargas, e parar apaga do servidor", async () => {
+  const { default: srv } = await import("../servidor-nuvem/src/index.js"), { bancoTeste } = await import("../servidor-nuvem/banco-teste.mjs");
+  const env = { DB: bancoTeste(), ORIGENS: "http://127.0.0.1:8766" }, enviados = [];
+  const rede = (u, o) => { enviados.push(o.body); return srv.fetch(new Request(u, { ...o, signal: undefined, headers: { ...o.headers, Origin: "http://127.0.0.1:8766" } }), env); };
+  const [, ap] = contaEm(meioDia(2026, 12, 22)); ap.fetch = rede; const a = abrirApp(ap), linhas = () => env.DB.db.prepare("SELECT count(*) n FROM acompanha").get().n;
+  a.rodar("S.nome = 'Bia <b>Souza</b>'; S.personal = 'com'; S.corpo = { peso: 61, nasc: '01/01/1990' }; S.saude = { lim: ['joelho'], em: '01/12/2026' }; registraTreino('Treino secreto', 'gym', S.ong, false, { dur: 3000, nser: 12, rota: 'ROTA' }); S.cargas = { supreto: [['01/12', DIA_ANO - 21, 40, 10, 400], ['22/12', DIA_ANO, 45, 8, 360]] }");
+  a.rodar("S.tela = 'perfil'; T.ps = 'personal'; desenhar(true)"); assert.match(texto(a), /Autorizar meu personal/);
+  a.clicar("acompPede"); assert.match(modal(a), /O que fica só com você[^]*Peso, saúde/); assert.equal(linhas(), 0, "nada sai antes do sim");
+  await a.rodar("AC.acompOk()"); assert.equal(linhas(), 1);
+  const res = a.rodar("JSON.stringify(acompResumo())"); assert.doesNotMatch(res, /Souza|ROTA|joelho|1990|61|centavos|ong/); assert.match(res, /Bia/);
+  const link = a.rodar("location.origin = 'http://127.0.0.1:8766', acompLink()"), cod = a.rodar("acompLe().codigo"), dono = a.rodar("acompLe().dono");
+  assert.ok(enviados.every(x => !x.includes("secreto") && !x.includes(cod))); assert.ok(!link.includes(dono), "o link não dá o poder de trocar nem apagar");
+  assert.doesNotMatch(a.rodar("JSON.stringify(estadoCopia()) + JSON.stringify(dadosLegiveis())"), new RegExp(`${cod}|${dono}`), "o código não vai na cópia nem na exportação");
+  assert.match(await a.rodar(`linkUsa(${JSON.stringify(link)})`), /é o seu/);
+  const apB = aparelhoEm(meioDia(2026, 12, 22)); apB.fetch = rede; apB.armazenamento.set(a.rodar("KEY"), ap.armazenamento.get(a.rodar("KEY"))); const b = abrirApp(apB); b.rodar("ler(); S.personal = 'sou'; S.novos = []; S.cargas = {}");
+  assert.equal(await b.rodar(`linkUsa(${JSON.stringify("Oi! " + link)})`), ""); assert.match(modal(b), /<b>Bia<\/b> autorizou/);
+  await b.rodar("AC.alunoOk()"); assert.match(texto(b), /Bia[^]*<b>1<\/b><small>treinos? em 7 dias[^]*45 kg × 8[^]*\+5 kg desde[^]*Treino secreto[^]*50 min · 12 séries/);
+  /* treino novo chega sozinho; sem novidade, nada é enviado */
+  a.rodar("registraTreino('Treino novo', 'gym', S.ong, false, { dur: 1800 }); salvar()"); a.avancar(21000); await a.rodar("acompIndo"); await b.rodar("alunoBusca(alunosLe()[0].codigo)"); assert.match(texto(b), /Treino novo/);
+  const n = enviados.length; a.rodar("salvar()"); a.avancar(21000); await a.rodar("acompIndo"); assert.equal(enviados.length, n);
+  a.clicar("acompPara"); await a.rodar("AC.acompParaOk()"); assert.equal(linhas(), 0); igual(a, "acompLe()", null);
+  await b.rodar("alunoBusca(alunosLe()[0].codigo)"); assert.match(texto(b), /parou de compartilhar/); b.clicar("alunoTiraOk"); igual(b, "alunosLe().length", 0);
+  /* excluir a conta também apaga o resumo */
+  await a.rodar("AC.acompOk()"); assert.equal(linhas(), 1); await a.rodar("AC.excluiOk()"); assert.equal(linhas(), 0); igual(a, "acompLe()", null);
+});
+test("Personal · sem servidor publicado, o app diz e não cria link", () => {
+  const a = novo("S.personal = 'com'; S.tela = 'perfil'; T.ps = 'personal'; desenhar(true)"); assert.match(texto(a), /Falta publicar o servidor/); assert.doesNotMatch(texto(a), /acompPede/);
+  a.clicar("persTipo", { v: "sou" }); assert.match(texto(a), /Meus alunos[^]*Montar treino para um aluno/); a.clicar("persTipo", { v: "so" }); assert.doesNotMatch(texto(a), /Meus alunos|Acompanhamento/);
+});
+test("Personal · o link aberto antes do cadastro espera a conta ficar pronta", async () => {
+  const { url } = await comLink(), a = abrirApp(); a.rodar(`location.hash = ${JSON.stringify(url.slice(url.indexOf("#")))}; linkGuarda(); desenhar(true)`); igual(a, "!!localStorage.getItem(LINK_KEY)", true); igual(a, "$('#dlg').open", false);
+  const b = novo(); b.rodar(`location.hash = ${JSON.stringify(url.slice(url.indexOf("#")))}; linkGuarda(); S.tela = 'treino'; desenhar(true)`); await new Promise(ok => setTimeout(ok, 50)); assert.match(modal(b), /Treino recebido/); igual(b, "localStorage.getItem(LINK_KEY)", null);
+});
