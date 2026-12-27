@@ -2,6 +2,7 @@ import type React from "react";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { router, useFocusEffect } from "expo-router";
+import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, AppState, BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from "react-native";
@@ -17,12 +18,12 @@ import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, convida, widget, tatil, roletas, sistema, loja, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, sistema, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
-     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), tema (claro ou escuro, para a barra de status) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição) e window.poteCompartilhou(deu certo);
+     tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), arquivo (a cópia dos dados, em JSON; texto vazio apaga a que ficou), tema (claro ou escuro, para a barra de status) e sair;
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo) e window.poteArquivo(deu certo);
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 /* sem o módulo da Apple, importar a roleta derrubaria o app: só carregamos quando ele existe */
@@ -46,6 +47,18 @@ async function compartilhaImagem(url: string) {
   const img = await ImageManipulator.manipulate(url).renderAsync();
   const { uri } = await img.saveAsync({ format: SaveFormat.PNG });
   await Sharing.shareAsync(uri, { mimeType: "image/png", UTI: "public.png", dialogTitle: "Compartilhar o recibo" });
+  return true;
+}
+
+/* a cópia dos dados vira um arquivo temporário e vai para a folha de compartilhar: a pessoa salva ou manda para o outro celular.
+   Não dá para apagar logo depois, porque o outro programa ainda pode estar lendo: cada cópia substitui a anterior, e excluir a conta apaga */
+async function compartilhaCopia(texto: string) {
+  const arq = new File(Paths.cache, "pote-meus-dados.json");
+  if (!texto) { if (arq.exists) arq.delete(); return true; }
+  if (!(await Sharing.isAvailableAsync())) return false;
+  arq.create({ overwrite: true });
+  await arq.write(texto);
+  await Sharing.shareAsync(arq.uri, { mimeType: "application/json", dialogTitle: "Salvar a cópia dos dados" });
   return true;
 }
 
@@ -136,7 +149,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -164,6 +177,9 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "compartilhar" && focada.current && m.img?.startsWith("data:image/png;base64,")) {
       const ok = await compartilhaImagem(m.img).catch(() => false);
       injeta(`window.poteCompartilhou && window.poteCompartilhou(${ok});`);
+    } else if (m.tipo === "arquivo" && focada.current && typeof m.texto === "string") {
+      const ok = await compartilhaCopia(m.texto).catch(() => false);
+      injeta(`window.poteArquivo && window.poteArquivo(${ok});`);
     } else if (m.tipo === "galeria") {
       const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
       if (r.canceled || !r.assets?.[0]) return;

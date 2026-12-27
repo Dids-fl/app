@@ -51,6 +51,7 @@ document.addEventListener("click", e => {
     const fim = () => { if (i.isConnected) { i.remove(); n.classList.remove("indo"); } }, an = i.animate([q(de), q(para)], { duration: 280, easing: "cubic-bezier(.3,1.25,.5,1)", fill: "both" }); an.onfinish = an.oncancel = fim;
   });
 }, true);
+window.poteArquivo = ok => { if (!ok) abrir("Não deu para exportar", `<p class="mt">Tente de novo.</p>${FECHAR}`); };
 async function exportaDados(pronto) {
     try { const url = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }), acad = [];
       for (const x of ACAD.list) { const c = {}; const v = y => y instanceof Blob ? url(y) : y; for (const k of Object.keys(x)) c[k] = Array.isArray(x[k]) ? await Promise.all(x[k].map(v)) : await v(x[k]); acad.push(c); }
@@ -58,7 +59,10 @@ async function exportaDados(pronto) {
       await pronto?.();
       if (window.poteNativo) {   // dentro do app não há pasta de downloads: vai pela folha de compartilhar do celular
         const arq = new File([pacote], "pote-meus-dados.json", { type: "application/json" });
-        if (!navigator.canShare?.({ files: [arq] })) return abrir("Não deu para exportar", `<p class="mt">Este celular não salva arquivos por aqui. Use a versão do navegador.</p>${FECHAR}`);
+        if (!navigator.canShare?.({ files: [arq] })) {   // no Android, a página não compartilha arquivos: quem cria e compartilha é o app
+          if (window.poteNativo.arquivo) return avisaApp({ tipo: "arquivo", texto: await pacote.text() }, true);
+          return abrir("Não deu para exportar", `<p class="mt">Atualize o app do Pote e tente de novo.</p>${FECHAR}`);
+        }
         try { await navigator.share({ files: [arq] }); } catch (e) { if (e.name !== "AbortError") throw e; }
         return;
       }

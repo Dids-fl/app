@@ -3407,3 +3407,12 @@ test("App nativo · excluir a conta tira os avisos e o widget do celular", async
   await a.rodar("AC.excluiOk()"); const m = JSON.parse(a.rodar("JSON.stringify(env)"));
   assert.deepEqual(m.filter(x => x.tipo === "lembretes").at(-1), { tipo: "lembretes", lista: [], pedir: false }); assert.deepEqual(m.filter(x => x.tipo === "widget").at(-1), { tipo: "widget", quadros: [] });
 });
+test("App nativo · no Android, a cópia dos dados sai pelo app e abre de novo no Já uso o Pote", async () => {
+  const [a] = contaEm(meioDia(2026, 12, 12)); treinar(a);
+  a.rodar("var env = []; window.File = File = class { constructor(p, n) { this.name = n; } }; window.poteNativo = { arquivo: true }; window.ReactNativeWebView = { postMessage: t => env.push(JSON.parse(t)) }");
+  await a.rodar("exportaDados()"); const m = JSON.parse(a.rodar("JSON.stringify(env.filter(x => x.tipo === 'arquivo'))"));
+  assert.equal(m.length, 1); const o = JSON.parse(m[0].texto); assert.equal(o.copiaTecnica.novos.length, 1);
+  const b = abrirApp(aparelhoEm(meioDia(2026, 12, 12))); b.rodar(`var veio = ${JSON.stringify(m[0].texto)}`); assert.equal(b.rodar("copiaErro(JSON.parse(veio).copiaTecnica)") || "", "");
+  a.rodar("poteArquivo(true)"); assert.equal(folha(a), ""); a.rodar("poteArquivo(false)"); assert.match(folha(a), /Não deu para exportar/);
+  a.rodar("window.poteNativo = {}"); await a.rodar("exportaDados()"); assert.match(folha(a), /Atualize o app/);
+});

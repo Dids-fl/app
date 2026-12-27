@@ -813,6 +813,7 @@ const AC = {
     /* no celular ficam os avisos já agendados e o widget: saem junto */
     if (window.poteNativo?.lembretes) avisaApp({ tipo: "lembretes", lista: [], pedir: false }, true);
     if (window.poteNativo?.widget) avisaApp({ tipo: "widget", quadros: [] }, true);
+    if (window.poteNativo?.arquivo) avisaApp({ tipo: "arquivo", texto: "" }, true);
     desenhar(true); dizer("Conta e dados excluídos deste aparelho"); },
   /* minha academia */
   persOpen(d) { S.edId = d.v; const t = edTr(); if (!t) return; S.persK = t.pk; S.edNovo = !!d.novo; S.persBk = JSON.stringify(t); S.persBkSem = JSON.stringify({ s: S.semana || null, t: S.semTr || null, a: S.semAl || null });
