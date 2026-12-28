@@ -609,6 +609,25 @@ Abas no topo:
 - O "recusar" nunca fica escondido.
 - O deboche do mascote é sobre o porquinho, nunca uma humilhação do usuário.
 
+## Tutoriais (regras, 28/12/2026, ainda não estão no app)
+
+Modelos em imagem e vídeo já foram feitos sobre as telas reais. Falta programar.
+
+- **Objetivo:** levar a pessoa a fazer a ação de verdade, na tela real. Mostrar o fluxo principal e também tudo que for função além dele (por exemplo: meta e faixa de repetições, adicionar e tirar série, tipo da série, descanso, nota, ordem dos exercícios e notificação).
+- **Visual:** a tela escurece e só o que importa fica aceso. Um balão por vez, com seta, a primeira linha em negrito e uma frase curta embaixo. O balão não cobre o que está aceso.
+- **Texto:** até 5 palavras no título e cerca de 10 na frase, dizendo o que fazer ou para que serve.
+- **Mais de uma escolha na tela:** todas as opções acendem juntas, com um balão só. As dicas seguintes são só do caminho escolhido.
+- **Quando aparece:** quando a pessoa chega na tela, nunca tudo ao abrir o app. Primeiro as dicas do fluxo principal, depois as outras funções, no máximo 3 por visita (número a testar). Durante o treino, só o que a pessoa está fazendo naquele momento.
+- **Para quem:** só as atividades marcadas no cadastro, conforme a experiência e o objetivo.
+  - Nunca treinou: como fazer o exercício, anotar o peso, marcar a série e descansar. Não vê tipos de série.
+  - Voltando ou iniciante: trocar exercício, coluna "Último", série de aquecimento e evolução.
+  - Já treina: os quatro tipos de série, bi-set, faixa de repetições e montar o próprio treino. Não vê o básico.
+  - Gravar treinos, personal e funções de plano pago: só para quem respondeu ou assinou.
+  - Nenhuma função some do app por não ter sido ensinada.
+- **Liberdade:** tocar fora fecha a dica de função extra. "Pular" fica sempre visível e encerra as dicas daquele caminho. Cada dica aparece uma vez, e não aparece se a pessoa já usou a função. Quem sai no meio continua de onde parou. "Ver dicas de novo", no Perfil, mostra todas, sem filtro.
+- **Cuidados:** ensinar só o que já funciona (exercício sem animação não recebe "Não sabe como fazer?"). O tutorial não cria, apaga nem muda nada sozinho. Funciona em 320 px, no claro e no escuro, com leitor de tela e movimento reduzido. Função nova nasce com a dica dela.
+- **A fazer junto:** escolher o tipo da série ao criar o treino (hoje só dá durante o treino) e corrigir a caixa de nota, que fica aberta no exercício errado quando a ordem muda.
+
 ## Planos e preços (versão 2, 14/11/2026, a testar)
 
 Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "quase igual" ao pago derruba a conversão, e aqui o pote precisa de pagamento. No lugar dele entra um **teste de 7 dias**.
@@ -639,6 +658,24 @@ Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "q
 - **Onde a tela aparece:** no fim do onboarding, no Perfil ("Seu plano") e ao tocar num recurso com cadeado, mostrando qual plano libera o recurso.
 - **Plano anual:** o valor é cobrado de uma vez, e o pote é dividido em 12 meses, com a mesma mecânica do mensal.
 - **Cancelamento:** segue o padrão das lojas. Cancelar só desliga a renovação; o usuário mantém o acesso, e continua liberando doações, até o fim do período pago. Reembolsos são pedidos à Apple ou ao Google, que decidem.
+
+### Ideia: desconto por convidar amigos (28/12/2026, não está no app)
+
+- **Ideia original:** no primeiro mês de assinatura, quem convida duas pessoas paga menos.
+- **Versão recomendada, a decidir:** R$ 10 de desconto por um mês para cada amigo que assinar. Dois amigos dão dois meses, um desconto por vez.
+- **Por que R$ 10:** os preços ficam inteiros (R$ 9, R$ 19 e R$ 29) e nenhum plano dá prejuízo. Conta no pior caso: todos os treinos cumpridos, 15% da loja, 15% de imposto e a doação paga, sem contar servidor.
+
+| Sobra por mês | Básico | Pro | Solidário |
+|---|---|---|---|
+| Sem desconto | R$ 8,30 | R$ 10,30 | R$ 7,30 |
+| 25% de desconto | R$ 4,98 | R$ 5,23 | R$ 0,48 |
+| 50% de desconto | R$ 1,65 | R$ 0,15 | prejuízo de R$ 6,35 |
+| R$ 10 de desconto | R$ 1,30 | R$ 3,30 | R$ 0,30 |
+
+- **Quando conta:** só quando o amigo paga a primeira mensalidade, depois do teste grátis. Instalar não conta.
+- **Doação:** não diminui. O desconto sai da parte da empresa.
+- **Prêmio só para quem convida:** há relatos de desenvolvedores de que a Apple recusa prêmio para o convidado. Confirmar com as duas lojas antes.
+- **Depende de:** contas, cobrança real e servidor, que confere o pagamento do amigo.
 
 ## Modelo de receita
 
