@@ -677,6 +677,20 @@ Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "q
 - **Prêmio só para quem convida:** há relatos de desenvolvedores de que a Apple recusa prêmio para o convidado. Confirmar com as duas lojas antes.
 - **Depende de:** contas, cobrança real e servidor, que confere o pagamento do amigo.
 
+### Ideia: código escondido em vídeo do Instagram (28/12/2026, a retomar, não está no app)
+
+- **Versão 1:** 1 mês grátis só para a primeira pessoa que achar e usar o código. Ponto fraco: quem chega depois só recebe "código já usado".
+- **Versão 2, a preferida até aqui:** todos que acharem o código na primeira hora do vídeo ganham 14 dias do Pro, sem doação no período. Cada conta tem um máximo de códigos.
+- **Sugestões para a versão 2, a decidir:**
+  - **Prazo:** 1 hora se o horário for avisado antes; 24 horas se não for.
+  - **Quem nunca assinou:** 14 dias no lugar dos 7 do teste, com o aviso "A doação começa quando a assinatura começar".
+  - **Quem já assina:** outro prêmio, como uma proteção de sequência ou um código para um amigo, para o pote não parar de encher.
+  - **Limite:** 2 códigos por ano, com pelo menos 3 meses entre eles, conferido também na conta da loja. Não soma com o desconto por convidar amigos.
+  - **Como funciona:** a pessoa digita a palavra no app, o servidor confere horário e limite e entrega um código único da loja. O app avisa 2 dias antes da cobrança.
+  - **Medir:** quantas pessoas usam e quantas continuam pagando.
+- **Antes de fazer:** perguntar ao advogado se precisa de autorização do Ministério da Fazenda (Lei 5.768/1971) e conferir as regras de código da Apple e do Google.
+- **Depende de:** app nas lojas, contas, cobrança real e servidor.
+
 ## Modelo de receita
 
 O pote também é receita da empresa: paga taxa da loja e imposto antes de ser doado.
