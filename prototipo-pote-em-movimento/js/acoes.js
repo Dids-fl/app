@@ -240,10 +240,11 @@ const AC = {
       t("exTroca", I.troca, "Trocar", "Trocar exercício"),
       e > 0 ? t("exMove", I.sobe, "Subir", "Subir na lista", ' data-v="-1"') : "",
       e < n - 1 ? t("exMove", I.desce, "Descer", "Descer na lista", ' data-v="1"') : "",
-      x.so ? "" : t("aquecer", IC_FOGO, "Aquecimento", "Adicionar aquecimento"),
+      x.so ? "" : t("aquecer", IC_FOGO, "Aquecer", "Adicionar aquecimento"),
       x.so ? "" : t("anilhas", IC_ANILHA, "Anilhas", "Calculadora de anilhas"),
       e < n - 1 ? t("exBi", IC_ELO, x.plano?.bi ? "Separar" : "Bi-set", x.plano?.bi ? "Separar do próximo" : "Juntar com o próximo (bi-set)") : "",
       t("exDesc", I.relogio, `Descanso<small>${descTx(x.desc)}</small>`, `Tempo de descanso: ${descTx(x.desc)}`),
+      !x.so && temPro() ? t("exPasso", I.sobe, `Aumento<small>${kgf(passoDe(x))} kg</small>`, `Aumento da carga: ${kgf(passoDe(x))} kg`) : "",
       t("exNota", IC_LAPIS, "Nota", x.plano?.nota ? "Editar nota" : "Adicionar nota"),
       n > 1 ? t("exRem", IC_LIXO, "Remover", "Remover do treino", ' class="er"') : ""].join("")}</div>${FECHAR}`);
   },
@@ -251,11 +252,31 @@ const AC = {
   exAdd() { largar(); exPickAbre("add"); },
   exPick(d) {
     const p = T.exPick, k = fichaK(), x = exPor(k, d.v); if (!p || !S.wk || !x) return;
-    largar(); const it = itPadrao(x);
+    largar(); const it = itPadrao(x); it.nota = (S.notas || {})[exCanon(x.id)] || "";
     if (p.modo === "troca") { const bi = S.wk.lista[p.e].bi; S.wk.lista[p.e] = bi ? { ...it, bi } : it; S.wk.ser[p.e] = it.ser.map((_, i) => novaSer({ ...x, plano: it }, i)); }
     else { S.wk.lista.push(it); S.wk.ser.push(it.ser.map((_, i) => novaSer({ ...x, plano: it }, i))); }
     S.wk.mudou = true; T.exPick = null; fechaE(); desenhar(); toast(p.modo === "troca" ? `Trocado por ${x.nome}` : `${x.nome} entrou no treino`);
   },
+  cargaSobe(d) {
+    const e = +d.e; if (!S.wk?.ser[e]) return; largar();
+    const x = XS()[e], c = cargaSugerida(x, e); if (!c) return;
+    const antes = S.wk.ser[e].map(q => q.kg), chave = S.wk.ini, tx = kgf(c.kg), t = (S.treinos || []).find(q => q.id === S.wk.tid);
+    S.wk.ser[e].forEach(q => { if (q.tp !== "a" && !q.ok) q.kg = tx; });
+    /* a rotina que já tinha carga passa a abrir com a nova; senão, na próxima vez ela voltaria à antiga */
+    const naRotina = [wkIt(e), t?.l.find(q => q.id === x.id)].filter(q => q?.ser), rotAntes = naRotina.map(q => q.ser.map(p => p.kg));
+    naRotina.forEach(q => q.ser.forEach(p => { if (p.kg && p.tp !== "a") p.kg = tx; }));
+    const depois = JSON.stringify(S.wk.ser[e].map(q => q.kg)); desenhar();
+    toastDesf(`${x.nome}: ${tx} kg nas séries que faltam`, () => {
+      if (S.wk?.ini !== chave || JSON.stringify(S.wk.ser[e]?.map(q => q.kg)) !== depois) return false;
+      S.wk.ser[e].forEach((q, i) => { if (!q.ok) q.kg = antes[i]; });
+      naRotina.forEach((q, n) => q.ser.forEach((p, i) => { p.kg = rotAntes[n][i]; }));
+    });
+  },
+  exPasso(d) {
+    const e = +d.e, x = XS()[e], p = passoDe(x);
+    abrir(`Aumento: ${x.nome}`, `<p class="s p2 mt">Quanto a carga muda quando você bate a meta de repetições.</p><div class="esc mt" role="group" aria-label="Aumento da carga">${PASSOS_KG.map(v => `<button data-a="exPassoOk" data-e="${e}" data-v="${v}" aria-pressed="${v === p}">${kgf(v)} kg</button>`).join("")}</div>${FECHAR}`);
+  },
+  exPassoOk(d) { const v = +d.v, x = S.wk && XS()[+d.e]; if (!x || !PASSOS_KG.includes(v)) return; (S.passos ||= {})[exCanon(x.id)] = v; fechaE(); desenhar(); toast(`Aumento de ${kgf(v)} kg`); },
   exMove(d) {
     const e = +d.e, o = e + +d.v; if (!S.wk || o < 0 || o >= S.wk.lista.length) return;
     largar(); [S.wk.lista[e], S.wk.lista[o]] = [S.wk.lista[o], S.wk.lista[e]]; [S.wk.ser[e], S.wk.ser[o]] = [S.wk.ser[o], S.wk.ser[e]];
@@ -272,7 +293,7 @@ const AC = {
     abrir(`Nota: ${x.nome}`, `<label class="rot mt" for="exnota-t">Ajuste do aparelho, pegada, como foi</label><textarea id="exnota-t" class="campo" rows="3" maxlength="140" placeholder="Ex.: banco na 3ª posição">${esc(x.plano?.nota || "")}</textarea>
       <button class="btn mt" data-a="exNotaOk" data-e="${e}">Salvar nota</button>${FECHAR}`);
   },
-  exNotaOk(d) { const t = String(dlg.querySelector("#exnota-t")?.value || "").trim().slice(0, 140), it = wkIt(+d.e); it.nota = t; S.wk.mudou = true; fechaE(); desenhar(); toast(t ? "Nota salva" : "Nota apagada"); },
+  exNotaOk(d) { const t = String(dlg.querySelector("#exnota-t")?.value || "").trim().slice(0, 140), it = wkIt(+d.e); guardaNota(it, t); fechaE(); desenhar(); toast(t ? "Nota salva" : "Nota apagada"); },
   exRem(d) {
     const e = +d.e, x = XS()[e], f = S.wk.ser[e].filter(q => serieFeita(x, q)).length; T.exAlvo = e;
     confirmar(`Remover ${x.nome}?`, f ? `${f === 1 ? "A série feita sai" : `As ${f} séries feitas saem`} do treino.` : "Ele sai só deste treino.", "exRemOk", "Remover", true);
@@ -1250,15 +1271,33 @@ const AC = {
   },
   /* o + pergunta em qual refeição o alimento entra; a da hora vem marcada como sugestão */
   calAvulso(d) {
-    const a = ALIMENTOS[+d.v], recente = d.rec ? calRecentes()[+d.v] : null;
-    if (d.rec ? !recente : !a) return;
-    T.calEscolha = recente;
-    const item = recente?.item || calItemAvulso(a), nome = esc(item.nome.toLowerCase());
-    const medida = recente ? (item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção") : a[1];
-    const agora = refAgora(), mostraKcal = !S.pratoSemKcal && !(recente?.origem === "descricao" && !item.kcal0);
+    const fonte = d.item ? d : calFonte(d); if (!fonte) return;
+    const guardado = d.rec || d.fav; T.calAtual = { ...fonte, v: d.v, rec: guardado };
+    T.calEscolha = guardado ? fonte : null;
+    const { item, origem } = fonte, nome = esc(item.nome.toLowerCase()), medida = fonte.med || calMedida(item), fav = calEhFav(item);
+    const agora = refAgora(), mostraKcal = !S.pratoSemKcal && !calSemKcal(item, origem);
     abrir(`Adicionar ${nome}`, `<p class="s p2 mt">${medida}${mostraKcal ? ` · ${kcalDe(item)} kcal` : ""}</p>
-      <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}"${d.rec ? ' data-rec="1"' : ""} data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>agora</small>' : ""}</button>`).join("")}</div>
-      <button class="btn b2 mt2" data-a="fechar">Cancelar</button>`);
+      <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}"${guardado ? ' data-rec="1"' : ""} data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>agora</small>' : ""}</button>`).join("")}</div>
+      <button class="btn b2 mt2" data-a="calFavTroca">${I.estrela}${fav ? "Tirar dos favoritos" : "Guardar nos favoritos"}</button>
+      <button class="btn b2" data-a="fechar">Cancelar</button>`);
+  },
+  calFavTroca() {
+    const a = T.calAtual; if (!a) return;
+    const { item, origem } = a, chave = calChaveCatalogo(item.nome, item.unidade), era = calEhFav(item);
+    if (!era && calFavs().length >= FAV_MAX) return toast(`Dá para guardar até ${FAV_MAX} favoritos`);
+    S.calFav = era ? calFavs().filter(f => calChaveCatalogo(f.item.nome, f.item.unidade) !== chave) : [...calFavs(), { item: { ...item }, origem }];
+    desenhar(); AC.calAvulso(a); $("[data-a=calFavTroca]")?.focus(); toast(era ? "Saiu dos favoritos" : "Entrou nos favoritos");
+  },
+  refRepete(d) {
+    const dia = diaLocal(), ref = d.v, u = REFS.some(([k]) => k === ref) && refUltima(ref);
+    if (!u || T.calEd || refRegistros(ref).length) return;
+    const base = Date.now().toString(36), novos = u.regs.map((r, i) => pratoGuardar({ dia, ref, origem: r.origem, itens: r.itens, id: "r" + base + i + Math.random().toString(36).slice(2, 6), at: Date.now() }));
+    const ids = new Set(novos.map(r => r.id)), depois = JSON.stringify(novos);
+    calPoda(); T.calRefAberta = ref; desenhar();
+    toastDesf(`${refNomeCartao(ref)} de ${refDiaFala(u.dia)}: ${ref === "lanche" ? "repetida" : "repetido"}`, () => {
+      if (JSON.stringify(calRegs(dia).filter(r => ids.has(r.id))) !== depois) return false;
+      ids.forEach(id => pratoGuardar({ dia, id, itens: [] })); T.calRefAberta = ref;
+    }, null, CAL_DESFAZER_MS);
   },
   rotuloSalvar() {
     const tx = id => String((dlg.querySelector("#" + id) || {}).value || "").trim(), n = id => tx(id) === "" ? NaN : Number(tx(id).replace(",", "."));

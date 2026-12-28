@@ -345,6 +345,31 @@ const antDe = x => {
   const validas = ultimas?.map(s => s && numerosDeSerieValidos(...s) ? s : null);
   return validas?.some(Boolean) ? validas : S.contaExemplo ? x.ant : undefined;
 };
+/* próxima carga (Pro): se todas as séries de trabalho da última vez bateram a meta de repetições na mesma carga, sugere subir um passo.
+   O passo vem do aparelho e a pessoa pode trocar em Opções. No aparelho que ajuda (assistido), evoluir é tirar peso da ajuda */
+const PASSO_EQ = { ba: 2.5, ez: 2.5, ha: 2, kb: 4, an: 2.5, mq: 5, cb: 5, sm: 5 }, PASSOS_KG = [1, 2, 2.5, 4, 5, 10];
+const passoDe = x => S.passos?.[exCanon(x.id)] || PASSO_EQ[exBase(x.id)?.equip] || x.passo || 2.5;
+function cargaSugerida(x, e) {
+  if (!temPro() || !S.wk || x.so || x.tempo) return null;
+  const ult = S.ultimasSeries?.[x.id], plano = (x.plano?.ser || []).filter(p => p.tp !== "a"), ss = S.wk.ser[e];
+  if (!ult || !ult.length || ult.some(s => !s || !numerosDeSerieValidos(...s)) || ult.length < plano.length) return null;
+  const kg = Math.max(...ult.map(s => s[0])), trab = ult.filter(s => s[0] === kg);
+  if (!(kg > 0) || trab.length < plano.length) return null;
+  const meta = i => { const p = plano[Math.min(i, plano.length - 1)]; return p ? num(x.plano.faixa && p.r2 ? p.r2 : p.r) : 0; };
+  if (!trab.every(([, r], i) => meta(i) > 0 && r >= meta(i))) return null;
+  const assist = exBase(x.id)?.registro === "assist", novo = Math.round((assist ? kg - passoDe(x) : kg + passoDe(x)) * 100) / 100;
+  if (novo <= 0 || novo >= 1000) return null;
+  const faltam = ss.filter(q => q.tp !== "a" && !q.ok), jaFoi = q => { const v = num(q.kg); return assist ? v <= novo : v >= novo; };
+  if (!faltam.length || faltam.every(jaFoi)) return null;
+  return { kg: novo, de: kg, assist, tx: assist ? `Baixar a ajuda para ${kgf(novo)} kg` : `Subir para ${kgf(novo)} kg` };
+}
+/* nota do exercício: fica guardada pelo exercício, para voltar em qualquer treino; na rotina salva, muda na hora */
+function guardaNota(it, t) {
+  it.nota = t;
+  const id = exCanon(it.id), S0 = S.notas ||= {}; if (t) S0[id] = t; else delete S0[id];
+  const l = (S.treinos || []).find(q => q.id === S.wk?.tid)?.l, i = l ? l.findIndex(q => exCanon(q.id) === id) : -1;
+  if (i >= 0) { l[i] = itNorm(fichaK(), l[i]); l[i].nota = t; }
+}
 /* treino parado: depois de 2 h sem registrar série, o relógio volta para a última série (ou para o tempo mínimo da ficha, se ela veio antes) */
 const PARADO = 2 * 3600000;
 const ultWk = () => S.wk.ult || S.wk.ini, wkParado = () => !!S.wk && Date.now() - ultWk() > PARADO;

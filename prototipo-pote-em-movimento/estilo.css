@@ -267,6 +267,8 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .chips{display:flex;flex-wrap:wrap;gap:0 5px;margin:2px 0 0}
 .chip{display:inline-flex;align-items:center;min-height:48px;margin:0}
 .chip{padding:0}.chip span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:var(--r-pilula);background:var(--fundo);color:var(--txt2);font-size:var(--t-s);font-weight:var(--p-medio)}
+.chip.sobe span{background:var(--acao);color:var(--txacao)}.chip.sobe:active span{filter:brightness(.9)}
+.pkh{margin:0;padding:var(--e4) var(--e3) var(--e1)}.pkh:first-child{padding-top:var(--e2)}.pkh+.pk{border-top:0}
 .chip svg{width:16px;height:16px}.chip.bi span{color:var(--dado)}
 .bd{display:grid;place-items:center;min-width:32px;min-height:32px;padding:3px 5px;border-radius:9px;background:var(--fundo);line-height:1;font-weight:var(--p-medio);font-style:normal}
 .bd small{display:block;margin-top:2px;font-size:var(--t-m);font-weight:400;color:var(--txt2)}

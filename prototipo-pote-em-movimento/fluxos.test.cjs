@@ -2074,7 +2074,7 @@ test("Calorias · alimentos avulsos: o + pergunta a refeição e soma uma porç�
   assert.match(regs, /"origem":"avulso"/);
   assert.match(regs, /"unidade":"mL"/);
   assert.equal(a.rodar("refNa('lanche')"), "na refeição extra");
-  a.clicar("calAvulsoRef", { v: "99", ref: "cafe" });
+  a.clicar("calAvulsoRef", { v: "9999", ref: "cafe" });
   a.clicar("calAvulsoRef", { v: "0", ref: "ceia" });
   assert.equal(a.rodar("pratoKcal(calItens())"), antes + 128 + 123);
 });
@@ -2433,7 +2433,7 @@ test("Calorias · edita porções, gramas e catálogo no cartão antes de salvar
   assert.equal((a.no("#refcatalogo").innerHTML.match(/data-a="refAdiciona"/g) || []).length, 10);
   a.preencher({ f: "refbusca" }, "maca");
   assert.match(a.no("#refcatalogo").innerHTML, /Maçã/);
-  assert.doesNotMatch(a.no("#refcatalogo").innerHTML, /Carregar mais|Banana/);
+  assert.doesNotMatch(a.no("#refcatalogo").innerHTML, /Banana/);
   a.clicar("refAdiciona", { v: "8" });
   assert.equal(a.rodar("JSON.stringify(calRegs())"), original);
   a.clicar("refSalva");
@@ -3569,4 +3569,84 @@ test("Personal · sem servidor publicado, o app diz e não cria link", () => {
 test("Personal · o link aberto antes do cadastro espera a conta ficar pronta", async () => {
   const { url } = await comLink(), a = abrirApp(); a.rodar(`location.hash = ${JSON.stringify(url.slice(url.indexOf("#")))}; linkGuarda(); desenhar(true)`); igual(a, "!!localStorage.getItem(LINK_KEY)", true); igual(a, "$('#dlg').open", false);
   const b = novo(); b.rodar(`location.hash = ${JSON.stringify(url.slice(url.indexOf("#")))}; linkGuarda(); S.tela = 'treino'; desenhar(true)`); await new Promise(ok => setTimeout(ok, 50)); assert.match(modal(b), /Treino recebido/); igual(b, "localStorage.getItem(LINK_KEY)", null);
+});
+/* ---------- troca pelo mesmo músculo, próxima carga, nota e comida mais rápida ---------- */
+const treina = (a, kg = "60", r = ["10", "10", "10"], plano = "") => a.rodar(`S.treinos.find(t => t.id === 't-academia').l = [{ id: 'supreto', desc: 90, nota: '', faixa: false, ser: ${JSON.stringify(r)}.map(() => ({ kg: '${plano}', r: '10', r2: '' })) }, { id: 'legpress', n: 3 }];
+  S.ultimasSeries = { supreto: ${JSON.stringify(r)}.map(q => [${kg}, +q]) }; S.plano = 'pro'; S.sub.treino = 'academia'; AC.iniciar(S.treinos.find(t => t.id === 't-academia')); desenhar()`);
+test("Treino · trocar mostra primeiro o mesmo músculo, com a máquina da pessoa em cima", () => {
+  const a = novo(); treina(a);
+  const minha = a.rodar("BASE.lista.filter(b => b.grupo === 'pe' && b.equip === 'mq' && b.tipo === 'M').at(-1).id");
+  a.rodar(`ACAD.list = [{ id: 1, nome: "Máquina", exercicios: [${JSON.stringify(minha)}] }]`);
+  a.clicar("exTroca", { e: "0" });
+  const m = modal(a), ids = [...m.split("Outros exercícios")[0].matchAll(/data-a="exPick" data-v="([^"]+)"/g)].map(x => x[1]);
+  assert.match(m, /Mesmo músculo: peito[^]*na sua academia[^]*Outros exercícios/);
+  assert.equal(a.rodar(`exCanon("${ids[0]}")`), a.rodar(`exCanon("${minha}")`)); assert.equal(ids.length, 8);
+  for (const id of ids) igual(a, `exBase("${id}").grupo`, "pe");
+  assert.ok(!ids.includes("supreto")); assert.equal(m.split(`data-v="${ids[0]}"`).length, 2, "sem repetir embaixo");
+  a.rodar("AC.fechar && fechaE()"); a.clicar("exAdd"); assert.doesNotMatch(modal(a), /Mesmo músculo/, "ao adicionar, a lista é a geral");
+  assert.doesNotMatch(a.rodar("T.exPick = { modo: 'troca', e: 0 }; exPickLista('agachamento')"), /Mesmo músculo/, "quem digita procura em todos");
+});
+test("Treino · bateu a meta em todas as séries: sugere a próxima carga, preenche e dá para desfazer", () => {
+  const a = novo(); treina(a);
+  assert.match(texto(a), /data-a="cargaSobe" data-e="0"[^]*Subir para 62,5 kg/);
+  a.rodar("S.wk.ser[0][0].ok = true"); a.clicar("cargaSobe", { e: "0" });
+  igual(a, "S.wk.ser[0].map(q => q.kg).join()", "60,62,5,62,5"); assert.doesNotMatch(texto(a), /cargaSobe/);
+  a.clicar("desfazer"); igual(a, "S.wk.ser[0].map(q => q.kg).join()", "60,60,60"); assert.match(texto(a), /cargaSobe/);
+  a.clicar("exPassoOk", { e: "0", v: "5" }); assert.match(texto(a), /Subir para 65 kg/);
+  a.clicar("exPassoOk", { e: "0", v: "999" }); igual(a, "S.passos.supreto", 5);
+});
+test("Treino · a rotina que já tinha carga passa a abrir com a nova, e o Desfazer devolve", () => {
+  const a = novo(), rotina = "S.treinos.find(t => t.id === 't-academia').l[0].ser.map(q => q.kg).join()"; treina(a, "60", ["10", "10", "10"], "60");
+  a.clicar("cargaSobe", { e: "0" }); igual(a, rotina, "62,5,62,5,62,5"); a.clicar("desfazer"); igual(a, rotina, "60,60,60");
+});
+test("Treino · sem sugestão quando faltou repetição, série, carga ou plano", () => {
+  const tem = (r, extra = "", kg = "60") => { const a = novo(); treina(a, kg, r); a.rodar(extra + "; desenhar()"); return /cargaSobe/.test(texto(a)); };
+  assert.equal(tem(["10", "10", "10"]), true);
+  assert.equal(tem(["10", "10", "9"]), false); assert.equal(tem(["10", "10", "10"], "S.ultimasSeries.supreto[2] = null"), false);
+  assert.equal(tem(["10", "10", "10"], "S.ultimasSeries.supreto.pop()"), false); assert.equal(tem(["10", "10", "10"], "S.ultimasSeries.supreto[0][0] = 50"), false);
+  assert.equal(tem(["10", "10", "10"], "S.plano = 'basico'"), false); assert.equal(tem(["10", "10", "10"], "", "0"), false);
+  assert.equal(tem(["10", "10", "10"], "S.wk.lista[0].faixa = true; S.wk.lista[0].ser.forEach(q => q.r2 = '12')"), false, "na faixa, vale o topo");
+  assert.equal(tem(["10", "10", "10"], "S.ultimasSeries.supreto.unshift([30, 10])"), true, "aquecimento não atrapalha");
+});
+test("Treino · no aparelho que ajuda, evoluir é baixar a ajuda", () => {
+  const a = novo(), id = a.rodar("(BASE.lista.find(b => b.registro === 'assist') || {}).id"); assert.ok(id);
+  a.rodar(`S.plano = 'pro'; S.ultimasSeries = { "${id}": [[30, 10]] }; S.sub.treino = 'academia'; AC.iniciar({ pk: 'academia', id: 'x', nome: 'T', l: [{ id: "${id}", desc: 90, nota: '', faixa: false, ser: [{ kg: '', r: '10', r2: '' }] }] }); desenhar()`);
+  assert.match(texto(a), /Baixar a ajuda para \d/);
+});
+test("Treino · a nota fica na rotina na hora, sem salvar mudanças, e volta com o exercício trocado", () => {
+  const a = novo(); treina(a);
+  const nota = (e, t) => { a.clicar("exNota", { e }); a.rodar(`dlg.querySelector('#exnota-t').value = ${JSON.stringify(t)}`); a.clicar("exNotaOk", { e }); };
+  nota("0", "Banco <b>3</b>"); igual(a, "S.treinos.find(t => t.id === 't-academia').l[0].nota", "Banco <b>3</b>"); igual(a, "!!S.wk.mudou", false);
+  assert.match(texto(a), /Banco &lt;b&gt;3/);
+  a.clicar("exTroca", { e: "0" }); a.clicar("exPick", { v: "supretoha" }); nota("0", "Halter de 20");
+  igual(a, "S.treinos.find(t => t.id === 't-academia').l[0].nota", "Banco <b>3</b>");
+  a.clicar("exTroca", { e: "0" }); a.clicar("exPick", { v: "supreto" }); assert.match(texto(a), /Banco &lt;b&gt;3/);
+  a.clicar("exTroca", { e: "0" }); a.clicar("exPick", { v: "supretoha" }); assert.match(texto(a), /Halter de 20/);
+  nota("0", ""); igual(a, "'supretoha' in S.notas", false); assert.doesNotMatch(texto(a), /class="exnota"/);
+});
+test("Calorias · repetir traz a última refeição igual, só na refeição vazia, e dá para desfazer", () => {
+  const a = novo("S.tela = 'calorias'; const O = isoMais(diaLocal(), -1); pratoGuardar({ id: 'o1', ref: 'almoco', dia: O, origem: 'avulso', itens: [calItemAvulso(ALIMENTOS[0]), calItemAvulso(ALIMENTOS[1])] }); pratoGuardar({ id: 'o2', ref: 'almoco', dia: O, itens: [calItemAvulso(ALIMENTOS[2])] }); desenhar(true)");
+  assert.match(texto(a), /data-a="refRepete" data-v="almoco">Repetir de ontem/); assert.doesNotMatch(texto(a), /refRepete" data-v="jantar"/);
+  a.clicar("refRepete", { v: "almoco" }); igual(a, "pratoKcal(calItens())", 128 + 76 + 159); assert.doesNotMatch(texto(a), /refRepete" data-v="almoco"/);
+  a.clicar("refRepete", { v: "almoco" }); igual(a, "calRegs().length", 2);
+  igual(a, "calRegs().some(r => r.id === 'o1')", false); igual(a, "calRegs(isoMais(diaLocal(), -1)).length", 2);
+  a.clicar("desfazer"); igual(a, "calItens().length", 0); assert.match(texto(a), /refRepete" data-v="almoco"/);
+  a.clicar("refRepete", { v: "ceia" }); igual(a, "calItens().length", 0);
+});
+test("Calorias · favorito vai para o topo, registra com a porção guardada e sai quando a pessoa tira", () => {
+  const a = novo("S.tela = 'calorias'; desenhar(true)"), i = a.rodar("ALIMENTOS.findIndex(x => x[0] === 'Pão de queijo')");
+  a.clicar("calAvulso", { v: String(i) }); assert.match(modal(a), /Guardar nos favoritos/); a.clicar("calFavTroca");
+  assert.match(modal(a), /Tirar dos favoritos/); assert.match(texto(a), /class="calal"><li data-n="pao de queijo"[^]*?Favorito · 40 g/);
+  assert.equal(texto(a).split('data-n="pao de queijo"').length, 2, "aparece uma vez só");
+  a.clicar("calAvulso", { v: "0", rec: "1", fav: "1" }); a.clicar("calAvulsoRef", { v: "0", rec: "1", ref: "cafe" });
+  igual(a, "calItens()[0].nome + gDe(calItens()[0])", "Pão de queijo40");
+  a.clicar("calAvulso", { v: "0", fav: "1" }); a.clicar("calFavTroca"); igual(a, "S.calFav.length", 0);
+  assert.doesNotMatch(texto(a), /Favorito ·/); a.clicar("calAvulso", { v: "5", fav: "1" });
+});
+test("Calorias · mais alimentos: a lista curta esconde o resto e a busca acha por outro nome", () => {
+  const a = novo("S.tela = 'calorias'; desenhar(true)");
+  igual(a, "ALIMENTOS.length > 130", true); igual(a, "new Set(ALIMENTOS.map(x => semAcento(x[0]))).size === ALIMENTOS.length", true);
+  igual(a, "ALIMENTOS.filter(([, m, g, k, c, p, f]) => ![g, k, c, p, f].every(Number.isFinite) || g <= 0 || !m.includes('(' + g) || c + p + f > g * 1.03).map(x => x[0]).join()", "");
+  igual(a, "calCatalogo().filter(calCasa).length", 12);
+  for (const [q, n] of [["aipim", "Mandioca cozida"], ["mexerica", "Tangerina"], ["frango pastel", ""], ["porco lombo", "Lombo de porco assado"], ["kibe", "Quibe assado"]]) assert.equal(a.rodar(`T.calBusca = ${JSON.stringify(q)}; calCatalogo().filter(calCasa).map(x => x.nome)[0] || ""`), n);
 });

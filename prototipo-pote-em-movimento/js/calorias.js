@@ -185,13 +185,14 @@ function calRefeicoes(regs, sem, consulta = false) {
         : !comKcal.length ? "Calorias não informadas"
         : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
       const ed = !consulta && T.calEd?.ref === ref ? T.calEd : null;
+      const repete = consulta || itens.length || T.calEd ? "" : refRepeteHtml(ref);
       return `<details name="calrefeicoes"${aberta === ref ? " open" : ""}>
         <summary>${I[icn]}<span>${refNomeCartao(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
         ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
           <span class="refcomida">${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
-        </li>`).join("")}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
-        ${consulta ? "" : `<div class="refed-acoes"><button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
+        </li>`).join("")}</ul>` : repete ? "" : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
+        ${consulta ? "" : `<div class="refed-acoes">${repete}<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
       </details>`;
     }).join("")}
   </section>`;
@@ -215,17 +216,19 @@ function caloriasTela() {
     ${calRefeicoes(regs, sem)}
     <h2 class="calalh">Alimentos</h2>
     <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
-    <ul class="calal">${catalogo.map(({ nome, med, kcal, i, rec }) => `<li data-n="${esc(semAcento(nome))}"${calCasa(nome) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`).join("")}</ul>
-    <p id="calnada" class="nota mt2" role="status"${catalogo.some(({ nome }) => calCasa(nome)) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
-    <p class="s p2 mt">Toque no + para escolher em qual refeição registrar.</p>`;
+    <ul class="calal">${catalogo.map(o => { const { nome, med, kcal, i, rec, fav, sin, extra } = o; return `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}${extra ? ' data-x="1"' : ""}${calCasa(o) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`; }).join("")}</ul>
+    <p id="calnada" class="nota mt2" role="status"${catalogo.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
+    <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas; o macarrão vem do USDA.</p>`;
 }
 /* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
 const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const calCasa = nome => !T.calBusca || semAcento(nome).includes(semAcento(T.calBusca));
+const calBate = (texto, q) => q.split(/\s+/).every(p => texto.includes(p));
+/* sem busca, os alimentos menos comuns ficam escondidos */
+const calCasa = ({ nome, sin, extra }) => { const q = semAcento(T.calBusca || ""); return q ? calBate(semAcento(`${nome} ${sin || ""}`), q) : !extra; };
 function calFiltra(v) {
   T.calBusca = v;
   const q = semAcento(v); let n = 0;
-  document.querySelectorAll(".calal li").forEach(li => { const ok = !q || li.dataset.n.includes(q); li.hidden = !ok; if (ok) n++; });
+  document.querySelectorAll(".calal li").forEach(li => { const ok = q ? calBate(li.dataset.n + " " + (li.dataset.s || ""), q) : !li.dataset.x; li.hidden = !ok; if (ok) n++; });
   const nada = $("#calnada"); if (nada) nada.hidden = n > 0;
 }
 /* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
@@ -243,6 +246,173 @@ const ALIMENTOS = [
   ["Iogurte natural", "1 pote (170 g)", 170, 87, 6.6, 6.5, 4.9],
   ["Queijo minas", "1 fatia (30 g)", 30, 79, 1, 5.2, 6]
 ];
+const CAL_COMUNS = ALIMENTOS.length;   // sem busca, a lista mostra só estes, os favoritos e os recentes
+/* valores por 100 g da Tabela TACO, 4ª edição (NEPA/Unicamp); macarrão: USDA, que a TACO só tem cru. A medida caseira é aproximada.
+   [nome, medida, gramas ou mL, kcal, carbo, prot, gord, unidade, outros nomes para a busca] */
+const ALIM_100 = [
+  ["Macarrão cozido", "1 prato", 150, 158, 30.9, 5.8, 0.9, "", "massa espaguete"],
+  ["Arroz integral cozido", "4 colheres", 100, 124, 25.8, 2.6, 1],
+  ["Feijão preto cozido", "1 concha", 100, 77, 14, 4.5, 0.5],
+  ["Lentilha cozida", "1 concha", 100, 93, 16.3, 6.3, 0.5],
+  ["Lasanha", "1 pedaço", 200, 164, 32.5, 5.8, 1.2, "", "massa macarrao"],
+  ["Farofa temperada", "2 colheres", 30, 406, 80.3, 2.1, 9.1, "", "farinha mandioca"],
+  ["Farinha de mandioca torrada", "1 colher", 15, 365, 89.2, 1.2, 0.3],
+  ["Aveia em flocos", "2 colheres", 30, 394, 66.6, 13.9, 8.5],
+  ["Cuscuz de milho", "1 fatia", 100, 113, 25.3, 2.2, 0.7, "", "nordestino flocao"],
+  ["Cuscuz paulista", "1 fatia", 100, 142, 22.5, 2.6, 4.7],
+  ["Polenta", "1 pedaço", 100, 103, 23.3, 2.3, 0.3, "", "angu fuba"],
+  ["Tapioca com manteiga", "1 unidade", 100, 348, 63.6, 0.1, 10.9, "", "beiju"],
+  ["Pão de forma integral", "2 fatias", 50, 253, 49.9, 9.4, 3.6],
+  ["Pão de forma de milho", "2 fatias", 50, 292, 56.4, 8.3, 3.1],
+  ["Pão de queijo", "1 unidade", 40, 363, 34.2, 5.1, 24.6],
+  ["Bolo de chocolate", "1 fatia", 60, 410, 54.7, 6.2, 18.5],
+  ["Biscoito cream cracker", "5 unidades", 30, 432, 68.7, 10.1, 14.4, "", "bolacha agua e sal"],
+  ["Biscoito maisena", "6 unidades", 30, 443, 75.2, 8.1, 12, "", "bolacha"],
+  ["Biscoito recheado de chocolate", "3 unidades", 30, 472, 70.5, 6.4, 19.6, "", "bolacha"],
+  ["Milho verde em lata", "4 colheres", 100, 98, 17.1, 3.2, 2.4],
+  ["Pipoca com óleo", "1 saquinho", 25, 448, 70.3, 9.9, 15.9],
+  ["Batata cozida", "1 unidade", 100, 52, 11.9, 1.2, 0, "", "inglesa"],
+  ["Batata frita", "1 porção", 100, 267, 35.6, 5, 13.1],
+  ["Mandioca cozida", "1 pedaço", 100, 125, 30.1, 0.6, 0.3, "", "aipim macaxeira"],
+  ["Mandioca frita", "1 porção", 100, 300, 50.2, 1.4, 11.2, "", "aipim macaxeira"],
+  ["Cará cozido", "1 pedaço", 100, 78, 18.9, 1.5, 0.1, "", "inhame"],
+  ["Abóbora cozida", "3 colheres", 100, 48, 10.8, 1.4, 0.7, "", "cabotia jerimum moranga"],
+  ["Abobrinha cozida", "3 colheres", 100, 15, 3, 1.1, 0.2],
+  ["Beterraba cozida", "3 fatias", 50, 32, 7.2, 1.3, 0.1],
+  ["Cenoura crua", "1 unidade", 70, 34, 7.7, 1.3, 0.2],
+  ["Cenoura cozida", "3 colheres", 70, 30, 6.7, 0.8, 0.2],
+  ["Chuchu cozido", "3 colheres", 100, 19, 4.8, 0.4, 0],
+  ["Brócolis cozido", "3 ramos", 80, 25, 4.4, 2.1, 0.5],
+  ["Couve-flor cozida", "3 ramos", 80, 19, 3.9, 1.2, 0.3],
+  ["Couve refogada", "2 colheres", 40, 90, 8.7, 1.7, 6.6, "", "mineira manteiga"],
+  ["Alface", "4 folhas", 40, 11, 1.7, 1.4, 0.2, "", "salada"],
+  ["Tomate", "1 unidade", 100, 15, 3.1, 1.1, 0.2, "", "salada"],
+  ["Pepino", "5 fatias", 50, 10, 2, 0.9, 0, "", "salada"],
+  ["Repolho cru", "2 colheres", 40, 17, 3.9, 0.9, 0.1, "", "salada"],
+  ["Berinjela cozida", "3 colheres", 80, 19, 4.5, 0.7, 0.1],
+  ["Espinafre refogado", "2 colheres", 50, 67, 4.2, 2.7, 5.4],
+  ["Cebola crua", "3 fatias", 30, 39, 8.8, 1.7, 0.1],
+  ["Abacate", "4 colheres", 100, 96, 6, 1.2, 8.4],
+  ["Abacaxi", "1 fatia", 100, 48, 12.3, 0.9, 0.1],
+  ["Açaí com xarope de guaraná", "1 tigela", 200, 110, 21.5, 0.7, 3.7],
+  ["Banana-da-terra", "1 unidade", 120, 128, 33.7, 1.4, 0.2, "", "pacova"],
+  ["Caqui", "1 unidade", 110, 71, 19.3, 0.4, 0.1],
+  ["Goiaba", "1 unidade", 150, 54, 13, 1.1, 0.4],
+  ["Kiwi", "1 unidade", 75, 51, 11.5, 1.3, 0.6],
+  ["Laranja", "1 unidade", 130, 37, 8.9, 1, 0.1],
+  ["Suco de laranja", "1 copo", 200, 33, 7.5, 0.7, 0.1, "mL"],
+  ["Mamão papaia", "Meia unidade", 150, 40, 10.4, 0.5, 0.1, "", "papaya"],
+  ["Mamão formosa", "1 fatia", 150, 45, 11.6, 0.8, 0.1],
+  ["Manga", "1 fatia grande", 150, 72, 19.4, 0.4, 0.2, "", "palmer"],
+  ["Maracujá", "1 unidade", 50, 68, 12.3, 2, 2.1],
+  ["Melancia", "1 fatia", 200, 33, 8.1, 0.9, 0],
+  ["Melão", "1 fatia", 150, 29, 7.5, 0.7, 0],
+  ["Morango", "10 unidades", 120, 30, 6.8, 0.9, 0.3],
+  ["Pera", "1 unidade", 130, 53, 14, 0.6, 0.1],
+  ["Pêssego", "1 unidade", 100, 36, 9.3, 0.8, 0],
+  ["Tangerina", "1 unidade", 130, 38, 9.6, 0.8, 0.1, "", "mexerica bergamota ponkan"],
+  ["Uva", "1 cacho pequeno", 100, 49, 12.7, 0.6, 0.2],
+  ["Carne moída", "4 colheres", 100, 212, 0, 26.7, 10.9, "", "acem bovina"],
+  ["Picanha grelhada", "1 fatia", 100, 289, 0, 26.4, 19.5, "", "churrasco carne bovina"],
+  ["Contrafilé grelhado", "1 bife", 100, 194, 0, 35.9, 4.5, "", "carne bovina churrasco"],
+  ["Alcatra grelhada", "1 bife", 100, 241, 0, 31.9, 11.6, "", "carne bovina churrasco"],
+  ["Costela assada", "1 pedaço", 100, 373, 0, 28.8, 27.7, "", "carne bovina churrasco"],
+  ["Carne-seca cozida", "3 colheres", 80, 313, 0, 26.9, 21.9, "", "charque jaba bovina"],
+  ["Fígado grelhado", "1 bife", 100, 225, 4.2, 29.9, 9, "", "carne bovina"],
+  ["Coxa de frango cozida", "1 unidade", 50, 167, 0, 26.9, 5.8],
+  ["Sobrecoxa de frango assada", "1 unidade", 80, 233, 0, 29.2, 12],
+  ["Peito de frango cozido", "1 filé", 100, 163, 0, 31.5, 3.2, "", "desfiado"],
+  ["Frango à milanesa", "1 filé", 100, 221, 7.5, 28.5, 7.8, "", "empanado"],
+  ["Bisteca de porco grelhada", "1 unidade", 100, 280, 0, 28.9, 17.4, "", "suina"],
+  ["Lombo de porco assado", "1 fatia", 100, 210, 0, 35.7, 6.4, "", "suino"],
+  ["Pernil assado", "1 fatia", 100, 262, 0, 32.1, 13.9, "", "porco suino"],
+  ["Linguiça de porco grelhada", "1 gomo", 60, 296, 0, 23.2, 21.9, "", "churrasco calabresa toscana"],
+  ["Linguiça de frango grelhada", "1 gomo", 60, 244, 0, 18.2, 18.4, "", "churrasco"],
+  ["Presunto", "2 fatias", 30, 94, 2.1, 14.3, 2.7],
+  ["Mortadela", "2 fatias", 30, 269, 5.8, 11.9, 21.6],
+  ["Hambúrguer grelhado", "1 unidade", 80, 210, 11.3, 13.2, 12.4, "", "carne bovina"],
+  ["Atum em lata", "3 colheres", 60, 166, 0, 26.2, 6, "", "peixe"],
+  ["Sardinha em lata", "2 unidades", 60, 285, 0, 15.9, 24.1, "", "peixe"],
+  ["Sardinha assada", "2 unidades", 100, 164, 0, 32.2, 3, "", "peixe"],
+  ["Salmão grelhado", "1 filé", 100, 243, 0, 26.1, 14.5, "", "peixe"],
+  ["Pescada frita", "1 filé", 100, 154, 0, 28.6, 3.6, "", "peixe"],
+  ["Merluça assada", "1 filé", 100, 122, 0, 26.6, 0.9, "", "peixe"],
+  ["Camarão cozido", "6 unidades", 100, 90, 0, 19, 1],
+  ["Ovo frito", "1 unidade", 50, 240, 1.2, 15.6, 18.6],
+  ["Omelete de queijo", "1 unidade", 100, 268, 0.4, 15.6, 22, "", "ovo mexido"],
+  ["Clara de ovo cozida", "1 unidade", 35, 59, 0, 13.4, 0.1],
+  ["Iogurte desnatado", "1 pote", 170, 41, 5.8, 3.8, 0.3],
+  ["Iogurte de morango", "1 pote", 170, 70, 9.7, 2.7, 2.3],
+  ["Queijo muçarela", "2 fatias", 30, 330, 3, 22.6, 25.2, "", "mussarela"],
+  ["Queijo prato", "2 fatias", 30, 360, 1.9, 22.7, 29.1],
+  ["Queijo parmesão ralado", "1 colher", 10, 453, 1.7, 35.5, 33.5],
+  ["Ricota", "1 fatia", 50, 140, 3.8, 12.6, 8.1, "", "queijo"],
+  ["Creme de leite", "1 colher", 15, 221, 4.5, 1.5, 22.5],
+  ["Manteiga", "1 colher de chá", 5, 726, 0.1, 0.4, 82.4],
+  ["Margarina", "1 colher de chá", 5, 596, 0, 0, 67.4],
+  ["Azeite", "1 colher", 8, 884, 0, 0, 100, "", "oliva"],
+  ["Maionese", "1 colher", 12, 302, 7.9, 0.6, 30.5],
+  ["Feijoada", "1 concha", 200, 117, 11.6, 8.7, 6.5],
+  ["Estrogonofe de carne", "1 concha", 150, 173, 3, 15, 10.8, "", "strogonoff"],
+  ["Estrogonofe de frango", "1 concha", 150, 157, 2.6, 17.6, 8, "", "strogonoff"],
+  ["Baião de dois", "4 colheres", 150, 136, 20.4, 6.2, 3.2, "", "arroz feijao"],
+  ["Vaca atolada", "1 concha", 150, 145, 10.1, 5.1, 9.3, "", "mandioca costela"],
+  ["Vatapá", "2 colheres", 100, 255, 9.8, 6, 23.2],
+  ["Acarajé", "1 unidade", 100, 289, 19.1, 8.3, 19.9],
+  ["Coxinha de frango", "1 unidade", 80, 283, 34.5, 9.6, 11.8, "", "salgado"],
+  ["Pastel de carne", "1 unidade", 80, 388, 43.8, 10.1, 20.1, "", "salgado"],
+  ["Pastel de queijo", "1 unidade", 80, 422, 48.1, 8.7, 22.7, "", "salgado"],
+  ["Quibe assado", "1 pedaço", 100, 136, 12.9, 14.6, 2.7, "", "kibe"],
+  ["Quibe frito", "1 unidade", 80, 254, 12.3, 14.9, 15.8, "", "kibe salgado"],
+  ["Empada de frango", "1 unidade", 60, 358, 47.5, 6.9, 15.6, "", "salgado"],
+  ["Yakisoba", "1 prato", 300, 113, 18.2, 7.5, 2.6, "", "macarrao"],
+  ["Salada com maionese", "3 colheres", 100, 96, 8.9, 1.1, 7, "", "legumes"],
+  ["Tacacá", "1 cuia", 300, 47, 3.4, 7, 0.4],
+  ["Amendoim torrado", "1 punhado", 30, 606, 18.7, 22.5, 54],
+  ["Paçoca", "1 unidade", 20, 487, 52.4, 16, 26.1, "", "amendoim doce"],
+  ["Castanha-de-caju", "1 punhado", 30, 570, 29.1, 18.5, 46.3],
+  ["Castanha-do-pará", "2 unidades", 8, 643, 15.1, 14.5, 63.5, "", "brasil"],
+  ["Nozes", "3 unidades", 15, 620, 18.4, 14, 59.4],
+  ["Chocolate ao leite", "4 quadradinhos", 25, 540, 59.6, 7.2, 30.3, "", "doce"],
+  ["Doce de leite", "1 colher", 20, 306, 59.5, 5.5, 6],
+  ["Mel", "1 colher", 15, 309, 84, 0, 0],
+  ["Açúcar", "1 colher de chá", 5, 387, 99.5, 0.3, 0],
+  ["Rapadura", "1 pedaço", 30, 352, 90.8, 1, 0.1, "", "doce"],
+  ["Café sem açúcar", "1 xícara", 50, 9, 1.5, 0.7, 0.1, "mL"],
+  ["Refrigerante de cola", "1 lata", 350, 34, 8.7, 0, 0, "mL"],
+  ["Refrigerante de guaraná", "1 lata", 350, 39, 10, 0, 0, "mL"],
+  ["Água de coco", "1 copo", 200, 22, 5.3, 0, 0, "mL"],
+  ["Caldo de cana", "1 copo", 200, 65, 18.1, 0, 0, "mL", "garapa"],
+  ["Achocolatado em pó", "2 colheres", 20, 401, 91.2, 4.2, 2.2],
+  ["Leite de soja natural", "1 copo", 200, 39, 4.3, 2.4, 1.6, "mL"],
+  ["Tofu", "1 fatia", 50, 64, 2.1, 6.5, 4, "", "soja queijo"]
+];
+ALIMENTOS.push(...ALIM_100.map(([nome, med, g, kcal, c, p, gd, un, sin]) => { const f = v => Math.round(v * g) / 100;
+  return [nome, `${med} (${g} ${un || "g"})`, g, Math.round(f(kcal)), f(c), f(p), f(gd), un || undefined, sin]; }));
+/* favoritos: uma cópia do alimento com a porção, para valer também para o que veio de foto, rótulo ou código */
+const FAV_MAX = 30;
+const calFavs = () => Array.isArray(S.calFav) ? S.calFav : [];
+const calEhFav = item => calFavs().some(f => calChaveCatalogo(f.item.nome, f.item.unidade) === calChaveCatalogo(item.nome, item.unidade));
+const calMedida = item => item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção";
+const calSemKcal = (item, origem) => origem === "descricao" && !item.kcal0;
+/* alimento por trás do botão +: dos favoritos, dos recentes ou da lista */
+function calFonte(d) {
+  if (d.fav) return calFavs()[+d.v] || null;
+  if (d.rec) return calRecentes()[+d.v] || null;
+  const a = ALIMENTOS[+d.v]; return a ? { item: calItemAvulso(a), origem: "avulso", med: a[1] } : null;
+}
+/* repetir: a última vez que esta refeição foi registrada, até 60 dias atrás */
+function refUltima(ref) {
+  const hoje = diaLocal();
+  for (let n = 1; n <= 60; n++) { const dia = isoMais(hoje, -n), regs = refRegistros(ref, calRegs(dia)).filter(r => r.itens.length); if (regs.length) return { dia, regs }; }
+  return null;
+}
+const refDiaFala = dia => { const n = (Date.parse(diaLocal()) - Date.parse(dia)) / 864e5; return n === 1 ? "ontem" : n < 7 ? ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"][new Date(dia + "T00:00:00Z").getUTCDay()] : dataLonga(dia); };
+function refRepeteHtml(ref) {
+  const u = refUltima(ref); if (!u) return "";
+  const itens = refAgrupa(u.regs).flatMap(r => r.itens), nomes = itens.slice(0, 3).map((x, i) => i ? x.nome.toLowerCase() : x.nome);
+  return `<p class="s p2 refantes">${esc(nomes.join(", "))}${itens.length > 3 ? ` e mais ${itens.length - 3}` : ""}</p><button class="btn" data-a="refRepete" data-v="${ref}">Repetir de ${refDiaFala(u.dia)}</button>`;
+}
 const calChaveCatalogo = (nome, unidade) => JSON.stringify([semAcento(nome), unidade || "g"]);
 function calRecentes() {
   const D = calDados().dias, hoje = diaLocal();
@@ -263,13 +433,13 @@ function calRecentes() {
   return recentes;
 }
 function calCatalogo() {
-  const recentes = calRecentes(), chaves = new Set(recentes.map(({ item }) => calChaveCatalogo(item.nome, item.unidade)));
+  const chaves = new Set(), novo = (nome, un) => { const c = calChaveCatalogo(nome, un); return !chaves.has(c) && !!chaves.add(c); };
+  const linha = (tipo) => ({ item, origem }, i) => novo(item.nome, item.unidade) ? [{ i, [tipo]: true, nome: item.nome, med: calMedida(item), kcal: calSemKcal(item, origem) ? null : kcalDe(item) }] : [];
   return [
-    ...recentes.map(({ item, origem }, i) => ({ i, rec: true, nome: item.nome,
-      med: item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção",
-      kcal: origem === "descricao" && !item.kcal0 ? null : kcalDe(item) })),
-    ...ALIMENTOS.flatMap(([nome, med, , kcal, , , , unidade], i) =>
-      chaves.has(calChaveCatalogo(nome, unidade)) ? [] : [{ nome, med, kcal, i }])
+    ...calFavs().flatMap(linha("fav")),
+    ...calRecentes().flatMap(linha("rec")),
+    ...ALIMENTOS.flatMap(([nome, med, , kcal, , , , unidade, sin], i) =>
+      novo(nome, unidade) ? [{ nome, med, kcal, i, sin, extra: i >= CAL_COMUNS }] : [])
   ];
 }
 function calItemAvulso([nome, , g0, kcal0, c0, p0, gd0, unidade]) {
@@ -297,7 +467,7 @@ function demoRefeicoes(dia) {
 }
 const REF_PAGINA = 5;
 function refCatalogoLista(ed) {
-  const achados = ALIMENTOS.map((a, i) => ({ a, i })).filter(({ a }) => semAcento(a[0]).includes(semAcento(ed.busca)));
+  const achados = ALIMENTOS.map((a, i) => ({ a, i })).filter(({ a }) => calBate(semAcento(`${a[0]} ${a[8] || ""}`), semAcento(ed.busca || "")));
   const linhas = achados.slice(0, ed.limite).map(({ a: [nome, med, , kcal], i }) => `<li><span><b>${nome}</b><small>${med}</small></span>
     ${S.pratoSemKcal ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="refAdiciona" data-v="${i}" aria-label="Adicionar ${nome}">${I.mais}</button></li>`).join("");
   return `${linhas ? `<ul class="calal">${linhas}</ul>` : '<p class="nota mt2" role="status">Nenhum alimento encontrado.</p>'}
