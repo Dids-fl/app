@@ -1673,7 +1673,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr solto"[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é tracejado e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /id="calfoto-t">[^]*Fotografar<\/p>[^]*data-modo="foto"[^]*class="talheres"[^]*Prato de comida[^]*data-modo="codigo"[^]*Código de barras[^]*data-modo="rotulo"[^]*Rótulo nutricional/);
+  assert.match(texto(a), /id="calbusca"[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Foto do prato[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
@@ -1681,7 +1681,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
-  assert.match(texto(a), /class="calfoto dois"[^]*Descrever uma comida<\/p>[^]*data-voz="1"[^]*Áudio[^]*Texto/);
+  assert.match(texto(a), /data-voz="1"[^]*Áudio[^]*Texto<[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
   assert.doesNotMatch(texto(a), /data-ref="/);
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
@@ -2056,7 +2056,7 @@ test("Calorias · alimentos avulsos: o + pergunta a refeição e soma uma porç�
   const a = novo();
   a.clicar("ir", { v: "calorias" });
   const t = texto(a);
-  assert.match(t, /<h2 class="calalh">Alimentos<\/h2>/);
+  assert.match(t, /<h2 class="calalh" id="calalh">Alimentos<\/h2>/);
   assert.match(t, /Arroz branco cozido<\/b><small>4 colheres \(100 g\)<\/small><\/span><span class="kc">128 kcal<\/span><button class="calmais" data-a="calAvulso" data-v="0"/);
   const antes = a.rodar("pratoKcal(calItens())");
   a.clicar("calAvulso", { v: "0" });
@@ -2405,7 +2405,7 @@ test("Calorias · cartões agrupam só os alimentos de hoje e respeitam calorias
   assert.match(almoco, /Almoço[^]*255 kcal[^]*Arroz[^]*120 g[^]*165 kcal[^]*Suco[^]*200 mL[^]*90 kcal/);
   assert.match(jantar, /Jantar[^]*Sem registros/);
   assert.doesNotMatch(jantar, /Registro antigo/);
-  assert.match(livre, /Refeição livre[^]*Pão &lt;caseiro&gt;/);
+  assert.match(livre, /Refeição extra[^]*Pão &lt;caseiro&gt;/);
   a.rodar("S.pratoSemKcal = true; desenhar(true)");
   assert.doesNotMatch(cards().join(""), /\bkcal\b|Calorias não informadas/);
   assert.match(cards()[1], /Arroz[^]*120 g/);
@@ -2498,6 +2498,7 @@ test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quand
   assert.equal(a.rodar("semAcento('Feijão COZIDO')"), "feijao cozido");
   a.rodar("T.calBusca = 'MACA'; desenhar()");
   const t = texto(a);
+  assert.match(t, /<div id="calperto"><section id="callista"[^]*id="calrefeicoes-t"/, "ao pesquisar, os alimentos ficam junto do campo");
   assert.match(t, /<li data-n="maca"><span><b>Maçã/);
   assert.match(t, /<li data-n="arroz branco cozido" hidden>/);
   assert.match(t, /id="calnada" class="nota mt2" role="status" hidden/);
@@ -3588,7 +3589,10 @@ test("Treino · trocar mostra primeiro o mesmo músculo, com a máquina da pesso
 });
 test("Treino · bateu a meta em todas as séries: sugere a próxima carga, preenche e dá para desfazer", () => {
   const a = novo(); treina(a);
-  assert.match(texto(a), /data-a="cargaSobe" data-e="0"[^]*Subir para 62,5 kg/);
+  assert.match(texto(a), /data-a="cargaSobe" data-e="0"[^]*Subir para 62,5 kg[^]*class="s p2 motivo">Você fez 3 × 10 com 60 kg</);
+  assert.doesNotMatch(texto(a), /data-a="hist" data-e/); a.clicar("exMenu", { e: "0" }); assert.match(modal(a), /data-a="hist" data-e="0"[^]*Evolução/); a.clicar("hist", { e: "0" }); assert.match(modal(a), /Evolução: /); a.clicar("fechar");
+  a.rodar("S.ultimasSeries.supreto = [[60, 12], [60, 11], [60, 10]]; desenhar()"); assert.match(texto(a), /Você fez 12, 11 e 10 com 60 kg/);
+  a.rodar("S.ultimasSeries.supreto = [[60, 10], [60, 10], [60, 10]]; desenhar()");
   a.rodar("S.wk.ser[0][0].ok = true"); a.clicar("cargaSobe", { e: "0" });
   igual(a, "S.wk.ser[0].map(q => q.kg).join()", "60,62,5,62,5"); assert.doesNotMatch(texto(a), /cargaSobe/);
   a.clicar("desfazer"); igual(a, "S.wk.ser[0].map(q => q.kg).join()", "60,60,60"); assert.match(texto(a), /cargaSobe/);
@@ -3627,6 +3631,7 @@ test("Treino · a nota fica na rotina na hora, sem salvar mudanças, e volta com
 test("Calorias · repetir traz a última refeição igual, só na refeição vazia, e dá para desfazer", () => {
   const a = novo("S.tela = 'calorias'; const O = isoMais(diaLocal(), -1); pratoGuardar({ id: 'o1', ref: 'almoco', dia: O, origem: 'avulso', itens: [calItemAvulso(ALIMENTOS[0]), calItemAvulso(ALIMENTOS[1])] }); pratoGuardar({ id: 'o2', ref: 'almoco', dia: O, itens: [calItemAvulso(ALIMENTOS[2])] }); desenhar(true)");
   assert.match(texto(a), /data-a="refRepete" data-v="almoco">Repetir de ontem/); assert.doesNotMatch(texto(a), /refRepete" data-v="jantar"/);
+  assert.match(texto(a), /Almoço<small>Ontem: [^<]+<\/small>[^]*<\/details><button class="refrep" data-a="refRepete" data-v="almoco" aria-label="Repetir almoço de ontem">Repetir</);
   a.clicar("refRepete", { v: "almoco" }); igual(a, "pratoKcal(calItens())", 128 + 76 + 159); assert.doesNotMatch(texto(a), /refRepete" data-v="almoco"/);
   a.clicar("refRepete", { v: "almoco" }); igual(a, "calRegs().length", 2);
   igual(a, "calRegs().some(r => r.id === 'o1')", false); igual(a, "calRegs(isoMais(diaLocal(), -1)).length", 2);

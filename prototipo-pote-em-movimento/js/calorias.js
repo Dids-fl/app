@@ -105,7 +105,6 @@ function calAnel(comido, meta) {
   </svg><p class="sr">${txt}</p></div>`;
 }
 const refRegistros = (ref, regs = calRegs()) => regs.filter(r => r.ref === ref);
-const refNomeCartao = ref => ref === "lanche" ? "Refeição livre" : refNome(ref);
 const refNoRascunho = d => T.calEd?.registros[+d.r]?.itens[+d.i];
 const refCamposPorcao = ["g0", "kcal0", "c0", "p0", "gd0"];
 const refChaveItem = (item, origem) => JSON.stringify([
@@ -181,19 +180,20 @@ function calRefeicoes(regs, sem, consulta = false) {
         item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
       })));
       const comKcal = itens.filter(x => x.temKcal);
-      const resumo = !itens.length ? "Sem registros" : sem ? ""
+      const ant = consulta || itens.length || T.calEd ? null : refRepeteDe(ref);
+      const resumo = !itens.length ? ant ? `${ant.quando[0].toUpperCase()}${ant.quando.slice(1)}: ${esc(ant.tx.toLowerCase())}` : "Sem registros" : sem ? ""
         : !comKcal.length ? "Calorias não informadas"
         : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
       const ed = !consulta && T.calEd?.ref === ref ? T.calEd : null;
-      const repete = consulta || itens.length || T.calEd ? "" : refRepeteHtml(ref);
-      return `<details name="calrefeicoes"${aberta === ref ? " open" : ""}>
-        <summary>${I[icn]}<span>${refNomeCartao(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
+      const repete = ant ? `<p class="s p2 refantes">${esc(ant.tx)}</p><button class="btn" data-a="refRepete" data-v="${ref}">Repetir de ${ant.quando}</button>` : "";
+      return `<div class="refc${ant ? " rapida" : ""}"><details name="calrefeicoes"${aberta === ref ? " open" : ""}>
+        <summary>${I[icn]}<span>${refNome(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
         ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
           <span class="refcomida">${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
         </li>`).join("")}</ul>` : repete ? "" : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
         ${consulta ? "" : `<div class="refed-acoes">${repete}<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
-      </details>`;
+      </details>${ant ? `<button class="refrep" data-a="refRepete" data-v="${ref}" aria-label="Repetir ${esc(refNome(ref).toLowerCase())} de ${ant.quando}">Repetir</button>` : ""}</div>`;
     }).join("")}
   </section>`;
 }
@@ -202,22 +202,22 @@ function caloriasTela() {
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>${base ? "" : `<button class="btn b2 mt" data-a="calMetaAbrir">Definir meta</button>`}`;
-  const catalogo = calCatalogo();
+  const catalogo = calCatalogo(), via = (acao, icn, nome, fala) => `<button data-a="${acao} aria-label="${fala}">${icn}<span aria-hidden="true">${nome}</span></button>`;
+  /* sem busca, os alimentos ficam no fim da tela; ao pesquisar, vêm para logo abaixo do campo */
+  const lista = `<section id="callista" aria-labelledby="calalh"><h2 class="calalh" id="calalh">Alimentos</h2>
+    <ul class="calal">${catalogo.map(o => { const { nome, med, kcal, i, rec, fav, sin, extra } = o; return `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}${extra ? ' data-x="1"' : ""}${calCasa(o) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`; }).join("")}</ul>
+    <p id="calnada" class="nota mt2" role="status"${catalogo.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
-    <div class="acbot mt2">
-      <div class="calfoto" role="group" aria-labelledby="calfoto-t"><p id="calfoto-t">${I.camera}Fotografar</p>
-        <div><button class="pri" data-a="pratoCamera" data-modo="foto" ${r === 0 ? "disabled" : ""}>${IC_PRATO}<span>Prato de comida</span></button><button data-a="pratoCamera" data-modo="codigo">${IC_BARRAS}<span>Código de barras</span></button><button data-a="pratoCamera" data-modo="rotulo">${IC_ROTULO}<span>Rótulo nutricional</span></button></div></div>
-      <div class="calfoto dois" role="group" aria-labelledby="caldesc-t"><p id="caldesc-t">${IC_LAPIS}Descrever uma comida</p>
-        <div><button data-a="pratoDescrever" data-voz="1" aria-label="Descrever uma comida em áudio">${I.mic}<span>Áudio</span></button><button data-a="pratoDescrever" aria-label="Descrever uma comida em texto">${I.teclado}<span>Texto</span></button></div></div>
+    <div class="caladd mt2">
+      <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
+      <div class="calvias" role="group" aria-label="Outras formas de adicionar">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", "Fotografar rótulo nutricional")}${via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio")}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
     </div>
+    <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
     ${lim === 0 ? `<div class="nota mt2">A foto do prato faz parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     ${lim ? `<p class="s p2 mt">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}
     ${calRefeicoes(regs, sem)}
-    <h2 class="calalh">Alimentos</h2>
-    <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
-    <ul class="calal">${catalogo.map(o => { const { nome, med, kcal, i, rec, fav, sin, extra } = o; return `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}${extra ? ' data-x="1"' : ""}${calCasa(o) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`; }).join("")}</ul>
-    <p id="calnada" class="nota mt2" role="status"${catalogo.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p>
+    <div id="calfim">${semAcento(T.calBusca || "") ? "" : lista}</div>
     <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas; o macarrão vem do USDA.</p>`;
 }
 /* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
@@ -230,6 +230,7 @@ function calFiltra(v) {
   const q = semAcento(v); let n = 0;
   document.querySelectorAll(".calal li").forEach(li => { const ok = q ? calBate(li.dataset.n + " " + (li.dataset.s || ""), q) : !li.dataset.x; li.hidden = !ok; if (ok) n++; });
   const nada = $("#calnada"); if (nada) nada.hidden = n > 0;
+  const lista = $("#callista"), casa = $(q ? "#calperto" : "#calfim"); if (lista && casa && lista.parentElement !== casa) casa.append?.(lista);
 }
 /* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
 const ALIMENTOS = [
@@ -408,10 +409,10 @@ function refUltima(ref) {
   return null;
 }
 const refDiaFala = dia => { const n = (Date.parse(diaLocal()) - Date.parse(dia)) / 864e5; return n === 1 ? "ontem" : n < 7 ? ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"][new Date(dia + "T00:00:00Z").getUTCDay()] : dataLonga(dia); };
-function refRepeteHtml(ref) {
-  const u = refUltima(ref); if (!u) return "";
+function refRepeteDe(ref) {
+  const u = refUltima(ref); if (!u) return null;
   const itens = refAgrupa(u.regs).flatMap(r => r.itens), nomes = itens.slice(0, 3).map((x, i) => i ? x.nome.toLowerCase() : x.nome);
-  return `<p class="s p2 refantes">${esc(nomes.join(", "))}${itens.length > 3 ? ` e mais ${itens.length - 3}` : ""}</p><button class="btn" data-a="refRepete" data-v="${ref}">Repetir de ${refDiaFala(u.dia)}</button>`;
+  return { quando: refDiaFala(u.dia), tx: nomes.join(", ") + (itens.length > 3 ? ` e mais ${itens.length - 3}` : "") };
 }
 const calChaveCatalogo = (nome, unidade) => JSON.stringify([semAcento(nome), unidade || "g"]);
 function calRecentes() {

@@ -361,7 +361,8 @@ function cargaSugerida(x, e) {
   if (novo <= 0 || novo >= 1000) return null;
   const faltam = ss.filter(q => q.tp !== "a" && !q.ok), jaFoi = q => { const v = num(q.kg); return assist ? v <= novo : v >= novo; };
   if (!faltam.length || faltam.every(jaFoi)) return null;
-  return { kg: novo, de: kg, assist, tx: assist ? `Baixar a ajuda para ${kgf(novo)} kg` : `Subir para ${kgf(novo)} kg` };
+  const reps = trab.map(([, r]) => r), feito = reps.every(r => r === reps[0]) ? `${reps.length} × ${reps[0]}` : `${reps.slice(0, -1).join(", ")} e ${reps.at(-1)}`;
+  return { kg: novo, de: kg, assist, porque: `Você fez ${feito} com ${kgf(kg)} kg${assist ? " de ajuda" : ""}`, tx: assist ? `Baixar a ajuda para ${kgf(novo)} kg` : `Subir para ${kgf(novo)} kg` };
 }
 /* nota do exercício: fica guardada pelo exercício, para voltar em qualquer treino; na rotina salva, muda na hora */
 function guardaNota(it, t) {

@@ -237,6 +237,7 @@ const AC = {
     const e = +d.e, x = XS()[e], n = XS().length;
     const t = (a, c, l, al, mais = "") => `<button data-a="${a}" data-e="${e}" aria-label="${al}"${mais}>${c}<span>${l}</span></button>`;
     abrir(x.nome, `<div class="grade3 mt">${[
+      t("hist", I.progresso, "Evolução", `Evolução de ${esc(x.nome)}`),
       t("exTroca", I.troca, "Trocar", "Trocar exercício"),
       e > 0 ? t("exMove", I.sobe, "Subir", "Subir na lista", ' data-v="-1"') : "",
       e < n - 1 ? t("exMove", I.desce, "Descer", "Descer na lista", ' data-v="1"') : "",
@@ -1294,7 +1295,7 @@ const AC = {
     const base = Date.now().toString(36), novos = u.regs.map((r, i) => pratoGuardar({ dia, ref, origem: r.origem, itens: r.itens, id: "r" + base + i + Math.random().toString(36).slice(2, 6), at: Date.now() }));
     const ids = new Set(novos.map(r => r.id)), depois = JSON.stringify(novos);
     calPoda(); T.calRefAberta = ref; desenhar();
-    toastDesf(`${refNomeCartao(ref)} de ${refDiaFala(u.dia)}: ${ref === "lanche" ? "repetida" : "repetido"}`, () => {
+    toastDesf(`${refNome(ref)} ${ref === "lanche" ? "repetida" : "repetido"}`, () => {
       if (JSON.stringify(calRegs(dia).filter(r => ids.has(r.id))) !== depois) return false;
       ids.forEach(id => pratoGuardar({ dia, id, itens: [] })); T.calRefAberta = ref;
     }, null, CAL_DESFAZER_MS);

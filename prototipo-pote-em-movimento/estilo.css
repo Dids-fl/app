@@ -252,8 +252,9 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .hvt{min-width:0}.hvt p{margin:0}
 .hv .hvh{align-items:flex-start}.hv .hvh{flex-wrap:wrap}.hvt{flex:1 1 140px}
 .hvb{display:flex;flex:none;gap:5px;margin-left:auto}
-.hvb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:55px;min-height:52px;padding:5px 8px;border-radius:var(--r-fino);background:var(--fundo);border:1px solid var(--borda);color:var(--txt2);font-size:var(--t-m);font-weight:var(--p-medio)}
-.hvb svg{width:18px;height:18px}
+.hvb button{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--r-fino);background:var(--fundo);border:1px solid var(--borda);color:var(--txt2)}
+.hvb svg{width:22px;height:22px}
+.motivo{margin:0 0 var(--e1)}
 .hv .tr{grid-template-columns:minmax(0,1fr) 3.4rem 3.4rem 3rem 44px;gap:5px}
 .hv .tr .ult{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r-fino);background:var(--fundo);color:var(--txt2);font-family:var(--f-placar);font-weight:var(--p-placar);font-size:var(--t-m);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .hv .tr.th span{white-space:nowrap}.hv .tr.th .thu{line-height:1.15;overflow:visible}
@@ -857,15 +858,11 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .mrow span{flex:1;min-width:0}.mrow svg{width:28px;height:28px;flex:none}.mrow>svg:last-child{width:20px;height:20px;color:var(--txt2)}.tlinha p{margin:var(--e2) var(--e2) 0;text-wrap:balance}
 .acops{margin-top:var(--e4)}.acops .lk{margin-top:var(--e2)}
 .tvl{margin:var(--e3) 0 0;padding-left:var(--e4)}.tvl li{padding:2px 0}dialog>.rmenu{margin:var(--e3) 0 0}
-.calfoto{background:var(--sup);color:var(--txt);border-radius:var(--r-grande);padding:var(--e2) var(--e2) var(--e2)}
-.calfoto>p{display:flex;align-items:center;justify-content:center;gap:var(--e2);font-weight:var(--p-medio);margin:2px 0 var(--e2)}
-.calfoto>p svg{width:20px;height:20px}
-.calfoto>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.calfoto button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:8px 5px;border-radius:var(--r-grande);background:var(--acao);color:var(--txacao);font-size:var(--t-m);font-weight:var(--p-medio);line-height:1.15;text-align:center}
-.calfoto button:not(.pri){background:var(--fill);color:var(--txt)}
-.calfoto button svg{width:22px;height:22px}
-.calfoto button svg.talheres{width:33px}
-.calfoto button:disabled{opacity:.45}
+.calvias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:var(--e2)}
+.calvias button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:68px;padding:5px 0;border-radius:var(--r-fino);background:var(--fill);color:var(--txt);font-size:min(var(--t-m),4.1vw);font-weight:var(--p-medio);line-height:1.15}
+.calvias svg{width:24px;height:24px}.calvias svg.talheres{width:33px}
+.calvias button:disabled{opacity:.45}
+#calperto .calalh{display:none}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
 .calresumo{
   --cal-carbo:#2563eb;--cal-prot:var(--vermelho-600);--cal-gord:#b38600;
@@ -901,7 +898,8 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calhist-totais div{background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino);padding:var(--e2) var(--e3)}
 .calhist-totais dt{font-size:var(--t-xs);color:var(--txt2)}
 .calhist-totais dd{margin:0;font-weight:var(--p-medio);font-variant-numeric:tabular-nums}
-.calrefeicoes details{margin-top:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
+.refc{position:relative;margin-top:var(--e2);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
+.calrefeicoes details{margin:0;border-radius:inherit}
 .calrefeicoes summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e2);min-height:56px;padding:var(--e2) var(--e3);border-radius:inherit;color:var(--txt);text-decoration:none;list-style:none}
 .calrefeicoes summary::-webkit-details-marker{display:none}
 .calrefeicoes summary>svg{width:22px;height:22px}
@@ -1051,6 +1049,9 @@ pre.placa{white-space:pre-wrap;font:1rem/1.45 ui-monospace,Consolas,monospace;co
 .toast[hidden]{display:none}
 .toast{pointer-events:none;bottom:var(--toast-b, 96px)}
 .toast button{pointer-events:auto}
+/* com Desfazer, o aviso tem a altura de um botão e fica rente ao menu, para tapar menos a lista */
+.toast:has(button){min-height:48px;padding:0 var(--e2) 0 var(--e4);line-height:1.2}
+html:not(.abas-nativas) .toast:has(button){bottom:var(--toast-b,calc(74px + env(safe-area-inset-bottom,0px)))}
 .tr .an .vz{font-style:normal;font-weight:var(--p-forte);font-size:var(--t-m)}
 nav{display:flex;flex:none;gap:2px;border-top:1px solid var(--borda);background:var(--sup);padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px))}
 #app>header,#app>.cenario,#app>main{padding-left:max(var(--e4),env(safe-area-inset-left,0px));padding-right:max(var(--e4),env(safe-area-inset-right,0px))}
@@ -1170,7 +1171,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .grande .rdias{gap:2px;font-size:min(var(--t-xs),4.6vw)}.grande .rdias span{width:min(34px,100%);font-size:min(var(--t-m),4.4vw)}
 .grande .grp .lin{flex-wrap:wrap}.grande .grp .lin .cx{white-space:normal;overflow-wrap:anywhere;flex-basis:60%}.grande .grp .lin .v2{white-space:normal;text-align:left}.grande .pc small,.grande .pc b{overflow-wrap:anywhere}
 /* descrever comida: mesmo bloco de Fotografar, com dois botões */
-.calfoto.dois>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 /* ==== 22/12/2026: cadastro, planos e fim de treino ==== */
 .seg5 button,.abas button{border-radius:calc(var(--r-medio) - var(--e1))}
 .plano,.card,.vis{border-radius:var(--r-grande)}
@@ -1308,7 +1309,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 @media (prefers-reduced-motion:reduce){.sw.foi::after,.sw.foi::before,.chega>li,.chega>li::after,.esq,.mapa::before,.recf::before{animation:none !important}.chega>li::after,.mapa::before{opacity:0}.anda>i{animation-duration:.01s}}
 @media (prefers-reduced-motion:reduce){.confete{display:none}.ganhos li{animation:none}.qbar i{transition:none}}
 /* celulares estreitos: colunas menores para o texto de 16 caber */
-@media (max-width:374px){.abas.grade button{flex-basis:calc((100% - var(--e1))/2)}.abas button{padding-inline:3px}.hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 2.9rem 2.6rem 40px;gap:3px}.stp button{flex-basis:40px}.cfg .stp{width:117px !important}.hvb{gap:3px}.hvb button{padding-inline:3px}.rdias{gap:3px}nav button{letter-spacing:-.05em}}
+@media (max-width:374px){.abas.grade button{flex-basis:calc((100% - var(--e1))/2)}.abas button{padding-inline:3px}.hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 2.9rem 2.6rem 40px;gap:3px}.stp button{flex-basis:40px}.cfg .stp{width:117px !important}.hvb{gap:3px}.rdias{gap:3px}nav button{letter-spacing:-.05em}}
 @media (max-width:349px){nav button:not([aria-current]){font-size:0;gap:0}nav button{padding-inline:0}}
 /* ==== alinhamento, menos linhas, botão apertado e teclado (22/12/2026) ==== */
 /* texto sempre à esquerda; centro só dentro de botões, abas, anéis e tabelas de números */
@@ -1317,7 +1318,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .hero .tx>.lk{margin-inline:0;text-align:left}
 .conta-topo{padding-inline:var(--e4)}
 /* o espaço separa; linha só onde há escolha ou campo */
-.card,.vis,.pc,.ex,.rc,.hv,.ts,.nop,.tsel,.tprim,.tdest,.mrow,.mop button,.sdia,.avx,.slista,.hero,.dica,.acitem,.calal li,.calref li,.calhist-totais div,.calrefeicoes details,.prlista li,.qres li,.atal button,.evol-metricas button,.abas,.fala-treino>p{border-color:transparent}
+.card,.vis,.pc,.ex,.rc,.hv,.ts,.nop,.tsel,.tprim,.tdest,.mrow,.mop button,.sdia,.avx,.slista,.hero,.dica,.acitem,.calal li,.calref li,.calhist-totais div,.refc,.prlista li,.qres li,.atal button,.evol-metricas button,.abas,.fala-treino>p{border-color:transparent}
 .lin,.lin:last-of-type,.cmp li,.cmp li:last-child,.hero .valor,.topo,.ser,#desc,.kpi,.kpi div+div,.rmenu button+button,.pk,.slista li+li,.rev-ficha label,.sit,.seqb,.menu button,.inc li,.inc li:last-child,.perd li,.hit,th,td,.extrato li,.calrefeicoes li,.calrefeicoes .refvazia,.esqs li,.compara th,.compara td,nav{border-top:0;border-bottom:0}
 .kpi div+div{border-left:0}
 .sep,.sem-separador{height:0;border:0;background:none;margin:var(--e8) 0 0}
@@ -1332,7 +1333,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .conta-nota{margin-top:var(--e2)}p+.conta-metodos{margin-top:var(--e4)}@media (max-height:600px){.conta-porco{flex-basis:55px}}
 /* botão principal sempre no mesmo lugar: no fim da tela, ao alcance do polegar */
 #tela:has(>.qrod){display:flex;flex-direction:column}#tela:has(>.qrod)>*{flex:none}#tela>.qrod{margin-top:auto}
-.qtopo>button:first-child{margin-left:-13px}.dias.d4{justify-content:flex-start}.calfoto>p{justify-content:flex-start;padding-inline:var(--e2)}
+.qtopo>button:first-child{margin-left:-13px}.dias.d4{justify-content:flex-start}
 .campo::placeholder{color:var(--txt2)}
 @media (max-width:349px){.calmacro-nome{letter-spacing:-.04em}.rtopo .btn{padding-inline:13px}}
 @media (max-width:349px){nav button[aria-current]{flex-grow:1.5;font-size:min(var(--t-m),5vw)}}
@@ -1341,7 +1342,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .sobrev{color:var(--txt2);text-decoration:none}
 .sobre{list-style:none;padding:0;margin:var(--e4) 0}.sobre li{display:flex;gap:var(--e3);margin-top:var(--e4)}.sobre svg{flex:none;width:24px;height:24px}.sobre b{display:block}
 /* letra ampliada no celular: rótulos de colunas estreitas crescem só até caber */
-.rdias,.abas button,.calmacro-nome,.calfoto button{font-size:min(var(--t-xs),5vw)}.rdias{grid-template-columns:repeat(7,minmax(0,1fr))}
+.rdias,.abas button,.calmacro-nome{font-size:min(var(--t-xs),5vw)}.rdias{grid-template-columns:repeat(7,minmax(0,1fr))}
 #tela .card p:not(.mt)+.btn,#tela .card .p2+.btn,#tela p+.campo{margin-top:var(--e3)}
 /* título em uma linha: quando não cabe em 34, passa para 21 (cabeTitulo). No cadastro, todos em 21, para serem iguais */
 h1:not(.sr){white-space:nowrap}#tela:has(>.qtopo,>.obabre,>.conta-inicio) h1{font-size:min(var(--t-l),max(21px,6.5vw)) !important}h1.menor{font-size:var(--t-l) !important}h1.livre{white-space:normal}@media (max-width:340px){#tela:has(>.qtopo,>.obabre,>.conta-inicio) h1{letter-spacing:-.045em !important}}
@@ -1431,3 +1432,21 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 .nums b{display:block;font-family:var(--f-placar);font-size:var(--t-l);font-weight:var(--p-placar);line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}.nums span{color:var(--txt2)}.nums .din b{color:var(--pote)}
 .grande .nums{grid-auto-flow:row}
 @media (max-width:340px){.rab i{display:none}.pes .av{width:55px;height:55px}.pes .av svg{width:34px;height:34px}.lis>button{padding-inline:var(--e3);gap:var(--e2)}}
+/* Repetir no cartão fechado da refeição; com o cartão aberto, vale o botão de dentro */
+.refrep{position:absolute;top:50%;right:47px;min-height:48px;padding:0 var(--e3);transform:translateY(-50%);border-radius:var(--r-fino);background:var(--acao);color:var(--txacao);font-weight:var(--p-medio)}
+.refrep:active{transform:translateY(-50%) scale(.97)}
+.refc>details[open]+.refrep{display:none}
+.rapida>details:not([open])>summary{min-height:64px;padding-right:var(--e2);grid-template-columns:auto minmax(0,1fr) 22px}
+.rapida>details:not([open])>summary>span{padding-right:5.5rem}
+.rapida>details:not([open]) small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grande .rapida>details:not([open])>summary>span{padding-right:0}
+.grande .refrep{position:static;transform:none;display:block;width:calc(100% - 2*var(--e3));margin:0 var(--e3) var(--e3)}
+/* letra grande: o nome da série ganha a linha de cima, e os números ficam embaixo dos títulos */
+.grande .hv .tr{grid-template-columns:repeat(3,minmax(0,1fr)) 48px;padding-block:var(--e1)}
+.grande .hv .tr:not(.th)>:first-child{grid-column:1/-1}
+.grande .hv .tr.th{padding-block:0;text-transform:none;letter-spacing:0;font-size:min(var(--t-xs),6vw)}
+.grande .hv .tr.th span:first-child{display:none}
+.grande .hv .tr :is(input,.ult){font-size:min(var(--t-m),7vw)}
+.grande .hvt{flex-basis:7em}.grande .hvh h2{overflow-wrap:anywhere}
+/* Aquecimento não cabe na coluna estreita: só essa linha põe o nome em cima */
+.hv{container-type:inline-size}@container (max-width:20.2rem){html:not(.grande) .hv .tr:has(.sertp.ta)>.n{grid-column:1/-1}html:not(.grande) .hv .tr:has(.sertp.ta)>:nth-child(2){grid-column:2}}
