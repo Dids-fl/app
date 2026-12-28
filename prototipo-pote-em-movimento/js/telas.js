@@ -3,6 +3,8 @@ const sub = (k, ops) => `<div class="abas${ops.length > 4 ? " muitas" : ""}" rol
 /* subir de plano vale na hora; descer fica para a renovação */
 const ORDEM_PLANO = { basico: 0, pro: 1, solidario: 2 };
 const sobe = plano => ORDEM_PLANO[plano] > ORDEM_PLANO[S.plano];
+/* linha de lista: ícone, nome, valor e seta */
+const linha = (a, v, ico, nome, val = "") => `<button data-a="${a}"${v ? ` data-v="${v}"` : ""}>${ico}<span class="cx">${nome}</span>${val === "" ? "" : `<span class="v2">${val}</span>`}${I.seta}</button>`;
 const planosOrigem = () => S.planosDe === "progresso" ? "progresso" : "perfil";
 const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome}${semAcesso() ? "" : ` em ${emTeste() ? fimTeste() : renova()}`}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
 const V = {
@@ -33,15 +35,7 @@ const V = {
     const escolha = ops.length < 2 ? "" : `<div class="${ops.length === 2 ? "tsel" : "abas grade"}" role="group" aria-label="Atividade">${ops.map(([v, l, d]) => `<button data-a="sub" data-k="treino" data-v="${v}" aria-pressed="${k === v}">${d}<span>${l}</span></button>`).join("")}</div>`;
     return `<div class="tah"><h1 tabindex="-1">Seus treinos</h1></div>${escolha}${avisoMetas}${conteudo}`;
   },
-  progresso() {
-    if (!["semana", "evol", "hist"].includes(S.sub.progresso)) S.sub.progresso = S.sub.progresso === "liga" ? "semana" : "evol";
-    return `<h1 tabindex="-1">Progresso</h1>
-      ${sub("progresso", [["semana", "Semanas"], ["evol", "Evolução"], ["hist", "Histórico"]])}
-      ${S.sub.progresso === "semana" ? `${resumoSemana()}${porAtividade()}<section class="seqb mt2" aria-label="Sequência">
-      <details class="mais"><summary>Como a sequência conta</summary><p class="s p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
-        : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>
-      ${protPlano() ? `<p class="s mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}</details><button class="lk mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button></section>${gSemana()}` : S.sub.progresso === "hist" ? gHist() : evolucaoTela()}`;
-  },
+  progresso() { return progressoTela(); },
   calorias() { return caloriasTela(); },
   perfil() { return perfil(); },
   acad() { return acad(); },

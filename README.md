@@ -38,7 +38,7 @@ Com Docker, `docker compose up --build` na raiz sobe também os servidores (veja
 
 Abra `http://127.0.0.1:8766/index.html` para usar o app em toda a janela. No PC, abra `http://127.0.0.1:8766/index.html?demo=exemplo` para ver a conta de exemplo com a moldura e os controles de demonstração. Use `?demo=cadastro` para testar o começo de demonstração.
 
-Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a conta no Perfil.
+Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a conta em Perfil, Configurações.
 
 ## Protótipo atual: `prototipo-pote-em-movimento`
 
@@ -50,9 +50,9 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
   - outras atividades: um objeto da própria atividade, dividido no número de sessões da semana e completado em partes (piscina vista de cima em que o nadador vai do começo ao fim de cada raia, trocador de marchas de polegar da bicicleta, com visor de 0 até a meta da semana, ponteiro e o freio atrás, molas do reformer de pilates, kettlebell do funcional, que enche de baixo para cima e traz escrito o "peso" em sessões feitas/sessões da semana e, na dança fitness, o mesmo boneco em passos de uma coreografia, um por sessão da meta).
 - **Treino:** ficha no estilo do Hevy (série, anterior, kg, repetições), com cronômetro de descanso, volume e séries feitas; corrida com gravação de distância e ritmo. As abas do topo trazem todas as atividades da pessoa: funcional e pilates usam a ficha de exercícios; bicicleta, natação e dança usam uma lista de etapas antes de gravar. Cada atividade mostra a lista "Meus treinos", com o treino de hoje no topo, "Começar" em cada cartão e os dias em que é feito e um menu ⋮ para editar, escolher dias, renomear, duplicar ou remover; "Novo treino" cria um do zero e "Explorar" traz o treino base e os recomendados. Em Minha semana, cada dia escolhe qual treino fazer.
 - **Minha Academia:** a pessoa fotografa os aparelhos da academia e o app reconhece cada um no próprio aparelho, sem enviar fotos para a internet.
-- **Progresso:** sequência em semanas, as últimas semanas desenhadas (anilhas, pista e as outras atividades), progressão de carga por exercício e liga.
+- **Progresso:** numa tela só, a semana, um gráfico da evolução (o botão Trocar muda atividade, medida e período) e as páginas Recordes, Histórico e Alimentação. A conta nova mostra só o convite para o primeiro treino.
 - **Impacto:** quanto foi separado para a ONG.
-- **Perfil:** plano, metas do mês e do mês seguinte, pausa, Minha semana com notificações, aparência, ONG e dados de saúde.
+- **Perfil:** a pessoa e três números no topo, meta da semana (com Minha semana e notificações), pote, ONG, plano, personal, meta de calorias e convite. A engrenagem abre Configurações: nome, conta, dados de saúde, aparência, pausa, cópia dos dados, privacidade e exclusão da conta.
 - **Montar o plano (primeira abertura):** uma pergunta por tela: objetivo, idade (só para maiores de 18), nome, ponto de partida, o que treinar, vezes por semana, limitações (opcional, com consentimento), ONG e dias. Depois mostra o plano, a assinatura e, por último, a conta, que pode ficar para depois.
 
 ### Regras principais

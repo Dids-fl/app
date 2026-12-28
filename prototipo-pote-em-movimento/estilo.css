@@ -64,6 +64,7 @@ header .ong{margin-left:auto;font-size:var(--t-s);color:var(--txt2)}
 .cenario button{flex:none}
 /* no Início não há topo fixo nem a faixa do protótipo: a tela começa no desenho do porquinho */
 #app.sem-topo header,#app.sem-topo>.cenario{display:none}
+#app.so-faixa header{display:none}#app.so-faixa>.cenario{padding-top:calc(var(--e3) + env(safe-area-inset-top))}
 #app.sem-topo main{padding-top:calc(var(--e3) + env(safe-area-inset-top))}
 /* rola sem barra visível: a barra comia uns 15 px da direita e tirava os cartões do centro */
 main{scrollbar-width:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:var(--e2) var(--e4) var(--e6);scroll-padding:13px}
@@ -407,8 +408,6 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .kpi div+div{border-left:1px solid var(--borda);padding-left:var(--e3)}
 .kpi b{display:block;font-family:var(--f-placar);font-weight:var(--p-placar);font-size:var(--t-l);font-variant-numeric:tabular-nums}
 .dist{display:flex;align-items:baseline;gap:var(--e2);margin-top:var(--e3)}
-.rmeta{margin-top:var(--e4)}
-.rmeta .meter{margin-top:var(--e2)}
 .mapa{position:relative;height:260px;margin-top:var(--e3);overflow:hidden;background:var(--suave);border-radius:var(--r-medio)}
 .mapa>svg{position:absolute;inset:0;width:100%;height:100%}
 .mapa>.mapa-gl{position:absolute;inset:0;opacity:0;transition:opacity .2s}
@@ -671,20 +670,14 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .evol-eixo-x{text-align:center;color:var(--txt2)}
 .gl.evol-graf{margin-top:var(--e1)}
 .gl.evol-graf text{font-size:11px}
-.abas.evol-periodos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.abas.evol-periodos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.grande .abas.evol-periodos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .abas.evol-periodos button{min-width:0;min-height:48px}
-.evol-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e1);margin-top:var(--e2)}
-.evol-metricas button{display:grid;gap:2px;align-content:center;min-height:60px;min-width:0;padding:var(--e2);text-align:left;background:var(--sup);color:var(--txt);border:1px solid var(--borda);border-radius:var(--r-folha);overflow-wrap:anywhere}
-.evol-metricas button[aria-pressed=true]{border-color:var(--acao);background:var(--bfun)}
-.evol-metricas span{color:var(--txt2)}
-.evol-metricas strong{font-variant-numeric:tabular-nums}
+.abas.grade button:first-child:nth-last-child(-n+3),.abas.grade button:first-child:nth-last-child(-n+3)~button{flex:1 1 0;min-width:min-content}   /* até três atividades dividem a largura toda */
 .evol-ali .abas.grade button{flex-basis:calc((100% - var(--e1))/2)}
 .evol-graf [data-a]{cursor:pointer}
 .evol-barra{fill:var(--dado)}
-.evol-metricas .evol-metrica-unica{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:var(--e1);padding:var(--e1) 0}
 .evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e1);color:var(--txt2)}
 .evol-legenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.pctot{display:block;margin-top:2px;color:var(--pote);font-weight:var(--p-medio)}
 .evol-perfil{--evol-sup:#7c3aed;--evol-prot:#c62843;--evol-carbo:#2563eb;--evol-gord:#b38600}
 :root[data-tema=escuro] .evol-perfil{--evol-sup:#c4b5fd;--evol-prot:#f87183;--evol-carbo:#60a5fa;--evol-gord:#fbbf24}
 .abas button[aria-pressed=true]{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--acao)}
@@ -805,8 +798,6 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .rdias .parte span{background:radial-gradient(closest-side,var(--suave) calc(100% - 3px),transparent calc(100% - 2.5px)),conic-gradient(var(--dado) var(--parte),var(--bfun) 0);color:var(--txt)}
 .rdias .hoje span{box-shadow:inset 0 0 0 2px var(--dado);color:var(--txt)}.rdias .vem span{box-shadow:inset 0 0 0 1.5px var(--bfun)}
 .rdias .fora span,.rdias .livre span,.rdias .antes span{box-shadow:inset 0 0 0 1px var(--borda);opacity:.6}
-.rmet{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}.rmet div{background:var(--suave);border-radius:var(--r-fino);padding:var(--e2) var(--e3)}
-.rmet small{display:block;font-size:var(--t-xs);color:var(--txt2)}.rmet b{font-size:var(--t-m)}
 button.hit{width:100%;text-align:left}.hmot{color:var(--txt);margin-top:5px}
 .hdia{font-size:var(--t-s);color:var(--txt2);font-weight:var(--p-medio);margin-top:var(--e3)}
 .hist{list-style:none;margin:var(--e1) 0 0;padding:0}.hit{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:var(--e2) 0;border-bottom:1px solid var(--borda)}
@@ -1344,7 +1335,6 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 @media (max-width:349px){.calmacro-nome{letter-spacing:-.04em}.rtopo .btn{padding-inline:13px}}
 @media (max-width:349px){nav button[aria-current]{flex-grow:1.5;font-size:min(var(--t-m),5vw)}}
 @media (min-width:350px) and (max-width:520px){nav button{font-size:min(var(--t-m),4.2vw)}}
-.evol-partes{margin-top:var(--e2)}.evol-perfil{margin-top:0}
 .inteiro,.rmet .din,.calmacro-valor,.pc.pote b{white-space:nowrap}.pc.pote b{font-size:min(var(--t-l),7vw)}.calmacro-valor,.calmacro-valor small,.calmacro-valor b{font-size:min(var(--t-s),5vw)}.cenario{flex-wrap:wrap}.rmet{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr))}
 .sobrev{color:var(--txt2);text-decoration:none}
 .sobre{list-style:none;padding:0;margin:var(--e4) 0}.sobre li{display:flex;gap:var(--e3);margin-top:var(--e4)}.sobre svg{flex:none;width:24px;height:24px}.sobre b{display:block}
@@ -1407,3 +1397,35 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (max-height:600px){#app:not(.grande) .plt li{line-height:1.3}.obcena{padding:var(--e1) 0}.obcena svg{max-height:27vh}.obc svg{max-height:89px}}
 /* ajuste oferecido logo abaixo de um aviso: afastado do texto e do botão principal */
 #app .btn.ajusta{margin:var(--e3) 0}
+/* ---------- listas com ícone, usadas no Progresso e no Perfil ---------- */
+.lis{margin-top:var(--e4);background:var(--sup);border-radius:var(--r-grande);overflow:hidden}
+.lis>button{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:var(--e2) var(--e4);transition:background-color var(--m-toque) ease}
+.lis>button:active{background-color:var(--suave)}@media (hover:hover){.lis>button:hover{background-color:var(--suave)}}
+.lis>button:focus-visible{outline-offset:-3px}
+.lis svg{width:24px;height:24px;flex:none}.lis svg:last-child{width:21px;height:21px;color:var(--txt2)}
+.lis .cx{flex:none;max-width:70%;font-weight:var(--p-medio)}.lis .v2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--txt2)}.lis .cx:nth-last-child(2){flex:1;max-width:none}
+.grande .lis>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 var(--e3)}.grande .lis svg{grid-row:1/span 2}.grande .lis svg:last-child{grid-column:3}.grande .lis .cx,.grande .lis .v2{grid-column:2;max-width:none;white-space:normal;text-align:left}
+/* cabeçalho de cartão: título e uma ação ou número à direita */
+.cabx{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:34px}
+.cabx .lk{flex:none;min-height:48px;min-width:48px;margin:-8px 0;text-align:right}
+.rsem{position:relative}.rsem>p{margin-top:var(--e3)}.rsem .rdias{margin-top:var(--e3)}
+.rab{display:flex;align-items:center;gap:var(--e1);padding:0;color:var(--dado);font-weight:var(--p-medio)}.rab svg{width:21px;height:21px;color:var(--txt2)}
+.rab:active{transform:none!important;filter:none!important}.rab{white-space:nowrap}.rab i{font-style:normal}.grande .rab i{display:none}.rsem h2{white-space:nowrap}.grande .rsem h2{white-space:normal}   /* transform ou filter ao toque tiraria a área esticada de baixo do dedo */
+.rab::after{content:"";position:absolute;inset:0;border-radius:var(--r-grande)}.rab:active::after{background:var(--txt);opacity:.05}
+/* cartão da evolução */
+.card.evo{display:block;margin-top:var(--e4)}.evo>.p2{margin-top:var(--e1)}
+.evo-n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--e2);margin-top:var(--e2)}
+.evo-n b{font-family:var(--f-placar);font-size:var(--t-xl);font-weight:var(--p-placar);line-height:1.1;font-variant-numeric:tabular-nums}.evo-n span{color:var(--dado);font-weight:var(--p-medio)}
+.evo .evol-graf-card{margin-top:var(--e3);padding:0;background:none}.evo .evol-graf-referencia{display:none}
+.trlista{max-height:266px;overflow-y:auto;margin-top:var(--e2);overscroll-behavior:contain}.trlista .op{margin-top:0;margin-bottom:var(--e1)}
+.recs td:first-child{overflow-wrap:anywhere}
+/* Perfil: a pessoa no topo e três números */
+.pes{display:flex;align-items:center;gap:var(--e3)}.pes>div{flex:1;min-width:0}
+.pes .av{display:grid;place-items:center;width:72px;height:72px;flex:none;border-radius:50%;background:var(--sup)}.pes .av svg{width:48px;height:48px}
+.pes .eng{display:grid;place-items:center;width:48px;height:48px;flex:none;padding:0;border-radius:50%;background:var(--sup)}.pes .eng:active{background:var(--suave)}.pes .eng svg{width:24px;height:24px}
+.pes h1.livre{overflow-wrap:anywhere}
+.nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--e2);margin-top:var(--e4)}
+.nums div{padding:var(--e3) var(--e1) var(--e3) var(--e3);border-radius:var(--r-grande);background:var(--sup)}
+.nums b{display:block;font-family:var(--f-placar);font-size:var(--t-l);font-weight:var(--p-placar);line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}.nums span{color:var(--txt2)}.nums .din b{color:var(--pote)}
+.grande .nums{grid-auto-flow:row}
+@media (max-width:340px){.rab i{display:none}.pes .av{width:55px;height:55px}.pes .av svg{width:34px;height:34px}.lis>button{padding-inline:var(--e3);gap:var(--e2)}}

@@ -104,6 +104,8 @@ for (const [estado, data] of [["teste", "21 de dezembro"], ["pago", "14 de dezem
     assert.equal(r(a, "renova()"), data);
     a.clicar("ir", { v: "perfil" });
     textoLimpo(a);
+    if (estado === "teste") assert.match(tela(a), /21 de novembro/);
+    a.clicar("psAbre", { v: "plano" });
     if (estado === "teste") assert.match(tela(a), /21 de novembro/); else assert.match(tela(a), new RegExp(data));
     a.clicar("planos");
     a.clicar("plSel", { v: "basico" });
@@ -579,7 +581,8 @@ test("P2-06 · sequência em semanas no quadro, no Início e no Progresso", () =
   while (r(a, "!!S.fimT")) a.clicar(r(a, "S.fimT.ps[S.fimT.i]") === "nota" ? "fimDepois" : "fimProx");
   assert.match(tela(a), /Sequência: 1 semana com a meta cumprida/);
   r(a, "S.tela = 'progresso'; S.sub.progresso = 'semana'; desenhar(true)");
-  assert.match(tela(a), /semanas seguidas com a meta cumprida/);
+  assert.match(tela(a), /Meta cumprida: a sequência começou/);
+  a.clicar("semInfo"); assert.match(modal(a), /Sequência: 1 semana<[^]*semanas seguidas com a meta cumprida/);
 });
 test("P2-07 · Minha semana se apresenta como modelo e não marca os dias que passaram", () => {
   const a = novo();
@@ -609,9 +612,9 @@ test("P2-08 · revisão marca o que usa o joelho e troca por outro exercício", 
   assert.equal(r(a, "S.wk.lista[0].id"), nova);
   assert.equal(r(a, "trsDe('academia')[0].l[0].id"), "afundo-reverso-halteres", "a ficha original continua igual");
 });
-test("P2-09 e P2-10 · Perfil chama a ONG de ONG (seu time) e mostra o fim do teste, que saiu do Início", () => {
+test("P2-09 e P2-10 · Perfil chama a ONG de ONG e mostra o fim do teste, que saiu do Início", () => {
   const a = novo("S.testeAte = Date.now() + 7 * 86400000");
-  assert.match(r(a, "perfil()"), /ONG \(seu time\)/);
+  assert.match(r(a, "perfil()"), /data-v="time"[^]*?>ONG</);
   assert.match(r(a, "perfil()"), /Teste grátis até 21 de novembro/);
   r(a, "S.tela = 'inicio'; desenhar(true)");
   assert.doesNotMatch(tela(a), /Teste grátis até|data-a="psAbre"/);
@@ -927,7 +930,6 @@ test("P3-29 · o limite do Básico aparece antes, com link para os planos", () =
 test("Progresso · remove o Desafio do Porquinho e mantém Liga e meta coletiva", () => {
   const a = novo("S.duelo = true");
   a.clicar("ir", { v: "progresso" });
-  assert.match(tela(a), /Sequência/);
   assert.doesNotMatch(tela(a), /Desafio do porquinho|Aceitar o desafio|dueloSai/i);
   assert.doesNotMatch(r(a, "liga()"), /Desafio do porquinho/);
   assert.match(r(a, "liga()"), /ninguém desce dela/);
@@ -972,21 +974,21 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
   assert.deepEqual(sem.map(s => s[2]), [42, 42, 42]);
   assert.equal(r(a, "FEITOS.filter(f => ['26/10','27/10','28/10','29/10','30/10','31/10','01/11'].includes(f[0])).length"), 42);
   assert.equal(r(a, "FEITOS.filter(f => ['02/11','03/11','04/11','05/11','06/11','07/11','08/11'].includes(f[0])).length"), 40);
-  r(a, "S.semG = semanas().findIndex(s => s[0] === '08/11'); S.tela = 'progresso'; desenhar(true)");
+  r(a, "S.semG = semanas().findIndex(s => s[0] === '08/11'); S.tela = 'progresso'; S.sub.progresso = 'hist'; desenhar(true)");
   assert.match(tela(a), /<td>Natação<\/td><td>6<\/td><td>5<\/td><td>1<\/td>/);
 });
 
 test("Progresso · mostra as últimas quatro semanas, com a atual", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
-  a.clicar("ir", { v: "progresso" });
+  a.clicar("ir", { v: "progresso" }); a.clicar("progAbre", { v: "hist" });
   const datas = [...tela(a).matchAll(/<span class="d" aria-hidden="true">(\d\d\/\d\d)<\/span>/g)].map(m => m[1]);
   assert.deepEqual(datas, ["15/11", "08/11", "01/11", "25/10"]);
   const antiga = String(r(a, "semanas().findIndex(s => s[0] === '25/10')"));
   a.clicar("sem", { i: antiga });
   assert.ok(tela(a).includes('id="sem-detalhe-' + antiga + '"><p'));
 
-  const b = novo();
-  b.clicar("ir", { v: "progresso" });
+  const b = novo("S.novos.push({ data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong })");
+  b.clicar("ir", { v: "progresso" }); b.clicar("progAbre", { v: "hist" });
   assert.equal((tela(b).match(/data-a="sem" /g) || []).length, 1);
 });
 
@@ -1612,7 +1614,7 @@ test("Progresso · treino registrado continua na semana com meta zero", () => {
   a.clicar("psAbre", { v: "metas" });
   a.clicar("metaAtual", { k: "bike", v: "-1" });
   a = a.recarregar();
-  a.clicar("ir", { v: "progresso" });
+  a.clicar("ir", { v: "progresso" }); a.clicar("progAbre", { v: "hist" });
   if (r(a, "S.semG") !== 0) a.clicar("sem", { i: "0" });
   assert.match(tela(a), /<td>Bicicleta<\/td><td>0<\/td><td>1<\/td><td>0<\/td>/);
   assert.equal(r(a, "semN()"), 0);

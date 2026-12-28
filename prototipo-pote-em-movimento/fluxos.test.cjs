@@ -343,13 +343,13 @@ test("Básico · três fichas próprias bloqueiam outra cópia sem bloquear reco
   a.clicar("expAdd", { v: "r-danca-1" });
   igual(a, "trsDe('danca').some(t=>t.orig==='r-danca-1')", true);
 });
-test("Progresso · voltar da oferta de planos retoma Evolução no Básico", () => {
-  const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'evol'");
+test("Progresso · voltar da oferta de planos retoma a página do Progresso no Básico", () => {
+  const a = novo("S.plano = 'basico'; S.tela = 'progresso'; S.sub.progresso = 'rec'");
   a.clicar("planos");
   const destino = a.rodar("V.planos()").match(/data-a="([^"]+)"(?: data-v="([^"]+)")?/);
   a.clicar(destino[1], destino[2] ? { v: destino[2] } : {});
   igual(a, "S.tela", "progresso");
-  igual(a, "S.sub.progresso", "evol");
+  igual(a, "S.sub.progresso", "rec");
 });
 
 for (const [pk, tipo, minutos] of [
@@ -1088,7 +1088,7 @@ test("Início · Sua semana só aparece depois do primeiro treino e de 7 dias de
   assert.equal(ve(), false, "conta nova"); a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -20)"); assert.equal(ve(), false, "sem treino, nada a mostrar");
   comSemana(a); a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -6)"); assert.equal(ve(), false, "primeira semana");
   a.rodar("S.cadastro = isoMais(DATA_TREINO_ISO, -7)"); assert.equal(ve(), true);
-  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /data-a="semOpen"[^]*Minha semana/, "os dias seguem no Perfil");
+  a.rodar("S.tela = 'perfil'; T.ps = 'metas'; desenhar(true)"); assert.match(texto(a), /data-a="semOpen"[^]*Minha semana/, "os dias seguem no Perfil, em Meta da semana");
 });
 test("Início · sem dia combinado até domingo, Sua semana avisa que a meta começa na segunda", () => {
   const a = recemChegada({ g: 2, r: 0, x: {}, disp: [0, 2] });
@@ -1166,10 +1166,14 @@ test("Início simples · tocar numa linha da semana abre a atividade sem começa
   igual(a, "S.sub.treino", "corrida");
   igual(a, "!!(S.wk || S.run)", false);
 });
-test("Progresso · esta semana por atividade em linhas, como as últimas semanas, sem os desenhos grandes", () => {
+test("Progresso · tocar na semana abre cada atividade em linhas, sem os desenhos grandes", () => {
   const a = novo();
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong })");
   a.clicar("ir", { v: "progresso" });
-  const t = texto(a);
+  assert.doesNotMatch(texto(a), /Por atividade/);
+  assert.match(texto(a), /data-a="semInfo"/);
+  a.clicar("semInfo");
+  const t = modal(a);
   assert.match(t, /Por atividade/);
   assert.match(t, /class="gb mes ativ"/);
   assert.match(t, /role="listitem" aria-label="Academia: 0 de 1"/);
@@ -1376,13 +1380,12 @@ test("Cardio · Progresso mostra a evolução de cada sessão e compara com a an
   const a = novo("S.testeAte = 0");
   agenda(a, {5:["corrida"]});
   a.clicar("ir", { v: "progresso" });
-  assert.match(texto(a), /data-v="evol"[^>]*>Evolução</);
-  a.clicar("sub", { k: "progresso", v: "evol" }); a.clicar("evolParte", { v: "treino" });
+  a.clicar("progAbre", { v: "rec" });
   a.clicar("cdK", { v: "corrida" });
   assert.match(texto(a), /Ainda sem sessões/);
   a.rodar("S.novos.push({ data: '07/11', nome: 'Corrida leve', tipo: 'run', ong: 'patas', t: 1800, m: 5000, medida: '5,00 km em 30:00' })");
   treino(a, "corrida"); min(a, 31); a.clicar("runFim"); a.clicar("runOk");
-  a.clicar("ir", { v: "progresso" });
+  a.clicar("ir", { v: "progresso" }); assert.match(texto(a), /data-v="rec"[^]*Recordes/); a.clicar("progAbre", { v: "rec" });
   const t = texto(a);
   assert.match(t, /<svg class="gl"[^>]*aria-label="Distância por sessão, em km"/);
   assert.match(t, /Última sessão · 14\/11/);
@@ -1403,7 +1406,7 @@ test("Cardio · treino registrado depois entra com o número informado; dança m
   a.clicar("avAbre", { v: "danca" });
   a.no("#rgV").value = "45";
   a.clicar("regFeitoOk", { v: "danca", t: "avulso" });
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'danca'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; S.cdK = 'danca'; desenhar(true)");
   const t = texto(a);
   assert.match(t, /Dança fitness: 45 min/);
   assert.doesNotMatch(t, /data-a="cdM"/);
@@ -1412,12 +1415,12 @@ test("Cardio · treino registrado depois entra com o número informado; dança m
 test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da academia e cardio", () => {
   const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
   a.clicar("ir", { v: "progresso" });
-  a.clicar("sub", { k: "progresso", v: "evol" }); a.clicar("evolParte", { v: "treino" });
+  a.clicar("progAbre", { v: "rec" });
   assert.match(texto(a), /<h2>Pilates<\/h2><p>Ainda sem sessões/);
   assert.doesNotMatch(texto(a), /data-a="cdK"/);
   const b = abrirApp(undefined, "?demo=exemplo");
-  assert.match(b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; desenhar(true); document.querySelector('#tela').innerHTML"), /class="abas grade"[\s\S]*data-v="academia"[\s\S]*<span>Academia<\/span>/);
-  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = null; desenhar(true)");
+  assert.match(b.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; desenhar(true); document.querySelector('#tela').innerHTML"), /class="abas grade"[\s\S]*data-v="academia"[\s\S]*<span>Academia<\/span>/);
+  b.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; S.cdK = null; desenhar(true)");
   assert.match(texto(b), /aria-label="Volume por sessão, em kg"/);
   assert.match(texto(b), /Maior volume/);
   b.rodar("S.cdK = 'bike'; desenhar(true)");
@@ -1488,14 +1491,14 @@ test("Treino avulso · pode ser salvo nos seus treinos e o volume entra na Evolu
   igual(a, "S.treinos.at(-1).l[0].ser[0].r", "10");
   igual(a, "S.novos.at(-1).nome", "Treino do hotel");
   igual(a, `cargasSalvas()[${JSON.stringify(ex)}].at(-1)[2]`, 32.5);
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'academia'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; S.cdK = 'academia'; desenhar(true)");
   assert.match(texto(a), /Academia: 325 kg/);
 });
 test("Histórico · lista todos os treinos por dia, com o que valeu, e filtra por atividade", () => {
   const a = novo("S.testeAte = null; S.cadastroD = 14");
   agenda(a, {5:["academia"]});
   a.clicar("ir", { v: "progresso" });
-  a.clicar("sub", { k: "progresso", v: "hist" });
+  a.clicar("progAbre", { v: "hist" });
   assert.match(texto(a), /Ainda sem treinos/);
   a.rodar("S.novos.push({ data: '14/11', nome: 'Corpo todo A', tipo: 'gym', ong: S.ong, centavos: 67 }, { data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong, extra: true, fora: true }, { data: '14/11', nome: 'Treino avulso', tipo: 'danca', ong: S.ong, manual: true, medida: '45 min' }); desenhar(true)");
   const t = texto(a);
@@ -1525,7 +1528,7 @@ test("Histórico · conta de exemplo mostra os treinos antigos aos poucos", () =
   assert.equal((texto(b).match(/class="hit"/g) || []).length, 40);
   assert.match(texto(b), /class="hdia">Ontem</);
 });
-test("Progresso · resumo da semana no topo, três abas e a Liga no Impacto", () => {
+test("Progresso · uma tela só, com a semana no topo, sem abas, e a Liga no Impacto", () => {
   const a = novo("S.cadastro = '2026-11-09'; S.testeAte = null; S.plano = 'pro'");
   agenda(a, {0:["academia"],2:["corrida"],5:["academia"]});
   a.rodar("S.novos.push({ data: '11/11', nome: 'Corrida leve', tipo: 'run', ong: S.ong, t: 1800, m: 5000 }); S.perdasVistas = ['09/11:academia']");
@@ -1536,13 +1539,46 @@ test("Progresso · resumo da semana no topo, três abas e a Liga no Impacto", ()
   assert.match(t, /aria-label="quarta-feira: feito"/);
   assert.match(t, /aria-label="sábado: hoje"/);
   assert.match(t, /aria-label="terça-feira: sem treino"/);
-  assert.equal((t.match(/data-k="progresso"/g) || []).length, 3);
+  assert.doesNotMatch(t, /data-k="progresso"/);
+  assert.match(t, /Faltam 6 para começar a sequência/);
+  assert.match(t, /data-v="hist"[^]*Histórico<[^]*1 treino</);
   assert.doesNotMatch(t, /data-v="liga"/);
   a.clicar("ir", { v: "impacto" });
   a.clicar("sub", { k: "impacto", v: "liga" });
   assert.match(texto(a), /pontos/);
   a.rodar("S.sub.progresso = 'carga'; S.tela = 'progresso'; desenhar(true)");
-  igual(a, "S.sub.progresso", "evol");
+  igual(a, "S.sub.progresso", "semana");   // aba salva por uma versão antiga
+  assert.match(texto(a), /class="card rsem"/);
+});
+test("Progresso · conta nova mostra só o começo; as páginas voltam para a mesma tela", () => {
+  const a = novo();
+  a.clicar("ir", { v: "progresso" });
+  assert.match(texto(a), /Comece pelo primeiro treino[^]*data-v="comida"/);
+  assert.doesNotMatch(texto(a), /rsem|evolTroca|data-v="hist"|data-v="rec"/);
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong, t: 1800 }); desenhar(true)");
+  assert.match(texto(a), /class="card rsem"[^]*data-a="evolTroca"[^]*data-v="hist"/);
+  for (const [v, h] of [["hist", "Histórico"], ["rec", "Recordes"], ["comida", "Alimentação"]]) {
+    a.clicar("progAbre", { v });
+    assert.match(texto(a), new RegExp(`aria-label="Voltar ao Progresso"[^]*<h1 tabindex="-1">${h}</h1>`));
+    a.clicar("progVolta"); igual(a, "S.sub.progresso", "semana");
+  }
+  a.clicar("progAbre", { v: "hist" }); a.clicar("ir", { v: "inicio" }); a.clicar("ir", { v: "progresso" });
+  igual(a, "S.sub.progresso", "semana");
+});
+test("Evolução · o cartão mostra a carga do exercício mais repetido, o ganho, e Trocar muda exercício, medida e período", () => {
+  const a = novo();
+  a.rodar("const dias = ['2026-10-12', '2026-10-26', '2026-11-09', '2026-11-11'], n = d => Math.round((Date.parse(d) - Date.parse('2025-12-31')) / 864e5); S.cargas = { leg: dias.map((d, i) => [dataCurta(d), n(d), 40 + i * 2.5, 10]), supreto: [['11/11', n('2026-11-11'), 20, 12]] }; S.novos = dias.map(dia => ({ dia, data: dataCurta(dia), nome: 'A', tipo: 'gym', ong: S.ong, vol: 1000 })); S.cdK = 'academia'");
+  a.clicar("ir", { v: "progresso" });
+  assert.match(texto(a), /Leg press[^]*<b>47,5 kg<\/b><span>\+7,5 kg em 4 semanas</);
+  assert.equal((texto(a).match(/data-a="pt"/g) || []).length, 3, "duas sessões na mesma semana viram um ponto, o mais pesado");
+  a.clicar("pt", { i: "0" }); assert.match(texto(a), /<b>40 kg<\/b><span>12\/10 a 18\/10 · 10 repetições</);
+  a.clicar("evolTroca"); assert.match(modal(a), /O que você quer ver\?[^]*Volume total[^]*Leg press[^]*Período[^]*Pronto/);
+  a.clicar("evolVisao", { v: "diario" }); igual(a, "S.ptG", null); assert.equal((texto(a).match(/data-a="pt"/g) || []).length, 4);
+  a.clicar("evolMedida", { v: "ex:supreto" }); assert.match(texto(a), /<b>20 kg<\/b>[^]*Repita este exercício para ver o gráfico/);
+  a.clicar("evolMedida", { v: "vol" }); assert.match(texto(a), /Volume total por dia/);
+  assert.match(modal(a), /aria-checked="true"[^>]*data-v="vol"/, "a janela acompanha a escolha");
+  a.clicar("fechar"); a.clicar("progAbre", { v: "rec" });
+  assert.match(texto(a), /Seus recordes[^]*Leg press[^]*47,5 kg × 10 · 11\/11/); assert.doesNotMatch(texto(a), /Supino reto[^<]*<\/td>/, "um treino só não é recorde");
 });
 test("Evolução · treino de academia concluído guarda o volume de kg × repetições", () => {
   const a = novo("S.plano = 'pro'");
@@ -1939,13 +1975,18 @@ test("Calorias · prato da versão anterior fica nos registros e vai na exporta�
   assert.equal(a.rodar("Object.keys(S.cal.dias).length"), 60);
   assert.equal(a.rodar("!!S.cal.dias[diaLocal()]"), true);
 });
-test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava ao Impacto abre essa página", () => {
-  const a = novo();
+test("Perfil · a pessoa no topo, lista curta e Configurações na engrenagem; quem levava ao Impacto abre essa página", () => {
+  const a = novo("S.nome = 'Ana <b>'");
   a.clicar("ir", { v: "perfil" });
   const t = texto(a);
-  assert.match(t, /<h1 tabindex="-1">Perfil<\/h1>\s*<div class="painel">/);
-  for (const k of ["impacto", "metas", "plano", "time", "pausa", "calorias", "saude", "tema", "conta", "copia", "priv"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
-  assert.ok(t.includes(`<b>${a.rodar("brl(pote())")}</b><small>No pote em novembro`));
+  assert.match(t, /<h1 tabindex="-1">Ana &lt;b&gt;<\/h1><p class="p2">Plano Pro</);
+  assert.doesNotMatch(t, /class="nums"/, "sem treino, sem números");
+  for (const k of ["config", "impacto", "metas", "plano", "time", "personal", "calorias"]) assert.match(t, new RegExp(`data-a="psAbre" data-v="${k}"`));
+  for (const k of ["saude", "tema", "copia", "priv", "pausa"]) assert.doesNotMatch(t, new RegExp(`data-v="${k}"`));
+  assert.ok(t.includes(`Seu pote</span><span class="v2">${a.rodar("brl(pote())")}<`));
+  a.rodar("S.pausa = 'semana'; desenhar(true)"); assert.match(texto(a), /data-v="pausa"[^]*Ligada/, "pausa ligada aparece no Perfil"); a.rodar("S.pausa = null");
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong, centavos: 1250 }); desenhar(true)");
+  assert.match(texto(a), /class="nums"><div class="din"><b>R\$ 12<\/b><span>gerados<[^]*<b>1<\/b><span>treino</);
   a.clicar("psAbre", { v: "impacto" });
   assert.match(texto(a), /<h1 tabindex="-1">Impacto<\/h1>[\s\S]*data-k="impacto" data-v="pote" aria-pressed="true"[\s\S]*Certificado de novembro/);
   a.clicar("sub", { k: "impacto", v: "liga" });
@@ -1953,13 +1994,16 @@ test("Perfil · painel de seis cartões; o do pote abre o Impacto e quem levava 
   assert.match(texto(a), /data-k="impacto" data-v="liga" aria-pressed="true"/);
   a.clicar("psVolta");
   assert.equal(a.rodar("T.ps"), null);
-  assert.match(texto(a), /<h2>Treino<\/h2>[\s\S]*Minha semana[\s\S]*Dados de saúde[\s\S]*<h2>Aplicativo<\/h2>[\s\S]*Aparência[\s\S]*<h2>Conta<\/h2>/);
+  a.clicar("psAbre", { v: "config" });
+  for (const k of ["conta", "saude", "tema", "pausa", "copia", "priv"]) assert.match(texto(a), new RegExp(`data-a="psAbre" data-v="${k}"`));
   assert.doesNotMatch(texto(a), /Tom do porquinho/);
   const acoes = [...texto(a).matchAll(/<button[^>]*data-a="(\w+)"/g)].map(m => m[1]);
-  assert.equal(acoes.at(-1), "excluir", "excluir é a última opção do Perfil");
+  assert.equal(acoes.at(-1), "excluir", "excluir é a última opção das Configurações");
   a.clicar("psAbre", { v: "priv" });
   assert.match(texto(a), /Política de privacidade[\s\S]*Exportar meus dados/);
   assert.doesNotMatch(texto(a), /Excluir conta/);
+  assert.match(texto(a), /aria-label="Voltar às Configurações"/);
+  a.clicar("psVolta"); assert.equal(a.rodar("T.ps"), "config"); a.clicar("psVolta"); assert.equal(a.rodar("T.ps"), null);
   a.clicar("ir", { v: "inicio" });
   a.clicar("irImpacto");
   assert.equal(a.rodar("S.tela"), "perfil");
@@ -2067,7 +2111,7 @@ test("Calorias · o aviso para desfazer expira em quatro segundos", () => {
   assert.equal(a.rodar("calRegs().length"), 1);
 });
 
-const evolucao = (a, parte = "periodo") => { a.clicar("ir", { v: "progresso" }); a.clicar("sub", { k: "progresso", v: "evol" }); a.clicar("evolParte", { v: parte }); };
+const evolucao = (a, parte = "periodo") => { a.clicar("ir", { v: "progresso" }); if (parte === "comida") return a.clicar("progAbre", { v: "comida" }); a.clicar("evolTroca"); a.clicar("evolVisao", { v: "diario" }); a.clicar("fechar"); };
 test("Evolução · fica no Progresso e alterna treinos e alimentação", () => {
   const a = novo();
   a.rodar(`S.plano = "pro"; S.mods = { pilates: 2 };
@@ -2078,8 +2122,8 @@ test("Evolução · fica no Progresso e alterna treinos e alimentação", () => 
       { data:"13/11", tipo:"pilates", nome:"Pilates", dur:1800 }
     ];
     pratoGuardar({ id:"diaEvol", ref:"jantar", dia:diaLocal(), origem:"avulso", itens:[calItemAvulso(ALIMENTOS[0])] })`);
-  evolucao(a);
-  assert.match(texto(a), /Período[^]*Treino[^]*Alimentação[^]*Volume total por dia[^]*1\.200 kg/);
+  evolucao(a); a.clicar("cdK", { v: "academia" });
+  assert.match(texto(a), /1\.200 kg[^]*Volume total por dia[^]*Alimentação/);
   assert.doesNotMatch(texto(a), /data-a="cdK" data-v="bike"/);
   a.clicar("cdK", { v: "corrida" });
   assert.match(texto(a), /Ritmo médio por dia[^]*5:00 min\/km/);
@@ -2089,7 +2133,7 @@ test("Evolução · fica no Progresso e alterna treinos e alimentação", () => 
   a.clicar("cdK", { v: "pilates" });
   assert.match(texto(a), /Tempo total por dia[^]*30 min/);
   assert.doesNotMatch(texto(a), /data-v="tempo"/);
-  a.clicar("evolParte", { v: "comida" });
+  a.clicar("progAbre", { v: "comida" });
   assert.match(texto(a), /Calorias por dia/);
   a.clicar("evolAlim", { v: "macros" });
   assert.match(texto(a), /Macros por dia[^]*14\/11: Proteínas 3 g, Carboidratos 28 g, Gorduras 0 g/);
@@ -2131,7 +2175,7 @@ test("Evolução · Ano a ano agrupa as medidas e mantém o ano sem registros no
   evolucao(a);
   a.clicar("cdK", { v: "bike" });
   a.clicar("evolVisao", { v: "anual" });
-  assert.match(texto(a), /Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos<[^]*>Ano</);
+  assert.match(texto(a), /Velocidade média por ano[^]*>2024<[^]*>2025<[^]*>2026<[^]*evol-eixo-x">Anos</);
   assert.doesNotMatch(texto(a), /data-v="sessoes"|2025: 0/);
   a.clicar("evolMedida", { v: "dist" });
   assert.match(texto(a), /Distância total por ano[^]*2024: 5,00 km[^]*2026: 8,00 km/);
@@ -2222,7 +2266,7 @@ test("Evolução · totais usam barras com zero e o ano anterior usa o mesmo cor
   a.clicar("evolMedida", {v:"dist"});
   assert.match(grafico(), /2025: 5,00 km[^]*2026: 8,00 km/);
   assert.doesNotMatch(grafico(), /data-a=|tabindex=|aria-pressed=/);
-  assert.match(texto(a), /Distância total<\/span><strong>8,00 km/);
+  assert.match(texto(a), /<b>8,00 km<\/b><span>2026</);
   assert.match(texto(a), /evol-eixo-x">Anos<\/p>\s*<\/div>/);
   assert.doesNotMatch(texto(a), /Comparação até|em relação ao período anterior/);
   assert.doesNotMatch(texto(a), /id="lei"/);
@@ -2253,7 +2297,7 @@ test("Evolução · alimentação agrega os quatro períodos pela média dos dia
   assert.deepEqual(dados("mensal").map(m => m.marca), ["1","2","3","4","5","6","7","8","9","10","11"]);
   assert.deepEqual(dados("anual").map(x => [x.dia, x.valores]), [["2025",[128]],["2026",[143.5]]]);
   evolucao(a, "comida");
-  a.clicar("evolParte", { v: "periodo" }); assert.match(texto(a), /Sem medidas de treino neste período/); a.clicar("evolParte", { v: "comida" });
+  a.clicar("progVolta"); assert.match(texto(a), /Comece pelo primeiro treino/); a.clicar("progAbre", { v: "comida" });
   for (const [v, eixo] of [["diario","Últimos 7 dias"],["semanal","Últimas 4 semanas"],["mensal","Meses deste ano"],["anual","Anos"]]) {
     a.clicar("evolAlimVisao", {v});
     const html = texto(a);
@@ -2798,7 +2842,7 @@ test("Calendário · no dia seguinte o treino pode contar de novo, e na segunda 
   const saldo = a.rodar("pote()"); assert.ok(saldo > 0);
   a = vaiPara(ap, meioDia(2026, 12, 14));
   igual(a, "semN()", 0); igual(a, "seq()", 1); igual(a, "pote()", saldo); igual(a, "semHist().length", 1);
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'semana'; S.semG = 0; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'hist'; S.semG = 0; desenhar(true)");
   assert.match(texto(a), /Semana até 13\/12: 2 de 2 treinos/);
   assert.match(texto(a), /<td>Academia<\/td><td>2<\/td><td>2<\/td>/);
 });
@@ -2991,7 +3035,7 @@ test("Dados simulados · o app final não abre este modo", () => {
 const nPontos = a => (texto(a).match(/data-a="pt"/g) || []).length;
 test("Evolução · mostra os últimos 12 treinos e, em Tudo, a média de cada mês", () => {
   const [a] = abreAnos(meioDia(2026, 12, 22));
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'academia'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; S.cdK = 'academia'; desenhar(true)");
   assert.equal(nPontos(a), 12); assert.match(texto(a), /Últimos 12/);
   a.clicar("pt", { i: "0" }); a.clicar("grafTudo", { v: "1", e: "" });
   assert.equal(nPontos(a), 37); assert.match(texto(a), />dez\/23</); assert.match(texto(a), />dez\/26</); assert.match(texto(a), /média do mês/); igual(a, "S.ptG", null);
@@ -3001,7 +3045,7 @@ test("Evolução · mostra os últimos 12 treinos e, em Tudo, a média de cada m
 });
 test("Evolução · com poucos treinos não há escolha de período; entre 13 e 40, Tudo mostra cada um", () => {
   const [a] = contaEm(meioDia(2026, 12, 22));
-  const poe = n => a.rodar(`T.grafTudo = false; S.novos = Array.from({ length: ${n} }, (_, i) => { const dia = isoMais("2026-12-21", i - ${n}); return { dia, data: dataCurta(dia), nome: "A", tipo: "gym", ong: S.ong, vol: 1000 + i, centavos: 0 }; }); S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'treino'; S.cdK = 'academia'; desenhar(true)`);
+  const poe = n => a.rodar(`T.grafTudo = false; S.novos = Array.from({ length: ${n} }, (_, i) => { const dia = isoMais("2026-12-21", i - ${n}); return { dia, data: dataCurta(dia), nome: "A", tipo: "gym", ong: S.ong, vol: 1000 + i, centavos: 0 }; }); S.tela = 'progresso'; S.sub.progresso = 'rec'; S.cdK = 'academia'; desenhar(true)`);
   poe(12); assert.equal(nPontos(a), 12); assert.doesNotMatch(texto(a), /data-a="grafTudo"/);
   poe(30); assert.equal(nPontos(a), 12); a.clicar("grafTudo", { v: "1", e: "" }); assert.equal(nPontos(a), 30);
   poe(60); a.clicar("grafTudo", { v: "1", e: "" }); assert.match(texto(a), /média da semana/); assert.ok(nPontos(a) <= 10);
@@ -3080,15 +3124,15 @@ test("GPS · a conta de exemplo segue simulada, e só os dados simulados têm Si
 });
 test("Evolução · volume dividido entre superiores e inferiores, somando o total do treino", () => {
   const [a] = abreAnos(meioDia(2026, 12, 22));
-  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'evol'; T.evolParte = 'periodo'; S.cdK = 'academia'; T.evolPeriodo = 'mensal'; desenhar(true)");
+  a.rodar("S.tela = 'progresso'; S.sub.progresso = 'semana'; T.evolMedida = 'vol'; S.cdK = 'academia'; T.evolPeriodo = 'mensal'; desenhar(true)");
   assert.match(texto(a), /Partes do corpo[^]*Superiores[^]*Inferiores/); assert.match(texto(a), /Superiores [\d.]+ kg, Inferiores [\d.]+ kg/);
   igual(a, "evolSessoes('academia').every(x => x.vg.reduce((p, q) => p + q, 0) === x.vol)", true);
   igual(a, "['supreto', 'agacha', 'prancha'].map(regiaoDe).join()", "0,1,2");
 });
-test("Pote · o cartão do Perfil mostra o mês e o total desde o começo", () => {
+test("Pote · o Perfil mostra o pote do mês e o total desde o começo", () => {
   const [a] = abreAnos(meioDia(2026, 12, 22));
   igual(a, "Math.round(poteTotal() * 100) === S.novos.reduce((t, n) => t + (n.centavos || 0), 0)", true);
-  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /No pote em dezembro<span class="pctot">Total: <span class="inteiro">R\$ \d+,\d\d/);
+  a.rodar("S.tela = 'perfil'; desenhar(true)"); assert.match(texto(a), /class="din"><b>R\$ [\d.]+<\/b><span>gerados<[^]*Seu pote<\/span><span class="v2">R\$\s\d+,\d\d/);
 });
 test("Plano encerrado · sem progressão, foto do prato, treino novo ou proteção; registrar continua", () => {
   const [a] = contaEm(meioDia(2026, 12, 22));
@@ -3230,7 +3274,7 @@ test("Regras visuais · tokens só com Fibonacci, três tamanhos de texto e um r
 });
 test("Excluir conta · o botão do Perfil exclui segurando, toque curto só explica e teclado passa por confirmação", () => {
   const a = novo();
-  a.clicar("ir", { v: "perfil" });
+  a.clicar("ir", { v: "perfil" }); assert.doesNotMatch(texto(a), /data-a="excluir"/); a.clicar("psAbre", { v: "config" });
   assert.match(texto(a), /class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"[\s\S]*Segure para excluir conta e dados/);
   assert.match(texto(a), /Se você assina, a cobrança continua até você cancelar na loja/);
   a.rodar("globalThis.__n = 0; globalThis.__abrir = 0; AC.excluiOk = () => { __n++; }; const __a = abrir; abrir = (...x) => { __abrir++; return __a(...x); }; AC.excluir({}, { detail: 1 })");

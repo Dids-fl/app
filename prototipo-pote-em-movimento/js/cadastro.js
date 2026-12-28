@@ -70,7 +70,7 @@ function duvidasHtml(x) {
   const pares = [
     ["Vale a pena para mim?", `Vale se um compromisso ajuda você a aparecer. O ${x.nome} custa cerca de ${brl(x.m / 30)} por dia, e os treinos cumpridos somam até ${brl(x.pote)} por mês na doação da Pote. Use os 7 dias grátis para descobrir.`],
     ["E se eu esquecer de cancelar?", (S.ob && !emTeste() ? "Avisamos 2 dias antes de cada renovação: " : "Avisamos 2 dias antes do fim do teste e 2 dias antes de cada renovação: ") + "no Início do app e com uma notificação no celular, se você deixar as notificações ligadas."],
-    ["Como eu cancelo?", `Em Perfil, no cartão do seu plano, toque em Cancelar renovação.${LOJA ? "" : " No app final, a loja do celular confirma."} Você usa tudo até o fim do período.`],
+    ["Como eu cancelo?", `Em Perfil, abra Plano e toque em Cancelar renovação.${LOJA ? "" : " No app final, a loja do celular confirma."} Você usa tudo até o fim do período.`],
     ["Posso pedir reembolso?", `No teste grátis não há cobrança. Depois dela, o pedido é feito à loja em que você assinou, ${LOJA_NOME}, e é ela que decide. Pela lei, você também pode desistir em até 7 dias depois de contratar.`],
     ["E se eu perder um dia?", `O treino daquele dia não conta para a meta, e fazer em outro dia não substitui. ${x.prot ? `No ${x.nome}, ${x.prot === 1 ? "1 proteção por mês mantém" : `${x.prot} proteções por mês mantêm`} a sua sequência se a semana não fechar.` : "No Básico, a sequência recomeça se a semana não fechar."} Doença ou viagem? Dá para pausar.`],
     ["O que acontece se eu cancelar?", "Você continua registrando treinos e refeições. Só os recursos dos planos param, e o pote deixa de encher."],

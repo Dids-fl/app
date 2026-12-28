@@ -82,6 +82,7 @@ const AC = {
     largar(); limparAviso(); S.fimT = null;
     S.semRasc = S.semEd = null; if (S.tela === "inicio" && d.v !== "inicio") S.ultimoTreino = null;
     const voltandoAosRegistros = S.tela === "prato" && d.historico === false && T.pratoFrom === "perfil";
+    if (d.v === "progresso" && S.tela !== "planos") { S.sub.progresso = "semana"; S.ptG = null; }
     S.tela = d.v; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
     if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
@@ -222,9 +223,9 @@ const AC = {
     const mudou = voltar();
     desenhar(); dizer(mudou === false ? "Já houve outra mudança." : "Desfeito");
   },
-  psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; T.ps = null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
+  psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; T.ps = PSEC_CONF.includes(k) ? "config" : null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
-  irCarga() { S.tela = "progresso"; S.sub.progresso = "evol"; T.evolParte = "treino"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
+  irCarga() { S.tela = "progresso"; S.sub.progresso = "rec"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
   irProg() { S.tela = "progresso"; desenhar(true); },
   iniciar(t0) { if (!S.wk) { const k = t0.pk; S.wk = { k, ong: S.ong, nome: t0.nome, tid: t0.id, lista: copia(t0.l), ini: Date.now(), mais: 0, ab: 0, at: 0, er: "", ser: exsDaLista(k, t0.l).map(x => Array.from({ length: x.n }, (_, i) => novaSer(x, i))) }; S.rest = null; } S.tela = "treino"; S.sub.treino = S.wk.k || "academia"; desenhar(true); },
   abrir(d) { largar(); S.wk.ab = +d.e; S.wk.at = prox(+d.e); desenhar(); const s = $(".ex.ab"); s.scrollIntoView({ block: "nearest" }); const b = $("button", s); if (b) b.focus({ preventScroll: true }); },
@@ -369,7 +370,7 @@ const AC = {
   tentaSalvar() { toast(salvar() ? "Salvo" : "Ainda não deu para salvar"); },
   lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },
   lembPede() { S.lembPediu = true; avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: true }, true); desenhar(); },
-  lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar no Perfil, em Minha semana"); },
+  lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar no Perfil, em Meta da semana"); },
   porco() {
     const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
     reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);
@@ -616,13 +617,15 @@ const AC = {
     S.run = null; kmAntes = -1; gpsAcerta(); S.tela = "inicio"; desenhar(true); dizer(msg);
   },
   /* progresso e impacto */
-  met(d) { S.sub.progresso = d.v; S.ptG = null; desenhar(); }, exg(d) { S.exG = d.v; S.ptG = null; desenhar(); },
   sem(d) { const i = +d.i; S.semG = S.semG === i ? null : i; desenhar(); },
   pt(d) { S.ptG = +d.i; desenhar(); },
-  evolParte(d) { T.evolParte = d.v; S.ptG = null; desenhar(); },
-  evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolMedida = null; desenhar(); } },
-  evolVisao(d) { if (Object.hasOwn(EVOL_PERIODOS, d.v)) { T.evolPeriodo = d.v; desenhar(); } },
-  evolMedida(d) { T.evolMedida = d.v; desenhar(); },
+  progAbre(d) { S.sub.progresso = d.v; S.ptG = null; if (d.v === "hist") { S.histK = ""; S.semG = null; T.histN = 20; } desenhar(true); },
+  progVolta() { const k = S.sub.progresso; S.sub.progresso = "semana"; S.ptG = null; desenhar(true); const b = $(`[data-a=progAbre][data-v=${k}]`); if (b) b.focus(); },
+  semInfo() { abrir("Esta semana", semanaInfo()); },
+  evolTroca() { T.troca = true; abrir(TROCA_T, trocaHtml()); },
+  evolRitmo(d) { if (Object.hasOwn(EVOL_NOME_RITMO, d.v)) { T.evolRitmo = d.v; T.evolMedida = null; desenhar(); trocaPoe("evolRitmo", d.v); } },
+  evolVisao(d) { if (Object.hasOwn(EVOL_PERIODOS, d.v)) { T.evolPeriodo = d.v; S.ptG = null; desenhar(); trocaPoe("evolVisao", d.v); } },
+  evolMedida(d) { T.evolMedida = d.v; S.ptG = null; desenhar(); trocaPoe("evolMedida", d.v); },
   evolAlim(d) { T.evolAlim = d.v === "macros" ? "macros" : "calorias"; desenhar(); },
   evolAlimVisao(d) {
     if (!Object.hasOwn(EVOL_PERIODOS, d.v)) return;
@@ -631,7 +634,7 @@ const AC = {
   histK(d) { S.histK = d.v; T.histN = 20; desenhar(); },
   histAb(d) { T.histAb = T.histAb === d.v ? null : d.v; desenhar(); },
   histMais() { T.histN = (T.histN || 20) + 20; desenhar(); },
-  cdK(d) { S.cdK = d.v; S.ptG = null; T.evolRitmo = T.evolMedida = null; desenhar(); },
+  cdK(d) { S.cdK = d.v; S.ptG = null; T.evolRitmo = T.evolMedida = null; desenhar(); trocaPoe("cdK", d.v); },
   cdM(d) { S.cdM = d.v; S.ptG = null; desenhar(); },
   certOng(d) { if (ongsComSaldo().includes(d.v)) { S.certOng = d.v; desenhar(); } },
   compartilhar(d) {

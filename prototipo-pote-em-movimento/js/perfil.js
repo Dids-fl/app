@@ -176,7 +176,9 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhuma notificação prevista nos próximos dias." : "Nenhuma notificação. Dá para pôr uma em cada treino.";
 }
-const PSEC = { personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Metas", pausa: "Pausa", tema: "Aparência", time: "ONG (seu time)", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+const PSEC = { config: "Configurações", personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Meta da semana", pausa: "Pausa", tema: "Aparência", time: "ONG", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+/* o que mora em Configurações: o Voltar destas páginas leva para lá */
+const PSEC_CONF = ["conta", "saude", "tema", "pausa", "copia", "priv"];
 function evolSeletor(acao, titulo, opcoes, selecionada) {
   return `<div class="abas grade" role="group" aria-label="${titulo}">${opcoes.map(([k, nome, ico]) =>
     `<button data-a="${acao}" data-v="${k}" aria-pressed="${k === selecionada}">${ico}<span>${nome}</span></button>`).join("")}</div>`;
@@ -225,15 +227,8 @@ function evolValor(m, sess) {
   return m.k === "ritmo" || m.k === "vel" ? soma / vs.length : soma;
 }
 const evolTexto = (m, v) => v == null ? "Sem dados" : m.fmt(v) + (m.un ? " " + m.un : "");
-function evolMedCards(ms, med, sess) {
-  return `<div class="evol-metricas" role="group" aria-label="Métrica do gráfico">${ms.map(m => {
-    const nome = m.k === "ritmo" ? "Ritmo médio" : m.k === "vel" ? "Velocidade média"
-      : m.nome + " total";
-    const info = `<span class="s">${nome}</span><strong>${evolTexto(m, evolValor(m, sess))}</strong>`;
-    return ms.length === 1 ? `<div class="evol-metrica-unica">${info}</div>`
-      : `<button data-a="evolMedida" data-v="${m.k}" aria-pressed="${m === med}">${info}</button>`;
-  }).join("")}</div>`;
-}
+const evolNome = m => m.k === "ritmo" ? "Ritmo médio" : m.k === "vel" ? "Velocidade média" : m.nome + " total";
+const evolNumero = (v, tx) => `<div class="evo-n" role="status"><b>${v}</b><span>${tx}</span></div>`;
 const evolDiaTx = d => d.slice(8) + "/" + d.slice(5, 7);
 const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
@@ -307,20 +302,74 @@ function evolPainel(sess, k, periodo) {
   if (med.k === "vol") {
     const dias = periodos.map(d => { const g = grupo(d), v = REGIOES.map((_, i) => g.reduce((a, x) => a + x.vg[i], 0)); return { dia: rotulo(d), marca: rotulo(d, true), valores: v.some(x => x > 0) ? v : null }; });
     const usa = REGIOES.map((_, i) => i).filter(i => dias.some(x => x.valores?.[i] > 0));
-    return evolMedCards(ms, med, grupo(atual)) + grafPilhas({ titulo, cfg, dias: dias.map(x => ({ ...x, valores: x.valores && usa.map(i => x.valores[i]) })),
+    return evolNumero(evolTexto(med, evolValor(med, grupo(atual))), rotulo(atual)) + grafPilhas({ titulo, cfg, dias: dias.map(x => ({ ...x, valores: x.valores && usa.map(i => x.valores[i]) })),
       nomes: usa.join() === "2" ? ["Volume"] : usa.map(i => REGIOES[i][0]), cores: usa.map(i => usa.length > 1 ? `var(--evol-${REGIOES[i][1]})` : "var(--dado)"), unidade: "kg", eixoY: "Volume (kg)", legenda: usa.join() === "2" ? "" : "Partes do corpo", porPista: "Escalas por região", fmt: fmtKg, esq: 52 });
   }
   const cabecalho = `<h4>${titulo}</h4>${detalhe}`;
-  return evolMedCards(ms, med, grupo(atual)) + evolCartaoGraf(evolGraf(h, med, titulo, { ...eixo, cabecalho }));
+  return evolNumero(evolTexto(med, evolValor(med, grupo(atual))), rotulo(atual)) + evolCartaoGraf(evolGraf(h, med, titulo, { ...eixo, cabecalho }));
 }
-function evolTreino(k) {
-  const todos = evolSessoes(k), periodo = T.evolPeriodo || "diario";
-  const tipos = k === "corrida" ? Object.keys(EVOL_NOME_RITMO).filter(t => todos.some(x => x.pk === t)) : [];
+/* a corrida separa corrida de caminhada: o ritmo das duas não se compara */
+function evolSessK(k) {
+  const todos = evolSessoes(k), tipos = k === "corrida" ? Object.keys(EVOL_NOME_RITMO).filter(t => todos.some(x => x.pk === t)) : [];
   const modo = tipos.includes(T.evolRitmo) ? T.evolRitmo : tipos[0];
-  const sess = modo ? todos.filter(x => x.pk === modo) : todos;
-  const controles = tipos.length > 1 ? `<div class="abas" role="group" aria-label="Tipo de corrida ou caminhada">${tipos.map(t =>
-    `<button data-a="evolRitmo" data-v="${t}" aria-pressed="${t === modo}">${EVOL_NOME_RITMO[t]}</button>`).join("")}</div>` : "";
-  return controles + evolPainel(sess, k, periodo) + evolAbasPeriodo("evolVisao", "treino", periodo);
+  return { tipos, modo, sess: modo ? todos.filter(x => x.pk === modo) : todos };
+}
+/* atividade do gráfico: a escolhida ou, sem escolha, a mais treinada */
+function evolK() {
+  const ks = ativsUsadas(); if (ks.length < 2 || ks.includes(S.cdK)) return ks.includes(S.cdK) ? S.cdK : ks[0];
+  const n = {}; historico().forEach(h => { const k = TIPO_K(h.tipo); n[k] = (n[k] || 0) + 1; });
+  return ks.slice().sort((a, b) => (n[b] || 0) - (n[a] || 0))[0];
+}
+/* exercícios com carga anotada, do mais repetido ao menos */
+function exsComCarga() {
+  const catalogo = Object.values(FICHAS).flatMap(f => f.exs).concat(EXS), ids = Object.keys(cargasSalvas()).map(id => catalogo.find(x => x.id === id) || daBase(id));
+  return [...new Map(EXS.concat(ids).filter(x => x && !x.so && !x.tempo && histDe(x).length).map(x => [x.id, x])).values()].sort((a, b) => histDe(b).length - histDe(a).length);
+}
+const diaDaCarga = p => isoMais("2025-12-31", p[1]);
+/* a série mais pesada de cada dia, semana, mês ou ano */
+function evolPontosEx(x, periodo) {
+  const G = new Map();
+  histDe(x).map(p => ({ dia: diaDaCarga(p), v: p[2], r: p[3] })).sort((a, b) => a.dia.localeCompare(b.dia)).forEach(p => {
+    const d = evolInicio(p.dia, periodo), a = G.get(d); if (!a || p.v > a.v || p.v === a.v && p.r > a.r) G.set(d, { ...p, ini: d }); });
+  return [...G.values()].slice(-({ diario: 7, semanal: 8, mensal: 12 }[periodo] || 99))
+    .map(p => { const d = periodo === "mensal" ? cap(evolNomeMes(p.ini)) : evolRotPeriodo(p.ini, periodo); return { ...p, rot: d, d: periodo === "semanal" ? evolDiaTx(p.ini) : d, tx: `${d}: ${kgf(p.v)} kg × ${p.r}` }; });
+}
+/* o que o cartão mostra: um exercício ou uma medida, e em qual período. Vale para o cartão e para a janela Trocar */
+function evolEscolha() {
+  const k = evolK(), exs = k === "academia" ? exsComCarga() : [], x = T.evolMedida ? exs.find(q => "ex:" + q.id === T.evolMedida) : exs[0];
+  let periodo = T.evolPeriodo || "semanal";
+  if (x && !T.evolPeriodo && evolPontosEx(x, periodo).length < 2) periodo = "diario";
+  return { k, exs, x, periodo };
+}
+function evolEx(x, periodo) {
+  const h = evolPontosEx(x, periodo), u = h.at(-1), sel = h[S.ptG] || u, a = h[0], dif = Math.round((u.v - a.v) * 100) / 100, [a1, m1, d1] = a.ini.split("-").map(Number), [a2, m2, d2] = u.ini.split("-").map(Number);
+  const dias = Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / 864e5);
+  const [n, um, uns] = { diario: [dias, "dia", "dias"], semanal: [Math.round(dias / 7), "semana", "semanas"], mensal: [(a2 - a1) * 12 + m2 - m1, "mês", "meses"], anual: [a2 - a1, "ano", "anos"] }[periodo];
+  if (h.length < 2) return `${evolNumero(`${kgf(u.v)} kg`, u.rot)}<p class="p2">${histDe(x).length > 1 ? "Só há um registro neste período. Escolha outro em Trocar." : "Repita este exercício para ver o gráfico."}</p>`;
+  const tx = sel !== u ? `${sel.rot} · ${sel.r} ${sel.r === 1 ? "repetição" : "repetições"}` : `${dif ? `${dif > 0 ? "+" : "−"}${kgf(Math.abs(dif))} kg` : "Mesma carga"} em ${n} ${n === 1 ? um : uns}`;
+  return `${evolNumero(`${kgf(sel.v)} kg`, tx)}${grafLinha(h, v => `${kgf(v)} kg`, `Carga por ${EVOL_PERIODOS[periodo].por}, em kg`)}`;
+}
+function evolCard() {
+  const { k, x, periodo } = evolEscolha(); if (!k) return "";
+  const { modo, sess } = evolSessK(k);
+  return `<section class="card evol-perfil evo" aria-label="Sua evolução"><div class="cabx"><h2>Sua evolução</h2><button class="lk" data-a="evolTroca" aria-label="Trocar o que aparece no gráfico">Trocar</button></div>
+    <p class="p2">${x ? esc(x.nome) : modo && modo !== "antigo" ? EVOL_NOME_RITMO[modo] : ativNome(k)}</p>${x ? evolEx(x, periodo) : evolPainel(sess, k, periodo)}</section>`;
+}
+const TROCA_T = "O que você quer ver?";
+function trocaHtml() {
+  const { k, exs, x, periodo } = evolEscolha(), ks = ativsUsadas(), { tipos, modo, sess } = evolSessK(k), ms = evolMedidas(k, sess);
+  const ops = ms.map(m => [m.k, evolNome(m)]).concat(exs.map(q => ["ex:" + esc(q.id), esc(q.nome)])), sel = x ? "ex:" + esc(x.id) : (ms.find(m => m.k === T.evolMedida) || ms[0])?.k;
+  return `${ks.length > 1 ? evolSeletor("cdK", "Atividade", ks.map(q => [q, ativNome(q), ativIco(q)]), k) : ""}
+    ${tipos.length > 1 ? `<div class="abas" role="group" aria-label="Tipo de corrida ou caminhada">${tipos.map(t => `<button data-a="evolRitmo" data-v="${t}" aria-pressed="${t === modo}">${EVOL_NOME_RITMO[t]}</button>`).join("")}</div>` : ""}
+    ${ops.length > 1 ? `<div class="trlista">${radios("evolMedida", ops, sel)}</div>` : ""}
+    <h3>Período</h3>${evolAbasPeriodo("evolVisao", "treino", periodo)}<button class="btn" data-a="fechar">Pronto</button>`;
+}
+/* a janela Trocar continua aberta e se atualiza a cada escolha */
+function trocaPoe(a, v) {
+  if (!dlg.open || !T.troca) return;
+  const y = $(".trlista", dlg)?.scrollTop || 0; dlg.innerHTML = `<h2 id="dt">${TROCA_T}</h2>${trocaHtml()}`;
+  const l = $(".trlista", dlg); if (l) l.scrollTop = a === "cdK" ? 0 : y;
+  $$(`[data-a="${a}"]`, dlg).find(b => b.dataset.v === v)?.focus({ preventScroll: true });
 }
 const EVOL_MACROS = [["Proteínas", "prot"], ["Carboidratos", "carbo"], ["Gorduras", "gord"]];
 function evolValoresAlim(data, modo) {
@@ -429,26 +478,19 @@ function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: 
     </svg>
     <p class="s evol-eixo-x">${cfg.eixo}</p>`);
 }
-/* Evolução: uma parte por vez. A atividade escolhida vale para Período e Treino */
-const EVOL_PARTES = [["periodo", "Período"], ["treino", "Treino"], ["comida", "Alimentação"]];
-function evolucaoTela() {
-  const parte = EVOL_PARTES.some(([v]) => v === T.evolParte) ? T.evolParte : "periodo", ks = ativsUsadas(), k = ks.includes(S.cdK) ? S.cdK : ks[0];
+/* Progresso > Alimentação */
+function comidaEvol() {
   const modo = T.evolAlim === "macros" ? "macros" : "calorias", periodo = T.evolAlimPeriodo || "diario";
-  return `<div class="abas evol-partes" role="group" aria-label="Tipo de evolução">${EVOL_PARTES.map(([v, l]) => `<button data-a="evolParte" data-v="${v}" aria-pressed="${v === parte}">${l}</button>`).join("")}</div>
-  <section class="evol-perfil${parte === "comida" ? " evol-ali" : ""}" aria-label="${EVOL_PARTES.find(([v]) => v === parte)[1]}">${parte === "treino" ? `<div>${gCardio()}</div>` : parte === "comida" ? `<div>
+  return `<section class="evol-perfil evol-ali" aria-label="Alimentação"><div>
       ${evolSeletor("evolAlim", "Gráfico de alimentação", [["calorias", "Calorias", I.calorias], ["macros", "Macros", I.progresso]], modo)}
       ${evolAlimentacao(modo, periodo)}
-      ${S.pratoSemKcal ? "" : evolAbasPeriodo("evolAlimVisao", "alimentação", periodo)}</div>`
-    : `<div>${k ? `${ks.length > 1 ? evolSeletor("cdK", "Atividade", ks.map(q => [q, ativNome(q), ativIco(q)]), k) : ""}${evolTreino(k)}`
-      : vazioHtml("Ainda sem treinos para comparar", "Sua evolução aparece aqui depois dos primeiros treinos.", BT_TREINAR)}</div>`}
-  </section>`;
+      ${S.pratoSemKcal ? "" : evolAbasPeriodo("evolAlimVisao", "alimentação", periodo)}</div></section>`;
 }
 const POTE_SITE = "https://dids-fl.github.io/app/prototipo-pote-em-movimento/";   // trocar pela página das lojas no lançamento
 function perfil() {
   const p = P(), tr = S.troca && PLANOS[S.troca.plano];
   const temaL = { sistema: "Igual ao celular", claro: "Claro", escuro: "Escuro" }[S.tema];
-  const lin = (k, v) => `<button class="lin" data-a="psAbre" data-v="${k}"><span class="cx">${PSEC[k]}</span>${v ? `<span class="v2">${v}</span>` : ""}${I.seta}</button>`;
-  const grupo = (t, x) => `<section class="grp"><h2>${t}</h2><div>${x}</div></section>`;
+  const lin = (k, ico, v, nome = PSEC[k]) => linha("psAbre", k, ico, nome, v);
   const sec = {
     impacto: () => `${sub("impacto", [["pote", "Seu pote"], ["times", "Times"], ["liga", "Liga"]])}${S.sub.impacto === "times" ? times() : S.sub.impacto === "liga" ? liga() : seuPote()}`,
     conta: () => contaLe() ? `<div class="card mt"><p class="p2">Você entrou com</p><p><b>${esc(contaLe().email)}</b></p></div><p class="p2 mt">Seus treinos ficam neste aparelho. Para levá-los a outro celular, ligue a cópia dos dados.</p><button class="btn b2 mt" data-a="contaSai">Sair da conta</button>` : `<p class="p2 mt">Crie uma conta para abrir o Pote em outro celular.</p>${contaMetodos("Criar conta com")}`,
@@ -459,7 +501,11 @@ function perfil() {
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
     <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
-    metas: () => `<p class="mt">${cap(MES_N)}: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
+    config: () => `<div class="lis">${linha("nomeAbre", "", I.perfil, "Seu nome", esc(S.nome || "Adicionar"))}${semContas() ? "" : lin("conta", IC_CHAVE, contaLe() ? "" : "Entrar")}${lin("saude", IC_SAUDE, S.saude ? "Guardados" : "Nenhum")}${lin("tema", IC_LUA, temaL)}${lin("pausa", IC_PAUSA, S.pausa ? "Ligada" : "", "Pausar o compromisso")}</div>
+    <div class="lis">${lin("copia", IC_NUVEM, nuvemLe()?.codigo ? "Na nuvem" : "Fazer")}${lin("priv", IC_CADEADO, "")}${LOJA ? "" : linha("sobre", "", I.info, "Sobre esta versão")}</div>
+    <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>
+    <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`,
+    metas: () => `<div class="lis">${linha("semOpen", "", I.calendario, "Minha semana", (n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length))}</div><p class="mt">${cap(MES_N)}: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, `treinos de academia em ${MES_N}`)}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em ${MES_N}`)}</div>`).join("")}</div>` : ""}
@@ -477,25 +523,19 @@ function perfil() {
     ${S.saude ? `<button class="btn b2 mt2" data-a="saudeDel">Apagar dados de saúde</button>` : ""}`
   };
   if (T.ps === "personal" && T.aluno) return alunoTela();
-  if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ao Perfil">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
-  /* painel: seis cartões com o estado de cada coisa; cada um abre o seu ajuste */
-  const pc = (k, ico, v, rot, cls = "") => `<button class="pc${cls}" data-a="psAbre" data-v="${k}">${ico}<b>${v}</b><small>${rot}</small></button>`;
-  const nMeta = metaSem(), kc = calMeta();
-  return `<h1 tabindex="-1">Perfil</h1>
-  <div class="painel">
-    ${pc("impacto", I.potinho, brl(pote()), `No pote em ${MES_N}<span class="pctot">Total: <span class="inteiro">${brl(poteTotal())}</span></span>`, " pote")}
-    ${pc("metas", I.meta, nMeta, nMeta === 1 ? "Treino por semana" : "Treinos por semana")}
-    ${pc("plano", IC_PLANO, p.nome, semAcesso() ? `Terminou em ${renova()}` : S.cancel ? "Renovação cancelada" : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Renova em ${renova()}`)}
-    ${pc("time", IC_ONG, ONGS[S.ong].nome, "ONG (seu time)")}
-    ${pc("pausa", IC_PAUSA, S.pausa ? "Ligada" : "Desligada", "Pausa", S.pausa ? " liga" : "")}
-    ${pc("calorias", I.calorias, kc ? fmtK(kc) : "Definir", kc ? "Kcal por dia" : "Meta de calorias")}
-  </div>
-  ${grupo("Treino", `<button class="lin" data-a="semOpen"><span class="cx">Minha semana</span><span class="v2">${(n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length)}</span>${I.seta}</button>${lin("personal", personalCurto())}${lin("saude", S.saude ? "Guardados" : "Nenhum")}`)}
-  ${grupo("Aplicativo", lin("tema", temaL) + `<button class="lin" data-a="convidar"><span class="cx">Convidar um amigo</span>${I.seta}</button>`)}
-  ${grupo("Conta", `<button class="lin" data-a="nomeAbre"><span class="cx">Seu nome</span><span class="v2">${esc(S.nome || "Adicionar")}</span>${I.seta}</button>${semContas() ? "" : lin("conta", "Entrar")}${lin("copia", nuvemLe()?.codigo ? "Na nuvem" : "Desligada")}${lin("priv", "")}${LOJA ? "" : `<button class="lin" data-a="sobre"><span class="cx">Sobre esta versão</span>${I.seta}</button>`}`)}
-  <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>
-    <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`;
+  if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ${PSEC_CONF.includes(T.ps) ? "às Configurações" : "ao Perfil"}">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
+  /* a pessoa no topo; os números só aparecem depois do primeiro treino. O que se mexe pouco fica na engrenagem */
+  const nMeta = metaSem(), kc = calMeta(), n = historico().length, total = poteTotal(), sq = seq();
+  const situacao = semAcesso() ? `Plano encerrado em ${renova()}` : S.cancel ? `${p.nome} até ${emTeste() ? fimTeste() : renova()}, sem renovar` : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Plano ${p.nome}`;
+  const num = (v, l, cls = "") => `<div${cls}><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="pes"><span class="av" aria-hidden="true">${MARCA}</span><div><h1 tabindex="-1">${esc(S.nome || "") || "Perfil"}</h1><p class="p2">${situacao}</p></div><button class="eng" data-a="psAbre" data-v="config" aria-label="Configurações">${IC_ENG}</button></div>
+  ${n ? `<div class="nums">${total > 0 ? num(total < 1 ? brl(total) : `R$ ${fmtKg(Math.floor(total))}`, total >= 2 ? "gerados" : "gerado", ' class="din"') : ""}${num(fmtKg(n), n === 1 ? "treino" : "treinos")}${num(sq, sq === 1 ? "semana" : "semanas")}</div>` : ""}
+  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}</div>
+  <div class="lis">${linha("convidar", "", I.enviar, "Convidar um amigo")}</div>`;
 }
+const IC_ENG = ic('<circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.600 1.900 1.100 2.500-.900 1.700 2.900-2 1.750v2.100l2 1.750-1.700 2.900-2.500-.900-1.900 1.100-.500 2.600h-3.400l-.500-2.600-1.900-1.100-2.500.900-1.700-2.900 2-1.750v-2.100l-2-1.750 1.700-2.900 2.500.900 1.900-1.100z"/>');
+const IC_LUA = ic('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'), IC_CADEADO = ic('<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>');
+const IC_CHAVE = ic('<circle cx="8" cy="15.500" r="4.500"/><path d="M11.200 12.300 20 3.500M16 7.500l3 3"/>'), IC_SAUDE = ic('<path d="M3 12h4l2.500-6 4.500 12 2.500-6H21"/>'), IC_NUVEM = ic('<path d="M7 18.500a4.500 4.500 0 0 1-.500-9A6 6 0 0 1 18 8.500a5 5 0 0 1-.500 10z"/>');
 const IC_PLANO = ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>');
 const IC_ONG = ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>');
 const IC_PAUSA = ic('<circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/>');

@@ -12,7 +12,7 @@ const DOCS = {
     ["Quem mais participa", "Ao reconhecer equipamentos, o app baixa programas do jsDelivr e do Hugging Face. Esses serviços recebem seu endereço de internet (IP), mas não seus treinos nem suas fotos. O mapa vem do OpenFreeMap, com dados do OpenStreetMap: ele recebe seu IP e a região do mapa que aparece na tela, sem o trajeto. A foto do prato vai para a Cloudflare (Workers AI), que roda o modelo Gemma, do Google. A Cloudflare diz que não guarda a foto nem a usa para treinar IA. Se você criar uma conta, o Resend recebe seu e-mail para enviar o código. Alguns desses serviços ficam fora do Brasil."],
     ["Por que podemos usar", "Para cumprir o que você contratou, no caso de treinos, metas e plano. Com a sua autorização, no caso de saúde, acompanhamento do personal, câmera, microfone, fotos, localização e avisos. Você pode retirar a autorização quando quiser. Não vendemos seus dados nem mostramos anúncios."],
     ["Por quanto tempo", "Até você apagar. Excluir a conta remove tudo deste aparelho, a cópia da nuvem, o resumo do personal e o e-mail do cadastro. Parar de compartilhar apaga o resumo na hora, e ele deixa de abrir depois de 90 dias sem uso."],
-    ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, saber com quem eles foram compartilhados e retirar a autorização das limitações físicas quando quiser. Quase tudo isso está em Perfil, Privacidade e dados. A exclusão fica no fim do Perfil. Se não resolvermos, você pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD)."],
+    ["Seus direitos", "Ver, corrigir, exportar e excluir seus dados, saber com quem eles foram compartilhados e retirar a autorização das limitações físicas quando quiser. Quase tudo isso está em Perfil, Configurações, Privacidade e dados. A exclusão fica no fim das Configurações. Se não resolvermos, você pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD)."],
     ["Contato", empresaTx() || "O responsável pelos dados e o canal de contato ainda serão definidos."]]],
   termos: ["Termos de uso", [
     ["Quem pode usar", "Pessoas com 18 anos ou mais."],
@@ -29,7 +29,7 @@ const DOCS = {
 /* ---------- janelas ---------- */
 const dlg = $("#dlg"); let volta = null;
 function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); mapaAcerta(); }
-dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
+dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = T.troca = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
 let dlgY = null;
 dlg.addEventListener("touchstart", e => { dlgY = dlg.scrollTop <= 0 && e.touches?.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
 dlg.addEventListener("touchend", e => { const y = e.changedTouches?.[0]?.clientY; if (dlgY != null && y - dlgY > 90 && !dlg.querySelector(".comida-camera")) dlg.close(); dlgY = null; });
@@ -171,7 +171,8 @@ function desenhar(topo) {
   $("header").innerHTML = `${MARCA}${MARCA_NOME}${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
   const faixa = '<button class="lk sobrev" data-a="sobre">' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Plano de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</button>'
     + (simAnos ? '<button class="lk" data-a="simZera">Recomeçar</button><button class="lk" data-a="sairDemo">Sair</button>' : modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
-  const semTopo = !qz && (S.tela !== "perfil" || !!T.ps);   // logo, ONG e dia simulado só no Perfil
+  const semTopo = !qz && (LOJA || S.tela !== "perfil" || !!T.ps);   // aviso de protótipo e dia simulado só no Perfil
+  $("#app").classList.toggle("so-faixa", !qz && !semTopo);
   $("#app").classList.toggle("sem-topo", semTopo);
   $("#app").classList.toggle("em-conta", conta);
   /* no meio do plano, só a pergunta: logo e aviso de protótipo ficam na abertura */

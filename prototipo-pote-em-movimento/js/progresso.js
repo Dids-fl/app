@@ -28,35 +28,7 @@ const DIVISAO = { "04/10": [1, 1, 1, 1], "11/10": [1, 1, 1, 1], "18/10": [1, 1, 
 /* outras atividades nas semanas de novembro: [meta, feitos] */
 const DIVISAO_MODS = { "01/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 6], funcional: [6, 6], danca: [6, 6] }, "08/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 5], funcional: [6, 6], danca: [6, 5] } };
 const divisao = d => (w => w ? [w.k.academia?.[0] || 0, w.k.corrida?.[0] || 0, w.k.academia?.[1] || 0, w.k.corrida?.[1] || 0] : S.contaExemplo && DIVISAO[d])(histSem(d)) || [ativMeta("academia"), ativMeta("corrida"), gymSem(), runSem()];
-const ptTx = p => `${p[0]}: ${kgf(p[2])} kg × ${p[3]} repetições`;
-function gCarga() {
-  if (!temPro()) return `<div class="card"><h2>Progressão de carga está no Pro</h2><p class="mt">No plano Básico, a carga de cada série fica no histórico do exercício, dentro do treino.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
-  const catalogo = Object.values(FICHAS).flatMap(f => f.exs);
-  const extras = Object.keys(cargasSalvas()).map(id => catalogo.find(x => x.id === id) || daBase(id)).filter(x => x && !x.so);
-  const opcoes = [...new Map(EXS.concat(extras).filter(x => !x.so).map(x => [x.id, x])).values()];
-  const x = opcoes.find(x => x.id === S.exG) || opcoes[0], h = histDe(x);
-  const ch = `<div class="esc rolo" role="group" aria-label="Exercício">${opcoes.map(q => `<button data-a="exg" data-v="${esc(q.id)}" aria-pressed="${q.id === x.id}">${esc(q.nome.replace(" com halteres", ""))}</button>`).join("")}</div>`;
-  if (!h.length) return `${ch}<div class="card"><h2>${x.nome}</h2><p class="mt">Ainda sem dados. A carga aparece aqui depois do primeiro treino com este exercício.</p></div>`;
-  const u = h[h.length - 1], sel = h[S.ptG] || u, vs = h.map(p => p[2]), st = Math.max(1, ...[1, 2, 5, 10, 20, 50].filter(k => (Math.max(...vs) - Math.min(...vs)) / k >= 1.5));
-  let lo = Math.max(0, Math.floor(Math.min(...vs) / st) * st - st), hi = Math.ceil(Math.max(...vs) / st) * st; if (hi === lo) hi += st;
-  const Y = k => 138 - (k - lo) / (hi - lo) * 108, tk = [lo, (lo + hi) / 2, hi].filter(Number.isInteger);
-  const Pt = h.map((p, i) => [h.length === 1 ? 163 : 40 + i / (h.length - 1) * 246, Y(p[2])]);
-  const marcas = h.map((p, i) => ({ data: p[0], x: Pt[i][0] })).filter((m, i, ms) =>
-    i === 0 || (i === ms.length - 1 && m.data !== ms[0].data) ||
-    (m.data !== ms[i - 1].data && m.x - ms[i - 1].x > 38 && ms.at(-1).x - m.x > 38));
-  const um = Math.round(u[2] * (1 + u[3] / 30));
-  return `${ch}<div class="card"><h2>${x.nome}: ${kgf(u[2])} kg</h2><p class="s p2">Série mais pesada de cada treino, em kg, na ordem dos treinos. A escala começa em ${lo} kg.</p>
-    <svg class="gl" viewBox="0 0 326 168" role="group" aria-label="Carga por treino, em kg">${tk.map(k => `${linhaGradeGraf(34, 300, Y(k))}<text x="28" y="${Y(k) + 4}" text-anchor="end">${k}</text>`).join("")}
-      ${verticalGradeGraf(34, 30, 138)}
-      ${marcas.map(({ x }) => marcaEixoGraf(x, 138)).join("")}
-      <polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      ${h.map((p, i) => `<g data-a="pt" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${ptTx(p)}" style="cursor:pointer"><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="22" fill="transparent"/><circle cx="${Pt[i][0]}" cy="${Pt[i][1]}" r="${sel === p ? 7 : 5}" fill="var(--dado)" stroke="var(--sup)" stroke-width="2"/></g>`).join("")}
-      <text class="ult" x="${Pt[Pt.length - 1][0]}" y="${Pt[Pt.length - 1][1] - 14}" text-anchor="middle">${kgf(u[2])} kg</text>
-      ${marcas.map(({ data, x }) => `<text x="${x}" y="162" text-anchor="middle">${data}</text>`).join("")}</svg>
-    </div>
-    <div class="card"><h2>Máximo para 1 repetição</h2><p class="mt"><b>Cerca de ${um} kg</b>, estimativa</p><p class="s p2" style="margin-top:5px">Conta feita a partir de ${kgf(u[2])} kg × ${u[3]}. Não é uma carga que você levantou, nem uma meta.</p></div>`;
-}
-/* ---------- Progresso > Semanas: esta semana por atividade, no mesmo desenho das últimas semanas ---------- */
+/* ---------- detalhe da semana: cada atividade, no mesmo desenho das últimas semanas ---------- */
 const icoD = k => k === "academia" ? ICO_G : k === "corrida" ? ICO_R : (MODS.find(m => m.k === k) || {}).d || "";
 const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" };
 function porAtividade() {
@@ -64,7 +36,7 @@ function porAtividade() {
     return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${NOME_LIN[k] || ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
   return !L.length ? "" : `<div class="card mt2"><h2>Por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
 }
-/* ---------- resumo do Progresso: os dias combinados desta semana, a sequência e o pote ---------- */
+/* ---------- resumo do Progresso: os dias combinados desta semana e o que falta para a sequência ---------- */
 function resumoSemana() {
   const pl = semPlano(), ds = dispDe(), perd = perdas(), meta = metaSemAtual(), feitos = Math.min(semN(), meta), sq = seq();
   const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastro && isoMais(SEGUNDA, d) < S.cadastro ? "antes"
@@ -73,10 +45,16 @@ function resumoSemana() {
   const arco = d => { const [f, n] = parte(d).split("/"); return ` style="--parte:${Math.round(f / n * 100)}%"`; };
   const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro" };
   const ico = { ok: I.certo, perdeu: I.tirar, hoje: "", vem: "", fora: "", livre: "", antes: "" };
-  return `<section class="card rsem" aria-label="Esta semana"><p class="s p2">Esta semana · ${meta ? `${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}` : "a meta começa na segunda"}</p>
+  const falta = meta - feitos, conta = meta ? `${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}` : "Começa na segunda";
+  const frase = S.pausa ? "Compromisso em pausa. A sequência está guardada." : !meta ? "A meta começa na segunda." : falta <= 0 ? sq > 1 ? `Meta cumprida: ${sq} semanas seguidas` : "Meta cumprida: a sequência começou"
+    : `${falta === 1 ? "Falta" : "Faltam"} ${falta} para ${sq ? `fechar a ${sq + 1}ª semana seguida` : "começar a sequência"}`;
+  return `<section class="card rsem" aria-label="Esta semana"><div class="cabx"><h2>Esta semana</h2><button class="rab" data-a="semInfo" aria-label="${conta}. Ver a semana em detalhe">${meta ? `<span>${feitos} de ${meta}<i> ${meta === 1 ? "treino" : "treinos"}</i></span>` : conta}${I.seta}</button></div>
     <ol class="rdias">${DIAS.map((x, d) => { const e = st(d); return `<li class="${e}" aria-label="${DIAS_L[d]}: ${rot[e]}${e === "parte" ? `, ${parte(d).replace("/", " de ")}` : ""}"><span aria-hidden="true"${e === "parte" ? arco(d) : ""}>${ico[e] || (e === "hoje" ? "<u></u>" : e === "parte" ? parte(d) : "")}</span>${x}</li>`; }).join("")}</ol>
-    <div class="rmet"><div><small>Sequência</small><b>${sq} ${sq === 1 ? "semana" : "semanas"}</b></div><div><small>Pote do mês</small><b class="din">${brl(pote())}</b></div></div></section>`;
+    <p class="p2">${frase}</p></section>`;
 }
+/* o que abre ao tocar no cartão da semana: cada atividade e como a sequência conta */
+const semanaInfo = () => `${porAtividade()}<h3 class="mt2">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"}</h3><p class="p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
+  : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>${protPlano() ? `<p class="mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}${FECHAR}`;
 /* ---------- histórico: todos os treinos, do mais novo ao mais antigo, com o que cada um valeu ---------- */
 const TIPO_K = t => t === "gym" ? "academia" : t === "run" ? "corrida" : t;
 const DEMO_TREINOS = [
@@ -286,14 +264,24 @@ function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
       : h.map((p, i) => i === 0 || i === h.length - 1 && h.length > 1 ? `${marcaEixoGraf(Pt[i][0], base)}<text x="${Pt[i][0]}" y="162" text-anchor="middle">${p.d}</text>` : "").join("")}</svg>
     ${eixos ? `<p class="s evol-eixo-x">${eixos.x}</p>` : ""}`;
 }
+/* recordes de uma atividade: [nome, valor, dia]. Um recorde precisa de pelo menos dois treinos para comparar */
+function recLinhas(k) {
+  const cargas = k !== "academia" ? [] : exsComCarga().filter(x => histDe(x).length > 1).map(x => { const b = histDe(x).reduce((a, q) => q[2] > a[2] || q[2] === a[2] && q[3] > a[3] ? q : a);
+    return [esc(x.nome), `${kgf(b[2])} kg × ${b[3]}`, diaDaCarga(b)]; });
+  const L = EVOL_F.includes(k) && !temPro() ? [] : sessoesCardio(k);
+  return (L.length < 2 ? [] : cardioMedidas(k).map(m => { const c = L.filter(x => m[2](x) != null); if (!c.length) return null;
+    const b = c.reduce((p, x) => (m[5] ? m[2](x) < m[2](p) : m[2](x) > m[2](p)) ? x : p);
+    return [{ vol: "Maior volume", ritmo: "Melhor ritmo", vel: "Maior velocidade", tempo: "Treino mais longo" }[m[0]] || "Maior distância", m[3](m[2](b)), b.dia || evolData(b)]; }).filter(Boolean)).concat(cargas);
+}
 function gCardio() {
-  const ks = ativsUsadas(), k = ks.includes(S.cdK) ? S.cdK : ks[0], L = k ? sessoesCardio(k) : [], ms = k ? cardioMedidas(k) : [];
+  const ks = ativsUsadas(), k = evolK(), L = k ? sessoesCardio(k) : [], ms = k ? cardioMedidas(k) : [];
   const md = ms.find(m => m[0] === S.cdM && L.some(x => m[2](x) != null)) || ms.find(m => L.some(x => m[2](x) != null)) || ms[0];
   const [, nomeM, val, fmt, un, menor] = md || [];
   const ch = ks.length > 1 ? `<div class="abas grade" role="group" aria-label="Atividade">${ks.map(q => `<button data-a="cdK" data-v="${q}" aria-pressed="${q === k}">${ativIco(q)}<span>${ativNome(q)}</span></button>`).join("")}</div>` : "";
   if (!k) return vazioHtml("Ainda sem treinos para comparar", "Sua evolução aparece aqui depois dos primeiros treinos.", BT_TREINAR);
-  if (EVOL_F.includes(k) && !temPro()) return `${ch}<div class="card"><h2>Comparar treinos está no Pro</h2><p class="mt">No Básico, o volume por período e a carga de cada exercício continuam liberados. A comparação do cardio também.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
-  if (!L.length) return `${ch}${vazioHtml(ativNome(k), `Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.`, BT_TREINAR)}`;
+  const recs = recLinhas(k), rec = recs.length ? `<div class="card"><h2>Seus recordes</h2><table class="mt recs"><tbody>${recs.map(([n, v, d]) => `<tr><td>${n}</td><td>${v} · ${dataAno(d)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  if (EVOL_F.includes(k) && !temPro()) return `${ch}${rec}<div class="card"><h2>Comparar treinos está no Pro</h2><p class="mt">No Básico, o volume por período e a carga de cada exercício continuam liberados. A comparação do cardio também.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
+  if (!L.length) return `${ch}${rec || vazioHtml(ativNome(k), `Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.`, BT_TREINAR)}`;
   L.forEach(x => { x.dia ||= evolData(x); });
   const todos = L.map(x => ({ dia: x.dia, v: val(x) })).filter(p => p.v != null), g = pontosGraf(todos, vs => vs.reduce((a, b) => a + b, 0) / vs.length);
   const h = g.pts.map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` })), sel = h[S.ptG] || h.at(-1);
@@ -305,14 +293,10 @@ function gCardio() {
     const tx = m[0] === "vol" ? `${fmtKg(dif)} kg ${b > a ? "a mais" : "a menos"}` : m[0] === "ritmo" ? `${mmss(dif)} ${melhor ? "mais rápido" : "mais lento"}` : m[0] === "vel" ? `${dif.toFixed(1).replace(".", ",")} km/h ${melhor ? "a mais" : "a menos"}`
       : m[0] === "tempo" ? `${Math.round(dif)} min ${b > a ? "a mais" : "a menos"}` : `${k === "natacao" ? `${Math.round(dif)} m` : `${dif.toFixed(2).replace(".", ",")} km`} ${b > a ? "a mais" : "a menos"}`;
     return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
-  const rec = ms.map(m => { const c = L.filter(x => m[2](x) != null); if (!c.length) return "";
-    const b = c.reduce((p, x) => (m[5] ? m[2](x) < m[2](p) : m[2](x) > m[2](p)) ? x : p);
-    return `<tr><td>${m[0] === "vol" ? "Maior volume" : m[0] === "ritmo" ? "Melhor ritmo" : m[0] === "vel" ? "Maior velocidade" : m[0] === "tempo" ? "Treino mais longo" : "Maior distância"}</td><td>${m[3](m[2](b))} · ${dataAno(b.dia)}</td></tr>`; }).join("");
-  return `${ch}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
+  return `${ch}${rec}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
     ${grafAbas(todos.length)}<p class="mt" role="status"><b>${sel.tx}</b>${g.por ? ` <span class="s p2">média ${g.por === "mês" ? "do mês" : "da semana"}</span>` : ""}</p>
     ${grafLinha(h, fmt, `${nomeM} por ${g.por || "sessão"}, em ${un}`, menor)}</div>
     <div class="card"><h2>Última sessão · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
-    ${L.length > 1 ? `<div class="card"><h2>Seus recordes</h2><table class="mt"><tbody>${rec}</tbody></table></div>` : ""}
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}`;
 }
 const tabHist = (x, L = histDe(x), n = T.tabN || 20) => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${L.slice(-n).reverse().map(p => `<tr><td>${dataAno(isoMais("2025-12-31", p[1]))}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>${L.length > n ? `<button class="btn b2 mt" data-a="tabMais" data-e="${T.histE}">Mostrar mais</button>` : ""}`;
@@ -327,4 +311,16 @@ function liga() {
     <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${l.slice(0, 5).map(lin).join("")}${zona}${perto}</tbody></table>
     <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
     <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
+}
+/* ---------- a aba Progresso: uma tela só. Recordes, Histórico e Alimentação abrem em páginas próprias ---------- */
+const PROG_PAG = { rec: "Recordes", hist: "Histórico", comida: "Alimentação" };
+function progressoTela() {
+  const pg = S.sub.progresso, treinos = historico().length;
+  if (PROG_PAG[pg]) return `<div class="qtopo"><button data-a="progVolta" aria-label="Voltar ao Progresso">${I.voltar}</button></div><h1 tabindex="-1">${PROG_PAG[pg]}</h1>${pg === "hist" ? `${treinos ? gSemana() : ""}${gHist()}` : pg === "rec" ? gCardio() : comidaEvol()}`;
+  S.sub.progresso = "semana";
+  const comida = linha("progAbre", "comida", I.calorias, "Alimentação");
+  if (!treinos) return `<h1 tabindex="-1">Progresso</h1>${vazioHtml("Comece pelo primeiro treino", "Sua evolução aparece aqui.", BT_TREINAR)}<div class="lis">${comida}</div>`;
+  const recs = ativsUsadas().reduce((n, k) => n + recLinhas(k).length, 0);
+  return `<h1 tabindex="-1">Progresso</h1>${resumoSemana()}${evolCard()}
+    <div class="lis">${recs ? linha("progAbre", "rec", IC_TROFEU, "Recordes", recs) : ""}${linha("progAbre", "hist", I.calendario, "Histórico", `${fmtKg(treinos)} ${treinos === 1 ? "treino" : "treinos"}`)}${comida}</div>`;
 }
