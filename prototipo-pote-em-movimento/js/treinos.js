@@ -85,7 +85,9 @@ function qPontua(item, M) {
 function qualTop(txt, modo) {
   const M = qMarcas(txt); if (!M.ws.length) return [];
   const minha = new Set(ACAD.list.flatMap(x => x.exercicios || [])), L = qIndice()[modo === "eq" ? "eq" : "ex"];
-  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) }; })
+  /* mobilidade e cardio só disputam com os de força quando a descrição pede ("alongar", "cardio") */
+  const querExtra = M.ws.some(w => /\bt:[BK]\b/.test(QSIN[w] || ""));
+  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) - (it.tipo === "ex" && TIPOS_EXTRA[it.x.tipo] && !querExtra ? 3 : 0) }; })
     .filter(it => it.p >= 3).sort((a, b) => b.p - a.p || a.nome.length - b.nome.length);
   if (modo === "eq") return r.slice(0, 5);
   const vistos = new Map();
@@ -100,7 +102,7 @@ function qualRes() {
   if (!top.length) return `<p class="mt">Não achei. Tente outras palavras: posição do corpo, o que se mexe e o equipamento.</p>`;
   const li = (it, i) => it.tipo === "eq"
     ? `<li><span class="pos" aria-hidden="true">${i + 1}</span><span><b>${esc(it.nome)}</b><small>${esc(it.x.musculos.join(", "))} · ${it.x.exercicios.length} ${it.x.exercicios.length === 1 ? "exercício" : "exercícios"}</small>${it.por.length ? `<span class="por">${it.por.slice(0, 3).map(p => `<span>${esc(p)}</span>`).join("")}</span>` : ""}<button class="lk" data-a="qualEq" data-v="${it.id}">Pôr na minha academia</button></span></li>`
-    : `<li><span class="pos" aria-hidden="true">${i + 1}</span><span><b>${esc(frase(it.x.nome))}</b><small>${esc(it.x.grupoNome)} · ${esc([it.x.equipNome, ...it.outros].join(", "))}</small>${it.por.length ? `<span class="por">${it.por.slice(0, 3).map(p => `<span>${esc(p)}</span>`).join("")}</span>` : ""}${exPor("academia", exCanon(it.id)) ? `<button class="lk" data-a="acExAdd" data-v="${esc(exCanon(it.id))}">Colocar num treino</button>` : ""}</span></li>`;
+    : `<li><span class="pos" aria-hidden="true">${i + 1}</span><span><b>${esc(frase(it.x.nome))}${seloPerigo(it.id)}</b><small>${esc(it.x.grupoNome)} · ${esc([it.x.equipNome, ...it.outros].join(", "))}</small>${it.por.length ? `<span class="por">${it.por.slice(0, 3).map(p => `<span>${esc(p)}</span>`).join("")}</span>` : ""}${exPor("academia", exCanon(it.id)) ? `<button class="lk" data-a="acExAdd" data-v="${esc(exCanon(it.id))}">Colocar num treino</button>` : ""}</span></li>`;
   return `<p class="s p2 mt">${top.length === 1 ? "O mais provável:" : `Os ${top.length} mais prováveis:`}</p><ol class="qres">${top.map(li).join("")}</ol>`;
 }
 function qualHtml() {
@@ -175,7 +177,7 @@ function rotCard(pk, it, i, n) {
       ${tp ? inp(j, "t", q.t, "Tempo", "numeric", "00:40") : ds ? inp(j, "m", q.m, "Distância em metros", "numeric", "m") : fx ? `<span class="fxc">${inp(j, "r", q.r, "Repetições mínimas", "numeric")}<i>a</i>${inp(j, "r2", q.r2, "Repetições máximas", "numeric")}</span>` : inp(j, "r", q.r, "Repetições", "numeric")}
       <button class="ib" data-a="pSerDel" data-x="${i}" data-i="${j}" aria-label="Tirar ${serN} ${j + 1}, ${nm}" ${it.ser.length < 2 ? "disabled" : ""}>${I.tirar}</button></div>`).join("");
   return `<section class="rc" aria-label="${nm}"><div class="rh"><span class="rav">${pk === "academia" ? I.treino : pk === "corrida" || pk === "caminhada" ? TENIS : ic((MODS.find(m => m.k === pk) || {}).d || "")}</span><h2>${nm}</h2>
-      <button class="ib" data-a="pMenu" data-i="${i}" aria-expanded="${T.pm === i}" aria-label="Opções de ${nm}">${I.pontos}</button></div>
+      <button class="ib" data-a="pMenu" data-i="${i}" aria-expanded="${T.pm === i}" aria-label="Opções de ${nm}">${I.pontos}</button></div>${et ? "" : avisoPerigo(it.id)}
     ${T.pm === i ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}">
       <button data-a="pMover" data-i="${i}" data-v="-1" ${i ? "" : "disabled"}>${I.sobe}Subir na lista</button>
       <button data-a="pMover" data-i="${i}" data-v="1" ${i < n - 1 ? "" : "disabled"}>${I.desce}Descer na lista</button>
@@ -196,7 +198,8 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const ex = !!FICHAS[S.persK], cat = ex ? exsDaAtiv(S.persK) : etCat(S.persK).map(e => ({ id: e.nome, nome: e.nome, grupo: etTx(e) }));
   const minha = S.persK === "academia" ? exsMinhaAcad() : new Set(), soMinha = !!T.pMinha && minha.size > 0;
   const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
-  const encontrados = cat.filter(e => (!soMinha || minha.has(e.id)) && (!q || norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(q)));
+  const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
+  const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id)) && (!q || norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(q)));
   /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
   const c = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), v = c.slice(0, 20);
   const igual = q && cat.some(e => norm(e.nome) === q);
@@ -204,9 +207,9 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
     ? `Nenhum ${ex ? "exercício" : "item"} de ${persNome(S.persK).toLowerCase()} com esse nome.`
     : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino.";
-  const filtro = minha.size ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios"><button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button></div>` : "";
+  const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>` : "";
   const criar = q && !igual ? `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar ${ex ? "exercício" : "etapa"} “${esc(qOrig)}”</button>` : "";
-  return `${filtro}${v.length ? `<div class="ex">${v.map(e => `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}${minha.has(e.id) ? ' <span class="s p2">· na minha academia</span>' : ""}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
+  return `${filtro}${v.length ? `<div class="ex">${v.map(e => `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}${ex ? seloPerigo(e.id) : ""}${minha.has(e.id) ? ' <span class="s p2">· na minha academia</span>' : ""}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
     ${c.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
     : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
 function pEscolher() {
@@ -406,7 +409,7 @@ const trLinha = t => { const nm = esc(t.nome), q = tQuando(t);
   return `<li><button class="slin tlin" data-a="tVer" data-v="${t.id}" aria-label="${nm}, ${q}. Ver treino">${ativIco(ativDe(t.pk))}<span><span class="nm">${nm}</span><span class="s p2">${q}</span></span>${I.seta}</button></li>`; };
 /* folha de um treino da lista: o que tem nele, iniciar e as opções */
 const tVerHtml = t => `<p class="p2">${tQuando(t)} · ${tCurto(t)}</p>
-    <ol class="tvl">${(FICHAS[t.pk] ? exsDaLista(t.pk, t.l) : t.l).map(x => `<li>${esc(x.nome)}</li>`).join("")}</ol>
+    <ol class="tvl">${(FICHAS[t.pk] ? exsDaLista(t.pk, t.l) : t.l).map(x => `<li>${esc(x.nome)}${FICHAS[t.pk] ? seloPerigo(x.id) : ""}</li>`).join("")}</ol>
     <button class="btn" data-a="tComeca" data-v="${t.id}">Iniciar treino</button>${tMenuHtml(t)}`;
 function treinosAba(k) {
   const gym = !!FICHAS[k], pk = k === "corrida" ? S.tipoRun : k, ts = trsDe(pk), da = descansoAviso();
@@ -517,7 +520,7 @@ const recTemMaquina = (id, minha) => { const b = exBase(id); return !b || !PEDE_
 /* troca pelo mesmo músculo: primeiro o que as máquinas da pessoa fazem, depois peso livre; de iniciante antes */
 function recTroca(id, minha, usados) {
   const x = exBase(id); if (!x) return null;
-  const c = BASE.lista.filter(b => TIPOS_DE.academia.includes(b.tipo) && b.grupo === x.grupo && !usados.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)) && (minha.has(exCanon(b.id)) || LIVRE_EQ.has(b.equip)));
+  const c = BASE.lista.filter(b => podeRecomendar("academia", b) && b.grupo === x.grupo && !usados.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)) && (minha.has(exCanon(b.id)) || LIVRE_EQ.has(b.equip)));
   const nota = b => (minha.has(exCanon(b.id)) ? 4 : 0) + (b.nivel === "Iniciante" ? 2 : 0) + (b.registro === "carga" ? 1 : 0);
   const b = c.reduce((m, q) => !m || nota(q) > nota(m) ? q : m, null);
   return b && exCanon(b.id);
@@ -531,7 +534,7 @@ function recNaAcademia(pk, l) {
 function recDasMaquinas() {
   const minha = exsMinhaAcad(), l = [];
   for (const g of ["qu", "pe", "co", "po", "om", "gl", "bi", "tc", "pa", "cr"]) {
-    const c = BASE.lista.filter(b => b.grupo === g && b.tipo === "M" && PEDE_MAQUINA.has(b.equip) && minha.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)));
+    const c = BASE.lista.filter(b => b.grupo === g && b.tipo === "M" && !b.perigo && PEDE_MAQUINA.has(b.equip) && minha.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)));
     const b = c.find(q => q.equip === "mq" && q.nivel === "Iniciante") || c.find(q => q.nivel === "Iniciante") || c[0];
     if (b && l.length < 6) l.push({ id: exCanon(b.id), n: 3 });
   }

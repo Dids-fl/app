@@ -7,20 +7,23 @@ const RISCO_IDS = { joelho: ["boxjump", "burpee", "passadapc", "pularcorda", "th
 const RISCO_G = { joelho: ["qu"], ombro: ["om", "pe"], lombar: ["lo"] };
 /* movimentos que dobram o joelho com carga, qualquer que seja o grupo principal */
 /* movimentos que levam o braço acima da cabeça ou empurram com o peso do corpo */
-const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine|muscle|lever|argolas|no alto|cluster|jerk|high pull|clean and press|subir na corda|chest-to-bar/;
-const RISCO_JOELHO = /agach|afundo|avanco|passada|leg press|salto|jump|bulgar|pistol|step|subida|lunge|squat|hack|sissy|thruster/;
+const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine|muscle|lever|argolas|no alto|cluster|jerk|high pull|clean and press|subir na corda|chest-to-bar|planche|manna|coreano|parada de cabeca|bandeira|log press|arado|^vela$|cisne mergulho/;
+const RISCO_JOELHO = /agach|afundo|avanco|passada|leg press|salto|jump|bulgar|pistol|step|subida|lunge|squat|hack|sissy|thruster|corrida|^corda |subid|trilha|pato|bounding|hop|tiros|patinac|guerreiro|dragao|camarao|cossaco|zigue|polichinelo com|joelho alto|cadeira de ioga|yoke/;
+/* movimentos que carregam a lombar mesmo quando ela não aparece entre os músculos */
+const RISCO_LOMBAR = /levantamento terra|terra romeno|terra e remada|terra com saco|bom dia|swing|\bclean\b|snatch|saco de areia|pedra|yoke|camelo|cisne mergulho|rocking|jefferson/;
 function riscosDe(pk, it) {
   if (!FICHAS[pk] || !S.saude?.lim?.length) return [];
   const id = it.id, b = EX[FICHA_BASE[id] || id]; if (!b) return [];
   return S.saude.lim.filter(l => (RISCO_IDS[l] || []).includes(b.id) || (RISCO_G[l] || []).includes(b.grupo) || (l === "lombar" && (b.secundarios || []).includes("lo"))
     || (l === "joelho" && ((b.secundarios || []).includes("qu") || RISCO_JOELHO.test(norm(b.nome))))
+    || (l === "lombar" && RISCO_LOMBAR.test(norm(b.nome)))
     || (l === "ombro" && RISCO_OMBRO.test(norm(b.nome))));
 }
 /* troca sugerida: um exercício da mesma atividade e do mesmo grupo muscular que não usa a região */
 function altSegura(pk, itens, i) {
   const x = EX[FICHA_BASE[itens[i].id] || itens[i].id], usados = new Set(itens.map(it => exCanon(it.id)));
   const nota = e => { const b = EX[FICHA_BASE[e.id] || e.id]; if (!b || !x) return 0; return b.grupo === x.grupo ? 2 : (x.secundarios || []).includes(b.grupo) || (b.secundarios || []).includes(x.grupo) ? 1 : 0; };
-  const c = exsDaAtiv(pk).filter(e => !usados.has(e.id) && EX[FICHA_BASE[e.id] || e.id] && !riscosDe(pk, { id: e.id }).length && !/muscle|kipping|burpee|sprawl|salto|jump|explos|arqueiro/.test(norm(e.nome)));
+  const c = exsDaAtiv(pk).filter(e => !usados.has(e.id) && podeRecomendar(pk, EX[FICHA_BASE[e.id] || e.id], x) && EX[FICHA_BASE[e.id] || e.id] && !riscosDe(pk, { id: e.id }).length && !/muscle|kipping|burpee|sprawl|salto|jump|explos|arqueiro/.test(norm(e.nome)));
   /* só sugere troca do mesmo grupo muscular; sem uma, o item fica só desmarcado */
   return c.find(e => nota(e) === 2)?.id || null;
 }
@@ -38,7 +41,7 @@ function revisaoAbre() {
       ${itens.map((item, i) => {
         const info = itInfo(t.pk, item), rs = riscosDe(t.pk, item), alt = rs.length ? altSegura(t.pk, itens, i) : null;
         const marcado = desm ? !desm.includes(i) : !rs.length;
-        return `<label><input type="checkbox" data-f="revItem" value="${i}" ${marcado ? "checked" : ""}><span>${esc(info.nome)}${rs.length ? `<span class="risco">Usa ${rs.map(l => LIM_NOME[l] || l).join(" e ")}</span>` : T.revTroca?.[i] ? '<span class="s p2" style="display:block">Troca desta sessão</span>' : ""}</span></label>
+        return `<label><input type="checkbox" data-f="revItem" value="${i}" ${marcado ? "checked" : ""}><span>${esc(info.nome)}${FICHAS[t.pk] ? seloPerigo(item.id) : ""}${rs.length ? `<span class="risco">Usa ${rs.map(l => LIM_NOME[l] || l).join(" e ")}</span>` : T.revTroca?.[i] ? '<span class="s p2" style="display:block">Troca desta sessão</span>' : ""}</span></label>
           ${FICHAS[t.pk] && info.passos ? `<details class="gl rcomo"><summary>Como fazer<span class="sr"> ${esc(info.nome)}</span></summary><ol class="pas">${info.passos.map(p => `<li>${p}</li>`).join("")}</ol></details>` : ""}
           ${alt ? `<button class="lk s rtroca" data-a="revTroca" data-i="${i}">Trocar por ${esc(exPor(t.pk, alt).nome)}</button>` : rs.length && !T.revTroca?.[i] ? `<p class="s p2 rtroca">Não há troca do mesmo grupo muscular que poupe ${rs.map(l => LIM_NOME[l] || "essa região").join(" e ")}.</p>` : ""}`;
       }).join("")}</fieldset>

@@ -47,6 +47,6 @@ const V = {
   semana() { return semanaTela(); },
   planos() { const origem = planosOrigem(); return `<div class="qtopo"><button data-a="ir" data-v="${origem}" aria-label="Voltar ao ${origem}">${I.voltar}</button><h1 tabindex="-1">Planos</h1></div>${planosHtml("perfil")}`; }
 };
-const val = (x, kg, r) => x.tempo ? `${r} segundos` : x.so ? `${r} repetições` : `${kgf(kg)} kg × ${r}`;
+const val = (x, kg, r) => x.min ? `${r} min` : x.tempo ? `${r} segundos` : x.so ? `${r} repetições` : `${kgf(kg)} kg × ${r}`;
 const descansoAviso = () => gymHoje() || runFeita() ? `<div class="nota" role="note"><b>Você já treinou hoje.</b> Descansar também faz parte do treino, e nada se perde se o próximo ficar para outro dia.${novosHoje().length > 1 ? " Se sentir dor que não passa, tontura ou cansaço fora do normal, pare e procure um profissional de saúde." : ""}</div>` : "";
 

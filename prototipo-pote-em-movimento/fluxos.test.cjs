@@ -3731,3 +3731,40 @@ test("Exercícios novos entram nos avisos de dor", () => {
 test("O catálogo de exercícios (docs) está em dia com a base", () => {
   require("node:child_process").execFileSync(process.execPath, ["catalogo.mjs", "--confere"], { cwd: __dirname });
 });
+
+test("Base · exercício perigoso leva o triângulo e o motivo, e o app nunca recomenda", () => {
+  const a = novo(), R = (c, ...x) => a.rodar(c, ...x);
+  assert.ok(R("BASE.lista.filter(e => e.perigo).length") >= 80); assert.ok(R("BASE.lista.length") >= 1300);
+  assert.ok(R("BASE.lista.some(e => e.nome === 'Supino Guilhotina' && e.perigo) && BASE.lista.some(e => e.nome === 'Desenvolvimento Bradford' && e.perigo)"), "os dois voltaram para a base, com aviso");
+  assert.equal(R("BASE.lista.filter(e => e.perigo && !/^[A-ZÁÉÍÓÚ].{8,70}\\.$/.test(e.perigo)).length"), 0, "motivo curto, em uma frase");
+  /* treinos prontos, treino base e o feito com as máquinas (todas cadastradas) */
+  assert.equal(R("JSON.stringify(Object.keys(FICHAS).flatMap(k => expOps(k).flatMap(r => r.l.map(it => it.id))).filter(perigoDe))"), "[]");
+  R("ACAD.list = POTE_EQ.lista.map(e => ({ id: e.id, exercicios: e.exercicios }))");
+  assert.equal(R("JSON.stringify(expOps('academia').flatMap(r => r.l.map(it => it.id)).filter(perigoDe))"), "[]");
+  assert.equal(R("BASE.lista.filter(e => podeRecomendar('academia', e) && e.perigo).length"), 0);
+  /* troca por dor: em cada lesão e atividade, a troca nunca é perigosa nem de outro tipo */
+  R("S.saude = { lim: ['joelho', 'ombro', 'lombar'] }");
+  assert.equal(R("Object.keys(FICHAS).flatMap(k => exsDaAtiv(k).filter((_, i) => i % 9 === 0).map(e => altSegura(k, [{ id: e.id }], 0))).filter(id => id && perigoDe(id)).length"), 0);
+  assert.equal(R("exsDaAtiv('academia').filter((e, i) => i % 9 === 0 && exBase(e.id)?.tipo === 'M').map(e => altSegura('academia', [{ id: e.id }], 0)).filter(id => id && 'BK'.includes(exBase(id).tipo)).length"), 0, "força não vira alongamento");
+  /* na lista fica no fim, com o sinal */
+  R("(trGarante(), S.persK = 'calistenia', AC.tNovoZero({ v: 'calistenia' }), T.pq = 'bandeira humana')");
+  assert.match(R("pLista()"), /class="perigo" role="img" aria-label="Exercício perigoso"/);
+  R("T.pq = ''"); assert.doesNotMatch(R("pLista()"), /class="perigo"/);
+  assert.match(R("avisoPerigo('snatch-arranco-barra')"), /Exercício perigoso\.<\/b> Barra pesada/); assert.equal(R("avisoPerigo('supreto') + seloPerigo('supreto')"), "");
+});
+test("Base · mobilidade e cardio entram em qualquer treino, com filtro, e o cardio é em minutos", () => {
+  const a = novo(), R = c => a.rodar(c);
+  for (const k of ["academia", "funcional", "pilates", "calistenia"]) {
+    assert.ok(R("exsDaAtiv('" + k + "').filter(e => e.tipo === 'B').length") >= 100, k); assert.ok(R("exsDaAtiv('" + k + "').filter(e => e.tipo === 'K').length") >= 45, k);
+    assert.ok(R("TIPOS_DE['" + k + "'].includes(exsDaAtiv('" + k + "')[FICHAS['" + k + "'].exs.length].tipo)"), "os da atividade vêm antes");
+  }
+  R("(trGarante(), AC.tNovoZero({ v: 'academia' }))"); a.clicar("pTipo", { v: "K" });
+  assert.match(R("pLista()"), /Esteira|esteira/); assert.doesNotMatch(R("pLista()"), /Supino/); a.clicar("pTipo", { v: "K" }); assert.equal(R("T.pTipo"), "");
+  a.clicar("pTipo", { v: "B" }); a.clicar("pAddAbre", {}); assert.equal(R("T.pTipo"), "", "abrir a lista de novo começa sem filtro");
+  assert.match(R("(x => x.grupoNome + x.tipo)(qualTop('alongar a panturrilha', 'ex')[0].x)"), /PanturrilhaB/);
+  const id = R("BASE.lista.find(e => e.nome === 'Corrida na Esteira').id");
+  assert.equal(R("(x => JSON.stringify([x.n, x.min, serPadrao(x)[0].t]))(daBase('" + id + "'))"), '[1,true,"10:00"]');
+  assert.equal(R("(x => novaSer({ ...x, plano: itPadrao(x) }, 0).reps)(daBase('" + id + "'))"), "10");
+  assert.equal(R("val(daBase('" + id + "'), 0, 10)"), "10 min");
+  assert.equal(R("minEx(exsDaLista('academia', [{ id: '" + id + "', desc: 0, ser: [{ t: '30:00' }] }]))"), 30);
+});

@@ -141,7 +141,7 @@ function acompResumo() {
   const desde = isoMais(DATA_TREINO_ISO, -ACOMP_DIAS), sem0 = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
   const treinos = S.novos.filter(n => diaDe(n) >= desde).slice(-150).map(n => sem0({ d: diaDe(n), n: n.nome, k: TIPO_K(n.tipo), s: Math.round(n.dur || n.t || 0), m: Math.round(n.m || 0), q: n.nser, p: n.parcial ? 1 : 0, f: n.manual ? 1 : 0 }));
   const cargas = Object.entries(S.cargas || {}).map(([id, h]) => {
-    const x = Object.keys(FICHAS).map(k => exPor(k, id)).find(Boolean), L = h.map(c => [isoDoAno(c[1]), c[2], c[3]]).filter(c => c[0] >= desde).slice(-12);
+    const x = Object.keys(FICHAS).map(k => exPor(k, id)).find(Boolean), L = h.map(c => [isoDoAno(c[1]), c[2], c[3] * (x?.min ? 60 : 1)]).filter(c => c[0] >= desde).slice(-12);
     return x && L.length ? { n: x.nome, g: regDe(x), h: L } : null;
   }).filter(Boolean).sort((a, b) => a.h.at(-1)[0] < b.h.at(-1)[0] ? 1 : -1).slice(0, 80);
   return { v: 1, nome: (S.nome || "").trim().split(/\s+/)[0] || "Aluno", treinos, cargas };
@@ -219,7 +219,7 @@ function personalAjuste() {
   return `${radios("persTipo", PERSONAL, S.personal)}${meus}${rec}${acomp}`;
 }
 const alunoFeitoTx = t => [diaHumano(t.d), t.m ? `${km2(t.m)}\u00a0km` : "", t.s ? `${Math.max(1, Math.round(t.s / 60))} min` : "", t.q ? `${t.q} ${t.q === 1 ? "série" : "séries"}` : "", t.p ? "parcial" : t.f ? "registrado depois" : ""].filter(Boolean).join(" · ");
-const alunoCargaTx = (c, h) => c.g === "tempo" ? `${h[2]} s` : c.g === "reps" ? `${h[2]} reps` : `${kgf(h[1])} kg × ${h[2]}`;
+const alunoCargaTx = (c, h) => c.g === "tempo" ? (h[2] >= 60 && h[2] % 60 === 0 ? `${h[2] / 60} min` : `${h[2]} s`) : c.g === "reps" ? `${h[2]} reps` : `${kgf(h[1])} kg × ${h[2]}`;
 /* diferença entre o primeiro e o último registro do período: em kg, ou em repetições e segundos */
 function alunoDifTx(c) {
   if (c.h.length < 2) return "primeiro registro no período";

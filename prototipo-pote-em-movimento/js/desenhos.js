@@ -19,6 +19,7 @@ const I = {
   voltar: ic('<path d="M15 5l-7 7 7 7"/>'),
   predio: ic('<path d="M7 1.5v6M17 1.5v6M4.5 3v3M19.5 3v3M7 4.5h10M3 22V11h18v11M1.5 22h21M9.5 22v-6h5v6"/>', 1.7),
   tirar: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+  perigo: ic('<path d="M12 4 21.5 20h-19z" fill="currentColor"/><path d="M12 10v4.4M12 17.2v.01" stroke="var(--sup)" stroke-width="2.2"/>'),
   mais: ic('<path d="M12 5v14M5 12h14"/>'),
   pontos: ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01"/>', 3.2),
   nota: ic('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h7M14 3l5 5v4M14 3v5h5M18 15v6M15 18h6"/>'),

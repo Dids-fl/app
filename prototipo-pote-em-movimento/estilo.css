@@ -1503,3 +1503,8 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 @media (max-width:340px){html:not(.grande) .hv .tr.th span{letter-spacing:-.05em}}
 .enorme .rh h2{font-size:min(var(--t-l),7.4vw)}.enorme #etapa-atual{font-size:min(1em,8.4vw)}
 .enorme .pk span{overflow-wrap:anywhere;min-width:0}
+/* exercício perigoso: triângulo vermelho com "!" */
+.perigo{display:inline-block;margin-left:var(--e2);color:var(--erro);vertical-align:-3px}
+.perigo svg{display:block;width:18px;height:18px}
+.avperigo{display:flex;align-items:flex-start;gap:var(--e2);margin:var(--e2) 0;color:var(--erro);font-size:var(--t-s);text-align:left}
+.avperigo svg{flex:none;width:21px;height:21px}

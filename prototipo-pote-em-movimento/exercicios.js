@@ -20,7 +20,7 @@
     tn: "Trenó", ro: "Roda abdominal", fx: "Barra fixa/paralelas", pc: "Peso corporal", es: "Esteira", bk: "Bicicleta",
     ep: "Elíptico", rm: "Remo ergômetro", ec: "Escada", ai: "Air bike", cp: "Corda de pular",
     sb: "Saco de areia", ag: "Argolas", se: "SkiErg", pn: "Pneu", cv: "Corda", rf: "Reformer", cd: "Cadillac", wc: "Cadeira/Wunda chair",
-    aq: "Anel/magic circle", rl: "Rolo/foam roller"
+    aq: "Anel/magic circle", rl: "Rolo/foam roller", at: "Pedra/atlas stone", lg: "Tora/log", yk: "Yoke", st: "Step"
   };
   const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional/cross", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
   const NIVEIS = { i: "Iniciante", m: "Intermediário", a: "Avançado" };
@@ -764,6 +764,640 @@ Alongamento de Pescoço à Frente|tr||pc|B|i|t
 Retração de Queixo|tr||pc|B|i|r
 Cachorro para Baixo com Pedalada|pa|po,om|pc|B|i|r
 Escorpião Deitado|lo|qu,pe|pc|B|m|r
+Supino Guilhotina|pe|om|sm|M|a|c
+Desenvolvimento Bradford|om|tc|ba|M|a|c
+Supino Reto Pegada Aberta|pe|om,tc|ba|M|a|c
+Supino Reto Pegada Supinada|pe|tc,om|ba|M|a|c
+Supino com Barra Suíça|pe|tc|ba|M|m|c
+Supino com Arco|pe|tc,om|ba|M|a|c
+Supino com Elástico na Barra|pe|tc|ba|M|a|c
+Supino Inclinado Pegada Neutra|pe|om,tc|ha|M|i|c
+Supino Inclinado Unilateral|pe|cr,om|ha|M|m|c
+Supino Inclinado Pegada Fechada|tc|pe,om|ba|M|m|c
+Supino Alternado|pe|cr,tc|ha|M|m|c
+Supino na Bola Suíça|pe|gl,cr|bs|M|m|c
+Supino na Ponte|pe|gl,tc|ha|M|m|c
+Supino no Chão Unilateral|pe|tc,cr|kb|M|i|c
+Supino com Meia Descida|pe|tc|ba|M|m|c
+Supino Reto na Polia|pe|tc|cb|M|m|c
+Supino Inclinado na Polia|pe|om,tc|cb|M|m|c
+Supino Inclinado com Elástico|pe|om|el|M|i|r
+Supino Unilateral com Elástico|pe|cr|el|M|i|r
+Crucifixo Unilateral|pe|cr|ha|M|m|c
+Crucifixo na Bola Suíça|pe|cr,gl|bs|M|m|c
+Crossover Ajoelhado|pe|om,cr|cb|M|m|c
+Crossover com Mãos Cruzadas|pe|om|cb|M|m|c
+Pullover na Bola Suíça|pe|co,cr|bs|M|m|c
+Pullover com Elástico|co|pe|el|M|i|r
+Pullover com Kettlebell|co|pe,tc|kb|M|i|c
+Supino Vertical na Máquina|pe|tc|mq|M|i|c
+Flexão com Peso nas Costas|pe|tc,cr|an|M|m|c
+Flexão com Elástico|pe|tc|el|M|m|r
+Remada Curvada na Polia|co|bi,lo|cb|M|m|c
+Remada Curvada Pegada Aberta|co|om,tr|ba|M|m|c
+Remada Yates|co|bi,tr|ba|M|m|c
+Remada Curvada com Barra EZ|co|bi|ez|M|i|c
+Remada com Barra Hexagonal|co|bi,tr|hx|M|m|c
+Remada Unilateral no Landmine|co|bi|lm|M|m|c
+Remada Unilateral no Smith|co|bi|sm|M|m|c
+Remada Seal com Barra|co|bi,tr|ba|M|m|c
+Remada Alternada|co|bi,cr|ha|M|m|c
+Remada em Pé na Polia Alta|co|bi|cb|M|i|c
+Remada Baixa Unilateral Sentado|co|bi,cr|cb|M|i|c
+Remada Baixa com Corda|co|bi,om|cb|M|i|c
+Remada Ajoelhado na Polia|co|cr,bi|cb|M|i|c
+Remada Sentado com Elástico|co|bi|el|M|i|r
+Remada Unilateral com Elástico|co|bi,cr|el|M|i|r
+Remada com Pausa|co|bi|ha|M|m|c
+Puxada com Barra Reta Fechada|co|bi|cb|M|i|c
+Puxada com Barra Romana|co|bi|cb|M|i|c
+Puxada com Corda|co|bi|cb|M|m|c
+Puxada Unilateral Supinada|co|bi|cb|M|m|c
+Pulldown Unilateral Braço Estendido|co|cr|cb|M|m|c
+Pulldown Estendido com Elástico|co||el|M|i|r
+Levantamento Terra Snatch Grip|po|co,tr,lo,gl|ba|M|a|c
+Levantamento Terra com Pausa|po|gl,lo,qu|ba|M|a|c
+Levantamento Terra Sumô com Halteres|gl|ad,qu,po|ha|M|i|c
+Levantamento Terra Sumô com Kettlebell|gl|ad,qu,po|kb|M|i|c
+Levantamento Terra Unilateral|po|gl,cr|kb|M|m|c
+Levantamento Terra Mala|cr|po,gl,an|kb|M|m|c
+Levantamento Terra com Elástico|po|gl|el|M|i|r
+Levantamento Terra com Medicine Ball|po|gl,lo|md|F|i|r
+Levantamento Terra Landmine|po|gl,qu|lm|M|i|c
+Terra Romeno Landmine a uma Perna|po|gl,cr|lm|M|m|c
+Rack Pull no Smith|lo|gl,tr,po|sm|M|m|c
+Bom Dia com Elástico|po|lo,gl|el|M|i|r
+Bom Dia no Smith|po|lo,gl|sm|M|m|c
+Bom Dia com Halter|po|lo,gl|ha|M|i|c
+Hiperextensão com Peso|lo|gl,po|an|M|m|c
+Hiperextensão a uma Perna|gl|po,lo|mq|M|a|r
+Desenvolvimento Sentado Pegada Neutra|om|tc|ha|M|i|c
+Desenvolvimento Alternado|om|tc,cr|ha|M|i|c
+Desenvolvimento Ajoelhado|om|cr,tc|ha|M|m|c
+Desenvolvimento com Duplo Kettlebell|om|tc,cr|kb|M|m|c
+Desenvolvimento Kettlebell Invertido|om|an,cr|kb|M|a|c
+Desenvolvimento Unilateral com Halter|om|tc,cr|ha|M|i|c
+Desenvolvimento com Barra Hexagonal|om|tc|hx|M|a|c
+Desenvolvimento Smith Sentado pela Frente|om|tc|sm|M|i|c
+Desenvolvimento Landmine Ajoelhado|om|pe,cr|lm|M|i|c
+Desenvolvimento Landmine com Duas Mãos|om|pe,tc|lm|M|i|c
+Desenvolvimento Scott|om|tc|ha|M|m|c
+Elevação Lateral Unilateral|om||ha|M|i|c
+Elevação Lateral com Kettlebell|om||kb|M|m|c
+Elevação Lateral com Anilha|om||an|M|i|c
+Elevação Lateral com Pausa|om||ha|M|m|c
+Elevação Lateral 21|om||ha|M|m|c
+Elevação Lateral por Trás na Polia|om||cb|M|m|c
+Elevação Lateral Cruzada na Polia|om||cb|M|m|c
+Elevação Frontal Alternada|om||ha|M|i|c
+Elevação Frontal Inclinado|om|pe|ha|M|m|c
+Elevação Frontal com Elástico|om||el|M|i|r
+Elevação Frontal com Barra EZ|om||ez|M|i|c
+Elevação Frontal com Kettlebell|om|cr|kb|M|i|c
+Volante com Anilha|om|an|an|M|i|r
+Crucifixo Invertido Apoiado|om|co|ha|M|i|c
+Crucifixo Invertido Unilateral na Polia|om|co|cb|M|m|c
+Crucifixo Invertido Deitado de Lado|om||ha|M|m|c
+Face Pull com Elástico|om|co,tr|el|M|i|r
+Face Pull Ajoelhado|om|co,cr|cb|M|m|c
+Remada Alta com Kettlebell|om|tr|kb|M|m|c
+Remada Alta com Elástico|om|tr|el|M|i|r
+Remada Alta no Smith|om|tr|sm|M|m|c
+Elevação em Y com Halteres|om|tr|ha|M|m|c
+Elevação em Y na Polia|om|tr|cb|M|m|c
+Encolhimento por Trás|tr||ba|M|m|c
+Encolhimento com Kettlebell|tr|an|kb|M|i|c
+Encolhimento com Elástico|tr||el|M|i|r
+Encolhimento Unilateral|tr|cr|ha|M|i|c
+Encolhimento Acima da Cabeça|tr|om|ba|M|a|c
+Rosca Direta com Halteres|bi|an|ha|M|i|c
+Rosca Direta Pegada Aberta|bi||ba|M|i|c
+Rosca Direta Pegada Fechada|bi||ba|M|i|c
+Rosca Direta no Smith|bi||sm|M|i|c
+Rosca com Anilha|bi|an|an|M|i|c
+Rosca com Pausa|bi||ha|M|m|c
+Rosca Negativa|bi||ba|M|a|c
+Rosca Sentado|bi||ha|M|i|c
+Rosca Martelo com Barra Neutra|bi|an|ba|M|i|c
+Rosca Martelo Inclinada|bi|an|ha|M|m|c
+Rosca Martelo com Kettlebell|bi|an|kb|M|i|c
+Rosca Martelo com Elástico|bi|an|el|M|i|r
+Rosca Scott com Barra|bi||ba|M|m|c
+Rosca Scott na Polia|bi||cb|M|m|c
+Rosca Spider com Halteres|bi||ha|M|m|c
+Rosca Concentrada na Polia|bi||cb|M|m|c
+Rosca com Corda na Polia Alta Ajoelhado|bi||cb|M|m|c
+Rosca com Toalha|bi|an|pc|M|i|r
+Rosca Isométrica na Parede|bi||ha|M|m|t
+Tríceps Pulley Barra V|tc||cb|M|i|c
+Tríceps Corda Unilateral|tc||cb|M|i|c
+Tríceps Francês Sentado com Dois Halteres|tc||ha|M|m|c
+Tríceps Francês na Polia Baixa|tc||cb|M|m|c
+Tríceps Francês com Elástico|tc||el|M|i|r
+Tríceps Francês com Kettlebell|tc|cr|kb|M|m|c
+Tríceps Testa Inclinado|tc||ez|M|m|c
+Tríceps Testa Declinado|tc||ez|M|a|c
+Tríceps Testa no Chão|tc||ha|M|i|c
+Tríceps Testa com Kettlebell|tc||kb|M|m|c
+Tríceps Coice com os Dois Braços|tc|om|ha|M|m|c
+Tríceps Coice com Elástico|tc||el|M|i|r
+Tríceps Coice com Kettlebell|tc||kb|M|m|c
+Supino Fechado com Halteres|tc|pe|ha|M|i|c
+Supino Fechado com Elástico|tc|pe|el|M|i|r
+Mergulho entre Bancos com Peso|tc|pe|an|M|a|c
+Mergulho com Peso|tc|pe,om|fx|M|a|pc
+Barra Fixa com Peso|co|bi|fx|M|a|pc
+Rosca Punho por Trás|an||ba|M|m|c
+Rosca Punho com Elástico|an||el|M|i|r
+Rosca Punho Inversa com Halteres|an||ha|M|i|c
+Rosca Punho Inversa na Polia|an||cb|M|i|c
+Rosca Inversa com Halteres|an|bi|ha|M|i|c
+Rosca Inversa com Elástico|an|bi|el|M|i|r
+Extensão dos Dedos com Elástico|an||el|M|i|r
+Suspensão com Toalha|an|co|fx|M|a|t
+Segurar Barra Pesada|an|tr|ba|M|m|t
+Agachamento Livre Barra Baixa|qu|gl,lo,po|ba|M|a|c
+Agachamento 1 e Meio|qu|gl|ba|M|m|c
+Agachamento Lento|qu|gl|ba|M|m|c
+Agachamento Frontal com Halteres|qu|gl,cr|ha|M|i|c
+Agachamento Frontal no Smith|qu|gl|sm|M|m|c
+Agachamento Sumô com Barra|ad|gl,qu|ba|M|m|c
+Agachamento Sumô no Smith|ad|gl,qu|sm|M|i|c
+Agachamento Sumô na Polia|ad|gl,qu|cb|M|i|c
+Agachamento Sumô no Step|ad|gl,qu|kb|M|m|c
+Agachamento com Halteres ao Lado|qu|gl|ha|M|i|c
+Agachamento com Barra Hexagonal|qu|gl,po|hx|M|i|c
+Agachamento Goblet com Pausa|qu|gl,cr|kb|M|i|c
+Agachamento com Miniband|qu|gl,ab|el|M|i|r
+Agachamento na Bola|qu|gl|bs|M|i|r
+Agachamento a uma Perna no Smith|qu|gl|sm|M|a|c
+Agachamento Búlgaro com Barra|qu|gl|ba|M|a|c
+Agachamento Búlgaro com Kettlebell|qu|gl|kb|M|m|c
+Agachamento Búlgaro no TRX|qu|gl,cr|trx|C|m|r
+Agachamento Búlgaro para Glúteo|gl|qu,po|ha|M|m|c
+Agachamento Cossaco com Peso|ad|gl,qu|kb|M|a|c
+Agachamento Jefferson|qu|ad,gl,po|ba|M|a|c
+Agachamento Hack com Barra|qu|gl,po|ba|M|a|c
+Agachamento em V na Máquina|qu|gl|mq|M|i|c
+Leg Press com Pés Juntos|qu|gl|mq|M|i|c
+Leg Press com Pés Baixos|qu||mq|M|m|c
+Afundo com Kettlebell|qu|gl|kb|M|i|c
+Afundo Reverso com Barra|gl|qu,po|ba|M|m|c
+Afundo Reverso no Smith|gl|qu|sm|M|i|c
+Afundo Reverso com Déficit|gl|qu,po|ha|M|m|c
+Afundo Parado com Kettlebell|qu|gl|kb|M|i|c
+Afundo Parado com Barra|qu|gl|ba|M|m|c
+Afundo Lateral com Kettlebell|ad|qu,gl|kb|M|i|c
+Afundo Lateral no Deslizante|ad|qu,gl|pc|C|m|r
+Afundo com Rotação|qu|cr,gl|md|F|i|r
+Passada com Barra|qu|gl,cr|ba|M|a|c
+Passada com Kettlebell no Alto|qu|om,cr,gl|kb|F|a|c
+Passada para Trás|gl|qu|pc|C|m|r
+Subida no Banco com Barra|qu|gl|ba|M|a|c
+Subida no Banco com Kettlebell|qu|gl|kb|M|i|c
+Subida Lateral no Banco|gl|qu,ab|ha|M|m|c
+Subida Cruzada no Banco|gl|qu,ab|ha|M|m|c
+Extensora com Elástico em Pé|qu||el|M|m|r
+Cadeira Extensora Isométrica|qu||mq|M|i|t
+Cadeira Extensora 21|qu||mq|M|m|c
+Cadeira Extensora com Pés para Fora|qu|ad|mq|M|i|c
+Mesa Flexora Unilateral|po||mq|M|i|c
+Cadeira Flexora Unilateral|po||mq|M|i|c
+Mesa Flexora com Pausa|po||mq|M|m|c
+Flexora no Deslizante|po|gl|pc|C|m|r
+Flexora a uma Perna na Bola|po|gl,cr|bs|C|a|r
+Nórdica Assistida com Elástico|po|gl|el|C|m|r
+Glute Ham Raise|po|gl,lo|mq|M|a|r
+Elevação Pélvica com Elástico|gl|po|el|M|i|r
+Elevação Pélvica com Kettlebell|gl|po|kb|M|i|c
+Elevação Pélvica com Pausa|gl|po|ba|M|m|c
+Elevação Pélvica Aberta|gl|ab,ad|ha|M|i|c
+Elevação Pélvica na Extensora|gl|po|mq|M|m|c
+Ponte com Barra no Chão|gl|po|ba|M|m|c
+Ponte com Kettlebell|gl|po|kb|M|i|c
+Ponte com Abdução|gl|ab|el|M|i|r
+Ponte com Calcanhares Longe|po|gl|pc|C|m|r
+Frog Pump com Peso|gl||ha|M|i|c
+Coice no Smith|gl|po|sm|M|m|c
+Coice na Polia com Joelho Dobrado|gl||cb|M|m|c
+Coice em Pé com Elástico|gl|po|el|M|i|r
+Coice Diagonal na Polia|gl|ab|cb|M|m|c
+Pull Through com Elástico|gl|po|el|M|i|r
+Cadeira Abdutora com Tronco Inclinado|ab|gl|mq|M|i|c
+Abdução Deitado com Miniband|ab|gl|el|M|i|r
+Fire Hydrant com Miniband|ab|gl|el|M|i|r
+Caminhada para Frente com Miniband|ab|gl,qu|el|M|i|r
+Elevação de Quadril em Pé (Hip Hike)|ab|cr|bc|M|m|r
+Adução Deitado com Peso|ad||an|M|i|c
+Adução em Pé com Miniband|ad||el|M|i|r
+Prancha de Copenhague com Joelho|ad|cr|bc|C|m|t
+Panturrilha em Pé com Halteres|pa||ha|M|i|c
+Panturrilha em Pé a uma Perna na Máquina|pa||mq|M|m|c
+Panturrilha no Hack a uma Perna|pa||mq|M|m|c
+Panturrilha com Elástico|pa||el|M|i|r
+Panturrilha no Smith Sentado|pa||sm|M|m|c
+Panturrilha com Joelho Dobrado|pa||pc|C|i|r
+Panturrilha em Pé com Pausa|pa||mq|M|m|c
+Caminhada na Ponta dos Pés|pa||ha|M|i|t
+Caminhada nos Calcanhares|pa||pc|C|i|t
+Abdominal Supra na Polia Deitado|cr||cb|M|m|c
+Abdominal com Halter no Peito|cr||ha|M|i|c
+Abdominal Canivete com Peso|cr||ha|M|a|c
+Abdominal Declinado com Peso|cr||an|M|a|c
+Abdominal Infra na Polia|cr||cb|M|m|c
+Elevação de Pernas com Peso|cr||fx|M|a|c
+Elevação de Joelhos com Giro|cr||fx|C|m|r
+Flexão Lateral na Polia|cr||cb|M|i|c
+Flexão Lateral com Kettlebell|cr||kb|M|i|c
+Rotação na Polia|cr||cb|M|m|c
+Rotação com Elástico|cr||el|M|i|r
+Lenhador com Elástico|cr|om|el|M|i|r
+Lenhador com Halter|cr|om|ha|M|i|c
+Pallof Ajoelhado|cr||cb|M|i|c
+Pallof acima da Cabeça|cr|om|cb|M|m|c
+Roda Abdominal com Barra|cr|om|ba|M|a|r
+Prancha com Remada na Polia|cr|co|cb|M|a|c
+Prancha com Arrasto de Peso|cr|om|kb|F|m|r
+Bird Dog com Remada|cr|co|ha|M|a|c
+Dead Bug com Peso|cr||ha|M|m|c
+Dead Bug com Elástico|cr||el|M|i|r
+Flexão com Pausa|pe|tc,cr|pc|C|m|r
+Flexão Alternada na Bola|pe|tc,cr|md|C|m|r
+Flexão com Joelho ao Lado|pe|cr,tc|pc|C|m|r
+Flexão com Rotação|pe|cr,om|pc|C|m|r
+Flexão com Mão Solta|pe|tc,cr|pc|C|i|r
+Flexão Fechada|tc|pe|pc|C|m|r
+Flexão em Degraus|pe|tc,cr|pc|C|m|r
+Flexão a uma Perna|pe|tc,cr,gl|pc|C|m|r
+Flexão com Pés na Bola|pe|cr,tc|bs|C|a|r
+Flexão com Batida nas Coxas|pe|tc,cr|pc|C|a|r
+Flexão Escapular|om|cr|pc|C|i|r
+Flexão com Mãos para Trás|om|pe,tc|pc|C|a|r
+Flexão em Parada de Mão com Déficit|om|tc,tr|pc|C|a|r
+Parada de Mão Livre|om|cr,an|pc|C|a|t
+Parada de Cabeça|om|cr|pc|C|a|t
+Parada de Mão de Barriga para a Parede|om|cr|pc|C|a|t
+Toque no Ombro em Parada de Mão|om|cr|pc|C|a|r
+Pike Isométrico|om|cr,tc|pc|C|m|t
+Barra Fixa com Pausa|co|bi|fx|C|a|r
+Barra Fixa Lenta|co|bi|fx|C|a|r
+Barra Fixa Fechada|co|bi|fx|C|m|r
+Barra Fixa Pegada Mista|co|bi,cr|fx|C|m|r
+Barra Fixa Máquina de Escrever|co|bi,tc|fx|C|a|r
+Barra Fixa com Toalha|co|an,bi|fx|C|a|r
+Barra Fixa em Volta ao Mundo|co|bi,om|fx|C|a|r
+Barra Fixa Explosiva|co|bi|fx|C|a|r
+Barra Fixa com Palma|co|bi,pe|fx|C|a|r
+Barra Fixa com um Braço|co|bi,an|fx|C|a|r
+Suspensão Ativa|co|tr|fx|C|i|t
+Suspensão com um Braço|an|co|fx|C|a|t
+Suspensão Supinada em 90 Graus|bi|co|fx|C|m|t
+Rosca na Barra Fixa|bi|co|fx|C|a|r
+Tríceps na Barra Baixa|tc|cr|fx|C|m|r
+Tríceps Esfinge no Banco|tc|cr|bc|C|i|r
+Mergulho com Pausa|tc|pe,om|fx|C|a|r
+Mergulho com Elástico|tc|pe|fx|C|i|r
+Mergulho Negativo|tc|pe,om|fx|C|m|r
+Mergulho na Barra Reta|pe|tc,om|fx|C|a|r
+Mergulho Coreano|om|tc,pe|fx|C|a|r
+Apoio nas Paralelas|tc|om,cr|fx|C|i|t
+Caminhada nas Paralelas|om|tc,cr|fx|C|a|t
+L-sit Grupado|cr|tc|fx|C|m|t
+V-sit|cr|qu,tc|pc|C|a|t
+Manna Grupada|cr|om,tc|pc|C|a|t
+Front Lever a uma Perna|co|cr,bi|fx|C|a|t
+Front Lever com Pernas Abertas|co|cr|fx|C|a|t
+Remada em Front Lever Grupado|co|bi,cr|fx|C|a|r
+Descida em Front Lever|co|cr|fx|C|a|r
+Back Lever Grupado|co|om,cr|ag|C|a|t
+Planche Avançada Grupada|om|pe,cr,tc|pc|C|a|t
+Planche com Pernas Abertas|om|pe,cr,tc|pc|C|a|t
+Sapo em Equilíbrio|om|cr,an|pc|C|m|t
+Bandeira Humana Grupada|om|co,cr|fx|C|a|t
+Dragon Flag com Joelhos Dobrados|cr|co|bc|C|a|r
+Crucifixo no TRX|pe|cr,om|trx|C|a|r
+Crucifixo Invertido no TRX|om|co|trx|C|m|r
+Face Pull no TRX|om|co,tr|trx|C|m|r
+Remada no TRX com uma Mão|co|bi,cr|trx|C|m|r
+Mergulho no TRX|tc|pe,om|trx|C|a|r
+Afundo no TRX|qu|gl|trx|C|i|r
+Pistol no TRX|qu|gl,cr|trx|C|m|r
+Salto no TRX|qu|gl,pa|trx|C|m|r
+Ponte no TRX|gl|po|trx|C|m|r
+Escalador no TRX|cr|om|trx|C|m|r
+Prancha Lateral no TRX|cr|ab|trx|C|a|t
+Roda no TRX|cr|om|trx|C|a|r
+Agachamento Isométrico na Meia Ponta|qu|pa|pc|C|m|t
+Agachamento com Pés Juntos|qu|gl|pc|C|i|r
+Agachamento Sumô sem Carga|ad|gl,qu|pc|C|i|r
+Agachamento com Pulso|qu|gl|pc|C|i|r
+Agachamento Dragão|qu|gl,cr|pc|C|a|r
+Agachamento Sissy Assistido|qu|cr|pc|C|m|r
+Agachamento Patinador|qu|gl|pc|C|a|r
+Nórdica Inversa Assistida|qu|cr|el|C|m|r
+Afundo Cruzado|gl|qu,ab|pc|C|i|r
+Afundo Relógio|qu|gl,ad|pc|C|m|r
+Afundo com Joelho Alto|gl|qu,cr|pc|C|m|r
+Afundo com Pulso|qu|gl|pc|C|m|r
+Ajoelhar e Levantar|qu|gl,cr|pc|C|i|r
+Subida no Banco com Corrida|qu|gl,pa|bc|C|m|r
+Ponte Isométrica a uma Perna|gl|po,cr|pc|C|m|t
+Ponte na Ponta dos Pés|gl|po,pa|pc|C|i|r
+Ponte com Joelho no Peito|gl|po|pc|C|m|r
+Elevação de Perna em Quatro Apoios|gl|lo|pc|C|i|r
+Círculos em Quatro Apoios|gl|ab|pc|C|i|r
+Coice de Sapo|gl|po|bc|C|i|r
+Elevação Lateral de Perna em Pé|ab|gl|pc|C|i|r
+Isometria de Adutores com Bola|ad||bs|C|i|t
+Panturrilha no Agachamento|pa|qu|pc|C|m|r
+Panturrilha com Salto Baixo|pa||pc|C|i|r
+Tibial Sentado com Elástico|pa||el|C|i|r
+Prancha com Pés Elevados|cr|om|bc|C|m|t
+Prancha com Elevação de Perna|cr|gl|pc|C|m|r
+Prancha com Braço à Frente|cr|om|pc|C|m|r
+Prancha com Joelho ao Cotovelo|cr|om|pc|C|m|r
+Prancha com Abertura de Pés|cr|ab|pc|C|i|r
+Prancha Estrela|cr|ab,om|pc|C|a|t
+Prancha Lateral com Giro|cr|om|pc|C|m|r
+Prancha Lateral de Joelhos|cr|ab|pc|C|i|t
+Prancha de Joelhos|cr||pc|C|i|t
+Prancha RKC|cr|gl|pc|C|m|t
+Prancha com Alavanca Longa|cr|om|pc|C|a|t
+Prancha com Remo dos Pés|cr|om|pc|C|m|r
+Tesoura Vertical|cr||pc|C|m|r
+Batida de Pernas Deitado|cr||pc|C|i|t
+Abdominal com Pernas para o Alto|cr||pc|C|i|r
+Abdominal Reverso com Elevação|cr||pc|C|m|r
+Abdominal V Alternado|cr||pc|C|m|r
+Abdominal Borboleta|cr||pc|C|i|r
+Abdominal Cotovelo no Joelho|cr||pc|C|i|r
+Abdominal em Pé|cr||pc|C|i|r
+Sentar e Recolher|cr||bc|C|i|r
+Vácuo Abdominal|cr||pc|C|i|t
+Canoinha Grupada|cr||pc|C|i|t
+Arco e Canoa|cr|lo|pc|C|m|r
+Super-Homem Isométrico|lo|gl|pc|C|i|t
+Nadador no Chão|lo|om,co|pc|C|i|r
+Y T W no Chão|om|tr,co|pc|C|i|r
+Pendurado em Meia Volta|cr|co|fx|C|a|r
+Elevação de Perna Alternada na Barra|cr||fx|C|m|r
+Bicicleta na Barra|cr||fx|C|m|t
+L na Barra|cr|co|fx|C|a|t
+Agachamento Frontal do Cross|qu|gl,cr|ba|F|m|c
+Clean com Duplo Kettlebell|ct|gl,po|kb|F|a|c
+Swing com Duplo Kettlebell|gl|po,cr|kb|F|a|c
+Snatch com Pausa no Alto|ct|om,gl|kb|F|a|c
+Thruster com um Braço|ct|qu,om|kb|F|m|c
+Thruster com Medicine Ball|ct|qu,om|md|F|i|r
+Agachamento com Bola e Giro|qu|cr|md|F|i|r
+Agachamento com Peso no Alto e Halter|qu|om,cr|ha|F|a|c
+Terra e Remada com Kettlebell|po|co,gl|kb|F|m|c
+Agachar e Pressionar com Halteres|ct|qu,om|ha|F|i|c
+Rosca e Desenvolvimento|bi|om|ha|F|i|c
+Afundo com Rosca|qu|bi,gl|ha|F|i|c
+Afundo com Desenvolvimento|qu|om,gl|ha|F|m|c
+Agachamento com Elevação Frontal|qu|om|ha|F|i|c
+Remada e Tríceps Coice|co|tc|ha|F|i|c
+Complexo com Barra|ct|po,co,om,qu|ba|F|a|c
+Complexo com Kettlebell|ct|gl,om,qu|kb|F|m|c
+Bear Complex|ct|qu,om,gl|ba|F|a|c
+Hang Snatch com Halter|ct|gl,om|ha|F|m|c
+Clean e Jerk com Halteres|ct|om,qu|ha|F|m|c
+Muscle Clean|ct|tr,om|ba|F|a|c
+Muscle Snatch|ct|om,tr|ba|F|a|c
+Puxada de Clean (Clean Pull)|po|tr,gl,qu|ba|F|a|c
+Drop Snatch|ct|om,qu|ba|F|a|c
+Agachamento Overhead com Bastão|qu|om,cr|pc|F|i|r
+Thruster com Saco de Areia|ct|qu,om|sb|F|m|c
+Afundo com Saco no Ombro|qu|gl,cr|sb|F|m|c
+Terra com Saco de Areia|po|gl,lo|sb|F|i|c
+Saco de Areia por cima do Ombro|ct|gl,po,lo|sb|F|a|c
+Rotação com Saco de Areia|cr|om|sb|F|m|c
+Arrasto de Saco em Prancha|cr|om|sb|F|m|r
+Carregar Pedra (Atlas Stone)|ct|gl,lo,bi|at|F|a|c
+Levantar Tora (Log Press)|om|ct,tc|lg|F|a|c
+Caminhada Yoke|ct|tr,qu,cr|yk|F|a|c
+Segurar em Cruz (Crucifix Hold)|om|an|ha|F|m|t
+Caminhada do Fazendeiro com Barra Hexagonal|ct|an,tr|hx|F|m|c
+Caminhada com Anilhas na Pinça|an|tr|an|F|m|t
+Caminhada Cruzada com Peso|ct|cr,om|kb|F|m|c
+Caminhada Abraçando Halter|cr|bi,qu|ha|F|i|c
+Salto na Caixa a uma Perna|qu|gl,pa|cx|F|a|r
+Salto na Caixa Sentado|gl|qu,pa|cx|F|m|r
+Salto na Caixa com Peso|qu|gl|cx|F|a|c
+Subida na Caixa Explosiva|qu|gl,pa|cx|F|m|r
+Descida Lenta da Caixa|qu|gl|cx|F|m|r
+Saltos sobre Barreiras|qu|gl,pa|pc|F|a|r
+Salto a uma Perna no Lugar|pa|qu|pc|F|m|r
+Salto Lateral a uma Perna|gl|pa,qu|pc|F|a|r
+Salto com Joelho Alto (Power Skip)|gl|pa,qu|pc|F|m|r
+Passadas Saltadas (Bounding)|gl|po,pa|pc|F|a|r
+Agachamento Isométrico com Salto|qu|gl|pc|F|m|r
+Salto com Barra Hexagonal|qu|gl,pa|hx|F|a|c
+Polichinelo com Agachamento|qu|ab,om|pc|F|i|r
+Polichinelo Frontal|om|pe,pa|pc|F|i|r
+Meio Polichinelo sem Salto|ab|om|pc|F|i|r
+Burpee sem Salto|ct|pe,qu|pc|F|i|r
+Burpee com Barra Fixa|ct|co,pe|fx|F|a|r
+Burpee com Escalador|ct|cr,pe|pc|F|m|r
+Burpee Lateral|ct|qu,pe|pc|F|m|r
+Burpee com Remada|ct|co,pe|ha|F|a|c
+Escalador Cruzado|cr|om|pc|F|m|r
+Escalador Lento|cr|om|pc|F|i|r
+Escalador com Deslizante|cr|om|pc|F|m|r
+Caminhada do Urso para o Lado|ct|cr,om|pc|F|m|t
+Caminhada do Urso para Trás|ct|om,qu|pc|F|m|t
+Caminhada do Crocodilo|ct|pe,cr|pc|F|a|t
+Caminhada do Pato|qu|gl|pc|F|m|t
+Caminhada da Foca|pe|tc,cr|pc|F|m|t
+Salto do Sapo|gl|qu,pa|pc|F|m|r
+Rolamento e Levantar|cr|qu,gl|pc|F|m|r
+Giro do Escorpião em Pé|ct|om,cr|pc|F|a|r
+Corda Naval: Ondas para Fora|om|cr|cn|F|m|t
+Corda Naval com Polichinelo|ct|om,ab|cn|F|m|t
+Corda Naval com Afundo|ct|qu,om|cn|F|a|t
+Corda Naval Sentado|om|cr|cn|F|m|t
+Corda Naval em Prancha|cr|om|cn|F|a|t
+Slam Ball com Burpee|ct|cr,pe|sl|F|a|r
+Slam Ball Lateral|cr|om|sl|F|m|r
+Arremesso Ajoelhado|cr|pe,om|md|F|m|r
+Arremesso para o Alto|ct|gl,om|md|F|m|r
+Abdominal com Passe de Bola|cr||md|F|m|r
+Passe Lateral Ajoelhado|cr|om|md|F|m|r
+Empurrar Trenó Baixo|qu|gl,cr|tn|F|a|c
+Remada no Trenó|co|bi,po|tn|F|m|c
+Trenó com Corda|co|bi,cr|tn|F|m|c
+Arrastar Trenó de Lado|ab|ad,gl|tn|F|m|c
+Salto no Pneu|qu|gl,pa|pn|F|m|r
+Escada de Agilidade: Um Pé|pa|qu|pc|F|i|t
+Escada de Agilidade: Dentro e Fora|pa|ab,qu|pc|F|m|t
+Corrida em Zigue-Zague|qu|gl,pa|pc|F|m|t
+Teste em T|qu|ab,gl|pc|F|m|t
+Corrida Parada com Braços|ct|cr|pc|F|i|t
+Calcanhar no Glúteo|po|pa|pc|F|i|t
+Sombra de Boxe|ct|om,cr|pc|F|i|t
+Chute Frontal|gl|qu,cr|pc|F|i|r
+Sit-up na Corda|cr|co|cv|F|m|r
+Salto de Corda Alternado|pa|qu|cp|F|i|t
+Salto de Corda Cruzado|pa|om|cp|F|a|t
+Alongamento de Glúteo Sentado|gl||pc|B|i|t
+Alongamento de Glúteo Cruzado Sentado|gl|ab|pc|B|i|t
+Alongamento do Trato Iliotibial|ab||pc|B|i|t
+Alongamento de Posterior em Pé|po||pc|B|i|t
+Alongamento de Posterior Deitado com Faixa|po||el|B|i|t
+Alongamento de Quadríceps Deitado de Lado|qu||pc|B|i|t
+Alongamento de Quadríceps de Bruços|qu||el|B|i|t
+Alongamento de Adutores em Pé|ad||pc|B|i|t
+Alongamento de Adutores na Parede|ad||pc|B|i|t
+Pernas na Parede|po||pc|B|i|t
+Afundo com Braço no Alto|qu|cr,co|pc|B|i|t
+Lagarto (Lizard)|gl|ad,qu|pc|B|m|t
+Meia Espacate|po||pc|B|m|t
+Espacate Frontal|po|qu,ad|pc|B|a|t
+Espacate Lateral|ad|po|pc|B|a|t
+Panqueca Sentado|ad|po|pc|B|m|t
+Alongamento de Peitoral no Chão|pe|om|pc|B|i|t
+Alongamento de Peitoral no Batente|pe|om|pc|B|i|t
+Abrir o Peito com as Mãos Atrás|pe|om|pc|B|i|t
+Alongamento de Ombro com Toalha|om|tc|pc|B|i|t
+Alongamento de Ombro no Banco|om|co|bc|B|m|t
+Alongamento de Trapézio com Mão|tr||pc|B|i|t
+Alongamento da Escápula|tr||pc|B|i|t
+Círculos de Pescoço em Meia Lua|tr||pc|B|i|r
+Círculos de Ombro|tr|om|pc|B|i|r
+Círculos de Punho|an||pc|B|i|r
+Extensão de Punho em Quatro Apoios|an||pc|B|i|t
+Abrir e Fechar as Mãos|an||pc|B|i|r
+Círculos de Tornozelo|pa||pc|B|i|r
+Alongamento do Tibial|pa||pc|B|i|t
+Alongamento da Sola do Pé|pa||pc|B|i|t
+Rolar a Bolinha no Pé|pa||pc|B|i|t
+Descida do Calcanhar no Degrau|pa||pc|B|i|t
+Rotação de Tronco em Pé|cr|lo|pc|B|i|r
+Rotação Torácica em Quatro Apoios|co|cr|pc|B|i|r
+Rotação Torácica no Agachamento|co|qu|pc|B|m|r
+Inclinação de Pelve em Pé|lo|cr|pc|B|i|r
+Joelho ao Peito Alternado|lo|gl|pc|B|i|t
+Torção com Pernas Cruzadas|lo|gl|pc|B|i|t
+Limpador de Para-brisa Sentado|gl|ad|pc|B|i|r
+Rotação de Quadril em Pé (CAR)|gl|ab|pc|B|m|r
+Rotação de Ombro Controlada (CAR)|om||pc|B|m|r
+Agachamento com Apoio e Balanço|ad|pa,gl|pc|B|i|t
+Tornozelo Ajoelhado com Peso|pa||kb|B|m|t
+Bom Dia sem Carga|po|lo|pc|B|i|r
+Caminhada com Chute Reto|po|cr|pc|B|i|r
+Caminhada Abraçando o Joelho|gl|pa|pc|B|i|r
+Caminhada com Quadríceps|qu||pc|B|i|r
+Liberação de Adutores com Rolo|ad||rl|B|m|t
+Liberação da Lateral da Coxa com Rolo|ab||rl|B|m|t
+Liberação do Tibial com Rolo|pa||rl|B|m|t
+Liberação de Peitoral com Bolinha|pe||pc|B|i|t
+Liberação de Trapézio com Bolinha|tr||pc|B|i|t
+Guerreiro I|qu|om,gl|pc|B|i|t
+Guerreiro II|qu|ad,om|pc|B|i|t
+Guerreiro III|gl|po,cr|pc|B|m|t
+Triângulo|po|cr,ad|pc|B|i|t
+Árvore|gl|pa|pc|B|i|t
+Cadeira de Ioga|qu|gl,om|pc|B|i|t
+Saudação ao Sol|ct|om,po|pc|B|i|r
+Camelo|qu|pe,lo|pc|B|a|t
+Arco Deitado|qu|lo,pe|pc|B|m|t
+Arado|lo|po|pc|B|a|t
+Vela|cr|lo|pc|B|a|t
+Esfinge|lo|cr|pc|B|i|t
+Dobra à Frente em Pé|po|lo|pc|B|i|t
+Relaxamento Final|ct||pc|B|i|t
+Corrida em Subida|qu|gl,pa|pc|K|m|d
+Corrida Leve|qu|pa,po|pc|K|i|d
+Corrida Intercalada com Caminhada|qu|pa|pc|K|i|d
+Tiros de Corrida|qu|po,gl|pc|K|a|d
+Corrida de Ritmo|qu|pa,po|pc|K|m|d
+Corrida na Areia|pa|qu,gl|pc|K|m|d
+Caminhada com Mochila|qu|gl,tr|pc|K|m|d
+Trilha|qu|gl,pa|pc|K|m|d
+Caminhada Nórdica|qu|om,co|pc|K|i|d
+Bicicleta ao Ar Livre|qu|gl,po|bk|K|i|d
+Subida de Bicicleta|qu|gl,pa|bk|K|a|d
+Tabata na Bicicleta|qu|gl|bk|K|a|k
+Bicicleta com uma Perna|qu|po|bk|K|a|k
+Remo Longo|co|qu,po|rm|K|i|d
+Remo só com as Pernas|qu|gl|rm|K|i|d
+Elíptico de Costas|qu|gl,pa|ep|K|m|k
+Esteira de Costas|qu|pa|es|K|m|k
+Esteira 12-3-30|gl|pa,qu|es|K|m|k
+Esteira Desligada|qu|gl,po|es|K|a|k
+Escada de Dois em Dois|gl|qu|ec|K|m|k
+Tiros na Escada|qu|gl,pa|ec|K|a|k
+Corda em Ritmo Leve|pa|om|cp|K|i|t
+Corda com Joelho Alto|qu|pa|cp|K|m|t
+Corda a uma Perna|pa||cp|K|a|t
+Natação Livre|co|om,ct|pc|K|m|d
+Corrida na Água|qu|ct|pc|K|i|t
+Dança Livre|ct|qu,pa|pc|K|i|t
+Step Básico|qu|pa,gl|st|K|i|t
+Patinação|gl|qu,ab|pc|K|m|d
+Chute Lateral Frente e Atrás|gl|ab,cr|pc|P|m|r
+Chute Lateral Sobe e Desce|ab|gl|pc|P|i|r
+Batidas de Calcanhar (Heel Beats)|gl|po|pc|P|i|r
+Cisne Mergulho (Swan Dive)|lo|gl,co|pc|P|a|r
+Balanço com Pés nas Mãos (Rocking)|qu|lo|pc|P|a|r
+Equilíbrio Controlado (Control Balance)|cr|po,lo|pc|P|a|r
+Caranguejo de Pilates (Crab)|cr|lo|pc|P|a|r
+Teaser com uma Perna|cr||pc|P|m|r
+Teaser com Joelhos Dobrados|cr||pc|P|i|r
+Meio Enrolar (Half Roll Back)|cr|lo|pc|P|i|r
+Alongamento com uma Perna Reta|cr|po|pc|P|m|r
+Prancha com Joelhos no Ar|cr|qu,om|pc|P|i|t
+Prancha com Pés Alternados|cr|gl|pc|P|m|r
+Elevação de Braços Deitado|om|cr|pc|P|i|r
+Círculos de Braço Deitado|om|cr|pc|P|i|r
+Escápulas Deitado|tr|om|pc|P|i|r
+Tração de Calcanhar Deitado|cr|gl|pc|P|i|r
+Extensão de Costas Curta|lo|gl|pc|P|i|r
+Extensão de Costas com Braços em T|lo|co,om|pc|P|m|r
+Ponte com uma Perna Esticada|gl|po,cr|pc|P|m|r
+Ponte Vértebra a Vértebra|gl|lo,po|pc|P|i|r
+Passé Lateral|ab|gl|pc|P|m|r
+Elevação Interna de Coxa|ad||pc|P|i|r
+Agachamento em Pé de Pilates|qu|gl,ad|pc|P|i|r
+Equilíbrio na Ponta dos Pés|pa|cr|pc|P|i|r
+Descer a Parede em Agachamento|qu|gl|pc|P|i|r
+Alongar e Abrir com Anel|pe|om|aq|P|i|r
+Anel nos Tornozelos|ad|cr|aq|P|m|r
+Teaser com Anel|cr|ad|aq|P|a|r
+Enrolar com Anel|cr||aq|P|i|r
+Ponte com Pés na Bola e Enrolar|gl|po,cr|bs|P|m|r
+Prancha com Pernas na Bola|cr|om|bs|P|m|t
+Abdominal Lateral na Bola|cr||bs|P|m|r
+Cisne na Bola|lo|gl|bs|P|i|r
+Sentar e Quicar na Bola|cr|qu|bs|P|i|t
+Marcha na Bola|cr|qu|bs|P|i|r
+Remada com Elástico em Pé|co|bi|el|P|i|r
+Abraço com Elástico (Hug)|pe|om|el|P|i|r
+Rotação de Ombro com Elástico|om||el|P|i|r
+Chute com Elástico Deitado|po|qu,cr|el|P|i|r
+Círculos de Perna com Elástico|gl|ad,po|el|P|i|r
+Abdominal no Rolo|cr||rl|P|m|r
+Prancha com Rolo|cr|om|rl|P|a|r
+Marcha no Rolo|cr||rl|P|m|r
+Cem no Reformer com Alças|cr|co|rf|P|m|t
+Coordenação no Reformer|cr|tc|rf|P|m|r
+Remo Alto no Reformer|co|bi,cr|rf|P|m|r
+Prancha Longa para Baixo|pe|tc,cr|rf|P|m|r
+Alongamento Longo de Costas|tc|om,cr|rf|P|a|r
+Serpente no Reformer|cr|om,ab|rf|P|a|r
+Corrida no Reformer|pa|qu|rf|P|i|r
+Agachamento em Pé no Reformer|qu|gl,ad|rf|P|m|r
+Abraço no Reformer|pe|om|rf|P|i|r
+Tríceps Ajoelhado no Reformer|tc|cr|rf|P|m|r
+Alongamento de Posterior no Reformer|po||rf|P|i|t
+Macaco no Cadillac|po|cr,lo|cd|P|m|r
+Torre no Cadillac|po|gl,lo|cd|P|m|r
+Gato no Cadillac|lo|cr,om|cd|P|m|r
+Pernas em Bicicleta nas Molas|po|qu,cr|cd|P|m|r
+Tríceps na Cadeira|tc|om|wc|P|m|r
+Afundo na Cadeira|qu|gl|wc|P|m|r
+Panturrilha na Cadeira|pa||wc|P|i|r
 `;
 
   const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

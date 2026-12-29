@@ -18,13 +18,13 @@ const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const BASE = window.POTE_EX || { lista: [], REGS: {} }, EX = {};
 BASE.lista.forEach(x => { EX[x.id] = x; });
 /* a base escreve Cada Palavra Com Maiúscula; o app mostra só a primeira, menos nomes próprios e siglas */
-const NOME_PROPRIO = /^\(?(Arnold|Scott|Zottman|Zercher|Pendlay|Meadows|Svend|Copenhague|Bayesian|Smith|Landmine|Bosu|Graviton|Pilates|T-Bar|Kroc|Helms|Tate|Kaz|Lu|Reformer|Cadillac)\b/;
-const frase = n => n.split(" ").map((w, i) => i === 0 || NOME_PROPRIO.test(w) || /^\(?[A-Z0-9][A-Z0-9-]+\)?[,:]?$/.test(w) || /^\(?[TYLZ]\)?$/.test(w) ? w : w.toLowerCase()).join(" ");
+const NOME_PROPRIO = /^\(?(Arnold|Scott|Zottman|Zercher|Pendlay|Meadows|Svend|Copenhague|Bayesian|Smith|Landmine|Bosu|Graviton|Pilates|T-Bar|Kroc|Helms|Tate|Kaz|Lu|Reformer|Cadillac|Bradford|Jefferson|Yates|Pallof|Tabata)\b/;
+const frase = n => n.split(" ").map((w, i) => i === 0 || NOME_PROPRIO.test(w) || /^\(?[A-Z0-9][A-Z0-9-]+\)?[,:]?$/.test(w) || /^\(?[TYLZVIW]\)?$/.test(w) ? w : w.toLowerCase()).join(" ");
 const exName = id => frase(exNomeBase(id));
 const exNomeBase = id => {
   const e = EX[id]; if (!e) return id;
   const eq = e.equipNome || "", n = norm(e.nome);
-  if (!eq || e.equip === "pc" || eq.split("/").some(p => n.includes(norm(p))) || (e.equip === "mq" && /maquina|graviton|leg press|cadeira|mesa|voador|banco romano|capitao/.test(n))) return e.nome;
+  if (!eq || e.equip === "pc" || eq.split("/").some(p => n.includes(norm(p).replace("halteres", "halter"))) || (e.equip === "mq" && /maquina|graviton|leg press|cadeira|mesa|voador|banco romano|capitao/.test(n))) return e.nome;
   return e.nome.endsWith(")") ? `${e.nome.slice(0, -1)}, ${eq.toLowerCase()})` : `${e.nome} (${eq})`;
 };
 
@@ -197,11 +197,19 @@ const FICHAS = {
 };
 /* exercícios que dá para incluir em cada atividade: os da base (exercicios.js) do tipo certo */
 const TIPOS_DE = { academia: ["M", "C"], funcional: ["F"], pilates: ["P"], calistenia: ["C"] };
+/* mobilidade e cardio entram em qualquer treino, só quando a pessoa escolhe: o app não troca um exercício de força por eles */
+const TIPOS_EXTRA = { B: "Mobilidade", K: "Cardio" };
+/* o app só recomenda o que é da atividade (ou do mesmo tipo do exercício trocado) e não é perigoso */
+const podeRecomendar = (k, b, x) => !!b && !b.perigo && (TIPOS_DE[k].includes(b.tipo) || b.tipo === x?.tipo);
+/* triângulo vermelho dos exercícios perigosos: na lista vai só o sinal; no treino, com o motivo */
+const perigoDe = id => EX[FICHA_BASE[id] || id]?.perigo || "";
+const seloPerigo = id => perigoDe(id) ? `<span class="perigo" role="img" aria-label="Exercício perigoso">${I.perigo}</span>` : "";
+const avisoPerigo = id => perigoDe(id) ? `<p class="avperigo">${I.perigo}<span><b>Exercício perigoso.</b> ${perigoDe(id)}</span></p>` : "";
 /* como cada exercício é anotado: carga (kg e reps), só repetições ou tempo */
 const regDe = x => x.reg || (x.tempo ? "tempo" : x.so ? "reps" : "carga");
 const daBase = id => { const e = EX[id]; if (!e) return null;
   const reg = e.registro === "carga" || e.registro === "assist" ? "carga" : ["tempo", "cardio", "dist"].includes(e.registro) ? "tempo" : "reps";
-  return { id, nome: exName(id), desc: e.tipo === "M" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: 2.5, ant: null, hist: [], grupo: `${e.grupoNome} · ${e.equipNome}`,
+  return { id, nome: exName(id), desc: e.tipo === "M" ? 90 : e.tipo === "B" ? 30 : 60, n: e.tipo === "K" ? 1 : e.tipo === "B" ? 2 : 3, ...(e.tipo === "K" ? { min: true } : {}), so: reg !== "carga", tempo: reg === "tempo", reg, passo: 2.5, ant: null, hist: [], grupo: `${e.grupoNome} · ${e.equipNome}`,
     passos: e.passos.some(p => p.includes("Pare se")) ? e.passos : [...e.passos, "Pare se sentir dor."] }; };
 const exPor = (k, id) => FICHAS[k].exs.find(q => q.id === id) || daBase(id) || exProprio(k, id);
 /* os exercícios da ficha padrão são os mesmos da base: a base guarda o nome comprido, usado como sinônimo na busca */
@@ -215,14 +223,19 @@ const exProprios = k => ((S.exProp || {})[k] || []);
 const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); const reg = p?.reg === "carga" || p?.reg === "tempo" ? p.reg : "reps";
   return p && { id, nome: p.nome, desc: reg === "carga" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: reg === "carga" ? 2.5 : 1, ant: null, hist: [], grupo: "Criado por você",
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
+/* a base não muda com o app aberto: a lista de cada atividade é montada uma vez. Primeiro os da atividade, depois mobilidade e cardio; os perigosos ficam no fim */
+const LISTA_BASE = {};
+const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo, e => e.tipo === "B" && !e.perigo, e => e.tipo === "K", e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || e.tipo === "B")]
+  .flatMap(f => BASE.lista.filter(e => f(e) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)))
+  .map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, tipo: e.tipo, sin: `${e.outros || ""}${TIPOS_EXTRA[e.tipo] ? ` ${e.tipoNome}` : ""}` }));
 const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })
-  .concat(BASE.lista.filter(e => TIPOS_DE[k].includes(e.tipo) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)).map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, sin: e.outros || "" })))
+  .concat(daListaBase(k))
   .concat(exProprios(k).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
 const copia = v => JSON.parse(JSON.stringify(v));
 const segDe = t => { const m = String(t).match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : parseInt(t, 10) || 0; };
 /* rotina de um exercício: descanso, nota, reps ou faixa de repetições e as séries planejadas */
 const serPadrao = x => Array.from({ length: x.n }, (_, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)];
-  return regDe(x) === "tempo" ? { t: "00:40" } : { kg: !x.so && a ? kgf(a[0]) : "", r: a ? String(a[1]) : "10", r2: "" }; });
+  return regDe(x) === "tempo" ? { t: x.min ? "10:00" : "00:40" } : { kg: !x.so && a ? kgf(a[0]) : "", r: a ? String(a[1]) : "10", r2: "" }; });
 const itPadrao = x => ({ id: x.id, desc: x.desc, nota: "", faixa: false, ser: serPadrao(x) });
 /* itens salvos no formato antigo ({id, n}) viram rotina */
 const itNorm = (k, it) => { if (it.ser) return it; const x = exPor(k, it.id); return x ? { ...itPadrao(x), ser: serPadrao({ ...x, n: it.n || x.n }) } : it; };
@@ -235,12 +248,14 @@ const etCat = pk => ETAPAS[pk].l.concat(ETAPAS[pk].mais, ((S.etProp || {})[pk] |
 const itInfo = (pk, it) => FICHAS[pk] ? exPor(pk, it.id) || { nome: it.id, so: true } : { nome: it.nome, reg: it.reg };
 const itNormK = (pk, it) => FICHAS[pk] ? itNorm(pk, it) : etNorm(it);
 const exsDaLista = (k, l) => l.map(it => { it = itNorm(k, it); const x = exPor(k, it.id); return x && { ...x, n: it.ser.length, desc: it.desc ?? x.desc, plano: it }; }).filter(Boolean);
-const minEx = l => { const m = l.reduce((a, x) => a + x.n * (30 + (x.desc || 60)), 0) / 60; return m < 15 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; };
+/* cardio dentro do treino: conta o tempo planejado, não 30 s por série */
+const segSeries = x => x.min && x.plano ? x.plano.ser.reduce((a, q) => a + (segDe(q.t) || 0), 0) : x.n * 30;
+const minEx = l => { const m = l.reduce((a, x) => a + segSeries(x) + x.n * (x.desc || 60), 0) / 60; return m < 15 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; };
 const fichaK = () => S.wk && S.wk.k || (FICHAS[S.sub.treino] ? S.sub.treino : "academia");
 const XS = () => exsDaLista(fichaK(), S.wk?.lista || trDoDia(fichaK(), HOJE_D)?.l || persPadrao(fichaK()));
 const nSer = () => XS().reduce((a, e) => a + e.n, 0);
 /* tempo mínimo: 30 s por série + descansos entre séries, com margem de 70% */
-const tMinL = l => Math.round(l.reduce((a, e) => a + e.n * 30 + (e.n - 1) * e.desc, 0) * .7);
+const tMinL = l => Math.round(l.reduce((a, e) => a + segSeries(e) + (e.n - 1) * e.desc, 0) * .7);
 const AULA_MIN = 1800;
 /* piso de academia, calistenia, pilates e funcional: um treino curto demais não conta como treino cheio, por menor que seja a ficha */
 const PISO_FICHA = 900;

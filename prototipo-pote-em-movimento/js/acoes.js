@@ -5,7 +5,7 @@ function registrar(e, i, certo) {
   const x = XS()[e], s = S.wk.ser[e][i], [k, r] = numerosDaSerie(x, s);
   const vazio = v => String(v ?? "").trim() === "";
   const kErr = isNaN(k) ? (vazio(s.kg) ? "Digite o peso em kg. Na dúvida, comece leve." : "A carga precisa ser um número, como 22,5.") : k >= 1000 ? "A carga está acima do que o app aceita." : "";
-  const rErr = !Number.isSafeInteger(r) || r < 1 ? (vazio(s.reps) ? (x.tempo ? "Preencha o tempo em segundos." : "Preencha as repetições.") : x.tempo ? "Preencha o tempo em segundos inteiros." : "Preencha as repetições com um número inteiro.")
+  const rErr = !Number.isSafeInteger(r) || r < 1 ? (vazio(s.reps) ? (x.tempo ? `Preencha o tempo em ${x.min ? "minutos" : "segundos"}.` : "Preencha as repetições.") : x.tempo ? `Preencha o tempo em ${x.min ? "minutos inteiros" : "segundos inteiros"}.` : "Preencha as repetições com um número inteiro.")
     : !x.tempo && !repeticoesValidas(r) ? "As repetições estão acima do que o app aceita." : "";
   S.wk.er = [kErr, rErr].filter(Boolean).join(" ");
   if (S.wk.er) { S.wk.erAt = [e, i]; S.wk.erK = [kErr && "kg", rErr && "reps"].filter(Boolean); desenhar(); const c = $(`#${kErr ? "k" : "r"}${e}-${i}`); if (c) c.focus(); return; }
@@ -330,15 +330,15 @@ const AC = {
   serRpe(d) { const q = S.wk.ser[+d.e]?.[+d.i]; if (!q) return; if (d.v) q.rpe = +d.v; else delete q.rpe; desenhar(); AC.serTipo(d); dizer(d.v ? `Série ${+d.i + 1}: RPE ${d.v}` : "Esforço apagado"); },
   cronoAbre(d) {
     const e = +d.e, x = XS()[e], i = prox(e); if (i < 0) return toast(`${x.nome}: todas as séries feitas`);
-    const meta = num(S.wk.ser[e][i].reps) || 0; T.crono = { e, i, t0: 0, meta, vib: false };
-    abrir(`${x.nome} · série ${i + 1}`, `<p class="crono" id="crn" aria-live="off">0:00</p><p class="s p2" style="text-align:center">${meta ? `Meta: ${meta} s` : "Sem meta de tempo"}</p>
+    const meta = (num(S.wk.ser[e][i].reps) || 0) * (x.min ? 60 : 1); T.crono = { e, i, t0: 0, meta, vib: false };
+    abrir(`${x.nome} · série ${i + 1}`, `<p class="crono" id="crn" aria-live="off">0:00</p><p class="s p2" style="text-align:center">${meta ? `Meta: ${x.min ? `${meta / 60} min` : `${meta} s`}` : "Sem meta de tempo"}</p>
       <button class="btn mt" id="crb" data-a="cronoIr">Iniciar</button>${FECHAR}`);
   },
   cronoIr() {
     const c = T.crono; if (!c || !S.wk) return;
     if (!c.t0) { c.t0 = Date.now(); const b = $("#crb"); if (b) b.textContent = "Parar e anotar"; dizer("Cronômetro iniciado"); return; }
     const seg = Math.max(1, Math.round((Date.now() - c.t0) / 1000)); T.crono = null;
-    S.wk.ser[c.e][c.i].reps = String(seg); fechaE(); registrar(c.e, c.i);
+    S.wk.ser[c.e][c.i].reps = String(XS()[c.e]?.min ? Math.max(1, Math.round(seg / 60)) : seg); fechaE(); registrar(c.e, c.i);
   },
   anilhas(d) {
     const e = +d.e, x = XS()[e], ss = S.wk.ser[e], q = ss[Math.max(0, prox(e))] || ss[ss.length - 1];
@@ -384,7 +384,7 @@ const AC = {
   hist(d) { const x = XS()[d.e]; T.histE = +d.e; T.tabN = d.n || 20; abrir(`Evolução: ${x.nome}`, `${histDe(x).length ? histHtml(x) : `<p class="mt">${antDe(x) ? "Na sessão anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : "Sem registro anterior. Comece com uma carga que você controle bem."}</p>`}${FECHAR}`); },
   demo(d) {
     const x = XS()[d.e], tem = CORPO[x.id]; A = { on: false, t0: 0, p: 0, raf: 0 };
-    abrir(x.nome, `${tem ? `<svg class="palco" viewBox="0 0 320 204" role="img" aria-label="Desenho do movimento. A descrição está nos passos abaixo."></svg><div class="ctl"><button data-a="tocar" data-v="${x.id}">Reproduzir</button><button data-a="pos" data-v="${x.id}" data-k="0">Em cima</button><button data-a="pos" data-v="${x.id}" data-k="1">Embaixo</button></div>` : '<p class="s p2 mt">A animação deste exercício ainda não foi feita.</p>'}<ol class="pas">${x.passos.map(p => `<li>${p}</li>`).join("")}</ol>${FECHAR}`);
+    abrir(x.nome, `${tem ? `<svg class="palco" viewBox="0 0 320 204" role="img" aria-label="Desenho do movimento. A descrição está nos passos abaixo."></svg><div class="ctl"><button data-a="tocar" data-v="${x.id}">Reproduzir</button><button data-a="pos" data-v="${x.id}" data-k="0">Em cima</button><button data-a="pos" data-v="${x.id}" data-k="1">Embaixo</button></div>` : '<p class="s p2 mt">A animação deste exercício ainda não foi feita.</p>'}${avisoPerigo(x.id)}<ol class="pas">${x.passos.map(p => `<li>${p}</li>`).join("")}</ol>${FECHAR}`);
     if (tem) quadro(x.id);
   },
   tocar(d) { A.on ? parar() : tocar(d.v); },
@@ -1121,11 +1121,12 @@ const AC = {
   pFaixa(d) { const it = persLista()[+d.i]; it.faixa = !it.faixa; if (it.faixa) it.ser.forEach(q => { if (!q.r2) q.r2 = String((parseInt(q.r, 10) || 10) + 5); }); desenhar(); },
   pSerAdd(d) { const it = persLista()[+d.x]; it.ser.push({ ...it.ser[it.ser.length - 1] }); desenhar(); dizer(`Série ${it.ser.length} adicionada`); },
   pSerDel(d) { const it = persLista()[+d.x]; if (it.ser.length > 1) it.ser.splice(+d.i, 1); desenhar(); },
-  pAddAbre(d) { if (S.tela !== "pers") return; T.padd = { troca: d.i !== undefined ? +d.i : null }; T.pq = ""; T.pm = null; desenhar(true); },
+  pAddAbre(d) { T.pTipo = ""; if (S.tela !== "pers") return; T.padd = { troca: d.i !== undefined ? +d.i : null }; T.pq = ""; T.pm = null; desenhar(true); },
   pAddFecha() { T.padd = null; desenhar(true); },
   ongInfo(d) { const o = ONGS[d.v]; if (!o) return; abrir(o.nome, `<p class="s p2 mt">${o.causa} · ONG de exemplo</p><p class="mt"><b>O que faz:</b> ${o.faz}</p>
     <p class="mt"><b>Como presta contas:</b> todo mês, a ONG publica quanto recebeu do Pote e no que usou, com fotos e notas. No app, o certificado mensal mostra o valor que os seus treinos separaram.</p>${FECHAR}`); },
-  pMinha() { T.pMinha = !T.pMinha; const l = $("#plist"); if (l) l.innerHTML = pLista(); else desenhar(); },
+  pTipo(d) { T.pTipo = T.pTipo === d.v ? "" : d.v; if (T.pTipo) T.pMinha = false; const l = $("#plist"); if (l) { l.innerHTML = pLista(); $(`[data-a=pTipo][data-v="${d.v}"]`, l)?.focus({ preventScroll: true }); } else desenhar(); },
+  pMinha() { T.pMinha = !T.pMinha; if (T.pMinha) T.pTipo = ""; const l = $("#plist"); if (l) l.innerHTML = pLista(); else desenhar(); },
   pCriar() {
     if (S.tela !== "pers") return;
     const nome = String(T.pq || "").trim().slice(0, 60), pk = S.persK; if (!nome) return;

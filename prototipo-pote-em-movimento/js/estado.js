@@ -394,7 +394,7 @@ const abertoDeOutroDia = () => !calFixo() && (S.wk ? !!S.wk.dia && S.wk.dia < di
 const feitas = () => S.wk ? XS().reduce((n, x, e) => n + S.wk.ser[e].filter(s => serieFeita(x, s)).length, 0) : 0;
 /* série nova começa com o que foi feito na mesma série da última vez; uma série a mais repete a última */
 const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)], p = x.plano && x.plano.ser[i];
-  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}), ...(p && p.tp === "d" && !x.so ? { dr: novasQuedas() } : {}) }; };
+  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(x.min ? Math.max(1, Math.round(segDe(p.t) / 60)) : segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}), ...(p && p.tp === "d" && !x.so ? { dr: novasQuedas() } : {}) }; };
 /* drop set: a série guarda a carga inicial e as quedas (kg e reps de cada uma) */
 const novasQuedas = () => [{ kg: "", reps: "" }, { kg: "", reps: "" }];
 const quedaSug = (q, n) => { const k = num(q.kg); return k > 0 ? kgf(Math.max(2.5, Math.round(k * Math.max(.2, 1 - .2 * (n + 1)) / 2.5) * 2.5)) : ""; };
