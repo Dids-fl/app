@@ -3,16 +3,16 @@
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), playwright = require("playwright");
 const ts = fs.readFileSync(path.join(__dirname, "../app-expo/src/pagina/pagina.ts"), "utf8"), PAGINA = JSON.parse(ts.slice(ts.indexOf('= "') + 2, ts.lastIndexOf(";")));
 const ORIGEM = "https://pote.teste/";
-const embutida = (aba, letra) => PAGINA.replace("<head>", () => `<head><meta name="pote-nativo" content="${JSON.stringify({ abas: true, aba, ativa: false, galeria: true, roletas: true, sistema: "android", letra, loja: true, dev: false }).replace(/"/g, "&quot;")}">`);
+const embutida = (aba, letra, escuro) => PAGINA.replace("<head>", () => `<head><meta name="pote-nativo" content="${JSON.stringify({ abas: true, aba, ativa: false, galeria: true, roletas: true, sistema: "android", letra, escuro, loja: true, dev: false }).replace(/"/g, "&quot;")}">`);
 const CONTA = `Object.assign(S, zero(), { ob: true, nome: "Ana", ong: "patas", testeAte: Date.now() + 6e8, vistoTeste: true }); S.q = null;`;
 
-async function aparelho(navegador, w, h, letra) {
+async function aparelho(navegador, w, h, letra, escuro = false) {
   const erros = [], contexto = await navegador.newContext({ viewport: { width: w, height: h }, screen: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   await contexto.addInitScript(() => { window.msgs = []; window.ReactNativeWebView = { postMessage: t => window.msgs.push(JSON.parse(t)) }; });
   const abre = async aba => {
     const p = await contexto.newPage(); p.setDefaultTimeout(8000);
     p.on("pageerror", e => erros.push(String(e))); p.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) erros.push(m.text()); });
-    await p.route("**/*", r => r.request().url() === ORIGEM ? r.fulfill({ contentType: "text/html; charset=utf-8", body: embutida(aba, letra) }) : r.abort());
+    await p.route("**/*", r => r.request().url() === ORIGEM ? r.fulfill({ contentType: "text/html; charset=utf-8", body: embutida(aba, letra, escuro) }) : r.abort());
     await p.goto(ORIGEM); return p;
   };
   return { abre, erros, fecha: () => contexto.close() };
@@ -60,8 +60,10 @@ const CASOS = {
     await a.evaluate(`poteAba("inicio", true); ${CONTA} salvar(); AC.irImpacto()`);
     assert.equal(await a.evaluate(() => msgs.findLast(m => m.tipo === "aba").t), "perfil"); await a.evaluate(() => poteAba("inicio", false));
     await b.evaluate(() => poteAba("perfil", true)); assert.equal(await b.evaluate(() => S.tela + "/" + T.ps), "perfil/impacto"); assert.match(await b.textContent("#tela h1"), /Impacto/);
-    // voltar ao Perfil pela barra não repete o pedido
-    await b.evaluate(() => { AC.psVolta(); poteAba("perfil", false); poteAba("perfil", true); }); assert.equal(await b.evaluate(() => T.ps), null);
+    // a seta volta para onde a pessoa estava, e abrir o Perfil pela barra não repete o pedido
+    assert.equal(await b.getAttribute("[data-a=psVolta]", "aria-label"), "Voltar ao Início");
+    await b.evaluate(() => AC.psVolta()); assert.equal(await b.evaluate(() => msgs.findLast(m => m.tipo === "aba").t), "inicio");
+    await b.evaluate(() => { poteAba("perfil", false); poteAba("perfil", true); }); assert.equal(await b.evaluate(() => T.ps), null);
     return d;
   },
   "o peso da série fica à vista com o teclado": async nav => {
@@ -83,6 +85,40 @@ const CASOS = {
     if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/busca.png` });
     assert.ok(v[0] >= 0 && v[2] + 40 < v[3], `o resultado não aparece acima do teclado: ${v}`);
     return d;
+  },
+  "tema do celular desde o primeiro desenho": async nav => {
+    // a página acha que está no claro, mas o celular está no escuro
+    const d = await aparelho(nav, 412, 915, 1, true), p = await d.abre("inicio");
+    assert.deepEqual([...new Set(await p.evaluate(() => { poteAba("inicio", true); return msgs.filter(m => m.tipo === "tema").map(m => m.escuro); }))], [true]);
+    const tema = f => p.evaluate(f + '; [document.documentElement.dataset.tema, msgs.findLast(m => m.tipo === "tema").escuro]');
+    assert.deepEqual(await tema(CONTA + "poteTema(false)"), ["claro", false]);
+    assert.deepEqual(await tema('S.tema = "claro"; poteTema(true)'), ["claro", false]);
+    return d;
+  },
+  "a janela dos dias mostra o que vai salvar": async nav => {
+    const d = await aparelho(nav, 384, 832, 1), p = await d.abre("treino");
+    await p.evaluate(`poteAba("treino", true); ${CONTA} S.disp = [0, 2, 4]; S.metasAtuais = { ...S.metasAtuais, g: 3 }; S.semana = [["academia"], [], ["academia"], [], ["academia"], [], []]; S.treinos = []; S.tela = "explorar"; S.expK = "academia"; desenhar(true)`);
+    await p.evaluate(() => { const r = expOps("academia")[0]; AC.expAdd({ v: r.id }); });
+    const marcados = () => p.evaluate(() => [...document.querySelectorAll('dialog [data-a=tdTog][aria-pressed=true]')].map(b => +b.dataset.v)), salvos = () => p.evaluate(() => trDias(trsDe("academia")[0]));
+    assert.deepEqual(await marcados(), [0, 2, 4]); if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/dias.png` });
+    await p.evaluate(() => { AC.tdTog({ v: 0 }); AC.tdSalva(); }); assert.deepEqual(await salvos(), [2, 4]);
+    return d;
+  },
+  "passos, selo, botões e peso em telas estreitas": async nav => {
+    const D = []; await Promise.all([[280, 653, 1], [320, 568, 1], [320, 693, 2], [360, 780, 1.3], [412, 915, 2]].map(async ([w, h, letra]) => {
+      const d = await aparelho(nav, w, h, letra), n = `em ${w} com letra ${letra}`, foto = async (p, t) => { if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/${t}-${w}-${letra}.png` }); }; D.push(d);
+      const p = await d.abre("inicio"); await p.evaluate(`poteAba("inicio", true); ${CONTA} S.contaExemplo = false; S.tela = "inicio"; desenhar(true)`); await foto(p, "ini");
+      assert.deepEqual(await p.evaluate(`(() => { const L = [...document.querySelectorAll(".trilha li")].map(li => { const g = document.createRange(); g.selectNodeContents(li.querySelector("b")); return g.getBoundingClientRect(); });
+        return L.length === 3 ? L.flatMap((a, i) => L.slice(i + 1).filter(b => a.right + 7 > b.left && a.bottom > b.top + 1).map(b => Math.round(b.left - a.right)).concat(a.right > innerWidth - 8 ? ["fora"] : [])) : ["sem os 3 passos"]; })()`), [], `${n}: passos grudados`);
+      const q = await d.abre("treino"); await q.evaluate(`poteAba("treino", true); ${CONTA} S.treinos = []; S.tela = "explorar"; S.expK = "academia"; desenhar(true); AC.expAdd({ v: expOps("academia")[0].id }); dlg.close(); S.tela = "explorar"; desenhar(true)`); await foto(q, "selo");
+      assert.ok(await q.evaluate(() => { const m = document.querySelector(".mrc.salvo").getBoundingClientRect(), c = document.querySelector(".mrc.salvo").closest(".ts").getBoundingClientRect(); return m.right <= c.right - 5 && m.left >= c.left; }), `${n}: selo fora do cartão`);
+      const r = await d.abre("perfil"); await r.evaluate(`poteAba("perfil", true); ${CONTA} S.tela = "perfil"; T.ps = "calorias"; desenhar(true)`); await foto(r, "pref");
+      assert.ok(await r.evaluate(() => { const [a, b] = [...document.querySelectorAll(".acbot .btn")].map(x => x.getBoundingClientRect()); return b.top - a.bottom >= 7; }), `${n}: botões colados`);
+      await r.evaluate(() => AC.calMetaAbrir()); await foto(r, "meta");
+      const s = await d.abre("inicio"); await s.evaluate(() => { poteAba("inicio", true); S.ob = false; S.q = novoQ("ob"); delete S.q.abre; for (let i = 0; i < 12; i++) { S.q.i = i; desenhar(true); if (document.querySelector(".rola")) break; } S.q.peso = "110"; desenhar(true); document.documentElement.classList.remove("rolas-nativas"); document.querySelector("#qpeso").scrollIntoView({ block: "center" }); }); await foto(s, "peso");
+      assert.deepEqual(await s.evaluate(() => { const o = [...document.querySelectorAll("#qpeso .ri")].find(x => x.textContent.trim() === "110"), g = document.createRange(); g.selectNodeContents(o); const t = g.getBoundingClientRect(), b = document.querySelector("#qpeso").getBoundingClientRect(); return [t.left >= b.left, t.right <= b.right, o.scrollWidth <= o.clientWidth]; }), [true, true, true], `${n}: 110 kg não cabe`);
+    }));
+    const [d, ...resto] = D; for (const x of resto) { assert.deepEqual(x.erros, []); await x.fecha(); } return d;
   },
 };
 (async () => {
