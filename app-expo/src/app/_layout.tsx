@@ -7,13 +7,17 @@ import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 import { ABAS, BarraCtx, DEMO_INICIAL } from "../components/pote";
 
 export default function Layout() {
-  const [barra, setBarra] = useState(true);
+  /* a barra só aparece quando a página pede: quem ainda não fez o cadastro não a vê na abertura */
+  const [barra, setBarra] = useState(false);
+  /* o tema escolhido no Perfil, que pode ser diferente do celular */
+  const [temaEscuro, setTemaEscuro] = useState<boolean | null>(null);
   const [demo, setDemo] = useState(DEMO_INICIAL);
-  const ctx = useMemo(() => ({ barra, setBarra, demo, setDemo }), [barra, demo]);
-  const escuro = useColorScheme() === "dark";
+  const ctx = useMemo(() => ({ barra, setBarra, demo, setDemo, temaEscuro, setTemaEscuro }), [barra, demo, temaEscuro]);
+  const sistemaEscuro = useColorScheme() === "dark";
+  const escuro = temaEscuro ?? sistemaEscuro;
   /* no Android, o nome da aba cresce com a letra do celular e era cortado ("Progres…"): cresce só até "Progresso" caber na coluna */
   const { width, fontScale } = useWindowDimensions();
-  const nome = Platform.OS === "android" ? { fontSize: Math.min(12 * fontScale, (width / ABAS.length - 8) / 5) / fontScale } : undefined;
+  const letra = { fontSize: Math.min(12 * fontScale, (width / ABAS.length - 8) / 5) / fontScale };
   // Tocar no lembrete abre o Início, onde está o treino do dia.
   useEffect(() => {
     const toque = Notifications.addNotificationResponseReceivedListener(() => router.navigate("/"));
@@ -22,10 +26,17 @@ export default function Layout() {
   // Mesmas cores da aba selecionada no protótipo (--foco/--acao e --suave).
   const corAba = escuro ? "#A3E635" : "#3F6212";
   const fundoAba = escuro ? "#2A2A2C" : "#ECECF1";
+  /* no Android, a barra seguia só o tema do celular: as cores vão escritas. No iPhone, o sistema já a adapta ao que está atrás */
+  const cores = Platform.OS === "android" ? {
+    backgroundColor: escuro ? "#1E1E1E" : "#FFFFFF",
+    iconColor: { default: escuro ? "#D1D1D6" : "#48484A", selected: corAba },
+    labelStyle: { default: { ...letra, color: escuro ? "#D1D1D6" : "#48484A" }, selected: { ...letra, color: corAba } },
+    rippleColor: fundoAba,
+  } : {};
   return (
     <BarraCtx.Provider value={ctx}>
       <StatusBar style="auto" />
-      <NativeTabs hidden={!barra} minimizeBehavior="never" tintColor={corAba} indicatorColor={fundoAba} labelStyle={nome}>
+      <NativeTabs hidden={!barra} minimizeBehavior="never" tintColor={corAba} indicatorColor={fundoAba} {...cores}>
         {ABAS.map(a => (
           <NativeTabs.Trigger key={a.rota} name={a.rota}>
             <NativeTabs.Trigger.Icon sf={{ default: a.sf, selected: a.sfSel }} md={a.md} />

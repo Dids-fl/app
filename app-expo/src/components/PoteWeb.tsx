@@ -19,13 +19,14 @@ import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, sistema, letra, loja, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, sistema, letra, escuro, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
      tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), arquivo (a cópia dos dados, em JSON; texto vazio apaga a que ficou), tema (claro ou escuro, para a barra de status), veu (há uma janela aberta: o app escurece a faixa do relógio), gravar (abre ou fecha a câmera do treino, por cima da página) e sair;
    - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo), window.poteArquivo(deu certo) e window.poteGravacao(estado);
    - window.poteLetra(escala) quando a pessoa muda o tamanho da letra nos ajustes do celular;
+   - window.poteTema(escuro) quando o celular muda de claro para escuro, ou o contrário;
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 /* sem o módulo da Apple, importar a roleta derrubaria o app: só carregamos quando ele existe */
@@ -39,10 +40,10 @@ const Gravador = Gravacao?.default;
 
 const js = (v: unknown) => JSON.stringify(v);
 const ANDROID = Platform.OS === "android";
-const nativo = (aba: Aba, letra: number) => ({ abas: true, aba, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: TEM_WIDGET, tatil: TEM_TATIL, roletas: TEM_ROLETAS, gravar: TEM_GRAVACAO, sistema: Platform.OS, letra, loja: !DEV, dev: DEV });
+const nativo = (aba: Aba, letra: number, escuro: boolean) => ({ abas: true, aba, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: TEM_WIDGET, tatil: TEM_TATIL, roletas: TEM_ROLETAS, gravar: TEM_GRAVACAO, sistema: Platform.OS, letra, escuro, loja: !DEV, dev: DEV });
 /* No Android, o código que o app põe antes da página pode chegar atrasado: a página se achava num navegador e mostrava a própria barra
    embaixo da barra do celular. Na página embutida, o recado vai escrito dentro dela, e js/carga.js o lê antes de tudo */
-const comNativo = (aba: Aba, letra: number) => PAGINA.replace("<head>", () => `<head><meta name="pote-nativo" content="${js(nativo(aba, letra)).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`);
+const comNativo = (aba: Aba, letra: number, escuro: boolean) => PAGINA.replace("<head>", () => `<head><meta name="pote-nativo" content="${js(nativo(aba, letra, escuro)).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`);
 const rotaDe = (t: string) => { const a = ABAS.find(x => x.t === t); return a ? (a.rota === "index" ? "/" : `/${a.rota}`) : null; };
 
 async function dataURL(uri: string, largura: number, qualidade: number) {
@@ -104,13 +105,14 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     const t = setTimeout(() => setMontada(true), 2500 + 1200 * ABAS.findIndex(a => a.t === aba));
     return () => clearTimeout(t);
   }, [aba]);
-  const { barra, setBarra, demo, setDemo } = useBarra();
+  const { barra, setBarra, demo, setDemo, setTemaEscuro: setTemaDoApp } = useBarra();
   const insets = useSafeAreaInsets();
   const sistemaEscuro = useColorScheme() === "dark";
   const { fontScale } = useWindowDimensions();
+  const [escuroInicial] = useState(sistemaEscuro);
   const [letraInicial] = useState(fontScale); // trocar a fonte da página a recarregaria: as mudanças de letra vão por poteLetra
   const embutida = EMBUTIDA && !demo;
-  const fonte = useMemo(() => embutida ? { html: ANDROID ? comNativo(aba, letraInicial) : PAGINA, baseUrl: POTE_URL } : { uri: urlDo(demo) }, [embutida, demo, aba, letraInicial]);
+  const fonte = useMemo(() => embutida ? { html: ANDROID ? comNativo(aba, letraInicial, escuroInicial) : PAGINA, baseUrl: POTE_URL } : { uri: urlDo(demo) }, [embutida, demo, aba, letraInicial, escuroInicial]);
   /* no Android, a página desenha até as bordas e não sabe do relógio nem do teclado: o app separa os dois espaços */
   const [alto, setAlto] = useState(0);
   const [teclado, setTeclado] = useState<number | null>(null); // onde o teclado começa
@@ -131,6 +133,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const folga = Platform.OS === "ios" && barra ? insets.bottom + 56 : 0;
   const injeta = useCallback((c: string) => web.current?.injectJavaScript(`try{${c}}catch(e){};true;`), []);
   useEffect(() => { injeta(`window.poteLetra && window.poteLetra(${fontScale});`); }, [fontScale, injeta]);
+  useEffect(() => { injeta(`window.poteTema && window.poteTema(${sistemaEscuro});`); }, [sistemaEscuro, injeta]);
   const sincronizaAba = useCallback(() => {
     if (!carregada.current) return;
     injeta(`window.poteAba && window.poteAba(${js(aba)}, ${focada.current});`);
@@ -189,7 +192,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = ${js(nativo(aba, fontScale))};
+    window.poteNativo = ${js(nativo(aba, fontScale, sistemaEscuro))};
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -205,7 +208,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
     else if (m.tipo === "demo" && DEV) setDemo(m.modo || "");
-    else if (m.tipo === "tema") setTemaEscuro(!!m.escuro);
+    else if (m.tipo === "tema") { setTemaEscuro(!!m.escuro); if (focada.current) setTemaDoApp(!!m.escuro); }
     else if (m.tipo === "veu") setVeu(!!m.vis);
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
@@ -269,14 +272,14 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         style={{ flex: 1, backgroundColor: fundo }}
         injectedJavaScriptBeforeContentLoaded={ANDROID && embutida ? undefined : antes}
         onLoadStart={() => { carregada.current = false; setRoletas([]); }}
-        onLoad={() => { carregada.current = true; injeta(`window.poteLetra && window.poteLetra(${fontScale});`); sincronizaAba(); }}
+        onLoad={() => { carregada.current = true; injeta(`window.poteLetra && window.poteLetra(${fontScale}); window.poteTema && window.poteTema(${sistemaEscuro});`); sincronizaAba(); }}
         onMessage={aoMensagem}
         onContentProcessDidTerminate={paginaCaiu}
         onRenderProcessGone={paginaCaiu}
-        onError={() => setErro(true)}
-        onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) setErro(true); }}
+        onError={() => { setErro(true); setBarra(true); }}
+        onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) { setErro(true); setBarra(true); } }}
         startInLoadingState
-        renderLoading={(): React.ReactElement => <View style={[st.centro, { backgroundColor: fundo }]}><ActivityIndicator /></View>}
+        renderLoading={(): React.ReactElement => <View style={[st.centro, st.carregando, { backgroundColor: fundo }]}><ActivityIndicator /></View>}
         textZoom={100} // a página cuida da letra: no Android, o aumento do sistema entraria duas vezes
         javaScriptEnabled
         domStorageEnabled
@@ -318,6 +321,7 @@ const st = StyleSheet.create({
   pagina: { flex: 1 },
   veu: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: "rgba(0,0,0,0.6)" }, // o mesmo escuro da página atrás das janelas
   roletas: { ...StyleSheet.absoluteFill, overflow: "hidden" },
+  carregando: { ...StyleSheet.absoluteFill }, // por cima da página: lado a lado, cada uma ficava com metade da tela
   centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
   txt: { fontSize: 17, textAlign: "center" },
   btn: { backgroundColor: "#111", borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 },

@@ -30,6 +30,6 @@ export const ABAS = [
 export type Aba = (typeof ABAS)[number]["t"];
 
 /* a página pede para esconder a barra (questionário, sessão de treino) e para trocar de aba */
-export type Barra = { barra: boolean; setBarra: (vis: boolean) => void; demo: string; setDemo: (modo: string) => void };
-export const BarraCtx = createContext<Barra>({ barra: true, setBarra: () => {}, demo: "", setDemo: () => {} });
+export type Barra = { barra: boolean; setBarra: (vis: boolean) => void; demo: string; setDemo: (modo: string) => void; temaEscuro: boolean | null; setTemaEscuro: (escuro: boolean) => void };
+export const BarraCtx = createContext<Barra>({ barra: false, setBarra: () => {}, demo: "", setDemo: () => {}, temaEscuro: null, setTemaEscuro: () => {} });
 export const useBarra = () => useContext(BarraCtx);
