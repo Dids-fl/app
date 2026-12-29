@@ -7,10 +7,10 @@ const RISCO_IDS = { joelho: ["boxjump", "burpee", "passadapc", "pularcorda", "th
 const RISCO_G = { joelho: ["qu"], ombro: ["om", "pe"], lombar: ["lo"] };
 /* movimentos que dobram o joelho com carga, qualquer que seja o grupo principal */
 /* movimentos que levam o braço acima da cabeça ou empurram com o peso do corpo */
-const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine|muscle|lever|argolas|no alto|cluster|jerk|high pull|clean and press|subir na corda|chest-to-bar|planche|manna|coreano|parada de cabeca|bandeira|log press|arado|^vela$|cisne mergulho/;
-const RISCO_JOELHO = /agach|afundo|avanco|passada|leg press|salto|jump|bulgar|pistol|step|subida|lunge|squat|hack|sissy|thruster|corrida|^corda |subid|trilha|pato|bounding|hop|tiros|patinac|guerreiro|dragao|camarao|cossaco|zigue|polichinelo com|joelho alto|cadeira de ioga|yoke/;
+const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine|muscle|lever|argolas|no alto|cluster|jerk|high pull|clean and press|subir na corda|chest-to-bar|planche|manna|coreano|parada de cabeca|bandeira|log press|arado|^vela$|cisne mergulho|antebracos na parede|tripe de cabeca|corvo|pike|kayak|caiaque|volei|tennis|natacao/;
+const RISCO_JOELHO = /agach|afundo|avanco|passada|leg press|salto|jump|bulgar|pistol|step|subida|lunge|squat|hack|sissy|thruster|corrida|^corda |subid|trilha|pato|bounding|hop|tiros|patinac|guerreiro|dragao|camarao|cossaco|zigue|polichinelo com|joelho alto|cadeira de ioga|yoke|^queda|futebol|basquete|^volei|tennis|escada|funk|muay|^heroi$|carioca/;
 /* movimentos que carregam a lombar mesmo quando ela não aparece entre os músculos */
-const RISCO_LOMBAR = /levantamento terra|terra romeno|terra e remada|terra com saco|bom dia|swing|\bclean\b|snatch|saco de areia|pedra|yoke|camelo|cisne mergulho|rocking|jefferson/;
+const RISCO_LOMBAR = /stiff|terra com |levantamento terra|terra romeno|terra e remada|terra com saco|bom dia|swing|\bclean\b|snatch|saco de areia|pedra|yoke|camelo|cisne mergulho|rocking|jefferson/;
 function riscosDe(pk, it) {
   if (!FICHAS[pk] || !S.saude?.lim?.length) return [];
   const id = it.id, b = EX[FICHA_BASE[id] || id]; if (!b) return [];
@@ -22,10 +22,12 @@ function riscosDe(pk, it) {
 /* troca sugerida: um exercício da mesma atividade e do mesmo grupo muscular que não usa a região */
 function altSegura(pk, itens, i) {
   const x = EX[FICHA_BASE[itens[i].id] || itens[i].id], usados = new Set(itens.map(it => exCanon(it.id)));
-  const nota = e => { const b = EX[FICHA_BASE[e.id] || e.id]; if (!b || !x) return 0; return b.grupo === x.grupo ? 2 : (x.secundarios || []).includes(b.grupo) || (b.secundarios || []).includes(x.grupo) ? 1 : 0; };
-  const c = exsDaAtiv(pk).filter(e => !usados.has(e.id) && podeRecomendar(pk, EX[FICHA_BASE[e.id] || e.id], x) && EX[FICHA_BASE[e.id] || e.id] && !riscosDe(pk, { id: e.id }).length && !/muscle|kipping|burpee|sprawl|salto|jump|explos|arqueiro/.test(norm(e.nome)));
-  /* só sugere troca do mesmo grupo muscular; sem uma, o item fica só desmarcado */
-  return c.find(e => nota(e) === 2)?.id || null;
+  if (!x) return null;
+  /* só sugere troca do mesmo grupo muscular; sem uma, o item fica só desmarcado. O grupo vem primeiro na conta: a base tem milhares de itens */
+  return exsDaAtiv(pk).find(e => {
+    const b = EX[FICHA_BASE[e.id] || e.id];
+    return b && b.grupo === x.grupo && !usados.has(e.id) && podeRecomendar(pk, b, x) && !riscosDe(pk, { id: e.id }).length && !/muscle|kipping|burpee|sprawl|salto|jump|explos|arqueiro/.test(norm(e.nome));
+  })?.id || null;
 }
 const revItens = t => t.l.map((it, i) => T.revTroca?.[i] ? { ...it, id: T.revTroca[i] } : it);
 function revisaoAbre() {

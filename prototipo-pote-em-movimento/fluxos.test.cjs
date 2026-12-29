@@ -1641,6 +1641,7 @@ test("Qual é? · descrição em palavras traz os 5 mais prováveis, de exercíc
   assert.equal(top("levantando os braços pro lado com halter", "ex")[0], "Elevação Lateral");
   assert.equal(top("deitado de barriga pra baixo dobrando a perna na máquina", "ex")[0], "Mesa Flexora");
   assert.equal(top("sentado esticando as pernas", "ex")[0], "Cadeira Extensora");
+  assert.match(top("agachamento com mochila", "ex")[0], /Mochila$/);
   assert.match(top("sentado, empurra uma plataforma com as pernas", "eq")[0], /^Leg press/);
   assert.equal(top("cadeira que estica a perna", "eq")[0], "Cadeira extensora");
   assert.ok(top("deitado no banco empurrando a barra pra cima", "ex").length <= 5);
@@ -3734,7 +3735,7 @@ test("O catálogo de exercícios (docs) está em dia com a base", () => {
 
 test("Base · exercício perigoso leva o triângulo e o motivo, e o app nunca recomenda", () => {
   const a = novo(), R = (c, ...x) => a.rodar(c, ...x);
-  assert.ok(R("BASE.lista.filter(e => e.perigo).length") >= 80); assert.ok(R("BASE.lista.length") >= 1300);
+  assert.ok(R("BASE.lista.filter(e => e.perigo).length") >= 80); assert.ok(R("BASE.lista.length") >= 2000);
   assert.ok(R("BASE.lista.some(e => e.nome === 'Supino Guilhotina' && e.perigo) && BASE.lista.some(e => e.nome === 'Desenvolvimento Bradford' && e.perigo)"), "os dois voltaram para a base, com aviso");
   assert.equal(R("BASE.lista.filter(e => e.perigo && !/^[A-ZÁÉÍÓÚ].{8,70}\\.$/.test(e.perigo)).length"), 0, "motivo curto, em uma frase");
   /* treinos prontos, treino base e o feito com as máquinas (todas cadastradas) */

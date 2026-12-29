@@ -10,7 +10,7 @@
   const P = s => `a photo of ${s} in a gym`;
   /* m: [[códigos de equipamento da base, regex do nome (opcional)], ...] */
   const C = [
-    ["leg45", "Leg press 45°", P("a 45 degree leg press machine with a sled and weight plates"), ["leg press 45", "leg press", "leg 45", "legpress"], ["Quadríceps", "Glúteos"], [["mq", /^Leg Press (45|Unilateral|com Pés)|Panturrilha no Leg/]]],
+    ["leg45", "Leg press 45°", P("a 45 degree leg press machine with a sled and weight plates"), ["leg press 45", "leg press", "leg 45", "legpress"], ["Quadríceps", "Glúteos"], [["mq", /^Leg Press (45|Unilateral|com )|Panturrilha no Leg/]]],
     ["leghor", "Leg press horizontal", P("a horizontal seated leg press machine"), ["leg press horizontal", "leg horizontal", "seated leg press"], ["Quadríceps", "Glúteos"], [["mq", /Leg Press Horizontal/]]],
     ["legvert", "Leg press vertical", P("a vertical leg press machine"), ["leg press vertical", "vertical leg press"], ["Quadríceps"], [["mq", /Leg Press Vertical/]]],
     ["hack", "Hack (agachamento)", P("a hack squat machine with shoulder pads"), ["hack", "hack squat", "agachamento hack"], ["Quadríceps", "Glúteos"], [["mq", /Hack/]]],
@@ -31,7 +31,7 @@
     ["supincmaq", "Supino inclinado máquina", P("an incline chest press machine"), ["supino inclinado", "incline chest press", "incline press"], ["Peito", "Ombros"], [["mq", /Supino Inclinado Máquina/]]],
     ["desenvmaq", "Desenvolvimento máquina", P("a seated shoulder press machine"), ["desenvolvimento", "shoulder press", "ombro maquina"], ["Ombros", "Tríceps"], [["mq", /Desenvolvimento Máquina|Elevação Lateral Máquina/]]],
     ["remadamaq", "Remada sentada máquina", P("a seated row machine with a chest pad"), ["remada sentada", "remada maquina", "seated row", "remada cavalinho"], ["Costas", "Bíceps"], [["mq", /^Remada (Máquina|Baixa Máquina|Cavalinho Máquina)/]]],
-    ["remadaart", "Remada articulada", P("a plate loaded iso lateral row machine"), ["remada articulada", "iso lateral row", "hammer row"], ["Costas"], [["mq", /Remada Articulada/]]],
+    ["remadaart", "Remada articulada", P("a plate loaded iso lateral row machine"), ["remada articulada", "iso lateral row", "hammer row"], ["Costas"], [["mq", /Remada Articulada|^Remada Alta na Máquina Articulada/]]],
     ["pulldown", "Puxada alta / pulldown", P("a lat pulldown machine with a long bar and a seat with knee pads"), ["puxada", "puxada alta", "pulldown", "lat pulldown", "puxador"], ["Costas", "Bíceps"], [["mq", /Pulldown|Pullover na Máquina/], ["cb", /^Puxada|Pulldown/]]],
     ["puxadaart", "Puxada articulada", P("a plate loaded iso lateral pulldown machine"), ["puxada articulada", "iso lateral pulldown"], ["Costas"], [["mq", /Puxada Articulada/]]],
     ["graviton", "Graviton (barra assistida)", P("an assisted pull-up and dip machine"), ["graviton", "barra assistida", "assistido", "assisted pull up", "assisted dip"], ["Costas", "Peito", "Tríceps"], [["mq", /Graviton/]]],
@@ -74,13 +74,13 @@
     ["colchonete", "Colchonete / área livre", P("exercise mats on a gym floor"), ["colchonete", "tapete", "mat", "solo"], ["Corpo todo"], [["pc", /Alongamento|Prancha|Abdominal|Ponte|Postura|Pilates|Gato|Cobra|Dead Bug|Inseto|Perdigueiro|O Cem|Enrolar/]]],
     /* novos (pote-ml/saida/novos_equipamentos.md: classes unificadas dos datasets de treino da cabeça CLIP) */
     ["roscamaq", "Rosca bíceps máquina", P("a seated biceps curl machine with an arm pad and handles"), ["rosca maquina", "biceps maquina", "arm curl", "biceps curl"], ["Bíceps"], [["mq", /Rosca Scott Máquina|Rosca Máquina/]]],
-    ["tricepsmaq", "Tríceps máquina", P("a seated triceps extension machine with an arm pad"), ["triceps maquina", "triceps extension", "arm extension"], ["Tríceps"], [["mq", /Tríceps Máquina/]]],
+    ["tricepsmaq", "Tríceps máquina", P("a seated triceps extension machine with an arm pad"), ["triceps maquina", "triceps extension", "arm extension"], ["Tríceps"], [["mq", /Tríceps Máquina|^Tríceps Francês na Máquina/]]],
     ["abdadut", "Adutora/abdutora combinada", P("a seated hip adduction and abduction machine with leg pads"), ["adutora", "abdutora", "adductor", "abductor", "inner thigh", "outer thigh"], ["Adutores", "Abdutores", "Glúteos"], [["mq", /Adutora|Abdutora/]]],
     ["rotacaotronco", "Rotação de tronco (máquina)", P("a rotary torso machine with a seat and chest pads for twisting"), ["rotacao de tronco", "rotary torso", "torso rotation"], ["Oblíquos", "Abdômen"], []],
     ["elevlatmaq", "Elevação lateral máquina", P("a seated lateral raise machine with pads for the arms"), ["elevacao lateral", "lateral raise", "deltoid"], ["Ombros"], [["mq", /Elevação Lateral Máquina/]]],
     ["mergulhomaq", "Mergulho sentado máquina", P("a seated dip machine with two handles at the sides"), ["mergulho", "seated dip", "triceps press", "dip machine"], ["Tríceps", "Peito"], [["mq", /Mergulho na Máquina/]]],
     ["lombarmaq", "Extensão lombar máquina", P("a seated back extension machine with a pad behind the upper back"), ["lombar", "extensao lombar", "back extension", "lower back"], ["Lombar", "Glúteos"], [["mq", /Extensão Lombar Máquina/]]],
-    ["ghd", "GHD (glute ham developer)", P("a glute ham developer bench with a round hip pad and ankle rollers"), ["ghd", "glute ham", "nordic"], ["Posterior de coxa", "Glúteos", "Lombar"], [["pc", /Flexão Nórdica/], ["mq", /^Hiperextensão Lombar|^GHD|^Glute Ham|^Hiperextensão a uma Perna/]]],
+    ["ghd", "GHD (glute ham developer)", P("a glute ham developer bench with a round hip pad and ankle rollers"), ["ghd", "glute ham", "nordic"], ["Posterior de coxa", "Glúteos", "Lombar"], [["pc", /Flexão Nórdica/], ["mq", /^Hiperextensão Lombar|^GHD|^Glute Ham|^Hiperextensão (a uma Perna|com Giro|com Pausa)/]]],
     ["functional", "Functional trainer (polia dupla)", P("a functional trainer with two adjustable pulley columns"), ["functional trainer", "polia dupla", "dual pulley", "cable"], ["Peito", "Costas", "Ombros", "Braços"], [["cb"]]],
     ["multiestacao", "Estação multifuncional", P("a multi station cable gym with several weight stacks"), ["estacao", "multiestacao", "multi station", "jungle"], ["Corpo todo"], [["cb"]]],
     ["bancoreg", "Banco regulável", P("an adjustable weight bench with an inclined backrest"), ["banco regulavel", "adjustable bench", "fid"], ["Peito", "Ombros", "Tríceps"], [["ba", /Supino Reto|Supino Pegada Fechada|Tríceps Testa|JM Press|Inclinad/], ["ha", /Supino Reto|Crucifixo Reto|Pullover|Tríceps Testa|Tríceps Francês|Supino Pegada Neutra|Supino Unilateral|Inclinad/], ["bc"]]],
