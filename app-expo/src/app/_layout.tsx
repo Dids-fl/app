@@ -36,7 +36,7 @@ export default function Layout() {
   return (
     <BarraCtx.Provider value={ctx}>
       <StatusBar style="auto" />
-      <NativeTabs hidden={!barra} minimizeBehavior="never" tintColor={corAba} indicatorColor={fundoAba} {...cores}>
+      <NativeTabs hidden={!barra} minimizeBehavior="never" labelVisibilityMode="labeled" tintColor={corAba} indicatorColor={fundoAba} {...cores}>
         {ABAS.map(a => (
           <NativeTabs.Trigger key={a.rota} name={a.rota}>
             <NativeTabs.Trigger.Icon sf={{ default: a.sf, selected: a.sfSel }} md={a.md} />
