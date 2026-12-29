@@ -79,7 +79,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 | `equipamentos.js` | Catálogo de aparelhos de academia, com nome, músculos e exercícios de cada um. |
 | `equipamentos-emb.js` | Vetores de texto do catálogo, pré-calculados para o reconhecimento. |
 | `exercicios.js` | Base de exercícios em português. |
-| `exercicios-textos.js` | Como fazer cada um dos 2.033 exercícios (posição, movimento e cuidado), os outros nomes que a busca aceita e a lista dos perigosos, com o motivo. |
+| `exercicios-textos.js` | Como fazer cada um dos 2.456 exercícios (posição, movimento e cuidado), os outros nomes que a busca aceita e a lista dos perigosos, com o motivo. |
 | `catalogo.mjs` | Gera `docs/catalogo-de-exercicios.csv` a partir da base. Rode depois de mudar os exercícios. |
 | `modelos/` | Classificador EfficientNet-Lite0 (ONNX, fp16) treinado com fotos de aparelhos e a lista de classes. |
 | `icone/` | Ícone do app em vários tamanhos. |

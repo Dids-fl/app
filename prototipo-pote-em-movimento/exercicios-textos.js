@@ -2040,6 +2040,429 @@ remo-lateral-na-cadeira-de-pilates-cadeira-wunda-chair|Sente de lado, com uma m�
 flexora-na-cadeira-de-pilates-cadeira-wunda-chair|Deite de costas com os calcanhares no pedal.|Empurre o pedal para baixo e volte devagar.|O quadril fica no chão.
 prancha-no-bosu-de-pilates-bosu|Antebraços no lado macio do bosu.|Segure com o corpo reto.|O quadril não cai.
 ponte-com-pes-no-bosu-bosu|Deite com os pés no lado macio do bosu.|Suba o quadril aos poucos e desça.|Os joelhos ficam alinhados.
+supino-com-correntes-barra|Prenda uma corrente de cada lado da barra, com parte dela no chão.|Desça a barra até o peito e empurre: a carga aumenta na subida.|Use travas e peça ajuda a alguém.
+supino-inclinado-pegada-supinada-barra|Deite no banco inclinado e segure a barra com as palmas viradas para você.|Desça até a parte baixa do peito e empurre para cima.|Feche bem os polegares em volta da barra.
+supino-declinado-pegada-fechada-barra|Prenda os pés no banco declinado e segure a barra na largura dos ombros.|Desça até a parte baixa do peito, com os cotovelos perto do corpo, e empurre.|Peça ajuda para tirar e guardar a barra.
+supino-declinado-pegada-neutra-halteres|Prenda os pés no banco declinado e segure os halteres com as palmas de frente uma para a outra.|Desça ao lado do peito e empurre até quase esticar.|Suba do banco devagar para não ficar tonto.
+crucifixo-declinado-na-polia-polia-cabo|Ponha o banco declinado entre as duas polias baixas e segure uma alça em cada mão.|Abra os braços com o cotovelo pouco dobrado e feche em cima do peito.|Desça só até a linha dos ombros.
+crucifixo-inclinado-com-giro-halteres|Deite no banco inclinado com um halter em cada mão.|Abra os braços e, ao fechar, gire as mãos até os dedinhos se aproximarem.|Use carga leve e gire sem pressa.
+abraco-na-polia-com-uma-mao-polia-cabo|Fique de lado para a polia na altura do peito e segure com a mão mais próxima.|Leve o braço em volta do corpo, passando da linha do meio, e volte.|O tronco fica parado.
+pullover-declinado-com-barra-barra|Deite no banco declinado e segure a barra acima do peito.|Leve a barra para trás da cabeça com os cotovelos pouco dobrados e volte.|Vá só até onde o ombro não puxa.
+pullover-com-supino-barra-ez|Deite no banco com a barra apoiada no peito.|Passe a barra perto do rosto para trás da cabeça, volte ao peito e empurre para cima.|Use carga leve até decorar o caminho.
+puxada-no-banco-inclinado-polia-cabo|Ponha o banco inclinado de frente para a polia alta e deite de peito apoiado.|Puxe a barra até a altura do queixo e volte devagar.|O peito não sai do banco.
+remada-shotgun-polia-cabo|Fique em pé de frente para a polia baixa, com um pé atrás, e segure com uma mão.|Puxe até o quadril girando a palma para cima e volte.|O giro sai do braço, não da lombar.
+remada-caiaque-na-polia-polia-cabo|Segure a barra da polia alta com as mãos afastadas.|Puxe uma ponta para baixo ao lado do quadril e depois a outra, como quem rema.|Mantenha a barriga firme e o quadril parado.
+remada-com-rotacao-externa-halteres|Incline o tronco com as costas retas e um halter leve em cada mão.|Puxe com os cotovelos abertos e gire as mãos para cima. Volte pelo mesmo caminho.|Faça as duas partes separadas.
+remada-na-polia-no-banco-inclinado-polia-cabo|Deite de peito no banco inclinado, de frente para a polia baixa.|Puxe as alças até as costelas e volte devagar.|O pescoço segue a linha das costas.
+remada-na-polia-agachado-polia-cabo|Segure a corda da polia baixa e desça em meio agachamento.|Fique nessa posição e puxe a corda até a barriga.|Os joelhos seguem a direção dos pés.
+retracao-de-escapulas-na-polia-polia-cabo|Sente na remada baixa com os braços esticados.|Junte as escápulas sem dobrar os cotovelos e solte devagar.|Só as costas se mexem.
+descida-de-escapulas-na-polia-polia-cabo|Segure a barra da puxada alta com os braços esticados.|Baixe os ombros para longe das orelhas e deixe subir devagar.|Os cotovelos não dobram.
+retracao-de-escapulas-com-elastico-elastico-miniband|Prenda o elástico à frente e segure uma ponta em cada mão, com os braços esticados.|Junte as escápulas, segure 2 segundos e solte.|Não levante os ombros.
+encolhimento-de-arranco-barra|Segure a barra com as mãos bem afastadas, na altura do quadril.|Estique as pernas e suba os ombros com força. Volte devagar.|Os braços ficam esticados.
+encolhimento-de-clean-barra|Segure a barra na largura dos ombros, com os joelhos pouco dobrados.|Estique as pernas e suba os ombros com força. Volte devagar.|Os braços ficam esticados.
+elevacao-em-diagonal-scaption-halteres|Fique em pé com os halteres ao lado do corpo e os polegares para cima.|Suba os braços em diagonal, entre a frente e o lado, até a altura dos ombros.|Pare se sentir pinçar o ombro.
+elevacao-powell-halteres|Deite de lado no banco inclinado, com o halter na mão de cima.|Suba o braço quase esticado até apontar para o teto e desça devagar.|Use um halter bem leve.
+elevacao-lateral-na-polia-com-corpo-inclinado-polia-cabo|Segure na torre com uma mão e incline o corpo para fora. A outra mão segura a alça baixa.|Suba o braço até a altura do ombro e volte devagar.|Segure firme na torre.
+elevacao-frontal-ate-o-alto-halteres|Fique em pé com os halteres à frente das coxas.|Suba os braços esticados até acima da cabeça e desça devagar.|Não jogue a lombar para trás.
+desenvolvimento-de-brucos-no-banco-halteres|Deite de peito no banco inclinado, com halteres leves ao lado dos ombros.|Estique os braços na linha do corpo e volte.|A cabeça segue a linha das costas.
+desenvolvimento-inclinando-o-corpo-bent-press-kettlebell|Segure o kettlebell no ombro, com os pés afastados.|Incline o corpo para o outro lado até o braço esticar embaixo do peso. Depois levante.|Aprenda com um professor e com pouca carga.
+volta-ao-mundo-com-halteres-halteres|Deite no banco reto com os halteres ao lado do quadril e as palmas para cima.|Leve os braços em arco pelo lado até atrás da cabeça e volte.|Use pouca carga.
+soco-para-o-teto-deitado-halteres|Deite de costas com os halteres acima do peito e os braços esticados.|Empurre os halteres um pouco mais para cima, só com as escápulas, e volte.|Os cotovelos não dobram.
+abertura-com-elastico-e-giro-elastico-miniband|Segure o elástico com as palmas para cima e os cotovelos colados no corpo.|Abra as mãos para fora girando os braços e volte devagar.|Os ombros ficam baixos.
+rosca-com-apoio-de-bracos-barra-ez|Ponha o apoio de braços (arm blaster) na barriga e encoste os cotovelos nele.|Suba a barra sem tirar os cotovelos do apoio e desça devagar.|O tronco não balança.
+rosca-com-impulso-halteres|Fique em pé com halteres um pouco mais pesados que o normal.|Use um leve impulso para subir e desça bem devagar.|O impulso é pequeno e vem das pernas.
+rosca-deitado-no-banco-reto-halteres|Deite de costas em um banco alto, com os braços pendurados ao lado.|Suba os halteres sem mexer os cotovelos e desça até quase esticar.|Desça devagar, o bíceps estica bastante.
+rosca-direta-com-kettlebell-kettlebell|Segure o kettlebell pela alça com as duas mãos.|Suba até o peito com os cotovelos ao lado do corpo e desça devagar.|Os punhos ficam retos.
+rosca-inclinada-aberta-halteres|Sente no banco inclinado com os braços virados para fora.|Suba os halteres para o lado dos ombros e desça devagar.|Os cotovelos ficam para trás.
+rosca-scott-na-bola-bola-suica|Ajoelhe atrás da bola suíça e apoie os braços nela.|Suba os halteres até perto do ombro e desça sem esticar tudo.|Encoste a bola na parede se ela rolar.
+rosca-em-um-pe-halteres|Fique em um pé só, com um halter em cada mão.|Faça a rosca sem perder o equilíbrio. Troque o pé na metade.|Fique perto de um apoio.
+rosca-com-agachamento-sustentado-polia-cabo|Desça em agachamento de frente para a polia baixa, com os cotovelos nas coxas.|Suba a barra até perto do rosto e volte.|As costas ficam retas.
+triceps-testa-na-bola-bola-suica|Deite com as costas na bola e o quadril alto, com halteres acima do peito.|Dobre só os cotovelos até os halteres chegarem ao lado da cabeça e estique.|Comece com halteres leves.
+triceps-testa-atras-da-cabeca-barra-ez|Deite no banco com a barra acima da testa e os braços levemente para trás.|Dobre os cotovelos até a barra passar atrás da cabeça e estique.|Os cotovelos apontam para o teto.
+triceps-pulley-no-banco-inclinado-polia-cabo|Deite de costas no banco inclinado, de costas para a polia alta.|Empurre a barra em direção às coxas até esticar os braços e volte.|Os cotovelos ficam parados.
+triceps-concentrado-na-polia-polia-cabo|Ajoelhe em um joelho de lado para a polia e apoie o cotovelo na coxa.|Estique o braço para baixo e volte devagar.|Só o antebraço se mexe.
+triceps-pulley-arrastado-polia-cabo|Segure a barra da polia alta encostada na barriga.|Empurre para baixo com a barra raspando no corpo e os cotovelos indo para trás.|O tronco fica parado.
+triceps-pulley-isometrico-polia-cabo|Empurre a barra da polia alta até a metade do caminho.|Segure parado, com os cotovelos ao lado do corpo.|Continue respirando.
+triceps-coice-alternado-halteres|Incline o tronco com os cotovelos dobrados ao lado do corpo.|Estique um braço para trás, volte e faça com o outro.|Os cotovelos ficam altos.
+triceps-com-toalha-em-dupla-deslizante-toalha|Sente e segure uma toalha atrás da cabeça. Seu parceiro segura a outra ponta.|Estique os braços para cima enquanto a pessoa puxa de leve para baixo.|Combinem a força antes de começar.
+supino-supinado-para-triceps-barra|Deite no banco e segure a barra com as palmas viradas para você, na largura dos ombros.|Desça até a parte baixa do peito e empurre.|Use travas e pouca carga.
+torcao-da-barra-flexivel-barra-flexivel|Segure a barra flexível em pé com a mão do braço dolorido e torça com a outra.|Estique os dois braços à frente e destorça bem devagar com a primeira mão.|Dor forte é sinal de parar.
+flexao-do-punho-com-barra-flexivel-barra-flexivel|Segure a barra flexível com as duas mãos à frente do corpo.|Dobre os punhos para baixo, torcendo a barra, e volte devagar.|Os cotovelos ficam parados.
+rosca-punho-pegada-neutra-halteres|Apoie o antebraço no banco com o polegar para cima e a mão para fora.|Suba e desça o halter só com o punho.|O antebraço não sai do banco.
+pronacao-na-polia-polia-cabo|Prenda uma tira ou corda na polia baixa e segure com a palma para cima.|Gire a mão até a palma ficar para baixo e volte devagar.|O cotovelo fica dobrado e parado.
+supinacao-na-polia-polia-cabo|Prenda uma tira ou corda na polia baixa e segure com a palma para baixo.|Gire a mão até a palma ficar para cima e volte devagar.|O cotovelo fica dobrado e parado.
+punho-fechado-na-polia-polia-cabo|Segure a alça da polia baixa com o cotovelo dobrado e apoiado.|Dobre o punho para você e segure 2 segundos.|Movimento curto, sem puxar com o braço.
+virar-kettlebell-com-o-punho-kettlebell|Apoie o antebraço no banco e segure o kettlebell pela alça, com a mão para fora.|Gire o punho para um lado e para o outro, devagar.|Use um kettlebell leve.
+pinca-no-centro-da-anilha-anilha|Ponha a anilha no chão, com o centro virado para cima.|Agarre o miolo com a ponta dos dedos, levante um pouco e segure.|Deixe os pés longe da anilha.
+segurar-halter-grosso-halteres|Enrole uma toalha no cabo do halter para ele ficar mais grosso.|Segure ao lado do corpo pelo tempo marcado.|Solte o halter no apoio, não no pé.
+balde-de-arroz-peso-corporal|Encha um balde com arroz cru e enfie a mão até o punho.|Abra, feche e gire a mão dentro do arroz.|Pare se a pele arder.
+agachamento-com-correntes-barra|Prenda uma corrente de cada lado da barra, com parte dela no chão.|Agache e suba com força: a carga aumenta na subida.|Use as travas de segurança.
+agachamento-frontal-sem-as-maos-barra|Apoie a barra na frente dos ombros e estique os braços à frente.|Agache com o tronco bem reto e suba.|Use pouca carga e travas.
+agachamento-com-salto-e-barra-barra|Apoie a barra leve nas costas e segure firme.|Desça um pouco, salte e caia com os joelhos dobrados.|Arrume a posição antes de cada salto.
+agachamento-espanhol-com-elastico-elastico-miniband|Prenda um elástico forte em um poste e passe atrás dos dois joelhos. Dê passos para trás.|Sente para trás com as canelas retas e suba.|O tronco fica reto o tempo todo.
+agachamento-ajoelhado-com-barra-barra|Ajoelhe em um colchonete com a barra apoiada nas costas.|Sente em direção aos calcanhares e suba apertando os glúteos.|Tire a barra de um suporte baixo.
+agachamento-com-bom-dia-kang-barra|Apoie a barra leve nas costas.|Incline o tronco para a frente, desça para o agachamento e volte pelo mesmo caminho.|As costas ficam retas do começo ao fim.
+agachamento-sissy-com-anilha-anilha|Segure uma anilha no peito e um apoio com a outra mão.|Leve os joelhos à frente e o tronco para trás, em linha reta. Volte.|Desça pouco no começo.
+afundo-zercher-barra|Segure a barra na dobra dos cotovelos, com uma toalha ou espuma.|Dê um passo, desça até o joelho chegar perto do chão e volte.|O tronco fica reto.
+segurar-barra-nos-cotovelos-barra|Encaixe a barra na dobra dos cotovelos, junto da barriga.|Fique em pé com a barriga firme pelo tempo marcado.|Não incline o corpo para trás.
+leg-press-alternado-maquina|Apoie os dois pés na plataforma, com as pernas esticadas.|Desça com uma perna e suba. Depois faça com a outra.|A outra perna fica pronta para segurar a carga.
+extensao-curta-de-joelho-no-rolo-rolo-foam-roller|Deite de costas com o rolo embaixo de um joelho.|Estique a perna até o fim, segure 3 segundos e desça.|A coxa fica apoiada no rolo.
+flexao-de-quadril-na-polia-polia-cabo|Prenda a tornozeleira na polia baixa e fique de costas para ela.|Suba o joelho até a altura do quadril e desça devagar.|Segure em um apoio e deixe o tronco reto.
+marcha-com-miniband-nos-pes-elastico-miniband|Ponha a miniband em volta dos dois pés e fique em pé.|Suba um joelho até a altura do quadril, desça e troque.|O pé de apoio fica firme no chão.
+curvar-a-coluna-com-barra-jefferson-curl-barra|Suba em uma caixa com uma barra bem leve nas mãos.|Desça curvando a coluna devagar, da cabeça até o quadril, e suba do mesmo jeito.|É alongamento com peso, não teste de força.
+levantamento-terra-com-correntes-barra|Ponha as correntes por cima da barra, uma de cada lado.|Levante a barra perto das canelas até ficar em pé e desça.|As costas ficam retas.
+levantamento-terra-com-barra-grossa-barra|Use uma barra de diâmetro grosso ou pegadas de borracha.|Levante perto do corpo até ficar em pé e desça com controle.|A pegada cansa primeiro, então use menos carga.
+levantamento-terra-ate-o-joelho-barra|Prepare como no terra normal.|Suba a barra só até o joelho, segure 2 segundos e desça.|As costas não mudam de posição.
+levantamento-terra-zercher-barra|Agache bem e encaixe os cotovelos embaixo da barra no chão.|Levante com as pernas até ficar em pé e desça igual.|Comece com a barra em cima de blocos.
+ponte-com-supino-de-um-braco-halteres|Deite no chão com os joelhos dobrados, o quadril alto e um halter em uma mão.|Empurre o halter para cima sem deixar o quadril cair.|O quadril não gira.
+marcha-com-barra-nas-costas-barra|Apoie a barra leve nas costas.|Suba um joelho até a altura do quadril, desça e troque.|O tronco não balança para os lados.
+elevacao-pelvica-ajoelhado-com-elastico-elastico-miniband|Prenda o elástico atrás de você e passe na frente do quadril. Ajoelhe.|Sente nos calcanhares e suba apertando os glúteos.|Não jogue a lombar para a frente.
+coice-de-quatro-apoios-na-polia-polia-cabo|Prenda a tornozeleira na polia baixa e fique em quatro apoios.|Empurre o pé para trás e para cima e volte devagar.|A lombar não afunda.
+rotacao-externa-de-quadril-na-polia-polia-cabo|Prenda a tornozeleira na polia baixa. Fique em um pé, com o outro joelho dobrado a 90 graus.|Gire a coxa para levar o pé para dentro e volte.|O joelho não sai do lugar.
+rotacao-interna-de-quadril-com-elastico-elastico-miniband|Sente em um banco com o elástico em um tornozelo, preso do lado de dentro.|Leve o pé para fora sem mexer o joelho e volte.|Movimento pequeno e lento.
+concha-reversa-elastico-miniband|Deite de lado com os joelhos dobrados e a miniband nos tornozelos.|Mantenha os joelhos juntos e levante o pé de cima.|O quadril não rola para trás.
+panturrilha-na-bola-contra-a-parede-bola-suica|Apoie a bola suíça entre o peito e a parede.|Suba na ponta dos pés e desça devagar.|O corpo fica reto.
+panturrilha-com-bolinha-nos-tornozelos-peso-corporal|Aperte uma bolinha de tênis entre os tornozelos.|Suba na ponta dos pés sem soltar a bolinha e desça.|Segure em um apoio.
+isometria-de-soleo-na-parede-peso-corporal|Apoie as costas na parede com os joelhos dobrados.|Tire os calcanhares do chão e segure.|O peso fica no dedão.
+pe-para-fora-com-elastico-elastico-miniband|Sente com a perna esticada e o elástico na ponta do pé, preso do lado de dentro.|Vire o pé para fora e volte devagar.|Só o tornozelo se mexe.
+pe-para-dentro-com-elastico-elastico-miniband|Sente com a perna esticada e o elástico na ponta do pé, preso do lado de fora.|Vire o pé para dentro e volte devagar.|Só o tornozelo se mexe.
+encurtar-o-pe-peso-corporal|Fique descalço, com o pé inteiro no chão.|Puxe a bola do pé em direção ao calcanhar, levantando o arco, e segure.|Os dedos não se encolhem.
+abdominal-na-polia-sentado-polia-cabo|Sente no banco de costas para a polia alta e segure a corda ao lado da cabeça.|Curve o tronco para a frente e volte devagar.|Puxe com a barriga, não com os braços.
+flexao-lateral-na-polia-alta-polia-cabo|Fique de lado para a polia alta e segure a alça ao lado da cabeça.|Incline o tronco para o lado da polia, para baixo, e volte.|O quadril fica parado.
+abdominal-com-barra-no-alto-barra|Deite com os joelhos dobrados e uma barra vazia acima do peito.|Suba até sentar, empurrando a barra para o teto, e desça devagar.|Prenda os pés e use a barra sem peso.
+sit-up-turco-kettlebell|Deite com um joelho dobrado e um peso leve no alto, em um braço.|Suba até sentar sem baixar o braço e deite devagar.|Olhe para o peso.
+giro-de-judo-na-polia-polia-cabo|Fique de costas para a polia alta e segure a corda por cima do ombro.|Gire o corpo e puxe em direção ao joelho contrário.|O pé de trás gira junto.
+extensao-lombar-na-bola-com-peso-bola-suica|Deite de barriga na bola, com os pés na parede e uma anilha no peito.|Suba até o corpo ficar reto e desça.|Não passe da linha reta.
+flexao-de-pescoco-com-anilha-anilha|Deite de costas no banco com a cabeça para fora e uma anilha leve na testa, com uma toalha.|Leve o queixo ao peito e volte devagar.|Segure a anilha com as mãos o tempo todo.
+extensao-de-pescoco-com-anilha-anilha|Deite de bruços no banco com a cabeça para fora e uma anilha leve atrás da cabeça.|Suba a cabeça até a linha das costas e desça devagar.|Segure a anilha com as mãos o tempo todo.
+extensao-de-pescoco-com-capacete-de-carga-anilha|Ponha o capacete de carga e sente com o tronco um pouco inclinado.|Suba a cabeça até a linha das costas e desça devagar.|Comece com a menor anilha.
+flexao-de-pescoco-deitado-peso-corporal|Deite de costas com os joelhos dobrados.|Encolha o queixo e levante a cabeça dois dedos do chão. Desça devagar.|Pare se sentir tontura.
+extensao-de-pescoco-de-brucos-peso-corporal|Deite de bruços com a testa em uma toalha.|Levante a cabeça um pouco, olhando para o chão, e desça.|Não olhe para a frente.
+flexao-asteca-peso-corporal|Comece em posição de flexão.|Empurre com força, toque as mãos nos pés no ar e volte à posição.|Treine antes em um chão macio.
+flexao-super-homem-peso-corporal|Comece em posição de flexão.|Empurre com força e estique braços e pernas no ar antes de cair.|Treine antes em um chão macio.
+flexao-russa-peso-corporal|Comece em posição de flexão.|Desça, leve o corpo para trás até apoiar os antebraços e volte.|Os cotovelos ficam perto do corpo.
+flexao-com-rolagem-dos-pes-tyson-peso-corporal|Fique em posição de flexão com os pés encostados na parede.|Faça uma flexão e leve o quadril aos calcanhares. Volte para a próxima.|A barriga fica firme.
+flexao-relogio-peso-corporal|Comece em posição de flexão.|A cada subida, empurre com força e gire um pouco o corpo, como um ponteiro.|Caia com os cotovelos dobrados.
+flexao-com-toque-no-pe-por-baixo-peso-corporal|Faça uma flexão.|Em cima, passe um pé por baixo do corpo e toque com a mão contrária. Troque.|O quadril fica baixo.
+flexao-com-punhos-fechados-peso-corporal|Apoie os punhos fechados em um colchonete, com as palmas uma de frente para a outra.|Desça e suba com o corpo reto.|O peso fica nos dois primeiros nós dos dedos.
+flexao-nas-pontas-dos-dedos-peso-corporal|Apoie as pontas dos dedos no chão, bem abertas.|Desça e suba com o corpo reto.|Comece com os joelhos no chão.
+flexao-de-triceps-deitado-de-lado-peso-corporal|Deite de lado, com o braço de baixo na barriga e a mão de cima no chão.|Empurre até esticar o braço e desça devagar.|Deixe as pernas relaxadas.
+flexao-com-queda-dos-apoios-anilha|Fique em posição de flexão com as mãos em duas anilhas.|Desça as mãos para o chão, amorteça e empurre de volta para cima das anilhas.|Use apoios baixos.
+flexao-em-planche-grupada-peso-corporal|Fique em planche grupada, com os joelhos no peito.|Dobre os cotovelos um pouco e empurre de volta.|Domine a planche parada antes.
+planche-completa-peso-corporal|Apoie as mãos no chão com os braços esticados.|Leve o corpo inteiro para a frente, paralelo ao chão, e segure.|É para quem já domina a planche com pernas abertas.
+flexao-a-90-graus-peso-corporal|Comece em parada de mão.|Desça até o corpo ficar paralelo ao chão e volte para a parada.|Treine com um professor ao lado.
+flexao-pelicano-nas-argolas-argolas|Ajoelhe em posição de flexão, com as argolas baixas.|Abra os braços à frente, dobre os cotovelos e volte puxando com o bíceps.|Comece com pouca descida.
+mergulho-impossivel-barra-fixa-paralelas|Fique no apoio das paralelas.|Desça até os antebraços encostarem nas barras e suba sem inclinar o corpo.|Treine antes com elástico.
+mergulho-em-l-barra-fixa-paralelas|Fique no apoio das paralelas com as pernas esticadas à frente.|Desça e suba sem baixar as pernas.|Os ombros ficam longe das orelhas.
+mergulho-escapular-barra-fixa-paralelas|Fique no apoio das paralelas com os braços esticados.|Deixe o corpo afundar entre os ombros e empurre para cima.|Os cotovelos não dobram.
+barra-fixa-por-tras-da-nuca-barra-fixa-paralelas|Pendure com as mãos bem afastadas.|Suba até a barra chegar atrás da cabeça e desça devagar.|A frente é mais segura para a maioria.
+subida-e-giro-na-barra-pull-over-barra-fixa-paralelas|Pendure com as mãos na largura dos ombros.|Puxe, leve as pernas por cima da barra e termine no apoio.|Treine em uma barra baixa.
+suspensao-em-arco-barra-fixa-paralelas|Pendure na barra com os braços esticados.|Desça as escápulas e abra o peito, deixando o corpo em arco. Segure.|Não prenda a respiração.
+suspensao-com-pegada-falsa-nas-argolas-argolas|Passe o punho por cima da argola, com ela na base da mão.|Tire os pés do chão e segure com o punho dobrado.|Comece com os pés apoiados.
+suspensao-na-regua-de-dedos-regua-de-escalada|Apoie quatro dedos na borda de 20 milímetros.|Tire o peso do chão aos poucos e segure.|Aqueça bem os dedos antes.
+suspensao-com-mao-aberta-na-regua-regua-de-escalada|Apoie a mão aberta na parte arredondada da régua.|Segure com os ombros ativos e os pés ajudando se precisar.|Pare com qualquer dor no dedo.
+barra-fixa-na-regua-de-dedos-regua-de-escalada|Segure uma borda funda da régua com quatro dedos.|Suba até o queixo passar da régua e desça devagar.|Aqueça bem os dedos antes.
+puxada-curta-na-regua-regua-de-escalada|Segure a borda da régua com os pés no chão.|Puxe com força por 3 segundos, sem sair do chão, e solte.|Aumente a força aos poucos.
+cruz-de-ferro-nas-argolas-argolas|Fique no apoio das argolas, com os braços esticados.|Abra os braços até a altura dos ombros e segure.|Só para quem treina ginástica com professor.
+cruz-de-ferro-com-elastico-argolas|Passe um elástico forte nas argolas e apoie os joelhos ou os pés nele.|Abra os braços até a altura dos ombros e segure.|Diminua o elástico bem aos poucos.
+maltesa-nas-argolas-argolas|Fique no apoio das argolas.|Leve o corpo para a posição deitada, com os braços abertos na altura do quadril, e segure.|Só para quem treina ginástica com professor.
+remada-em-front-lever-barra-fixa-paralelas|Fique em front lever, com o corpo reto e paralelo ao chão.|Puxe até a barriga chegar perto da barra e estique.|Volte à versão grupada se o quadril cair.
+hefesto-barra-fixa-paralelas|Fique em back lever com as palmas viradas para trás.|Dobre os cotovelos e suba até o quadril chegar à barra.|Prepare os bíceps por meses antes de tentar.
+subida-para-parada-de-mao-com-pernas-abertas-peso-corporal|Apoie as mãos no chão com as pernas abertas e o quadril alto.|Leve o peso para as mãos e suba as pernas até a parada, sem pulo.|Treine de costas para a parede.
+stalder-peso-corporal|Fique em L com as pernas abertas, apoiado nas mãos.|Suba o quadril e as pernas até a parada de mão e desça igual.|Só para quem já domina a parada de mão.
+giro-em-parada-de-mao-peso-corporal|Fique em parada de mão livre.|Troque as mãos de lugar aos poucos até girar o corpo.|Aprenda antes a sair rolando ou de lado.
+parada-de-mao-nas-argolas-argolas|Comece em argolas baixas, com alguém ao lado.|Suba até a parada com os pés nas tiras e segure.|Domine a parada no chão e nas barrinhas antes.
+l-sit-para-parada-de-ombros-nas-argolas-argolas|Fique em L no apoio das argolas.|Dobre os cotovelos, incline o tronco e suba as pernas até ficar de cabeça para baixo.|Tenha um colchão embaixo.
+l-sit-com-pes-no-chao-peso-corporal|Sente com as pernas esticadas e as mãos ao lado do quadril.|Empurre o chão e levante o quadril, com os calcanhares apoiados.|Os ombros ficam baixos.
+anjo-de-brucos-peso-corporal|Deite de bruços com os braços ao lado do corpo e o peito um pouco alto.|Leve os braços em arco até acima da cabeça e volte.|Olhe para o chão.
+super-homem-com-toalha-deslizante-toalha|Deite de bruços segurando uma toalha esticada à frente.|Levante o peito e puxe a toalha até a altura do queixo. Volte.|Mantenha a toalha esticada.
+rosca-com-a-perna-peso-corporal|Sente e segure atrás da coxa com as duas mãos.|Puxe a perna para cima dobrando os cotovelos, enquanto a perna resiste.|Ajuste a força da perna.
+rosca-com-a-outra-mao-peso-corporal|Segure o punho de um braço com a outra mão.|Suba o braço enquanto a outra mão empurra para baixo. Troque.|Faça força parecida do começo ao fim.
+rotacao-externa-na-parede-peso-corporal|Fique de lado para a parede, com o cotovelo dobrado colado ao corpo.|Empurre a parede com as costas da mão e segure.|Não deixe o ombro subir.
+agachamento-de-frente-para-a-parede-peso-corporal|Fique de frente para a parede, a um palmo dela.|Agache sem encostar o rosto nem os joelhos e suba.|Chegue mais perto quando ficar fácil.
+afundo-com-joelho-a-frente-peso-corporal|Fique em afundo, com o pé da frente inteiro no chão.|Leve o joelho bem para a frente até a coxa encostar na panturrilha e volte.|Suba o pé da frente em um step para facilitar.
+rolamento-com-pistol-peso-corporal|Agache, sente e role para trás até os ombros.|Volte rolando e levante em uma perna só. Troque.|Use um colchonete.
+cossaco-sem-levantar-peso-corporal|Desça em agachamento lateral, com uma perna esticada.|Passe para o outro lado sem subir o quadril.|Segure em um apoio no começo.
+aviao-com-giro-de-quadril-peso-corporal|Fique em um pé com o tronco inclinado, como um avião.|Abra o quadril para o lado e feche, devagar.|Segure em um apoio no começo.
+copenhague-com-repeticoes-banco|Fique em prancha lateral com o joelho de cima no banco.|Desça o quadril até perto do chão e suba.|Comece com poucas repetições.
+pike-na-bola-suica-bola-suica|Fique em prancha com os pés na bola.|Suba o quadril puxando a bola com as pernas esticadas e volte.|As mãos ficam embaixo dos ombros.
+joelhos-ao-peito-na-bola-suica-bola-suica|Fique em prancha com as canelas na bola.|Puxe os joelhos até o peito e estique.|O quadril não cai na volta.
+giro-em-prancha-na-bola-bola-suica|Fique em prancha com as canelas na bola e os joelhos dobrados.|Gire o quadril para um lado e para o outro.|Os ombros ficam parados.
+rotacao-russa-na-bola-bola-suica|Deite com as costas na bola e as mãos juntas acima do peito.|Gire o tronco para um lado e para o outro, rolando nos ombros.|O quadril fica alto.
+bracos-alternados-na-bola-bola-suica|Deite de barriga na bola, com as mãos e os pés no chão.|Levante um braço e a perna contrária, segure e troque.|A bola não rola.
+equilibrio-de-joelhos-na-bola-bola-suica|Ajoelhe na bola suíça segurando em um apoio.|Solte as mãos aos poucos e segure.|Deixe o espaço em volta livre.
+hiperextensao-reversa-na-bola-bola-suica|Deite de barriga na bola com as mãos no chão.|Suba as duas pernas até a linha do corpo e desça.|Não jogue as pernas para cima.
+crucifixo-no-deslizante-deslizante-toalha|Ajoelhe com uma toalha ou deslizante em cada mão.|Abra os braços deslizando, desça o peito e feche.|Abra pouco no começo.
+pike-no-deslizante-deslizante-toalha|Fique em prancha com os pés nos deslizantes.|Suba o quadril puxando os pés para perto das mãos e volte.|As pernas ficam esticadas.
+afundo-reverso-no-deslizante-deslizante-toalha|Ponha um pé no deslizante.|Deslize o pé para trás até o joelho chegar perto do chão e volte.|O peso fica no pé da frente.
+rotacao-de-tronco-no-trx-trx-suspensao|Segure as alças juntas à frente e incline o corpo para trás.|Gire o tronco para um lado com os braços esticados e volte.|O quadril acompanha pouco.
+afundo-lateral-no-trx-trx-suspensao|Segure as alças de frente para o TRX.|Dê um passo para o lado, dobre um joelho e volte.|Use as alças só para equilibrar.
+fallout-nas-argolas-argolas|Ajoelhe com as mãos nas argolas baixas.|Leve os braços à frente com o corpo reto e volte.|A lombar não afunda.
+abdominal-no-bosu-bosu|Sente no bosu e deite com a lombar apoiada.|Suba o tronco e desça devagar até esticar a barriga.|Não puxe o pescoço.
+abdominal-mcgill-peso-corporal|Deite com um joelho dobrado e as mãos embaixo da lombar.|Levante a cabeça e os ombros um pouco e segure 10 segundos.|A lombar não encosta nas mãos com força.
+abdominal-janda-peso-corporal|Deite com os joelhos dobrados e os calcanhares contra um apoio.|Aperte os calcanhares para trás e suba o tronco. Desça devagar.|Solte o ar na subida.
+contracao-do-assoalho-pelvico-kegel-peso-corporal|Deite ou sente com o corpo relaxado.|Aperte como se segurasse o xixi, por 5 segundos, e solte por 5.|Barriga, pernas e glúteos ficam soltos.
+relaxar-o-assoalho-pelvico-peso-corporal|Deite com os joelhos dobrados e os pés apoiados.|Puxe o ar e sinta a região de baixo se soltar. Solte o ar sem apertar.|Não empurre com força.
+split-clean-barra|Comece como no clean, com a barra no chão.|Puxe a barra e receba nos ombros com um pé à frente e outro atrás.|Traga o pé da frente primeiro para levantar.
+split-snatch-barra|Comece como no arranco, com as mãos afastadas.|Puxe a barra e receba no alto com um pé à frente e outro atrás.|Aprenda com a barra vazia.
+clean-a-partir-do-bloco-barra|Apoie a barra em blocos, na altura do joelho ou da coxa.|Estique o corpo com força e receba a barra nos ombros.|As costas ficam retas na saída.
+snatch-a-partir-do-bloco-barra|Apoie a barra em blocos, na altura do joelho ou da coxa.|Estique o corpo com força e receba a barra no alto.|Aprenda com a barra vazia.
+hang-squat-clean-barra|Segure a barra em pé, na altura das coxas.|Estique o corpo com força, receba nos ombros já agachando e suba.|Os cotovelos passam rápido para a frente.
+terra-de-clean-barra|Segure a barra no chão com a pegada do clean e o quadril baixo.|Suba até ficar em pé no mesmo ritmo, com a barra perto das pernas.|O quadril e os ombros sobem juntos.
+tall-clean-barra|Fique em pé com a barra leve nas coxas e os braços esticados.|Suba os ombros e entre embaixo da barra, recebendo nos ombros.|É treino de velocidade, use pouca carga.
+tall-snatch-barra|Fique em pé com a barra leve no quadril e as mãos afastadas.|Suba os ombros e entre embaixo da barra, recebendo no alto.|Use só a barra ou um bastão.
+equilibrio-de-jerk-barra|Fique em afundo curto, com a barra leve nos ombros.|Dê um impulso, avance o pé da frente e estique os braços.|Os dois pés ficam firmes.
+descida-do-jerk-barra|Apoie a barra na frente dos ombros.|Dobre um pouco os joelhos, com o tronco reto, e pare. Suba.|O peso fica no pé inteiro.
+squat-jerk-barra|Apoie a barra na frente dos ombros.|Dê um impulso e receba a barra no alto, em agachamento. Levante.|Só para quem já domina o overhead squat.
+jerk-por-tras-barra|Apoie a barra nas costas, como no agachamento.|Dê um impulso com as pernas e estique os braços, com os pés em afundo.|Volte a barra com ajuda ou solte à frente.
+sots-press-barra|Agache até o fundo com a barra leve nos ombros.|Empurre a barra para o alto sem levantar e volte.|Comece com um bastão.
+joelhos-aos-cotovelos-barra-fixa-paralelas|Pendure na barra com os braços esticados.|Suba os joelhos até tocar os cotovelos e desça sem balançar.|Desça devagar.
+barra-fixa-borboleta-barra-fixa-paralelas|Pendure e faça um balanço contínuo, como um círculo.|Passe o queixo pela barra e desça já entrando na próxima.|Tenha barras estritas fortes antes.
+muscle-up-com-balanco-barra-fixa-paralelas|Pendure e balance o corpo com o peito e o quadril.|Use o impulso para passar o peito por cima da barra e estique os braços.|Tenha a barra e o mergulho estritos fortes antes.
+flexao-em-parada-de-mao-com-impulso-peso-corporal|Fique em parada de mão na parede, com uma almofada embaixo da cabeça.|Desça a cabeça, dobre os joelhos e chute para cima enquanto empurra.|Desça sempre com controle.
+passagem-pelas-barrinhas-barra-fixa-paralelas|Fique em flexão com as mãos nas barrinhas baixas.|Passe os pés por entre os braços até a frente e volte.|Faça devagar no começo.
+subir-na-corda-sem-as-pernas-corda|Segure a corda com os braços esticados.|Suba mão após mão, com as pernas soltas, e desça com controle.|Tenha um colchão embaixo.
+aviao-a-frente-peso-corporal|Fique em um pé, com os braços abertos.|Levante a outra perna esticada à frente e segure.|O tronco fica reto.
+aviao-atras-peso-corporal|Fique em um pé, com os braços abertos.|Incline o tronco e levante a outra perna esticada para trás. Segure.|O joelho de apoio fica firme.
+burpee-invertido-peso-corporal|Fique em pé, agache e role de costas até os ombros.|Volte rolando, levante e chute para uma parada de mão curta.|Precisa de espaço livre e chão macio.
+sit-up-com-apoio-lombar-peso-corporal|Deite com um apoio na lombar e as solas dos pés juntas.|Suba até tocar os pés e desça até as mãos tocarem o chão atrás.|A lombar fica apoiada na descida.
+clean-de-kettlebell-de-fundo-para-cima-kettlebell|Balance o kettlebell entre as pernas.|Suba até o ombro com o fundo virado para o teto e segure um segundo.|Use pouco peso.
+segurar-kettlebell-de-fundo-para-cima-kettlebell|Suba o kettlebell com as duas mãos até a altura do ombro, com o fundo para cima.|Solte uma mão e segure parado.|Fique com o rosto longe do peso.
+balanco-de-navio-com-kettlebell-kettlebell|Segure o kettlebell pela alça com as duas mãos.|Leve o peso em arco de um lado do quadril para o outro, girando os pés.|O giro sai do quadril.
+clean-com-palma-aberta-kettlebell|Balance o kettlebell entre as pernas.|Solte a alça na subida e receba a bola na palma aberta.|Use pouco peso e chão que aguente.
+jerk-com-duplo-kettlebell-kettlebell|Segure os dois kettlebells na frente dos ombros.|Dobre os joelhos, dê o impulso e entre embaixo com os braços esticados.|Desça um ombro de cada vez no começo.
+ciclo-longo-com-kettlebell-kettlebell|Fique em pé com o kettlebell à frente.|Faça um clean, um jerk e volte o peso entre as pernas. Repita sem parar.|Troque de mão no tempo combinado.
+snatch-com-duplo-kettlebell-kettlebell|Balance os dois kettlebells entre as pernas.|Suba os dois em um movimento só até o alto.|Domine com um kettlebell antes.
+moinho-com-duplo-kettlebell-kettlebell|Segure um kettlebell no alto e outro na mão de baixo.|Leve o quadril para o lado e desça o peso de baixo até perto do pé. Volte.|Olhe para o peso de cima.
+barra-de-braco-com-kettlebell-kettlebell|Deite de costas com o kettlebell leve no alto, em um braço.|Role para o lado contrário com o braço apontado para o teto e segure.|Peça ajuda para pegar o peso.
+agachamento-com-rolamento-e-kettlebell-kettlebell|Segure o kettlebell no peito com as duas mãos.|Agache, sente, role para trás e volte até ficar em pé.|Use um colchonete.
+terra-com-puxada-alta-de-kettlebell-kettlebell|Abra as pernas e segure o kettlebell com as duas mãos.|Levante com o quadril e puxe até o peito, com os cotovelos altos.|Os braços só ajudam no fim.
+balanco-com-clava-clava|Segure a clava com as duas mãos, à frente do corpo.|Balance entre as pernas e suba até a altura do peito com o quadril.|Deixe espaço livre em volta.
+moinho-com-clava-clava|Segure a clava em pé, à frente do ombro.|Passe a clava por trás das costas, faça o círculo e volte à frente.|Use uma clava leve e espaço livre.
+moinho-reverso-com-clava-clava|Segure a clava em pé, à frente do ombro.|Faça o círculo para o outro lado, passando pela frente e depois por trás.|Aprenda o moinho normal antes.
+arremesso-para-tras-com-clava-clava|Segure a clava em pé, com as mãos na altura da barriga.|Leve a clava por cima do ombro até as costas e puxe de volta à frente.|Os cotovelos ficam perto da cabeça.
+circulo-por-dentro-com-clava-clava|Segure uma clava leve em pé, à frente do ombro.|Desça por dentro, passe ao lado da perna e suba em círculo.|O punho fica firme.
+circulo-por-fora-com-clava-clava|Segure uma clava leve em pé, à frente do ombro.|Desça por fora, passe ao lado da perna e suba em círculo.|O punho fica firme.
+varrida-com-clavas-clava|Segure uma clava em cada mão, à frente dos ombros.|Leve as duas para baixo e para trás, ao lado do corpo, e volte à frente.|Deixe espaço livre atrás.
+coracao-para-fora-com-clavas-leves-clava|Segure uma clava leve em cada mão, na altura do peito.|Faça círculos para fora com os dois braços, desenhando um coração.|Comece com um braço só.
+coracao-para-dentro-com-clavas-leves-clava|Segure uma clava leve em cada mão, na altura do peito.|Faça círculos para dentro com os dois braços, desenhando um coração.|Comece com um braço só.
+agachamento-com-clava-clava|Segure a clava em pé, à frente do peito.|Agache com os cotovelos na barriga e suba.|A clava fica em pé.
+giro-360-com-macebell-macebell|Segure a macebell em pé, com a bola para cima e uma mão perto da outra.|Passe a bola por trás da cabeça em círculo e pare à frente.|Deixe espaço livre em volta.
+balanco-10-para-2-com-macebell-macebell|Segure a macebell à frente, com a bola para um lado do alto.|Passe por trás das costas e pare com a bola do outro lado.|Os quadris ficam parados.
+rosca-balistica-com-macebell-macebell|Segure a macebell com a bola para baixo, ao lado do corpo.|Suba a bola em arco até ficar em pé à frente e desça com controle.|Troque de lado na metade.
+agachamento-barbaro-com-macebell-macebell|Apoie a macebell atrás das costas, com os cotovelos altos.|Traga à frente enquanto agacha e volte para trás ao subir.|Use pouco peso.
+escavar-com-macebell-macebell|Segure a macebell à frente, com as mãos afastadas e o tronco inclinado.|Leve a bola para baixo de um lado e suba puxando, como uma pá.|As costas ficam retas.
+remada-com-macebell-macebell|Incline o tronco e segure a macebell deitada, com as mãos afastadas.|Puxe até a barriga sem deixar a bola cair e volte.|Troque de lado na metade.
+uppercut-em-afundo-com-macebell-macebell|Fique em afundo com a bola da macebell perto do quadril de trás.|Suba a bola em diagonal até o ombro contrário e volte.|O giro sai do quadril.
+desenvolvimento-com-macebell-macebell|Segure a macebell deitada na altura do peito.|Empurre para o alto sem deixar a bola cair para o lado e desça.|Troque de lado na metade.
+giro-com-saco-bulgaro-saco-bulgaro|Segure as alças do saco, à frente do corpo.|Passe o saco em volta da cabeça em círculo e volte à frente.|Deixe espaço livre em volta.
+swing-com-saco-bulgaro-saco-bulgaro|Segure as alças do saco entre as pernas.|Balance com o quadril até a altura do peito e volte.|As costas ficam retas.
+snatch-com-saco-bulgaro-saco-bulgaro|Segure as alças do saco à frente das pernas.|Balance e leve o saco por cima da cabeça até as costas.|Amorteça com os joelhos.
+agachamento-com-saco-bulgaro-saco-bulgaro|Apoie o saco nas costas e segure as alças à frente.|Agache e suba com o tronco reto.|O saco fica bem encaixado.
+afundo-com-giro-e-saco-bulgaro-saco-bulgaro|Segure o saco no peito.|Dê um passo à frente, desça e gire para o lado da perna da frente.|O joelho não acompanha o giro.
+lancar-o-saco-bulgaro-no-ombro-saco-bulgaro|Fique em pé com o saco ao lado do quadril.|Gire o corpo e leve o saco por cima do ombro contrário. Troque.|Os pés giram junto.
+levantamento-turco-com-saco-saco-de-areia|Deite com o saco de areia em cima de um ombro.|Sente, ajoelhe e levante sem soltar o saco. Volte pelo mesmo caminho.|Use um saco leve.
+marcha-abracando-saco-saco-de-areia|Abrace o saco de areia na altura do peito.|Suba um joelho de cada vez, sem sair do lugar.|Não incline o corpo para trás.
+afundo-lateral-abracando-saco-saco-de-areia|Abrace o saco de areia na altura do peito.|Dê um passo para o lado, dobre o joelho e volte.|O tronco fica reto.
+caminhada-zercher-barra|Encaixe a barra na dobra dos cotovelos.|Ande com passos curtos e a barriga firme.|Use uma espuma na barra.
+desenvolvimento-com-halter-gigante-halteres|Leve o halter grande até o ombro com as duas mãos.|Dobre os joelhos e empurre com um braço até o alto.|Use a outra mão para descer.
+carregar-barril-saco-de-areia|Agache e abrace o barril ou um saco grande.|Levante até o peito, ande e coloque em cima da plataforma.|Levante com as pernas.
+roda-de-conan-barra|Encaixe a barra da roda na dobra dos cotovelos.|Levante e ande em círculo pelo máximo de tempo.|Solte agachando, sem jogar.
+desenvolvimento-viking-landmine|Segure o suporte duplo do landmine na altura dos ombros.|Dobre um pouco os joelhos e empurre até esticar os braços.|O tronco vai um pouco à frente.
+empurrao-em-afundo-no-landmine-landmine|Segure a ponta da barra no ombro, com um pé atrás.|Empurre à frente e para cima com um passo rápido e volte.|O quadril empurra primeiro.
+rolamento-no-landmine-landmine|Ajoelhe e segure a ponta da barra com as duas mãos.|Leve a barra à frente com o corpo reto e volte.|A lombar não afunda.
+salto-com-contramovimento-peso-corporal|Fique em pé com as mãos na cintura ou soltas.|Desça rápido até a metade e salte o mais alto que puder.|Caia com os joelhos dobrados.
+salto-com-corrida-de-aproximacao-peso-corporal|Fique a três passos do ponto do salto.|Acelere nos passos, apoie os dois pés e salte para cima.|Caia nos dois pés.
+salto-lateral-com-parada-peso-corporal|Fique em um pé só.|Salte para o lado, caia no outro pé e segure 2 segundos.|O joelho aponta para a frente.
+salto-diagonal-alternado-peso-corporal|Fique em um pé só.|Salte para a frente e para o lado, trocando de pé a cada salto.|Amorteça bem a queda.
+salto-em-afundo-bulgaro-banco|Apoie o pé de trás no banco.|Desça e salte com a perna da frente, caindo no mesmo lugar.|Comece com saltos baixos.
+salto-de-joelhos-para-o-agachamento-peso-corporal|Ajoelhe em um colchonete, com os pés esticados.|Balance os braços e salte para cair agachado.|Faça só em chão macio.
+rolamento-com-salto-grupado-peso-corporal|Agache, sente e role para trás até os ombros.|Volte rolando, levante e salte com os joelhos no peito.|Use um colchonete.
+corrida-na-parede-peso-corporal|Apoie as mãos na parede com o corpo inclinado e reto.|Suba um joelho de cada vez, como na largada.|O quadril não dobra.
+saida-em-tres-apoios-peso-corporal|Ponha uma mão no chão, com um pé à frente.|Saia baixo e forte por 10 metros.|Aqueça bem antes.
+a-skip-peso-corporal|Fique em pé com o tronco reto.|Suba um joelho com um saltinho no outro pé e troque, indo para a frente.|O pé cai embaixo do quadril.
+b-skip-peso-corporal|Comece como no A-Skip.|Com o joelho no alto, estique a perna e puxe o pé para baixo.|Mantenha o ritmo do saltinho.
+passada-em-garra-peso-corporal|Segure em um apoio, em um pé só.|Suba o joelho, estique a perna e puxe para trás, como na corrida.|Comece devagar.
+vai-e-vem-5-10-5-peso-corporal|Marque três pontos em linha, com 5 metros entre eles.|Saia do meio, toque um lado, corra até o outro e volte ao meio.|Baixe o quadril para virar.
+arremesso-de-baixo-para-a-frente-medicine-ball|Segure a bola entre as pernas, com as costas retas.|Estique o quadril e jogue a bola para a frente e para cima.|Tenha espaço livre à frente.
+slam-de-bola-com-uma-mao-slam-ball|Suba a bola com uma mão até acima do ombro.|Bata a bola no chão ao lado do pé e pegue.|Use uma bola que não quica.
+passe-de-bola-costas-com-costas-medicine-ball|Fique de costas para o parceiro.|Gire e entregue a bola de um lado. Receba do outro.|Os pés ficam no chão.
+posicao-tandem-peso-corporal|Fique ao lado de uma parede ou cadeira firme.|Ponha um pé na frente do outro, com o calcanhar na ponta, e segure.|Toque no apoio se balançar.
+equilibrio-de-olhos-fechados-peso-corporal|Fique em um canto da parede, com uma cadeira à frente.|Feche os olhos e segure o equilíbrio nos dois pés. Depois tente em um.|Abra os olhos se balançar.
+passo-lateral-com-apoio-peso-corporal|Segure em uma bancada com as duas mãos.|Ande de lado com passos curtos, para um lado e para o outro.|Os pés apontam para a frente.
+equilibrio-na-prancha-de-equilibrio-prancha-de-equilibrio|Suba na prancha de equilíbrio perto de um apoio.|Mantenha as bordas longe do chão.|Os joelhos ficam pouco dobrados.
+agachamento-na-prancha-de-equilibrio-prancha-de-equilibrio|Suba na prancha de equilíbrio com um apoio por perto.|Agache pouco e suba sem encostar as bordas.|Desça mais só quando estiver firme.
+subida-no-bosu-bosu|Fique de frente para o bosu, com a parte redonda para cima.|Suba com um pé, equilibre e desça. Troque.|Pise no centro.
+soco-reto-jab-e-direto-peso-corporal|Fique em guarda, com um pé à frente e as mãos no rosto.|Estique um braço, volte e estique o outro girando o quadril.|A mão que não bate protege o rosto.
+gancho-peso-corporal|Fique em guarda, com o cotovelo na altura do ombro.|Gire o corpo e o pé junto com o braço dobrado e volte.|O cotovelo fica dobrado.
+soco-de-baixo-para-cima-uppercut-peso-corporal|Fique em guarda e dobre um pouco os joelhos.|Suba o punho de baixo para cima, girando o quadril.|A outra mão protege o rosto.
+esquiva-em-v-peso-corporal|Fique em guarda, com as mãos no rosto.|Desça um pouco e passe a cabeça de um lado ao outro, em V.|Dobre os joelhos, não a coluna.
+chute-circular-peso-corporal|Fique em guarda, com espaço livre.|Gire o pé de apoio e chute de lado, com o quadril junto.|Comece com chutes baixos.
+saida-sentado-sit-out-peso-corporal|Fique em quatro apoios com os joelhos no ar.|Passe uma perna por baixo e sente de lado, soltando uma mão. Volte e troque.|A mão de apoio fica firme.
+fuga-de-quadril-peso-corporal|Deite de costas com os joelhos dobrados.|Vire de lado, empurre o chão com o pé e leve o quadril para trás. Troque.|Proteja o rosto com os braços.
+segurar-marreta-a-frente-halteres|Segure uma marreta ou halter com os braços esticados à frente.|Segure na altura dos ombros pelo tempo marcado.|Não incline o corpo para trás.
+natacao-nado-borboleta-peso-corporal|Aqueça com nado leve.|Jogue os dois braços à frente juntos, com duas pernadas por braçada.|Faça trechos curtos.
+natacao-tiros-de-50-metros-peso-corporal|Aqueça 10 minutos nadando leve.|Nade 50 metros forte e descanse na borda. Repita.|Pare se perder o fôlego.
+natacao-com-boia-nas-pernas-peso-corporal|Prenda o flutuador entre as coxas.|Nade só com os braços, girando o tronco.|As pernas ficam soltas.
+soltar-o-ar-na-agua-peso-corporal|Fique na parte rasa, segurando na borda.|Afunde o rosto soltando o ar pelo nariz e suba para puxar o ar.|Fique onde dá pé.
+respiracao-lateral-com-prancha-peso-corporal|Segure a prancha com um braço esticado.|Bata as pernas e gire o rosto para o lado para respirar.|Uma orelha fica na água.
+ergometro-de-braco-maquina|Sente com o eixo dos pedais na altura do ombro.|Gire os pedais com as mãos em ritmo constante.|Os ombros ficam baixos.
+escalador-vertical-versaclimber-maquina|Prenda os pés e segure as alças.|Suba braço e perna alternados, em ritmo constante.|O tronco fica reto.
+escada-infinita-inclinada-maquina|Prenda o cinto e segure nos degraus.|Suba os degraus com mãos e pés em ritmo constante.|Comece devagar para a máquina acompanhar.
+esteira-curva-esteira|Suba na esteira curva segurando na barra.|Corra: a esteira anda com a força dos seus pés.|Volte para o meio para diminuir.
+teste-do-bronco-peso-corporal|Marque 20, 40 e 60 metros.|Vá e volte em cada marca, na ordem. Isso é uma volta. Faça cinco.|Aqueça bem antes.
+marcha-atletica-peso-corporal|Ande rápido com um pé sempre no chão.|Estique o joelho da frente ao pisar e balance os braços dobrados.|Aumente a velocidade aos poucos.
+patinacao-no-deslizante-deslizante-toalha|Use a prancha lisa ou meias em chão liso.|Empurre de lado e deslize até o outro pé, como na patinação.|O quadril fica baixo.
+jump-na-cama-elastica-peso-corporal|Suba na minicama elástica com um tênis firme.|Corra e pule empurrando a lona para baixo.|Os pés caem inteiros.
+bambole-peso-corporal|Encoste o bambolê nas costas, na altura da cintura.|Dê o impulso e mova o quadril para manter o giro.|Troque o lado do giro.
+tenis-peso-corporal|Aqueça ombros e tornozelos.|Jogue mudando de direção com passos curtos.|Use tênis próprio para quadra.
+padel-peso-corporal|Aqueça ombros e tornozelos.|Jogue em dupla, com passos curtos e joelhos dobrados.|Use tênis próprio para quadra.
+tenis-de-mesa-peso-corporal|Fique com os joelhos dobrados e o corpo à frente.|Jogue com passos curtos de um lado para o outro.|Deixe espaço livre atrás da mesa.
+handebol-peso-corporal|Aqueça ombros, joelhos e tornozelos.|Corra, passe e arremesse no ritmo do jogo.|Caia dos saltos com os joelhos dobrados.
+futevolei-peso-corporal|Aqueça tornozelos, joelhos e pescoço.|Jogue na areia sem usar as mãos.|Beba água e use protetor solar.
+jiu-jitsu-peso-corporal|Aqueça com rolamentos e fuga de quadril.|Treine as posições no ritmo da aula.|Bata a mão para parar quando precisar.
+judo-peso-corporal|Aqueça e treine as quedas antes.|Treine entradas e projeções no ritmo da aula.|Aprenda a cair com um professor.
+karate-ou-taekwondo-peso-corporal|Aqueça quadril e tornozelos.|Treine socos, chutes e sequências no ritmo da aula.|Comece com chutes baixos.
+escalada-em-parede-peso-corporal|Ponha o equipamento e confira com o instrutor.|Suba empurrando com as pernas, com os braços esticados quando der.|Nunca escale sem segurança.
+surfe-peso-corporal|Aqueça ombros e quadril na areia.|Reme deitado, levante rápido e mantenha os joelhos dobrados.|Entre no mar acompanhado.
+mountain-bike-bicicleta|Ajuste o banco e use capacete.|Pedale na terra mudando a marcha antes das subidas.|Desça com o peso para trás.
+radio-taisso-peso-corporal|Fique em pé, com espaço para abrir os braços.|Siga a sequência de movimentos leves no ritmo da música.|Faça só até onde for confortável.
+postura-do-bastao-peso-corporal|Sente com as pernas esticadas e as mãos ao lado do quadril.|Cresça a coluna, puxe os pés para você e segure.|Sente em uma almofada se a lombar curvar.
+postura-facil-peso-corporal|Sente com as pernas cruzadas e as mãos nos joelhos.|Cresça a coluna e respire com calma.|Sente em uma almofada se o quadril estiver preso.
+meio-lotus-peso-corporal|Sente com as pernas cruzadas.|Ponha um pé em cima da coxa contrária e segure. Troque.|O giro vem do quadril, nunca do joelho.
+lotus-peso-corporal|Sente e ponha um pé em cima da coxa contrária.|Traga o outro pé por cima da outra coxa e segure.|Pare se sentir o joelho.
+postura-do-trovao-peso-corporal|Ajoelhe com os joelhos juntos e sente nos calcanhares.|Cresça a coluna e respire.|Ponha uma almofada embaixo do quadril se doer.
+leao-peso-corporal|Ajoelhe e apoie as mãos nas coxas.|Puxe o ar pelo nariz. Solte pela boca com a língua para fora e os olhos bem abertos.|Relaxe o rosto entre as repetições.
+crocodilo-peso-corporal|Deite de bruços com a testa nas mãos.|Respire enchendo a barriga contra o chão.|Deixe as pernas soltas.
+ra-de-ioga-peso-corporal|Deite de bruços e dobre os joelhos.|Segure os pés e puxe os calcanhares para o lado do quadril.|Pare se sentir o joelho.
+portao-peso-corporal|Ajoelhe e estique uma perna para o lado.|Incline o tronco sobre ela, com o outro braço por cima da cabeça. Troque.|Ponha uma toalha embaixo do joelho.
+piramide-peso-corporal|Dê um passo à frente, com as duas pernas esticadas.|Incline o tronco sobre a perna da frente e segure. Troque.|Dobre um pouco o joelho se puxar muito.
+triangulo-torcido-peso-corporal|Dê um passo à frente, com as pernas esticadas.|Incline, apoie a mão contrária perto do pé da frente e gire o peito para cima.|Use um bloco embaixo da mão.
+meia-lua-torcida-peso-corporal|Fique em um pé com o tronco inclinado e uma mão no chão.|Estique a outra perna para trás e gire o peito para cima.|Fique perto da parede.
+angulo-lateral-torcido-peso-corporal|Desça em afundo com o joelho da frente dobrado.|Leve o cotovelo contrário para fora do joelho e gire o peito.|Apoie o joelho de trás se precisar.
+cadeira-torcida-peso-corporal|Fique na cadeira de ioga, com as mãos juntas no peito.|Gire e leve o cotovelo para fora do joelho contrário. Troque.|Os joelhos ficam lado a lado.
+dobra-em-pe-com-pernas-afastadas-peso-corporal|Abra bem as pernas, com os pés para a frente.|Incline o tronco com as costas retas e apoie as mãos.|Dobre os joelhos se puxar muito.
+mao-no-pe-em-pe-peso-corporal|Fique em um pé e segure o dedão do outro com a mão.|Estique a perna à frente e segure. Troque.|Use uma faixa no pé se não alcançar.
+espacate-em-pe-peso-corporal|Incline o tronco com as mãos no chão.|Suba uma perna o mais alto que puder e segure. Troque.|O joelho de apoio fica firme.
+laco-peso-corporal|Agache com os pés juntos.|Gire, passe um braço por fora dos joelhos e tente juntar as mãos atrás.|Ponha uma toalha embaixo dos calcanhares.
+torcao-do-sabio-marichi-peso-corporal|Sente com uma perna esticada e a outra dobrada, com o pé no chão.|Gire para o lado do joelho dobrado e apoie o cotovelo nele. Troque.|Cresça antes de girar.
+torcao-sentado-de-lado-peso-corporal|Sente com os joelhos dobrados para o mesmo lado.|Gire o tronco para o lado contrário dos pés e segure. Troque.|Os dois lados do quadril buscam o chão.
+garca-peso-corporal|Sente com uma perna dobrada para trás ou cruzada.|Segure o outro pé e estique a perna para cima. Troque.|Use uma faixa no pé.
+tartaruga-peso-corporal|Sente com as pernas abertas e os joelhos dobrados.|Passe os braços por baixo dos joelhos e leve o peito ao chão.|Entre devagar, sem empurrar.
+galo-peso-corporal|Sente em lótus.|Passe os braços entre as coxas e panturrilhas e levante o corpo.|Só para quem faz o lótus sem dor.
+pendulo-peso-corporal|Ajoelhe, cruze os tornozelos e apoie as mãos ao lado.|Empurre o chão e levante os joelhos e os pés.|Use dois blocos embaixo das mãos.
+balanca-peso-corporal|Sente com as pernas cruzadas ou em lótus.|Apoie as mãos ao lado do quadril e levante o corpo.|Os ombros ficam baixos.
+vagalume-peso-corporal|Agache com as mãos no chão, entre os pés.|Apoie as coxas nos braços e estique as pernas para a frente.|Ponha uma almofada atrás.
+pressao-nos-bracos-peso-corporal|Agache e passe os ombros por baixo dos joelhos.|Apoie as mãos, cruze os tornozelos à frente e tire os pés do chão.|Ponha uma almofada à frente.
+oito-angulos-peso-corporal|Sente e apoie uma perna em cima do braço.|Cruze os tornozelos, dobre os cotovelos e leve o corpo para o lado.|Ponha uma almofada à frente.
+espacate-no-ar-peso-corporal|Fique em posição de flexão, com uma perna apoiada no braço.|Dobre os cotovelos e tire a outra perna do chão, esticada para trás.|Ponha uma almofada à frente.
+golfinho-peso-corporal|Fique em quatro apoios, com os antebraços no chão.|Suba o quadril, com as pernas quase esticadas, e segure.|A cabeça fica solta, sem encostar.
+parada-de-antebracos-livre-peso-corporal|Comece em golfinho, com os antebraços paralelos.|Suba uma perna e depois a outra até alinhar o corpo.|Domine na parede antes.
+escorpiao-peso-corporal|Comece na parada de antebraços.|Dobre os joelhos e leve os pés em direção à cabeça.|Só com um professor ao lado.
+pressao-nas-orelhas-peso-corporal|Comece no arado.|Dobre os joelhos e leve ao lado das orelhas.|O peso fica nos ombros. Não vire a cabeça.
+embriao-peso-corporal|Sente em lótus.|Passe os braços entre as pernas, segure o queixo e equilibre no quadril.|Só para quem faz o lótus sem dor.
+rei-pombo-peso-corporal|Fique na postura do pombo, com uma perna atrás.|Dobre o joelho de trás e segure o pé por cima da cabeça.|Use uma faixa no pé.
+bastao-invertido-peso-corporal|Comece na ponte de ginástica.|Apoie os antebraços no chão e estique as pernas.|Só para quem faz a ponte com folga.
+ponte-com-apoio-peso-corporal|Deite com os joelhos dobrados e suba o quadril.|Ponha um bloco ou almofada firme embaixo do osso do quadril e relaxe.|Não apoie na lombar.
+prancha-lateral-com-perna-no-alto-peso-corporal|Fique em prancha lateral com o braço esticado.|Suba a perna de cima, ou segure o dedão do pé, e mantenha.|Apoie o joelho de baixo para facilitar.
+postura-selvagem-peso-corporal|Comece no cachorro para baixo com uma perna no alto.|Dobre o joelho, gire e apoie o pé atrás, abrindo o peito para cima. Troque.|Empurre o chão com a mão de apoio.
+cachorro-filhote-peso-corporal|Fique em quatro apoios.|Ande com as mãos à frente e desça o peito, com o quadril em cima dos joelhos.|Apoie a testa se quiser.
+oito-apoios-peso-corporal|Ajoelhe com as mãos no chão.|Desça o peito e o queixo, com o quadril alto, e segure.|Os cotovelos ficam perto do corpo.
+prancha-baixa-de-ioga-peso-corporal|Fique em prancha alta.|Desça até os cotovelos ficarem a 90 graus, colados no corpo, e segure.|Apoie os joelhos para facilitar.
+heroi-deitado-peso-corporal|Sente entre os calcanhares.|Deite para trás aos poucos, apoiando nos cotovelos.|Use almofadas nas costas.
+saudacao-ao-sol-b-peso-corporal|Fique em pé no começo do tapete.|Faça a saudação com a cadeira e o guerreiro I de cada lado.|Siga o ritmo da respiração.
+saudacao-a-lua-peso-corporal|Fique em pé de lado no tapete.|Passe por inclinação, deusa, triângulo e afundo lateral. Volte pelo outro lado.|Faça sem pressa.
+respiracao-com-narinas-alternadas-peso-corporal|Sente com a coluna reta.|Feche uma narina, puxe o ar pela outra, troque e solte. Repita.|Não prenda o ar se ficar tonto.
+respiracao-do-oceano-peso-corporal|Sente com a coluna reta.|Respire pelo nariz apertando de leve a garganta, com um som de mar.|O ar entra e sai sem esforço.
+respiracao-da-abelha-peso-corporal|Sente e feche os olhos.|Puxe o ar e solte fazendo um zumbido com a boca fechada.|Relaxe o rosto.
+respiracao-rapida-da-barriga-peso-corporal|Sente com a coluna reta.|Solte o ar em sopros curtos pelo nariz, puxando a barriga.|Pare se ficar tonto.
+meditacao-sentado-peso-corporal|Sente confortável, com a coluna reta.|Preste atenção na respiração. Quando se distrair, volte a ela.|Comece com 3 minutos.
+escaneamento-do-corpo-peso-corporal|Deite de costas e feche os olhos.|Leve a atenção dos pés à cabeça, soltando cada parte.|Fique em um lugar calmo.
+tai-chi-maos-de-nuvem-peso-corporal|Fique em pé com os joelhos pouco dobrados.|Passe o peso de um pé ao outro, com as mãos em círculos lentos à frente.|O tronco gira junto com as mãos.
+qi-gong-empurrar-o-ceu-peso-corporal|Fique em pé com os dedos entrelaçados na barriga.|Suba as mãos girando as palmas para o teto. Abra os braços e desça.|Respire no ritmo do movimento.
+pedalada-do-elefante-peso-corporal|Incline o tronco e apoie as mãos no chão ou em um banco.|Estique um joelho e depois o outro, sem levantar o tronco.|Vá até onde puxa sem doer.
+torcao-com-pe-atras-bretzel-peso-corporal|Deite de lado, com o joelho de cima dobrado à frente.|Segure o pé de baixo com a mão de trás e gire o peito para cima. Troque.|Segure o joelho da frente no chão.
+90-90-com-subida-de-quadril-peso-corporal|Sente em 90/90, com os dois joelhos dobrados.|Suba o quadril até ficar de joelhos e sente de novo.|Ponha as mãos no chão para ajudar.
+deslizar-o-rolo-na-parede-rolo-foam-roller|Apoie os antebraços no rolo, encostado na parede.|Suba rolando até esticar os braços e volte.|As costelas ficam baixas.
+afundo-para-meia-espacate-peso-corporal|Fique em afundo com o joelho de trás no chão.|Leve o quadril para trás, estique a perna da frente e volte.|Vá no ritmo da respiração.
+deslizar-o-nervo-da-perna-peso-corporal|Sente na cadeira com as costas curvadas.|Estique o joelho enquanto levanta a cabeça. Volte dobrando e baixando a cabeça.|Leve formigar passa. Se aumentar, pare.
+deslizar-o-nervo-do-braco-peso-corporal|Abra o braço para o lado com a palma para cima.|Dobre o punho para trás enquanto inclina a cabeça para o braço. Volte.|Leve formigar passa. Se aumentar, pare.
+bombear-os-pes-peso-corporal|Deite ou sente com as pernas esticadas.|Puxe a ponta dos pés para você e empurre para longe.|Bom para pausas longas sentado.
+rotacao-de-quadril-em-quatro-apoios-peso-corporal|Fique em quatro apoios.|Suba um joelho para o lado, leve para trás e volte em círculo. Troque.|O tronco fica parado.
+liberacao-dos-fibulares-com-rolo-rolo-foam-roller|Sente de lado com a lateral da canela no rolo.|Role do tornozelo até abaixo do joelho.|Não passe em cima do osso.
+liberacao-de-triceps-com-rolo-rolo-foam-roller|Deite de lado com a parte de trás do braço no rolo.|Role do cotovelo até perto da axila.|Diminua o peso se doer.
+liberacao-de-romboides-com-bolinha-peso-corporal|Encoste na parede com uma bolinha entre a coluna e a escápula.|Role devagar e pare nos pontos doloridos.|Não ponha a bolinha na coluna.
+overhead-no-reformer-reformer|Deite no carrinho e segure as alças com os braços para o alto.|Desça os braços e leve as pernas por cima da cabeça. Volte vértebra por vértebra.|O peso fica nos ombros.
+massagem-curta-da-coluna-reformer|Deite com os pés nas alças e as pernas esticadas.|Leve as pernas por cima do corpo, dobre os joelhos e desça a coluna devagar.|Abaixe o apoio de cabeça.
+massagem-longa-da-coluna-reformer|Deite com os pés nas alças.|Suba o corpo até os ombros, abra as pernas e desça vértebra por vértebra.|Abaixe o apoio de cabeça.
+semicirculo-no-reformer-reformer|Deite com os calcanhares na barra e as mãos nos apoios de ombro.|Desça a coluna, empurre o carrinho, suba o quadril e feche. Inverta.|Mova uma vértebra de cada vez.
+massagem-da-barriga-costas-curvas-reformer|Sente perto da barra, com os pés nela e as costas em C.|Empurre até esticar as pernas, desça os calcanhares e volte.|Mantenha a barriga para dentro.
+massagem-da-barriga-maos-atras-reformer|Sente com os pés na barra e as mãos nos apoios de ombro, atrás.|Empurre e volte com o peito aberto.|Os ombros ficam baixos.
+massagem-da-barriga-bracos-a-frente-reformer|Sente reto, com os pés na barra e os braços à frente.|Empurre e volte sem inclinar o tronco.|Diminua a mola se a lombar curvar.
+caixa-curta-costas-curvas-reformer|Sente na caixa com os pés na faixa e os braços abraçando a barriga.|Role para trás em C e volte.|A faixa precisa estar presa.
+caixa-curta-costas-retas-reformer|Sente na caixa com os pés na faixa e os braços para o alto.|Incline para trás com as costas retas e volte.|Incline pouco no começo.
+caixa-curta-lado-a-lado-reformer|Sente na caixa com os pés na faixa e os braços para o alto.|Incline para um lado, volte e troque.|O quadril não sai da caixa.
+caixa-curta-giro-reformer|Sente na caixa com os pés na faixa.|Gire o tronco, incline para trás e volte. Troque.|Cresça antes de girar.
+caixa-curta-arvore-reformer|Sente na caixa com um pé na faixa e segure a outra perna.|Estique a perna, ande com as mãos por ela até deitar e volte subindo.|Segure firme na descida.
+caixa-curta-volta-ao-mundo-reformer|Sente na caixa com os pés na faixa.|Gire, passe o tronco em meio círculo por trás e volte pelo outro lado.|Faça lento e pequeno no começo.
+nado-costas-no-reformer-reformer|Deite de costas na caixa com as alças nas mãos e os joelhos no peito.|Estique braços e pernas para cima, abra em círculo e volte.|A cabeça fica alta com a barriga firme.
+nado-peito-no-reformer-reformer|Deite de bruços na caixa com as alças nas mãos.|Estique os braços à frente, abra em círculo e levante o peito.|O pescoço segue a coluna.
+cisne-na-caixa-do-reformer-reformer|Deite de bruços na caixa com as mãos na barra.|Empurre com os braços esticados e levante o peito. Volte.|Aperte os glúteos.
+cavalgada-no-reformer-reformer|Sente na caixa com uma perna de cada lado e as alças nas mãos.|Aperte as coxas, suba o quadril e leve os braços à frente.|Suba pouco no começo.
+alongamento-de-tendao-no-reformer-reformer|Fique em pé na ponta do carrinho, com as mãos na barra atrás de você.|Empurre o carrinho com o quadril no ar e puxe de volta.|Comece com um professor ao lado.
+subida-alta-no-reformer-up-stretch-reformer|Fique com as mãos na barra, os pés no apoio e o quadril alto.|Empurre até a prancha e volte subindo o quadril.|Os ombros ficam em cima das mãos na prancha.
+arabesco-no-reformer-reformer|Fique na posição do elefante e levante uma perna para trás.|Empurre e puxe o carrinho com a outra. Troque.|O quadril fica alinhado.
+alongamento-de-coxa-no-reformer-reformer|Ajoelhe de frente para as alças e segure com os braços esticados.|Incline o corpo reto para trás e volte.|O quadril não dobra.
+espacate-frontal-no-reformer-reformer|Ponha um pé na barra e o outro no apoio de ombro.|Empurre abrindo as pernas e volte. Troque.|Mantenha as mãos na barra.
+espacate-russo-no-reformer-reformer|Fique em pé com um pé na barra e o outro no carrinho.|Dobre e estique as pernas empurrando o carrinho.|Só com um professor ao lado.
+saca-rolhas-no-reformer-reformer|Deite com as mãos nos apoios de ombro e as pernas para o alto.|Leve as pernas por cima, desça em círculo por um lado e volte pelo outro.|O peso fica nos ombros.
+tique-taque-no-reformer-reformer|Deite com as mãos nos apoios de ombro e as pernas para o teto.|Leve as pernas juntas para um lado, volte e troque.|Os ombros ficam no carrinho.
+estrela-no-reformer-reformer|Fique em prancha lateral, com a mão na barra e os pés no apoio.|Empurre o carrinho e levante a perna de cima. Volte.|Domine a estrela no solo antes.
+gafanhoto-no-reformer-reformer|Deite de bruços na caixa com as mãos na barra.|Suba as pernas, bata os calcanhares, dobre e estique.|A barriga fica firme.
+parada-de-cabeca-no-reformer-reformer|Apoie a cabeça e as mãos no carrinho, com os pés na barra.|Empurre e puxe o carrinho com o corpo em V.|Só com um professor ao lado.
+respiracao-no-cadillac-cadillac|Deite com os pés na faixa e as mãos na barra.|Puxe o ar, baixe a barra e suba o quadril. Solte o ar e volte.|Suba vértebra por vértebra.
+aguia-aberta-no-cadillac-cadillac|Fique em pé na mesa, segurando os postes, com os pés na base deles.|Deixe o quadril ir para trás com os braços esticados e volte abrindo o peito.|Segure firme.
+barra-pendurada-no-cadillac-cadillac|Pendure na barra do teto com os pés na faixa.|Suba o quadril até o corpo ficar reto e puxe com os braços.|Só com um professor ao lado.
+aviao-no-cadillac-cadillac|Deite com os pés nas alças das molas e as mãos nos postes.|Suba o corpo reto até os ombros e desça sem dobrar.|O pescoço fica solto.
+caminhada-nas-molas-cadillac|Deite com os pés nas alças das molas.|Desça as pernas em passinhos rápidos e suba do mesmo jeito.|A lombar não sai da mesa.
+cisne-no-cadillac-cadillac|Deite de bruços com as mãos na barra.|Empurre a barra e levante o peito. Volte devagar.|Aperte os glúteos.
+teaser-no-cadillac-cadillac|Deite com as mãos na barra e as pernas esticadas.|Suba tronco e pernas em V, empurrando a barra, e desça.|Domine o teaser no solo antes.
+rolar-para-dentro-e-para-fora-no-cadillac-cadillac|Sente de frente para a barra das molas, com as mãos nela.|Role para trás em C, estique e volte.|Mantenha a tensão na mola.
+rolar-pelos-ombros-no-cadillac-cadillac|Deite com as mãos nos postes.|Suba as pernas e o quadril até os ombros e desça vértebra por vértebra.|Não vire a cabeça.
+esgrima-nas-molas-cadillac|Fique em pé de costas para as molas, com uma alça em cada mão.|Dê um passo em afundo, com um braço à frente, e volte. Troque.|O tronco fica reto.
+subida-lateral-na-cadeira-de-pilates-cadeira-wunda-chair|Fique de lado, com um pé no assento e o outro no pedal.|Empurre com a perna de cima até subir e desça devagar.|Segure nas alças no começo.
+pedal-em-pe-na-cadeira-de-pilates-cadeira-wunda-chair|Fique em pé de frente para o pedal, com um pé nele.|Empurre o pedal para baixo e volte com controle. Troque.|O quadril fica parado.
+pedal-cruzado-na-cadeira-de-pilates-cadeira-wunda-chair|Fique em pé de lado, com o pé cruzado no pedal.|Empurre para baixo e volte devagar. Troque.|O corpo não balança.
+mesa-na-cadeira-de-pilates-cadeira-wunda-chair|Sente na cadeira, com as mãos atrás e um pé no pedal.|Suba o quadril até formar uma mesa e empurre o pedal.|Os ombros ficam firmes.
+montanhista-na-cadeira-de-pilates-cadeira-wunda-chair|Ponha um pé no assento e o outro no pedal, com as mãos nas alças.|Suba levando o joelho para a frente e desça devagar.|Segure nas alças no começo.
+mergulho-na-cadeira-de-pilates-cadeira-wunda-chair|Sente na beira, com as mãos no pedal atrás de você.|Desça o quadril dobrando os cotovelos e empurre.|Os ombros ficam baixos.
+tendao-de-aquiles-na-cadeira-de-pilates-cadeira-wunda-chair|Fique de frente, com a ponta do pé no pedal e o joelho no assento.|Suba e desça só o calcanhar.|Movimento lento.
+teaser-na-cadeira-de-pilates-cadeira-wunda-chair|Sente no chão de costas para a cadeira, com as mãos no pedal.|Suba as pernas e o tronco em V e desça.|Domine o teaser no solo antes.
+bale-no-barrel-perna-a-frente-barrel|Fique em pé de frente para o barrel, com um calcanhar nele.|Incline o tronco sobre a perna e volte. Troque.|O quadril fica reto.
+bale-no-barrel-perna-de-lado-barrel|Fique em pé de lado, com uma perna no barrel.|Incline o tronco sobre a perna e depois para o outro lado. Troque.|Segure na escada.
+bale-no-barrel-perna-atras-barrel|Fique em pé de costas, com uma perna esticada no barrel.|Dobre a perna de apoio e volte. Troque.|Segure na escada.
+cavalgada-no-barrel-barrel|Sente no barrel com uma perna de cada lado.|Aperte as coxas e suba o corpo, com os braços à frente.|Segure na escada para descer.
+cisne-no-barrel-barrel|Deite de bruços no barrel, com os pés na escada.|Desça o tronco pela curva e suba até alinhar.|Não passe da linha do corpo.
+abdominal-curvo-no-barrel-barrel|Sente no barrel com os pés presos na escada.|Role para trás pela curva e volte em C.|Vá até onde conseguir voltar.
+abdominal-lateral-no-barrel-barrel|Sente de lado no barrel, com os pés na escada.|Desça o tronco pela curva e suba.|Mantenha os quadris empilhados.
+alongar-para-tras-no-barrel-barrel|Encoste as costas no barrel com os pés no chão.|Deite pela curva com os braços abertos e respire.|Apoie a cabeça.
+tesoura-no-barrel-pequeno-barrel|Deite com o quadril no barrel pequeno e as pernas para o alto.|Abra uma perna para cada lado, em tesoura, e troque.|Segure as laterais do barrel.
+bicicleta-no-barrel-pequeno-barrel|Deite com o quadril no barrel pequeno e as pernas para o alto.|Pedale devagar, com passadas grandes. Inverta o sentido.|Segure as laterais do barrel.
+rolar-para-tras-no-barrel-pequeno-barrel|Deite com o quadril no barrel pequeno e as pernas para o alto.|Leve as pernas por cima da cabeça e volte devagar.|O peso fica nos ombros.
+queixo-no-anel-anel-magic-circle|Sente reto, com o anel entre o queixo e o peito.|Aperte de leve com o queixo, segure 3 segundos e solte.|Força bem pequena.
+testa-no-anel-anel-magic-circle|Sente reto, com o anel na testa e as mãos do outro lado.|Empurre de leve com a testa, segure 3 segundos e solte.|A cabeça não sai do lugar.
+centro-no-ped-o-pull-ped-o-pull|Fique em pé de costas para o poste, com uma alça em cada mão.|Desça os braços devagar, sem encostar no poste, e suba.|O corpo fica reto.
+peito-aberto-no-ped-o-pull-ped-o-pull|Fique em pé de frente para o poste, com as alças nas mãos.|Puxe os braços esticados para trás, vire a cabeça para os lados e volte.|Os ombros ficam baixos.
+dobra-de-joelhos-no-ped-o-pull-ped-o-pull|Fique em pé de costas para o poste, com os calcanhares juntos.|Dobre os joelhos com o tronco reto, puxando as molas, e suba.|O poste não balança.
+arabesco-no-ped-o-pull-ped-o-pull|Fique de frente para o poste, com as alças nas mãos.|Incline o tronco e suba uma perna para trás. Volte e troque.|O quadril fica alinhado.
+ponte-alta-de-pilates-peso-corporal|Deite com os joelhos dobrados e as mãos ao lado da cabeça.|Suba o corpo em arco e estique uma perna para o teto. Troque.|Só para quem faz a ponte com folga.
+bicicleta-no-alto-peso-corporal|Deite, suba o quadril e segure a cintura com as mãos.|Pedale devagar, com passadas grandes. Inverta o sentido.|O peso fica nos ombros e cotovelos.
+batata-quente-peso-corporal|Deite de lado com as pernas à frente do corpo.|Toque o pé de cima à frente 5 vezes e atrás 5 vezes, em arcos rápidos.|O quadril não rola.
+tesoura-grande-de-lado-peso-corporal|Deite de lado com as duas pernas fora do chão.|Abra uma para a frente e a outra para trás, e troque.|O tronco fica parado.
+bracos-com-halteres-leves-besouro-halteres|Incline o tronco com as costas retas e os braços em arco.|Abra os braços para os lados e feche devagar.|Use halteres de 1 ou 2 quilos.
+bracos-com-halteres-leves-boxe-halteres|Dobre os joelhos e incline o tronco.|Estique um braço à frente e o outro atrás. Troque.|O tronco fica parado.
+bracos-com-halteres-leves-rosca-halteres|Fique em pé com os calcanhares juntos.|Dobre os cotovelos à frente e desça resistindo.|O corpo vai um pouco à frente.
+bracos-com-halteres-leves-inclinacao-halteres|Fique em pé com um braço no alto.|Incline o tronco para o lado contrário e volte. Troque.|O quadril fica parado.
 `;
   /* outros nomes de cada exercício, usados só na busca */
   const OUTROS = `
@@ -3714,6 +4137,429 @@ remo-lateral-na-cadeira-de-pilates-cadeira-wunda-chair|chair side bend pilates
 flexora-na-cadeira-de-pilates-cadeira-wunda-chair|chair hamstring press
 prancha-no-bosu-de-pilates-bosu|bosu pilates plank
 ponte-com-pes-no-bosu-bosu|bosu bridge
+supino-com-correntes-barra|chain bench press
+supino-inclinado-pegada-supinada-barra|incline reverse grip press
+supino-declinado-pegada-fechada-barra|decline close grip bench press
+supino-declinado-pegada-neutra-halteres|decline hammer press, decline neutral grip press
+crucifixo-declinado-na-polia-polia-cabo|decline cable fly
+crucifixo-inclinado-com-giro-halteres|incline twist fly
+abraco-na-polia-com-uma-mao-polia-cabo|cable press around
+pullover-declinado-com-barra-barra|decline barbell pullover
+pullover-com-supino-barra-ez|pullover to press, pullover and press
+puxada-no-banco-inclinado-polia-cabo|incline bench pulldown
+remada-shotgun-polia-cabo|shotgun row
+remada-caiaque-na-polia-polia-cabo|kayak row
+remada-com-rotacao-externa-halteres|row to external rotation
+remada-na-polia-no-banco-inclinado-polia-cabo|incline bench cable row
+remada-na-polia-agachado-polia-cabo|cable squat row
+retracao-de-escapulas-na-polia-polia-cabo|mid trap shrug, scapular retraction
+descida-de-escapulas-na-polia-polia-cabo|scapular pulldown
+retracao-de-escapulas-com-elastico-elastico-miniband|banded scapular retraction
+encolhimento-de-arranco-barra|snatch shrug
+encolhimento-de-clean-barra|clean shrug
+elevacao-em-diagonal-scaption-halteres|scaption, full can raise
+elevacao-powell-halteres|powell raise
+elevacao-lateral-na-polia-com-corpo-inclinado-polia-cabo|lean away cable lateral raise
+elevacao-frontal-ate-o-alto-halteres|front raise overhead
+desenvolvimento-de-brucos-no-banco-halteres|anti gravity press, prone incline press
+desenvolvimento-inclinando-o-corpo-bent-press-kettlebell|bent press
+volta-ao-mundo-com-halteres-halteres|around the world, around pullover
+soco-para-o-teto-deitado-halteres|serratus punch, supine scapular protraction
+abertura-com-elastico-e-giro-elastico-miniband|pull apart external rotation
+rosca-com-apoio-de-bracos-barra-ez|arm blaster curl
+rosca-com-impulso-halteres|cheat curl
+rosca-deitado-no-banco-reto-halteres|lying supine curl
+rosca-direta-com-kettlebell-kettlebell|kettlebell curl
+rosca-inclinada-aberta-halteres|incline inner biceps curl
+rosca-scott-na-bola-bola-suica|stability ball preacher curl
+rosca-em-um-pe-halteres|stork stance curl
+rosca-com-agachamento-sustentado-polia-cabo|squatting curl
+triceps-testa-na-bola-bola-suica|stability ball triceps extension
+triceps-testa-atras-da-cabeca-barra-ez|behind the head triceps extension
+triceps-pulley-no-banco-inclinado-polia-cabo|incline triceps pushdown
+triceps-concentrado-na-polia-polia-cabo|cable concentration extension
+triceps-pulley-arrastado-polia-cabo|drag pushdown
+triceps-pulley-isometrico-polia-cabo|isometric pushdown
+triceps-coice-alternado-halteres|alternating kickback
+triceps-com-toalha-em-dupla-deslizante-toalha|towel triceps extension, partner resisted
+supino-supinado-para-triceps-barra|reverse triceps bench press
+torcao-da-barra-flexivel-barra-flexivel|tyler twist, flexbar
+flexao-do-punho-com-barra-flexivel-barra-flexivel|flexbar wrist flexion
+rosca-punho-pegada-neutra-halteres|neutral wrist curl
+pronacao-na-polia-polia-cabo|cable wrist pronation
+supinacao-na-polia-polia-cabo|cable wrist supination
+punho-fechado-na-polia-polia-cabo|cable cupping, arm wrestling
+virar-kettlebell-com-o-punho-kettlebell|kettlebell wrist turnover
+pinca-no-centro-da-anilha-anilha|hub lift
+segurar-halter-grosso-halteres|fat grip hold
+balde-de-arroz-peso-corporal|rice bucket
+agachamento-com-correntes-barra|chain squat
+agachamento-frontal-sem-as-maos-barra|frankenstein squat, zombie squat
+agachamento-com-salto-e-barra-barra|barbell jump squat
+agachamento-espanhol-com-elastico-elastico-miniband|spanish squat
+agachamento-ajoelhado-com-barra-barra|kneeling squat
+agachamento-com-bom-dia-kang-barra|kang squat
+agachamento-sissy-com-anilha-anilha|weighted sissy squat
+afundo-zercher-barra|zercher lunge
+segurar-barra-nos-cotovelos-barra|zercher hold
+leg-press-alternado-maquina|alternate leg press
+extensao-curta-de-joelho-no-rolo-rolo-foam-roller|short arc quad
+flexao-de-quadril-na-polia-polia-cabo|cable hip flexion
+marcha-com-miniband-nos-pes-elastico-miniband|banded march, hip flexor march
+curvar-a-coluna-com-barra-jefferson-curl-barra|jefferson curl
+levantamento-terra-com-correntes-barra|chain deadlift
+levantamento-terra-com-barra-grossa-barra|axle deadlift, fat bar deadlift
+levantamento-terra-ate-o-joelho-barra|halting deadlift
+levantamento-terra-zercher-barra|zercher deadlift
+ponte-com-supino-de-um-braco-halteres|glute bridge single arm press
+marcha-com-barra-nas-costas-barra|barbell march
+elevacao-pelvica-ajoelhado-com-elastico-elastico-miniband|kneeling hip thrust
+coice-de-quatro-apoios-na-polia-polia-cabo|quadruped cable kickback
+rotacao-externa-de-quadril-na-polia-polia-cabo|cable hip external rotation
+rotacao-interna-de-quadril-com-elastico-elastico-miniband|banded hip internal rotation
+concha-reversa-elastico-miniband|reverse clamshell
+panturrilha-na-bola-contra-a-parede-bola-suica|stability ball wall calf raise
+panturrilha-com-bolinha-nos-tornozelos-peso-corporal|tennis ball calf raise
+isometria-de-soleo-na-parede-peso-corporal|soleus wall sit hold
+pe-para-fora-com-elastico-elastico-miniband|ankle eversion
+pe-para-dentro-com-elastico-elastico-miniband|ankle inversion
+encurtar-o-pe-peso-corporal|short foot, foot doming
+abdominal-na-polia-sentado-polia-cabo|seated cable crunch
+flexao-lateral-na-polia-alta-polia-cabo|high pulley side bend
+abdominal-com-barra-no-alto-barra|press sit up, otis up
+sit-up-turco-kettlebell|turkish sit up
+giro-de-judo-na-polia-polia-cabo|cable judo flip
+extensao-lombar-na-bola-com-peso-bola-suica|weighted ball hyperextension
+flexao-de-pescoco-com-anilha-anilha|neck flexion
+extensao-de-pescoco-com-anilha-anilha|neck extension
+extensao-de-pescoco-com-capacete-de-carga-anilha|head harness neck extension
+flexao-de-pescoco-deitado-peso-corporal|lying neck curl, deep neck flexor
+extensao-de-pescoco-de-brucos-peso-corporal|prone neck extension
+flexao-asteca-peso-corporal|aztec push up
+flexao-super-homem-peso-corporal|superman push up
+flexao-russa-peso-corporal|russian push up
+flexao-com-rolagem-dos-pes-tyson-peso-corporal|tyson push up
+flexao-relogio-peso-corporal|clock push up
+flexao-com-toque-no-pe-por-baixo-peso-corporal|outside leg kick push up, sit through push up
+flexao-com-punhos-fechados-peso-corporal|knuckle push up
+flexao-nas-pontas-dos-dedos-peso-corporal|fingertip push up
+flexao-de-triceps-deitado-de-lado-peso-corporal|side lying triceps push up
+flexao-com-queda-dos-apoios-anilha|drop push up, depth push up
+flexao-em-planche-grupada-peso-corporal|tuck planche push up
+planche-completa-peso-corporal|full planche
+flexao-a-90-graus-peso-corporal|90 degree push up
+flexao-pelicano-nas-argolas-argolas|pelican push up, pelican curl
+mergulho-impossivel-barra-fixa-paralelas|impossible dip
+mergulho-em-l-barra-fixa-paralelas|l sit dip
+mergulho-escapular-barra-fixa-paralelas|scapular dip
+barra-fixa-por-tras-da-nuca-barra-fixa-paralelas|rear pull up, behind the neck pull up
+subida-e-giro-na-barra-pull-over-barra-fixa-paralelas|pull over, bar pullover
+suspensao-em-arco-barra-fixa-paralelas|arch hang
+suspensao-com-pegada-falsa-nas-argolas-argolas|false grip hang
+suspensao-na-regua-de-dedos-regua-de-escalada|hangboard, fingerboard 20 mm
+suspensao-com-mao-aberta-na-regua-regua-de-escalada|sloper hang
+barra-fixa-na-regua-de-dedos-regua-de-escalada|fingerboard pull up
+puxada-curta-na-regua-regua-de-escalada|recruitment pull
+cruz-de-ferro-nas-argolas-argolas|iron cross
+cruz-de-ferro-com-elastico-argolas|band assisted iron cross
+maltesa-nas-argolas-argolas|maltese
+remada-em-front-lever-barra-fixa-paralelas|front lever row
+hefesto-barra-fixa-paralelas|hefesto
+subida-para-parada-de-mao-com-pernas-abertas-peso-corporal|straddle press to handstand
+stalder-peso-corporal|stalder press
+giro-em-parada-de-mao-peso-corporal|handstand pirouette
+parada-de-mao-nas-argolas-argolas|ring handstand
+l-sit-para-parada-de-ombros-nas-argolas-argolas|l sit to shoulder stand
+l-sit-com-pes-no-chao-peso-corporal|foot supported l sit
+anjo-de-brucos-peso-corporal|reverse snow angel
+super-homem-com-toalha-deslizante-toalha|towel superman
+rosca-com-a-perna-peso-corporal|leg curl biceps, leg resisted concentration curl
+rosca-com-a-outra-mao-peso-corporal|self resisted curl
+rotacao-externa-na-parede-peso-corporal|isometric external rotation
+agachamento-de-frente-para-a-parede-peso-corporal|face the wall squat, wall facing squat
+afundo-com-joelho-a-frente-peso-corporal|atg split squat, knees over toes
+rolamento-com-pistol-peso-corporal|roll to pistol, candlestick pistol
+cossaco-sem-levantar-peso-corporal|low switch cossack
+aviao-com-giro-de-quadril-peso-corporal|hip airplane
+copenhague-com-repeticoes-banco|copenhagen raises
+pike-na-bola-suica-bola-suica|stability ball pike
+joelhos-ao-peito-na-bola-suica-bola-suica|stability ball knee tuck
+giro-em-prancha-na-bola-bola-suica|stability ball prone twist
+rotacao-russa-na-bola-bola-suica|stability ball russian twist
+bracos-alternados-na-bola-bola-suica|stability ball alternating arm raise
+equilibrio-de-joelhos-na-bola-bola-suica|tall kneeling balance
+hiperextensao-reversa-na-bola-bola-suica|ball reverse hyperextension
+crucifixo-no-deslizante-deslizante-toalha|slider chest fly
+pike-no-deslizante-deslizante-toalha|slider pike
+afundo-reverso-no-deslizante-deslizante-toalha|slider reverse lunge
+rotacao-de-tronco-no-trx-trx-suspensao|trx obliques, suspension rotation
+afundo-lateral-no-trx-trx-suspensao|trx lateral lunge
+fallout-nas-argolas-argolas|ring fallout
+abdominal-no-bosu-bosu|bosu crunch
+abdominal-mcgill-peso-corporal|mcgill curl up
+abdominal-janda-peso-corporal|janda sit up
+contracao-do-assoalho-pelvico-kegel-peso-corporal|kegel
+relaxar-o-assoalho-pelvico-peso-corporal|reverse kegel
+split-clean-barra|split clean
+split-snatch-barra|split snatch
+clean-a-partir-do-bloco-barra|block clean
+snatch-a-partir-do-bloco-barra|block snatch
+hang-squat-clean-barra|hang squat clean
+terra-de-clean-barra|clean deadlift
+tall-clean-barra|tall clean
+tall-snatch-barra|tall snatch
+equilibrio-de-jerk-barra|jerk balance
+descida-do-jerk-barra|jerk dip squat
+squat-jerk-barra|squat jerk
+jerk-por-tras-barra|behind the neck jerk
+sots-press-barra|sots press
+joelhos-aos-cotovelos-barra-fixa-paralelas|knees to elbows
+barra-fixa-borboleta-barra-fixa-paralelas|butterfly pull up
+muscle-up-com-balanco-barra-fixa-paralelas|kipping muscle up
+flexao-em-parada-de-mao-com-impulso-peso-corporal|kipping handstand push up
+passagem-pelas-barrinhas-barra-fixa-paralelas|shoot through
+subir-na-corda-sem-as-pernas-corda|legless rope climb
+aviao-a-frente-peso-corporal|front scale
+aviao-atras-peso-corporal|back scale
+burpee-invertido-peso-corporal|inverted burpee
+sit-up-com-apoio-lombar-peso-corporal|abmat sit up
+clean-de-kettlebell-de-fundo-para-cima-kettlebell|bottoms up clean
+segurar-kettlebell-de-fundo-para-cima-kettlebell|bottoms up hold
+balanco-de-navio-com-kettlebell-kettlebell|pirate ships
+clean-com-palma-aberta-kettlebell|open palm clean
+jerk-com-duplo-kettlebell-kettlebell|double kettlebell jerk
+ciclo-longo-com-kettlebell-kettlebell|long cycle
+snatch-com-duplo-kettlebell-kettlebell|double kettlebell snatch
+moinho-com-duplo-kettlebell-kettlebell|double kettlebell windmill
+barra-de-braco-com-kettlebell-kettlebell|arm bar
+agachamento-com-rolamento-e-kettlebell-kettlebell|deck squat
+terra-com-puxada-alta-de-kettlebell-kettlebell|kettlebell sumo high pull
+balanco-com-clava-clava|clubbell swing
+moinho-com-clava-clava|clubbell mill
+moinho-reverso-com-clava-clava|clubbell reverse mill
+arremesso-para-tras-com-clava-clava|shield cast
+circulo-por-dentro-com-clava-clava|inside circle
+circulo-por-fora-com-clava-clava|outside circle
+varrida-com-clavas-clava|clubbell swipe
+coracao-para-fora-com-clavas-leves-clava|indian club outward heart
+coracao-para-dentro-com-clavas-leves-clava|indian club inward heart
+agachamento-com-clava-clava|clubbell squat, torch squat
+giro-360-com-macebell-macebell|macebell 360
+balanco-10-para-2-com-macebell-macebell|macebell 10 to 2
+rosca-balistica-com-macebell-macebell|ballistic curl
+agachamento-barbaro-com-macebell-macebell|barbarian squat
+escavar-com-macebell-macebell|gravedigger
+remada-com-macebell-macebell|macebell row
+uppercut-em-afundo-com-macebell-macebell|macebell uppercut
+desenvolvimento-com-macebell-macebell|macebell press
+giro-com-saco-bulgaro-saco-bulgaro|bulgarian bag spin
+swing-com-saco-bulgaro-saco-bulgaro|bulgarian bag swing
+snatch-com-saco-bulgaro-saco-bulgaro|bulgarian bag snatch
+agachamento-com-saco-bulgaro-saco-bulgaro|bulgarian bag squat
+afundo-com-giro-e-saco-bulgaro-saco-bulgaro|bulgarian bag rotational lunge
+lancar-o-saco-bulgaro-no-ombro-saco-bulgaro|arm throw
+levantamento-turco-com-saco-saco-de-areia|sandbag get up
+marcha-abracando-saco-saco-de-areia|bear hug march
+afundo-lateral-abracando-saco-saco-de-areia|sandbag lateral lunge
+caminhada-zercher-barra|zercher carry
+desenvolvimento-com-halter-gigante-halteres|circus dumbbell
+carregar-barril-saco-de-areia|keg load
+roda-de-conan-barra|conans wheel
+desenvolvimento-viking-landmine|viking press
+empurrao-em-afundo-no-landmine-landmine|landmine jammer, landmine split jerk
+rolamento-no-landmine-landmine|landmine rollout
+salto-com-contramovimento-peso-corporal|countermovement jump, cmj
+salto-com-corrida-de-aproximacao-peso-corporal|approach jump
+salto-lateral-com-parada-peso-corporal|lateral bound to stick
+salto-diagonal-alternado-peso-corporal|diagonal bound
+salto-em-afundo-bulgaro-banco|bulgarian split squat jump
+salto-de-joelhos-para-o-agachamento-peso-corporal|kneeling jump
+rolamento-com-salto-grupado-peso-corporal|candlestick tuck jump
+corrida-na-parede-peso-corporal|wall drill
+saida-em-tres-apoios-peso-corporal|three point start
+a-skip-peso-corporal|a skip
+b-skip-peso-corporal|b skip
+passada-em-garra-peso-corporal|moving claw
+vai-e-vem-5-10-5-peso-corporal|pro agility, 5 10 5
+arremesso-de-baixo-para-a-frente-medicine-ball|scoop toss
+slam-de-bola-com-uma-mao-slam-ball|one arm slam
+passe-de-bola-costas-com-costas-medicine-ball|full twist
+posicao-tandem-peso-corporal|tandem stance
+equilibrio-de-olhos-fechados-peso-corporal|eyes closed balance
+passo-lateral-com-apoio-peso-corporal|supported side step
+equilibrio-na-prancha-de-equilibrio-prancha-de-equilibrio|balance board, wobble board
+agachamento-na-prancha-de-equilibrio-prancha-de-equilibrio|balance board squat
+subida-no-bosu-bosu|bosu step up
+soco-reto-jab-e-direto-peso-corporal|jab, cross
+gancho-peso-corporal|hook
+soco-de-baixo-para-cima-uppercut-peso-corporal|uppercut
+esquiva-em-v-peso-corporal|bob and weave
+chute-circular-peso-corporal|roundhouse kick
+saida-sentado-sit-out-peso-corporal|sit out
+fuga-de-quadril-peso-corporal|shrimp, hip escape
+segurar-marreta-a-frente-halteres|axe hold
+natacao-nado-borboleta-peso-corporal|butterfly swimming
+natacao-tiros-de-50-metros-peso-corporal|50 m sprints
+natacao-com-boia-nas-pernas-peso-corporal|pull buoy
+soltar-o-ar-na-agua-peso-corporal|bobbing
+respiracao-lateral-com-prancha-peso-corporal|side breathing drill
+ergometro-de-braco-maquina|arm ergometer, hand bike
+escalador-vertical-versaclimber-maquina|versaclimber
+escada-infinita-inclinada-maquina|jacobs ladder
+esteira-curva-esteira|curved treadmill, assault runner
+teste-do-bronco-peso-corporal|bronco test
+marcha-atletica-peso-corporal|race walking
+patinacao-no-deslizante-deslizante-toalha|slide board
+jump-na-cama-elastica-peso-corporal|mini trampoline, rebounder
+bambole-peso-corporal|hula hoop
+tenis-peso-corporal|tennis
+padel-peso-corporal|padel
+tenis-de-mesa-peso-corporal|table tennis, pingue pongue
+handebol-peso-corporal|handball
+futevolei-peso-corporal|footvolley
+jiu-jitsu-peso-corporal|bjj
+judo-peso-corporal|judo
+karate-ou-taekwondo-peso-corporal|karate, taekwondo
+escalada-em-parede-peso-corporal|indoor climbing
+surfe-peso-corporal|surf
+mountain-bike-bicicleta|mtb, mountain biking
+radio-taisso-peso-corporal|radio taiso
+postura-do-bastao-peso-corporal|dandasana, staff pose
+postura-facil-peso-corporal|sukhasana, easy pose
+meio-lotus-peso-corporal|ardha padmasana, half lotus
+lotus-peso-corporal|padmasana, lotus
+postura-do-trovao-peso-corporal|vajrasana, thunderbolt
+leao-peso-corporal|simhasana, lion
+crocodilo-peso-corporal|makarasana, crocodile breathing
+ra-de-ioga-peso-corporal|bhekasana
+portao-peso-corporal|parighasana, gate
+piramide-peso-corporal|parsvottanasana, pyramid
+triangulo-torcido-peso-corporal|parivrtta trikonasana, revolved triangle
+meia-lua-torcida-peso-corporal|revolved half moon
+angulo-lateral-torcido-peso-corporal|revolved side angle
+cadeira-torcida-peso-corporal|revolved chair
+dobra-em-pe-com-pernas-afastadas-peso-corporal|prasarita padottanasana, wide legged forward fold
+mao-no-pe-em-pe-peso-corporal|utthita hasta padangusthasana, standing big toe hold
+espacate-em-pe-peso-corporal|standing splits
+laco-peso-corporal|pashasana, noose
+torcao-do-sabio-marichi-peso-corporal|marichyasana
+torcao-sentado-de-lado-peso-corporal|bharadvajasana
+garca-peso-corporal|krounchasana, heron
+tartaruga-peso-corporal|kurmasana, tortoise
+galo-peso-corporal|kukkutasana, cockerel
+pendulo-peso-corporal|lolasana, pendant
+balanca-peso-corporal|tulasana, scale
+vagalume-peso-corporal|tittibhasana, firefly
+pressao-nos-bracos-peso-corporal|bhujapidasana
+oito-angulos-peso-corporal|astavakrasana, eight angle
+espacate-no-ar-peso-corporal|eka pada koundinyasana, flying splits
+golfinho-peso-corporal|dolphin pose, ardha pincha mayurasana
+parada-de-antebracos-livre-peso-corporal|pincha mayurasana, forearm stand
+escorpiao-peso-corporal|vrischikasana, scorpion
+pressao-nas-orelhas-peso-corporal|karnapidasana
+embriao-peso-corporal|garbha pindasana
+rei-pombo-peso-corporal|rajakapotasana, king pigeon
+bastao-invertido-peso-corporal|viparita dandasana
+ponte-com-apoio-peso-corporal|supported bridge, setu bandha
+prancha-lateral-com-perna-no-alto-peso-corporal|vasisthasana
+postura-selvagem-peso-corporal|wild thing, camatkarasana
+cachorro-filhote-peso-corporal|puppy pose, uttana shishosana
+oito-apoios-peso-corporal|ashtanga namaskara
+prancha-baixa-de-ioga-peso-corporal|chaturanga dandasana, low plank
+heroi-deitado-peso-corporal|supta virasana
+saudacao-ao-sol-b-peso-corporal|surya namaskar b
+saudacao-a-lua-peso-corporal|chandra namaskar, moon salutation
+respiracao-com-narinas-alternadas-peso-corporal|nadi shodhana, alternate nostril breathing
+respiracao-do-oceano-peso-corporal|ujjayi
+respiracao-da-abelha-peso-corporal|bhramari, humming bee
+respiracao-rapida-da-barriga-peso-corporal|kapalabhati
+meditacao-sentado-peso-corporal|meditation
+escaneamento-do-corpo-peso-corporal|body scan
+tai-chi-maos-de-nuvem-peso-corporal|tai chi cloud hands
+qi-gong-empurrar-o-ceu-peso-corporal|qigong, ba duan jin
+pedalada-do-elefante-peso-corporal|elephant walk
+torcao-com-pe-atras-bretzel-peso-corporal|bretzel stretch
+90-90-com-subida-de-quadril-peso-corporal|shinbox extension
+deslizar-o-rolo-na-parede-rolo-foam-roller|serratus wall slide
+afundo-para-meia-espacate-peso-corporal|low lunge to half split
+deslizar-o-nervo-da-perna-peso-corporal|sciatic nerve glide, nerve floss
+deslizar-o-nervo-do-braco-peso-corporal|median nerve glide
+bombear-os-pes-peso-corporal|ankle pump
+rotacao-de-quadril-em-quatro-apoios-peso-corporal|quadruped hip car
+liberacao-dos-fibulares-com-rolo-rolo-foam-roller|peroneals foam roll
+liberacao-de-triceps-com-rolo-rolo-foam-roller|triceps foam roll
+liberacao-de-romboides-com-bolinha-peso-corporal|rhomboids ball release
+overhead-no-reformer-reformer|reformer overhead
+massagem-curta-da-coluna-reformer|short spine massage
+massagem-longa-da-coluna-reformer|long spine massage
+semicirculo-no-reformer-reformer|semi circle
+massagem-da-barriga-costas-curvas-reformer|stomach massage round
+massagem-da-barriga-maos-atras-reformer|stomach massage hands back
+massagem-da-barriga-bracos-a-frente-reformer|stomach massage reach up
+caixa-curta-costas-curvas-reformer|short box round back
+caixa-curta-costas-retas-reformer|short box flat back
+caixa-curta-lado-a-lado-reformer|short box side to side
+caixa-curta-giro-reformer|short box twist
+caixa-curta-arvore-reformer|short box tree
+caixa-curta-volta-ao-mundo-reformer|short box around the world
+nado-costas-no-reformer-reformer|long box backstroke
+nado-peito-no-reformer-reformer|long box breaststroke
+cisne-na-caixa-do-reformer-reformer|long box swan
+cavalgada-no-reformer-reformer|horseback
+alongamento-de-tendao-no-reformer-reformer|tendon stretch
+subida-alta-no-reformer-up-stretch-reformer|up stretch
+arabesco-no-reformer-reformer|arabesque reformer
+alongamento-de-coxa-no-reformer-reformer|thigh stretch
+espacate-frontal-no-reformer-reformer|front splits
+espacate-russo-no-reformer-reformer|russian splits
+saca-rolhas-no-reformer-reformer|reformer corkscrew
+tique-taque-no-reformer-reformer|tick tock
+estrela-no-reformer-reformer|star reformer
+gafanhoto-no-reformer-reformer|grasshopper
+parada-de-cabeca-no-reformer-reformer|reformer headstand
+respiracao-no-cadillac-cadillac|cadillac breathing
+aguia-aberta-no-cadillac-cadillac|spread eagle
+barra-pendurada-no-cadillac-cadillac|hanging pull ups
+aviao-no-cadillac-cadillac|airplane cadillac
+caminhada-nas-molas-cadillac|leg springs walking
+cisne-no-cadillac-cadillac|cadillac swan
+teaser-no-cadillac-cadillac|cadillac teaser
+rolar-para-dentro-e-para-fora-no-cadillac-cadillac|rolling in and out
+rolar-pelos-ombros-no-cadillac-cadillac|shoulder roll down
+esgrima-nas-molas-cadillac|fencing arm springs
+subida-lateral-na-cadeira-de-pilates-cadeira-wunda-chair|going up side
+pedal-em-pe-na-cadeira-de-pilates-cadeira-wunda-chair|standing pumping front
+pedal-cruzado-na-cadeira-de-pilates-cadeira-wunda-chair|standing pumping crossover
+mesa-na-cadeira-de-pilates-cadeira-wunda-chair|table top chair
+montanhista-na-cadeira-de-pilates-cadeira-wunda-chair|mountain climber chair
+mergulho-na-cadeira-de-pilates-cadeira-wunda-chair|press up back chair
+tendao-de-aquiles-na-cadeira-de-pilates-cadeira-wunda-chair|achilles stretch
+teaser-na-cadeira-de-pilates-cadeira-wunda-chair|chair teaser
+bale-no-barrel-perna-a-frente-barrel|ballet stretches front, ladder barrel
+bale-no-barrel-perna-de-lado-barrel|ballet stretches side
+bale-no-barrel-perna-atras-barrel|ballet stretches back
+cavalgada-no-barrel-barrel|horseback barrel
+cisne-no-barrel-barrel|swan ladder barrel
+abdominal-curvo-no-barrel-barrel|short box barrel
+abdominal-lateral-no-barrel-barrel|side sit ups barrel
+alongar-para-tras-no-barrel-barrel|backbend barrel
+tesoura-no-barrel-pequeno-barrel|small barrel scissors
+bicicleta-no-barrel-pequeno-barrel|small barrel bicycle
+rolar-para-tras-no-barrel-pequeno-barrel|small barrel roll over
+queixo-no-anel-anel-magic-circle|chin press magic circle
+testa-no-anel-anel-magic-circle|forehead press magic circle
+centro-no-ped-o-pull-ped-o-pull|centering, ped o pul
+peito-aberto-no-ped-o-pull-ped-o-pull|chest expansion ped o pul
+dobra-de-joelhos-no-ped-o-pull-ped-o-pull|knee bends ped o pul
+arabesco-no-ped-o-pull-ped-o-pull|arabesque ped o pul
+ponte-alta-de-pilates-peso-corporal|high bridge
+bicicleta-no-alto-peso-corporal|high bicycle
+batata-quente-peso-corporal|hot potato
+tesoura-grande-de-lado-peso-corporal|side kick big scissors
+bracos-com-halteres-leves-besouro-halteres|arm weights bug
+bracos-com-halteres-leves-boxe-halteres|arm weights boxing
+bracos-com-halteres-leves-rosca-halteres|arm weights standing curls
+bracos-com-halteres-leves-inclinacao-halteres|arm weights side stretch
 `;
   /* exercícios com risco maior de lesão ou queda: continuam na lista, com o triângulo vermelho, e nunca entram no que o app recomenda */
   const PERIGOS = `
@@ -3827,6 +4673,98 @@ virar-pneu-leve-em-dupla-pneu|O pneu pode cair sobre os pés.
 marreta-alternando-os-lados-pneu|A marreta pode voltar no corpo.
 esteira-de-lado-esteira|Risco de tropeçar na esteira em movimento.
 escada-de-lado-escada|Risco de tropeçar no degrau em movimento.
+supino-inclinado-pegada-supinada-barra|A barra pode escapar da mão em cima do rosto.
+pullover-declinado-com-barra-barra|A barra passa por cima do rosto.
+pullover-com-supino-barra-ez|A barra passa por cima do rosto.
+desenvolvimento-inclinando-o-corpo-bent-press-kettlebell|Peso acima da cabeça com o corpo torcido.
+rosca-com-impulso-halteres|O balanço pode forçar a lombar.
+supino-supinado-para-triceps-barra|A barra pode escapar da mão em cima do rosto.
+agachamento-frontal-sem-as-maos-barra|A barra pode rolar dos ombros.
+agachamento-com-salto-e-barra-barra|O peso nas costas aumenta o impacto na coluna e nos joelhos.
+agachamento-com-bom-dia-kang-barra|Carga nas costas com o tronco inclinado.
+agachamento-sissy-com-anilha-anilha|Coloca muita carga nos joelhos.
+curvar-a-coluna-com-barra-jefferson-curl-barra|Coluna curvada com carga.
+levantamento-terra-zercher-barra|A coluna curva com carga na posição de baixo.
+abdominal-com-barra-no-alto-barra|A barra passa por cima do rosto.
+flexao-de-pescoco-com-anilha-anilha|Carga direta no pescoço.
+extensao-de-pescoco-com-anilha-anilha|Carga direta no pescoço.
+extensao-de-pescoco-com-capacete-de-carga-anilha|Carga direta no pescoço.
+flexao-asteca-peso-corporal|Você pode cair de rosto no chão.
+flexao-super-homem-peso-corporal|Você pode cair de rosto no chão.
+flexao-nas-pontas-dos-dedos-peso-corporal|Muita carga nos dedos.
+flexao-com-queda-dos-apoios-anilha|Impacto forte nos punhos e ombros.
+flexao-em-planche-grupada-peso-corporal|Muita carga nos punhos e ombros.
+planche-completa-peso-corporal|Muita carga nos punhos e ombros.
+flexao-a-90-graus-peso-corporal|Risco de queda de cabeça para baixo.
+flexao-pelicano-nas-argolas-argolas|O bíceps estica com muita carga.
+mergulho-impossivel-barra-fixa-paralelas|Muita carga nos cotovelos.
+barra-fixa-por-tras-da-nuca-barra-fixa-paralelas|Força os ombros para trás.
+subida-e-giro-na-barra-pull-over-barra-fixa-paralelas|O corpo passa de cabeça para baixo.
+suspensao-na-regua-de-dedos-regua-de-escalada|Muita carga nos tendões dos dedos.
+barra-fixa-na-regua-de-dedos-regua-de-escalada|Muita carga nos tendões dos dedos.
+cruz-de-ferro-nas-argolas-argolas|Muita carga nos ombros e cotovelos.
+cruz-de-ferro-com-elastico-argolas|Muita carga nos ombros e cotovelos.
+maltesa-nas-argolas-argolas|Muita carga nos ombros e cotovelos.
+hefesto-barra-fixa-paralelas|Muita carga nos bíceps e cotovelos.
+subida-para-parada-de-mao-com-pernas-abertas-peso-corporal|Risco de queda de cabeça para baixo.
+stalder-peso-corporal|Risco de queda de cabeça para baixo.
+giro-em-parada-de-mao-peso-corporal|Risco de queda de cabeça para baixo.
+parada-de-mao-nas-argolas-argolas|Risco de queda de cabeça para baixo.
+l-sit-para-parada-de-ombros-nas-argolas-argolas|Risco de queda de cabeça para baixo.
+afundo-com-joelho-a-frente-peso-corporal|Dobra o joelho até o fim com carga.
+equilibrio-de-joelhos-na-bola-bola-suica|A bola pode escapar e causar queda.
+split-snatch-barra|Barra pesada acima da cabeça.
+snatch-a-partir-do-bloco-barra|Barra pesada acima da cabeça.
+tall-snatch-barra|Barra acima da cabeça com entrada rápida.
+squat-jerk-barra|Barra pesada acima da cabeça.
+jerk-por-tras-barra|A barra volta por trás da cabeça.
+sots-press-barra|Barra acima da cabeça no fundo do agachamento.
+barra-fixa-borboleta-barra-fixa-paralelas|O balanço rápido força os ombros.
+muscle-up-com-balanco-barra-fixa-paralelas|O balanço rápido força os ombros.
+flexao-em-parada-de-mao-com-impulso-peso-corporal|Impacto na cabeça e no pescoço.
+subir-na-corda-sem-as-pernas-corda|Risco de queda de altura.
+burpee-invertido-peso-corporal|O corpo passa de cabeça para baixo.
+clean-de-kettlebell-de-fundo-para-cima-kettlebell|O peso pode virar e bater no braço.
+clean-com-palma-aberta-kettlebell|O peso pode escapar da mão.
+snatch-com-duplo-kettlebell-kettlebell|Dois pesos acima da cabeça.
+moinho-com-duplo-kettlebell-kettlebell|Peso acima da cabeça com o corpo inclinado.
+barra-de-braco-com-kettlebell-kettlebell|Peso em cima do rosto.
+moinho-com-clava-clava|O peso passa perto da cabeça.
+moinho-reverso-com-clava-clava|O peso passa perto da cabeça.
+arremesso-para-tras-com-clava-clava|O peso passa perto da cabeça.
+giro-360-com-macebell-macebell|O peso passa perto da cabeça.
+balanco-10-para-2-com-macebell-macebell|O peso passa perto da cabeça.
+agachamento-barbaro-com-macebell-macebell|O peso passa perto da cabeça.
+giro-com-saco-bulgaro-saco-bulgaro|O peso passa perto da cabeça.
+snatch-com-saco-bulgaro-saco-bulgaro|O peso passa por cima da cabeça.
+desenvolvimento-com-halter-gigante-halteres|Peso grande acima da cabeça em um braço só.
+carregar-barril-saco-de-areia|Levantar objeto grande do chão força a lombar.
+roda-de-conan-barra|Esforço máximo com carga alta.
+salto-de-joelhos-para-o-agachamento-peso-corporal|A queda pode machucar os joelhos.
+escalada-em-parede-peso-corporal|Risco de queda de altura.
+lotus-peso-corporal|Torce os joelhos se o quadril estiver preso.
+ra-de-ioga-peso-corporal|Força os joelhos no fim da dobra.
+galo-peso-corporal|Torce os joelhos se o quadril estiver preso.
+parada-de-antebracos-livre-peso-corporal|Risco de queda de cabeça para baixo.
+escorpiao-peso-corporal|De cabeça para baixo com a lombar curvada.
+pressao-nas-orelhas-peso-corporal|Peso em cima do pescoço.
+embriao-peso-corporal|Torce os joelhos se o quadril estiver preso.
+rei-pombo-peso-corporal|Curva muito a lombar.
+bastao-invertido-peso-corporal|Curva muito a lombar e o pescoço.
+heroi-deitado-peso-corporal|Força os joelhos no fim da dobra.
+respiracao-rapida-da-barriga-peso-corporal|Pode dar tontura. Evite na gravidez e com pressão alta.
+overhead-no-reformer-reformer|Peso em cima do pescoço.
+massagem-longa-da-coluna-reformer|Peso em cima do pescoço.
+alongamento-de-tendao-no-reformer-reformer|Você pode escorregar do carrinho.
+espacate-russo-no-reformer-reformer|Você pode escorregar do carrinho.
+saca-rolhas-no-reformer-reformer|Peso em cima do pescoço.
+parada-de-cabeca-no-reformer-reformer|Peso em cima da cabeça e do pescoço.
+barra-pendurada-no-cadillac-cadillac|Risco de queda de altura.
+aviao-no-cadillac-cadillac|Peso em cima do pescoço.
+rolar-pelos-ombros-no-cadillac-cadillac|Peso em cima do pescoço.
+rolar-para-tras-no-barrel-pequeno-barrel|Peso em cima do pescoço.
+ponte-alta-de-pilates-peso-corporal|Curva muito a lombar com peso nos punhos.
+bicicleta-no-alto-peso-corporal|Peso em cima do pescoço.
 `;
   const base = window.POTE_EX; if (!base) return;
   RAW.trim().split("\n").forEach((ln, n) => {
