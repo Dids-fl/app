@@ -88,7 +88,7 @@ const campoDeTexto = el => el && el.matches && el.matches("input:not([type=radio
 const PLANOS = {
   solidario: { nome: "Solidário", m: 39, pote: 20, prot: 2 },
   pro: { nome: "Pro", m: 29, pote: 10, prot: 1 },
-  basico: { nome: "Básico", m: 19, pote: 5, prot: 0 }
+  basico: { nome: "Básico", m: 23, pote: 5, prot: 0 }
 };
 /* a lista dos planos: [recurso, primeiro plano que o traz], com 1 = Básico, 2 = Pro e 3 = Solidário.
    O texto é o mesmo nos três planos: só o ✓ e o ✕ mudam. O que o Básico traz em menor quantidade está no glossário */

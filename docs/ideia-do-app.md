@@ -529,6 +529,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **29/12/2026 · Segunda volta nos Androids:** a janela dos dias de um treino novo já vem com os dias que serão salvos; a barra de abas segue o tema escolhido no Perfil e só aparece depois do cadastro; a abertura já nasce no tema do celular; com letra grande, os três passos do Início ficam um embaixo do outro, e altura e peso dividem a linha ao meio (cabe 110 kg); o selo "Nos seus treinos" fica dentro do cartão; os botões seguidos ganharam espaço; a seta do Impacto volta para o Início quando a pessoa veio de lá; e, na semana que termina no mês seguinte, o pote avisa de que mês ela é.
 - **29/12/2026 · Terceira volta nos Androids:** o Progresso oferece retomar o treino que está aberto; na Semana, os dias travados viraram círculos, sem cara de botão, e salvar sem mudar nada avisa isso; os dias fora da semana ficaram legíveis (tracejados, sem apagar); "Começar" e "Continuar" ficam à vista com letra grande; perto de 200%, os planos viram linhas e os números de Calorias e os cabeçalhos do treino crescem; no Android, as cinco abas mostram o nome; o texto de repetir metas fala do mês que vem, e a correção dos 7 primeiros dias também vale para ele quando nada foi escolhido.
 - **29/12/2026 · Treinos e dias começam zerados:** no cadastro, "Quantos treinos por semana?" e "Seus dias" abrem sem nada marcado. O objetivo e a experiência não sugerem mais metas. O rodapé diz quantos dias faltam, em texto comum, e o botão só libera com o mínimo. As respostas de "Como você treina?" viraram "Treino com personal / treinador" e "Sou personal / treinador".
+- **29/12/2026 · Básico a R$ 23:** era R$ 19. A diferença para o Pro cai de R$ 10 para R$ 6, e o Pro dobra a doação e traz os recursos extras. O risco é a entrada mais cara afastar quem só quer o Básico: medir no teste com pessoas.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
@@ -649,7 +650,7 @@ Não há plano gratuito permanente. Segundo o documento de vieses, um grátis "q
 
 | | Básico | **Pro** (recomendado) | Solidário |
 |---|---|---|---|
-| Mensal (desde 26/12/2026) | R$19 | **R$29** | R$39 |
+| Mensal (desde 29/12/2026) | R$23 | **R$29** | R$39 |
 | Anual (fora do app, só histórico) | R$199 (de R$238,80) | **R$299 (de R$358,80)** | R$399 (de R$478,80) |
 | Pote do time por mês | até R$5 | **até R$10** | até R$20 |
 | Registro de academia e corrida, trilha, pote, times, liga | ✓ | ✓ | ✓ |

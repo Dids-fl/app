@@ -319,7 +319,7 @@ const gravaTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Você g
 const PERSONAL = [["so", "Treino por conta própria"], ["com", "Treino com personal / treinador"], ["sou", "Sou personal / treinador"]];
 const personalTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Como você treina?</h1>
     <div class="obcena" id="obcena" role="img" aria-label="Um porquinho levanta halteres e outro, o personal, apita com a prancheta na mão.">${PORQ.dupla()}</div></div>
-    <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l}</button>`).join("")}</div>`;
+    <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l.replace(" /", "&nbsp;/")}</button>`).join("")}</div>`;
 /* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
 /* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */
 const semResposta = () => T.qFalta === "qops" ? " falta" : "";

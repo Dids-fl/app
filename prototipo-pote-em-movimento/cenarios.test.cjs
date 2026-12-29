@@ -871,7 +871,7 @@ test("P3-20 · o balão do porquinho segue a última ação e expira", () => {
 test("Planos · só mensais, com o preço dos três sempre à vista", () => {
   const a = novo();
   for (const p of ["basico", "pro", "solidario"]) { r(a, `S.planoSel = "${p}"`); const t = r(a, "planosHtml('perfil')");
-    assert.match(t, /Básico<\/span><b>R\$ 19<[^]*Pro<\/span><b>R\$ 29<[^]*Solidário<\/span><b>R\$ 39</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
+    assert.match(t, /Básico<\/span><b>R\$ 23<[^]*Pro<\/span><b>R\$ 29<[^]*Solidário<\/span><b>R\$ 39</); assert.doesNotMatch(t, /anual|por ano|\/ano|data-a="ciclo"/i); }
 });
 test("P3-22 · a ONG começa em branco, e dá para trocar", () => {
   const a = abrirApp();
@@ -1004,7 +1004,7 @@ test("A2 P1-01 · com troca agendada no teste, o aviso de cobrança mostra o pla
   assert.doesNotMatch(tela(a), /primeira cobrança/);
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /primeira cobrança, de R\$ 19 por mês, do Básico/);
+  assert.match(tela(a), /primeira cobrança, de R\$ 23 por mês, do Básico/);
   assert.doesNotMatch(tela(a), /primeira cobrança, de R\$ 29/);
   textoLimpo(a);
 });
@@ -1287,7 +1287,7 @@ test("V · trocar de plano com a pausa ligada mantém a pausa e mostra o preço 
   assert.equal(r(a, "S.troca.plano"), "basico");
   r(a, "S.tela = 'perfil'; desenhar(true)");
   a.clicar("psAbre", { v: "plano" });
-  assert.match(tela(a), /R\$ 19 por mês, do Básico/);
+  assert.match(tela(a), /R\$ 23 por mês, do Básico/);
   regras(a);
 });
 test("V · natação: ritmo impossível continua impossível depois de trocar a piscina", () => {
@@ -2043,7 +2043,7 @@ test("Cadastro · o porquinho gravando sai inteiro em qualquer instante e a volt
 test("Cadastro · Como você treina? vem depois da gravação, aceita as três respostas e guarda na conta", () => {
   const a = abrirApp();
   for (const v of ["so", "com", "sou"]) {
-    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Treino por conta própria<[^]*>Treino com personal \/ treinador<[^]*>Sou personal \/ treinador</); textoLimpo(a, "personal");
+    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Treino por conta própria<[^]*>Treino com personal&nbsp;\/ treinador<[^]*>Sou personal&nbsp;\/ treinador</); textoLimpo(a, "personal");
     a.clicar("qNext"); a.clicar("qPersonal", { v: "outro" }); assert.equal(r(a, "passos()[S.q.i]"), "personal", "sem resposta, não passa");
     a.clicar("qPersonal", { v }); assert.equal(r(a, "passos()[S.q.i]"), "metas"); assert.equal(r(a, "S.q.personal"), v);
     a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "personal");

@@ -57,7 +57,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 
 ### Regras principais
 
-- Planos de exemplo: **Pro** (R$ 29 por mês, até R$ 10 por mês para a ONG, com proteção de sequência) e **Básico** (R$ 19 por mês, até R$ 5 por mês).
+- Planos de exemplo: **Pro** (R$ 29 por mês, até R$ 10 por mês para a ONG, com proteção de sequência) e **Básico** (R$ 23 por mês, até R$ 5 por mês).
 - A meta é de pelo menos 2 treinos por semana, somando todas as atividades, sem teto no total (cada atividade vai de 0 a 6), sem dia fixo. As metas valem o mês inteiro.
 - Cada treino cumprido separa uma parcela do teto do plano. O valor dos treinos não feitos fica com a empresa, e o app diz isso de forma clara.
 - A sequência conta semanas com a meta cumprida; a pausa congela a sequência sem quebrar.
