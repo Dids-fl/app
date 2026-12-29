@@ -23,7 +23,7 @@
     aq: "Anel/magic circle", rl: "Rolo/foam roller", at: "Pedra/atlas stone", lg: "Tora/log", yk: "Yoke", st: "Step",
     mo: "Mochila", ca: "Cadeira", dz: "Deslizante/toalha", bt: "Bastão",
     cl: "Clava", mc: "Macebell", bu: "Saco búlgaro", br: "Barrel", pp: "Ped-o-pull", bf: "Barra flexível",
-    rg: "Régua de escalada", pq: "Prancha de equilíbrio"
+    rg: "Régua de escalada", pq: "Prancha de equilíbrio", cf: "Corretor de pés"
   };
   const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional/cross", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
   const NIVEIS = { i: "Iniciante", m: "Intermediário", a: "Avançado" };
@@ -2496,6 +2496,71 @@ Braços com Halteres Leves: Besouro|om|tr|ha|P|i|c
 Braços com Halteres Leves: Boxe|om|co,cr|ha|P|i|c
 Braços com Halteres Leves: Rosca|bi||ha|P|i|c
 Braços com Halteres Leves: Inclinação|cr|om|ha|P|i|c
+Suspensão Invertida na Barra|co|cr,om|fx|C|m|t
+Descida da Suspensão Invertida ao Back Lever|co|om,lo|fx|C|a|r
+Círculo em Front Lever|co|cr,om|fx|C|a|r
+Barra Fixa Búlgara nas Argolas|co|bi,om|ag|C|a|pc
+Barra Fixa com Dois Dedos|co|an,bi|fx|C|a|r
+Subir na Corda em L|co|cr,bi|cv|C|a|t
+Parada de Mão com Braços Dobrados|om|tc,cr|pc|C|a|r
+Mergulho para Parada de Mão|om|tc,pe|fx|C|a|r
+Parada de Mão para Equilíbrio nos Cotovelos|om|cr,tc|pc|C|a|r
+Flexão Búlgara em Parada de Mão nas Tiras|om|tc,cr|ag|C|a|r
+Cruz Invertida nas Argolas|om|pe,tr|ag|C|a|t
+Agachamento Havaiano|gl|qu,ab|pc|C|a|r
+Agachamento Parado na Ponta dos Pés|pa|qu|pc|C|m|t
+Flexão com Alcance no Deslizante|pe|om,cr|dz|C|m|r
+Flexão com Joelhos ao Peito no Deslizante|pe|cr,tc|dz|C|m|r
+Flexão com Mãos no Elástico|pe|cr,om|el|C|a|r
+Abdominal de Cabeça para Baixo com Botas|cr|qu|fx|C|a|r
+Hiperextensão Reversa em Sapo|gl|lo|bc|C|i|r
+Adução Deitado de Lado|ad||pc|C|i|r
+Círculo em Volta do Corpo com Kettlebell|cr|an,om|kb|F|i|c
+Clean Gorila com Kettlebells|co|gl,om|kb|F|a|c
+Swing por Fora das Pernas|gl|po,lo|kb|F|m|c
+Remada Balística com Kettlebell|co|bi,po|kb|F|m|c
+Swing com Giro do Quadril|gl|cr,po|kb|F|a|c
+Thruster com Giro e Kettlebell|ct|om,qu,cr|kb|F|m|c
+Terra em uma Perna Passando o Peso|po|gl,cr|kb|F|m|c
+Agachamento em Pose de Cavalo com Kettlebell|ad|qu,gl|kb|F|m|c
+Balanço Lateral com Clava|cr|om,gl|cl|F|m|c
+Pêndulo com Clava|om|an|cl|F|i|c
+Bandeira Lateral com Clava|om|an,cr|cl|F|m|c
+Arremesso Gama com Clava|tc|om,an|cl|F|a|c
+Martelo com Clava|gl|cr,an|cl|F|m|c
+Balanço Paralelo com Clavas Leves|om|an|cl|F|i|r
+Chicote com Macebell|co|om,cr|mc|F|a|c
+Moinho com Macebell|om|cr,an|mc|F|m|c
+Varrida com Saco Búlgaro|co|om,cr|bu|F|m|c
+Agachamento com Balanço Lateral e Saco Búlgaro|qu|cr,gl|bu|F|m|c
+Toques no Pneu|qu|pa,cr|pn|F|i|t
+Carregar Pneu|ct|co,cr|pn|F|a|d
+Rolar com Saco no Peito|cr|co|sb|F|m|r
+Passe Lateral na Parede em Afundo|cr|om,qu|md|F|m|r
+Braços de Costas na Cadeira de Pilates|tc|om|wc|P|m|r
+Braços em Sapo na Cadeira de Pilates|pe|tc|wc|P|m|r
+Águia na Cadeira de Pilates|lo|om,co|wc|P|a|r
+Sereia na Cadeira de Pilates|cr|om|wc|P|i|r
+Lavadeira na Cadeira de Pilates|lo|om,cr|wc|P|m|r
+Alongar a Coluna na Cadeira de Pilates|lo|cr|wc|P|i|r
+Saca-Rolhas na Cadeira de Pilates|cr|om,lo|wc|P|a|r
+Pernas em Sapo na Cadeira de Pilates|ad|gl,qu|wc|P|i|r
+Serpente na Cadeira de Pilates|cr|om|wc|P|a|r
+Círculos de Braço no Reformer|om|co,cr|rf|P|i|r
+Sapo Alto no Reformer|gl|po,cr|rf|P|a|r
+Arco para Trás no Reformer|lo|qu,om|rf|P|a|r
+Joelhos com Costas Retas no Reformer|cr|qu,gl|rf|P|m|r
+Joelhos no Ar no Reformer|cr|qu,om|rf|P|a|r
+Batidas de Pernas nas Molas|ad|po|cd|P|m|r
+Pequenos Círculos no Barrel|ad|cr|br|P|i|r
+Helicóptero no Barrel|cr|ad,po|br|P|m|r
+Braços no Barrel Pequeno|pe|om|br|P|i|r
+Nado no Barrel|lo|gl,om|br|P|m|r
+Ponte no Barrel Pequeno|gl|po,lo|br|P|m|r
+Teaser no Barrel|cr|qu|br|P|a|r
+Arco do Pé no Corretor de Pés|pa||cf|P|i|r
+Calcanhar no Corretor de Pés|pa||cf|P|i|r
+Dedões no Corretor de Pés|pa||cf|P|i|r
 `;
 
   const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

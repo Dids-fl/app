@@ -79,7 +79,7 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 ## 8. Saúde
 
 - [ ] **Bloqueia:** uso do nome Hyrox (marca de outra empresa) confirmado por advogado, ou troca por um nome genérico
-- [ ] **Bloqueia:** treinos prontos e textos de como fazer (2.456 exercícios) e lista dos 202 marcados como perigosos revisados por profissional de educação física
+- [ ] **Bloqueia:** treinos prontos e textos de como fazer (2.521 exercícios) e lista dos 222 marcados como perigosos revisados por profissional de educação física
 - [ ] **Bloqueia:** cálculo e textos de calorias revisados por nutricionista
 - [x] Aviso de que estimativas não substituem profissional
 
