@@ -120,6 +120,28 @@ const CASOS = {
     }));
     const [d, ...resto] = D; for (const x of resto) { assert.deepEqual(x.erros, []); await x.fecha(); } return d;
   },
+  "terceira volta: rodapé à vista, planos, Calorias, treino e dias travados": async nav => {
+    const D = []; await Promise.all([[320, 568, 1], [320, 693, 2], [360, 780, 1.3], [448, 940, 1.3, true], [412, 915, 2, true]].map(async ([w, h, letra, escuro]) => {
+      const d = await aparelho(nav, w, h, letra, escuro), n = `em ${w} com letra ${letra}`; D.push(d);
+      const foto = async (p, t) => { if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/${t}-${w}-${letra}.png` }); };
+      const cabe = (p, sel) => p.evaluate(sel => { const f = Math.min(16, innerHeight), ruins = [], W = innerWidth; if (document.documentElement.scrollWidth > W) ruins.push("rola de lado");
+        for (const e of document.querySelectorAll(sel)) { const w = document.createTreeWalker(e, 4); let t; while ((t = w.nextNode())) { if (!t.data.trim() || t.parentElement.closest("svg,html:not(.enorme) .recom")) continue; const g = document.createRange(); g.selectNodeContents(t); const r = g.getBoundingClientRect(), c = e.getBoundingClientRect(); if (r.left < c.left - 1 || r.right > c.right + 1 || r.right > W) ruins.push(t.data.trim()); if (parseFloat(getComputedStyle(t.parentElement).fontSize) < f * .74) ruins.push("letra pequena: " + t.data.trim()); } }
+        return ruins; }, sel);
+      const visivel = p => p.evaluate(() => { const b = [...document.querySelectorAll("#tela>.qrod .btn")].map(x => x.getBoundingClientRect()); return b.length > 0 && b.every(r => r.top >= 0 && r.bottom <= innerHeight + 1); });
+      const c = await d.abre("inicio"); await c.evaluate(() => { poteAba("inicio", true); S.ob = false; S.q = novoQ("ob"); S.q.abre = 1; desenhar(true); }); await foto(c, "abre"); assert.ok(await visivel(c), `${n}: Começar escondido`);
+      await c.evaluate(() => { delete S.q.abre; S.q.i = 0; desenhar(true); }); await foto(c, "obj"); assert.ok(await visivel(c), `${n}: Continuar escondido`);
+      await c.evaluate(() => { for (let i = 0; i < 14; i++) { S.q.i = i; desenhar(true); if (document.querySelector(".plseg")) break; } }); await foto(c, "plano"); assert.deepEqual([await c.locator(".plseg button").count(), await cabe(c, ".plseg button")], [3, []], `${n}: planos`);
+      const q = await d.abre("calorias"); await q.evaluate(`poteAba("calorias", true); ${CONTA} S.contaExemplo = false; S.cal = { ...S.cal }; S.tela = "calorias"; desenhar(true)`); await foto(q, "cal"); assert.deepEqual([await q.locator(".calvias button").count(), await cabe(q, ".calvias button,.calmacro-lista li")], [5, []], `${n}: Calorias`);
+      await q.evaluate(() => document.querySelector(".calvias").scrollIntoView({ block: "center" })); await foto(q, "vias");
+      const t = await d.abre("treino"); await t.evaluate(`poteAba("treino", true); ${CONTA} S.contaExemplo = false; S.disp = [0, 2, 4]; S.treinos = []; S.tela = "explorar"; S.expK = "academia"; desenhar(true); AC.expAdd({ v: expOps("academia")[0].id })`); await foto(t, "dias");
+      assert.deepEqual(await t.evaluate(() => [...document.querySelectorAll("dialog .dias button:disabled")].map(b => getComputedStyle(b).opacity).filter(o => o !== "1")), [], `${n}: dia apagado demais`);
+      await t.evaluate(() => { dlg.close(); AC.semOpen({}); }); await foto(t, "sem"); assert.deepEqual(await t.evaluate(() => [document.querySelectorAll(".rdias.trava li").length, document.querySelectorAll(".rdias.trava .ok").length, document.querySelectorAll(".rdias.trava button").length]), [7, 3, 0]); assert.deepEqual(await cabe(t, ".rdias.trava li"), [], `${n}: dias travados`);
+      await t.click("[data-a=semSalva]"); await t.waitForFunction(() => document.querySelector("#aviso").textContent === "Nada mudou na sua semana"); await t.evaluate(() => { AC.iniciar(trsDe("academia")[0]); }); await foto(t, "th"); assert.deepEqual(await cabe(t, ".hv .tr.th span"), [], `${n}: cabeçalho do treino`);
+      await t.evaluate(() => salvar()); const g = await d.abre("progresso"); await g.evaluate(() => { poteAba("progresso", true); S.novos = []; S.tela = "progresso"; desenhar(true); }); await foto(g, "prog");
+      assert.match(await g.textContent("#tela"), /Treino em andamento/); await g.click("#tela .vaz .btn"); assert.equal(await g.evaluate(() => S.tela), "treino");
+    }));
+    const [d, ...resto] = D; for (const x of resto) { assert.deepEqual(x.erros, []); await x.fecha(); } return d;
+  },
 };
 (async () => {
   const nav = await playwright.chromium.launch(); let ruins = 0;
