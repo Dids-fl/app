@@ -64,6 +64,9 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
       assert.ok(await p.evaluate(() => { const el = document.querySelector("#qsexo"), s = getComputedStyle(el), v = document.createElement("i"); v.style.color = "var(--erro)"; el.append(v); const cor = getComputedStyle(v).color; v.remove(); return el.classList.contains("treme") && s.animationName === "treme" && s.outlineStyle === "solid" && s.outlineColor === cor; }), `${nome}: o sexo não chacoalhou em vermelho`);
       await toca("Feminino"); },
     "Qual seu ponto de partida?": () => toca("Estou voltando"), "Quem você ajuda": () => toca("Prato Cheio"),
+    // treinos e dias começam zerados, sem erro em vermelho, e só liberam o botão com o mínimo escolhido
+    "Quantos treinos por semana?": async () => { assert.deepEqual(await p.evaluate(() => [qTot(S.q), document.querySelector("#tela .qrod .btn").disabled, !!document.querySelector("#tela .erro")]), [0, true, false], `${nome}: os treinos não começaram zerados`);
+      for (let i = 0; i < 3; i++) await p.click('[data-a="qMeta"][data-k="g"][data-v="1"]'); },
   };
   await p.goto(ENDERECO);
   // a abertura: Entrar à vista, a cena roda sozinha, enche o pote e o zera na virada do mês, sem rolar em nenhum aparelho
@@ -87,7 +90,10 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     // num celular comum, estas perguntas cabem inteiras: nada de rolar por alguns pontos
     if (aparelho === "iPhone 13" && CABEM.includes(h)) assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: ${h} rola sem precisar`);
     if (h === "Crie sua conta") await toca("Agora não");
-    else if (h === "Seus dias") { await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => passos()[S.q.i]), "lemb", `${nome}: um toque curto confirmou a semana`); 
+    else if (h === "Seus dias") {
+      assert.deepEqual(await p.evaluate(() => [document.querySelectorAll("#tela [data-a=qDisp][aria-pressed=true]").length, document.querySelector("#tela .segura").disabled, !!document.querySelector("#tela .erro")]), [0, true, false], `${nome}: os dias não começaram zerados`);
+      for (const d of [0, 2, 4]) await p.click(`#tela [data-a="qDisp"][data-v="${d}"]`);
+      await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => passos()[S.q.i]), "lemb", `${nome}: um toque curto confirmou a semana`); 
       // segura como uma pessoa: só solta quando a tela muda. Tempo fixo falhava em máquina lenta
       await p.locator("#tela .qrod .btn").hover(); await p.mouse.down();
       await p.waitForFunction(() => passos()[S.q.i] !== "lemb").catch(() => { throw new Error(`${nome}: segurar não confirmou a semana`); }); await p.mouse.up(); }
