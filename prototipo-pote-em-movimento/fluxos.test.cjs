@@ -1673,7 +1673,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr solto"[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é tracejado e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione por foto, <span>código, <\/span>áudio ou texto<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
+  assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto, teclado ou áudio<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Foto do prato[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);

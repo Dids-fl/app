@@ -213,7 +213,7 @@ function caloriasTela() {
       <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
       <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
       <p class="calou">ou</p>
-      <section class="calcaixa" aria-labelledby="calcaixa-t"><h2 id="calcaixa-t">Adicione por foto, <span>código, </span>áudio ou texto</h2>
+      <section class="calcaixa" aria-labelledby="calcaixa-t"><h2 id="calcaixa-t">Adicione <span>comida </span>por foto, teclado ou áudio</h2>
       <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", "Fotografar rótulo nutricional")}${via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio")}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
       ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
     </div>
