@@ -3481,7 +3481,7 @@ test("Primeiro treino · em dia fora dos combinados, o app avisa e deixa incluir
   igual(a, "metaSemAtual()", 0); a.clicar("tComeca", { v: a.rodar("trsDe('academia')[0].id") });
   assert.match(texto(a), /Sessão extra: entra no histórico[^]*Incluir hoje nos meus dias/); assert.doesNotMatch(texto(a), /Para contar:/);
   a.clicar("finalizar"); assert.doesNotMatch(folha(a), /contar na semana/); a.clicar("fechar");
-  a.clicar("hojeInclui", { v: "academia" }); assert.match(texto(a), /Para contar:/); igual(a, "metaSemAtual()", 1); igual(a, "S.disp.join()", "0,2,5");
+  a.clicar("hojeInclui", { v: "academia" }); assert.match(texto(a), /Para contar:/); igual(a, "metaSemAtual()", 1); assert.match(a.rodar("$('#toast').textContent"), /A meta desta semana agora é 1 treino$/); igual(a, "S.disp.join()", "0,2,5");
   a.clicar("dmSer"); a.avancar(60 * 60000); a.clicar("finalizar"); igual(a, "!!S.novos[0].extra", false); igual(a, "semN()", 1);
   igual(a, "podeIncluirHoje('corrida')", false);
 });
@@ -3670,4 +3670,8 @@ test("Calorias · mais alimentos: a lista curta esconde o resto e a busca acha p
   igual(a, "ALIMENTOS.filter(([, m, g, k, c, p, f]) => ![g, k, c, p, f].every(Number.isFinite) || g <= 0 || !m.includes('(' + g) || c + p + f > g * 1.03).map(x => x[0]).join()", "");
   igual(a, "calCatalogo().filter(calCasa).length", 12);
   for (const [q, n] of [["aipim", "Mandioca cozida"], ["mexerica", "Tangerina"], ["frango pastel", ""], ["porco lombo", "Lombo de porco assado"], ["kibe", "Quibe assado"]]) assert.equal(a.rodar(`T.calBusca = ${JSON.stringify(q)}; calCatalogo().filter(calCasa).map(x => x.nome)[0] || ""`), n);
+});
+test("Semana de entrada · com uma atividade, a meta cheia se explica pelos dias que faltam", () => {
+  const [a] = contaEm(meioDia(2026, 12, 15), "S.metasAtuais.g = 3; S.semana = { 0: [], 1: ['academia'], 2: ['academia'], 3: [], 4: ['academia'], 5: [], 6: [] }; S.disp = [1, 2, 4]; S.entrada = { dias: 6, cabe: cabeNaEntrada(semPlano(), 6) }");
+  igual(a, "metaSemAtual()", 3); assert.match(a.rodar("notaEntrada()"), /meta cheia, de 3 treinos, porque todos cabem nos dias que faltam/);
 });

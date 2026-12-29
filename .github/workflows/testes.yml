@@ -15,7 +15,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@v5
         with: { node-version: 26 }
-      - name: Cadastro no Chrome e no WebKit
+      - name: Cadastro no Chrome e no WebKit, e página do Android
         working-directory: testes-navegador
         run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium webkit && npm test
   app:

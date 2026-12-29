@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "Abre o Pote no Chrome e no WebKit e faz o cadastro do início ao fim",
-  "scripts": { "test": "node cadastro.cjs" },
+  "scripts": { "test": "node cadastro.cjs && node android.cjs" },
   "dependencies": { "playwright": "1.66.0" }
 }
