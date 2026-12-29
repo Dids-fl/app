@@ -51,6 +51,6 @@ Abra o endereço de cada servidor com `/up` no fim. Tem que aparecer `ok`.
 
 ## Limites que continuam
 
-- Sem contas de verdade, o servidor trata todos como Básico: 1 foto por dia. Para testar os outros limites, use `PLANO_DO_APP = "sim"` no `wrangler.toml`. O código do aparelho vem do app e pode ser trocado, então quem protege o gasto é o teto diário.
+- Sem contas de verdade, o servidor trata todos como Básico: 1 foto por dia, de prato ou de rótulo. Para testar os outros limites, use `PLANO_DO_APP = "sim"` no `wrangler.toml`. O código do aparelho vem do app e pode ser trocado, então quem protege o gasto é o teto diário.
 - O teto é de 350 fotos por dia, somando todo mundo. Dá para testar, não para lançar.
 - Antes de abrir ao público, a política de privacidade precisa citar a Cloudflare.
