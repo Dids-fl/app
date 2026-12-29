@@ -520,6 +520,11 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **28/12/2026 · Prato e rótulo no mesmo limite:** as duas leituras usam o mesmo modelo de IA e agora gastam o mesmo limite diário do plano: 1 no Básico e 3 no Pro e no Solidário, somando pratos e rótulos. O limite separado de 10 rótulos saiu. Se a IA falhar, a vez volta. Quando acaba, Foto e Rótulo ficam apagados; código de barras, áudio, texto e busca seguem livres. Quem encerrou o plano fica sem as duas leituras. A regra vale no app e no servidor.
 - **28/12/2026 · Quatro ajustes:** a busca de Calorias diz só "Pesquise uma comida" e cabe em telas estreitas. No treino com letra muito grande, Duração, Volume e Séries descem de linha e as opções do exercício ficam em duas colunas. Quando as leituras do dia acabam, Rótulo continua aceso e abre a ficha para digitar os valores da embalagem, sem gastar nada. Na abertura, o pote agora esvazia por completo na virada do mês: duas moedas ficavam no fundo por causa de um arredondamento.
 - **28/12/2026 · Telas estreitas e letra grande:** todas as telas foram medidas de 320 a 768 pontos e com letra de 100% a 200%. Com letra grande, o que ficava lado a lado desce de linha: botões de + e − do cadastro, sexo, atividades (duas por linha), tipo de série, etapas do Impacto, histórico, Cancelar e Salvar. A tabela da semana deixa de mostrar Pendentes, que é a diferença entre Meta e Feitos. Em 320 pontos, os dias do cadastro ficam em duas linhas, com botões maiores.
+- **29/12/2026 · Letra do celular e telas de 280 pontos:** o app agora segue o tamanho de letra escolhido nos ajustes do celular, que antes não chegava à página dentro do app.
+  - **Limite:** a letra cresce de 100% a 200%. Acima disso (o iPhone vai a 310%) as palavras já não cabem na tela.
+  - **Letra grande mais cedo:** as fileiras viram linhas quando falta espaço, e não só a partir de 125%. Num celular de 390 pontos isso começa perto de 116%.
+  - **Dobrável fechado:** abaixo de 320 pontos de largura, a tela é montada com 320 e encolhe para caber.
+  - **Campos de carga e repetições:** 48 pontos de largura também em celular estreito. Os dias do cadastro ficam em duas linhas abaixo de 390 pontos.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
