@@ -9,6 +9,9 @@ const diaLocal = () => calFixo() ? DATA_TREINO_ISO : diaReal();
 const pratoLim = () => semAcesso() ? 0 : PRATO_LIM[S.plano] || 1;
 const pratoUsadas = () => S.pratoDia && S.pratoDia.d === diaReal() ? S.pratoDia.n : 0;
 const pratoRestam = () => Math.max(0, pratoLim() - pratoUsadas());
+/* prato e rótulo usam o mesmo modelo e gastam o mesmo limite do plano; quem manda é a conta do servidor */
+const pratoGasta = restantes => { S.pratoDia = { d: diaReal(), n: Math.max(pratoUsadas() + 1, Number.isInteger(restantes) ? pratoLim() - restantes : 0) }; };
+const PRATO_FIM = "As fotos e os rótulos de hoje acabaram. Amanhã tem de novo.";
 /* porção em toques: 1× é a quantidade que a IA viu na foto */
 const PORCOES = [[0.25, "¼"], [0.5, "½"], [1, "1×"], [1.5, "1½"], [2, "2×"]];
 const PORCAO_FALA = { 0.25: "um quarto", 0.5: "meia porção", 1: "uma porção", 1.5: "uma porção e meia", 2: "duas porções" };
@@ -198,7 +201,7 @@ function calRefeicoes(regs, sem, consulta = false) {
   </section>`;
 }
 function caloriasTela() {
-  const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto" : "fotos", sem = S.pratoSemKcal;
+  const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto ou rótulo" : "fotos ou rótulos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>${base ? "" : `<button class="btn b2 mt" data-a="calMetaAbrir">Definir meta</button>`}`;
@@ -214,10 +217,10 @@ function caloriasTela() {
       <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
       <p class="calou">ou</p>
       <section class="calcaixa" aria-labelledby="calcaixa-t"><h2 id="calcaixa-t">Adicione <span>comida </span>por foto, teclado ou áudio</h2>
-      <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", "Fotografar rótulo nutricional")}${via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio")}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
+      <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"' + (r === 0 ? " disabled" : ""), IC_ROTULO, "Rótulo", "Fotografar rótulo nutricional")}${via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio")}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
       ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
     </div>
-    ${lim === 0 ? `<div class="nota mt2">A foto do prato faz parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto" : `as ${lim} fotos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
+    ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     ${calRefeicoes(regs, sem)}
     <div id="calfim">${semAcento(T.calBusca || "") ? "" : lista}</div>
     <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas; o macarrão vem do USDA.</p>`;
@@ -485,7 +488,7 @@ function pratoCameraTela(estado) {
       <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
       <div class="comida-modos" role="group" aria-label="Modo da câmera">
         <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
-        <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="Ler rótulo nutricional">${IC_ROTULO}<span>Rótulo</span></button>
+        <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="Ler rótulo nutricional" ${pratoRestam() > 0 ? "" : "disabled"}>${IC_ROTULO}<span>Rótulo</span></button>
         <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${IC_BARRAS}<span>Código de barras</span></button>
       </div>
     </div>
@@ -827,6 +830,7 @@ const ROTULO_EXEMPLO = { rotulo: true, nome: "Biscoito integral", porcao: 30, un
 const ROTULO_QTD = [[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"], [3, "3"]];
 async function rotuloArquivo(file, estado) {
   if (!file) return;
+  if (pratoRestam() <= 0) { toast(PRATO_FIM); return; }
   let img;
   try {
     const b = await reduzir(file, 1280);
@@ -838,17 +842,19 @@ async function rotuloArquivo(file, estado) {
   const exemplo = !PRATO_URL;
   let o = null, aviso = "";
   try {
-    if (exemplo) { await new Promise(r => setTimeout(r, 900)); o = ROTULO_EXEMPLO; }
+    if (exemplo) { await new Promise(r => setTimeout(r, 900)); o = ROTULO_EXEMPLO; pratoGasta(); }
     else {
-      const r = await fetch(new URL("/rotulo", PRATO_URL).href, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img, aparelho: aparelhoId() }) });
+      const r = await fetch(new URL("/rotulo", PRATO_URL).href, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img, plano: S.plano, aparelho: aparelhoId() }) });
       const j = await r.json().catch(() => ({}));
+      if (r.ok) pratoGasta(j.restantes); else if (r.status === 429) S.pratoDia = { d: diaReal(), n: pratoLim() };
       if (r.ok && j.rotulo) o = j;
-      else aviso = r.status === 429 ? "Você já leu os rótulos de hoje. Preencha os valores olhando a embalagem."
+      else aviso = r.status === 429 ? "As fotos e os rótulos de hoje acabaram. Preencha os valores olhando a embalagem."
         : r.status === 503 ? "A leitura de rótulos atingiu o limite de hoje. Preencha os valores olhando a embalagem."
         : r.ok ? "Não achei a tabela nutricional na foto. Preencha os valores olhando a embalagem."
         : "A leitura falhou. Preencha os valores olhando a embalagem.";
     }
   } catch (e) { aviso = "Sem conexão com o servidor. Preencha os valores olhando a embalagem."; }
+  gravar(); if (S.tela === "calorias") desenhar();   // a conta do dia muda mesmo se a pessoa fechou a câmera
   if (estado && !comidaAtiva(estado)) return;
   barraFechar();
   rotuloConferir(o || {}, aviso, exemplo);
@@ -868,7 +874,7 @@ function rotuloConferir(o, aviso = "", exemplo = false) {
 }
 async function pratoArquivo(file, ref, estado) {
   if (!file) return;
-  if (pratoRestam() <= 0) { toast("As fotos de hoje acabaram."); return; }
+  if (pratoRestam() <= 0) { toast(PRATO_FIM); return; }
   let img;
   try {
     const b = await reduzir(file, 768);
@@ -885,7 +891,7 @@ async function pratoArquivo(file, ref, estado) {
 const pratoErro = (msg, tentar) => { T.prato = { ...T.prato, st: "erro", msg, tentar }; desenhar(true); dizer(msg); };
 async function pratoEnviar() {
   const P = T.prato; if (!P || !P.img) return;
-  if (pratoRestam() <= 0) return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false);
+  if (pratoRestam() <= 0) return pratoErro(PRATO_FIM, false);
   S.pratoOk = true; P.st = "enviando"; desenhar(true); gravar(); dizer("Analisando o prato");
   let o, exemplo = !PRATO_URL;
   try {
@@ -893,14 +899,14 @@ async function pratoEnviar() {
     else {
       const r = await fetch(PRATO_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ img: P.img, plano: S.plano, aparelho: aparelhoId() }) });
       o = await r.json().catch(() => ({}));
-      if (r.status === 429) { S.pratoDia = { d: diaReal(), n: pratoLim() }; gravar(); return pratoErro("As fotos de hoje acabaram. Amanhã tem de novo.", false); }
+      if (r.status === 429) { S.pratoDia = { d: diaReal(), n: pratoLim() }; gravar(); return pratoErro(PRATO_FIM, false); }
       if (r.status === 503) return pratoErro("O serviço de fotos atingiu o limite de hoje. Tente amanhã.", false);
       if (!r.ok) return pratoErro("A IA não conseguiu analisar a foto agora. Tente de novo em instantes.", true);
     }
   } catch (e) { return pratoErro("Sem conexão com o servidor. Confira a internet e tente de novo.", true); }
   if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
   const dia = diaLocal(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
-  S.pratoDia = { d: diaReal(), n: Math.max(pratoUsadas() + 1, Number.isInteger(o.restantes) ? pratoLim() - o.restantes : 0) };   // quem manda é a conta do servidor
+  pratoGasta(o.restantes);
   T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
   pratoGuardar(); calPoda(); T.pratoChega = true; desenhar(true); T.pratoChega = false; gravar();
   dizer(itens.length ? `${itens.length} alimentos encontrados. Vão para ${refNome(T.prato.ref)}` : "Não encontrei comida nesta foto");

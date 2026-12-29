@@ -1681,24 +1681,24 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
-  assert.match(texto(a), /data-voz="1"[^]*Áudio[^]*Texto<[^]*3 de 3 fotos disponíveis hoje<\/p><\/section>[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
+  assert.match(texto(a), /data-voz="1"[^]*Áudio[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
   assert.doesNotMatch(texto(a), /data-ref="/);
-  assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
+  assert.match(texto(a), /3 de 3 fotos ou rótulos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
-  assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
+  assert.match(texto(a), /3 de 3 fotos ou rótulos disponíveis hoje/);
   a.rodar("S.plano = 'basico'; desenhar(true)");
-  assert.match(texto(a), /1 de 1 foto disponível hoje/);
+  assert.match(texto(a), /1 de 1 foto ou rótulo disponível hoje/);
   a.rodar("S.pratoDia = { d: diaLocal(), n: 1 }; desenhar(true)");
   a.clicar("pratoCamera");
-  assert.match(modal(a), /id="comida-foto"[^>]*disabled/);
+  assert.match(modal(a), /id="comida-foto"[^>]*disabled/); assert.match(modal(a), /id="comida-rotulo"[^>]*disabled/);
   assert.match(modal(a), /id="comida-codigo"[^>]*aria-pressed="true"/);
   assert.match(modal(a), /id="comida-captura"[^>]*\bhidden\b/);
   assert.match(modal(a), /class="comida-base"[^]*id="comida-manual"[^>]*>Digitar código de barras<[^]*id="comida-flash"/);
   assert.match(modal(a), /data-a="barraAbrir"/);
   a.clicar("fechar");
-  assert.match(texto(a), /Você já usou a foto de hoje\. Amanhã tem de novo\. No Pro e no Solidário são 3 por dia\./);
-  assert.match(texto(a), /0 de 1 foto disponíveis hoje/);
-  assert.equal(a.rodar("BENEF.find(b => /fotos do prato/.test(b[0])).join()"), "3 fotos do prato por dia,2"); assert.match(a.rodar("GLOSSARIO['Foto do prato']"), /1 foto por dia no Básico e 3 no Pro e no Solidário/);
+  assert.match(texto(a), /Você já usou a foto ou o rótulo de hoje\. Amanhã tem de novo\. No Pro e no Solidário são 3 por dia\./);
+  assert.match(texto(a), /0 de 1 foto ou rótulo disponíveis hoje/);
+  assert.equal(a.rodar("BENEF.find(b => /fotos ou rótulos/.test(b[0])).join()"), "3 fotos ou rótulos por dia,2"); assert.match(a.rodar("GLOSSARIO['Foto do prato']"), /mesmo limite: 1 por dia no Básico e 3 no Pro e no Solidário/);
 });
 test("Foto do prato · pede consentimento, mostra alimentos, porção em toques e refeição, e deixa esconder os números", async () => {
   const a = novo();
@@ -1732,7 +1732,7 @@ test("Foto do prato · pede consentimento, mostra alimentos, porção em toques 
   assert.equal(a.rodar("S.tela"), "calorias");
   const c = texto(a);
   assert.match(c, /class="caln"[^>]*>551<\/text><text[^>]*class="calr">kcal hoje<\/text>/);
-  assert.match(c, /2 de 3 fotos disponíveis hoje/);
+  assert.match(c, /2 de 3 fotos ou rótulos disponíveis hoje/);
   a.clicar("ir", { v: "perfil" });
   a.clicar("psAbre", { v: "calorias" });
   assert.match(texto(a), /Almoço<\/b><span class="p2">551 kcal<\/span>[^]*?<button class="calit" data-a="pratoVer" data-v="r[^"]+"><span>arroz branco, feijão carioca, frango grelhado<\/span>/);
@@ -2505,6 +2505,19 @@ test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quand
   a.rodar("T.calBusca = 'pizza'; desenhar()");
   assert.doesNotMatch(texto(a), /id="calnada"[^>]*hidden/);
 });
+test("Limite do dia · prato e rótulo somam no mesmo limite do plano; o código de barras não gasta", async () => {
+  const a = novo();
+  a.rodar("globalThis.reduzir = reduzir = async f => f; globalThis.FileReader = class { readAsDataURL() { this.result = 'data:image/jpeg;base64,AA'; this.onload(); } }; globalThis.setTimeout = f => { f(); return 0; }; S.plano = 'pro'; S.pratoOk = true; S.pratoDia = null; S.tela = 'calorias'; desenhar(true)");
+  await a.rodar("rotuloArquivo({})"); assert.equal(a.rodar("pratoRestam()"), 2, "o rótulo gasta uma vez"); assert.match(texto(a), /2 de 3 fotos ou rótulos disponíveis hoje/);
+  assert.match(modal(a), /Confira o rótulo/); a.clicar("fechar");
+  a.rodar("T.prato = { img: 'data:image/jpeg;base64,AA', ref: 'almoco' }"); await a.rodar("pratoEnviar()"); assert.equal(a.rodar("pratoRestam()"), 1, "o prato gasta do mesmo limite");
+  await a.rodar("rotuloArquivo({})"); a.clicar("fechar"); assert.equal(a.rodar("pratoRestam()"), 0);
+  await a.rodar("rotuloArquivo({})"); assert.equal(a.rodar("S.pratoDia.n"), 3, "sem vez, não lê outro rótulo");
+  a.rodar("S.tela = 'calorias'; desenhar(true)");
+  assert.match(texto(a), /data-modo="foto" disabled/); assert.match(texto(a), /data-modo="rotulo" disabled/); assert.doesNotMatch(texto(a), /data-modo="codigo" disabled/);
+  assert.match(texto(a), /Você já usou as 3 fotos ou rótulos de hoje/);
+  a.clicar("pratoCamera", { modo: "rotulo" }); assert.equal(a.rodar("T.barras.modo"), "codigo"); a.clicar("comidaModo", { v: "rotulo" }); assert.equal(a.rodar("T.barras.modo"), "codigo");
+});
 test("Calorias · rótulo nutricional: a câmera tem o modo Rótulo e a conferência salva a porção escolhida", () => {
   const a = novo();
   a.clicar("pratoCamera", { modo: "rotulo" });
@@ -3139,7 +3152,7 @@ test("Plano encerrado · sem progressão, foto do prato, treino novo ou proteç�
   const [a] = contaEm(meioDia(2026, 12, 22));
   a.rodar("S.plano = 'solidario'; S.testeAte = 0; S.cancel = true; S.cancelAte = '2026-12-01'; S.pratoDia = null");
   igual(a, "semAcesso()", true); igual(a, "temPro()", false); igual(a, "pratoRestam()", 0); igual(a, "limiteDeFichas()", true); igual(a, "protPlano()", 0); igual(a, "proxValor()", 0);
-  a.rodar("S.tela = 'calorias'; desenhar(true)"); assert.match(texto(a), /foto do prato faz parte dos planos[^]*data-a="reativar"/);
+  a.rodar("S.tela = 'calorias'; desenhar(true)"); assert.match(texto(a), /foto do prato e a leitura de rótulo fazem parte dos planos[^]*data-a="reativar"/);
   const n = a.rodar("S.novos.length"); a.rodar("registraTreino('X', 'gym', S.ong)"); igual(a, "S.novos.length", n + 1);
   a.rodar("S.cancel = false; S.cancelAte = null"); igual(a, "temPro()", true); igual(a, "pratoRestam()", 3);
 });

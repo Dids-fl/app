@@ -22,7 +22,7 @@ const DOCS = {
     ["Dinheiro para a ONG", "Quem doa é a empresa Pote, e não cada usuário. Os treinos cumpridos de quem apoia uma ONG definem quanto ela recebe, até o teto do plano de cada pessoa no mês. A doação é feita no último dia do mês, com comprovante. No teste grátis não há doação. O valor dos treinos não feitos fica com a empresa Pote."],
     ["Quando um treino conta", regrasContagem()],
     ["Saúde", "O app não substitui médico nem profissional de educação física. Pare se sentir dor, tontura ou falta de ar."],
-    ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. O Básico tem 1 foto por dia; o Pro e o Solidário, 3."],
+    ["Foto do prato", "Uma IA estima alimentos, porções e calorias a partir da foto. É uma estimativa, pode errar e não serve para decisões médicas ou de dieta. Envie só fotos de comida, sem pessoas nem documentos. As fotos de prato e de rótulo contam juntas: 1 por dia no Básico e 3 no Pro e no Solidário."],
     ["Quem responde pelo app", empresaTx() || "Os dados da empresa e o contato ainda serão definidos."]]]
 };
 
