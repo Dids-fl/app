@@ -1673,7 +1673,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr solto"[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é tracejado e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /id="calbusca"[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
+  assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione por foto, <span>código, <\/span>áudio ou texto<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Foto do prato[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
@@ -1681,7 +1681,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
-  assert.match(texto(a), /data-voz="1"[^]*Áudio[^]*Texto<[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
+  assert.match(texto(a), /data-voz="1"[^]*Áudio[^]*Texto<[^]*3 de 3 fotos disponíveis hoje<\/p><\/section>[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
   assert.doesNotMatch(texto(a), /data-ref="/);
   assert.match(texto(a), /3 de 3 fotos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
@@ -2498,7 +2498,7 @@ test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quand
   assert.equal(a.rodar("semAcento('Feijão COZIDO')"), "feijao cozido");
   a.rodar("T.calBusca = 'MACA'; desenhar()");
   const t = texto(a);
-  assert.match(t, /<div id="calperto"><section id="callista"[^]*id="calrefeicoes-t"/, "ao pesquisar, os alimentos ficam junto do campo");
+  assert.match(t, /<div id="calperto"><section id="callista"[^]*class="calou"[^]*id="calrefeicoes-t"/, "ao pesquisar, os alimentos ficam junto do campo");
   assert.match(t, /<li data-n="maca"><span><b>Maçã/);
   assert.match(t, /<li data-n="arroz branco cozido" hidden>/);
   assert.match(t, /id="calnada" class="nota mt2" role="status" hidden/);
