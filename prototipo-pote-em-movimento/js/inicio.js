@@ -113,7 +113,7 @@ document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.tar
 document.addEventListener("scroll", e => { if (e.target.classList?.contains("rola")) rolaMexeu(e.target); else rolasAoApp(); }, { capture: true, passive: true });
 /* no app, as roletas do celular acompanham a tela: tamanho, teclado, fim das animações e janelas que abrem por cima */
 if (ROLAS_NATIVAS) {
-  document.documentElement.classList.add("rolas-nativas"); document.documentElement.dataset.sistema = window.poteNativo.sistema || "";
+  document.documentElement.classList.add("rolas-nativas");
   window.addEventListener("resize", () => rolasAoApp(true));
   ["resize", "scroll"].forEach(t => window.visualViewport?.addEventListener(t, () => rolasAoApp()));
   ["animationend", "transitionend"].forEach(t => document.addEventListener(t, () => rolasAoApp(), true));

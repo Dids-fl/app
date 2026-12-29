@@ -28,7 +28,7 @@ const cabeNaEntrada = (pl, dias) => ATIV_KS().map(k => Object.entries(pl).filter
 const ativMeta = k => { if (!S.entrada) return ativMetaPadrao(k); const ks = ATIV_KS(); return metasEntrada(ks.map(ativMetaPadrao), S.entrada)[ks.indexOf(k)] ?? 0; };
 const entradaTx = (comeco, ent, tot, dias) => !ent ? `${comeco} e não há mais dia combinado até domingo. A meta de ${tot} por semana começa na segunda.` : ent < tot
   ? `${comeco}, então esta semana vale ${ent} ${ent === 1 ? "treino" : "treinos"} até domingo, ${dias === 1 ? "no único dia que falta" : `nos dias combinados que faltam`}. A partir de segunda, a meta é de ${tot} por semana.`
-  : `${comeco}. Esta semana já vale a meta cheia, de ${tot} ${tot === 1 ? "treino" : "treinos"}, porque cada atividade escolhida conta pelo menos 1 vez.`;
+  : `${comeco}. Esta semana já vale a meta cheia, de ${tot} ${tot === 1 ? "treino" : "treinos"}, porque ${tot > ativsK().length ? "todos cabem nos dias que faltam" : "cada atividade escolhida conta pelo menos 1 vez"}.`;
 const metaSemAtual = () => ativsK().reduce((a, k) => a + ativMeta(k), 0);
 /* o dia do cadastro sai dos dias que faltavam até domingo */
 const notaEntrada = () => S.entrada ? `<p class="nota mt"><b>Semana de entrada:</b> ${entradaTx(`você começou ${naDia(7 - S.entrada.dias)}`, metaSemAtual(), metaSem(), S.entrada.dias)}</p>` : "";

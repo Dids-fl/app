@@ -454,11 +454,11 @@ const AC = {
   buraco(d) { const r = S.run; if (!r?.buraco) return; const b = r.buraco; delete r.buraco; fechaE();
     if (d.v === "soma") { r.t = Math.min(4 * 3600, r.t + b); AC.runVolta(); } else desenhar(); },
   hojeInclui(d) { const k = d.v; if (!podeIncluirHoje(k)) return;
-    S.disp = [...new Set(dispDe().concat(HOJE_D))].sort(); const pl = semPlano(); pl[HOJE_D].push(k); S.semana = pl; S.compHoje = null; fixaHoje();
+    S.disp = [...new Set(dispDe().concat(HOJE_D))].sort(); const pl = semPlano(); pl[HOJE_D].push(k); S.semana = pl; S.compHoje = null; fixaHoje(); const metaAntes = metaSemAtual();
     /* a meta da semana de entrada acompanha o dia que entrou, sem diminuir a de nenhuma atividade */
     if (S.entrada) { const c = cabeNaEntrada(pl, S.entrada.dias); S.entrada.cabe = c.map((n, i) => Math.max(n, S.entrada.cabe?.[i] || 0)); }
     if (S.run?.k === k) Object.assign(S.run, { vale: !cFeita(k), extra: cFeita(k) });
-    desenhar(); toast("Hoje entrou nos seus dias"); },
+    const meta = metaSemAtual(); desenhar(); toast(meta > metaAntes ? `Hoje entrou nos seus dias. A meta desta semana agora é ${meta} ${meta === 1 ? "treino" : "treinos"}` : "Hoje entrou nos seus dias"); },
   /* corrida */
   tipoRun(d) { S.tipoRun = d.v; desenhar(); },
   bikeModo(d) { T.bikeModo = d.v; desenhar(); },

@@ -82,7 +82,7 @@ function corStatus() {
 }
 /* o teclado do celular cobre a página sem avisar: medimos o que sobrou da tela */
 if (window.visualViewport?.addEventListener) {
-  let largo = 0, cheio = 0;
+  let largo = 0, cheio = 0, tinha = false;
   const vv = window.visualViewport, mede = () => {
     /* no Android, é a página que encolhe quando o teclado abre: guardamos a altura inteira */
     if (window.innerWidth !== largo) { largo = window.innerWidth; cheio = 0; }
@@ -92,6 +92,10 @@ if (window.visualViewport?.addEventListener) {
     R.classList.toggle("encolheu", cheio - window.innerHeight > 120 && !!e?.matches?.("input,textarea,[contenteditable]")); R.style.setProperty("--cheio", cheio + "px");
     R.style.setProperty("--teclado", abriu ? alto + "px" : "0px");
     if (abriu !== R.classList.contains("teclado")) R.classList.toggle("teclado", abriu);
+    /* ao abrir, o campo sobe para a vista; na busca, para o alto, com os resultados embaixo */
+    const agora = abriu || R.classList.contains("encolheu"), busca = e?.type === "search";
+    if (agora && !tinha && !$("#tela>.qrod")) requestAnimationFrame(() => e.scrollIntoView({ block: busca ? "start" : "center" }));
+    tinha = agora;
     if (abriu) { if (window.scrollY) window.scrollTo(0, 0); e.scrollIntoView({ block: "nearest" }); }
   };
   vv.addEventListener("resize", mede); vv.addEventListener("scroll", mede); mede();
@@ -105,15 +109,19 @@ const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 /* No app do Expo com a barra de abas nativa, cada aba é uma cópia da página. Só a aba visível grava;
    ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */
 const NATIVO_ABAS = !!window.poteNativo?.abas;
+/* em telas de menos de 320 pontos, a página é desenhada em 320 e reduzida: o que o app põe por cima usa os pontos da tela */
+const escalaTela = () => window.screen?.width < 320 ? screen.width / innerWidth : 1;
 let ultAviso = {}, abaAcesa = null, jaAcendeu = false;
 function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
+/* janela aberta: o app escurece também a faixa do relógio */
+if (NATIVO_ABAS && typeof MutationObserver === "function") new MutationObserver(() => { if (!window.poteInativo) avisaApp({ tipo: "veu", vis: !!dlg.open }); }).observe(dlg, { attributes: true, attributeFilter: ["open"] });
 /* a câmera do treino é do app, numa janelinha por cima da página. A página só diz se ela deve estar aberta, a altura da barra do
    descanso (para não cobri-la) e se há uma folha na frente. Quem grava, salva na galeria e fecha é o app, que conta por poteGravacao */
 function gravadorAcerta() {
   if (!podeGravar() || window.poteInativo) return;
   if (!S.wk) T.gravador = null;
   const d = $("#desc"), t = d && !d.hidden && d.getBoundingClientRect?.().top;
-  avisaApp(T.gravador ? { tipo: "gravar", abre: true, folha: !!dlg.open, base: t > 0 ? Math.round(innerHeight - t) : 0 } : { tipo: "gravar", abre: false });
+  avisaApp(T.gravador ? { tipo: "gravar", abre: true, folha: !!dlg.open, base: t > 0 ? Math.round((innerHeight - t) * escalaTela()) : 0 } : { tipo: "gravar", abre: false });
 }
 const GRAV_TX = { salvo: "Vídeo salvo na galeria", limite: "A gravação parou nos 10 minutos. O vídeo está na galeria", erro: "A gravação parou. Tente de novo", naosalvou: "O vídeo não foi salvo. Veja se há espaço no celular" };
 const GRAV_BLOQ = { semcamera: ["A câmera está bloqueada", "Para gravar o treino, permita a câmera nos ajustes do celular."], semgaleria: ["A galeria está bloqueada", "O vídeo fica na sua galeria. Permita adicionar fotos nos ajustes do celular."] };
@@ -138,6 +146,8 @@ window.poteAba = (t, ativa) => {
   const estavaParada = window.poteInativo, abriuApp = !jaAcendeu && t === "inicio";
   abaAcesa = t; jaAcendeu = true; window.poteInativo = false; ultAviso = {};
   if (estavaParada) ler();
+  /* cada aba é uma cópia da página: a parte do Perfil que a outra aba pediu (Ver impacto) vem guardada */
+  if (t === "perfil" && S.psIr != null) { T.ps = PSEC[S.psIr] ? S.psIr : null; T.aluno = null; S.psIr = null; gravar(); }
   if (T.gravRecado) { dizer(T.gravRecado); T.gravRecado = null; }
   /* o cadastro terminou em outra aba: a marca dele no histórico desta aba faria o primeiro Voltar não funcionar */
   if (!S.q && window.history?.state?.[HIST_Q]) window.history.replaceState({ [HIST_ABA]: t }, "");
@@ -204,7 +214,7 @@ function desenhar(topo) {
   nv.innerHTML = ABAS.map(([k, l]) => `<button data-a="ir" data-v="${k}" ${abaDe(k) ? 'aria-current="page"' : ""}>${I[k]}${l}</button>`).join("");
   if (NATIVO_ABAS && !window.poteInativo) {
     avisaApp({ tipo: "barra", vis: !nv.hidden });
-    const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) avisaApp({ tipo: "aba", t: a });
+    const a = abaAtual(); if (!qz && a && a !== window.poteNativo.aba) { if (a === "perfil") { S.psIr = T.ps || ""; gravar(); } avisaApp({ tipo: "aba", t: a }); }
     if (LEMB_NATIVO && !modoDemo && !qz) { lembMarcas(); avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: false }); }
     if (window.poteNativo.widget && !modoDemo && !S.q) avisaApp({ tipo: "widget", quadros: widgetQuadros() });
   }

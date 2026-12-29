@@ -134,12 +134,12 @@ function rolaMarca(el, i, c = el.dataset.c) {
 /* diz ao app onde ficam as roletas. Ao desenhar vai tudo; ao rolar a tela, só o lugar. Com uma janela aberta, nenhuma */
 function rolasAoApp(tudo) {
   if (!ROLAS_NATIVAS || window.poteInativo) return;
-  const vv = window.visualViewport, rodape = $("#tela>.qrod")?.getBoundingClientRect?.().top, lista = S.q && !dlg.open ? $$(".rola").map(el => {
+  const vv = window.visualViewport, z = escalaTela(), rodape = $("#tela>.qrod")?.getBoundingClientRect?.().top, lista = S.q && !dlg.open ? $$(".rola").map(el => {
     const b = el.getBoundingClientRect(), c = el.dataset.c, tremendo = el.classList.contains("treme") ? new DOMMatrix(getComputedStyle(el).transform).m41 : 0, l = rolaItens(c), R = ROLAS[c];
-    return { c, x: b.left - tremendo - (vv?.offsetLeft || 0), y: b.top - (vv?.offsetTop || 0), w: b.width, h: b.height,
-      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize), itens: l.map(v => String(R.tx ? R.tx(v) : v)) } : {}) };
+    return { c, x: (b.left - tremendo - (vv?.offsetLeft || 0)) * z, y: (b.top - (vv?.offsetTop || 0)) * z, w: b.width * z, h: b.height * z,
+      ...(tudo ? { i: +el.dataset.i, nome: R.nome, fs: parseFloat(getComputedStyle(el).fontSize) * z, itens: l.map(v => String(R.tx ? R.tx(v) : v)) } : {}) };
   }).filter(r => r.w) : [];
-  avisaApp({ tipo: "roletas", roletas: lista, corte: rodape > 0 ? rodape - (vv?.offsetTop || 0) : 0 });
+  avisaApp({ tipo: "roletas", roletas: lista, corte: rodape > 0 ? (rodape - (vv?.offsetTop || 0)) * z : 0 });
 }
 /* o campo sem resposta chacoalha para os lados; a roleta do celular, junto com o lugar dela */
 function treme(el) {
