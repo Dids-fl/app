@@ -64,6 +64,17 @@ const CASOS = {
     await b.evaluate(() => { AC.psVolta(); poteAba("perfil", false); poteAba("perfil", true); }); assert.equal(await b.evaluate(() => T.ps), null);
     return d;
   },
+  "o peso da série fica à vista com o teclado": async nav => {
+    let ult; for (const [w, h, k] of [[280, 600, 300], [320, 520, 270], [360, 720, 430]]) {
+      const d = await aparelho(nav, w, h, 1), p = await d.abre("treino"), n = `em ${w}`;
+      await p.evaluate(`poteAba("treino", true); ${CONTA} S.treinos = null; S.tela = "treino"; AC.iniciar(trsDe("academia")[0]); document.querySelector("#tela").scrollTop = 200`);
+      const campo = p.locator("#tela input:visible").first(); await campo.focus(); await p.setViewportSize({ width: w, height: k }); await p.waitForFunction(() => document.documentElement.classList.contains("encolheu")); await p.waitForTimeout(250);
+      if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/kg-${w}.png` });
+      assert.ok(await campo.evaluate(e => { const b = e.getBoundingClientRect(), v = y => document.elementFromPoint(b.left + b.width / 2, y) === e; return v(b.top + 3) && v(b.bottom - 3); }), `${n}: algo cobre o campo do peso`);
+      await p.setViewportSize({ width: w, height: h }); await p.waitForFunction(() => getComputedStyle(document.querySelector(".topo")).position === "sticky");
+      assert.deepEqual(d.erros, [], n); if (ult) await ult.fecha(); ult = d;
+    } return ult;
+  },
   "a busca sobe quando o teclado abre": async nav => {
     const d = await aparelho(nav, 320, 568, 1), p = await d.abre("calorias");
     await p.evaluate(`poteAba("calorias", true); ${CONTA} S.tela = "calorias"; salvar(); desenhar(true)`);

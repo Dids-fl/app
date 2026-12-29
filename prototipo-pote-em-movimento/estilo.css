@@ -1362,6 +1362,8 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 /* teclado aberto: a tela encolhe. No cadastro, não: o Continuar fica parado no fim da tela, atrás do teclado */
 html.teclado #app{height:calc(100dvh - var(--teclado,0px))}html.teclado nav{display:none}
 html.teclado:has(#tela>.qrod) #app{height:100dvh}html.encolheu:has(#tela>.qrod) #app{height:var(--cheio,100dvh)}#app .qrod.sempre{position:sticky}
+/* no treino, o topo fixo tampava o campo em telas baixas: com o teclado aberto, ele rola junto. Parado no alto, cobre também a fresta acima dele */
+html:is(.teclado,.encolheu) .topo{position:relative;top:0}.topo::before{content:"";position:absolute;inset:auto 0 100%;height:calc(var(--e3) + var(--topo));background:var(--fundo);pointer-events:none}
 html.teclado dialog{bottom:var(--teclado,0px);max-height:calc(100dvh - var(--teclado,0px) - var(--e4));padding-bottom:var(--e3)}
 html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 @media (prefers-reduced-motion:no-preference){html.teclado #app{transition:height .18s var(--curva)}}
