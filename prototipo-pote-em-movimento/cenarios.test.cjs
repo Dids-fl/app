@@ -633,7 +633,7 @@ test("P2-11 · cadastro avisa e as metas do mês podem ser corrigidas nos 7 prim
 });
 test("P2-12 · um item por exercício: 'hundred' mostra 1 e a ficha não se repete na base", () => {
   const a = novo();
-  const n = q => r(a, `exsDaAtiv("pilates").filter(e => norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes("${q}")).length`);
+  const n = q => r(a, `exsDaAtiv("pilates").filter(e => exBase(e.id)?.equip === "pc" && norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes("${q}")).length`);
   assert.equal(n("hundred"), 1);
   assert.equal(n("roll up"), 1);
   for (const k of ["academia", "funcional", "pilates"]) {

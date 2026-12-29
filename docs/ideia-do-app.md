@@ -536,6 +536,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - As duas entram no cadastro, na semana, no Progresso, no gasto de calorias, nos Termos e no link do personal. A conta de exemplo continua com as 7 atividades do histórico dela.
   - **A conferir antes de publicar:** HYROX é marca registrada de outra empresa. O app usa o nome só para dizer qual é o treino, sem logo; falta um advogado confirmar. Os treinos novos também precisam da revisão de um profissional de educação física.
 - **29/12/2026 · Como fazer cada exercício:** os 456 exercícios da base têm texto próprio em português, em três passos: como se posicionar, como fazer e o cuidado principal. Antes, só os treinos padrão tinham; os outros mostravam uma frase igual para todos. Os textos foram escritos para o Pote, sem copiar outra biblioteca, e ficam em `exercicios-textos.js`. As animações serão feitas pelo dono do app; até lá a janela avisa que a animação não foi feita. Falta a revisão de um profissional de educação física.
+- **29/12/2026 · Base com 727 exercícios:** entraram 271, todos com descrição em três passos, músculos, equipamento, nível e tipo de anotação. Pilates passou de 25 para 88 (solo, anel, bola, rolo, Reformer, Cadillac e cadeira), calistenia de 83 para 137 (argolas e progressões de barra, prancha e flexão), funcional de 70 para 112 (saco de areia, pneu, corda e estações do Hyrox), musculação de 231 para 309, mobilidade de 30 para 59 e cardio de 17 para 22 (SkiErg e rua). A busca aceita outros nomes, como "bench press" e "deadlift". Os avisos de dor cobrem os novos. O arquivo `docs/catalogo-de-exercicios.csv` lista tudo e marca quais animações faltam: o `id` de cada linha é fixo e serve de nome para o arquivo da animação. Mobilidade e cardio ainda não podem ser colocados em um treino. Falta a revisão de um profissional de educação física.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
@@ -615,7 +616,7 @@ Abas no topo:
 3. **Efeito Zeigarnik.** Treino deixado pela metade fica salvo. Na Trilha aparece "Treino B pela metade · CONTINUAR", que retoma com um toque.
 4. **Efeito IKEA.** Treino montado pela pessoa ganha selo "criado por você", contagem de vezes feito e destaque em "Meus treinos".
 5. **Limiar de Doherty.** Toda ação (✓, adicionar série, filtros) responde com animação em menos de 0,1 s. O descanso mostra quanto falta (percepção de espera).
-6. **Paradoxo da escolha (lei de Hick).** A biblioteca de 456 exercícios abre em "Sugeridos" (do grupo escolhido e os mais usados) antes da lista completa. Nos treinos prontos, aparece primeiro o recomendado e depois "ver outros".
+6. **Paradoxo da escolha (lei de Hick).** A biblioteca de 727 exercícios abre em "Sugeridos" (do grupo escolhido e os mais usados) antes da lista completa. Nos treinos prontos, aparece primeiro o recomendado e depois "ver outros".
 7. **Pé na porta.** O onboarding pede uma coisa por tela e só mostra planos no fim, depois que a pessoa já escolheu o time e os dias.
 8. **Maldição do conhecimento.** Explicações curtas no primeiro uso: o que é o pote, por que existe tempo mínimo, o que é 1RM.
 9. **Planos e preços** com chamariz, ancoragem real, dor de pagamento e teste grátis (ver a seção seguinte).

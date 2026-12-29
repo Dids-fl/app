@@ -3591,7 +3591,7 @@ const treina = (a, kg = "60", r = ["10", "10", "10"], plano = "") => a.rodar(`S.
   S.ultimasSeries = { supreto: ${JSON.stringify(r)}.map(q => [${kg}, +q]) }; S.plano = 'pro'; S.sub.treino = 'academia'; AC.iniciar(S.treinos.find(t => t.id === 't-academia')); desenhar()`);
 test("Treino · trocar mostra primeiro o mesmo músculo, com a máquina da pessoa em cima", () => {
   const a = novo(); treina(a);
-  const minha = a.rodar("BASE.lista.filter(b => b.grupo === 'pe' && b.equip === 'mq' && b.tipo === 'M').at(-1).id");
+  const minha = a.rodar("BASE.lista.filter(b => b.grupo === 'pe' && b.equip === 'mq' && b.tipo === 'M' && !REC_FORA.test(norm(b.nome))).at(-1).id");
   a.rodar(`ACAD.list = [{ id: 1, nome: "Máquina", exercicios: [${JSON.stringify(minha)}] }]`);
   a.clicar("exTroca", { e: "0" });
   const m = modal(a), ids = [...m.split("Outros exercícios")[0].matchAll(/data-a="exPick" data-v="([^"]+)"/g)].map(x => x[1]);
@@ -3710,5 +3710,24 @@ test("Todo exercício da base tem como fazer próprio, em três passos curtos", 
   igual(a, "POTE_EX.lista.flatMap(e => e.passos).filter(p => p.length > 110 || /[—–<>]/.test(p) || !p.endsWith('.')).join()", "");
   igual(a, "new Set(POTE_EX.lista.map(e => e.passos.join())).size === POTE_EX.lista.length", true);
   igual(a, "daBase('hack').passos.length", 4);
+  igual(a, "new Set(POTE_EX.lista.map(e => norm(exName(e.id)))).size === POTE_EX.lista.length", true);
   igual(a, "POTE_EX.lista.every(e => daBase(e.id).passos.filter(p => p.includes('Pare se')).length === 1)", true);
+});
+test("A busca acha o exercício pelos outros nomes e pelos aparelhos de pilates", () => {
+  const a = novo(), acha = (k, q) => a.rodar(`(S.persK = ${JSON.stringify(k)}, exsDaAtiv(S.persK).filter(e => norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(norm(${JSON.stringify(q)}))).map(e => e.id).join())`);
+  assert.ok(acha("academia", "bench press").split(",").includes("supretoha"));
+  assert.ok(acha("academia", "deadlift").split(",").includes("terra"));
+  assert.ok(acha("calistenia", "front lever").includes("front-lever"));
+  assert.ok(acha("pilates", "reformer").split(",").length >= 14);
+  assert.ok(acha("funcional", "sandbag").split(",").length >= 5);
+  assert.ok(acha("funcional", "hyrox").includes("burpee-com-salto-em-distancia"));
+});
+test("Exercícios novos entram nos avisos de dor", () => {
+  const a = novo("S.saude = { ...(S.saude || {}), lim: ['ombro', 'joelho', 'lombar'] }");
+  const r = id => a.rodar(`riscosDe("academia", { id: BASE.lista.find(e => e.nome === ${JSON.stringify(id)}).id }).join()`);
+  assert.ok(r("Muscle-up nas Argolas").includes("ombro")); assert.ok(r("Back Lever").includes("ombro"));
+  assert.ok(r("Agachamento Camarão").includes("joelho")); assert.ok(r("Terra com Halteres").includes("lombar"));
+});
+test("O catálogo de exercícios (docs) está em dia com a base", () => {
+  require("node:child_process").execFileSync(process.execPath, ["catalogo.mjs", "--confere"], { cwd: __dirname });
 });

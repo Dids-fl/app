@@ -7,7 +7,7 @@ const RISCO_IDS = { joelho: ["boxjump", "burpee", "passadapc", "pularcorda", "th
 const RISCO_G = { joelho: ["qu"], ombro: ["om", "pe"], lombar: ["lo"] };
 /* movimentos que dobram o joelho com carga, qualquer que seja o grupo principal */
 /* movimentos que levam o braço acima da cabeça ou empurram com o peso do corpo */
-const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine/;
+const RISCO_OMBRO = /flexao|mergulho|paralela|desenvolv|supino|crucifixo|voador|crossover|elevacao lateral|elevacao frontal|nuca|arnold|frances|pullover|barra fixa|remada alta|pegada aberta|handstand|parada de mao|arranco|snatch|thruster|wall ball|burpee|landmine|muscle|lever|argolas|no alto|cluster|jerk|high pull|clean and press|subir na corda|chest-to-bar/;
 const RISCO_JOELHO = /agach|afundo|avanco|passada|leg press|salto|jump|bulgar|pistol|step|subida|lunge|squat|hack|sissy|thruster/;
 function riscosDe(pk, it) {
   if (!FICHAS[pk] || !S.saude?.lim?.length) return [];

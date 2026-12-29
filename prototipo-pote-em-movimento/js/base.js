@@ -18,13 +18,13 @@ const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const BASE = window.POTE_EX || { lista: [], REGS: {} }, EX = {};
 BASE.lista.forEach(x => { EX[x.id] = x; });
 /* a base escreve Cada Palavra Com Maiúscula; o app mostra só a primeira, menos nomes próprios e siglas */
-const NOME_PROPRIO = /^\(?(Arnold|Scott|Zottman|Zercher|Pendlay|Meadows|Svend|Copenhague|Bayesian|Smith|Landmine|Bosu|Graviton|Pilates|T-Bar)\b/;
-const frase = n => n.split(" ").map((w, i) => i === 0 || NOME_PROPRIO.test(w) || /^\(?[A-Z0-9][A-Z0-9-]+\)?[,:]?$/.test(w) || /^\(?[TY]\)?$/.test(w) ? w : w.toLowerCase()).join(" ");
+const NOME_PROPRIO = /^\(?(Arnold|Scott|Zottman|Zercher|Pendlay|Meadows|Svend|Copenhague|Bayesian|Smith|Landmine|Bosu|Graviton|Pilates|T-Bar|Kroc|Helms|Tate|Kaz|Lu|Reformer|Cadillac)\b/;
+const frase = n => n.split(" ").map((w, i) => i === 0 || NOME_PROPRIO.test(w) || /^\(?[A-Z0-9][A-Z0-9-]+\)?[,:]?$/.test(w) || /^\(?[TYLZ]\)?$/.test(w) ? w : w.toLowerCase()).join(" ");
 const exName = id => frase(exNomeBase(id));
 const exNomeBase = id => {
   const e = EX[id]; if (!e) return id;
   const eq = e.equipNome || "", n = norm(e.nome);
-  if (!eq || e.equip === "pc" || n.includes(norm(eq.split("/")[0])) || (e.equip === "mq" && /maquina|graviton|leg press|cadeira|mesa|voador|banco romano|capitao/.test(n))) return e.nome;
+  if (!eq || e.equip === "pc" || eq.split("/").some(p => n.includes(norm(p))) || (e.equip === "mq" && /maquina|graviton|leg press|cadeira|mesa|voador|banco romano|capitao/.test(n))) return e.nome;
   return e.nome.endsWith(")") ? `${e.nome.slice(0, -1)}, ${eq.toLowerCase()})` : `${e.nome} (${eq})`;
 };
 
@@ -215,8 +215,8 @@ const exProprios = k => ((S.exProp || {})[k] || []);
 const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); const reg = p?.reg === "carga" || p?.reg === "tempo" ? p.reg : "reps";
   return p && { id, nome: p.nome, desc: reg === "carga" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: reg === "carga" ? 2.5 : 1, ant: null, hist: [], grupo: "Criado por você",
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
-const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? b.nome : "" }; })
-  .concat(BASE.lista.filter(e => TIPOS_DE[k].includes(e.tipo) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)).map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}` })))
+const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })
+  .concat(BASE.lista.filter(e => TIPOS_DE[k].includes(e.tipo) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)).map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, sin: e.outros || "" })))
   .concat(exProprios(k).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
 const copia = v => JSON.parse(JSON.stringify(v));
 const segDe = t => { const m = String(t).match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : parseInt(t, 10) || 0; };
