@@ -34,7 +34,7 @@ const nascIso = tx => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(tx |
 const anosDe = iso => +DATA_TREINO_ISO.slice(0, 4) - +iso.slice(0, 4) - (DATA_TREINO_ISO.slice(5) < iso.slice(5) ? 1 : 0);
 /* só existe cobrança mensal: contas antigas do anual passam para o mensal */
 function migraCiclo(o) { delete o.ciclo; delete o.cicloSel; delete o.tom; if (o.troca) { delete o.troca.ciclo; if (o.troca.plano === o.plano) o.troca = null; } }
-const zero = () => ({ paleta2: true, ob: false, q: null, psIr: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
+const zero = () => ({ paleta2: true, ob: false, q: null, psIr: null, psDe: null, nota: false, tela: "inicio", sub: { treino: "academia", progresso: "semana", impacto: "pote" },
   tema: "sistema", fonte: 100, ong: "patas", ong0: "patas", plano: "pro", troca: null, cancel: false,
   prox: { g: 2, r: 1 }, progDez: null, fixo: true, pausa: null,
   lemb: {}, semAl: null, saude: null, corpo: null,

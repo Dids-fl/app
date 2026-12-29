@@ -31,7 +31,7 @@ function fimNumeros(h, r) {
   const vol = h.vol || r?.vol;
   if (vol) L.push(["Volume", vol.toLocaleString("pt-BR"), "kg"]);
   if (t) L.push(["Tempo", String(Math.max(1, Math.round(t / 60))), "min"]); else if (h.medida) L.push(["Feito", esc(h.medida), ""]);
-  if (ser) L.push(["Séries", ser, ""]);
+  if (ser) L.push([ser === 1 ? "Série" : "Séries", ser, ""]);
   if (h.etapas) L.push(["Etapas", h.etapas, ""]);
   return L;
 }

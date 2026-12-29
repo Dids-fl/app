@@ -358,7 +358,7 @@ function trSetDias(t, D, antes) {
   return trocas;
 }
 /* alarme do treino na janela dos dias: sem mexer, vale o que já está em cada dia */
-const tdHora = t => T.tdAlM ? T.tdAl : T.td.concat(T.tdNovo ? [] : trDias(t)).map(d => alDe(d, ativDe(t.pk))).find(Boolean) || "";
+const tdHora = t => T.tdAlM ? T.tdAl : T.td.concat(trDias(t)).map(d => alDe(d, ativDe(t.pk))).find(Boolean) || "";
 const alTreino = t => { const hs = [...new Set(trDias(t).map(d => alDe(d, ativDe(t.pk))).filter(Boolean))]; return hs.length > 1 ? " · com notificação" : hs.length ? ` · notificação às ${hs[0]}` : ""; };
 function tdAlarmeTx(t) {
   if (!T.td.length) return "";
@@ -368,7 +368,7 @@ function tdAlarmeTx(t) {
 }
 /* janela para escolher os dias de um treino, com o que muda antes de salvar */
 function tdHtml() {
-  const t = S.treinos.find(x => x.id === T.tdId), k = ativDe(t.pk), pl = semPlano(), antes = T.tdNovo ? [] : trDias(t), D = T.td, nm = esc(t.nome), notas = [];
+  const t = S.treinos.find(x => x.id === T.tdId), k = ativDe(t.pk), pl = semPlano(), antes = trDias(t), D = T.td, nm = esc(t.nome), notas = [];
   D.filter(d => !antes.includes(d) && pl[d].includes(k)).forEach(d => { const c = trDoDia(k, d); if (c && c.id !== t.id) notas.push(`${capD(d)}: sai ${esc(c.nome)}`); });
   antes.filter(d => !D.includes(d)).forEach(d => notas.push(`${capD(d)}: ${ativCurto(k).toLowerCase()} sai do dia`));
   const nk = DIAS.filter((_, d) => D.includes(d) || (pl[d].includes(k) && !antes.includes(d))).length, meta = ativMetaPadrao(k);

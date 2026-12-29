@@ -67,7 +67,7 @@ function larguraMinima() {
   if (m.getAttribute("content") !== c) m.setAttribute("content", c);
 }
 larguraMinima(); window.addEventListener?.("resize", () => { larguraMinima(); letra(); });
-function tema() { const t = temaFixo || (S.tema === "sistema" ? (escuroSis.matches ? "escuro" : "claro") : S.tema); document.documentElement.dataset.tema = t; letra(); }
+function tema() { const t = temaFixo || (S.tema === "sistema" ? (window.poteNativo?.escuro ?? escuroSis.matches ? "escuro" : "claro") : S.tema); document.documentElement.dataset.tema = t; letra(); }
 /* título numa linha só: se não cabe no tamanho grande, usa o médio; se nem assim, quebra */
 function cabeTitulo(m) {
   const h = m.querySelector?.("h1:not(.sr)"); if (!h?.classList || !h.clientWidth) return;
@@ -103,6 +103,8 @@ if (window.visualViewport?.addEventListener) {
 /* no iPhone, o estado apertado só funciona se a página escutar o toque */
 document.addEventListener("touchstart", () => {}, { passive: true });
 escuroSis.addEventListener("change", () => { tema(); corStatus(); });
+/* o app avisa quando o celular muda de claro para escuro. Na abertura, a página do Android ainda não sabia e piscava clara */
+window.poteTema = v => { if (window.poteNativo) window.poteNativo.escuro = v; tema(); corStatus(); };
 const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
 const abaDe = k => S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar"));
 const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
@@ -148,6 +150,7 @@ window.poteAba = (t, ativa) => {
   if (estavaParada) ler();
   /* cada aba é uma cópia da página: a parte do Perfil que a outra aba pediu (Ver impacto) vem guardada */
   if (t === "perfil" && S.psIr != null) { T.ps = PSEC[S.psIr] ? S.psIr : null; T.aluno = null; S.psIr = null; gravar(); }
+  else if (t === "perfil" && S.psDe) { S.psDe = null; gravar(); }
   if (T.gravRecado) { dizer(T.gravRecado); T.gravRecado = null; }
   /* o cadastro terminou em outra aba: a marca dele no histórico desta aba faria o primeiro Voltar não funcionar */
   if (!S.q && window.history?.state?.[HIST_Q]) window.history.replaceState({ [HIST_ABA]: t }, "");

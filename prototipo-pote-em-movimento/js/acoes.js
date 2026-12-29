@@ -67,6 +67,7 @@ function abrirSaidaFicha(destino = null) {
 const SOBRE = [[IC_PLANO, "Cobrança", "Nada é cobrado. Preços e planos são exemplos."], [I.potinho, "Doações", "ONGs, valores, times e ligas são fictícios."], [I.perfil, "Conta", "Ainda não existe. Tudo fica neste aparelho."], [I.camera, "Fotos de comida", "O resultado é um exemplo."], [I.relogio, "Avisos", "As notificações só chegam no app do celular."]];
 const AC = {
   ir(d) {
+    const deOnde = d.v === "impacto" && d.de || null;
     if (d.v === "impacto") { T.irImp = true; d = { ...d, v: "perfil" }; }
     if (S.tela === "acad" && acadTemRascunho()) return acadConfirmaSaida(() => AC.ir(d));
     if (S.tela === "acad" && T.ac?.st !== "carregando") acadLimparCadastro();
@@ -83,7 +84,7 @@ const AC = {
     S.semRasc = S.semEd = null; if (S.tela === "inicio" && d.v !== "inicio") S.ultimoTreino = null;
     const voltandoAosRegistros = S.tela === "prato" && d.historico === false && T.pratoFrom === "perfil";
     if (d.v === "progresso" && S.tela !== "planos") { S.sub.progresso = "semana"; S.ptG = null; }
-    S.tela = d.v; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
+    S.tela = d.v; S.psDe = deOnde; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
     if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
     desenhar(true); },
@@ -223,7 +224,7 @@ const AC = {
     const mudou = voltar();
     desenhar(); dizer(mudou === false ? "Já houve outra mudança." : "Desfeito");
   },
-  psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; T.ps = PSEC_CONF.includes(k) ? "config" : null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
+  psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; if (k === "impacto" && S.psDe) { T.ps = null; return AC.ir({ v: S.psDe }); } T.ps = PSEC_CONF.includes(k) ? "config" : null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
   irCarga() { S.tela = "progresso"; S.sub.progresso = "rec"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
   irProg() { S.tela = "progresso"; desenhar(true); },
@@ -403,7 +404,7 @@ const AC = {
       <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa cerca de ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
   relSem() { S.tela = "progresso"; S.sub.progresso = "semana"; desenhar(true); },
   irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
-  irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto" }); },
+  irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto", de: S.tela === "inicio" ? "inicio" : null }); },
   finalizar() {
     if (!S.wk) return;
     const feitasAgora = feitas(), fs = nSer() - feitasAgora, ft = Math.ceil((tMin() - tempoWk()) / 60), k = fichaK();
@@ -889,17 +890,17 @@ const AC = {
     S.tela = "treino"; desenhar(true); encerrarHistoricoFicha(); dizer(`${t.nome} salvo`);
     if (era && t.aluno) return abrir("Treino salvo", `<p class="mt"><b>${esc(t.nome)}</b> está pronto para enviar.</p><button class="btn" data-a="tEnvia" data-v="${esc(t.id)}">${I.enviar}Enviar para aluno</button><button class="btn b2" data-a="fechar">Depois</button>`);
     if (era) AC.tDias({ v: t.id, novo: 1 }); },
-  tDias(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tdId = t.id; T.tdNovo = !!d.novo; T.td = d.novo ? [] : trDias(t); T.tdAl = ""; T.tdAlM = false; T.tm = null; tdAbre(); },
+  tDias(d) { trGarante(); const t = S.treinos.find(x => x.id === d.v); if (!t) return; T.tdId = t.id; T.tdNovo = !!d.novo; T.td = trDias(t); T.tdAl = ""; T.tdAlM = false; T.tm = null; tdAbre(); },
   tdTog(d) { const i = +d.v; if (!dispDe().includes(i)) return; T.td = T.td.includes(i) ? T.td.filter(x => x !== i) : T.td.concat(i).sort(); tdAbre(); const b = dlg.querySelector(`[data-a="tdTog"][data-v="${i}"]`); if (b) b.focus(); },
   tdAlarme() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return; const k = ativDe(t.pk);
     T.tdAl = tdHora(t) ? "" : DIAS.map((_, o) => alDe(o, k)).concat(DIAS.flatMap((_, o) => Object.values(S.semAl?.[o] || {}))).find(Boolean) || "18:00"; T.tdAlM = true;
     tdAbre(); dizer(T.tdAl ? `Notificação às ${T.tdAl}` : "Notificação desligada"); dlg.querySelector('[data-a="tdAlarme"]')?.focus(); },
   tdDepois() { dlg.close(); dizer("Dá para escolher os dias depois, no ⋮ do treino"); },
   tdSalva() { const t = S.treinos.find(x => x.id === T.tdId); if (!t) return dlg.close();
-    const antes = T.tdNovo ? [] : trDias(t), k = ativDe(t.pk), original = semPlano();
+    const antes = trDias(t), k = ativDe(t.pk), original = semPlano();
     const hora = tdHora(t), poeAl = DIAS.map((_, d) => d).filter(d => T.td.includes(d) && alDe(d, k) !== hora && (T.tdAlM || !alDe(d, k)));
     const dias = DIAS.map((_, d) => d).filter(d => antes.includes(d) !== T.td.includes(d) || poeAl.includes(d));
-    if (!dias.length) { dlg.close(); return; }
+    if (!dias.length) { dlg.close(); if (T.tdNovo && antes.length) toast(`${t.nome}: ${diasTx(antes)}`); return; }
     const mudancas = dias.map(dia => ({ dia, antes: estadoDaAtividade(original, dia, k) }));
     if (dias.includes(HOJE_D)) fixaHoje();
     const trocas = trSetDias(t, T.td, antes);

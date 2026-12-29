@@ -3,7 +3,7 @@
 const diaDoacao = (mes = MES_ISO) => dataLonga(isoMais(isoMais(mes + "-01", 32).slice(0, 7) + "-01", -1));
 const QUEM_DOA = "Quem doa é a empresa Pote, no último dia de cada mês. Os treinos de quem apoia a ONG definem quanto ela recebe.";
 const ongsComSaldo = (ls = lancs()) => Object.keys(ONGS).filter(k => ls.some(l => l.ong === k && l.v > 0));
-const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `definidos ${ONGS[ks[0]].para}` : "definidos no mês"}</p>
+const resumoPote = ks => `<p class="p2">${ks.length === 1 ? `definidos ${ONGS[ks[0]].para}` : "definidos no mês"}</p>${MES_ISO === DATA_TREINO_ISO.slice(0, 7) ? "" : `<p class="s p2">Esta semana já é do pote de ${MES_N}.</p>`}
   ${ks.length > 1 ? ks.map(k => `<p class="s">${brl(pote(k))} ${ONGS[k].para}</p>`).join("") : ""}`;
 /* meses já fechados da conta própria: o valor separado continua à vista depois que o pote do mês recomeça */
 const centavosPorMes = () => {
@@ -523,7 +523,7 @@ function perfil() {
     ${S.saude ? `<button class="btn b2 mt2" data-a="saudeDel">Apagar dados de saúde</button>` : ""}`
   };
   if (T.ps === "personal" && T.aluno) return alunoTela();
-  if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ${PSEC_CONF.includes(T.ps) ? "às Configurações" : "ao Perfil"}">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
+  if (T.ps && sec[T.ps]) return `<div class="qtopo"><button data-a="psVolta" aria-label="Voltar ${PSEC_CONF.includes(T.ps) ? "às Configurações" : T.ps === "impacto" && S.psDe === "inicio" ? "ao Início" : "ao Perfil"}">${I.voltar}</button></div><h1 tabindex="-1">${PSEC[T.ps]}</h1><div class="psec">${sec[T.ps]()}</div>`;
   /* a pessoa no topo; os números só aparecem depois do primeiro treino. O que se mexe pouco fica na engrenagem */
   const nMeta = metaSem(), kc = calMeta(), n = historico().length, total = poteTotal(), sq = seq();
   const situacao = semAcesso() ? `Plano encerrado em ${renova()}` : S.cancel ? `${p.nome} até ${emTeste() ? fimTeste() : renova()}, sem renovar` : tr ? `Troca para ${tr.nome} agendada` : emTeste() ? `Teste grátis até ${fimTeste()}` : `Plano ${p.nome}`;

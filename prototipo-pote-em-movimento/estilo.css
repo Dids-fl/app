@@ -1376,8 +1376,8 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 .treme{animation:treme .42s linear}@keyframes treme{0%,100%{transform:none}14%,71%{transform:translateX(-8px)}28%,57%{transform:translateX(8px)}43%{transform:translateX(-5px)}85%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.treme{animation:none}}.qdados .campo.falta{outline-offset:2px}
 .rolas-nativas .ri,.rolas-nativas[data-sistema=ios] .rop::before{visibility:hidden}
-@media (max-width:340px){#app .rolas{grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr)}.rog .rot>span{display:block}.grande .rog .rot>span{display:inline}}
-.grande .rolas{grid-template-columns:repeat(2,minmax(0,1fr))}.grande .rog:first-child{grid-column:1/-1}
+@media (max-width:340px){html:not(.grande) #app .rolas{grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr)}.rog .rot>span{display:block}.grande .rog .rot>span{display:inline}}
+.grande .rolas{grid-template-columns:repeat(2,minmax(0,1fr))}.grande .rog+.rog .rot>span{display:block}.grande .rog:first-child{grid-column:1/-1}
 /* planos: nomes lado a lado e o plano escolhido embaixo, tudo numa tela */
 .segs{display:grid;gap:var(--e1);margin-top:var(--e3);padding:var(--e1);border-radius:var(--r-grande);background:var(--fill)}.segs.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 .segs button{min-height:48px;padding:0 var(--e1);border-radius:16px;font-weight:var(--p-medio);text-align:center;white-space:nowrap;color:var(--txt);transition:background-color .15s var(--curva)}.segs button:active{opacity:.7}
@@ -1489,3 +1489,8 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 /* tela estreita: os campos de carga e repetições ficam com 48 de largura */
 @media (max-width:374px){.rg.carga.fx{grid-template-columns:21px minmax(48px,1fr) minmax(0,2.2fr) 48px !important;gap:3px}.rg.carga.fx.th>:first-child{visibility:hidden}.rg.carga.fx .n{font-size:min(var(--t-s),5vw)}.rg.carga.fx .fxc{gap:2px}.rg.carga.fx input{padding:0;font-size:min(var(--t-m),7vw)}.sl1 .ib{flex:none}.snm{min-width:0;overflow-wrap:anywhere}html:not(.grande) .hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 3rem 3rem 40px}html:not(.grande) :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw);letter-spacing:-.03em}}
 @media (max-width:389px){.dias.d7{grid-template-columns:repeat(4,1fr)}}html:not(.grande) .abas.grade button{font-size:max(16px,min(var(--t-s),4.1vw))}
+/* testes nos Androids: os três passos do Início não se encostam (letra grande: um embaixo do outro), o selo fica dentro do cartão e os botões seguidos têm respiro */
+.trilha{gap:var(--e2)}.trilha li{min-width:0}
+.grande .trilha{flex-direction:column}.grande .trilha li{flex-direction:row;gap:var(--e2);text-align:left}.grande .trilha li+li::before{display:none}.grande .trilha i{flex:none}
+.tsh:has(>.mrc){flex-wrap:wrap}.tsh:has(>.mrc) h2{flex:1 0 auto;max-width:100%}.grande .mrc{flex:0 1 auto;white-space:normal}.mrc.salvo svg{fill:none}
+.acbot{display:grid;gap:var(--e2)}.acbot>.btn{margin-top:0}.calop+.calop{margin-top:var(--e3)}
