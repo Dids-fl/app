@@ -1484,4 +1484,4 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .grande .serpe{flex-wrap:wrap}
 /* tela estreita: os campos de carga e repetições ficam com 48 de largura */
 @media (max-width:374px){.rg.carga.fx{grid-template-columns:21px minmax(48px,1fr) minmax(0,2.2fr) 48px !important;gap:3px}.rg.carga.fx.th>:first-child{visibility:hidden}.rg.carga.fx .n{font-size:min(var(--t-s),5vw)}.rg.carga.fx .fxc{gap:2px}.rg.carga.fx input{padding:0;font-size:min(var(--t-m),7vw)}.sl1 .ib{flex:none}.snm{min-width:0;overflow-wrap:anywhere}html:not(.grande) .hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 3rem 3rem 40px}html:not(.grande) :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw);letter-spacing:-.03em}}
-@media (max-width:389px){.dias.d7{grid-template-columns:repeat(4,1fr)}}html:not(.grande) .abas.grade button{font-size:min(var(--t-s),4.1vw)}
+@media (max-width:389px){.dias.d7{grid-template-columns:repeat(4,1fr)}}html:not(.grande) .abas.grade button{font-size:max(16px,min(var(--t-s),4.1vw))}
