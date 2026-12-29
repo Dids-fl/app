@@ -559,7 +559,7 @@ test("P2-05 · o cadastro pergunta os dias e grava o compromisso; o Início conv
   assert.match(tela(a), /<h1 tabindex="-1">Seus dias</);
   assert.match(tela(a), /Só contam os treinos feitos nesses dias/);
   assert.doesNotMatch(tela(a), /Planejar depois|qAdiarSemana/);
-  assert.match(tela(a), /Escolha pelo menos um dia[^]*data-ok="qNext" disabled/);
+  assert.match(tela(a), /Escolha pelo menos \d dias?\.[^]*data-ok="qNext" disabled/);
   for (const d of [0, 2, 5]) a.clicar("qDisp", { v: String(d) });
   assert.match(tela(a), /<section class="sdia" aria-label="Segunda-feira">/, "o treino aparece logo abaixo do dia");
   assert.doesNotMatch(tela(a), /<section class="sdia" aria-label="Terça-feira"/);
@@ -741,18 +741,13 @@ test("P2-21 · caminhada e corrida ficam na mesma aba, a um toque", () => {
 
 /* ---------- P3 ---------- */
 const passo = (a, p, extra = "") => r(a, `S.q = Object.assign(novoQ('ob'), ${extra || "{}"}, { i: passos().indexOf('${p}') }); desenhar(true)`);
-test("P3-01 · metas sugeridas pelo objetivo e pela experiência, até a pessoa mexer", () => {
-  const a = abrirApp();
-  passo(a, "obj");
-  a.clicar("qOp", { v: "correr" });
-  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [1, 2]);
-  r(a, "S.q.i = passos().indexOf('exp')"); a.clicar("qOp", { v: "nunca" });
-  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [1, 2]);
-  r(a, "S.q.i = passos().indexOf('obj')"); a.clicar("qOp", { v: "forca" });
-  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [2, 0]);
-  r(a, "S.q.i = passos().indexOf('metas')"); a.clicar("qMeta", { k: "r", v: "1" });
-  r(a, "S.q.i = passos().indexOf('obj')"); a.clicar("qOp", { v: "gordura" });
-  assert.deepEqual([r(a, "S.q.g"), r(a, "S.q.r")], [2, 1], "depois de mexer, o objetivo não muda as metas");
+test("P3-01 · treinos por semana começam zerados e nenhuma resposta mexe neles", () => {
+  const a = abrirApp(), metas = () => [r(a, "S.q.g"), r(a, "S.q.r"), r(a, "qTot(S.q)")];
+  passo(a, "obj"); a.clicar("qOp", { v: "correr" }); assert.deepEqual(metas(), [0, 0, 0]);
+  r(a, "S.q.i = passos().indexOf('exp')"); a.clicar("qOp", { v: "nunca" }); assert.deepEqual(metas(), [0, 0, 0]);
+  r(a, "S.q.i = passos().indexOf('metas')"); a.clicar("qMeta", { k: "r", v: "1" }); assert.match(tela(a), /data-a="qNext" disabled/, "um treino só não chega ao mínimo");
+  a.clicar("qMeta", { k: "r", v: "1" }); assert.doesNotMatch(tela(a), /data-a="qNext" disabled/);
+  r(a, "S.q.i = passos().indexOf('obj')"); a.clicar("qOp", { v: "gordura" }); assert.deepEqual(metas(), [0, 2, 2]);
 });
 test("P3-02 · sem jargão de protótipo na 1ª tela e no cartão Hoje", () => {
   const a = abrirApp();
@@ -1192,7 +1187,7 @@ test("A3 P3-17, 20 e 21 · pausa no teste, exportação legível e exclusão", (
   a.clicar("excluir");
   assert.match(modal(a), /excluir a conta não cancela a cobrança/);
 });
-const ateConta = a => { r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { obj: "saude", exp: "ini", ong: "patas", disp: [0, 2, 4] }, { i: passos().indexOf("conta") }); S.q.semana = semSugere(S.q, S.q.disp); desenhar(true)`); };
+const ateConta = a => { r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { obj: "saude", exp: "ini", ong: "patas", g: 2, r: 1, disp: [0, 2, 4] }, { i: passos().indexOf("conta") }); S.q.semana = semSugere(S.q, S.q.disp); desenhar(true)`); };
 test("Primeiro acesso · Entrar fica no começo; criar conta vem no fim, com quatro métodos e saída", () => {
   const a = abrirApp();
   assert.match(tela(a), /<h1 tabindex="-1">Você treina, a Pote doa</);
@@ -1659,7 +1654,7 @@ test("Dias por mês · o começo avisa que vale por um mês; manter os dias fica
 });
 
 /* ---------- 22/12/2026: cadastro novo, planos, avisos de cobrança e fim de treino ---------- */
-const noPasso = (a, p, extra = "{}") => r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { nome: "Ana Paula", obj: "saude", exp: "ini", ong: "patas" }, ${extra}, { i: passos().indexOf("${p}") }); desenhar(true)`);
+const noPasso = (a, p, extra = "{}") => r(a, `S.contaIniciada = true; S.q = Object.assign(novoQ("ob"), { nome: "Ana Paula", obj: "saude", exp: "ini", ong: "patas", g: 2, r: 1 }, ${extra}, { i: passos().indexOf("${p}") }); desenhar(true)`);
 test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta", () => {
   const a = abrirApp(), entrar = () => /data-v="entrar">Já tem uma conta/.test(tela(a));
   assert.match(tela(a), /Você treina, a Pote doa[^]*data-a="abreOk">Começar</); assert.doesNotMatch(tela(a), /Levante o halter/); textoLimpo(a, "abertura");
@@ -1773,7 +1768,10 @@ test("Plano · do começo ao fim com uma escolha em cada pergunta, com texto lim
     if (p === "nome") sobreVoce(a);
     if (p === "obj") a.clicar("qOp", { v: "saude" }); if (p === "exp") a.clicar("qOp", { v: "ini" }); if (p === "time") a.clicar("qOng", { v: "patas" });
     if (p === "personal") { a.clicar("qPersonal", { v: "com" }); continue; }
-    if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 3); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
+    if (p === "metas") { assert.equal(r(a, "qTot(S.q)"), 0); assert.match(tela(a), /Total: <b>0 por semana<[^]*data-a="qNext" disabled/); assert.doesNotMatch(tela(a), /class="erro"/);
+      a.clicar("qMeta", { k: "g", v: "1" }); a.clicar("qMeta", { k: "g", v: "1" }); a.clicar("qMeta", { k: "r", v: "1" }); assert.match(tela(a), /Total: <b>3 por semana</); }
+    if (p === "lemb") { assert.equal(r(a, "S.q.disp.length"), 0); assert.match(tela(a), /Escolha pelo menos 2 dias\.[^]*data-a="qSegura"[^>]*disabled/);
+      a.clicar("qDisp", { v: "0" }); assert.match(tela(a), /Escolha mais 1 dia\./); assert.doesNotMatch(tela(a), /class="erro"/); a.clicar("qDisp", { v: "2" }); a.clicar("qDisp", { v: "4" }); assert.equal(r(a, "Object.values(S.q.semana).flat().length"), 3); }
     if (p === "planos") assert.match(tela(a), /Escolha seu plano/);
     a.clicar("qNext");
   }
@@ -1909,7 +1907,7 @@ test("Fim de treino · a nota só vai com estrela escolhida e não volta depois"
 test("Seus dias · tocar num dia refaz a semana na hora; o que a pessoa mudou à mão fica", () => {
   const a = abrirApp(); noPasso(a, "lemb", "{ g: 3, r: 1, disp: [0, 2, 4] }");
   const pl = () => JSON.parse(r(a, "JSON.stringify(semPlano(S.q))"));
-  a.clicar("qDisp", { v: "4" }); assert.match(tela(a), /Academia: 2 dias para uma meta de 3/); assert.deepEqual(pl()[4], []);
+  a.clicar("qDisp", { v: "4" }); assert.match(tela(a), /Escolha mais 1 dia\./); assert.deepEqual(pl()[4], []);
   a.clicar("qDisp", { v: "5" }); assert.equal(pl()[5].includes("academia"), true); assert.doesNotMatch(tela(a), /para uma meta de/);
   const d = [0, 2, 5].find(x => !pl()[x].includes("corrida"));
   a.clicar("semDia", { i: String(d) }); assert.match(tela(a), /Fechar[^]*data-a="semTog"/);
@@ -1918,7 +1916,7 @@ test("Seus dias · tocar num dia refaz a semana na hora; o que a pessoa mudou à
   assert.match(tela(a), /Domingo[^]*Dia livre/);
   const b = (r(a, "salvar()"), a.recarregar()); assert.equal(r(b, `semPlano(S.q)[${d}].includes("corrida")`), true);
   for (const x of [0, 2, 5, 6]) a.clicar("qDisp", { v: String(x) });
-  assert.match(tela(a), /Escolha pelo menos um dia/); assert.doesNotMatch(tela(a), /class="sdia"/);
+  assert.match(tela(a), /Escolha pelo menos 3 dias/); assert.doesNotMatch(tela(a), /class="sdia"/);
   a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "time", "voltar sai da tela de uma vez");
 });
 test("Compromisso · toque curto não confirma e só pede para continuar segurando; teclado confirma direto", () => {
@@ -2045,12 +2043,12 @@ test("Cadastro · o porquinho gravando sai inteiro em qualquer instante e a volt
 test("Cadastro · Como você treina? vem depois da gravação, aceita as três respostas e guarda na conta", () => {
   const a = abrirApp();
   for (const v of ["so", "com", "sou"]) {
-    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Treino por conta própria<[^]*>Treino com personal<[^]*>Sou personal</); textoLimpo(a, "personal");
+    noPasso(a, "personal"); assert.match(tela(a), /<h1[^>]*>Como você treina\?<[^]*id="obcena"[^]*>Treino por conta própria<[^]*>Treino com personal \/ treinador<[^]*>Sou personal \/ treinador</); textoLimpo(a, "personal");
     a.clicar("qNext"); a.clicar("qPersonal", { v: "outro" }); assert.equal(r(a, "passos()[S.q.i]"), "personal", "sem resposta, não passa");
     a.clicar("qPersonal", { v }); assert.equal(r(a, "passos()[S.q.i]"), "metas"); assert.equal(r(a, "S.q.personal"), v);
     a.clicar("qBack"); assert.equal(r(a, "passos()[S.q.i]"), "personal");
   }
-  r(a, "S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.personal"), "sou"); assert.equal(r(a, "dadosLegiveis().conta.comoTreina"), "Sou personal");
+  r(a, "S.q.disp = [0, 2, 4]; S.q.semana = semSugere(S.q, S.q.disp); concluirQ()"); assert.equal(r(a, "S.personal"), "sou"); assert.equal(r(a, "dadosLegiveis().conta.comoTreina"), "Sou personal / treinador");
   r(a, "AC.refazer()"); assert.equal(r(a, "passos().includes('personal')"), false, "o Refazer não pergunta de novo");
 });
 test("Cadastro · quem parou no meio antes de Como você treina? volta na mesma pergunta, com e sem câmera", () => {

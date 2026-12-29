@@ -81,10 +81,10 @@ function duvidasHtml(x) {
 
 /* ---------- questionário: uma pergunta por tela; os dados só ficam guardados se a pessoa tiver 18 anos ou mais ---------- */
 function novoQ(modo) {
-  const metas = modo === "prox" ? S.prox : zero().prox;
+  const metas = modo === "prox" ? S.prox : { g: 0, r: 0, x: {} };
   const ant = modo === "prox";
   /* abre: 1 mostra a abertura, 0 já na primeira pergunta */
-  /* objetivo, ponto de partida e ONG começam sem nada marcado: a pessoa escolhe. No Refazer, vêm as respostas dela */
+  /* objetivo, ponto de partida, ONG, treinos por semana e dias começam sem nada marcado: a pessoa escolhe. No Refazer, vêm as respostas dela */
   return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, grava: null, personal: null, g: metas.g, r: metas.r, x: { ...metas.x },
     ong: ant ? S.ong || "patas" : null, nome: "", nasc: "", altura: "", peso: "", sexo: null, v: 9, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
@@ -184,7 +184,7 @@ const passoResumo = () => { const i = passos().indexOf("planos"); return i < 0 ?
 const primeiroNome = (c = S.q?.modo === "ob" ? S.q : S) => String(c.nome || "").trim().split(/\s+/)[0].slice(0, 20);
 /* "Ana, seu plano está pronto" ou, sem nome, "Seu plano está pronto" */
 /* dias sugeridos conforme o número de treinos, com descanso entre eles */
-const diasSugeridos = n => ({ 1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4] }[n] || [0, 1, 2, 3, 4, 5]);
+
 let BLOQ = false;
 const CONTA_METODOS = {
   google: { nome: "Google", icone: `<svg viewBox="0 0 18 18" aria-hidden="true">
@@ -266,9 +266,6 @@ const OPS = {
   obj: ["Qual seu objetivo?", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"], ["massa", "Ganhar massa muscular"], ["competir", "Treinar para competição"]]],
   exp: ["Qual seu ponto de partida?", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
-/* metas sugeridas pelo objetivo e pela experiência, até a pessoa mexer nelas */
-const metasPadrao = (obj, exp) => { const m = { forca: [3, 0], gordura: [2, 2], saude: [2, 1], correr: [1, 2], massa: [4, 0], competir: [3, 2] }[obj] || [2, 1];
-  return iniciante(exp) ? { g: Math.min(m[0], 2), r: Math.min(m[1], obj === "correr" ? 2 : 1) } : { g: m[0], r: m[1] }; };
 /* no Básico, os treinos prontos são os de iniciante */
 const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m"]);
 const recInter = r => !!r.rec && NIVEL_INTER.has(r.nome);
@@ -319,7 +316,7 @@ const gravaTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Você g
     <div class="obcena" id="obcena" role="img" aria-label="O porquinho treina com halteres na frente de um celular no tripé, que grava o treino.">${PORQ.grava()}</div></div>
     <div class="qrod fixa"><button class="btn" data-a="qGrava" data-v="1">Sim</button><button class="btn jaconta" data-a="qGrava" data-v="">Não</button></div>`;
 /* no mesmo formato, com três respostas. Por enquanto a resposta só fica guardada: o app ainda não tem nada próprio para personal */
-const PERSONAL = [["so", "Treino por conta própria"], ["com", "Treino com personal"], ["sou", "Sou personal"]];
+const PERSONAL = [["so", "Treino por conta própria"], ["com", "Treino com personal / treinador"], ["sou", "Sou personal / treinador"]];
 const personalTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Como você treina?</h1>
     <div class="obcena" id="obcena" role="img" aria-label="Um porquinho levanta halteres e outro, o personal, apita com a prancheta na mão.">${PORQ.dupla()}</div></div>
     <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l}</button>`).join("")}</div>`;
@@ -350,7 +347,7 @@ function questionario() {
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
     ${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
-    ${rod("", !!e, `<p class="qtotal" role="status">${e ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
+    ${rod("", !!e, `<p class="qtotal" role="status">${e && q.modo !== "ob" ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
   if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1>
     <div class="obcausa"><svg id="obcausa" viewBox="0 0 160 128" aria-hidden="true">${PORQ.causa(q.ong)}</svg>${PORQ.vidro(q.ong)}</div>
     <div class="obongs${semResposta()}" id="qops" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${ONGS[k].causa}</span></button>`).join("")}</div>
@@ -380,8 +377,11 @@ function montaSemana(q) {
   q.semAuto = aMao ? "" : JSON.stringify(q.semana);
   q.ordensDesmarcadas = {};
 }
+/* cada atividade entra uma vez por dia: a maior meta diz quantos dias são precisos */
+const diasQueFaltam = q => Math.max(0, Math.max(1, q.g, q.r, ...Object.values(q.x || {})) - q.disp.length);
 function fraseSemana(q) {
-  if (!q.disp.length) return "Escolha pelo menos um dia.";
+  const min = diasQueFaltam(q);
+  if (min) return q.disp.length ? `Escolha mais ${min} ${min === 1 ? "dia" : "dias"}.` : `Escolha pelo menos ${min} ${min === 1 ? "dia" : "dias"}.`;
   const faltas = lacunasSemana(q), pl = semPlano(q), usados = TODOS_D.filter(d => pl[d].length), n = usados.reduce((t, d) => t + pl[d].length, 0);
   if (faltas.length) return textoLacunas(faltas);
   const descanso = n > 1 && usados.every(d => pl[d].length === 1 && !pl[(d + 1) % 7].length);
@@ -397,7 +397,7 @@ function diasTela(q) {
         <span class="dats">${pl[i].map(k => { const al = alDe(i, k, q); return `<span>${ativIco(k)}<span>${ativCurto(k)}${al ? ` ${al}` : ""}</span></span>`; }).join("") || "Dia livre"}</span><span class="p2">${aberto ? "Fechar" : "Mudar"}</span></button>
         <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? semEdita(i, q, pl[i]) : ""}</div></section>`; }).join("")}</div>
     ${ent.e && q.disp.length ? `<p class="s p2 mt"><b>Esta semana:</b> ${ent.n ? `${ent.n} ${ent.n === 1 ? "treino" : "treinos"} até domingo.${ent.n < ent.tot ? ` Depois, ${ent.tot} por semana.` : ""}` : `sem dia combinado até domingo. A meta de ${ent.tot} começa na segunda.`}</p>` : ""}
-    <div class="qrod fixa"><p class="${falta ? "erro" : "s p2"}" id="segtx" role="status">${falta ? faltaDiasTx(q) : T.segDica ? "Continue segurando até encher." : fraseSemana(q)}</p>${falta ? ajustaMetaBt(q, "qMetaCabe") : ""}
+    <div class="qrod fixa"><p class="${falta && !diasQueFaltam(q) ? "erro" : "s p2"}" id="segtx" role="status">${falta && !diasQueFaltam(q) ? faltaDiasTx(q) : T.segDica ? "Continue segurando até encher." : fraseSemana(q)}</p>${falta ? ajustaMetaBt(q, "qMetaCabe") : ""}
       <button class="btn segura" data-a="qSegura" data-ok="qNext" ${q.disp.length && !falta ? "" : "disabled"}><i aria-hidden="true"></i><span>Segure para se comprometer</span></button></div>`;
 }
 function entradaQ(q) {

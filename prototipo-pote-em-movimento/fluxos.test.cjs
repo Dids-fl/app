@@ -1054,8 +1054,7 @@ test("Cadastro · ganhar massa e treinar para competição entram no objetivo, c
   const a = novo();
   a.rodar(`S.q = Object.assign(novoQ("ob"), { abre: 0 }); desenhar(true)`);
   assert.match(texto(a), /data-v="massa"[^]*Ganhar massa muscular/); assert.match(texto(a), /data-v="competir"[^]*Treinar para competição/);
-  a.clicar("qOp", { v: "massa" }); igual(a, "S.q.obj + S.q.g + S.q.r", "massa" + a.rodar("Object.values(metasPadrao('massa', S.q.exp)).join('')"));
-  igual(a, "Object.values(metasPadrao('massa', 'exp')).join()", "4,0"); igual(a, "Object.values(metasPadrao('competir', 'exp')).join()", "3,2"); igual(a, "Object.values(metasPadrao('massa', 'nunca')).join()", "2,0");
+  a.clicar("qOp", { v: "massa" }); igual(a, "S.q.obj + qTot(S.q)", "massa0");
   igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'massa').perfil.obj", "ganhar");
   igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'competir').perfil.obj", "manter");
   assert.equal(a.rodar("new Set(['forca','gordura','saude','correr','massa','competir'].map(v => PORQ.pose(v))).size"), 6);
@@ -3467,7 +3466,7 @@ test("Virada · o mês fechado diz quanto definiu, para qual ONG e quando é a d
 });
 test("Metas e dias · o cadastro e os dias do mês não aceitam uma meta que não cabe", () => {
   const c = abrirApp(); c.rodar('S.q = Object.assign(novoQ("ob"), { g: 3, r: 0, x: {}, ong: "patas", disp: [1] }); montaSemana(S.q)');
-  assert.match(c.rodar("diasTela(S.q)"), /1 dia para uma meta de 3\. Escolha mais dias\.[^]*qSegura[^>]*disabled/);
+  assert.match(c.rodar("diasTela(S.q)"), /Escolha mais 2 dias\.[^]*qSegura[^>]*disabled/);
   c.rodar("S.q.disp = [1, 3]; montaSemana(S.q)"); assert.match(c.rodar("diasTela(S.q)"), /Mudar a meta para 2/); c.clicar("qMetaCabe");
   igual(c, "S.q.g", 2); assert.doesNotMatch(c.rodar("diasTela(S.q)"), /class="erro"|qSegura[^>]*disabled/);
   const [a] = contaEm(meioDia(2026, 12, 1), "S.metasAtuais.g = 4; S.prox.g = 4; S.diasFixos = false; S.dispMes = '11/2026'");
