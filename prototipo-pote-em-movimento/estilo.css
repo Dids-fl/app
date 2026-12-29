@@ -1461,4 +1461,4 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 .grande .stats{display:flex;flex-wrap:wrap;gap:var(--e1) var(--e4)}
 .grande .topo:has(.fz) .linha{flex-wrap:wrap}.grande .topo:has(.fz) h1{flex:1 1 3.5em}
 .grande .grade3{grid-template-columns:repeat(2,minmax(0,1fr))}.grande .grade3 button,.grande .grade3 small{font-size:min(var(--t-s),7vw)}
-.grande #app .calbusca input{padding-right:var(--e2)}.grande #calbusca::placeholder{font-size:min(1em,5.2vw)}
+.grande #app .calbusca input{padding-right:var(--e2)}.grande #calbusca::placeholder{font-size:min(1em,4.7vw)}
