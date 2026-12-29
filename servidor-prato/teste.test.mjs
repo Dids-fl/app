@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import srv, { lerItens, lerRotulo, diaBrasil, LIMITE, LIMITE_ROTULO } from "./src/index.js";
+import srv, { lerItens, lerRotulo, diaBrasil, LIMITE } from "./src/index.js";
 
 const ORIGEM = "https://dids-fl.github.io";
 const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD";
@@ -136,21 +136,32 @@ test("consulta por GTIN usa a identidade exata e normaliza o rótulo por 100 mL"
 const pedidoRotulo = corpo => new Request("https://pote-prato.exemplo.workers.dev/rotulo", {
   method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGEM }, body: JSON.stringify(corpo)
 });
-test("rótulo: lê a coluna da porção, tem limite próprio e não gasta as fotos do prato", async () => {
+test("rótulo: lê a coluna da porção, e gasta o mesmo limite diário da foto do prato", async () => {
   const a = amb({ rotulo: true, nome: "Biscoito integral", porcao: 30, unidade: "g", kcal: 128, carb: 20.4, prot: 2.6, gord: 4.1 });
   const r = await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r12345" }), a.env);
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { rotulo: true, nome: "Biscoito integral", porcao: 30, unidade: "g", kcal: 128, carb: 20.4, prot: 2.6, gord: 4.1, limite: LIMITE_ROTULO, restantes: LIMITE_ROTULO - 1 });
+  assert.deepEqual(await r.json(), { rotulo: true, nome: "Biscoito integral", porcao: 30, unidade: "g", kcal: 128, carb: 20.4, prot: 2.6, gord: 4.1, limite: 1, restantes: 0 });
   const [, p] = a.chamadas[0];
   assert.equal(p.response_format.json_schema.name, "rotulo");
   assert.match(p.messages[0].content, /coluna da PORÇÃO/);
   const dia = diaBrasil();
-  assert.equal(a.usos(`${dia}:aparelho-r12345:rotulo`), 1);
-  assert.equal(a.usos(`${dia}:aparelho-r12345`), 0, "a foto do prato continua livre");
+  assert.equal(a.usos(`${dia}:aparelho-r12345`), 1, "o rótulo conta junto com o prato");
   assert.equal(a.usos(`${dia}:total`), 1);
-  for (let i = 1; i < LIMITE_ROTULO; i++) await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r12345" }), a.env);
-  const fim = await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r12345" }), a.env);
-  assert.equal(fim.status, 429);
+  // no Básico, o rótulo usou a vez do dia: nem outro rótulo nem um prato passam
+  assert.equal((await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r12345" }), a.env)).status, 429);
+  assert.equal((await srv.fetch(pedido({ img: IMG, plano: "basico", aparelho: "aparelho-r12345" }), a.env)).status, 429);
+  assert.equal(a.chamadas.length, 1, "sem vaga, o modelo não é chamado");
+  // no Pro, 2 pratos e 1 rótulo somam as 3 vezes; o quarto pedido, de qualquer tipo, é recusado
+  const s = amb(), c = { img: IMG, plano: "pro", aparelho: "aparelho-r99999" };
+  const resta = [];
+  for (const p of [pedido, pedidoRotulo, pedido]) { const x = await srv.fetch(p(c), s.env); resta.push(x.status, (await x.json()).restantes); }
+  assert.deepEqual(resta, [200, 2, 200, 1, 200, 0]);
+  assert.equal((await srv.fetch(pedidoRotulo(c), s.env)).status, 429); assert.equal((await srv.fetch(pedido(c), s.env)).status, 429);
+});
+test("rótulo: falha do modelo devolve a vez do dia", async () => {
+  const a = amb(undefined, "erro qualquer");
+  assert.equal((await srv.fetch(pedidoRotulo({ img: IMG, aparelho: "aparelho-r54321" }), a.env)).status, 502);
+  assert.equal(a.usos(`${diaBrasil()}:aparelho-r54321`), 0);
 });
 test("rótulo: sem tabela legível ou com valores absurdos, devolve rotulo=false", () => {
   assert.deepEqual(lerRotulo('{"rotulo": false, "porcao": 0, "unidade": "g", "kcal": 0, "carb": 0, "prot": 0, "gord": 0}'), { rotulo: false });

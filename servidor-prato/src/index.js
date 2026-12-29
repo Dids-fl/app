@@ -1,13 +1,12 @@
 // Servidor da "foto do prato" do Pote (Cloudflare Worker).
 // Recebe a foto do prato inteiro, pede ao Gemma 4 (Workers AI) a lista de alimentos com gramas, calorias e macros
 // e devolve só essa lista. A foto não é guardada: o Worker não grava a imagem em lugar nenhum.
-// Limite por aparelho e por dia, conforme o plano: Básico 1, Pro e Solidário 3.
+// Limite por aparelho e por dia, conforme o plano: Básico 1, Pro e Solidário 3. Foto do prato e rótulo gastam o mesmo limite.
 // O plano que o app informa só vale com PLANO_DO_APP=sim, para testes. Sem isso, todos têm o limite do Básico,
 // até o plano vir do servidor de assinaturas.
 
 export const MODELO = "@cf/google/gemma-4-26b-a4b-it";
 export const LIMITE = { basico: 1, pro: 3, solidario: 3 };
-export const LIMITE_ROTULO = 10;        // rótulos por aparelho e por dia, em qualquer plano; não gastam as fotos do prato
 const TOTAL_DIA_PADRAO = 350;          // teto do dia para todos os aparelhos juntos, para caber nos 10.000 neurons grátis
 const MAX_BYTES = 2_000_000;            // a foto chega reduzida (cerca de 768 px), bem abaixo disso
 
@@ -163,9 +162,9 @@ async function reserva(env, chave, dia, lim, h) {
   return { restantes: lim - meu.n, devolve: async () => { await tira(env, chave); await tira(env, total); } };
 }
 
-/* foto do rótulo: limite próprio por aparelho, mas entra no teto do dia de todos (custa o mesmo para o modelo) */
-async function lerFotoRotulo(img, aparelho, env, h) {
-  const dia = diaBrasil(), vaga = await reserva(env, `${dia}:${aparelho}:rotulo`, dia, LIMITE_ROTULO, h);
+/* foto do rótulo: gasta o mesmo limite da foto do prato, porque usa o mesmo modelo */
+async function lerFotoRotulo(img, aparelho, lim, env, h) {
+  const dia = diaBrasil(), vaga = await reserva(env, `${dia}:${aparelho}`, dia, lim, h);
   if (vaga.erro) return vaga.erro;
   let resp;
   try {
@@ -187,7 +186,7 @@ async function lerFotoRotulo(img, aparelho, env, h) {
   let res;
   try { res = lerRotulo(resp && resp.choices && resp.choices[0] && resp.choices[0].message && resp.choices[0].message.content); }
   catch { await vaga.devolve(); return json({ erro: "modelo" }, 502, h); }
-  return json({ ...res, limite: LIMITE_ROTULO, restantes: vaga.restantes }, 200, h);
+  return json({ ...res, limite: lim, restantes: vaga.restantes }, 200, h);
 }
 
 export default {
@@ -207,8 +206,8 @@ export default {
     const img = corpo && corpo.img, aparelho = corpo && corpo.aparelho;
     if (typeof img !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > MAX_BYTES) return json({ erro: "invalido" }, 400, h);
     if (typeof aparelho !== "string" || !/^[\w-]{8,64}$/.test(aparelho)) return json({ erro: "invalido" }, 400, h);
-    if (url.pathname === "/rotulo") return lerFotoRotulo(img, aparelho, env, h);
     const plano = env.PLANO_DO_APP === "sim" && Object.hasOwn(LIMITE, corpo.plano) ? corpo.plano : "basico", lim = LIMITE[plano];
+    if (url.pathname === "/rotulo") return lerFotoRotulo(img, aparelho, lim, env, h);
 
     const dia = diaBrasil(), vaga = await reserva(env, `${dia}:${aparelho}`, dia, lim, h);
     if (vaga.erro) return vaga.erro;

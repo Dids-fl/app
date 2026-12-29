@@ -5,7 +5,7 @@ Pequeno servidor na Cloudflare (Worker) que recebe a foto do prato, pede ao mode
 e devolve só essa lista. A foto não é guardada.
 
 - **Custo:** plano grátis da Cloudflare (10.000 neurons por dia no Workers AI, 100.000 pedidos por dia no Workers).
-- **Limite por aparelho e por dia:** Básico 1 foto; Pro e Solidário 3 fotos. O dia vira à meia-noite de Brasília.
+- **Limite por aparelho e por dia:** Básico 1 foto; Pro e Solidário 3 fotos. Foto do prato e foto de rótulo gastam o mesmo limite, porque usam o mesmo modelo. O dia vira à meia-noite de Brasília.
 - **Teto geral:** 350 fotos por dia somando todos os aparelhos (`TOTAL_DIA` em `wrangler.toml`).
 - **Sem chave de API:** o Worker usa o Workers AI pela ligação interna da Cloudflare.
 - **Plano:** o que o app informa não é confiável, então todos têm o limite do Básico. Para testar os outros limites, use `PLANO_DO_APP = "sim"`. Com contas de verdade, o plano deve vir do servidor de assinaturas.
@@ -40,7 +40,7 @@ O modelo e a contagem são simulados; os testes conferem o limite por plano, o t
 
 ## Consultar código de barras
 
-A rota POST /rotulo recebe a foto da tabela nutricional de uma embalagem e devolve os valores da coluna da porção (porção, medida, kcal, carboidratos, proteínas e gorduras). Ela não gasta as fotos do prato: tem limite próprio de 10 rótulos por aparelho e por dia, mas entra no teto diário de todos os aparelhos. A foto também não é guardada. O app sempre mostra os valores para a pessoa conferir antes de salvar.
+A rota POST /rotulo recebe a foto da tabela nutricional de uma embalagem e devolve os valores da coluna da porção (porção, medida, kcal, carboidratos, proteínas e gorduras). Ela gasta o mesmo limite diário da foto do prato, conforme o plano enviado, e entra no teto diário de todos os aparelhos. A foto também não é guardada. O app sempre mostra os valores para a pessoa conferir antes de salvar.
 
 A rota GET de alimentos consulta o código exato no Open Food Facts. Ela envia só o código, identifica o Pote e não usa o limite de fotos. O app credita o Open Food Facts nos resultados. A base é licenciada em [ODbL](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api).
 
