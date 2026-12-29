@@ -51,9 +51,23 @@ const dizer = t => {
 
 /* ---------- desenhar ---------- */
 const escuroSis = matchMedia("(prefers-color-scheme: dark)");
-function tema() { const t = temaFixo || (S.tema === "sistema" ? (escuroSis.matches ? "escuro" : "claro") : S.tema); document.documentElement.dataset.tema = t; document.documentElement.style.fontSize = S.fonte + "%";
-  /* texto grande (do celular ou da demonstração): o topo do treino rola junto e o descanso fica numa linha, para sobrar ficha à vista */
-  if (typeof getComputedStyle === "function") document.documentElement.classList.toggle("grande", parseFloat(getComputedStyle(document.documentElement).fontSize) >= 20 || +(document.documentElement.dataset.zoomSistema || 1) >= 1.2); }
+/* a letra segue a escolhida no celular (o app manda em poteNativo.letra), de 100% a 200%: acima disso as palavras já não cabem na tela */
+function letra() {
+  const h = document.documentElement; h.style.fontSize = S.fonte * Math.max(1, +window.poteNativo?.letra || 1) + "%";
+  if (typeof getComputedStyle !== "function") return;
+  let px = parseFloat(getComputedStyle(h).fontSize); if (px > 32) h.style.fontSize = (px = 32) + "px";
+  /* "grande" troca as fileiras por linhas: vale a partir de 125%, ou antes, quando a letra cresce num celular estreito */
+  h.classList.toggle("grande", px >= 20 || px > 16 && window.innerWidth / px < 21);
+}
+window.poteLetra = v => { if (window.poteNativo) window.poteNativo.letra = v; letra(); window.dispatchEvent(new Event("resize")); };   // o resize põe as roletas do iPhone no lugar novo
+/* em aparelho com menos de 320 pontos de largura (dobrável fechado), a tela é montada com 320 e o celular encolhe para caber */
+function larguraMinima() {
+  const m = document.querySelector?.('meta[name="viewport"]'); if (!m?.setAttribute || !window.screen?.width) return;
+  const c = screen.width < 320 ? "width=320,viewport-fit=cover" : "width=device-width,initial-scale=1,viewport-fit=cover";
+  if (m.getAttribute("content") !== c) m.setAttribute("content", c);
+}
+larguraMinima(); window.addEventListener?.("resize", () => { larguraMinima(); letra(); });
+function tema() { const t = temaFixo || (S.tema === "sistema" ? (escuroSis.matches ? "escuro" : "claro") : S.tema); document.documentElement.dataset.tema = t; letra(); }
 /* título numa linha só: se não cabe no tamanho grande, usa o médio; se nem assim, quebra */
 function cabeTitulo(m) {
   const h = m.querySelector?.("h1:not(.sr)"); if (!h?.classList || !h.clientWidth) return;

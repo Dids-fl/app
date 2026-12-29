@@ -103,6 +103,13 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   // a conta nova escolhe o primeiro treino na aba Treino
   await p.locator('#tela .btn[data-a="primeiro"]').click(); await lado("escolha do treino");
   assert.deepEqual(await p.evaluate(() => [S.tela, S.sub.treino, S.treinos.length, !!document.querySelector('#tela [data-a="expOpen"]')]), ["treino", "academia", 0, true], `${nome}: Escolher treino não abriu a aba Treino`);
+  if (app) {   // a letra do celular chega à página e para em 200%
+    for (const [v, px] of [[1.235, 19.76], [3.1, 32], [0.8, 16]]) {
+      await p.evaluate(v => window.poteLetra(v), v);
+      assert.equal(await p.evaluate(() => +parseFloat(getComputedStyle(document.documentElement).fontSize).toFixed(2)), px, `${nome}: letra ${v}`);
+      for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(100); await lado(`${aba} com letra ${v}`); }
+    }
+  }
   assert.deepEqual(erros, [], nome);
   await contexto.close();
   console.log("ok", nome, `(${telas.length} telas)`);

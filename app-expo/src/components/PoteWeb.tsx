@@ -5,7 +5,7 @@ import { router, useFocusEffect } from "expo-router";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, AppState, BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
@@ -19,12 +19,13 @@ import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, sistema, loja, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, sistema, letra, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
      tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), arquivo (a cópia dos dados, em JSON; texto vazio apaga a que ficou), tema (claro ou escuro, para a barra de status), gravar (abre ou fecha a câmera do treino, por cima da página) e sair;
    - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo), window.poteArquivo(deu certo) e window.poteGravacao(estado);
+   - window.poteLetra(escala) quando a pessoa muda o tamanho da letra nos ajustes do celular;
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
 
 /* sem o módulo da Apple, importar a roleta derrubaria o app: só carregamos quando ele existe */
@@ -101,6 +102,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const { barra, setBarra, demo, setDemo } = useBarra();
   const insets = useSafeAreaInsets();
   const sistemaEscuro = useColorScheme() === "dark";
+  const { fontScale } = useWindowDimensions();
   // A pessoa pode escolher no Perfil um tema diferente do celular: a página avisa.
   const [temaEscuro, setTemaEscuro] = useState<boolean | null>(null);
   const escuro = temaEscuro ?? sistemaEscuro;
@@ -108,6 +110,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   /* no iOS a barra de abas fica por cima do conteúdo: a página ganha esse espaço no fim */
   const folga = Platform.OS === "ios" && barra ? insets.bottom + 56 : 0;
   const injeta = useCallback((c: string) => web.current?.injectJavaScript(`try{${c}}catch(e){};true;`), []);
+  useEffect(() => { injeta(`window.poteLetra && window.poteLetra(${fontScale});`); }, [fontScale, injeta]);
   const sincronizaAba = useCallback(() => {
     if (!carregada.current) return;
     injeta(`window.poteAba && window.poteAba(${js(aba)}, ${focada.current});`);
@@ -166,7 +169,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   // A página pode restaurar outra aba no primeiro desenho. Só a ativamos depois de carregar.
   const antes = `
-    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, gravar: ${TEM_GRAVACAO}, sistema: ${js(Platform.OS)}, loja: ${!DEV}, dev: ${DEV} };
+    window.poteNativo = { abas: true, aba: ${js(aba)}, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: ${TEM_WIDGET}, tatil: ${TEM_TATIL}, roletas: ${TEM_ROLETAS}, gravar: ${TEM_GRAVACAO}, sistema: ${js(Platform.OS)}, letra: ${fontScale}, loja: ${!DEV}, dev: ${DEV} };
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('style');
       s.textContent = '.abas-nativas #app>main::after{content:"";display:block;height:var(--pad-abas,0px)}';
@@ -252,6 +255,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) setErro(true); }}
         startInLoadingState
         renderLoading={(): React.ReactElement => <View style={[st.centro, { backgroundColor: fundo }]}><ActivityIndicator /></View>}
+        textZoom={100} // a página cuida da letra: no Android, o aumento do sistema entraria duas vezes
         javaScriptEnabled
         domStorageEnabled
         originWhitelist={["https://*", "http://*", "about:*", "blob:*", "data:*", "mailto:*", "tel:*"]}

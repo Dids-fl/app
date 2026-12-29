@@ -1479,6 +1479,9 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .grande .calal li{flex-wrap:wrap}.grande .calal li>span:first-child{flex:1 1 5em}
 .grande .sech{font-size:min(var(--t-s),6vw)}.grande .topo:has(.fz) h1{white-space:normal;overflow-wrap:anywhere}
 .grande .rg.carga{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 48px;gap:var(--e1)}.grande .rg.carga.fx{grid-template-columns:48px minmax(0,1fr) minmax(0,2.4fr) 48px}.grande .rg.th,.grande .rg.th button{font-size:min(var(--t-xs),5vw);text-transform:none;letter-spacing:0}
-.grande :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw)}
-@media (max-width:340px){.dias.d7{grid-template-columns:repeat(4,1fr)}html:not(.grande) .lis>button{gap:var(--e1)}html:not(.grande) .lis :is(.cx,.v2){letter-spacing:-.03em}}
+.grande :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw,18px)}.grande [data-a=evolVisao]{font-size:min(var(--t-s),5vw,21px)}
+@media (max-width:374px){html:not(.grande) .lis>button{gap:var(--e1)}html:not(.grande) .lis :is(.cx,.v2){letter-spacing:-.03em}}
 .grande .serpe{flex-wrap:wrap}
+/* tela estreita: os campos de carga e repetições ficam com 48 de largura */
+@media (max-width:374px){.rg.carga.fx{grid-template-columns:21px minmax(48px,1fr) minmax(0,2.2fr) 48px !important;gap:3px}.rg.carga.fx.th>:first-child{visibility:hidden}.rg.carga.fx .n{font-size:min(var(--t-s),5vw)}.rg.carga.fx .fxc{gap:2px}.rg.carga.fx input{padding:0;font-size:min(var(--t-m),7vw)}.sl1 .ib{flex:none}.snm{min-width:0;overflow-wrap:anywhere}html:not(.grande) .hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 3rem 3rem 40px}html:not(.grande) :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw);letter-spacing:-.03em}}
+@media (max-width:389px){.dias.d7{grid-template-columns:repeat(4,1fr)}}html:not(.grande) .abas.grade button{font-size:min(var(--t-s),4.1vw)}
