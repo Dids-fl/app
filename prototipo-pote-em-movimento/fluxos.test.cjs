@@ -1690,14 +1690,14 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /1 de 1 foto ou rótulo disponível hoje/);
   a.rodar("S.pratoDia = { d: diaLocal(), n: 1 }; desenhar(true)");
   a.clicar("pratoCamera");
-  assert.match(modal(a), /id="comida-foto"[^>]*disabled/); assert.match(modal(a), /id="comida-rotulo"[^>]*disabled/);
+  assert.match(modal(a), /id="comida-foto"[^>]*disabled/); assert.match(modal(a), /id="comida-rotulo"[^>]*aria-label="Digitar rótulo nutricional">/);
   assert.match(modal(a), /id="comida-codigo"[^>]*aria-pressed="true"/);
   assert.match(modal(a), /id="comida-captura"[^>]*\bhidden\b/);
   assert.match(modal(a), /class="comida-base"[^]*id="comida-manual"[^>]*>Digitar código de barras<[^]*id="comida-flash"/);
   assert.match(modal(a), /data-a="barraAbrir"/);
   a.clicar("fechar");
-  assert.match(texto(a), /Você já usou a foto ou o rótulo de hoje\. Amanhã tem de novo\. No Pro e no Solidário são 3 por dia\./);
-  assert.match(texto(a), /0 de 1 foto ou rótulo disponíveis hoje/);
+  assert.match(texto(a), /Você já usou a foto ou o rótulo de hoje\. Amanhã tem de novo\. O rótulo você ainda pode digitar\. No Pro e no Solidário são 3 por dia\./);
+  assert.match(texto(a), /0 de 1 foto ou rótulo disponível hoje/);
   assert.equal(a.rodar("BENEF.find(b => /fotos ou rótulos/.test(b[0])).join()"), "3 fotos ou rótulos por dia,2"); assert.match(a.rodar("GLOSSARIO['Foto do prato']"), /mesmo limite: 1 por dia no Básico e 3 no Pro e no Solidário/);
 });
 test("Foto do prato · pede consentimento, mostra alimentos, porção em toques e refeição, e deixa esconder os números", async () => {
@@ -2494,7 +2494,7 @@ test("Calorias · edição de refeição permite cancelar e valida o peso antes 
 test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });
-  assert.match(texto(a), /<div class="calbusca"><svg[\s\S]*?placeholder="Pesquise uma comida para adicionar"/);
+  assert.match(texto(a), /<div class="calbusca"><svg[\s\S]*?placeholder="Pesquise uma comida"/);
   assert.equal(a.rodar("semAcento('Feijão COZIDO')"), "feijao cozido");
   a.rodar("T.calBusca = 'MACA'; desenhar()");
   const t = texto(a);
@@ -2514,9 +2514,12 @@ test("Limite do dia · prato e rótulo somam no mesmo limite do plano; o código
   await a.rodar("rotuloArquivo({})"); a.clicar("fechar"); assert.equal(a.rodar("pratoRestam()"), 0);
   await a.rodar("rotuloArquivo({})"); assert.equal(a.rodar("S.pratoDia.n"), 3, "sem vez, não lê outro rótulo");
   a.rodar("S.tela = 'calorias'; desenhar(true)");
-  assert.match(texto(a), /data-modo="foto" disabled/); assert.match(texto(a), /data-modo="rotulo" disabled/); assert.doesNotMatch(texto(a), /data-modo="codigo" disabled/);
+  assert.match(texto(a), /data-modo="foto" disabled/); assert.match(texto(a), /data-modo="rotulo" aria-label="Digitar rótulo nutricional"/); assert.doesNotMatch(texto(a), /data-modo="codigo" disabled/);
   assert.match(texto(a), /Você já usou as 3 fotos ou rótulos de hoje/);
-  a.clicar("pratoCamera", { modo: "rotulo" }); assert.equal(a.rodar("T.barras.modo"), "codigo"); a.clicar("comidaModo", { v: "rotulo" }); assert.equal(a.rodar("T.barras.modo"), "codigo");
+  // sem vez, o rótulo é digitado: pelo botão ou de dentro da câmera, sem gastar nada
+  a.clicar("pratoCamera", { modo: "rotulo" }); assert.match(modal(a), /Digite o rótulo[^]*Copie os valores da tabela da embalagem[^]*id="rkcal"[^>]*value=""/); assert.doesNotMatch(modal(a), /Tirar outra foto/); a.clicar("fechar");
+  a.clicar("pratoCamera", { modo: "codigo" }); a.clicar("comidaModo", { v: "foto" }); assert.equal(a.rodar("T.barras.modo"), "codigo"); a.clicar("comidaModo", { v: "rotulo" }); assert.match(modal(a), /Digite o rótulo/);
+  assert.equal(a.rodar("S.pratoDia.n"), 3);
 });
 test("Calorias · rótulo nutricional: a câmera tem o modo Rótulo e a conferência salva a porção escolhida", () => {
   const a = novo();

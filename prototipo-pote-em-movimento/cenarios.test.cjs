@@ -1659,6 +1659,7 @@ test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta
 });
 test("Abertura · o pote enche no mês, zera na virada e a folhinha passa para o mês seguinte", () => {
   const a = abrirApp(), q = (u, n = 0) => r(a, `PORQ.abertura(${u}, ${n})`), cheio = s => s.includes('id="moe"'), mes = s => s.match(/<text[^>]*>([^<]+)</)[1], [m1, m2, m3] = [0, 1, 2].map(k => r(a, `cap(MESES[(+MES_ISO.slice(5) - 1 + ${k}) % 12].slice(0, 3))`));
+  q(7649.9); assert.ok(!cheio(q(7700)), "o quadro quase vazio não deixa moedas no pote vazio");
   assert.deepEqual([cheio(q(0)), cheio(q(2550)), cheio(q(5100)), cheio(q(8000))], [false, true, true, false]);
   assert.deepEqual([mes(q(5100)), mes(q(8000)), mes(q(0, 1)), mes(q(8000, 1))], [m1, m2, m2, m3]);
   const meses = u => [...q(u).matchAll(/<text[^>]*>([^<]+)</g)].map(m => m[1]); assert.deepEqual([meses(5300), meses(6400), meses(8300)], [[m1], [m2, m1], [m2]]);

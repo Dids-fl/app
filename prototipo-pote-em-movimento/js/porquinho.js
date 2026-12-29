@@ -128,9 +128,9 @@ const POSE=Object.fromEntries(Object.entries(MOV).map(([k,f])=>[k,t=>f(t*DUR[k])
 const VISTA={massa:"-110 -20 220 200",podio:"-55 -60 220 200"};
 const quadro=(c,p)=>`<svg viewBox="${VISTA[p]||"-36 -34 182 139"}" aria-hidden="true">${c}</svg>`;
 const CORA='<path d="M294 99c-4-4-11-8-11-14a6 6 0 0 1 11-3.500 6 6 0 0 1 11 3.500c0 6-7 10-11 14z"/>';
-/* parado, o pote é o mesmo texto do quadro anterior */
+/* parado, o pote é o mesmo texto do quadro anterior. Um resto que arredonda para zero já é pote vazio: senão as últimas moedas ficavam no fundo */
 let poVez="",poFeito="";
-const potin=(h,sq=0,pulso=1)=>{const ch=[h.toFixed(1),sq.toFixed(3),pulso.toFixed(3)].join();if(ch===poVez)return poFeito;let p=potinho(h).replace(/<text[^]*?<\/text>/,"").replace(/<circle id="moeda"[^>]*>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(294 89) scale(${pulso.toFixed(3)}) translate(-294 -89)">${CORA}</g>`);if(!h)p=p.replace(/<g id="moe"[^]*?<\/g>/,"");poVez=ch;return poFeito=`<g transform="translate(-84 35) translate(294 123) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)}) translate(-294 -123)">${p}</g>`};
+const potin=(h,sq=0,pulso=1)=>{if(h<.05)h=0;const ch=[h.toFixed(1),sq.toFixed(3),pulso.toFixed(3)].join();if(ch===poVez)return poFeito;let p=potinho(h).replace(/<text[^]*?<\/text>/,"").replace(/<circle id="moeda"[^>]*>/,"").replace(/<g fill="var\(--calor\)">[^]*?<\/g>/,`<g fill="var(--calor)" transform="translate(294 89) scale(${pulso.toFixed(3)}) translate(-294 -89)">${CORA}</g>`);if(!h)p=p.replace(/<g id="moe"[^]*?<\/g>/,"");poVez=ch;return poFeito=`<g transform="translate(-84 35) translate(294 123) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)}) translate(-294 -123)">${p}</g>`};
 /* a abertura roda sozinha, em círculo: dois levantamentos, uma moeda em cada um, e a virada do mês. A folha velha enrola, se solta do
    calendário e some no ar; a doação sai do pote e ele recomeça vazio. u: instante dentro da volta; n: quantas voltas já deu */
 const REP=2600,VIRA=2*REP,VOLTA=VIRA+3300,MOEDA=15;

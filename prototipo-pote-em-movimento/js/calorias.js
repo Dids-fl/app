@@ -213,14 +213,14 @@ function caloriasTela() {
   return `<h1 tabindex="-1">Calorias</h1>
     ${resumo}
     <div class="caladd mt2">
-      <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida para adicionar" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
+      <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
       <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
       <p class="calou">ou</p>
       <section class="calcaixa" aria-labelledby="calcaixa-t"><h2 id="calcaixa-t">Adicione <span>comida </span>por foto, teclado ou áudio</h2>
-      <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"' + (r === 0 ? " disabled" : ""), IC_ROTULO, "Rótulo", "Fotografar rótulo nutricional")}${via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio")}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
-      ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
+      <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", r === 0 ? "Digitar rótulo nutricional" : "Fotografar rótulo nutricional")}${via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio")}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
+      ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 || lim === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
     </div>
-    ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
+    ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo. O rótulo você ainda pode digitar.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     ${calRefeicoes(regs, sem)}
     <div id="calfim">${semAcento(T.calBusca || "") ? "" : lista}</div>
     <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas; o macarrão vem do USDA.</p>`;
@@ -488,7 +488,7 @@ function pratoCameraTela(estado) {
       <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
       <div class="comida-modos" role="group" aria-label="Modo da câmera">
         <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
-        <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="Ler rótulo nutricional" ${pratoRestam() > 0 ? "" : "disabled"}>${IC_ROTULO}<span>Rótulo</span></button>
+        <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="${pratoRestam() > 0 ? "Ler" : "Digitar"} rótulo nutricional">${IC_ROTULO}<span>Rótulo</span></button>
         <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${IC_BARRAS}<span>Código de barras</span></button>
       </div>
     </div>
@@ -859,10 +859,11 @@ async function rotuloArquivo(file, estado) {
   barraFechar();
   rotuloConferir(o || {}, aviso, exemplo);
 }
-function rotuloConferir(o, aviso = "", exemplo = false) {
+/* mao: sem leitura disponível hoje, a pessoa copia os valores da embalagem; não gasta nada do limite */
+function rotuloConferir(o, aviso = "", exemplo = false, mao = false) {
   const v = x => x === undefined || x === null ? "" : String(x).replace(".", ",");
   const campo = (id, rot, val, modo = "decimal") => `<div><label class="rot" for="${id}">${rot}</label><input id="${id}" class="campo" data-f="rotc" inputmode="${modo}" autocomplete="off" value="${esc(v(val))}"></div>`;
-  abrir("Confira o rótulo", `${aviso ? `<p class="nota mt" role="alert">${aviso}</p>` : exemplo ? '<p class="nota mt">Exemplo: a leitura de rótulos ainda não está ligada nesta versão.</p>' : '<p class="s p2 mt">Confira com a embalagem antes de salvar.</p>'}
+  abrir(mao ? "Digite o rótulo" : "Confira o rótulo", `${mao ? '<p class="s p2 mt">Copie os valores da tabela da embalagem.</p>' : aviso ? `<p class="nota mt" role="alert">${aviso}</p>` : exemplo ? '<p class="nota mt">Exemplo: a leitura de rótulos ainda não está ligada nesta versão.</p>' : '<p class="s p2 mt">Confira com a embalagem antes de salvar.</p>'}
     <label class="rot" for="rnome">Nome do produto</label><input id="rnome" class="campo" data-f="rotc" maxlength="40" autocomplete="off" placeholder="Ex.: biscoito integral" value="${esc(o.nome || "")}">
     <h3 class="mt2">Por porção, como na tabela</h3>
     <div class="avn">${campo("rporcao", "Porção", o.porcao)}<div><label class="rot" for="runid">Medida</label><select id="runid" class="campo">${["g", "mL"].map(u => `<option${(o.unidade || "g") === u ? " selected" : ""}>${u}</option>`).join("")}</select></div>
@@ -870,7 +871,7 @@ function rotuloConferir(o, aviso = "", exemplo = false) {
     <fieldset class="calop mt2"><legend class="rot">Quantas porções você comeu?</legend>${ROTULO_QTD.map(([q, l]) => `<label><input type="radio" name="rqtd" value="${q}"${q === 1 ? " checked" : ""}>${l}</label>`).join("")}</fieldset>
     <label class="rot" for="rref">Refeição</label><select id="rref" class="campo">${REFS.map(([k, n]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${n}</option>`).join("")}</select>
     <p id="rerr" class="erro" role="alert" hidden></p>
-    <div class="acbot mt2"><button class="btn" data-a="rotuloSalvar">Registrar comida</button><button class="btn b2" data-a="pratoCamera" data-modo="rotulo">Tirar outra foto</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`);
+    <div class="acbot mt2"><button class="btn" data-a="rotuloSalvar">Registrar comida</button>${pratoRestam() > 0 ? '<button class="btn b2" data-a="pratoCamera" data-modo="rotulo">Tirar outra foto</button>' : ""}<button class="btn b2" data-a="fechar">Cancelar</button></div>`);
 }
 async function pratoArquivo(file, ref, estado) {
   if (!file) return;

@@ -70,7 +70,8 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   assert.match(await p.evaluate(() => document.querySelector("#tela h1").textContent), /a Pote doa/, nome); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector("#tela h1")).fontSize), "21px", nome); assert.ok(await p.locator("#tela .btn + .jaconta").isVisible(), `${nome}: sem Entrar na abertura`); await lado("abertura");
   assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: a abertura rola sem precisar`);
   const mesAntes = await p.evaluate(() => document.querySelector("#obcena text").textContent); await p.locator("#obcena #moe").waitFor({ state: "attached" });
-  await p.waitForFunction(m => !document.querySelector("#obcena #moe") && document.querySelectorAll("#obcena text").length === 1 && document.querySelector("#obcena text").textContent !== m, mesAntes, { timeout: 20000 }).catch(() => { throw new Error(`${nome}: o pote não zerou na virada do mês`); });
+  // a cena anda no máximo 100 ms por quadro: num computador lento ela leva mais tempo de relógio, então a espera é folgada
+  await p.waitForFunction(m => !document.querySelector("#obcena #moe") && document.querySelectorAll("#obcena text").length === 1 && document.querySelector("#obcena text").textContent !== m, mesAntes, { timeout: 60000 }).catch(() => { throw new Error(`${nome}: o pote não zerou na virada do mês`); });
   await p.click('[data-a="abreOk"]');
   for (let i = 0; i < 20 && await p.evaluate(() => !!S.q); i++) {
     const h = await p.evaluate(() => document.querySelector("#tela h1").textContent);

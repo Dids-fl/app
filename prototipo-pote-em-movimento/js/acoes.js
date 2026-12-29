@@ -1170,13 +1170,15 @@ const AC = {
   acAdd() { T.ac = { st: "foto" }; desenhar(true); },
   pratoCamera(d = {}) {
     barraFechar();
+    if (d.modo === "rotulo" && !pratoRestam()) return rotuloConferir({}, "", false, true);
     const estado = T.barras = { codigo: "", modo: d.modo === "codigo" || !pratoRestam() ? "codigo" : d.modo === "rotulo" ? "rotulo" : "foto" };
     abrir("Fotografar comida, rótulo ou código de barras", pratoCameraTela(estado));
     comidaAbrirCamera(estado);
   },
   comidaModo(d) {
     const estado = T.barras;
-    if (!estado?.modo || estado.modo === d.v || !["foto", "codigo", "rotulo"].includes(d.v) || (d.v !== "codigo" && !pratoRestam())) return;
+    if (!estado?.modo || estado.modo === d.v || !["foto", "codigo", "rotulo"].includes(d.v) || (d.v === "foto" && !pratoRestam())) return;
+    if (d.v === "rotulo" && !pratoRestam()) { barraFechar(); return rotuloConferir({}, "", false, true); }
     estado.modo = d.v; estado.galeria = null;
     pararLeitura(estado.camera);
     const foto = estado.modo === "foto", cod = estado.modo === "codigo", rot = estado.modo === "rotulo";
