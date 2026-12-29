@@ -30,7 +30,7 @@ const DIVISAO_MODS = { "01/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 6]
 const divisao = d => (w => w ? [w.k.academia?.[0] || 0, w.k.corrida?.[0] || 0, w.k.academia?.[1] || 0, w.k.corrida?.[1] || 0] : S.contaExemplo && DIVISAO[d])(histSem(d)) || [ativMeta("academia"), ativMeta("corrida"), gymSem(), runSem()];
 /* ---------- detalhe da semana: cada atividade, no mesmo desenho das últimas semanas ---------- */
 const icoD = k => k === "academia" ? ICO_G : k === "corrida" ? ICO_R : (MODS.find(m => m.k === k) || {}).d || "";
-const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" };
+const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança", calistenia: "Calistenia", hyrox: "Hyrox" };
 function porAtividade() {
   const L = ativsK().filter(k => ativMeta(k) > 0).map(k => { const m = ativMeta(k), f = Math.min(ativFeitas(k), m);
     return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${NOME_LIN[k] || ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
@@ -129,9 +129,9 @@ function gHist() {
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
 }
 /* ---------- evolução do cardio: distância, ritmo e tempo de cada sessão ---------- */
-const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca" };
+const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca", hyrox: "hyrox" };
 /* atividades de cardio com meta ou com sessão registrada */
-const EVOL_F = ["academia", "funcional", "pilates"];
+const EVOL_F = ["academia", "funcional", "pilates", "calistenia"];
 const fmtKg = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 /* volume do treino: soma de kg × repetições de todas as séries */
 const volDe = n => n.vol || (n.exs || []).reduce((a, x) => a + (x.kg || 0) * (x.reps || 0), 0);
@@ -200,7 +200,7 @@ const cardioMedidas = k => {
   if (EVOL_F.includes(k)) return [["vol", "Volume", x => x.vol || null, v => `${fmtKg(v)} kg`, "kg"]];
   const dist = k === "natacao" ? ["dist", "Distância", x => x.m || null, v => `${Math.round(v)} m`, "m"] : ["dist", "Distância", x => x.m ? x.m / 1000 : null, v => `${v.toFixed(2).replace(".", ",")} km`, "km"];
   const tempo = ["tempo", "Tempo", x => x.t ? x.t / 60 : null, v => `${Math.round(v)} min`, "min"];
-  if (k === "danca") return [tempo];
+  if (CARDIO[k].tempo) return [tempo];
   if (k === "bike") return [dist, ["vel", "Velocidade", x => x.m && x.t ? x.m / 1000 / (x.t / 3600) : null, v => `${v.toFixed(1).replace(".", ",")} km/h`, "km/h"], tempo];
   if (k === "natacao") return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 100) : null, v => `${mmss(v)} min/100 m`, "min/100 m", true], tempo];
   return [dist, ["ritmo", "Ritmo", x => x.m && x.t ? x.t / (x.m / 1000) : null, v => `${mmss(v)} min/km`, "min/km", true], tempo];

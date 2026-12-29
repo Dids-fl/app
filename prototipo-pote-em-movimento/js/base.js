@@ -93,7 +93,7 @@ const PLANOS = {
 /* a lista dos planos: [recurso, primeiro plano que o traz], com 1 = Básico, 2 = Pro e 3 = Solidário.
    O texto é o mesmo nos três planos: só o ✓ e o ✕ mudam. O que o Básico traz em menor quantidade está no glossário */
 const BENEF = [
-  ["As 7 atividades", 1],
+  ["As 9 atividades", 1],
   ["Certificado da doação", 1],
   ["Todos os treinos prontos", 2],
   ["Treinos seus sem limite", 2],
@@ -182,10 +182,21 @@ const FICHAS = {
     { id: "pon", nome: "Ponte", desc: 30, n: 3, so: true, ant: null, hist: [],
       passos: ["Deite com os joelhos dobrados e os pés no chão.", "Suba o quadril até alinhar joelhos, quadril e ombros.", "Desça devagar, uma vértebra por vez."] },
     { id: "tes", nome: "Tesoura", desc: 30, n: 3, so: true, ant: null, hist: [],
-      passos: ["Deite, suba a cabeça e as duas pernas.", "Puxe uma perna em direção ao rosto e baixe a outra.", "Troque as pernas no ritmo da respiração."] }] }
+      passos: ["Deite, suba a cabeça e as duas pernas.", "Puxe uma perna em direção ao rosto e baixe a outra.", "Troque as pernas no ritmo da respiração."] }] },
+  calistenia: { nome: "Calistenia inicial", min: 30, exs: [
+    { id: "remada-australiana-invertida-barra-fixa-paralelas", nome: "Remada australiana", desc: 60, n: 3, so: true, ant: null, hist: [],
+      passos: ["Segure uma barra baixa e estique o corpo por baixo dela, com os calcanhares no chão.", "Puxe o peito até a barra, com o corpo reto.", "Desça devagar. Quanto mais em pé você fica, mais fácil é."] },
+    { id: "flexao", nome: "Flexão de braço", desc: 60, n: 3, so: true, ant: null, hist: [],
+      passos: ["Apoie as mãos um pouco além dos ombros e deixe o corpo reto.", "Desça o peito até perto do chão, com os cotovelos meio para trás.", "Empurre o chão. Para facilitar, apoie os joelhos."] },
+    { id: "agachapc", nome: "Agachamento livre", desc: 60, n: 3, so: true, ant: null, hist: [],
+      passos: ["Fique em pé, com os pés na largura dos ombros.", "Leve o quadril para trás e desça com os calcanhares no chão.", "Suba empurrando o chão."] },
+    { id: "mergulho-no-banco-banco", nome: "Mergulho no banco", desc: 60, n: 3, so: true, ant: null, hist: [],
+      passos: ["Apoie as mãos na beira de um banco firme, com o quadril à frente dele.", "Desça dobrando os cotovelos, só até onde o ombro ficar confortável.", "Empurre o banco para subir."] },
+    { id: "prancha", nome: "Prancha", desc: 45, n: 3, so: true, tempo: true, ant: null, hist: [],
+      passos: ["Apoie os antebraços no chão, com os cotovelos abaixo dos ombros.", "Deixe o corpo reto, da cabeça aos calcanhares.", "Respire normalmente e pare quando o quadril começar a cair."] }] }
 };
 /* exercícios que dá para incluir em cada atividade: os da base (exercicios.js) do tipo certo */
-const TIPOS_DE = { academia: ["M", "C"], funcional: ["F"], pilates: ["P"] };
+const TIPOS_DE = { academia: ["M", "C"], funcional: ["F"], pilates: ["P"], calistenia: ["C"] };
 /* como cada exercício é anotado: carga (kg e reps), só repetições ou tempo */
 const regDe = x => x.reg || (x.tempo ? "tempo" : x.so ? "reps" : "carga");
 const daBase = id => { const e = EX[id]; if (!e) return null;
@@ -204,8 +215,8 @@ const exProprios = k => ((S.exProp || {})[k] || []);
 const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); const reg = p?.reg === "carga" || p?.reg === "tempo" ? p.reg : "reps";
   return p && { id, nome: p.nome, desc: reg === "carga" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: reg === "carga" ? 2.5 : 1, ant: null, hist: [], grupo: "Criado por você",
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
-const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id]]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? b.nome : "" }; })
-  .concat(BASE.lista.filter(e => TIPOS_DE[k].includes(e.tipo) && !BASE_FICHA[e.id]).map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}` })))
+const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? b.nome : "" }; })
+  .concat(BASE.lista.filter(e => TIPOS_DE[k].includes(e.tipo) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)).map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}` })))
   .concat(exProprios(k).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
 const copia = v => JSON.parse(JSON.stringify(v));
 const segDe = t => { const m = String(t).match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : parseInt(t, 10) || 0; };
@@ -231,7 +242,7 @@ const nSer = () => XS().reduce((a, e) => a + e.n, 0);
 /* tempo mínimo: 30 s por série + descansos entre séries, com margem de 70% */
 const tMinL = l => Math.round(l.reduce((a, e) => a + e.n * 30 + (e.n - 1) * e.desc, 0) * .7);
 const AULA_MIN = 1800;
-/* piso de academia, pilates e funcional: um treino curto demais não conta como treino cheio, por menor que seja a ficha */
+/* piso de academia, calistenia, pilates e funcional: um treino curto demais não conta como treino cheio, por menor que seja a ficha */
 const PISO_FICHA = 900;
 const tMin = () => S.wk?.aula ? AULA_MIN : Math.max(PISO_FICHA, tMinL(XS()));
 const tMinDe = k => Math.max(PISO_FICHA, tMinL(exsDaLista(k, persPadrao(k))));

@@ -1,7 +1,7 @@
 /* ---------- corrida: GPS simulado; a distância sai do tempo, então as duas telas do modo lado a lado mostram o mesmo ---------- */
 const LAP = 2000;
-/* atividades no padrão da corrida: distância simulada (ou tempo, na dança); contam na semana a partir de um mínimo */
-const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome: "Pedalada", ritmo: 150, min: 3000 }, natacao: { tipo: "natacao", nome: "Natação", ritmo: 1500, min: 500 }, danca: { tipo: "danca", nome: "Dança fitness", tempo: true, min: 1200 } };
+/* atividades no padrão da corrida: distância simulada (ou tempo, na dança e no Hyrox); contam na semana a partir de um mínimo */
+const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome: "Pedalada", ritmo: 150, min: 3000 }, natacao: { tipo: "natacao", nome: "Natação", ritmo: 1500, min: 500 }, danca: { tipo: "danca", nome: "Dança fitness", tempo: true, min: 1200 }, hyrox: { tipo: "hyrox", nome: "Hyrox", tempo: true, min: 1200 } };
 const cK = () => S.run ? S.run.k || "corrida" : CARDIO[S.sub.treino] ? S.sub.treino : "corrida";
 const tipoDaSessao = () => S.run?.pk || S.tipoRun;
 const cNome = k => k === "corrida" ? (tipoDaSessao() === "corrida" ? "Corrida" : "Caminhada") : CARDIO[k].nome;
@@ -35,14 +35,14 @@ const cRitmoUn = k => k === "natacao" ? "min/100 m" : k === "bike" ? "km/h" : "m
 const cMinTodos = k => k === "bike" ? `${cMinTx(k, CARDIO.bike)} na rua ou 20 min na bike parada` : k === "natacao" ? `${cMinTx(k, CARDIO.natacao)}, na piscina ou em águas abertas` : cMinTx(k, CARDIO[k]);
 /* regras de contagem dos Termos, geradas da mesma tabela que as sessões usam */
 const EXTRA_TX = "Já contou hoje. Outro treino desta atividade hoje entra no histórico como sessão extra, sem mudar a meta nem o pote.";
-const regrasContagem = () => [`Academia, Pilates e Funcional: todas as séries do treino registradas e um tempo mínimo de pelo menos ${PISO_FICHA / 60} min, mostrado na tela do treino (no Corpo todo B padrão, ${Math.ceil(tMinDe("academia") / 60)} min). Funcional também conta como aula guiada, com ${AULA_MIN / 60} min ou mais`]
-  .concat(Object.keys(CARDIO).map(k => `${ativCurto(k)}: ${CARDIO[k].tempo ? `${cMinTx(k, CARDIO[k])} ou mais de aula` : `a partir de ${cMinTodos(k)}`}`)).join(". ") + ". Abaixo do mínimo, a sessão pode ser salva como parcial: entra no histórico, mas não conta para a meta nem para o pote. Cada atividade conta uma vez por dia: um segundo treino da mesma atividade no mesmo dia vira sessão extra, que entra no histórico sem mudar a meta nem o pote.";
+const regrasContagem = () => [`Academia, Calistenia, Pilates e Funcional: todas as séries do treino registradas e um tempo mínimo de pelo menos ${PISO_FICHA / 60} min, mostrado na tela do treino (no Corpo todo B padrão, ${Math.ceil(tMinDe("academia") / 60)} min). Funcional também conta como aula guiada, com ${AULA_MIN / 60} min ou mais`]
+  .concat(Object.keys(CARDIO).map(k => `${ativCurto(k)}: ${CARDIO[k].tempo ? `${cMinTx(k, CARDIO[k])} ou mais de ${k === "danca" ? "aula" : "treino"}` : `a partir de ${cMinTodos(k)}`}`)).join(". ") + ". Abaixo do mínimo, a sessão pode ser salva como parcial: entra no histórico, mas não conta para a meta nem para o pote. Cada atividade conta uma vez por dia: um segundo treino da mesma atividade no mesmo dia vira sessão extra, que entra no histórico sem mudar a meta nem o pote.";
 /* natação na piscina: menos de 1 min por 100 m não é um ritmo possível; a sessão só conta depois de conferir as piscinas */
 const ritmoImpossivel = (k, t, m) => naPiscina(k) && m > 0 && tempoNoModo(k, t) < m / 100 * 60;
 const RITMO_IMPOSSIVEL = "Menos de 1 min por 100 m não é um ritmo possível: confira as piscinas marcadas.";
 const cConta = (k, t, m) => { const C = cRegra(k); return C.tempo ? tempoNoModo(k, t) >= C.min : m >= C.min && !ritmoImpossivel(k, t, m); };
 const cMinTx = (k, C = cRegra(k)) => { return C.tempo ? `${C.min / 60} min` : C.min >= 1000 ? `${C.min / 1000} km` : `${C.min} m`; };
-const cExtra = k => !cFeitaHoje(k) ? "Hoje não está combinado para esta atividade" : k === "corrida" ? "A corrida / caminhada de hoje já foi registrada" : `${CARDIO[k].nome} de hoje já foi registrada`;
+const cExtra = k => !cFeitaHoje(k) ? "Hoje não está combinado para esta atividade" : k === "corrida" ? "A corrida / caminhada de hoje já foi registrada" : `${CARDIO[k].nome} de hoje já foi ${k === "hyrox" ? "registrado" : "registrada"}`;
 const ritmo = t => (cK() === "corrida" ? (tipoDaSessao() === "corrida" ? 340 : 640) : CARDIO[cK()].ritmo || 400) + 22 * Math.sin(t / 140 + 1.3) + 10 * Math.sin(t / 37 + 2.1);
 function runCalc(t) { let m = 0; const sp = []; let last = 0; for (let s = 0; s < t; s += 2) { const d = Math.min(2, t - s); const a = m; m += d * 1000 / ritmo(s); if (Math.floor(m / 1000) > Math.floor(a / 1000)) { sp.push(s + d - last); last = s + d; } } return { m, sp, resto: t - last }; }
 /* distância total, tempo de cada km e tempo do km atual: do GPS ou, na conta de exemplo, da simulação */
@@ -83,20 +83,23 @@ const ETAPAS = {
   natacao: { nome: "Nado contínuo", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Crawl em tiros", v: 4, u: "× 50 m" }, { nome: "Nado livre contínuo", v: 300, u: "m" }, { nome: "Costas para soltar", v: 100, u: "m" }],
     mais: [{ nome: "Pernada com prancha", v: 200, u: "m" }, { nome: "Peito", v: 100, u: "m" }, { nome: "Pull buoy", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }] },
   danca: { nome: "Aula de dança fitness", l: [{ nome: "Aquecimento", v: 5, u: "min" }, { nome: "Coreografia 1: passos básicos", v: 10, u: "min" }, { nome: "Coreografia 2: ritmo acelerado", v: 10, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }],
-    mais: [{ nome: "Coreografia 3: ritmo latino", v: 10, u: "min" }, { nome: "Coreografia 4: axé", v: 10, u: "min" }, { nome: "Abdominal em pé", v: 5, u: "min" }, { nome: "Agachamento com passo lateral", v: 3, u: "× 1 min" }] }
+    mais: [{ nome: "Coreografia 3: ritmo latino", v: 10, u: "min" }, { nome: "Coreografia 4: axé", v: 10, u: "min" }, { nome: "Abdominal em pé", v: 5, u: "min" }, { nome: "Agachamento com passo lateral", v: 3, u: "× 1 min" }] },
+  /* Hyrox: corrida e estação, uma de cada vez. As oito estações e as distâncias da prova estão em RECS ("Prova completa") */
+  hyrox: { nome: "Hyrox inicial", l: [{ nome: "Aquecimento", v: 5, u: "min" }, { nome: "Corrida", v: 500, u: "m" }, { nome: "Remo", v: 500, u: "m" }, { nome: "Corrida", v: 500, u: "m" }, { nome: "Caminhada do fazendeiro", v: 100, u: "m" }, { nome: "Corrida", v: 500, u: "m" }, { nome: "Wall ball", v: 30, u: "reps" }, { nome: "Alongamento", v: 5, u: "min" }],
+    mais: [{ nome: "SkiErg", v: 500, u: "m" }, { nome: "Empurrar trenó", v: 25, u: "m" }, { nome: "Puxar trenó", v: 25, u: "m" }, { nome: "Burpee com salto à frente", v: 40, u: "m" }, { nome: "Avanço com saco de areia", v: 50, u: "m" }, { nome: "Avanço sem peso", v: 50, u: "m" }, { nome: "Burpee", v: 20, u: "reps" }, { nome: "Agachamento", v: 30, u: "reps" }, { nome: "Prancha", v: 1, u: "min" }, { nome: "Descanso", v: 2, u: "min" }] }
 };
 const mmTx = sg => `${String(Math.floor(sg / 60)).padStart(2, "0")}:${String(sg % 60).padStart(2, "0")}`;
 /* etapa no formato antigo ({nome, v, u}) vira séries: "4 × 50 m" são 4 séries de 50 m; "20 min" é uma série de 20:00 */
-const etNorm = e => { if (e.ser) return e; const x = e.u.match(/^× (\d+) (min|m)$/), tp = x ? x[2] === "min" : e.u === "min", q = x ? +x[1] : e.v, n = x ? e.v : 1;
+const etNorm = e => { if (e.ser) return e; if (e.u === "reps") return { nome: e.nome, reg: "reps", desc: 0, nota: "", ser: [{ r: String(e.v) }] }; const x = e.u.match(/^× (\d+) (min|m)$/), tp = x ? x[2] === "min" : e.u === "min", q = x ? +x[1] : e.v, n = x ? e.v : 1;
   return { nome: e.nome, reg: tp ? "tempo" : "dist", desc: x ? 60 : 0, nota: "", ser: Array.from({ length: n }, () => tp ? { t: mmTx(q * 60) } : { m: String(q) }) }; };
-const etVal = (e, q) => e.reg === "tempo" ? segDe(q.t) : parseInt(q.m, 10) || 0;
-const etUn = (e, v) => e.reg === "tempo" ? (v % 60 ? mmTx(v) : `${v / 60}\u00a0min`) : `${v}\u00a0m`;
-/* resumo de uma etapa: "20 min", "300 m" ou "4 × 50 m" */
+const etVal = (e, q) => e.reg === "tempo" ? segDe(q.t) : parseInt(e.reg === "reps" ? q.r : q.m, 10) || 0;
+const etUn = (e, v) => e.reg === "tempo" ? (v % 60 ? mmTx(v) : `${v / 60}\u00a0min`) : e.reg === "reps" ? `${v}\u00a0reps` : `${v}\u00a0m`;
+/* resumo de uma etapa: "20 min", "300 m", "100 reps" ou "4 × 50 m" */
 const etTx = e0 => { const e = etNorm(e0), v = e.ser.map(q => etVal(e, q)), igual = v.every(x => x === v[0]);
   return v.length === 1 ? etUn(e, v[0]) : igual ? `${v.length} × ${etUn(e, v[0]).replace("\u00a0", " ")}` : etUn(e, v.reduce((a, b) => a + b, 0)); };
 /* total da sessão: soma os minutos e os metros das etapas */
-const etTot = l => { let sg = 0, me = 0; l.map(etNorm).forEach(e => e.ser.forEach(q => { if (e.reg === "tempo") sg += etVal(e, q); else me += etVal(e, q); }));
-  return [sg && `${Math.round(sg / 60)} min`, me && `${me} m`].filter(Boolean).join(" + "); };
+const etTot = l => { let sg = 0, me = 0; l.map(etNorm).forEach(e => e.ser.forEach(q => { if (e.reg === "tempo") sg += etVal(e, q); else if (e.reg === "dist") me += etVal(e, q); }));
+  return [sg && `${Math.round(sg / 60)} min`, me && (me >= 5000 ? `${km2(me)} km` : `${me} m`)].filter(Boolean).join(" + "); };
 /* etapa por tempo: duração somada das repetições e quanto falta, para avisar no fim */
 const etDur = e => { const n = etNorm(e); return n.reg === "tempo" ? n.ser.reduce((a, q) => a + etVal(n, q), 0) : 0; };
 const etapaTempoTx = () => { const r = S.run, at = r?.lista?.[r.etapa || 0], d = at ? etDur(at) : 0; if (!d) return "";

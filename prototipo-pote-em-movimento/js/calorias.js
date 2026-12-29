@@ -51,7 +51,7 @@ const calMacros = itens => itens.reduce((a, it) => [a[0] + it.c0 * it.por, a[1] 
 const calPoda = () => { const D = calDados().dias, ks = Object.keys(D).sort(); ks.slice(0, -60).forEach(k => delete D[k]); };
 /* meta do dia: Mifflin-St Jeor com fator 1,2 (dia parado). Os treinos do Pote entram à parte, com metade do gasto estimado */
 const CAL_OBJ = { perder: -400, manter: 0, ganhar: 300 };
-const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3 };
+const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3, calistenia: 5, hyrox: 8 };
 function calMeta() {
   const p = S.cal && S.cal.perfil; if (!p) return 0;
   const bmr = 10 * p.peso + 6.25 * p.altura - 5 * (p.nasc ? anosDe(p.nasc) : p.idade) + (p.sexo === "f" ? -161 : p.sexo === "m" ? 5 : -78);

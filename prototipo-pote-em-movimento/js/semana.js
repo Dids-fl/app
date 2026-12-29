@@ -1,7 +1,7 @@
 /* ---------- plano da semana: o que fazer em cada dia; alimenta o cartão Hoje ---------- */
 const ativsK = () => ["academia", "corrida", ...MODS.map(m => m.k)].filter(k => ativMetaPadrao(k) > 0);
 const ativNome = k => k === "academia" ? "Academia" : k === "corrida" ? "Corrida / caminhada" : (MODS.find(m => m.k === k) || {}).n || k;
-const ativCurto = k => ({ academia: "Academia", corrida: "Corrida / caminhada", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança" })[k] || ativNome(k);
+const ativCurto = k => ({ academia: "Academia", corrida: "Corrida / caminhada", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança", calistenia: "Calistenia", hyrox: "Hyrox" })[k] || ativNome(k);
 const ativIco = k => k === "academia" ? I.treino : k === "corrida" ? TENIS : ic((MODS.find(m => m.k === k) || {}).d || "");
 const ativMetaPadrao = k => k === "academia" ? metasAtuais().g : k === "corrida" ? metasAtuais().r : S.mods[k] || 0;
 /* semana de entrada: quem começa no meio da semana tem uma meta proporcional aos dias que faltam até domingo */

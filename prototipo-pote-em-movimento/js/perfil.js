@@ -211,8 +211,8 @@ function evolSessoes(k) {
 }
 function evolMedidas(k, sess) {
   const forca = EVOL_F.includes(k), ms = cardioMedidas(k);
-  const ordem = forca ? (temPro() && k !== "pilates" ? ["vol", "tempo"] : ["tempo"])
-    : k === "bike" ? ["vel", "dist", "tempo"] : k === "danca" ? ["tempo"] : ["ritmo", "dist", "tempo"];
+  const ordem = forca ? (temPro() && !["pilates", "calistenia"].includes(k) ? ["vol", "tempo"] : ["tempo"])
+    : k === "bike" ? ["vel", "dist", "tempo"] : CARDIO[k].tempo ? ["tempo"] : ["ritmo", "dist", "tempo"];
   const medida = c => {
     const [, nome, val, texto, un] = ms.find(m => m[0] === c) || ["tempo", "Tempo", x => x.t / 60, v => `${fmtKg(v)} min`, "min"];
     return { k: c, nome, val, un, fmt: v => texto(v).slice(0, -(un.length + 1)) };

@@ -3674,3 +3674,33 @@ test("Semana de entrada · com uma atividade, a meta cheia se explica pelos dias
   const [a] = contaEm(meioDia(2026, 12, 15), "S.metasAtuais.g = 3; S.semana = { 0: [], 1: ['academia'], 2: ['academia'], 3: [], 4: ['academia'], 5: [], 6: [] }; S.disp = [1, 2, 4]; S.entrada = { dias: 6, cabe: cabeNaEntrada(semPlano(), 6) }");
   igual(a, "metaSemAtual()", 3); assert.match(a.rodar("notaEntrada()"), /meta cheia, de 3 treinos, porque todos cabem nos dias que faltam/);
 });
+
+test("Calistenia e Hyrox: escolher, montar, treinar e contar na semana", () => {
+  const a = novo("S.mods = { calistenia: 2, hyrox: 2 }; S.semana = null");
+  igual(a, "MODS.length + 2", 9);
+  assert.ok(a.rodar("ATIV_KS().every(k => persNome(k) && ativCurto(k) && NOME_LIN[k] && CAL_MET[tipoDe(k)])"), "toda atividade tem nome e gasto");
+  assert.ok(a.rodar("MODS.every(m => MAPA[m.k](3, 1, 0).includes('<svg'))"), "toda atividade tem o seu desenho");
+  /* todo exercício e toda etapa dos treinos prontos existe na base, sem repetir na lista de escolher */
+  igual(a, "['academia','funcional','pilates','calistenia'].flatMap(k => recsDe(k).flatMap(r => r.l.filter(i => !exPor(k, i.id)).map(i => k + ':' + i.id))).join()", "");
+  for (const k of ["academia", "funcional", "pilates", "calistenia"]) igual(a, "(l => l.length - new Set(l).size)(exsDaAtiv('" + k + "').map(e => e.id))", 0);
+  assert.ok(a.rodar("exsDaAtiv('calistenia').length") > 70); assert.ok(a.rodar("exsDaAtiv('academia').some(e => e.id === 'flexao')"));
+  /* as 8 estações da prova, com corrida antes de cada uma */
+  const prova = a.rodar("recsDe('hyrox')[1].l.map(etNorm).map(e => e.nome + ' ' + etTx(e).replace(/\u00a0/g, ' ')).join('|')").split("|");
+  assert.equal(prova.filter(x => x === "Corrida 1000 m").length, 8);
+  assert.deepEqual(prova.filter(x => !/^(Corrida|Aquecimento|Alongamento)/.test(x)), ["SkiErg 1000 m", "Empurrar trenó 50 m", "Puxar trenó 50 m", "Burpee com salto à frente 80 m", "Remo 1000 m", "Caminhada do fazendeiro 200 m", "Avanço com saco de areia 100 m", "Wall ball 100 reps"]);
+  assert.equal(a.rodar("etTot(recsDe('hyrox')[1].l)"), "15 min + 10,48 km", "as repetições não entram na soma de metros");
+  /* 19 min não conta; 20 min conta */
+  a.rodar("S.sub.treino = 'hyrox'; AC.runIni({ pk: 'hyrox', nome: 'Hyrox', l: recsDe('hyrox')[0].l }); AC.runJa()");
+  igual(a, "!!S.run.gps", false); igual(a, "cConta('hyrox', 1199, 0)", false); igual(a, "cConta('hyrox', 1200, 0)", true);
+  assert.ok(a.rodar("regrasContagem()").includes("Hyrox: 20 min ou mais de treino"));
+  assert.ok(a.rodar("regrasContagem()").startsWith("Academia, Calistenia, Pilates e Funcional"));
+});
+test("Hyrox: a etapa em repetições é editada, repete a corrida e passa pelo link do personal", async () => {
+  const a = novo("S.mods = { hyrox: 2 }; S.semana = null");
+  a.rodar("S.treinos = [{ id: 't-hyrox', pk: 'hyrox', nome: 'Hyrox', l: copia(persPadrao('hyrox')) }]");
+  a.rodar("AC.persOpen({ v: S.treinos[0].id })");
+  const n = a.rodar("persLista().length"); a.rodar("T.padd = {}; desenhar(true)");
+  assert.ok(a.rodar("pLista()").includes('data-v="Corrida"'), "a corrida continua disponível"); a.rodar("AC.pAdd({ v: 'Corrida' })"); igual(a, "persLista().length", n + 1);
+  const volta = a.rodar("JSON.stringify(treinoDoLink(treinoParaLink(S.treinos[0])).l.filter(e => e.reg === 'reps').map(e => [e.nome, e.ser[0].r]))");
+  assert.equal(volta, '[["Wall ball","30"]]');
+});

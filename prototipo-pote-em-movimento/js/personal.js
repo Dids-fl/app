@@ -2,7 +2,7 @@
    Treino por link: o treino inteiro vai dentro do endereço, depois do #. Essa parte não é enviada a servidor nenhum.
    Acompanhar: o aluno autoriza e o aparelho dele envia um resumo criptografado. A chave vai no link, que o servidor não vê (veja servidor-nuvem) */
 const linkBase = () => /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? location.origin + location.pathname : POTE_SITE;
-const PK_ENVIA = ["academia", "funcional", "pilates", "natacao", "danca"];
+const PK_ENVIA = ["academia", "funcional", "pilates", "natacao", "danca", "calistenia", "hyrox"];
 const LINK_MAX = 16000, TREINO_MAX = 200000;
 const textoCurto = (t, n) => typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, n) : "";
 const inteiroEm = (v, a, b, senao) => Number.isInteger(v) && v >= a && v <= b ? v : senao;
@@ -33,7 +33,7 @@ function treinoDoLink(o) {
     if (!e || typeof e !== "object" || !Array.isArray(e.s) || !e.s.length) return null;
     const conhecido = ex && typeof e.i === "string" && (FICHAS[pk].exs.some(x => x.id === e.i) || Object.hasOwn(EX, e.i)) ? exPor(pk, e.i) : null;
     const nome = conhecido ? conhecido.nome : textoCurto(e.p, 60); if (!nome || (ex && !conhecido && e.i)) return null;
-    const reg = conhecido ? regDe(conhecido) : ex ? (["carga", "tempo"].includes(e.g) ? e.g : "reps") : e.g === "dist" ? "dist" : "tempo", faixa = !!e.f && !["tempo", "dist"].includes(reg);
+    const reg = conhecido ? regDe(conhecido) : ex ? (["carga", "tempo"].includes(e.g) ? e.g : "reps") : ["dist", "reps"].includes(e.g) ? e.g : "tempo", faixa = !!e.f && !["tempo", "dist"].includes(reg);
     return { ...(conhecido ? { id: e.i } : { nome }), reg, desc: inteiroEm(e.d, 0, 600, 60), nota: textoCurto(e.n, 300), faixa, ...(e.b && ex ? { bi: true } : {}), ser: e.s.slice(0, 20).map(q => serieLimpa(q, reg, faixa)) };
   }).filter(x => x || (fora++, false));
   if (!l.length) return null;

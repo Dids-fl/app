@@ -1,7 +1,7 @@
 /* ---------- planos (questionário e perfil) ---------- */
-/* as atividades da pessoa primeiro; todas as 7 estão em todos os planos */
+/* as atividades da pessoa primeiro; todas as 9 estão em todos os planos */
 const atividadesDoPlano = ob => { const c = ob ? S.q : null, ks = c ? semK(c) : ativsK(), nomes = ks.map(ativCurto);
-  return `${nomes.length ? `${nomes.join(", ")}${nomes.length < 7 ? " e as outras atividades do app" : ""}` : "As 7 atividades do app"}`; };
+  return `${nomes.length ? `${nomes.join(", ")}${nomes.length < ATIV_KS().length ? " e as outras atividades do app" : ""}` : "As 9 atividades do app"}`; };
 /* exportação: o que a pessoa reconhece, com nomes legíveis */
 const rotuloQ = (k, v) => (OPS[k]?.[2] || []).find(([c]) => c === v)?.[1] || v || null;
 const dadosLegiveis = () => {
@@ -267,7 +267,7 @@ const OPS = {
   exp: ["Qual seu ponto de partida?", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
 /* no Básico, os treinos prontos são os de iniciante */
-const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m"]);
+const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m", "Força na barra", "Meia prova", "Prova completa"]);
 const recInter = r => !!r.rec && NIVEL_INTER.has(r.nome);
 function recomenda(q) {
   const nov = q.exp === "nunca" || q.exp === "volta", bas = (q.plano || S.troca?.plano || S.plano) === "basico";

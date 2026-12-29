@@ -133,6 +133,8 @@ const MODS = [
   { k: "pilates", n: "Pilates", d: '<circle cx="6.2" cy="7" r="2.2"/><path d="M2.5 21h19M11.5 19.5 7.6 11.2M11.5 19.5 19.5 12M8.4 12.6 17 11.4"/>' },
   { k: "natacao", n: "Natação", d: '<circle cx="17" cy="6.5" r="2"/><path d="M4 12.5 9 9.5l3.5 2.5 2.5-2M2 16.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0M2 20.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0"/>' },
   { k: "funcional", n: "Funcional", d: '<path d="M8.6 10.4 7.5 7.2A2.6 2.6 0 0 1 10 3.8h4a2.6 2.6 0 0 1 2.5 3.4l-1.1 3.2"/><path d="M7.4 20.5a6.4 6.4 0 1 1 9.2 0z"/>' },
+  { k: "calistenia", n: "Calistenia", d: '<path d="M3 3h18M7.5 3v5l4.5 3.5L16.5 8V3M12 11.5V16l-2.5 5M12 16l2.5 5"/><circle cx="12" cy="6.6" r="2"/>' },
+  { k: "hyrox", n: "Hyrox", d: '<path d="M2.5 20.5h16.8l2.2-2.5M5 20.5V17h12v3.5M16 17V4.5M6.5 17v-5h6.5v5M8.2 12V8.5h3V12"/>' },
   { k: "danca", n: "Dança fitness", d: '<circle cx="13" cy="4.5" r="2"/><path d="m13 7.5-2 5.5 4 3-1.5 5M11 13l-4.5 4M12.5 9l5-2.5M12.5 9 7 8"/>' }
 ];
 /* só conta as atividades que existem hoje: metas salvas de atividades que saíram (ginástica, aulas coletivas) ficam de fora */
@@ -300,12 +302,41 @@ function mDanca(n, f, novo) {
     c += b; });
   return mSvg(c, 4, 116);
 }
-const MAPA = { natacao: mPiscina, bike: mMarcha, pilates: mMolas, funcional: mKettlebell, danca: mDanca };
+/* calistenia: a escada horizontal do parque. Cada sessão é uma barra; quem treina atravessa a escada, pendurado na última barra feita */
+function mEscada(n, f, novo) {
+  const x0 = 34, w = 252 / n, xs = i => x0 + w * (i + .5), alto = 18, baixo = 52;
+  let c = `<path d="M20 ${alto - 6}V114M300 ${alto - 6}V114" stroke="var(--txt2)" stroke-width="9" stroke-linecap="round"/><path d="M8 114H312" stroke="var(--borda)" stroke-width="2"/>
+    <path d="M20 ${alto}H300M20 ${baixo}H300" stroke="var(--txt2)" stroke-width="6" stroke-linecap="round"/>`;
+  for (let i = 0; i < n; i++) { const x = xs(i).toFixed(1), st = mEst(i, f), d = `M${x} ${alto + 5}V${baixo - 5}`;
+    c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="15"/><path d="${d}" stroke="var(--dado)" stroke-width="11"/></g>`
+      : `<path class="${st === "c" ? "cur" : ""}" d="${d}" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="${st === "c" ? 5 : 4}" stroke-linecap="round"${st === "c" ? ' stroke-dasharray="6 7"' : ""}/>`; }
+  const px = f ? xs(f - 1) : 44, cor = f ? "var(--dado)" : "var(--txt2)", no = f ? 0 : 4;
+  const corpo = f ? `M-9 53L-8 66L0 77L8 66L9 53M0 77V91L-6 107M0 91L5 107` : `M-8 92L0 80L8 92M0 80V95L-5 112M0 95L5 112`;
+  const boneco = (cr, l, r) => `<path d="${corpo}" stroke="${cr}" stroke-width="${l}"/><circle cy="${f ? 65 : 69}" r="${r}" fill="${cr}" stroke="none"/>`;
+  c += `<g transform="translate(${px.toFixed(1)} 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">${f ? boneco("var(--tinta)", 9, 7.6) : ""}${boneco(cor, 5.5, 6)}</g>`;
+  return mSvg(c, 4, 116);
+}
+/* Hyrox: o trenó na pista. Cada sessão é um trecho; o trenó fica no fim do último trecho feito, e a bandeira marca a meta */
+function mTreno(n, f, novo) {
+  const x0 = 12, larg = 296, w = larg / n, y = 98;
+  let c = "";
+  for (let i = 0; i < n; i++) { const st = mEst(i, f), at = `x="${(x0 + w * i + 2).toFixed(1)}" y="${y}" width="${(w - 4).toFixed(1)}" height="14" rx="7"`;
+    c += st === "f" ? `<rect class="${i === novo ? "acende" : ""}" ${at} fill="var(--dado)" stroke="var(--tinta)" stroke-width="2"/>` : `<rect ${at} ${mFalta(st)}/>`; }
+  c += `<path d="M304 94V26" stroke="var(--txt2)" stroke-width="5" stroke-linecap="round"/><path d="M301 28H270l7 10-7 10h31z" fill="${f >= n ? "var(--dado)" : "var(--bfun)"}"/>`;
+  const x = Math.min(x0 + larg - 62, Math.max(x0 + 36, x0 + w * f - 36));
+  c += `<g transform="translate(${x.toFixed(1)} 0)" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 82V30M-12 82V30M-24 34H-12" fill="none" stroke="var(--txt2)" stroke-width="5"/>
+    <path d="M-34 91H28l8-9" fill="none" stroke="var(--txt2)" stroke-width="7"/><path d="M9 86V40" stroke="var(--txt2)" stroke-width="5"/>
+    <g fill="var(--sup)" stroke="var(--txt)" stroke-width="3"><rect x="-6" y="72" width="30" height="12" rx="4"/><rect x="-6" y="60" width="30" height="12" rx="4"/><rect x="-2" y="48" width="22" height="12" rx="4"/></g></g>`;
+  return mSvg(c, 18, 98);
+}
+const MAPA = { natacao: mPiscina, bike: mMarcha, pilates: mMolas, funcional: mKettlebell, danca: mDanca, calistenia: mEscada, hyrox: mTreno };
+/* "Pilates da semana feito", "Natação da semana feita" */
+const NOME_MASC = ["pilates", "funcional", "hyrox"];
 function modsVis(so, quieto, semBotao) {
   const nv = quieto ? null : T.novoM; T.novoM = null;
   return MODS.filter(m => ativMeta(m.k) > 0 && (!so || m.k === so)).map(m => { const n = ativMeta(m.k), f = modSem(m);
     return `<section class="vis" aria-label="${m.n}: ${f} de ${n} nesta semana"><div class="vh"><span class="vt">${ic(m.d)}${m.n}</span><b class="vn">${f}<small>/${n}</small></b></div>
-      ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so || semBotao ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana ${["pilates", "funcional"].includes(m.k) ? "feito" : "feita"}`) : botaoHoje(m.k)}</section>`; }).join("");
+      ${(MAPA[m.k] || ((n2, f2, v2) => bolinhas(m, n2, f2, v2)))(n, f, nv && nv.k === m.k ? nv.i : undefined)}${so || semBotao ? "" : treinoAtivo() === m.k ? botaoHoje(m.k) : f >= n ? feito(`${m.n} da semana ${NOME_MASC.includes(m.k) ? "feito" : "feita"}`) : botaoHoje(m.k)}</section>`; }).join("");
 }
 /* ---------- semana em desenho ---------- */
 const gymSem = () => Math.min(ativMeta("academia"), feitosSem("gym", false)), runSem = () => Math.min(ativMeta("corrida"), feitosSem("run", false));
@@ -362,7 +393,7 @@ function semanaLista() {
   const ls = [];
   if (ativMeta("academia")) ls.push(["academia", I.treino, "Academia", gymSem(), ativMeta("academia"), T.novoG, "feita"]);
   if (ativMeta("corrida")) ls.push(["corrida", TENIS, "Corrida / caminhada", runSem(), ativMeta("corrida"), T.novoR, "feita"]);
-  MODS.filter(m => ativMeta(m.k) > 0).forEach(m => ls.push([m.k, ic(m.d), m.n, modSem(m), ativMeta(m.k), nm && nm.k === m.k ? nm.i : undefined, ["pilates", "funcional"].includes(m.k) ? "feito" : "feita"]));
+  MODS.filter(m => ativMeta(m.k) > 0).forEach(m => ls.push([m.k, ic(m.d), m.n, modSem(m), ativMeta(m.k), nm && nm.k === m.k ? nm.i : undefined, NOME_MASC.includes(m.k) ? "feito" : "feita"]));
   /* entrou no fim da semana, sem dia combinado até domingo */
   if (!ls.length) return '<p class="p2 mt">A meta da semana começa na segunda-feira.</p>';
   return `<ul class="slista">${ls.map(([k, ico, n, f, t, novo, g]) => { const ok = t && f >= t;

@@ -41,7 +41,8 @@ const zero = () => ({ paleta2: true, ob: false, q: null, psIr: null, psDe: null,
   mods: {}, novos: [], wk: null, rest: null, fim: null, run: null, tipoRun: "corrida", planoSel: null,
   met: "semana", exG: "leg", semG: 7, ptG: null, contaExemplo: true, testeAte: null, entrada: null });
 /* conta de exemplo: todas as atividades com 6 por semana, em novembro e em dezembro */
-const todas6 = () => Object.fromEntries(MODS.map(m => [m.k, 6]));
+/* a conta de exemplo continua com as 7 atividades do histórico dela (42 treinos por semana) */
+const todas6 = () => Object.fromEntries(["bike", "pilates", "natacao", "funcional", "danca"].map(k => [k, 6]));
 const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { ...META_EXEMPLO, x: todas6() },
   semAl: { 0: { academia: "18:00" }, 2: { academia: "18:00" }, 4: { academia: "18:00" }, 5: { academia: "18:00" } }, salvos: [
   { id: "s0", pk: "academia", nome: "Corpo todo A", de: "26/10", orig: "prog:Corpo todo A/B", l: [{ id: "gobletkb", n: 3 }, { id: "remuni", n: 3 }, { id: "supreto", n: 3 }, { id: "desenv", n: 3 }, { id: "prancha", n: 3 }] },

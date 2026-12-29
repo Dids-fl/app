@@ -1501,3 +1501,4 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .enorme .calvias{display:flex;flex-wrap:wrap}.enorme .calvias button{flex:1 0 30%;padding:var(--e2) 0;font-size:min(1em,5.9vw)}.enorme .calvias svg{width:34px;height:34px}
 .enorme .rdias.trava{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e2) var(--e1);font-size:min(1em,8vw)}.enorme .hv .tr.th{font-size:min(1em,6.5vw)}
 @media (max-width:340px){html:not(.grande) .hv .tr.th span{letter-spacing:-.05em}}
+.enorme .rh h2{font-size:min(var(--t-l),7.4vw)}.enorme #etapa-atual{font-size:min(1em,8.4vw)}

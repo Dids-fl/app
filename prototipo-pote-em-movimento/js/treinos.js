@@ -36,7 +36,7 @@ const QSIN = {
   ponte: "n:ponte n:pelvi g:gl", pelvica: "n:pelvi g:gl", apoio: "n:flexa n:pranc",
   correr: "n:corri e:es t:K", corrida: "n:corri t:K", pular: "n:salto n:pulo e:cx e:cp", pulando: "n:salto n:pulo e:cx e:cp", salto: "n:salto", pulo: "n:pulo n:salto",
   girar: "n:rotac n:russo n:giro", gira: "n:rotac n:russo", torcer: "n:rotac n:russo", rotacao: "n:rotac",
-  unilateral: "n:unila", alternado: "n:alter", pilates: "t:P", alongamento: "t:B n:along", alongar: "t:B n:along", mobilidade: "t:B n:mobil", cardio: "t:K"
+  unilateral: "n:unila", alternado: "n:alter", pilates: "t:P", calistenia: "t:C", alongamento: "t:B n:along", alongar: "t:B n:along", mobilidade: "t:B n:mobil", cardio: "t:K"
 };
 /* pontos por palavra: movimento (n) 3, músculo principal (g) 3 ou secundário 1, músculo genérico (h) 1, equipamento (e) 2, tipo (t) 2.
    Palavra sem sinônimo vale 3 se aparece no nome; com sinônimo, o nome só desempata (1) */
@@ -153,7 +153,7 @@ function qualOuvir() {
   });
 }
 /* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia ---------- */
-const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança fitness", funcional: "Funcional", pilates: "Pilates" })[pk];
+const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança fitness", funcional: "Funcional", pilates: "Pilates", calistenia: "Calistenia", hyrox: "Hyrox" })[pk];
 const edTr = () => { trGarante(); return S.treinos.find(t => t.id === S.edId); };
 const persLista = () => { const t = edTr(); t.l = t.l.map(it => itNormK(t.pk, it)); return t.l; };
 const DESCS = [0, 30, 45, 60, 90, 120, 180];
@@ -168,7 +168,7 @@ function rotCard(pk, it, i, n) {
   const x = itInfo(pk, it), reg = regDe(x), nm = esc(x.nome), cg = reg === "carga", tp = reg === "tempo", ds = reg === "dist", fx = it.faixa && !tp && !ds;
   const et = !FICHAS[pk], serN = et ? "repetição" : "série";
   const cls = `rg ${cg ? "carga" : "um"}${cg && fx ? " fx" : ""}${!cg && fx ? " fx1" : ""}`;
-  const repsH = tp ? `<span>Tempo</span>` : ds ? `<span>Metros</span>` : `<button data-a="pFaixa" data-i="${i}" aria-label="${fx ? "Trocar para repetições" : "Trocar para faixa de repetições"}, ${nm}">${fx ? "Faixa de reps" : "Reps"}${I.desce}</button>`;
+  const repsH = tp ? `<span>Tempo</span>` : ds ? `<span>Metros</span>` : et ? `<span>Reps</span>` : `<button data-a="pFaixa" data-i="${i}" aria-label="${fx ? "Trocar para repetições" : "Trocar para faixa de repetições"}, ${nm}">${fx ? "Faixa de reps" : "Reps"}${I.desce}</button>`;
   const inp = (j, c, v, lab, mode, ph) => `<input data-f="pser" data-x="${i}" data-i="${j}" data-c="${c}" inputmode="${mode}" autocomplete="off" aria-label="${lab} da ${serN} ${j + 1}, ${nm}" value="${esc(v || "")}"${ph ? ` placeholder="${ph}"` : ""}>`;
   const linhas = it.ser.map((q, j) => `<div class="${cls}"><span class="n">${j + 1}</span>
       ${cg ? inp(j, "kg", q.kg, "Carga em kg", "decimal", "kg") : ""}
@@ -197,7 +197,8 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const minha = S.persK === "academia" ? exsMinhaAcad() : new Set(), soMinha = !!T.pMinha && minha.size > 0;
   const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
   const encontrados = cat.filter(e => (!soMinha || minha.has(e.id)) && (!q || norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(q)));
-  const c = encontrados.filter(e => !idsNaFicha.has(e.id)), v = c.slice(0, 20);
+  /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
+  const c = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), v = c.slice(0, 20);
   const igual = q && cat.some(e => norm(e.nome) === q);
   const apenasIncluidos = q && !c.length && encontrados.length;
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
@@ -246,7 +247,12 @@ const RECS = () => ({
   natacao: [["Resistência 1500 m", "Para ganhar fôlego", [["Aquecimento em crawl leve", 300, "m"], ["Nado livre contínuo", 1000, "m"], ["Costas para soltar", 200, "m"]]],
     ["Tiros de 100 m", "Para ganhar velocidade", [["Aquecimento em crawl leve", 200, "m"], ["Crawl em tiros", 6, "× 100 m"], ["Costas para soltar", 100, "m"]]]],
   danca: [["Aula curta de 20 min", "Para dias corridos", [["Aquecimento", 5, "min"], ["Coreografia 1: passos básicos", 10, "min"], ["Alongamento", 5, "min"]]],
-    ["Aula de ritmos", "Para variar a coreografia", [["Aquecimento", 5, "min"], ["Coreografia 3: ritmo latino", 10, "min"], ["Coreografia 4: axé", 10, "min"], ["Alongamento", 5, "min"]]]]
+    ["Aula de ritmos", "Para variar a coreografia", [["Aquecimento", 5, "min"], ["Coreografia 3: ritmo latino", 10, "min"], ["Coreografia 4: axé", 10, "min"], ["Alongamento", 5, "min"]]]],
+  calistenia: [["Rumo à barra fixa", "Para fazer a primeira barra", [["suspensao-na-barra-dead-hang-barra-fixa-paralelas", 3], ["barra-fixa-negativa-barra-fixa-paralelas", 3], ["barra-fixa-com-elastico-elastico-miniband", 3], ["remada-australiana-invertida-barra-fixa-paralelas", 3], ["canoinha-hollow-hold-peso-corporal", 3]]],
+    ["Força na barra", "Para ganhar força", [["barrafixa", 4], ["mergulho-nas-paralelas-triceps-barra-fixa-paralelas", 4], ["flexao-pike-peso-corporal", 3], ["agachamento-bulgaro-peso-corporal", 3], ["elevacao-de-joelhos-na-barra-barra-fixa-paralelas", 3]]]],
+  /* as oito estações, na ordem e nas distâncias da prova individual */
+  hyrox: [["Meia prova", "Para conhecer as 8 estações", [["Aquecimento", 10, "min"], ["Corrida", 500, "m"], ["SkiErg", 500, "m"], ["Corrida", 500, "m"], ["Empurrar trenó", 25, "m"], ["Corrida", 500, "m"], ["Puxar trenó", 25, "m"], ["Corrida", 500, "m"], ["Burpee com salto à frente", 40, "m"], ["Corrida", 500, "m"], ["Remo", 500, "m"], ["Corrida", 500, "m"], ["Caminhada do fazendeiro", 100, "m"], ["Corrida", 500, "m"], ["Avanço com saco de areia", 50, "m"], ["Corrida", 500, "m"], ["Wall ball", 50, "reps"], ["Alongamento", 5, "min"]]],
+    ["Prova completa", "Para treinar o ritmo da prova", [["Aquecimento", 10, "min"], ["Corrida", 1000, "m"], ["SkiErg", 1000, "m"], ["Corrida", 1000, "m"], ["Empurrar trenó", 50, "m"], ["Corrida", 1000, "m"], ["Puxar trenó", 50, "m"], ["Corrida", 1000, "m"], ["Burpee com salto à frente", 80, "m"], ["Corrida", 1000, "m"], ["Remo", 1000, "m"], ["Corrida", 1000, "m"], ["Caminhada do fazendeiro", 200, "m"], ["Corrida", 1000, "m"], ["Avanço com saco de areia", 100, "m"], ["Corrida", 1000, "m"], ["Wall ball", 100, "reps"], ["Alongamento", 5, "min"]]]]
 });
 const recsDe = pk => RECS()[pk].map(([nome, por, l], i) => ({ id: `r-${pk}-${i}`, pk, nome, por, rec: true,
   l: FICHAS[pk] ? l.map(([id, n]) => ({ id, n })) : l.map(([nome, v, u]) => ({ nome, v, u })) }));
