@@ -58,6 +58,7 @@ function letra() {
   let px = parseFloat(getComputedStyle(h).fontSize); if (px > 32) h.style.fontSize = (px = 32) + "px";
   /* "grande" troca as fileiras por linhas: vale a partir de 125%, ou antes, quando a letra cresce num celular estreito */
   h.classList.toggle("grande", px >= 20 || px > 16 && window.innerWidth / px < 21);
+  h.classList.toggle("enorme", px >= 20 && window.innerWidth / px < 16);   // perto de 200%: nem três colunas cabem
 }
 window.poteLetra = v => { if (window.poteNativo) window.poteNativo.letra = v; letra(); window.dispatchEvent(new Event("resize")); };   // o resize põe as roletas do iPhone no lugar novo
 /* em aparelho com menos de 320 pontos de largura (dobrável fechado), a tela é montada com 320 e o celular encolhe para caber */

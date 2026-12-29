@@ -955,6 +955,17 @@ test("P3-35 · Repetir metas diz o que faz", () => {
   a.clicar("ir", { v: "perfil" }); a.clicar("psAbre", { v: "metas" });
   assert.match(tela(a), /Ligado: em janeiro, as metas de dezembro continuam iguais/);
 });
+test("Repetir metas · fala do mês que vem, e a correção dos 7 primeiros dias vale também para ele", () => {
+  const a = novo();
+  a.rodar("S.contaExemplo = false; S.cadastro = DATA_TREINO_ISO; S.metasAtuais = { g: 2, r: 1 }; S.mods = {}; S.prox = { g: 2, r: 1, x: {} }; S.fixo = true; T.ps = null");
+  a.clicar("ir", { v: "perfil" }); a.clicar("psAbre", { v: "metas" });
+  assert.match(tela(a), /Ligado: em dezembro, as metas de novembro continuam iguais/);
+  a.clicar("metaAtual", { k: "g", v: "1" });
+  assert.equal(r(a, "S.metasAtuais.g + '/' + S.prox.g"), "3/3");
+  a.rodar("S.prox = { g: 4, r: 0, x: {} }"); a.clicar("metaAtual", { k: "g", v: "-1" });
+  assert.equal(r(a, "S.metasAtuais.g + '/' + S.prox.g"), "2/4");
+  assert.match(tela(a), /Ligado: em janeiro, as metas de dezembro continuam iguais/);
+});
 test("P3-38 · toque duplo ao finalizar não mostra erro", () => {
   const a = novo();
   treino(a, "corrida"); min(a, 21); a.clicar("runFim"); a.clicar("runOk");
@@ -1795,7 +1806,7 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   const t = tela(a), nomes = [...t.matchAll(/aria-checked="(\w+)"[^>]*data-a="plSel"[^>]*><span>([^<]+)<\/span>/g)].map(m => [m[2], m[1]]);
   assert.deepEqual(nomes, [["Básico", "false"], ["Pro", "true"], ["Solidário", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
-  const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<\/svg><span>([^]*?)<\/span><\/li>/g)].map(([, c, tx]) => `${c === "nao" ? "✕" : "✓"} ${tx.replace(/<span class="sr">Não inclui: <\/span>/, "")}`);
+  const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<\/svg><span>([^]*?)<\/span><\/li>/g)].map(([, c, tx]) => `${c === "nao" ? "✕" : "✓"} ${tx.replace(/<span class="sr">Não inclui: <\/span>|<\/?span(?: class="inteiro")?>/g, "")}`);
   const recursos = ["As 7 atividades", "Certificado da doação", "Todos os treinos prontos", "Treinos seus sem limite", "Progressão de carga", "3 fotos ou rótulos por dia", "Proteção de sequência", "Proteção extra todo mês", "Selo Solidário"];
   for (const [plano, pote, tem] of [["pro", 10, 7], ["solidario", 20, 9], ["basico", 5, 2]]) {
     if (plano !== "pro") a.clicar("plSel", { v: plano });

@@ -375,7 +375,7 @@ function tdHtml() {
   return `<p class="p2 mt">${nm} · ${persNome(t.pk)}</p>
     <div class="dias d4" role="group" aria-label="Dias de ${nm}">${DIAS.map((x, d) => dispDe().includes(d) ? `<button data-a="tdTog" data-v="${d}" aria-pressed="${D.includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>` : `<button disabled aria-label="${DIAS_L[d]}, fora dos seus dias">${x}</button>`).join("")}</div>
     ${notas.length ? `<ul class="tdn s" role="status">${notas.map(n => `<li>${I.info}${n}</li>`).join("")}</ul>` : ""}
-    <p class="s p2 mt">${ativCurto(k)} na semana: ${nk} ${nk === 1 ? "dia" : "dias"}${meta ? `, meta de ${meta}` : ""}.</p>
+    <p class="s p2 mt">${ativCurto(k)} na semana: ${nk} ${nk === 1 ? "dia" : "dias"}${meta ? `, meta de ${meta}` : ""}.${dispDe().length < 7 ? " Tracejado: fora dos seus dias do mês." : ""}</p>
     ${tdAlarmeTx(t)}
     <button class="btn mt2" data-a="tdSalva">Salvar</button><button class="btn b2 mt" data-a="${T.tdNovo ? "tdDepois" : "fechar"}">${T.tdNovo ? "Depois" : "Cancelar"}</button>`;
 }

@@ -542,8 +542,8 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .sdh>svg{width:20px;height:20px;flex:none}
 .sdh[aria-expanded=true]>svg{transform:rotate(90deg)}
 .sdia-edit{padding:0 var(--e3) var(--e3)}
-.sdia.off{opacity:.45;background:transparent;border-style:dashed}.sdia.off .sdh{cursor:not-allowed}
-.dias button:disabled{opacity:.4;border-style:dashed;cursor:not-allowed}
+.sdia.off{background:transparent;border:1px dashed var(--bfun)}.sdia.off strong{color:var(--txt2);font-weight:var(--p-normal,400)}.sdia.off .sdh{cursor:not-allowed}
+.dias button:disabled{background:transparent;border:1.5px dashed var(--bfun);color:var(--txt2);font-weight:400;cursor:not-allowed}
 .sdia .esc{margin:var(--e2) 0 0}
 .sat{display:inline-flex;align-items:center;gap:5px}
 /* cadastro: a semana numa linha só. A área de toque inclui o vão entre os dias */
@@ -788,8 +788,7 @@ input[type=time]{min-height:48px;padding:var(--e2) var(--e3);border:1.5px solid 
 .gl .fino:focus{outline:none} .gl .fino:focus-visible circle{stroke:var(--txt);stroke-width:2.5}
 .gl .graf-grade{stroke:rgba(26,28,31,.22);vector-effect:non-scaling-stroke}
 :root[data-tema=escuro] .gl .graf-grade{stroke:rgba(255,255,255,.24)}
-.dias.trava button{cursor:default;border-style:dashed;opacity:.6}
-.dias.trava button[aria-pressed=true]{background:var(--suave);color:var(--txt);border:1.5px solid var(--dado);opacity:1}
+.rdias.trava .ok{color:var(--txt);font-weight:var(--p-medio)}.rdias.trava .ok span{color:var(--dado)}
 .trv svg{width:18px;height:18px;vertical-align:-3px;margin-right:5px}
 .perd{list-style:none;margin:var(--e2) 0 0;padding:0}.perd li{display:flex;align-items:center;gap:var(--e3);min-height:48px;border-bottom:1px solid var(--borda)}
 .perd li svg{width:24px;height:24px;flex:none;color:var(--erro)}.perd li>span{display:flex;flex-direction:column}
@@ -1494,3 +1493,10 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .grande .trilha{flex-direction:column}.grande .trilha li{flex-direction:row;gap:var(--e2);text-align:left}.grande .trilha li+li::before{display:none}.grande .trilha i{flex:none}
 .tsh:has(>.mrc){flex-wrap:wrap}.tsh:has(>.mrc) h2{flex:1 0 auto;max-width:100%}.grande .mrc{flex:0 1 auto;white-space:normal}.mrc.salvo svg{fill:none}
 .acbot{display:grid;gap:var(--e2)}.acbot>.btn{margin-top:0}.calop+.calop{margin-top:var(--e3)}
+/* o rodapé do cadastro com um ou dois botões fica à vista também com letra grande */
+@media (min-height:560px){.grande #app .qrod.fixa:not(:has(>:not(.btn),>:nth-child(3))){position:sticky}}
+/* letra perto de 200%: planos em linhas, e os números de Calorias e os cabeçalhos do treino crescem junto */
+.enorme .segs.plseg{grid-template-columns:minmax(0,1fr)}.enorme .plseg button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--e2);text-align:left;padding:var(--e2) var(--e3);font-size:min(1em,9vw)}.enorme .plseg button>:is(span,b){font-size:1em}.enorme .recom{position:static;transform:none;grid-column:1/-1;justify-self:start;font-size:min(1em,6vw)}
+.enorme .calresumo{--macro-anel:55px;grid-template-columns:minmax(0,1fr);row-gap:var(--e4)}.enorme .calanel{margin:0 auto}.enorme .calmacro-lista{padding:0}.enorme .calmacro-lista::before{display:none}.enorme .calmacro-lista li{gap:var(--e3)}.enorme :is(.calmacro-valor,.calmacro-valor b,.calmacro-valor small,.calmacro-nome){font-size:min(1rem,8vw)}
+.enorme .calvias{display:flex;flex-wrap:wrap}.enorme .calvias button{flex:1 0 30%;padding:var(--e2) 0;font-size:min(1em,7vw)}.enorme .calvias svg{width:34px;height:34px}
+.enorme .rdias.trava{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e2) var(--e1);font-size:min(1em,8vw)}.enorme .hv .tr.th{font-size:min(1em,7vw)}

@@ -280,6 +280,8 @@ function copiaTela() {
 const P = () => PLANOS[S.plano], TETO = () => P().pote;
 /* A parcela usa as condições atuais. Valores registrados ficam congelados no lançamento. */
 const metasAtuais = () => S.metasAtuais || META_EXEMPLO;
+/* as metas guardadas para o mês que vem são as mesmas deste mês? */
+const proxIgual = () => { const a = metasAtuais(), p = S.prox || {}; return (p.g || 0) === (a.g || 0) && (p.r || 0) === (a.r || 0) && MODS.every(m => (p.x?.[m.k] || 0) === (S.mods?.[m.k] || 0)); };
 /* nos 7 primeiros dias depois do cadastro, as metas do mês ainda podem ser corrigidas */
 const carencia = () => !!S.ob && !S.contaExemplo && !!S.cadastro && DATA_TREINO_ISO <= isoMais(S.cadastro, 7);
 const metaSem = () => metasAtuais().g + metasAtuais().r + modsTot(), nMes = () => metaSem() * SEMS;

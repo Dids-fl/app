@@ -46,7 +46,9 @@ const CADEADO = ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8
 const precisaDiasMes = () => !!S.dispMes && S.dispMes !== MES_CENARIO && !S.diasFixos;
 const fixoSw = (on, acao) => `<div class="cfg mt"><span>Manter estes dias todo mês</span><button class="sw" role="switch" aria-checked="${!!on}" data-a="${acao}" aria-label="Manter estes dias todo mês" aria-describedby="dfx-tx"></button></div>
   <p class="s p2" id="dfx-tx">${on ? "Ligado: nos próximos meses, os dias continuam os mesmos." : "Vale só para este mês. No começo do próximo, o app pergunta de novo."}</p>`;
-const diasBotoes = (ds, acao) => `<div class="dias d4${acao ? "" : " trava"}" role="group" aria-label="${acao ? "Dias em que você pode treinar" : "Seus dias deste mês"}">${DIAS.map((x, d) => `<button ${acao ? `data-a="${acao}" data-v="${d}"` : 'aria-disabled="true"'} aria-pressed="${ds.includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>`;
+const diasBotoes = (ds, acao) => `<div class="dias d4" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((x, d) => `<button data-a="${acao}" data-v="${d}" aria-pressed="${ds.includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>`;
+/* travados: a semana em círculos, sem cara de botão */
+const diasTravados = ds => `<ol class="rdias trava" aria-label="Seus dias deste mês">${DIAS.map((x, d) => `<li class="${ds.includes(d) ? "ok" : "livre"}" aria-label="${DIAS_L[d]}: ${ds.includes(d) ? "seu dia" : "fora dos seus dias"}"><span aria-hidden="true">${ds.includes(d) ? I.certo : ""}</span>${x}</li>`).join("")}</ol>`;
 /* a semana como ficaria com os dias escolhidos na tela */
 const diasMesCtx = () => { const m = T.mes, c = { ...S, disp: m.disp, metaMes: m.metas }; c.semana = semSugere(c, m.disp, semPlano(c)); return c; };
 /* metas que cabem nos dias: { atividade: treinos }, ou null quando só escolher mais dias resolve */
@@ -322,7 +324,7 @@ function semanaTela() {
   const c = semRascunho(), mudo = alarmesSilenciados(c);
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
     ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">O rascunho que você adiou no cadastro está disponível. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
-    <h2 class="sech">Dias disponíveis</h2>${diasBotoes(dispDe(c))}<p class="s p2 mt trv">${CADEADO}Valem para o mês todo.</p>${fixoSw(c.diasFixos, "semFixo")}
+    <h2 class="sech">Dias disponíveis</h2>${diasTravados(dispDe(c))}<p class="s p2 mt trv">${CADEADO}Travados até o mês acabar.</p>${fixoSw(c.diasFixos, "semFixo")}
     ${LOJA || S.diasFixos ? "" : '<button class="lk mt" data-a="simMes">Protótipo: simular o começo do próximo mês</button>'}
     <h2 class="sech">O que fazer em cada dia</h2>
     ${semEditor(c)}

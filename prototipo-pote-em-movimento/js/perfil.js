@@ -510,7 +510,7 @@ function perfil() {
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em ${MES_N}`)}</div>`).join("")}</div>` : ""}
     <div class="cfg mt"><span>Repetir as mesmas metas todo mês</span><button class="sw" role="switch" aria-checked="${S.fixo}" data-a="fixo" aria-label="Repetir as mesmas metas todo mês" aria-describedby="fixo-tx"></button></div>
-    <p class="s p2" id="fixo-tx">${S.fixo ? `Ligado: em ${MES_D}, as metas de ${MES_P} continuam iguais.` : `Desligado: no fim de ${MES_N}, o app pede para você escolher as metas de ${MES_P}. Se você não escolher, ficam as que já estão salvas.`}</p>
+    <p class="s p2" id="fixo-tx">${S.fixo ? proxIgual() ? `Ligado: em ${MES_P}, as metas de ${MES_N} continuam iguais.` : `Ligado: em ${MES_D}, as metas de ${MES_P} continuam iguais.` : `Desligado: no fim de ${MES_N}, o app pede para você escolher as metas de ${MES_P}. Se você não escolher, ficam as que já estão salvas.`}</p>
     <button class="lk" data-a="refazer">Montar um novo plano</button>`,
     pausa: () => `<p class="mt">${S.pausa ? `<b>Ligada${S.pausa === "aberta" ? " até você voltar" : " nesta semana"}.</b>` : "Doença, lesão ou viagem: pause sem precisar explicar o motivo."}</p>
     <button class="btn b2 mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button>`,

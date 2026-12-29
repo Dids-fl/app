@@ -190,7 +190,7 @@ const AC = {
     }
     S.semRasc = S.semEd = null;
   },
-  semSalva() { AC.semConclui(true); S.tela = S.semDe || "inicio"; desenhar(true); dizer("Semana salva"); },
+  semSalva() { const mudou = JSON.stringify(semRascunho()) !== JSON.stringify(semDados()); AC.semConclui(true); S.tela = S.semDe || "inicio"; desenhar(true); dizer(mudou ? "Semana salva" : "Nada mudou na sua semana"); },
   semCancel(d = {}) {
     if (!d.ok && JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) {
       const mudo = semRascunho().lemb?.silencioAte !== semDados().lemb?.silencioAte;
@@ -730,6 +730,8 @@ const AC = {
     const erro = totalErr(m.g + m.r + Object.values(x).reduce((a, b) => a + b, 0));
     if (erro) return abrir("Sua meta continua igual", `<p class="mt">${erro}</p>${FECHAR}`);
     fixarLancamentos();
+    /* sem outra escolha para o mês que vem, a correção vale também para ele */
+    if (proxIgual()) S.prox = { ...S.prox, ...m, x: { ...x } };
     S.metasAtuais = m; S.mods = x; desenhar(); dizer(`Metas de ${MES_N}: ${metasTx(m.g, m.r, x)} por semana`);
   },
   meta(d) {

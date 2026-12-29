@@ -1313,7 +1313,7 @@ test("Compromisso · dias fora da disponibilidade ficam apagados e não abrem em
   igual(a, "semPlano(semRascunho())[1].length", 0);
   a.clicar("semDisp", { v: "1" });
   igual(a, "semRascunho().disp.join()", "0,2,5");
-  assert.match(texto(a), /Valem para o mês todo/);
+  assert.match(texto(a), /Travados até o mês acabar/);
   assert.doesNotMatch(texto(a), /data-a="semDisp"/);
   a.clicar("semCancel");
   igual(a, "S.disp.join()", "0,2,5");
@@ -1433,8 +1433,8 @@ test("Dias por mês · Minha semana trava os dias; no começo do mês o app perg
   a.rodar("S.tela = 'inicio'; desenhar(true)");
   assert.doesNotMatch(texto(a), /Seus dias deste mês/);
   a.clicar("semOpen");
-  assert.match(texto(a), /Valem para o mês todo/);
-  assert.match(texto(a), /class="dias d4 trava"/);
+  assert.match(texto(a), /Travados até o mês acabar/);
+  assert.match(texto(a), /class="rdias trava"/);
   a.clicar("simMes");
   assert.match(texto(a), /Dias do mês/);
   igual(a, "document.querySelector('nav').hidden", true);

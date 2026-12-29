@@ -46,7 +46,7 @@ function planosHtml(ctx) {
     : igual ? `<p class="plseu">${I.check}<b>Seu plano</b></p>` : `<button class="btn" data-a="plTroca">Trocar para ${x.nome}</button>`;
   return `${ob ? `<h1 tabindex="-1">Escolha seu plano</h1><p class="p2 plsub">${qTot(S.q)} treinos por semana${S.q.ong ? `, ${ONGS[S.q.ong].para.replace(/^para ([ao]) /, "pel$1 ")}` : ""}.</p>` : ""}
     <div class="segs tres plseg" role="radiogroup" aria-label="Plano">${PL_ORDEM.map(k => `<button ${attrsRadio(sel === k)} data-a="plSel" data-v="${k}" aria-label="${PLANOS[k].nome}, ${precoPlano(PLANOS[k])}${k === PL_RECOM ? ", recomendado" : ""}"><span>${PLANOS[k].nome}</span><b>${precoCurto(PLANOS[k])}</b>${k === PL_RECOM ? '<i class="recom">Recomendado</i>' : ""}</button>`).join("")}</div>
-    <section class="plb" aria-label="Plano ${x.nome}"><ul class="plt"><li class="din">${I.potinho}<span>A Pote doa até ${brl(x.pote).replace(",00", "")}/mês</span></li>
+    <section class="plb" aria-label="Plano ${x.nome}"><ul class="plt"><li class="din">${I.potinho}<span>A Pote doa até <span class="inteiro">${brl(x.pote).replace(",00", "")}/mês</span></span></li>
       ${BENEF.map(([tx, desde]) => PL_COL[sel] >= desde ? `<li>${I.check}<span>${tx}</span></li>` : `<li class="nao">${I.tirar}<span><span class="sr">Não inclui: </span>${tx}</span></li>`).join("")}</ul></section>
     <div class="qrod fixa plrod"><p class="s">${ob ? `7 dias grátis, depois ${precoPlano(x)}<span class="pla">Avisamos <span class="pl2">2 dias </span>antes. Cancele quando quiser.</span>` : vigencia}</p>
       ${botao}
