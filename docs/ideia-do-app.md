@@ -535,6 +535,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Hyrox** usa a tela de etapas, com corrida entre as estações, e conta a partir de 20 min. Vem com "Hyrox inicial", "Meia prova" e "Prova completa" (as 8 estações, na ordem e nas distâncias da página oficial da prova). Etapas agora também podem ser em repetições, como o wall ball. No Início, o desenho é um trenó que avança um trecho por sessão.
   - As duas entram no cadastro, na semana, no Progresso, no gasto de calorias, nos Termos e no link do personal. A conta de exemplo continua com as 7 atividades do histórico dela.
   - **A conferir antes de publicar:** HYROX é marca registrada de outra empresa. O app usa o nome só para dizer qual é o treino, sem logo; falta um advogado confirmar. Os treinos novos também precisam da revisão de um profissional de educação física.
+- **29/12/2026 · Como fazer cada exercício:** os 456 exercícios da base têm texto próprio em português, em três passos: como se posicionar, como fazer e o cuidado principal. Antes, só os treinos padrão tinham; os outros mostravam uma frase igual para todos. Os textos foram escritos para o Pote, sem copiar outra biblioteca, e ficam em `exercicios-textos.js`. As animações serão feitas pelo dono do app; até lá a janela avisa que a animação não foi feita. Falta a revisão de um profissional de educação física.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

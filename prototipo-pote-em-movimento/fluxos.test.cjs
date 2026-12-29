@@ -3704,3 +3704,11 @@ test("Hyrox: a etapa em repetições é editada, repete a corrida e passa pelo l
   const volta = a.rodar("JSON.stringify(treinoDoLink(treinoParaLink(S.treinos[0])).l.filter(e => e.reg === 'reps').map(e => [e.nome, e.ser[0].r]))");
   assert.equal(volta, '[["Wall ball","30"]]');
 });
+test("Todo exercício da base tem como fazer próprio, em três passos curtos", () => {
+  const a = novo();
+  igual(a, "POTE_EX.lista.filter(e => e.passos?.length !== 3).map(e => e.id).join()", "");
+  igual(a, "POTE_EX.lista.flatMap(e => e.passos).filter(p => p.length > 110 || /[—–<>]/.test(p) || !p.endsWith('.')).join()", "");
+  igual(a, "new Set(POTE_EX.lista.map(e => e.passos.join())).size === POTE_EX.lista.length", true);
+  igual(a, "daBase('hack').passos.length", 4);
+  igual(a, "POTE_EX.lista.every(e => daBase(e.id).passos.filter(p => p.includes('Pare se')).length === 1)", true);
+});

@@ -79,6 +79,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 | `equipamentos.js` | Catálogo de aparelhos de academia, com nome, músculos e exercícios de cada um. |
 | `equipamentos-emb.js` | Vetores de texto do catálogo, pré-calculados para o reconhecimento. |
 | `exercicios.js` | Base de exercícios em português. |
+| `exercicios-textos.js` | Como fazer cada um dos 456 exercícios: posição, movimento e cuidado. |
 | `modelos/` | Classificador EfficientNet-Lite0 (ONNX, fp16) treinado com fotos de aparelhos e a lista de classes. |
 | `icone/` | Ícone do app em vários tamanhos. |
 | `tokens.json` | Tokens de design (cores dos dois temas, tipografia, espaçamentos e raios), para levar ao app nativo. |

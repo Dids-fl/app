@@ -202,7 +202,7 @@ const regDe = x => x.reg || (x.tempo ? "tempo" : x.so ? "reps" : "carga");
 const daBase = id => { const e = EX[id]; if (!e) return null;
   const reg = e.registro === "carga" || e.registro === "assist" ? "carga" : ["tempo", "cardio", "dist"].includes(e.registro) ? "tempo" : "reps";
   return { id, nome: exName(id), desc: e.tipo === "M" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: 2.5, ant: null, hist: [], grupo: `${e.grupoNome} · ${e.equipNome}`,
-    passos: ["Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
+    passos: e.passos.some(p => p.includes("Pare se")) ? e.passos : [...e.passos, "Pare se sentir dor."] }; };
 const exPor = (k, id) => FICHAS[k].exs.find(q => q.id === id) || daBase(id) || exProprio(k, id);
 /* os exercícios da ficha padrão são os mesmos da base: a base guarda o nome comprido, usado como sinônimo na busca */
 const baseNome = (nome, eq) => (BASE.lista.find(e => e.nome === nome && (!eq || e.equip === eq)) || {}).id;
