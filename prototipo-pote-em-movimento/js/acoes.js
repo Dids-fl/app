@@ -84,6 +84,7 @@ const AC = {
     S.semRasc = S.semEd = null; if (S.tela === "inicio" && d.v !== "inicio") S.ultimoTreino = null;
     const voltandoAosRegistros = S.tela === "prato" && d.historico === false && T.pratoFrom === "perfil";
     if (d.v === "progresso" && S.tela !== "planos") { S.sub.progresso = "semana"; S.ptG = null; }
+    if (d.v === "amigos") { T.tmTela = null; T.tmAnt = false; }
     S.tela = d.v; S.psDe = deOnde; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
     if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
@@ -227,7 +228,7 @@ const AC = {
   psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; if (k === "impacto" && S.psDe) { T.ps = null; return AC.ir({ v: S.psDe }); } T.ps = PSEC_CONF.includes(k) ? "config" : null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
   irCarga() { S.tela = "progresso"; S.sub.progresso = "rec"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
-  irProg() { S.tela = "progresso"; desenhar(true); },
+  irProg() { S.tela = "progresso"; S.sub.progresso = "semana"; desenhar(true); },
   iniciar(t0) { if (!S.wk) { const k = t0.pk; S.wk = { k, ong: S.ong, nome: t0.nome, tid: t0.id, lista: copia(t0.l), ini: Date.now(), mais: 0, ab: 0, at: 0, er: "", ser: exsDaLista(k, t0.l).map(x => Array.from({ length: x.n }, (_, i) => novaSer(x, i))) }; S.rest = null; } S.tela = "treino"; S.sub.treino = S.wk.k || "academia"; desenhar(true); },
   abrir(d) { largar(); S.wk.ab = +d.e; S.wk.at = prox(+d.e); desenhar(); const s = $(".ex.ab"); s.scrollIntoView({ block: "nearest" }); const b = $("button", s); if (b) b.focus({ preventScroll: true }); },
   corrigir(d) { largar(); const s = S.wk.ser[d.e][d.i]; s.velho = [s.kg, s.reps]; S.wk.ab = +d.e; S.wk.at = +d.i; desenhar(); $(".atual input").focus(); },
@@ -420,7 +421,7 @@ const AC = {
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
     const resumo = { nome, data: DATA_CENARIO.slice(0, 5), dur, vol, ser: feitasAgora, rec, ant, tid: S.wk.tid, mudou: !!S.wk.mudou, lista: copia(S.wk.lista) };
-    const antes = fimAntes(), msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste() || S.testeAte !== null && S.wk.ini < S.testeAte, { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), dur, nser: feitasAgora, fx: XS().map((x, e) => [x.nome, S.wk.ser[e].filter(q => serieFeita(x, q)).length]).filter(x => x[1]) });
+    const antes = fimAntes(), msg = registraTreino(nome, tipo, ongDoTreino(S.wk), emTeste() || S.testeAte !== null && S.wk.ini < S.testeAte, { ...(vol > 0 ? { vol, vg: volPorRegiao() } : {}), ...(rec.length ? { nrec: rec.length } : {}), dur, nser: feitasAgora, fx: XS().map((x, e) => [x.nome, S.wk.ser[e].filter(q => serieFeita(x, q)).length]).filter(x => x[1]) });
     if (k === "academia" && !extra) T.novoG = gymSem() - 1;
     abreFim(antes, msg, resumo);
     encerraFicha(msg);
@@ -643,7 +644,7 @@ const AC = {
   /* progresso e impacto */
   sem(d) { const i = +d.i; S.semG = S.semG === i ? null : i; desenhar(); },
   pt(d) { S.ptG = +d.i; desenhar(); },
-  progAbre(d) { S.sub.progresso = d.v; S.ptG = null; if (d.v === "hist") { S.histK = ""; S.semG = null; T.histN = 20; } desenhar(true); },
+  progAbre(d) { S.tela = "progresso"; S.sub.progresso = d.v; S.ptG = null; if (d.v === "hist") { S.histK = ""; S.semG = null; T.histN = 20; } desenhar(true); },
   progVolta() { const k = S.sub.progresso; S.sub.progresso = "semana"; S.ptG = null; desenhar(true); const b = $(`[data-a=progAbre][data-v=${k}]`); if (b) b.focus(); },
   semInfo() { abrir("Esta semana", semanaInfo()); },
   evolTroca() { T.troca = true; abrir(TROCA_T, trocaHtml()); },
@@ -675,6 +676,24 @@ const AC = {
     const url = POTE_SITE, tx = "Estou treinando com o Pote: cada treino meu soma numa doação para uma ONG. Treina comigo?";
     return enviaTexto("Convidar um amigo", tx, url, "Convite copiado");
   },
+  /* amigos */
+  tmAba(d) { T.tmAba = d.v; T.tmAnt = false; desenhar(true); const b = $(`[data-a=tmAba][data-v=${d.v}]`); if (b) b.focus(); },
+  tmPasso(d) { const c = $("#tela .tm-car"); if (c) tmVai(c, Math.max(0, Math.min(DISPUTAS.length - 1, (T.tmI || 0) + +d.v)), true); },
+  tmSemana() { T.tmAnt = !T.tmAnt; desenhar(true); },
+  tmTurma() { T.tmTela = "turma"; desenhar(true); },
+  tmCodigo() { T.tmTela = "codigo"; desenhar(true); },
+  tmVolta() { T.tmTela = null; desenhar(true); },
+  tmCodOk() {
+    if (!String($("#tmCod")?.value || "").trim()) return dizer("Digite o código do convite");
+    if (turmaDemo()) { T.tmTela = "convite"; return desenhar(true); }
+    abrir("Ainda não dá para entrar", `<p class="mt">${TM_SO_VOCE.split(". ")[0]}.</p>${FECHAR}`);
+  },
+  tmEntra() { S.turma = { ...TURMA_EXEMPLO }; T.tmTela = null; desenhar(true); dizer(`Você entrou na ${S.turma.nome}`); },
+  tmCria() { S.turma = { nome: textoCurto($("#tmNome")?.value || "", 24) || "Minha turma" }; T.tmTela = "turma"; T.tmI = 0; desenhar(true); return AC.tmConvida(); },
+  tmConvida() { return enviaTexto("Convidar amigos", "Estou treinando com o Pote. Treina comigo?", POTE_SITE, "Convite copiado"); },
+  tmSai() { confirmar("Sair da turma?", "Você deixa de ver as disputas e os treinos dos amigos. Seus treinos continuam guardados.", "tmSaiOk", "Sair da turma", true); },
+  tmSaiOk() { fechaE(); S.turma = null; T.tmTela = null; T.tmI = 0; desenhar(true); dizer("Você saiu da turma"); },
+  palma(d) { const p = { ...S.palmas }; if (p[d.v]) delete p[d.v]; else { p[d.v] = true; vibrar(12); } S.palmas = p; desenhar(); },
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },
   planos() { S.planosDe = S.tela; S.planoSel = S.troca ? S.troca.plano : S.plano; S.tela = "planos"; desenhar(true); },

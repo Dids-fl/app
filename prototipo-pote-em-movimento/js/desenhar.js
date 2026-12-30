@@ -106,8 +106,10 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 escuroSis.addEventListener("change", () => { tema(); corStatus(); });
 /* o app avisa quando o celular muda de claro para escuro. Na abertura, a página do Android ainda não sabia e piscava clara */
 window.poteTema = v => { if (window.poteNativo) window.poteNativo.escuro = v; tema(); corStatus(); };
-const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["progresso", "Progresso"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
-const abaDe = k => S.tela === k || (k === planosOrigem() && S.tela === "planos") || (k === S.semDe && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar"));
+const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["amigos", "Amigos"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
+/* as páginas do Progresso ficam dentro do Perfil */
+const abaDaTela = t => t === "progresso" ? "perfil" : t;
+const abaDe = k => abaDaTela(S.tela) === k || (k === abaDaTela(planosOrigem()) && S.tela === "planos") || (k === abaDaTela(S.semDe) && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar"));
 const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 /* No app do Expo com a barra de abas nativa, cada aba é uma cópia da página. Só a aba visível grava;
    ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */
@@ -194,6 +196,7 @@ function desenhar(topo) {
     T.protegeSaidaFicha = emEdicao;
   }
   if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
+  if (S.tela === "progresso" && !PROG_PAG[S.sub.progresso]) { S.tela = "perfil"; S.sub.progresso = "semana"; T.ps = T.aluno = null; }   // o resumo do Progresso mora no Perfil
   acertaCalendario();
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
   $("header").innerHTML = `${MARCA}${MARCA_NOME}${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
@@ -228,7 +231,7 @@ function desenhar(topo) {
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false;
-  acadDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  acadDepois(); amigosDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
   if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && (avisaVirada() || avisaPerdas());
 }
 /* faixa de sem internet, nas telas todas */

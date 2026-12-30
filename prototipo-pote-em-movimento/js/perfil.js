@@ -533,8 +533,8 @@ function perfil() {
   const num = (v, l, cls = "") => `<div${cls}><b>${v}</b><span>${l}</span></div>`;
   return `<div class="pes"><span class="av" aria-hidden="true">${MARCA}</span><div><h1 tabindex="-1">${esc(S.nome || "") || "Perfil"}</h1><p class="p2">${situacao}</p></div><button class="eng" data-a="psAbre" data-v="config" aria-label="Configurações">${IC_ENG}</button></div>
   ${n ? `<div class="nums">${total > 0 ? num(total < 1 ? brl(total) : `R$ ${fmtKg(Math.floor(total))}`, total >= 2 ? "gerados" : "gerado", ' class="din"') : ""}${num(fmtKg(n), n === 1 ? "treino" : "treinos")}${num(sq, sq === 1 ? "semana" : "semanas")}</div>` : ""}
-  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}</div>
-  <div class="lis">${linha("convidar", "", I.enviar, "Convidar um amigo")}</div>`;
+  ${progressoResumo()}
+  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}</div>`;
 }
 const IC_ENG = ic('<circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.600 1.900 1.100 2.500-.900 1.700 2.900-2 1.750v2.100l2 1.750-1.700 2.900-2.500-.900-1.900 1.100-.500 2.600h-3.400l-.500-2.600-1.900-1.100-2.500.900-1.700-2.900 2-1.750v-2.100l-2-1.750 1.700-2.900 2.500.900 1.900-1.100z"/>');
 const IC_LUA = ic('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'), IC_CADEADO = ic('<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>');

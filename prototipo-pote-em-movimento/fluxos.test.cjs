@@ -466,7 +466,7 @@ test("Sessões · navegação durante gravação conserva atividade, etapa e rel
   const a = novo();
   treino(a, "bike");
   a.clicar("runEtapa", { v: "1" });
-  for (const v of ["inicio","perfil","progresso","calorias","impacto","treino"]) a.clicar("ir", { v });
+  for (const v of ["inicio","perfil","amigos","calorias","impacto","treino"]) a.clicar("ir", { v });
   min(a, 2);
   igual(a, "S.run.k", "bike");
   igual(a, "S.run.etapa", 1);
@@ -562,7 +562,7 @@ for (const plano of ["basico","pro","solidario"]) {
         a.clicar("tema", { v: tema });
         preparar(a);
         const ativo = a.rodar("treinoAtivo()");
-        for (const v of ["inicio", "treino", "progresso", "calorias", "perfil","treino"]) {
+        for (const v of ["inicio", "treino", "amigos", "calorias", "perfil","treino"]) {
           a.clicar("ir", { v });
           igual(a, "S.tela", v);
           igual(a, "treinoAtivo()", ativo);
@@ -1200,7 +1200,7 @@ test("Minha semana · sem as dicas de toque e de alarme; o modelo semanal fica e
 test("Sem dicas · nenhuma tela mostra aviso que some com Entendi", () => {
   const a = novo();
   agenda(a, {5:["academia","corrida"]});
-  for (const v of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.clicar("ir", { v }); assert.doesNotMatch(texto(a), /Entendi|data-a="dicaOk"/, v); }
+  for (const v of ["inicio", "treino", "amigos", "calorias", "perfil"]) { a.clicar("ir", { v }); assert.doesNotMatch(texto(a), /Entendi|data-a="dicaOk"/, v); }
   editar(a);
   assert.doesNotMatch(texto(a), /Entendi/);
   a.clicar("ir", { v: "treino" });
@@ -1527,7 +1527,7 @@ test("Histórico · conta de exemplo mostra os treinos antigos aos poucos", () =
   assert.equal((texto(b).match(/class="hit"/g) || []).length, 40);
   assert.match(texto(b), /class="hdia">Ontem</);
 });
-test("Progresso · uma tela só, com a semana no topo, sem abas, e a Liga no Impacto", () => {
+test("Progresso · dentro do Perfil, com a semana antes das opções, sem abas, e a Liga no Impacto", () => {
   const a = novo("S.cadastro = '2026-11-09'; S.testeAte = null; S.plano = 'pro'");
   agenda(a, {0:["academia"],2:["corrida"],5:["academia"]});
   a.rodar("S.novos.push({ data: '11/11', nome: 'Corrida leve', tipo: 'run', ong: S.ong, t: 1800, m: 5000 }); S.perdasVistas = ['09/11:academia']");
@@ -1552,13 +1552,14 @@ test("Progresso · uma tela só, com a semana no topo, sem abas, e a Liga no Imp
 test("Progresso · conta nova mostra só o começo; as páginas voltam para a mesma tela", () => {
   const a = novo();
   a.clicar("ir", { v: "progresso" });
-  assert.match(texto(a), /Comece pelo primeiro treino[^]*data-v="comida"/);
+  igual(a, "S.tela", "perfil");
+  assert.match(texto(a), /data-v="comida"/);
   assert.doesNotMatch(texto(a), /rsem|evolTroca|data-v="hist"|data-v="rec"/);
   a.rodar("S.novos.push({ data: '14/11', nome: 'Pilates', tipo: 'pilates', ong: S.ong, t: 1800 }); desenhar(true)");
   assert.match(texto(a), /class="card rsem"[^]*data-a="evolTroca"[^]*data-v="hist"/);
   for (const [v, h] of [["hist", "Histórico"], ["rec", "Recordes"], ["comida", "Alimentação"]]) {
     a.clicar("progAbre", { v });
-    assert.match(texto(a), new RegExp(`aria-label="Voltar ao Progresso"[^]*<h1 tabindex="-1">${h}</h1>`));
+    assert.match(texto(a), new RegExp(`aria-label="Voltar ao Perfil"[^]*<h1 tabindex="-1">${h}</h1>`));
     a.clicar("progVolta"); igual(a, "S.sub.progresso", "semana");
   }
   a.clicar("progAbre", { v: "hist" }); a.clicar("ir", { v: "inicio" }); a.clicar("ir", { v: "progresso" });
@@ -1666,7 +1667,7 @@ test("Minha academia · a identificação por foto mostra até 5 opções", () =
 });
 test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: Pro e Solidário 3 por dia, Básico 1", () => {
   const a = novo();
-  assert.deepEqual(a.rodar("ABAS.map(x => x[0]).join()"), "inicio,treino,progresso,calorias,perfil");
+  assert.deepEqual(a.rodar("ABAS.map(x => x[0]).join()"), "inicio,treino,amigos,calorias,perfil");
   assert.doesNotMatch(texto(a), /pratofoto/);
   a.rodar("S.plano = 'pro'");
   a.clicar("ir", { v: "calorias" });
@@ -2299,7 +2300,7 @@ test("Evolução · alimentação agrega os quatro períodos pela média dos dia
   assert.deepEqual(dados("mensal").map(m => m.marca), ["1","2","3","4","5","6","7","8","9","10","11"]);
   assert.deepEqual(dados("anual").map(x => [x.dia, x.valores]), [["2025",[128]],["2026",[143.5]]]);
   evolucao(a, "comida");
-  a.clicar("progVolta"); assert.match(texto(a), /Comece pelo primeiro treino/); a.clicar("progAbre", { v: "comida" });
+  a.clicar("progVolta"); assert.match(texto(a), /data-a="progAbre" data-v="comida"/); a.clicar("progAbre", { v: "comida" });
   for (const [v, eixo] of [["diario","Últimos 7 dias"],["semanal","Últimas 4 semanas"],["mensal","Meses deste ano"],["anual","Anos"]]) {
     a.clicar("evolAlimVisao", {v});
     const html = texto(a);
@@ -2558,7 +2559,7 @@ test("Calorias · rótulo nutricional: a câmera tem o modo Rótulo e a conferê
 });
 test("Faixa do topo só no Perfil", () => {
   const a = novo();
-  for (const v of ["inicio", "treino", "progresso", "calorias"]) { a.clicar("ir", { v }); assert.equal(a.no("#cenario").innerHTML, "", v); }
+  for (const v of ["inicio", "treino", "amigos", "calorias"]) { a.clicar("ir", { v }); assert.equal(a.no("#cenario").innerHTML, "", v); }
   a.clicar("ir", { v: "perfil" });
   assert.match(a.no("#cenario").innerHTML, /Protótipo/);
   assert.doesNotMatch(a.no("#cenario").innerHTML, /dia simulado/);
@@ -2906,7 +2907,7 @@ test("Calendário · semanas longe do app entram no histórico sem travar", () =
   let [a, ap] = contaEm(meioDia(2026, 12, 1)); treinar(a);
   a = vaiPara(ap, meioDia(2028, 1, 12));
   igual(a, "semHist().length", 58); igual(a, "seq()", 0); igual(a, "pote()", 0);
-  for (const t of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.rodar(`T.ps = null; S.tela = "${t}"; desenhar(true)`); assert.doesNotMatch(texto(a), /undefined|NaN|Invalid/); }
+  for (const t of ["inicio", "treino", "amigos", "calorias", "perfil"]) { a.rodar(`T.ps = null; S.tela = "${t}"; desenhar(true)`); assert.doesNotMatch(texto(a), /undefined|NaN|Invalid/); }
 });
 
 test("Calendário · treino que passa da meia-noite conta no dia em que começou", () => {
@@ -3845,4 +3846,47 @@ test("Variações · toda a base entra em um movimento e toda variação é alca
       if (visto.size < L.length) fora.push(k + " " + f.nome); }
     T.vTudo = null; return JSON.stringify({ n, fora, dup }); })()`));
   assert.ok(r.n > 7000); assert.deepEqual(r.fora, []); assert.deepEqual(r.dup, []);
+});
+
+test("Amigos · conta de verdade começa sem turma e sem ninguém inventado; a turma nova tem só você", () => {
+  const a = novo("S.novos = [{ dia: DATA_TREINO_ISO, data: dataCurta(DATA_TREINO_ISO), nome: 'Corpo todo', tipo: 'gym', vol: 4000, dur: 2700, nser: 15, nrec: 2, ong: 'patas' }]");
+  a.clicar("ir", { v: "amigos" });
+  assert.match(texto(a), /Treine com a sua turma[^]*data-a="tmCria"[^]*data-a="tmCodigo"/);
+  a.clicar("tmCodigo"); a.rodar("T.tmTela = 'convite'; desenhar(true)");
+  assert.doesNotMatch(texto(a), /Pedro|Júlia|Rafa/, "convite de exemplo não abre na conta de verdade");
+  a.rodar("S.turma = { nome: 'Minha <turma>' }; T.tmTela = null; desenhar(true)");
+  assert.match(texto(a), /Minha &lt;turma&gt;[^]*Só você por enquanto/);
+  assert.doesNotMatch(texto(a), /Pedro|Júlia|Rafa/);
+  assert.equal((texto(a).match(/class="tm-lam"/g) || []).length, 10);
+  assert.equal(a.rodar("turmaSemana(false).L.map(d => d.eu.tx).join('|')"), "1 treino|1 dia|45 min|4 t|15 séries|2 recordes|Ainda não|Ainda não|Ainda não|Ainda não");
+  a.rodar("S.turma = { nome: 'x', ex: true }; desenhar(true)");
+  assert.match(texto(a), /Treine com a sua turma/, "turma de exemplo guardada não aparece na conta de verdade");
+});
+test("Amigos · a semana só sobe e recomeça na segunda; parcial e carga digitada errada ficam de fora", () => {
+  const a = novo();
+  a.rodar("var tn = (dia, vol, mais) => ({ dia, data: dataCurta(dia), nome: 'A', tipo: 'gym', vol, ong: 'patas', ...mais }); S.novos = [-21, -14, -7].map(n => tn(isoMais(SEGUNDA, n), 4000)).concat(tn(SEGUNDA, 5000), tn(isoMais(SEGUNDA, 1), 90000), tn(isoMais(SEGUNDA, 1), 3000, { parcial: true }), tn(isoMais(SEGUNDA, 2), 3000))");
+  assert.equal(a.rodar("turmaPessoas(false)[0].treinos.map(x => x.kg).join()"), "5000,0,3000");
+  assert.equal(a.rodar("turmaPessoas(false)[0].base"), 4000);
+  assert.equal(a.rodar("turmaSemana(false).L.find(d => d.id === 'evolucao').eu.tx"), "200%");
+  assert.equal(a.rodar("turmaSemana(true).L.find(d => d.id === 'volume').eu.tx"), "4 t");
+  a.rodar("SEGUNDA = isoMais(SEGUNDA, 7)");
+  assert.equal(a.rodar("turmaPessoas(false)[0].treinos.length"), 0);
+});
+test("Amigos · conta de exemplo: dez disputas na ordem, posições com empate, comemorar e sair", () => {
+  const a = novo("S.contaExemplo = true; S.turma = undefined");
+  a.clicar("ir", { v: "amigos" });
+  assert.deepEqual([...texto(a).matchAll(/<h2>([^<]+)<\/h2><div class="tm-k"/g)].map(x => x[1]), ["Treinos", "Dias ativos", "Tempo", "Volume", "Séries", "Recordes", "Evolução", "A pé", "Pedal", "Maior percurso"]);
+  for (let i = 0; i < 10; i++) assert.doesNotMatch(a.rodar("turmaSemana(false).cena(" + i + ")"), /NaN|undefined|Infinity/, "cena " + i);
+  assert.equal(a.rodar("disputa(DISPUTAS[0], [{ k: 'V', eu: true, nome: 'Você', treinos: [1, 2] }, { k: 'b', nome: 'B', treinos: [1, 2] }, { k: 'c', nome: 'C', treinos: [1] }]).l.map(p => p.nome + p.p).join()"), "Você1,B1,C3");
+  a.clicar("tmSemana"); assert.match(texto(a), /Semana passada[^]*Voltar para esta semana/);
+  a.clicar("tmAba", { v: "treinos" });
+  const id = texto(a).match(/data-a="palma" data-v="([^"]+)" aria-pressed="false"/)[1];
+  a.clicar("palma", { v: id }); assert.ok(texto(a).includes('data-v="' + id + '" aria-pressed="true"'));
+  a.clicar("palma", { v: id }); assert.ok(texto(a).includes('data-v="' + id + '" aria-pressed="false"'));
+  a.clicar("tmSaiOk"); igual(a, "S.turma", null); assert.match(texto(a), /Treine com a sua turma/);
+});
+test("Amigos · numa turma grande, a cena mostra quem lidera, você e os vizinhos", () => {
+  const a = novo();
+  assert.equal(a.rodar("turmaNaCena([...'ABCDEFGHIJKL'].map(n => ({ n, eu: n === 'F' }))).map(p => p.n).join('')"), "AEFG");
+  assert.equal(a.rodar("turmaNaCena([...'ABCDEF'].map(n => ({ n, eu: n === 'A' }))).map(p => p.n).join('')"), "ABCD");
 });

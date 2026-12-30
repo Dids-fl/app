@@ -15,7 +15,7 @@ export default function Layout() {
   const ctx = useMemo(() => ({ barra, setBarra, demo, setDemo, temaEscuro, setTemaEscuro }), [barra, demo, temaEscuro]);
   const sistemaEscuro = useColorScheme() === "dark";
   const escuro = temaEscuro ?? sistemaEscuro;
-  /* no Android, o nome da aba cresce com a letra do celular e era cortado ("Progres…"): cresce só até "Progresso" caber na coluna */
+  /* no Android, o nome da aba cresce com a letra do celular e era cortado ("Calor…"): cresce só até o nome mais comprido caber na coluna */
   const { width, fontScale } = useWindowDimensions();
   const letra = { fontSize: Math.min(12 * fontScale, (width / ABAS.length - 8) / 5) / fontScale };
   // Tocar no lembrete abre o Início, onde está o treino do dia.

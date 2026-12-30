@@ -317,16 +317,17 @@ function liga() {
     <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
     <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
 }
-/* ---------- a aba Progresso: uma tela só. Recordes, Histórico e Alimentação abrem em páginas próprias ---------- */
+/* ---------- Progresso, dentro do Perfil: a semana e a evolução ficam na tela do Perfil; Recordes, Histórico e Alimentação abrem em páginas próprias ---------- */
 const PROG_PAG = { rec: "Recordes", hist: "Histórico", comida: "Alimentação" };
 function progressoTela() {
   const pg = S.sub.progresso, treinos = historico().length;
-  if (PROG_PAG[pg]) return `<div class="qtopo"><button data-a="progVolta" aria-label="Voltar ao Progresso">${I.voltar}</button></div><h1 tabindex="-1">${PROG_PAG[pg]}</h1>${pg === "hist" ? `${treinos ? gSemana() : ""}${gHist()}` : pg === "rec" ? gCardio() : comidaEvol()}`;
-  S.sub.progresso = "semana";
-  const comida = linha("progAbre", "comida", I.calorias, "Alimentação");
-  const agora = treinoAtivo();
-  if (!treinos) return `<h1 tabindex="-1">Progresso</h1>${agora ? vazioHtml("Treino em andamento", "Finalize para ver sua evolução aqui.", `<button class="btn" data-a="hojeIr" data-v="${agora}">Retomar treino</button>`) : vazioHtml("Comece pelo primeiro treino", "Sua evolução aparece aqui.", BT_TREINAR)}<div class="lis">${comida}</div>`;
+  return `<div class="qtopo"><button data-a="progVolta" aria-label="Voltar ao Perfil">${I.voltar}</button></div><h1 tabindex="-1">${PROG_PAG[pg]}</h1>${pg === "hist" ? `${treinos ? gSemana() : ""}${gHist()}` : pg === "rec" ? gCardio() : comidaEvol()}`;
+}
+/* o que o Perfil mostra logo depois dos números */
+function progressoResumo() {
+  const treinos = historico().length, comida = linha("progAbre", "comida", I.calorias, "Alimentação");
+  if (!treinos) return `<div class="lis">${comida}</div>`;
   const recs = ativsUsadas().reduce((n, k) => n + recLinhas(k).length, 0);
-  return `<h1 tabindex="-1">Progresso</h1>${resumoSemana()}${evolCard()}
+  return `${resumoSemana()}${evolCard()}
     <div class="lis">${recs ? linha("progAbre", "rec", IC_TROFEU, "Recordes", recs) : ""}${linha("progAbre", "hist", I.calendario, "Histórico", `${fmtKg(treinos)} ${treinos === 1 ? "treino" : "treinos"}`)}${comida}</div>`;
 }

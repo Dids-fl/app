@@ -51,6 +51,7 @@ const I = {
   seta: '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   baixo: '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>'
 };
+I.amigos = I.pessoas;   // a aba usa o mesmo desenho
 /* frase da marca: a mesma em todo lugar (cadastro, certificado, loja) */
 const FRASE = "Cada treino enche o pote.";
 /* logo: o porquinho é o próprio kettlebell. As mesmas formas desenham o topo do app, o certificado e o recibo; o ícone fica em icone/icone.svg */

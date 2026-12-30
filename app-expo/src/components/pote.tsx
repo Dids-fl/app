@@ -23,7 +23,7 @@ export const urlDo = (demo: string) => (DEV && demo ? `${POTE_URL}${POTE_URL.inc
 export const ABAS = [
   { t: "inicio", rota: "index", nome: "Início", sf: "house", sfSel: "house.fill", md: "home" },
   { t: "treino", rota: "treino", nome: "Treino", sf: "dumbbell", sfSel: "dumbbell.fill", md: "fitness_center" },
-  { t: "progresso", rota: "progresso", nome: "Progresso", sf: "chart.line.uptrend.xyaxis", sfSel: "chart.line.uptrend.xyaxis", md: "show_chart" },
+  { t: "amigos", rota: "amigos", nome: "Amigos", sf: "person.2", sfSel: "person.2.fill", md: "group" },
   { t: "calorias", rota: "calorias", nome: "Calorias", sf: "fork.knife", sfSel: "fork.knife", md: "restaurant" },
   { t: "perfil", rota: "perfil", nome: "Perfil", sf: "person.crop.circle", sfSel: "person.crop.circle.fill", md: "account_circle" },
 ] as const;

@@ -185,7 +185,7 @@ test("Registrar · fica no histórico depois de recarregar, sem valor no pote", 
   assert.equal(r(b, "S.novos[0].manual"), true);
   assert.equal(r(b, "ativFeitas('natacao')"), 1);
   regras(b);
-  for (const aba of ["inicio", "treino", "progresso", "calorias", "perfil"]) { b.clicar("ir", { v: aba }); textoLimpo(b, aba); }
+  for (const aba of ["inicio", "treino", "amigos", "calorias", "perfil"]) { b.clicar("ir", { v: aba }); textoLimpo(b, aba); }
 });
 test("Registrar · no teste grátis e em pausa conta para a meta", () => {
   const a = novo("S.testeAte = Date.now() + 86400000; S.pausa = 'semana'");
@@ -331,7 +331,7 @@ test("Telas · as cinco abas renderizam sem texto quebrado em vários estados", 
   const estados = ["", "S.testeAte = Date.now() + 86400000", "S.pausa = 'semana'", "S.plano = 'basico'", "S.entrada = { dias: 2 }", "S.mods = {}; S.metasAtuais = { g: 0, r: 1 }"];
   for (const e of estados) {
     const a = novo(e);
-    for (const aba of ["inicio", "treino", "progresso", "calorias", "perfil"]) { a.clicar("ir", { v: aba }); textoLimpo(a, `${e} ${aba}`); regras(a, e); }
+    for (const aba of ["inicio", "treino", "amigos", "calorias", "perfil"]) { a.clicar("ir", { v: aba }); textoLimpo(a, `${e} ${aba}`); regras(a, e); }
   }
 });
 
@@ -466,7 +466,7 @@ test("Regressão · descartar ficha criada pela semana e continuar editando a se
 
 /* ---------- os 7 dias da semana: ?hoje=0..6 (segunda 09/11 a domingo 15/11) ---------- */
 const dd2 = n => String(n).padStart(2, "0");
-const ABAS = ["inicio", "treino", "progresso", "calorias", "perfil"];
+const ABAS = ["inicio", "treino", "amigos", "calorias", "perfil"];
 for (let d = 0; d <= 6; d++) {
   test(`Dias · cadastro num(a) ${["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][d]} (?hoje=${d})`, () => {
     const a = abrirApp(undefined, `?hoje=${d}`);
@@ -675,7 +675,7 @@ test("P2-16 · subir de plano vale na hora e a aba Carga abre", () => {
   a.clicar("plTrocaOk");
   assert.equal(r(a, "S.plano"), "pro");
   assert.equal(r(a, "S.troca"), null);
-  assert.equal(r(a, "S.tela"), "progresso");
+  assert.equal(r(a, "S.tela"), "perfil");
   assert.equal(r(a, "temPro()"), true);
   const b = novo("S.plano = 'pro'");
   b.clicar("planos");
@@ -1165,7 +1165,9 @@ test("A3 P3-12, 13 e 26 · conta de exemplo segue o dia escolhido", () => {
 test("A3 P3-14 · trocas só do mesmo grupo e sem a região", () => {
   for (const lim of ["joelho", "ombro", "lombar"]) {
     const a = novo(`S.saude = { lim: ['${lim}'], em: '14/11/2026' }`);
-    const ruins = r(a, "exsDaAtiv('academia').filter(e => riscosDe('academia', { id: e.id }).length).map(e => [e.id, altSegura('academia', [{ id: e.id }], 0)]).filter(([x, y]) => y && (riscosDe('academia', { id: y }).length || EX[FICHA_BASE[y] || y].grupo !== EX[FICHA_BASE[x] || x].grupo)).length");
+    /* em quatro partes: cada chamada tem 2 s, e a base cresceu */
+    let ruins = 0;
+    for (let p = 0; p < 4; p++) ruins += r(a, "exsDaAtiv('academia').filter((_, i) => i % 4 === " + p + ").filter(e => riscosDe('academia', { id: e.id }).length).map(e => [e.id, altSegura('academia', [{ id: e.id }], 0)]).filter(([x, y]) => y && (riscosDe('academia', { id: y }).length || EX[FICHA_BASE[y] || y].grupo !== EX[FICHA_BASE[x] || x].grupo)).length");
     assert.equal(ruins, 0, lim);
   }
   const b = novo("S.saude = { lim: ['ombro'], em: '14/11/2026' }");

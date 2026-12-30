@@ -1,6 +1,6 @@
 # App do Expo do Pote
 
-Casca nativa do protótipo para abrir no Expo Go. A barra de baixo é a barra de abas do sistema (Expo Router NativeTabs), com Início, Treino, Progresso, Calorias e Perfil, e cada aba mostra a página do protótipo numa WebView.
+Casca nativa do protótipo para abrir no Expo Go. A barra de baixo é a barra de abas do sistema (Expo Router NativeTabs), com Início, Treino, Amigos, Calorias e Perfil, e cada aba mostra a página do protótipo numa WebView.
 
 Expo SDK 58.
 

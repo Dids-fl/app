@@ -103,7 +103,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   }
   if (app) assert.deepEqual(await p.evaluate(() => window.roletas), [], `${nome}: sobrou roleta do celular na tela`);
   assert.deepEqual(await p.evaluate(() => [S.ob, S.nome, S.tela]), [true, "Ana", "inicio"], `${nome}: parou em ${telas.at(-1)}`);
-  for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
+  for (const aba of ["treino", "amigos", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(150); await lado(aba); }
   await p.reload();
   assert.deepEqual(await p.evaluate(() => [S.nome, S.corpo.altura, calMeta() > 1000]), ["Ana", 168, true], `${nome}: o plano não ficou guardado`);
   // a conta nova escolhe o primeiro treino na aba Treino
@@ -113,7 +113,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
     for (const [v, px] of [[1.235, 19.76], [3.1, 32], [0.8, 16]]) {
       await p.evaluate(v => window.poteLetra(v), v);
       assert.equal(await p.evaluate(() => +parseFloat(getComputedStyle(document.documentElement).fontSize).toFixed(2)), px, `${nome}: letra ${v}`);
-      for (const aba of ["treino", "progresso", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(100); await lado(`${aba} com letra ${v}`); }
+      for (const aba of ["treino", "amigos", "calorias", "perfil", "inicio"]) { await p.evaluate(v => AC.ir({ v }), aba); await p.waitForTimeout(100); await lado(`${aba} com letra ${v}`); }
     }
   }
   assert.deepEqual(erros, [], nome);
