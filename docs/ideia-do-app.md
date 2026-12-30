@@ -548,6 +548,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Números:** saem dos treinos registrados. Treino parcial não conta. Um treino com mais que o dobro do seu maior volume das últimas 4 semanas fica fora do Volume, para erro de digitação não ganhar. A Evolução compara com a média das últimas 4 semanas com carga, e na primeira semana ainda não aparece. O tamanho da régua de cada cena segue o melhor da turma na semana passada.
   - **Turma grande:** a cena mostra até 4 pessoas (quem lidera, você e os vizinhos) e a lista mostra todas.
   - **Quem aparece:** Pedro, Júlia e Rafa só existem na conta de exemplo e nos dados simulados. A conta de verdade começa em "Treine com a sua turma" e a turma criada tem só a própria pessoa.
+  - **Dados simulados (só no teste):** os treinos simulados de 3 anos passaram a gravar séries e recordes, para a pessoa não aparecer zerada na turma simulada.
   - **Progresso:** a semana, a evolução, Recordes, Histórico e Alimentação ficam no Perfil. "Convidar um amigo" saiu do Perfil e virou o Convidar da aba Amigos.
   - **Falta para funcionar entre celulares:** o servidor de contas. Sem ele, o convite manda só o endereço do app, o código não entra em nenhuma turma e um celular não vê os treinos do outro. O limite de pessoas por turma ainda não foi decidido.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.

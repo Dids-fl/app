@@ -67,9 +67,11 @@ window.POTE_SIM = (() => {
           const { exs, ...s } = sessao(k, dia), teste = dia < isoMais(INICIO, 7), manual = !teste && h("man" + dia) < .02;
           const n = { data: dataCurta(dia), dia, ong: f.ong, teste, emPausa: false, ...s };
           if (exs) {
-            const L = series(exs, dia); n.vol = 0;
+            const L = series(exs, dia); n.vol = n.nser = 0;
             L.forEach(([id, ss]) => {
               const [kg, r] = ss[1][0] ? ss[1] : ss[0], vol = ss.reduce((a, q) => a + q[0] * q[1], 0);
+              n.nser += ss.length;
+              if (cargas[id] && kg > Math.max(...cargas[id].map(c => c[2]))) n.nrec = (n.nrec || 0) + 1;
               (cargas[id] ||= []).push([n.data, Math.round((Date.parse(dia) - Date.parse("2025-12-31")) / 86400000), kg, r, vol]);
               ultimasSeries[id] = ss; n.vol += vol;
             });

@@ -3890,3 +3890,12 @@ test("Amigos · numa turma grande, a cena mostra quem lidera, você e os vizinho
   assert.equal(a.rodar("turmaNaCena([...'ABCDEFGHIJKL'].map(n => ({ n, eu: n === 'F' }))).map(p => p.n).join('')"), "AEFG");
   assert.equal(a.rodar("turmaNaCena([...'ABCDEF'].map(n => ({ n, eu: n === 'A' }))).map(p => p.n).join('')"), "ABCD");
 });
+
+test("Amigos · os dados simulados gravam séries e recordes, para a pessoa não aparecer zerada na turma", () => {
+  const a = novo();
+  a.rodar(require("fs").readFileSync(require("path").join(__dirname, "dados-simulados.js"), "utf8"));
+  const gym = JSON.parse(a.rodar("JSON.stringify(window.POTE_SIM.estado('2026-12-30').novos.filter(n => n.vol > 0).map(n => [n.nser, n.nrec || 0]))"));
+  assert.ok(gym.length > 100 && gym.every(n => n[0] > 0));
+  const comRec = gym.filter(n => n[1] > 0).length;
+  assert.ok(comRec > 0 && comRec < gym.length / 2, comRec + " de " + gym.length);
+});
