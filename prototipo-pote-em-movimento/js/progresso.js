@@ -299,6 +299,11 @@ function gCardio() {
     <div class="card"><h2>Última sessão · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}`;
 }
+/* todas as sessões do movimento, cada uma com a variação que foi feita */
+function tabHistVars(vs, n = T.tabN || 20) {
+  const L = vs.flatMap(x => histDe(x).map(p => ({ x, p }))).sort((a, b) => b.p[1] - a.p[1]);
+  return `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${L.slice(0, n).map(({ x, p }) => `<tr><td>${dataAno(isoMais("2025-12-31", p[1]))}</td><td>${val(x, p[2], p[3])}<span class="s p2 vtab">${esc(varTx(x.id))}</span></td></tr>`).join("")}</tbody></table>${L.length > n ? `<button class="btn b2 mt" data-a="tabMais" data-e="${T.histE}">Mostrar mais</button>` : ""}`;
+}
 const tabHist = (x, L = histDe(x), n = T.tabN || 20) => `<table><thead><tr><th>Data</th><th>Melhor série</th></tr></thead><tbody>${L.slice(-n).reverse().map(p => `<tr><td>${dataAno(isoMais("2025-12-31", p[1]))}</td><td>${val(x, p[2], p[3])}</td></tr>`).join("")}</tbody></table>${L.length > n ? `<button class="btn b2 mt" data-a="tabMais" data-e="${T.histE}">Mostrar mais</button>` : ""}`;
 const ligaLista = () => { const base = Math.max(ptsSem(), 300);
   return PESSOAS.map(p => [p[0], Math.round(base * p[1] / 50) * 50, false]).concat([["Você", ptsSem(), true]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); };

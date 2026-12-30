@@ -136,7 +136,7 @@ document.addEventListener("input", e => {
     T.calEd.limite = REF_PAGINA;
     $("#refcatalogo").innerHTML = refCatalogoLista(T.calEd);
   }
-  if (f === "expick") { const l = $("#expl"); if (l) l.innerHTML = exPickLista(e.target.value); }
+  if (f === "expick") { const l = $("#expl"); if (T.exPick) T.exPick.q = e.target.value; if (l) l.innerHTML = exPickLista(e.target.value); }
   if (f === "anilha") { const r = $("#anires"); if (r) r.innerHTML = anilhasTx(num($("#anikg").value), +$("#anibar").value); }
   if (f === "rotc") { const p = $("#rerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
   if (f === "calc") { const p = $("#calerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
@@ -237,7 +237,7 @@ window.addEventListener("popstate", e => {
       gravar();
     } else if (S.tela === "pers" && !estado?.[HIST_EDITOR]) {
       protegerHistoricoFicha();
-      if (dlg.open) dlg.close(); else abrirSaidaFicha();
+      if (dlg.open) dlg.close(); else if (T.padd) AC[T.padd.v ? "vFecha" : "pAddFecha"](); else abrirSaidaFicha();
     } else if (T.encerrandoQ) {
       T.encerrandoQ = false;
       marcarAba();

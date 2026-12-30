@@ -349,16 +349,19 @@ function evolEx(x, periodo) {
   const tx = sel !== u ? `${sel.rot} · ${sel.r} ${sel.r === 1 ? "repetição" : "repetições"}` : `${dif ? `${dif > 0 ? "+" : "−"}${kgf(Math.abs(dif))} kg` : "Mesma carga"} em ${n} ${n === 1 ? um : uns}`;
   return `${evolNumero(`${kgf(sel.v)} kg`, tx)}${grafLinha(h, v => `${kgf(v)} kg`, `Carga por ${EVOL_PERIODOS[periodo].por}, em kg`)}`;
 }
+/* os exercícios com carga, um por movimento: o que está na tela ou o mais repetido */
+const mesmoMov = (a, b) => { const f = famDe(a.id)?.f; return a.id === b.id || !!f && famDe(b.id)?.f === f; };
+const exsPorMov = (exs, x) => { const l = x ? [x].concat(exs) : exs; return exs.filter((q, i) => { const r = l.find(z => mesmoMov(z, q)); return r.id === q.id && exs.findIndex(z => z.id === q.id) === i; }); };
 function evolCard() {
-  const { k, x, periodo } = evolEscolha(); if (!k) return "";
-  const { modo, sess } = evolSessK(k);
+  const { k, exs, x, periodo } = evolEscolha(); if (!k) return "";
+  const { modo, sess } = evolSessK(k), vs = x ? exs.filter(q => mesmoMov(q, x)) : [];
   return `<section class="card evol-perfil evo" aria-label="Sua evolução"><div class="cabx"><h2>Sua evolução</h2><button class="lk" data-a="evolTroca" aria-label="Trocar o que aparece no gráfico">Trocar</button></div>
-    <p class="p2">${x ? esc(x.nome) : modo && modo !== "antigo" ? EVOL_NOME_RITMO[modo] : ativNome(k)}</p>${x ? evolEx(x, periodo) : evolPainel(sess, k, periodo)}</section>`;
+    <p class="p2">${x ? esc(vs.length > 1 ? famDe(x.id).f.nome : x.nome) : modo && modo !== "antigo" ? EVOL_NOME_RITMO[modo] : ativNome(k)}</p>${vs.length > 1 ? varAbas("evolMedida", vs, x, "", "ex:") : ""}${x ? evolEx(x, periodo) : evolPainel(sess, k, periodo)}</section>`;
 }
 const TROCA_T = "O que você quer ver?";
 function trocaHtml() {
   const { k, exs, x, periodo } = evolEscolha(), ks = ativsUsadas(), { tipos, modo, sess } = evolSessK(k), ms = evolMedidas(k, sess);
-  const ops = ms.map(m => [m.k, evolNome(m)]).concat(exs.map(q => ["ex:" + esc(q.id), esc(q.nome)])), sel = x ? "ex:" + esc(x.id) : (ms.find(m => m.k === T.evolMedida) || ms[0])?.k;
+  const ops = ms.map(m => [m.k, evolNome(m)]).concat(exsPorMov(exs, x).map(q => ["ex:" + esc(q.id), esc(exs.filter(z => mesmoMov(z, q)).length > 1 ? famDe(q.id).f.nome : q.nome)])), sel = x ? "ex:" + esc(x.id) : (ms.find(m => m.k === T.evolMedida) || ms[0])?.k;
   return `${ks.length > 1 ? evolSeletor("cdK", "Atividade", ks.map(q => [q, ativNome(q), ativIco(q)]), k) : ""}
     ${tipos.length > 1 ? `<div class="abas" role="group" aria-label="Tipo de corrida ou caminhada">${tipos.map(t => `<button data-a="evolRitmo" data-v="${t}" aria-pressed="${t === modo}">${EVOL_NOME_RITMO[t]}</button>`).join("")}</div>` : ""}
     ${ops.length > 1 ? `<div class="trlista">${radios("evolMedida", ops, sel)}</div>` : ""}

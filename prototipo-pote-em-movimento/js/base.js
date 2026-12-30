@@ -233,8 +233,9 @@ const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] ||
   .concat(exProprios(k).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
 /* busca na lista: todas as palavras precisam aparecer, em qualquer ordem ("agachamento halter"); o texto pronto fica guardado no item */
 const BUSCA_FORA = new Set(["com", "de", "da", "do", "dos", "das", "no", "na", "nos", "nas", "em", "e", "a", "o", "ao"]);
+const palavrasBusca = q => norm(String(q || "").trim()).split(/\s+/).filter(p => p && !BUSCA_FORA.has(p)).map(p => p.length > 4 ? p.replace(/s$/, "") : p);
 const buscaEx = q => {
-  const t = norm(String(q || "").trim()), ps = t.split(/\s+/).filter(p => p && !BUSCA_FORA.has(p)).map(p => p.length > 4 ? p.replace(/s$/, "") : p);
+  const t = norm(String(q || "").trim()), ps = palavrasBusca(q);
   return x => { if (!t) return true; const b = x.busca ||= norm(`${x.nome} ${x.grupo} ${x.sin || ""}`); return ps.length ? ps.every(p => b.includes(p)) : b.includes(t); };
 };
 const copia = v => JSON.parse(JSON.stringify(v));

@@ -375,7 +375,7 @@ va|com Pernas no Alto|Deite no chão e segure as pernas esticadas fora dele.|hol
     const ex = {
       id, nome: o.nome, grupo: o.g, grupoNome: B.GRUPOS[o.g], secundarios: sec, equip: o.eq, equipNome: B.EQUIPS[o.eq], tipo: o.tipo, tipoNome: B.TIPOS[o.tipo],
       nivel: NIV[Math.min(2, o.niv)], registro: o.reg, colunas: B.REGS[o.reg].cols.map(c => c.l), secundariosNomes: sec.map(s => B.GRUPOS[s]),
-      passos: o.passos, outros: o.en.trim(), variacao: o.de
+      passos: o.passos, outros: o.en.trim(), variacao: o.de, ...(o.jeito ? { jeito: o.jeito } : {})
     };
     if (o.per) ex.perigo = o.per;
     B.lista.push(ex); B.porId[id] = ex;
@@ -498,7 +498,7 @@ Flexora com Descida Lenta|po|gl|C|1|r|Suba o quadril e deixe os calcanhares irem
       const c = MAO[k], p = POSTURA[pk]; if (!c || !p) { console.error("exercicios-variacoes.js: postura", mov, k, pk); return; }
       if (k === "trx" && !["pe", "up", "es"].includes(pk) || mov === "Rosca Direta" && pk === "ch" && ["b1", "bz"].includes(k)) return;
       const [nome, eq, pega, enP, mais, per, um] = c;
-      poe({ nome: `${mov} ${p[0]} ${nome}`, g, sec, eq, tipo: tipoDe(tp, eq, per), niv: +nv + +mais + +p[3], reg: REG[rg === "c" && ["el", "trx"].includes(eq) ? "r" : rg], de: mov,
+      poe({ nome: `${mov} ${p[0]} ${nome}`, jeito: p[0], g, sec, eq, tipo: tipoDe(tp, eq, per), niv: +nv + +mais + +p[3], reg: REG[rg === "c" && ["el", "trx"].includes(eq) ? "r" : rg], de: mov,
         en: `${p[2]} ${enP} ${en}`, per: MOTIVO[per || perMov], passos: [`${p[1]} ${pega}`, comLado(texto(faz, eq, um), um), texto(cuida, eq, um)] });
     })));
   }
@@ -547,7 +547,7 @@ Encolhimento|tr||M|0|c|Suba os ombros em direção às orelhas e desça devagar.
     linhas(txt).forEach(([mov, g, sec, tp, nv, rg, faz, cuida, en, cods, aps, perMov]) => aps.split(" ").forEach(ak => cods.split(" ").forEach(k => {
       const c = MAO[k], a = APOIO[ak]; if (!c || !a) { console.error("exercicios-variacoes.js: apoio", mov, k, ak); return; }
       const [nome, eq, pega, enP, mais, per, um] = c;
-      poe({ nome: `${mov} ${a[0]} ${nome}`, g, sec, eq, tipo: tipoDe(tp, eq, per), niv: +nv + +mais + +a[3], reg: REG[rg === "c" && ["el", "trx"].includes(eq) ? "r" : rg], de: mov,
+      poe({ nome: `${mov} ${a[0]} ${nome}`, jeito: a[0], g, sec, eq, tipo: tipoDe(tp, eq, per), niv: +nv + +mais + +a[3], reg: REG[rg === "c" && ["el", "trx"].includes(eq) ? "r" : rg], de: mov,
         en: `${enP} ${a[2]} ${en}`, per: MOTIVO[per || perMov], passos: [`${a[1]} ${pega}`, comLado(texto(faz, eq, um), um), texto(cuida, eq, um)] });
     })));
   }
@@ -586,7 +586,7 @@ Encolhimento|tr|co|Junte as escápulas para trás sem dobrar os braços e desça
 Rotação Cubana|om|tr|Puxe os cotovelos para o lado, gire as mãos para cima e volte.|Use carga bem leve.|prone cuban rotation|h2 bz
 `).forEach(([mov, g, sec, faz, cuida, en, cods]) => cods.split(" ").forEach(k => {
     const [nome, eq, pega, enP, mais, per, um] = MAO[k];
-    poe({ nome: `${mov} de Bruços no Banco Inclinado ${nome}`, g, sec, eq, tipo: "M", niv: +mais, reg: eq === "el" ? "reps" : "carga", de: mov, en: `${enP} incline bench prone ${en}`, per: MOTIVO[per], passos: ["Deite de peito no banco inclinado. " + pega, comLado(texto(faz, eq, um), um), texto(cuida, eq, um)] });
+    poe({ nome: `${mov} de Bruços no Banco Inclinado ${nome}`, jeito: "de Bruços no Banco Inclinado", g, sec, eq, tipo: "M", niv: +mais, reg: eq === "el" ? "reps" : "carga", de: mov, en: `${enP} incline bench prone ${en}`, per: MOTIVO[per], passos: ["Deite de peito no banco inclinado. " + pega, comLado(texto(faz, eq, um), um), texto(cuida, eq, um)] });
   }));
 
   /* peso corporal: movimento × montagem. Montagem: código | nome | equipamento | posição | em inglês | nível a mais | registro | perigo | outro jeito de fazer */

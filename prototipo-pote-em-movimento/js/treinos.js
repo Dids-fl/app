@@ -174,7 +174,7 @@ function medidaSerieValida(campo, valor) {
 }
 /* um cartão por exercício, como na rotina: menu, descanso, nota e a tabela de séries */
 function rotCard(pk, it, i, n) {
-  const x = itInfo(pk, it), reg = regDe(x), nm = esc(x.nome), cg = reg === "carga", tp = reg === "tempo", ds = reg === "dist", fx = it.faixa && !tp && !ds;
+  const x = itInfo(pk, it), reg = regDe(x), nm = esc(x.nome), mv = FICHAS[pk] ? movDe(pk, x) : { nome: x.nome }, cg = reg === "carga", tp = reg === "tempo", ds = reg === "dist", fx = it.faixa && !tp && !ds;
   const et = !FICHAS[pk], serN = et ? "repetição" : "série";
   const cls = `rg ${cg ? "carga" : "um"}${cg && fx ? " fx" : ""}${!cg && fx ? " fx1" : ""}`;
   const repsH = tp ? `<span>Tempo</span>` : ds ? `<span>Metros</span>` : et ? `<span>Reps</span>` : `<button data-a="pFaixa" data-i="${i}" aria-label="${fx ? "Trocar para repetições" : "Trocar para faixa de repetições"}, ${nm}">${fx ? "Faixa de reps" : "Reps"}${I.desce}</button>`;
@@ -183,7 +183,7 @@ function rotCard(pk, it, i, n) {
       ${cg ? inp(j, "kg", q.kg, "Carga em kg", "decimal", "kg") : ""}
       ${tp ? inp(j, "t", q.t, "Tempo", "numeric", "00:40") : ds ? inp(j, "m", q.m, "Distância em metros", "numeric", "m") : fx ? `<span class="fxc">${inp(j, "r", q.r, "Repetições mínimas", "numeric")}<i>a</i>${inp(j, "r2", q.r2, "Repetições máximas", "numeric")}</span>` : inp(j, "r", q.r, "Repetições", "numeric")}
       <button class="ib" data-a="pSerDel" data-x="${i}" data-i="${j}" aria-label="Tirar ${serN} ${j + 1}, ${nm}" ${it.ser.length < 2 ? "disabled" : ""}>${I.tirar}</button></div>`).join("");
-  return `<section class="rc" aria-label="${nm}"><div class="rh"><span class="rav">${pk === "academia" ? I.treino : pk === "corrida" || pk === "caminhada" ? TENIS : ic((MODS.find(m => m.k === pk) || {}).d || "")}</span><h2>${nm}</h2>
+  return `<section class="rc" aria-label="${nm}"><div class="rh"><span class="rav">${pk === "academia" ? I.treino : pk === "corrida" || pk === "caminhada" ? TENIS : ic((MODS.find(m => m.k === pk) || {}).d || "")}</span><div class="rnm"><h2>${esc(mv.nome)}</h2>${mv.f ? `<button class="vtroca" data-a="pVar" data-i="${i}" aria-label="Trocar a variação: ${esc(mv.varia)}"><span>${esc(mv.varia)}</span>${I.desce}</button>` : ""}</div>
       <button class="ib" data-a="pMenu" data-i="${i}" aria-expanded="${T.pm === i}" aria-label="Opções de ${nm}">${I.pontos}</button></div>${et ? "" : avisoPerigo(it.id)}
     ${T.pm === i ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}">
       <button data-a="pMover" data-i="${i}" data-v="-1" ${i ? "" : "disabled"}>${I.sobe}Subir na lista</button>
@@ -208,7 +208,7 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
   const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id))).filter(buscaEx(qOrig));
   /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
-  const c = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), v = c.slice(0, 20);
+  const achados = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, 20);
   const igual = q && cat.some(e => norm(e.nome) === q);
   const apenasIncluidos = q && !c.length && encontrados.length;
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
@@ -216,10 +216,19 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
     : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino.";
   const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>` : "";
   const criar = q && !igual ? `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar ${ex ? "exercício" : "etapa"} “${esc(qOrig)}”</button>` : "";
-  return `${filtro}${v.length ? `<div class="ex">${v.map(e => `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}${ex ? seloPerigo(e.id) : ""}${minha.has(e.id) ? ' <span class="s p2">· na minha academia</span>' : ""}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
+  return `${filtro}${v.length ? `<div class="ex">${v.map(e => ex ? movLinha(S.persK, e, "pAdd", { troca: T.padd?.troca != null, nota: minha.has(e.id) ? "na minha academia" : "" }) : `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
     ${c.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
     : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
+/* a variação de um movimento: chega pela lista ou pelo nome da variação no cartão */
+function pVariar() {
+  const tro = T.padd.troca, l = persLista(), atual = tro != null ? l[tro]?.id : "", v = varEscolha(S.persK, T.padd.v, atual); if (!v) { T.padd.v = null; return pEscolher(); }
+  const ja = v.s.id === atual ? "Já é a escolhida" : l.some((it, i) => i !== tro && exCanon(it.id) === v.s.id) ? "Já está no treino" : "";
+  return `<div class="qtopo"><button data-a="vFecha" aria-label="Voltar">${I.voltar}</button></div>
+    <h1 tabindex="-1">${esc(v.f.nome)}</h1><p class="p2">${v.grupo}</p>${v.html}
+    <div class="qrod sempre"><button class="btn" data-a="pAdd" data-v="${esc(v.s.id)}" ${ja ? "disabled" : ""}>${ja || (tro != null ? "Trocar" : `${I.mais}Adicionar`)}</button></div>`;
+}
 function pEscolher() {
+  if (T.padd.v) return pVariar();
   const tro = T.padd.troca;
   return `<div class="qtopo"><button data-a="pAddFecha" aria-label="Voltar para a edição">${I.voltar}</button></div>
     <h1 tabindex="-1">${tro != null ? "Trocar" : "Adicionar"} ${FICHAS[S.persK] ? "exercício" : "etapa"}</h1><p class="p2">${FICHAS[S.persK] ? "Exercícios" : "Etapas"} de ${persNome(S.persK).toLowerCase()}</p>

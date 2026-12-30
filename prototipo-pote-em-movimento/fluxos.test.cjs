@@ -3800,3 +3800,49 @@ test("Base · mobilidade e cardio entram em qualquer treino, com filtro, e o car
   assert.equal(R("val(daBase('" + id + "'), 0, 10)"), "10 min");
   assert.equal(R("minEx(exsDaLista('academia', [{ id: '" + id + "', desc: 0, ser: [{ t: '30:00' }] }]))"), 30);
 });
+
+/* ---------- movimentos e variações ---------- */
+const novoEditor = () => { const a = novo("S.mods = { academia: 1 }"); a.rodar("(trGarante(), AC.tNovoZero({ v: 'academia' }), AC.pAddAbre({}))"); return a; };
+const deNome = (a, n, eq) => a.rodar(`BASE.lista.find(e => e.nome === ${JSON.stringify(n)} && (!${JSON.stringify(eq || "")} || e.equip === ${JSON.stringify(eq || "")})).id`);
+test("Variações · a lista mostra cada movimento uma vez, o + adiciona o mais comum e a busca acha a variação", () => {
+  const a = novoEditor(), R = c => a.rodar(c);
+  R("T.pq = 'afundo reverso'"); let m = R("pLista()");
+  assert.equal(m.match(/<span>Afundo reverso<\/span>/g).length, 1); assert.match(m, /data-a="vAbre" data-m="[^"]+"[^>]*><span>Afundo reverso<\/span><span class="s p2">Glúteos · Halteres ao lado<\/span>/);
+  assert.match(m, new RegExp('class="mais" data-a="pAdd" data-v="' + deNome(a, "Afundo Reverso", "ha") + '"'));
+  R("T.pq = 'afundo reverso kettlebell peito'"); m = R("pLista()"); assert.match(m, new RegExp('data-a="pAdd" data-v="' + deNome(a, "Afundo Reverso com Kettlebell no Peito") + '"'));
+  assert.equal(R("movLinhas('funcional', exsDaAtiv('funcional').filter(buscaEx('afundo reverso rosca')), 'afundo reverso rosca')[0].f.nome"), "Afundo reverso e rosca", "duas partes juntas continuam um exercício próprio");
+  R("T.pq = 'barra fixa'"); assert.match(R("pLista()").match(/<span>([^<]+)<\/span>/)[1], /^Barra fixa/, "quem tem o nome buscado vem primeiro");
+  R("T.pq = 'peito'"); assert.match(R("pLista()").match(/<span>([^<]+)<\/span>/)[1], /^Supino/, "busca por músculo mantém os básicos na frente");
+});
+test("Variações · escolher equipamento, posição e jeito; adicionar, trocar no cartão e guardar o plano", () => {
+  const a = novoEditor(), R = c => a.rodar(c), id = deNome(a, "Afundo Reverso", "ha"), peito = deNome(a, "Afundo Reverso com Halter no Peito"), kb = deNome(a, "Afundo Reverso com Kettlebell no Peito");
+  a.clicar("vAbre", { m: id }); assert.match(texto(a), /<h1[^>]*>Afundo reverso<\/h1>[^]*Equipamento[^]*Posição do peso[^]*Jeito de fazer[^]*class="vr"[^]*class="qrod sempre"/);
+  assert.match(texto(a), new RegExp('data-k="pos" data-v="' + peito + '" aria-pressed="false">No peito')); assert.doesNotMatch(texto(a), />Do lado contrário|>No ombro contrário/);
+  a.clicar("vPoe", { k: "pos", v: peito }); assert.match(texto(a), /Afundo reverso com halter no peito<\/b><span class="p2">Mais abdômen, tronco mais reto/);
+  a.clicar("pAdd", { v: peito }); assert.equal(R("persLista().at(-1).id"), peito);
+  assert.match(texto(a), /<h2>Afundo reverso<\/h2><button class="vtroca" data-a="pVar"[^>]*><span>Halter no peito</);
+  R("(persLista().at(-1).desc = 45, persLista().at(-1).ser.push({ kg: '12', r: '8', r2: '' }))");
+  const i = R("persLista().length - 1"); a.clicar("pVar", { i: String(i) }); assert.match(texto(a), /disabled>Já é a escolhida/);
+  a.clicar("vPoe", { k: "eq", v: kb }); a.clicar("pAdd", { v: kb });
+  assert.equal(R(`(it => [it.id, it.desc, it.ser.length, it.ser.at(-1).r, it.ser.at(-1).kg].join())(persLista()[${i}])`), [kb, 45, 4, 8, ""].join());
+});
+test("Variações · no treino, trocar a variação avisa das séries feitas; a evolução separa as cargas", () => {
+  const a = novo(), R = c => a.rodar(c), x = deNome(a, "Afundo Reverso com Halter no Peito"), y = deNome(a, "Afundo Reverso", "ha");
+  R(`(S.treinos.find(t => t.id === 't-academia').l = [{ id: '${x}', n: 3 }], S.cargas = { '${x}': [['10/11', 314, 14, 10, 420], ['12/11', 316, 16, 10, 480]], '${y}': [['11/11', 315, 24, 10, 720]] })`); treino(a, "academia");
+  assert.match(texto(a), /<h2>Afundo reverso<\/h2><button class="vtroca" data-a="exVar" data-e="0"[^>]*><span>Halter no peito/);
+  a.clicar("hist", { e: "0" }); assert.match(modal(a), /Evolução: Afundo reverso[^]*data-a="histV"[^]*Halteres/); assert.match(modal(a), /Melhor série<\/small><b>16 kg/); assert.match(modal(a), /24 kg[^]*class="s p2 vtab"/, "a lista mostra as duas, com o nome");
+  a.clicar("histV", { e: "0", v: y }); assert.match(modal(a), /Melhor série<\/small><b>24 kg/); a.clicar("fechar");
+  R("(S.wk.ser[0][0].ok = true, S.wk.ser[0][0].kg = '16', S.wk.ser[0][0].reps = '10')"); a.clicar("exVar", { e: "0" }); assert.match(modal(a), /As séries feitas neste exercício saem do treino/);
+  a.clicar("vPoe", { k: "pos", v: y }); a.clicar("exPick", { v: y }); assert.equal(R("S.wk.lista[0].id"), y); assert.equal(R("S.wk.ser[0].some(s => s.ok)"), false); assert.equal(R(`S.cargas['${x}'].length`), 2);
+  a.clicar("exAdd"); R("T.exPick.q = 'supino'"); a.clicar("vAbre", { m: "supreto" }); assert.match(modal(a), /Supino reto[^]*Adicionar<\/button>/); a.clicar("vFecha"); assert.match(modal(a), /value="supino"/, "voltar mantém a busca");
+});
+test("Variações · toda a base entra em um movimento e toda variação é alcançável pelos botões", () => {
+  const a = novo(), r = JSON.parse(a.rodar(`(() => { const fora = [], dup = []; let n = 0; T.vTudo = { pos: 1, jei: 1 };
+    if (BASE.lista.some(e => !famDe(e.id) || !famDe(e.id).f.itens.includes(famDe(e.id).it))) fora.push("sem movimento");
+    for (const k of Object.keys(FICHAS)) for (const f of fams().M.values()) { const L = famOps(k, f); if (L.length < 2) continue; n += L.length; const visto = new Set([L[0].id]), fila = [L[0].id];
+      while (fila.length) { const g = {}; for (const m of varEscolha(k, fila.pop(), "").html.matchAll(/data-k="(\\w+)" data-v="([^"]+)" aria-pressed="\\w+">([^<]*)/g)) { (g[m[1]] ||= []).push(m[3]); if (!visto.has(m[2])) { visto.add(m[2]); fila.push(m[2]); } }
+        for (const c in g) if (new Set(g[c]).size < g[c].length) dup.push(f.nome + " " + c); }
+      if (visto.size < L.length) fora.push(k + " " + f.nome); }
+    T.vTudo = null; return JSON.stringify({ n, fora, dup }); })()`));
+  assert.ok(r.n > 7000); assert.deepEqual(r.fora, []); assert.deepEqual(r.dup, []);
+});

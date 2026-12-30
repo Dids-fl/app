@@ -254,7 +254,7 @@ const AC = {
   exAdd() { largar(); exPickAbre("add"); },
   exPick(d) {
     const p = T.exPick, k = fichaK(), x = exPor(k, d.v); if (!p || !S.wk || !x) return;
-    largar(); const it = itPadrao(x); it.nota = (S.notas || {})[exCanon(x.id)] || "";
+    largar(); const it = p.modo === "troca" ? itVaria(k, S.wk.lista[p.e], x) : itPadrao(x); it.nota = (S.notas || {})[exCanon(x.id)] || "";
     if (p.modo === "troca") { const bi = S.wk.lista[p.e].bi; S.wk.lista[p.e] = bi ? { ...it, bi } : it; S.wk.ser[p.e] = it.ser.map((_, i) => novaSer({ ...x, plano: it }, i)); }
     else { S.wk.lista.push(it); S.wk.ser.push(it.ser.map((_, i) => novaSer({ ...x, plano: it }, i))); }
     S.wk.mudou = true; T.exPick = null; fechaE(); desenhar(); toast(p.modo === "troca" ? `Trocado por ${x.nome}` : `${x.nome} entrou no treino`);
@@ -374,14 +374,15 @@ const AC = {
   desmarcar(d) { S.wk.ser[d.e][d.i].ok = false; dizer(`Série ${+d.i + 1} desmarcada`); desenhar(); const c = $(`[data-a=registrar][data-e="${d.e}"][data-i="${d.i}"]`); if (c) c.focus({ preventScroll: true }); },
   certo(d) { fechaE(); registrar(+d.e, +d.i, true); },
   rs(d) { S.rest = +d.v ? S.rest + d.v * 1000 : null; if (S.rest) S.restTot = Math.max(S.restTot || 0, S.rest - Date.now()); descanso(); if (!S.rest) { const b = $("[data-a=registrar]"); if (b) b.focus({ preventScroll: true }); } },
-  histM(d) { T.hm = d.v; AC.hist({ e: d.e }); const b = dlg.querySelector(`[data-a=histM][data-v="${d.v}"]`); if (b) b.focus(); },
+  histM(d) { T.hm = d.v; AC.hist({ e: d.e, fica: 1 }); const b = dlg.querySelector(`[data-a=histM][data-v="${d.v}"]`); if (b) b.focus(); },
   grafTudo(d) {
     T.grafTudo = !!d.v; S.ptG = null;
     if (!d.e) return desenhar();
-    AC.hist({ e: d.e }); const b = dlg.querySelector(`[data-a=grafTudo][data-v="${d.v}"]`); if (b) b.focus();
+    AC.hist({ e: d.e, fica: 1 }); const b = dlg.querySelector(`[data-a=grafTudo][data-v="${d.v}"]`); if (b) b.focus();
   },
-  tabMais(d) { const y = dlg.scrollTop, n = (T.tabN || 20) + 20; AC.hist({ e: d.e, n }); dlg.scrollTop = y; },
-  hist(d) { const x = XS()[d.e]; T.histE = +d.e; T.tabN = d.n || 20; abrir(`Evolução: ${x.nome}`, `${histDe(x).length ? histHtml(x) : `<p class="mt">${antDe(x) ? "Na sessão anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : "Sem registro anterior. Comece com uma carga que você controle bem."}</p>`}${FECHAR}`); },
+  tabMais(d) { const y = dlg.scrollTop, n = (T.tabN || 20) + 20; AC.hist({ e: d.e, n, fica: 1 }); dlg.scrollTop = y; },
+  histV(d) { T.histV = d.v; AC.hist({ e: d.e, fica: 1 }); $(`[data-a=histV][data-v="${d.v}"]`, dlg)?.focus({ preventScroll: true }); },
+  hist(d) { const x0 = XS()[d.e]; if (!d.fica) T.histV = null; const vs = varsComHist(x0, id => exPor(fichaK(), id)), x = vs.find(q => q.id === T.histV) || x0; T.histE = +d.e; T.tabN = d.n || 20; abrir(`Evolução: ${vs.length > 1 ? movDe(fichaK(), x).nome : x.nome}`, `${vs.length > 1 ? varAbas("histV", vs, x, ` data-e="${d.e}"`) : ""}${histDe(x).length ? histHtml(x, vs) : `<p class="mt">${antDe(x) ? "Na sessão anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : "Sem registro anterior. Comece com uma carga que você controle bem."}</p>`}${FECHAR}`); },
   demo(d) {
     const x = XS()[d.e], tem = CORPO[x.id]; A = { on: false, t0: 0, p: 0, raf: 0 };
     abrir(x.nome, `${tem ? `<svg class="palco" viewBox="0 0 320 204" role="img" aria-label="Desenho do movimento. A descrição está nos passos abaixo."></svg><div class="ctl"><button data-a="tocar" data-v="${x.id}">Reproduzir</button><button data-a="pos" data-v="${x.id}" data-k="0">Em cima</button><button data-a="pos" data-v="${x.id}" data-k="1">Embaixo</button></div>` : '<p class="s p2 mt">A animação deste exercício ainda não foi feita.</p>'}${avisoPerigo(x.id)}<ol class="pas">${x.passos.map(p => `<li>${p}</li>`).join("")}</ol>${FECHAR}`);
@@ -1123,6 +1124,27 @@ const AC = {
   pSerDel(d) { const it = persLista()[+d.x]; if (it.ser.length > 1) it.ser.splice(+d.i, 1); desenhar(); },
   pAddAbre(d) { T.pTipo = ""; if (S.tela !== "pers") return; T.padd = { troca: d.i !== undefined ? +d.i : null }; T.pq = ""; T.pm = null; desenhar(true); },
   pAddFecha() { T.padd = null; desenhar(true); },
+  pVar(d) { const it = S.tela === "pers" && persLista()[+d.i]; if (!it) return; T.padd = { troca: +d.i, v: it.id, so: true }; T.pm = T.vTudo = null; desenhar(true); },
+  exVar(d) { const x = S.wk && XS()[+d.e]; if (!x) return; T.vTudo = null; T.exPick = { modo: "troca", e: +d.e, v: x.id, so: true }; exVarAbre(); },
+  vAbre(d) {
+    T.vTudo = null;
+    if (dlg.open && T.exPick) { T.exPick.v = d.m; return exVarAbre(); }
+    if (S.tela !== "pers" || !T.padd) return;
+    T.padd.v = d.m; T.padd.y = $("#tela").scrollTop; desenhar(true);
+  },
+  vPoe(d) {
+    const naJanela = dlg.open && T.exPick, alvo = naJanela ? T.exPick : T.padd; if (!alvo) return;
+    alvo.v = d.v; const caixa = naJanela ? dlg : $("#tela"), y = caixa.scrollTop, x = $(".esc.rolo", caixa)?.scrollLeft || 0;
+    if (naJanela) exVarAbre(); else desenhar();
+    caixa.scrollTop = y; const r = $(".esc.rolo", caixa); if (r) r.scrollLeft = x;
+    $(`[data-a=vPoe][data-k="${d.k}"][aria-pressed=true]`, caixa)?.focus({ preventScroll: true });
+  },
+  vMais(d) { (T.vTudo ||= {})[d.k] = true; const p = dlg.open && T.exPick || T.padd; if (p) AC.vPoe({ v: p.v, k: d.k }); },
+  vFecha() {
+    if (dlg.open && T.exPick) { const p = T.exPick; if (p.so) return fechaE(); return exPickAbre(p.modo, p.e, p.q); }
+    if (!T.padd) return; if (T.padd.so) return AC.pAddFecha();
+    const y = T.padd.y || 0; T.padd.v = null; desenhar(true); $("#tela").scrollTop = y;
+  },
   ongInfo(d) { const o = ONGS[d.v]; if (!o) return; abrir(o.nome, `<p class="s p2 mt">${o.causa} · ONG de exemplo</p><p class="mt"><b>O que faz:</b> ${o.faz}</p>
     <p class="mt"><b>Como presta contas:</b> todo mês, a ONG publica quanto recebeu do Pote e no que usou, com fotos e notas. No app, o certificado mensal mostra o valor que os seus treinos separaram.</p>${FECHAR}`); },
   pTipo(d) { T.pTipo = T.pTipo === d.v ? "" : d.v; if (T.pTipo) T.pMinha = false; const l = $("#plist"); if (l) { l.innerHTML = pLista(); $(`[data-a=pTipo][data-v="${d.v}"]`, l)?.focus({ preventScroll: true }); } else desenhar(); },
@@ -1144,7 +1166,7 @@ const AC = {
     t.l.push(itNormK("academia", { id, n: 3 })); T.acEx = null; fechaE(); dizer(`${x.nome} entrou no fim de ${t.nome}`); desenhar();
   },
   pAdd(d) { if (S.tela !== "pers") return; const pk = S.persK, l = persLista(), et = !FICHAS[pk] && etCat(pk).find(e => e.nome === d.v), x = FICHAS[pk] ? exPor(pk, d.v) : et; if (!x) return;
-    const tro = T.padd && T.padd.troca, it = FICHAS[pk] ? itPadrao(x) : etNorm(et);
+    const tro = T.padd && T.padd.troca, it = FICHAS[pk] ? (tro != null ? itVaria(pk, l[tro], x) : itPadrao(x)) : etNorm(et);
     if (tro != null) l[tro] = it; else l.push(it);
     T.padd = null; T.perr = null; desenhar(true); dizer(tro != null ? `Trocado por ${x.nome}` : `${x.nome} adicionado ao fim`);
     const c = $$(".rc")[tro != null ? tro : l.length - 1]; if (c) c.scrollIntoView({ block: "center" }); },
