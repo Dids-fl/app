@@ -199,8 +199,8 @@ const FICHAS = {
 const TIPOS_DE = { academia: ["M", "C"], funcional: ["F"], pilates: ["P"], calistenia: ["C"] };
 /* mobilidade e cardio entram em qualquer treino, só quando a pessoa escolhe: o app não troca um exercício de força por eles */
 const TIPOS_EXTRA = { B: "Mobilidade", K: "Cardio" };
-/* o app só recomenda o que é da atividade (ou do mesmo tipo do exercício trocado) e não é perigoso */
-const podeRecomendar = (k, b, x) => !!b && !b.perigo && (TIPOS_DE[k].includes(b.tipo) || b.tipo === x?.tipo);
+/* o app só recomenda o que é da atividade (ou do mesmo tipo do exercício trocado), não é perigoso e não é variação (exercicios-variacoes.js) */
+const podeRecomendar = (k, b, x) => !!b && !b.perigo && !b.variacao && (TIPOS_DE[k].includes(b.tipo) || b.tipo === x?.tipo);
 /* triângulo vermelho dos exercícios perigosos: na lista vai só o sinal; no treino, com o motivo */
 const perigoDe = id => EX[FICHA_BASE[id] || id]?.perigo || "";
 const seloPerigo = id => perigoDe(id) ? `<span class="perigo" role="img" aria-label="Exercício perigoso">${I.perigo}</span>` : "";
@@ -223,14 +223,20 @@ const exProprios = k => ((S.exProp || {})[k] || []);
 const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); const reg = p?.reg === "carga" || p?.reg === "tempo" ? p.reg : "reps";
   return p && { id, nome: p.nome, desc: reg === "carga" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: reg === "carga" ? 2.5 : 1, ant: null, hist: [], grupo: "Criado por você",
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
-/* a base não muda com o app aberto: a lista de cada atividade é montada uma vez. Primeiro os da atividade, depois mobilidade e cardio; os perigosos ficam no fim */
+/* a base não muda com o app aberto: a lista de cada atividade é montada uma vez. Primeiro os da atividade, depois mobilidade, cardio e as variações; os perigosos ficam no fim */
 const LISTA_BASE = {};
-const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo, e => e.tipo === "B" && !e.perigo, e => e.tipo === "K", e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || e.tipo === "B")]
+const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && !e.variacao, e => e.tipo === "B" && !e.perigo, e => e.tipo === "K", e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && e.variacao, e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || e.tipo === "B")]
   .flatMap(f => BASE.lista.filter(e => f(e) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)))
   .map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, tipo: e.tipo, sin: `${e.outros || ""}${TIPOS_EXTRA[e.tipo] ? ` ${e.tipoNome}` : ""}` }));
 const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })
   .concat(daListaBase(k))
   .concat(exProprios(k).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
+/* busca na lista: todas as palavras precisam aparecer, em qualquer ordem ("agachamento halter"); o texto pronto fica guardado no item */
+const BUSCA_FORA = new Set(["com", "de", "da", "do", "dos", "das", "no", "na", "nos", "nas", "em", "e", "a", "o", "ao"]);
+const buscaEx = q => {
+  const t = norm(String(q || "").trim()), ps = t.split(/\s+/).filter(p => p && !BUSCA_FORA.has(p)).map(p => p.length > 4 ? p.replace(/s$/, "") : p);
+  return x => { if (!t) return true; const b = x.busca ||= norm(`${x.nome} ${x.grupo} ${x.sin || ""}`); return ps.length ? ps.every(p => b.includes(p)) : b.includes(t); };
+};
 const copia = v => JSON.parse(JSON.stringify(v));
 const segDe = t => { const m = String(t).match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : parseInt(t, 10) || 0; };
 /* rotina de um exercício: descanso, nota, reps ou faixa de repetições e as séries planejadas */

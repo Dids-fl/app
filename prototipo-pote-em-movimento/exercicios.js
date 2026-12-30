@@ -23,7 +23,7 @@
     aq: "Anel/magic circle", rl: "Rolo/foam roller", at: "Pedra/atlas stone", lg: "Tora/log", yk: "Yoke", st: "Step",
     mo: "Mochila", ca: "Cadeira", dz: "Deslizante/toalha", bt: "Bastão",
     cl: "Clava", mc: "Macebell", bu: "Saco búlgaro", br: "Barrel", pp: "Ped-o-pull", bf: "Barra flexível",
-    rg: "Régua de escalada", pq: "Prancha de equilíbrio", cf: "Corretor de pés"
+    rg: "Régua de escalada", pq: "Prancha de equilíbrio", cf: "Corretor de pés", vt: "Colete de peso"
   };
   const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional/cross", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
   const NIVEIS = { i: "Iniciante", m: "Intermediário", a: "Avançado" };

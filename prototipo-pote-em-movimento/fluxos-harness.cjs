@@ -8,7 +8,7 @@ const arquivo = nome => fs.readFileSync(path.join(__dirname, nome), "utf8");
 const html = arquivo("index.html").replaceAll("\r\n", "\n");
 /* os mesmos arquivos da página, na mesma ordem e separados, como no navegador */
 const nomes = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), partes = nomes.filter(n => n.startsWith("js/") && n !== "js/carga.js");
-const dependencias = ["exercicios.js", "exercicios-textos.js", "equipamentos.js", "minha-academia.js"].map(nome => new vm.Script(arquivo(nome), { filename: nome }));
+const dependencias = ["exercicios.js", "exercicios-textos.js", "equipamentos.js", "exercicios-variacoes.js", "minha-academia.js"].map(nome => new vm.Script(arquivo(nome), { filename: nome }));
 const carregadores = [arquivo("js/carga.js").match(/\nif \(.*document\.write\(.*/)[0]];
 const fonte = partes.map(arquivo).join("\n"), css = arquivo("estilo.css");
 const app = partes.map(nome => {

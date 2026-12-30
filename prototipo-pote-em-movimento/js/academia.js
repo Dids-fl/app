@@ -95,7 +95,7 @@ function exMesmoMusculo(c) {
 const exPickBt = (x, tx) => `<button class="pk" data-a="exPick" data-v="${esc(x.id)}"><span>${esc(x.nome)}${seloPerigo(x.id)}</span><span class="s p2">${esc(tx || x.grupo)}</span></button>`;
 function exPickLista(q) {
   const k = fichaK(), usados = new Set(S.wk.lista.map(it => it.id)), t = norm(String(q || "").trim());
-  const c = exsDaAtiv(k).filter(x => !usados.has(x.id) && (!t || norm(x.nome + " " + x.grupo + " " + (x.sin || "")).includes(t)));
+  const c = exsDaAtiv(k).filter(x => !usados.has(x.id)).filter(buscaEx(q));
   const mesmo = t ? [] : exMesmoMusculo(c), ja = new Set(mesmo.map(m => m.o.id)), resto = c.filter(x => !ja.has(x.id)), v = resto.slice(0, 25);
   const nomeQ = String(q || "").trim(), igual = nomeQ && exsDaAtiv(k).some(x => norm(x.nome) === t);
   const criar = nomeQ && !igual ? `<div class="excriar mt2"><p class="s p2">Criar “${esc(nomeQ.slice(0, 40))}”, anotado por:</p><div class="esc">${[["carga", "Carga e reps"], ["reps", "Só reps"], ["tempo", "Tempo"]].map(([r, l]) => `<button data-a="exCriar" data-v="${r}">${l}</button>`).join("")}</div></div>` : "";

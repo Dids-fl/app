@@ -3737,7 +3737,7 @@ test("O catálogo de exercícios (docs) está em dia com a base", () => {
 
 test("Base · exercício perigoso leva o triângulo e o motivo, e o app nunca recomenda", () => {
   const a = novo(), R = (c, ...x) => a.rodar(c, ...x);
-  assert.ok(R("BASE.lista.filter(e => e.perigo).length") >= 80); assert.ok(R("BASE.lista.length") >= 2400);
+  assert.ok(R("BASE.lista.filter(e => e.perigo).length") >= 80); assert.ok(R("BASE.lista.length") >= 6300);
   assert.ok(R("BASE.lista.some(e => e.nome === 'Supino Guilhotina' && e.perigo) && BASE.lista.some(e => e.nome === 'Desenvolvimento Bradford' && e.perigo)"), "os dois voltaram para a base, com aviso");
   assert.equal(R("BASE.lista.filter(e => e.perigo && !/^[A-ZÁÉÍÓÚ].{8,70}\\.$/.test(e.perigo)).length"), 0, "motivo curto, em uma frase");
   /* treinos prontos, treino base e o feito com as máquinas (todas cadastradas) */
@@ -3754,6 +3754,24 @@ test("Base · exercício perigoso leva o triângulo e o motivo, e o app nunca re
   assert.match(R("pLista()"), /class="perigo" role="img" aria-label="Exercício perigoso"/);
   R("T.pq = ''"); assert.doesNotMatch(R("pLista()"), /class="perigo"/);
   assert.match(R("avisoPerigo('snatch-arranco-barra')"), /Exercício perigoso\.<\/b> Barra pesada/); assert.equal(R("avisoPerigo('supreto') + seloPerigo('supreto')"), "");
+});
+test("Base · variações têm nome do movimento, vêm depois dos básicos e o app não recomenda", () => {
+  const a = novo(), R = c => a.rodar(c);
+  assert.ok(R("BASE.lista.filter(e => e.variacao).length") >= 3800); assert.equal(R("new Set(BASE.lista.map(e => e.id)).size === BASE.lista.length"), true);
+  assert.equal(R("BASE.lista.filter(e => e.variacao && (!e.variacao.trim() || e.passos.length !== 3 || !e.outros || /[—–]/.test(e.nome))).map(e => e.nome).join()"), "");
+  assert.equal(R("BASE.lista.filter(e => e.variacao && Object.keys(FICHAS).some(k => podeRecomendar(k, e))).length"), 0);
+  assert.equal(R("(l => { const i = l.findIndex(e => e.variacao); return i > 0 && l.slice(i).every(e => e.variacao || e.perigo); })(daListaBase('academia').map(e => exBase(e.id)))"), true, "básicos primeiro");
+  assert.equal(R("exsDaAtiv('academia').filter(e => exBase(e.id)?.variacao).length > 1500"), true, "estão na lista da atividade");
+  assert.equal(R("qualTop('empurrar peso deitado no banco', 'ex').some(x => x.x.variacao)"), false);
+  /* dor: a variação carrega o aviso do movimento */
+  R("S.saude = { ...(S.saude || {}), lim: ['ombro', 'joelho', 'lombar'] }");
+  const r = nome => R("riscosDe('academia', { id: BASE.lista.find(e => e.nome === " + JSON.stringify(nome) + ").id }).join()");
+  assert.ok(r("Remada Curvada Supinada com Halteres").includes("lombar")); assert.ok(r("Afundo Reverso no Deslizante com Halteres ao Lado").includes("joelho")); assert.ok(r("Push Press com Dois Kettlebells Invertidos").includes("ombro"));
+});
+test("Base · a busca aceita palavras soltas, no plural e em inglês", () => {
+  const a = novo(), acha = q => a.rodar("(S.persK = 'academia', trGarante(), exsDaAtiv('academia').filter(buscaEx(" + JSON.stringify(q) + ")).map(e => e.nome).join('|'))");
+  assert.match(acha("halteres agachamento"), /halteres/i); assert.ok(acha("agachamento halter").split("|").length > 30);
+  assert.match(acha("dumbbell squat"), /Agachamento/); assert.equal(acha("xyzabc"), "");
 });
 test("Base · mobilidade e cardio entram em qualquer treino, com filtro, e o cardio é em minutos", () => {
   const a = novo(), R = c => a.rodar(c);

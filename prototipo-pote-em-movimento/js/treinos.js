@@ -83,14 +83,15 @@ function qPontua(item, M) {
 }
 /* adaptações de casa (mochila, cadeira, toalha, bastão): só passam à frente quando a pessoa fala do objeto */
 const EQ_CASA = new Set(["mo", "ca", "dz", "bt"]);
-/* quem fala a palavra que começa o nome ("agachamento", "remada") quer esse exercício, por isso ela pesa mais.
+/* as variações (exercicios-variacoes.js) vêm depois do exercício básico, a não ser que a descrição combine bem mais com elas.
+   quem fala a palavra que começa o nome ("agachamento", "remada") quer esse exercício, por isso ela pesa mais.
    os 5 mais prováveis; nos exercícios, o mesmo nome com equipamentos diferentes vira um item só */
 function qualTop(txt, modo) {
   const M = qMarcas(txt); if (!M.ws.length) return [];
   const minha = new Set(ACAD.list.flatMap(x => x.exercicios || [])), L = qIndice()[modo === "eq" ? "eq" : "ex"];
   /* mobilidade e cardio só disputam com os de força quando a descrição pede ("alongar", "cardio") */
   const querExtra = M.ws.some(w => /\bt:[BK]\b/.test(QSIN[w] || ""));
-  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) + (s.p && it.tipo === "ex" && BASE_FICHA[it.x.id] ? .6 : 0) + (s.p && it.tipo === "ex" && M.ws.includes(it.pal[0]) ? 1.2 : 0) - (it.tipo === "ex" && (TIPOS_EXTRA[it.x.tipo] && !querExtra || EQ_CASA.has(it.x.equip)) ? 3 : 0) }; })
+  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) + (s.p && it.tipo === "ex" && BASE_FICHA[it.x.id] ? .6 : 0) + (s.p && it.tipo === "ex" && M.ws.includes(it.pal[0]) ? 1.2 : 0) - (it.tipo === "ex" && (TIPOS_EXTRA[it.x.tipo] && !querExtra || EQ_CASA.has(it.x.equip)) ? 3 : 0) - (it.tipo === "ex" && it.x.variacao ? 5 : 0) }; })
     .filter(it => it.p >= 3).sort((a, b) => b.p - a.p || a.nome.length - b.nome.length);
   if (modo === "eq") return r.slice(0, 5);
   const vistos = new Map();
@@ -202,7 +203,7 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const minha = S.persK === "academia" ? exsMinhaAcad() : new Set(), soMinha = !!T.pMinha && minha.size > 0;
   const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
   const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
-  const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id)) && (!q || norm(e.nome + " " + e.grupo + " " + (e.sin || "")).includes(q)));
+  const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id))).filter(buscaEx(qOrig));
   /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
   const c = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), v = c.slice(0, 20);
   const igual = q && cat.some(e => norm(e.nome) === q);
@@ -537,7 +538,7 @@ function recNaAcademia(pk, l) {
 function recDasMaquinas() {
   const minha = exsMinhaAcad(), l = [];
   for (const g of ["qu", "pe", "co", "po", "om", "gl", "bi", "tc", "pa", "cr"]) {
-    const c = BASE.lista.filter(b => b.grupo === g && b.tipo === "M" && !b.perigo && PEDE_MAQUINA.has(b.equip) && minha.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)));
+    const c = BASE.lista.filter(b => b.grupo === g && b.tipo === "M" && !b.perigo && !b.variacao && PEDE_MAQUINA.has(b.equip) && minha.has(exCanon(b.id)) && !REC_FORA.test(norm(b.nome)));
     const b = c.find(q => q.equip === "mq" && q.nivel === "Iniciante") || c.find(q => q.nivel === "Iniciante") || c[0];
     if (b && l.length < 6) l.push({ id: exCanon(b.id), n: 3 });
   }
