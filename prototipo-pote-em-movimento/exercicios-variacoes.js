@@ -1126,4 +1126,6 @@ Puxar Sentado com Corda|co|bi,po|F|1|d|Amarre a corda, sente para trás e puxe c
 Arrastar de Costas|qu|gl,co|F|1|d|Prenda uma alça, incline o corpo para trás e ande de costas.|Confira se o caminho está livre.|backward drag|po
 Arrastar para a Frente|gl|qu,po|F|1|d|Prenda o pneu em um cinto e ande para a frente com passos curtos.|O corpo inclina inteiro.|forward drag|po
 `, PNEU);
+  /* exercicios-modalidades.js usa as mesmas ferramentas */
+  B.ferramentas = { linhas, poe, montagem, REG };
 })();

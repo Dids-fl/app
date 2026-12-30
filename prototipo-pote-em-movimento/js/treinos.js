@@ -19,6 +19,7 @@ const QSIN = {
   maquina: "e:mq", aparelho: "e:mq", cabo: "e:cb", polia: "e:cb", cross: "e:cb", crossover: "e:cb", smith: "e:sm", banco: "e:bc n:supino n:senta n:incli",
   elastico: "e:el", faixa: "e:el", miniband: "e:el", trx: "e:trx", fita: "e:trx", bola: "e:bs e:md e:sl", bosu: "e:bo", caixa: "e:cx", esteira: "e:es n:corri",
   bicicleta: "e:bk", bike: "e:bk", eliptico: "e:ep", remo: "e:rm n:remad", escada: "e:ec", corda: "e:cb e:cp e:cn", landmine: "e:lm", fixa: "e:fx", paralela: "e:fx n:paral",
+  caneleira: "e:tz", tornozeleira: "e:tz", bloco: "e:by", reformer: "e:rf t:P", cadillac: "e:cd t:P",
   chao: "e:pc n:chao", solo: "e:pc", colchonete: "e:pc", tapete: "e:pc", corpo: "e:pc",
   deitado: "n:supino n:deita n:cruci n:pullo n:testa n:mesa", deitada: "n:supino n:deita n:cruci n:pullo n:testa n:mesa", deita: "n:supino n:deita n:cruci",
   empurrar: "n:supino n:desen n:press n:flexa", empurra: "n:supino n:desen n:press n:flexa", empurrando: "n:supino n:desen n:press n:flexa",
@@ -82,7 +83,7 @@ function qPontua(item, M) {
   return { p, por: [...new Set(por.map(x => String(x).toLowerCase()))] };
 }
 /* adaptações de casa (mochila, cadeira, toalha, bastão): só passam à frente quando a pessoa fala do objeto */
-const EQ_CASA = new Set(["mo", "ca", "dz", "bt"]);
+const EQ_CASA = new Set(["mo", "ca", "dz", "bt", "tz", "bp", "by", "fi"]);
 /* as variações (exercicios-variacoes.js) vêm depois do exercício básico, a não ser que a descrição combine bem mais com elas.
    quem fala a palavra que começa o nome ("agachamento", "remada") quer esse exercício, por isso ela pesa mais.
    os 5 mais prováveis; nos exercícios, o mesmo nome com equipamentos diferentes vira um item só */
@@ -91,7 +92,9 @@ function qualTop(txt, modo) {
   const minha = new Set(ACAD.list.flatMap(x => x.exercicios || [])), L = qIndice()[modo === "eq" ? "eq" : "ex"];
   /* mobilidade e cardio só disputam com os de força quando a descrição pede ("alongar", "cardio") */
   const querExtra = M.ws.some(w => /\bt:[BK]\b/.test(QSIN[w] || ""));
-  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) + (s.p && it.tipo === "ex" && BASE_FICHA[it.x.id] ? .6 : 0) + (s.p && it.tipo === "ex" && M.ws.includes(it.pal[0]) ? 1.2 : 0) - (it.tipo === "ex" && (TIPOS_EXTRA[it.x.tipo] && !querExtra || EQ_CASA.has(it.x.equip)) ? 3 : 0) - (it.tipo === "ex" && it.x.variacao ? 5 : 0) }; })
+  /* caneleira, bloco e outros itens de casa só ficam atrás quando a pessoa não falou deles */
+  const pediu = eq => M.ws.some(w => (QSIN[w] || "").split(" ").includes("e:" + eq));
+  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) + (s.p && it.tipo === "ex" && BASE_FICHA[it.x.id] ? .6 : 0) + (s.p && it.tipo === "ex" && M.ws.includes(it.pal[0]) ? 1.2 : 0) - (it.tipo === "ex" && (TIPOS_EXTRA[it.x.tipo] && !querExtra || EQ_CASA.has(it.x.equip) && !pediu(it.x.equip)) ? 3 : 0) - (it.tipo === "ex" && it.x.variacao ? 5 : 0) }; })
     .filter(it => it.p >= 3).sort((a, b) => b.p - a.p || a.nome.length - b.nome.length);
   if (modo === "eq") return r.slice(0, 5);
   const vistos = new Map();

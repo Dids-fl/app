@@ -3594,7 +3594,7 @@ const treina = (a, kg = "60", r = ["10", "10", "10"], plano = "") => a.rodar(`S.
   S.ultimasSeries = { supreto: ${JSON.stringify(r)}.map(q => [${kg}, +q]) }; S.plano = 'pro'; S.sub.treino = 'academia'; AC.iniciar(S.treinos.find(t => t.id === 't-academia')); desenhar()`);
 test("Treino · trocar mostra primeiro o mesmo músculo, com a máquina da pessoa em cima", () => {
   const a = novo(); treina(a);
-  const minha = a.rodar("BASE.lista.filter(b => b.grupo === 'pe' && b.equip === 'mq' && b.tipo === 'M' && !REC_FORA.test(norm(b.nome))).at(-1).id");
+  const minha = a.rodar("BASE.lista.filter(b => b.grupo === 'pe' && b.equip === 'mq' && b.tipo === 'M' && !b.variacao && !REC_FORA.test(norm(b.nome))).at(-1).id");
   a.rodar(`ACAD.list = [{ id: 1, nome: "Máquina", exercicios: [${JSON.stringify(minha)}] }]`);
   a.clicar("exTroca", { e: "0" });
   const m = modal(a), ids = [...m.split("Outros exercícios")[0].matchAll(/data-a="exPick" data-v="([^"]+)"/g)].map(x => x[1]);
@@ -3757,7 +3757,7 @@ test("Base · exercício perigoso leva o triângulo e o motivo, e o app nunca re
 });
 test("Base · variações têm nome do movimento, vêm depois dos básicos e o app não recomenda", () => {
   const a = novo(), R = c => a.rodar(c);
-  assert.ok(R("BASE.lista.filter(e => e.variacao).length") >= 3800); assert.equal(R("new Set(BASE.lista.map(e => e.id)).size === BASE.lista.length"), true);
+  assert.ok(R("BASE.lista.filter(e => e.variacao).length") >= 4600); assert.equal(R("new Set(BASE.lista.map(e => e.id)).size === BASE.lista.length"), true);
   assert.equal(R("BASE.lista.filter(e => e.variacao && (!e.variacao.trim() || e.passos.length !== 3 || !e.outros || /[—–]/.test(e.nome))).map(e => e.nome).join()"), "");
   assert.equal(R("BASE.lista.filter(e => e.variacao && Object.keys(FICHAS).some(k => podeRecomendar(k, e))).length"), 0);
   assert.equal(R("(l => { const i = l.findIndex(e => e.variacao); return i > 0 && l.slice(i).every(e => e.variacao || e.perigo); })(daListaBase('academia').map(e => exBase(e.id)))"), true, "básicos primeiro");
@@ -3767,6 +3767,17 @@ test("Base · variações têm nome do movimento, vêm depois dos básicos e o a
   R("S.saude = { ...(S.saude || {}), lim: ['ombro', 'joelho', 'lombar'] }");
   const r = nome => R("riscosDe('academia', { id: BASE.lista.find(e => e.nome === " + JSON.stringify(nome) + ").id }).join()");
   assert.ok(r("Remada Curvada Supinada com Halteres").includes("lombar")); assert.ok(r("Afundo Reverso no Deslizante com Halteres ao Lado").includes("joelho")); assert.ok(r("Push Press com Dois Kettlebells Invertidos").includes("ombro"));
+});
+test("Base · pilates, mobilidade e cardio têm variações, sem repetir nome, e elas ficam depois dos básicos", () => {
+  const a = novo(), R = c => a.rodar(c);
+  for (const [t, min, minV] of [["P", 740, 300], ["B", 550, 150], ["K", 440, 140]]) {
+    assert.ok(R("BASE.lista.filter(e => e.tipo === '" + t + "').length") >= min, t); assert.ok(R("BASE.lista.filter(e => e.tipo === '" + t + "' && e.variacao).length") >= minV, t);
+    assert.equal(R("(l => { const i = l.findIndex(e => e.variacao); return i > 0 && l.slice(i).every(e => e.variacao || e.perigo); })(exsDaAtiv('pilates').filter(e => e.tipo === '" + t + "').map(e => exBase(e.id)))"), true, t);
+  }
+  assert.equal(R("BASE.lista.filter(e => e.perigo && Object.keys(FICHAS).some(k => podeRecomendar(k, e, e))).length"), 0);
+  assert.equal(R("BASE.lista.filter(e => e.variacao && Object.keys(FICHAS).some(k => podeRecomendar(k, e, e))).length"), 0);
+  assert.equal(R("exsDaAtiv('academia').find(e => /água aberta/i.test(e.nome)) && podeRecomendar('academia', BASE.lista.find(e => /Água Aberta/.test(e.nome)))"), false);
+  assert.match(R("qualTop('coice com caneleira', 'ex')[0].nome"), /Caneleira/); assert.equal(R("qualTop('sentado esticando as pernas', 'ex')[0].nome"), "Cadeira Extensora");
 });
 test("Base · a busca aceita palavras soltas, no plural e em inglês", () => {
   const a = novo(), acha = q => a.rodar("(S.persK = 'academia', trGarante(), exsDaAtiv('academia').filter(buscaEx(" + JSON.stringify(q) + ")).map(e => e.nome).join('|'))");

@@ -1,9 +1,9 @@
 // Gera docs/catalogo-de-exercicios.csv a partir da base (abre no Excel e no Google Planilhas).
-// Rode depois de mudar exercicios.js, exercicios-textos.js ou exercicios-variacoes.js: node catalogo.mjs   (com --confere, só avisa se falta rodar)
+// Rode depois de mudar exercicios.js, exercicios-textos.js, exercicios-variacoes.js ou exercicios-modalidades.js: node catalogo.mjs   (com --confere, só avisa se falta rodar)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 globalThis.window = {};
 const le = f => readFileSync(new URL(f, import.meta.url), "utf8");
-for (const f of ["exercicios.js", "exercicios-textos.js", "exercicios-variacoes.js"]) (0, eval)(le(f));
+for (const f of ["exercicios.js", "exercicios-textos.js", "exercicios-variacoes.js", "exercicios-modalidades.js"]) (0, eval)(le(f));
 // animações que o app já tem (CORPO, em js/exercicio.js): leg press 45° e puxada
 const ANIM = new Set(["legpress", "puxada"]), temAnim = id => ANIM.has(id);
 const cel = v => /[;"\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
