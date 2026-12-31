@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
+import { DESCANSO } from "../components/lembretes";
 import { ABAS, BarraCtx, DEMO_INICIAL } from "../components/pote";
 
 export default function Layout() {
@@ -18,9 +19,9 @@ export default function Layout() {
   /* no Android, o nome da aba cresce com a letra do celular e era cortado ("Calor…"): cresce só até o nome mais comprido caber na coluna */
   const { width, fontScale } = useWindowDimensions();
   const letra = { fontSize: Math.min(12 * fontScale, (width / ABAS.length - 8) / 5) / fontScale };
-  // Tocar no lembrete abre o Início, onde está o treino do dia.
+  // Tocar no lembrete abre o Início, onde está o treino do dia. O aviso de descanso volta para o treino.
   useEffect(() => {
-    const toque = Notifications.addNotificationResponseReceivedListener(() => router.navigate("/"));
+    const toque = Notifications.addNotificationResponseReceivedListener((r) => router.navigate(r.notification.request.identifier === DESCANSO ? "/treino" : "/"));
     return () => toque.remove();
   }, []);
   // Mesmas cores da aba selecionada no protótipo (--foco/--acao e --suave).
