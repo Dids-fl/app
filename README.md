@@ -54,7 +54,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 - **Minha Academia:** a pessoa fotografa os aparelhos da academia e o app reconhece cada um no próprio aparelho, sem enviar fotos para a internet.
 - **Amigos:** a turma e 10 disputas da semana num carrossel (Treinos, Dias ativos, Tempo, Volume, Séries, Recordes, Evolução, A pé, Pedal e Maior percurso), cada uma com uma cena desenhada a partir dos números, a classificação e a regra. A aba Treinos mostra o que cada pessoa fez, com o coração para comemorar. Pedro, Júlia e Rafa só existem na conta de exemplo. Sem o servidor de contas, a turma de verdade tem só você.
 - **Progresso, dentro do Perfil:** a semana, um gráfico da evolução (o botão Trocar muda atividade, medida e período) e as páginas Recordes, Histórico e Alimentação.
-- **Impacto:** quanto foi separado para a ONG.
+- **Seu pote, dentro do Perfil:** quanto foi separado para a ONG.
 - **Perfil:** a pessoa e três números no topo, meta da semana (com Minha semana e notificações), pote, ONG, plano, personal, meta de calorias e convite. A engrenagem abre Configurações: nome, conta, dados de saúde, aparência, pausa, cópia dos dados, privacidade e exclusão da conta.
 - **Montar o plano (primeira abertura):** uma pergunta por tela: objetivo, idade (só para maiores de 18), nome, ponto de partida, o que treinar, vezes por semana, limitações (opcional, com consentimento), ONG e dias. Depois mostra o plano, a assinatura e, por último, a conta, que pode ficar para depois.
 
@@ -78,7 +78,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 | `js/rapido.js` | Treino rápido: as três perguntas, as listas de exercícios por lugar e a conta do tempo. |
 | `js/celular.js` | Dados do app Saúde e do Health Connect: a tela, o aviso no Início e a entrada do treino do relógio. |
 | `js/amigos.js`, `js/amigos-cenas.js` | A aba Amigos (turma, disputas e treinos dos amigos) e as 10 cenas desenhadas em SVG a partir dos números da semana. |
-| `js/progresso.js`, `js/perfil.js`, `js/calorias.js`, `js/cadastro.js` | Progresso, Perfil com Impacto e gráficos de evolução, Calorias, e o cadastro com os planos. |
+| `js/progresso.js`, `js/perfil.js`, `js/calorias.js`, `js/cadastro.js` | Progresso, Perfil com Seu pote e gráficos de evolução, Calorias, e o cadastro com os planos. |
 | `js/desenhar.js`, `js/acoes.js`, `js/inicio.js` | Monta a tela, responde aos toques (`AC`) e liga tudo. |
 | `js/carga.js` | Carrega primeiro: tenta de novo se a conexão falhar e busca as fontes. |
 | `versao.mjs` | Marca a versão de cada arquivo. Rode depois de mudar `.js` ou `.css`. |
