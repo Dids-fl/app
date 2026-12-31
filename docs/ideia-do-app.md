@@ -556,6 +556,10 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Tempo:** a conta é nossa: 30 s por série mais o descanso (60 s até 30 min, 75 s em 45 min, 90 s em 60 min). O menor treino é de 20 min porque o app só conta sessões a partir de 15 min.
   - **Doação e planos:** conta para a meta e para o pote como qualquer treino. Começar não ocupa vaga de treino salvo; salvar segue o limite do Básico. Quem está sem plano vê o convite para reativar.
   - **Ainda não tem:** elástico, kettlebell e barra em casa, e a linha só aparece para quem tem academia entre as atividades.
+- **30/12/2026 · App Saúde e Health Connect:** o Pote lê do celular treinos, distância, passos, calorias gastas e peso. No iPhone vem do app Saúde; no Android, do Health Connect. Relógios e outros apps gravam nesses dois, então não há app próprio de relógio. O Pote só lê. Fica em Perfil, e o Início avisa quando há treino do relógio que conta para a meta.
+  - **Regra do treino do relógio:** a pessoa adiciona com um toque, só os desta semana e do mínimo de cada atividade para cima, uma vez por atividade no dia. No dia combinado, conta para a meta, sem valor no pote. Fora dele, entra só no histórico. Não entra sozinho porque ocuparia o lugar do treino feito no Pote, que vale para a ONG. Treino digitado à mão no app de saúde não aparece.
+  - **Privacidade:** o que é lido não é guardado nem enviado. Só ficam o treino adicionado e o peso que a pessoa escolher usar.
+  - **Para funcionar de verdade:** não abre no Expo Go; precisa do app instalado. Nas demonstrações, os dados são inventados e isso está escrito na tela. Antes das lojas: declarar o acesso ao Health Connect no Play Console, mostrar a política de privacidade quando o Android a pedir pela tela de permissões e ligar o HealthKit na conta da Apple.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)

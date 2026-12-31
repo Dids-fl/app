@@ -58,6 +58,12 @@ npx eas-cli@latest build --profile development --platform android
 
 No iPhone também é preciso ter a conta paga de desenvolvedor da Apple. O identificador `com.didsfl.pote`, em `app.json`, pode mudar até o primeiro envio às lojas.
 
+## App Saúde e Health Connect
+
+`src/components/saude.ts` lê treinos, distância, passos, calorias gastas e peso: do app Saúde no iPhone (`@kingstinct/react-native-healthkit`) e do Health Connect no Android (`react-native-health-connect`, na versão 5, porque a 6 pede um React Native mais novo que o deste Expo). Só lê, não grava.
+
+**O Expo Go não tem esses módulos.** É a mesma versão própria do app que os widgets pedem. As permissões e os textos estão no `app.json`; no Android, o mínimo passou a ser o 8 (minSdk 26).
+
 ## Dados simulados (3 anos)
 
 No Expo Go, o app abre com 3 anos de dados fictícios, os mesmos de `index.html?demo=anos` no navegador. Eles ficam separados da conta de verdade. Em Perfil, no topo, **Sair** abre a conta de verdade até recarregar o app, e **Recomeçar** desfaz o que foi mudado na simulação. Para já abrir na conta de verdade:
