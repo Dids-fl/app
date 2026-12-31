@@ -22,7 +22,7 @@ const LO=(d,c,w)=>L(d,TI,w+2.6)+L(d,c,w);
 const TX=(x,y,t,f,z,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="700" fill="${f}">${t}</text>`;
 const pe=(x,y,r,c,e=1)=>G(x,y,O("M-7.500 0C-8-5-6-8.500-3.500-9Q-1.500-6.500 1-6Q3.500-4 7-3.600Q10-2.600 10 0Z","#D4D4D8",1.2)+P("M-7 -.5C-7.500-4-6-7.500-4-8Q-3-3 -2-.5z","#A1A1AA")+L("M-.8-6.400l1.700-1.800M1.800-5.200l1.700-1.600","#fff",1.1)+`<rect x="-8.500" y="-.6" width="19" height="3.800" rx="1.900" fill="${c}" stroke="${TI}" stroke-width="1"/>`,e,r);
 const lu=(x,y,k,e=1)=>`<circle cx="${x}" cy="${y}" r="${4.6*e}" fill="${k[1]}" stroke="${TI}" stroke-width="1.300"/>`+C(x-1.3,y-1.5,1.2,"#fff",.55);
-/* a bolinha da pessoa: inicial no meio, faixa ou touca, luvas e tênis */
+/* a bolinha da pessoa: iniciais no meio, faixa ou touca, luvas e tênis */
 const pp=(x,y,n,m="para",e=1)=>{const k=KIT[n];const M={para:[[-7,20,0],[7,20,0],[-22,6],[22,6]],corre:[[-15,16,38],[9,19,-14],[-19,9],[22,-3]],senta:[[15,15,-24],[22,12,-24],[-10,20],[21,1]],puxa:[[-13,18,18],[4,20,0],[21,-4],[23,6]],alto:[[-7,20,0],[7,20,0],[-19,-13],[19,-13]],pedala:0,nada:0,so:0,rosto:0}[m]||[];
 const corpo=n==="V"?Q("#BAE6FD","#38BDF8","#0284C7"):Q("#FFFFFF","#F1F5F9","#AEB9C4");let s="";
 if(M.length)s+=pe(M[0][0],M[0][1],M[0][2],k[1])+pe(M[1][0],M[1][1],M[1][2],k[1])+lu(M[2][0],M[2][1],k);
@@ -30,7 +30,7 @@ s+=`<circle r="18" fill="${corpo}" stroke="${TI}" stroke-width="1.8"/>`+L("M-14.
 if(m==="nada")s+=O("M-17.300-5A18 18 0 0 1 17.300-5Q0-10.500-17.300-5z",k[1]===AZ[1]?AZ[2]:k[1],1.4)+L("M-11-11Q-6-15.500 1-16","#fff",2,.6);
 else if(m!=="so"&&m!=="rosto")s+=O("M-16.600-7A18 18 0 0 1-13-12.500Q0-16.500 13-12.500A18 18 0 0 1 16.600-7Q0-11.500-16.600-7z",n==="V"?"#F4F4F5":k[1],1.2)+O("M-16-9l-7-4 1 6-4 3 8-1z",n==="V"?"#D4D4D8":k[1],1.1);
 else s+=L("M-12-7A14 14 0 0 1-3-13.700","#fff",2.6,.9);
-s+=`<text y="8.500" text-anchor="middle" font-size="19" font-weight="800" fill="${TI}">${LETRA[n]}</text>`;
+const z=LETRA[n].length>2?12:LETRA[n].length>1?16:19;s+=`<text y="${z===12?5:z===16?7:8.5}" text-anchor="middle" font-size="${z}" font-weight="800" fill="${TI}">${LETRA[n]}</text>`;
 if(M.length)s+=lu(M[3][0],M[3][1],k);return G(x,y,s,e)};
 const sm=(x,y,a=17,b=4,o=.4)=>E(x,y,a,b,"#08090B",o);
 /* ícones das atividades, os mesmos do app */

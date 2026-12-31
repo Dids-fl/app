@@ -5,19 +5,22 @@
 const TURMA_EXEMPLO = { nome: "Turma da manhã", ex: true };
 /* [dia, tipo, minutos, kg, séries, km, recordes, nome, hora, comemorações] */
 const AMIGOS_EXEMPLO = [
-  { k: "a1", nome: "Pedro", base: 4150,
+  { k: "a1", nome: "Pedro", sobre: "Lima", base: 4150,
     sem: [[0, "g", 50, 2600, 14, 0, 0, "Peito", 18, 2], [2, "b", 70, 0, 0, 24, 1, "Pedal", 6, 3], [4, "g", 45, 2300, 13, 0, 1, "Pernas", 18, 1], [5, "c", 20, 0, 0, 2.4, 1, "Corrida", 8, 1]],
     ant: [[1, "g", 45, 2200, 12, 0, 0, "Peito", 18, 1], [3, "b", 60, 0, 0, 20, 0, "Pedal", 6, 2], [5, "g", 45, 2100, 12, 0, 0, "Pernas", 9, 1]] },
-  { k: "a2", nome: "Júlia", base: 1700, criou: true,
+  { k: "a2", nome: "Júlia", sobre: "Souza", base: 1700, criou: true,
     sem: [[1, "n", 40, 0, 0, 0, 1, "Natação", 7, 2], [2, "g", 35, 1500, 9, 0, 0, "Costas", 19, 1], [2, "c", 45, 0, 0, 7.2, 0, "Corrida", 7, 2], [3, "p", 40, 0, 0, 0, 0, "Pilates", 12, 1], [5, "c", 50, 0, 0, 8.3, 1, "Corrida", 17, 2], [6, "b", 45, 0, 0, 13, 0, "Pedal", 9, 1]],
     ant: [[1, "c", 50, 0, 0, 8, 1, "Corrida", 7, 2], [3, "p", 40, 0, 0, 0, 0, "Pilates", 12, 1], [4, "c", 52, 0, 0, 8, 0, "Corrida", 7, 1], [6, "n", 45, 0, 0, 0, 0, "Natação", 9, 1]] },
-  { k: "a3", nome: "Rafa", base: 16500,
+  { k: "a3", nome: "Rafa", sobre: "Costa", base: 16500,
     sem: [[0, "g", 60, 3900, 18, 0, 0, "Pernas", 20, 1], [1, "g", 55, 3600, 17, 0, 0, "Peito", 20, 2], [2, "c", 35, 0, 0, 5.1, 0, "Corrida", 20, 1], [3, "g", 60, 4100, 19, 0, 0, "Costas", 20, 3], [5, "g", 50, 3300, 15, 0, 0, "Costas", 16, 1], [5, "b", 50, 0, 0, 19, 0, "Pedal", 18, 1]],
     ant: [[0, "g", 65, 3600, 17, 0, 1, "Pernas", 20, 2], [1, "g", 60, 3400, 16, 0, 0, "Peito", 20, 1], [2, "b", 100, 0, 0, 26, 0, "Pedal", 18, 3], [3, "g", 65, 3500, 17, 0, 0, "Costas", 20, 1], [4, "g", 55, 3300, 16, 0, 0, "Pernas", 20, 1]] }];
 /* a sua semana na conta de exemplo: os treinos de antes de hoje */
 const EU_EXEMPLO = { base: 11700,
   sem: [[0, "g", 45, 3200, 16, 0, 1, "Pernas", 18, 2], [0, "c", 25, 0, 0, 3.1, 0, "Corrida", 7, 1], [1, "g", 40, 2700, 14, 0, 0, "Peito", 18, 1], [1, "n", 30, 0, 0, 0, 0, "Natação", 12, 1], [1, "p", 30, 0, 0, 0, 0, "Pilates", 7, 2], [3, "g", 50, 3600, 17, 0, 0, "Costas", 18, 2], [4, "c", 30, 0, 0, 4.2, 1, "Corrida", 7, 1], [4, "b", 40, 0, 0, 11, 0, "Pedal", 19, 2], [5, "g", 45, 2900, 15, 0, 0, "Peito", 9, 3], [5, "n", 35, 0, 0, 0, 0, "Natação", 11, 2]],
   ant: [[0, "g", 45, 3000, 15, 0, 0, "Pernas", 18, 1], [1, "c", 28, 0, 0, 3.4, 0, "Corrida", 7, 1], [2, "g", 45, 3100, 15, 0, 0, "Peito", 18, 2], [4, "g", 40, 2800, 14, 0, 1, "Costas", 18, 2], [5, "b", 45, 0, 0, 12, 0, "Pedal", 9, 1], [6, "c", 40, 0, 0, 5, 0, "Corrida", 9, 1]] };
+/* nas bolinhas: primeira letra do nome e do sobrenome, com ponto (P.L.). Quem escreveu tudo no nome vale pela última palavra */
+const iniciais = (nome, sobre) => { const n = String(nome || "").trim().split(/\s+/), l = t => (String(t || "").match(/\p{L}/u)?.[0] || "").toUpperCase();
+  return [l(n[0]), l(sobre) || (n.length > 1 ? l(n.at(-1)) : "")].filter(Boolean).map(x => x + ".").join(""); };
 const turmaDemo = () => !!S.contaExemplo || simAnos;
 /* turma guardada: { nome, ex } (ex = com as pessoas de exemplo). null = saiu; sem nada = nunca mexeu */
 const turma = () => { const t = S.turma === undefined ? turmaDemo() ? TURMA_EXEMPLO : null : S.turma; return t && t.ex && !turmaDemo() ? null : t; };
@@ -59,8 +62,8 @@ function turmaPessoas(ant) {
   const ex = S.contaExemplo && EU_EXEMPLO;
   const eu = { k: "V", nome: "Você", eu: true, criou: !tu?.ex, base: ex ? ex.base : media,
     treinos: (ex ? linhas("V", ant ? ex.ant : ex.sem.filter(t => t[0] < HOJE_D)) : []).concat(meus.filter(x => x.dia >= seg && x.dia < isoMais(seg, 7)).map(x => ({ ...x, d: diaSem(x.dia) }))) };
-  return [eu].concat((tu?.ex ? AMIGOS_EXEMPLO : []).map(a => ({ k: a.k, nome: a.nome, criou: a.criou, base: a.base, treinos: linhas(a.k, ant ? a.ant : a.sem) })))
-    .map((p, i) => ({ ...p, letra: p.nome[0].toUpperCase(), cor: CENAS.COR[i ? 1 + (i - 1) % 3 : 0], sem: p.treinos.map(x => [x.d, x.t, x.min, x.kg, x.ser, x.km, x.rec]) }));
+  return [eu].concat((tu?.ex ? AMIGOS_EXEMPLO : []).map(a => ({ k: a.k, nome: a.nome, sobre: a.sobre, criou: a.criou, base: a.base, treinos: linhas(a.k, ant ? a.ant : a.sem) })))
+    .map((p, i) => ({ ...p, letra: p.eu ? iniciais(S.nome, S.sobrenome) || "V" : iniciais(p.nome, p.sobre), cor: CENAS.COR[i ? 1 + (i - 1) % 3 : 0], sem: p.treinos.map(x => [x.d, x.t, x.min, x.kg, x.ser, x.km, x.rec]) }));
 }
 const somaT = (p, c, f = () => true) => +p.treinos.filter(f).reduce((a, x) => a + (x[c] || 0), 0).toFixed(1);
 const plural = (v, s, p) => `${v} ${v === 1 ? s : p}`;
@@ -121,7 +124,7 @@ function amigosTela() {
   if (turma2() && turmasMax() < 2) return tmEscolhe();
   return T.tmTela === "turma" ? tmQuem() : T.tmAba === "treinos" ? tmTreinos() : tmDisputas();
 }
-const tmLetras = () => CENAS.abertura(["J", "R", "P", "V"]);
+const tmLetras = () => CENAS.abertura(["J.S.", "R.C.", "P.L.", iniciais(S.nome, S.sobrenome) || "V"]);
 /* o plano mudou e sobrou uma turma: a pessoa escolhe com qual fica */
 const tmEscolhe = () => `<h1 tabindex="-1">Com qual turma você fica?</h1><p class="p2">${semAcesso() ? "Sem plano, você participa" : "No Básico, você participa"} de 1 turma.</p>
   <div class="lis mt2">${linha("tmFica", "1", I.pessoas, esc(turma().nome))}${linha("tmFica", "2", I.pessoas, esc(turma2().nome))}</div>
