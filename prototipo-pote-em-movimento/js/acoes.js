@@ -1733,7 +1733,7 @@ const AC = {
       if (S.acItem === id && S.tela === "acad") {
         abrirItemAcademia(null); salvar(); desenhar(true);
       }
-      if (ok !== false) toast("Equipamento excluído");
+      if (ok !== false) toast("Equipamento excluído"); else if (S.tela === "acad") desenhar();
     });
   },
   /* fim de treino e aviso de cobrança */

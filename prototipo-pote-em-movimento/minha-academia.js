@@ -63,9 +63,9 @@ async function acadPut(item) {
   catch (e) { ACAD.mem = true; toast("Não consegui gravar no aparelho. Este item fica só até fechar o app."); return false; }
 }
 async function acadDel(id) {
-  ACAD.list = ACAD.list.filter(x => x.id !== id);
+  const era = ACAD.list.find(x => x.id === id); ACAD.list = ACAD.list.filter(x => x.id !== id);
   [...ACAD.urls.keys()].filter(k => k.startsWith(id)).forEach(k => { URL.revokeObjectURL(ACAD.urls.get(k)); ACAD.urls.delete(k); });
-  if (ACAD.db) try { await idbTx("readwrite", s => s.delete(id)); } catch (e) { toast("Não consegui apagar do aparelho."); return false; }
+  if (ACAD.db) try { await idbTx("readwrite", s => s.delete(id)); } catch (e) { if (era) ACAD.list = ACAD.list.concat(era).sort((a, b) => b.criado - a.criado); toast("Não consegui apagar do aparelho. Tente de novo."); return false; }
 }
 /* O cadastro e a recuperação da análise usam registros separados. */
 const ACAD_ETAPAS_CADASTRO = new Set(["foto", "placaQ", "placa", "recorte", "analise", "resultado", "corrigir", "detalhe"]);

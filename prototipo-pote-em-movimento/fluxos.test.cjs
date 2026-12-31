@@ -4080,3 +4080,8 @@ test("Carga · arquivo que não chega nem na terceira vez vira aviso com Tentar 
   const c = require("node:fs").readFileSync(__dirname + "/js/carga.js", "utf8");
   assert.match(c, /n >= 2\) return faltaAviso\(\)/); assert.match(c, /Parte do app não carregou/); assert.match(c, /Tentar de novo/);
 });
+test("Minha Academia · se o aparelho não apaga a máquina, ela continua na lista", async () => {
+  const a = novo(); a.rodar("ACAD.list = [{ id: 'm2', criado: 2 }, { id: 'm1', criado: 1 }]; ACAD.db = { transaction() { throw new Error('cheio'); } }");
+  assert.equal(await a.rodar("acadDel('m2')"), false); igual(a, "ACAD.list.map(x => x.id).join()", "m2,m1");
+  a.rodar("ACAD.db = null"); await a.rodar("acadDel('m2')"); igual(a, "ACAD.list.map(x => x.id).join()", "m1");
+});
