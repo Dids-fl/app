@@ -66,6 +66,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
       const rolagem = () => p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; });
       await vai("qalvo", "45"); await p.waitForFunction(() => !document.querySelector("#qimc").hidden); assert.ok(await rolagem() <= 0, `${nome}: Sobre você rola com o aviso de peso`);
       await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => passos()[S.q.i]), "nome", `${nome}: seguiu com peso fora do saudável`); await p.waitForTimeout(500);
+      await vai("qalvo", "75"); await p.waitForFunction(() => document.querySelector("#qimc").classList.contains("leve")); assert.ok(await p.evaluate(() => !document.querySelector("#qimc").hidden && !qDadosLer(S.q).erro), `${nome}: a meta no caminho não valeu`); assert.ok(await rolagem() <= 0, `${nome}: Sobre você rola com o aviso leve`);
       await vai("qalvo", "60"); await p.waitForFunction(() => document.querySelector("#qimc").hidden); await vai("qpeso", "80"); await p.waitForTimeout(200); assert.equal(await meta(), "60", `${nome}: o desejado mudou depois de escolhido`);
       assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: Sobre você rola`);
       // sem o sexo, Continuar chacoalha o campo em vermelho e não sai da tela

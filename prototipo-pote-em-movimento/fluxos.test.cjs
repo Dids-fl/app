@@ -1056,7 +1056,7 @@ test("Cadastro · ganhar massa e treinar para competição entram no objetivo, c
   assert.match(texto(a), /data-v="massa"[^]*Ganhar massa muscular/); assert.match(texto(a), /data-v="competir"[^]*Treinar para competição/);
   a.clicar("qOp", { v: "massa" }); igual(a, "S.q.obj + qTot(S.q)", "massa0");
   igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'massa').perfil.obj", "ganhar");
-  igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f', alvo: 70 }, 'competir').perfil.obj", "manter");
+  igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f', alvo: 70 }, 'competir').perfil.obj", "render");
   assert.equal(a.rodar("new Set(['forca','gordura','saude','correr','massa','competir'].map(v => PORQ.pose(v))).size"), 6);
   assert.doesNotMatch(a.rodar("PORQ.pose('massa') + PORQ.pose('competir')"), /NaN|undefined/);
 });
@@ -1865,7 +1865,7 @@ test("Calorias · meta inclui metade do gasto do treino e vira denominador do an
   a.clicar("ir", { v: "perfil" });
   a.clicar("psAbre", { v: "calorias" });
   a.clicar("calMetaAbrir");
-  assert.match(modal(a), /Sua meta de calorias[^]*Peso \(kg\)[^]*Altura \(cm\)[^]*Idade[^]*Prefiro não dizer[^]*Perder peso[^]*não substitui nutricionista ou médico/);
+  assert.match(modal(a), /Sua meta de calorias[^]*Peso \(kg\)[^]*Altura \(cm\)[^]*Idade[^]*Prefiro não dizer[^]*Perder gordura[^]*não substitui nutricionista ou médico/);
   a.rodar("dlg.querySelector('#cpeso').value = '12'");
   a.clicar("calMetaOk");
   assert.equal(a.rodar("dlg.querySelector('#calerr').textContent"), "Peso entre 30 e 300 kg.");
@@ -1880,9 +1880,9 @@ test("Calorias · meta inclui metade do gasto do treino e vira denominador do an
   assert.match(texto(a), /Ajustar meta/);
   a.clicar("ir", { v: "calorias" });
   assert.equal(a.rodar("calMeta()"), 1940);   // (700 + 1062,5 - 150 + 5) × 1,2
-  a.rodar("S.cal.perfil.obj = 'perder'");
+  a.rodar("Object.assign(S.cal.perfil, { obj: 'perder', alvo: 60 })");
   assert.equal(a.rodar("calMeta()"), 1540);
-  a.rodar("S.cal.perfil = { peso: 45, altura: 150, idade: 60, sexo: 'f', alvo: 45, obj: 'perder' }");
+  a.rodar("S.cal.perfil = { peso: 45, altura: 150, idade: 60, sexo: 'f', alvo: 43, obj: 'perder' }");
   assert.equal(a.rodar("calMeta()"), 1200);   // piso
   a.rodar("S.cal.perfil = { peso: 70, altura: 170, idade: 30, sexo: 'm', alvo: 70, obj: 'manter' }");
   const antes = a.rodar("calTreino()");
@@ -3987,7 +3987,7 @@ test("Dados do celular · permissão negada, dado torto e página comum não que
   const b = novo("S.tela = 'perfil'; T.ps = null"); b.rodar("desenhar(true)"); assert.doesNotMatch(texto(b), /data-v="celular"/);
 });
 test("Dados do celular · usar o peso atualiza o cadastro e a meta de calorias", () => {
-  const a = comSaude("ios", "S.cel = true; S.corpo = { peso: 80, altura: 175, nasc: '1990-01-01', sexo: 'm' }; S.cal = { dias: {}, perfil: { peso: 80, altura: 175, idade: 36, sexo: 'm', alvo: 72, obj: 'manter' } };");
+  const a = comSaude("ios", "S.cel = true; S.corpo = { peso: 80, altura: 175, nasc: '1990-01-01', sexo: 'm' }; S.cal = { dias: {}, perfil: { peso: 80, altura: 175, idade: 36, sexo: 'm', alvo: 65, obj: 'manter' } };");
   lidos(a, []); const m = a.rodar("calMeta()"); a.clicar("celPeso");
   assert.equal(a.rodar("[S.corpo.peso, S.cal.perfil.peso].join()"), "70.4,70.4"); assert.ok(a.rodar("calMeta()") < m); assert.doesNotMatch(texto(a), /data-a="celPeso"/);
 });

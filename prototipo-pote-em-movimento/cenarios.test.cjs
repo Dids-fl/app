@@ -1756,22 +1756,32 @@ test("Sobre você · peso desejado é opcional, segue o atual até ser tocado e 
   r(a, "rolaGuarda(S.q, 'peso', 90)"); assert.equal(alvo(), 90, "segue o peso atual"); assert.equal(r(a, "S.q.alvo"), "");
   r(a, "rolaGuarda(S.q, 'peso', 82)"); poe(70); assert.equal(alvo(), 70); assert.equal(corpo().alvo, 70, "aceita menor que o atual"); assert.doesNotMatch(tela(a), /segue|Peso fora/);
   r(a, "rolaGuarda(S.q, 'peso', 95)"); assert.equal(alvo(), 70, "depois de tocar, não segue mais"); r(a, "rolaGuarda(S.q, 'peso', 82)");
-  for (const v of [45, 53, 73, 120]) { poe(v); assert.match(tela(a), /class="rola falta" id="qalvo"/); assert.match(tela(a), /id="qimc" class="qimc"><svg[^]*Peso fora do saudável\. Escolha de 54 a 72 kg\./); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "nome", `${v} kg não segue`); }
+  for (const v of [45, 53, 82, 120]) { poe(v); assert.match(tela(a), /class="rola falta" id="qalvo"/); assert.match(tela(a), /id="qimc" class="qimc"><svg[^]*Peso fora do saudável\. Escolha de 54 a 81 kg\./); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "nome", `${v} kg não segue`); }
   a.clicar("alvoLimpa"); assert.equal(r(a, "S.q.alvo"), ""); assert.equal(corpo().alvo, undefined);
-  for (const v of [54, 72]) { poe(v); assert.match(tela(a), /id="qimc" class="qimc" hidden/); }
+  for (const v of [73, 81]) { poe(v); assert.doesNotMatch(tela(a), /rola falta/); assert.match(tela(a), /id="qimc" class="qimc leve"><svg[^]*Meta acima do saudável \(54 a 72 kg\)\./); assert.equal(corpo().alvo, v, "meta no caminho vale, com aviso"); }
+  for (const v of [54, 72]) { poe(v); assert.match(tela(a), /id="qimc" class="qimc leve" hidden/); }
   a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "exp");
   const le = v => JSON.parse(r(a, `JSON.stringify(calMetaLer({ querySelector: s => ({ '#cpeso': { value: '82' }, '#calt': { value: '170' }, '#cidade': { value: '30' }, '#calvo': { value: '${v}' } })[s] || null }))`));
-  assert.equal(le("70,5").perfil.alvo, 70.5); assert.equal(le("70,5").perfil.obj, "perder"); assert.equal(le("").perfil.alvo, undefined); for (const v of ["40", "100", "900"]) assert.equal(le(v).erro[0], "calvo");
+  assert.equal(le("70,5").perfil.alvo, 70.5); assert.equal(le("70,5").perfil.obj, "manter"); assert.equal(le("78").perfil.alvo, 78); assert.equal(le("").perfil.alvo, undefined); for (const v of ["40", "82", "100", "900"]) assert.equal(le(v).erro[0], "calvo");
 });
-test("Calorias · só há meta de calorias e de macros com peso desejado, e o objetivo do cadastro vale mais que ele", () => {
-  const a = novo(), obj = (o, peso, alvo) => r(a, `calDoCorpo({ altura: 170, peso: ${peso}, nasc: '1995-01-01', sexo: 'f'${alvo ? `, alvo: ${alvo}` : ""} }, '${o}').perfil.obj`);
-  assert.equal(obj("massa", 80, 65), "ganhar"); assert.equal(obj("forca", 80, 65), "ganhar"); assert.equal(obj("gordura", 60, 65), "perder");
-  assert.equal(obj("saude", 80, 65), "perder"); assert.equal(obj("correr", 60, 65), "ganhar"); assert.equal(obj("competir", 65, 65), "manter");
+test("Calorias · a meta mistura o objetivo da pessoa com o peso desejado", () => {
+  const a = novo(), pl = (o, peso, alvo) => JSON.parse(r(a, `JSON.stringify(calPlano({ altura: 170, peso: ${peso}, alvo: ${alvo}, obj: calObj('${o}') }))`));
+  assert.deepEqual(pl("massa", 80, 68), [-250, 2.2, "Secar ganhando músculo e força"]); assert.deepEqual(pl("forca", 80, 68), pl("massa", 80, 68));
+  assert.equal(pl("massa", 60, 68)[0], 300); assert.equal(pl("massa", 68, 68)[0], 0);
+  assert.equal(pl("gordura", 80, 68)[0], -400); assert.equal(pl("gordura", 60, 68)[0], 150); assert.equal(pl("gordura", 68, 68)[2], "Trocar gordura por músculo");
+  assert.equal(pl("saude", 80, 68)[0], -400); assert.equal(pl("correr", 80, 68)[0], -250); assert.equal(pl("competir", 60, 68)[0], 200);
+  assert.equal(pl("gordura", 68.6, 68)[0], 0, "perto do desejado, já é manter"); assert.equal(pl("massa", 93, 95)[0], 0, "ninguém é levado a engordar acima do saudável");
+  assert.equal(new Set(["massa", "gordura", "saude", "correr"].flatMap(o => [60, 68, 80].map(p => pl(o, p, 68)[2]))).size, 12);
+  r(a, "S.cal = { dias: {}, perfil: { peso: 82, altura: 170, idade: 30, sexo: 'm', alvo: 70, obj: 'ganhar' } }; S.novos = []; S.tela = 'calorias'; desenhar(true)"); assert.match(tela(a), /Calorias<\/h1><p class="p2">Secar ganhando músculo e força/);
+  assert.match(r(a, "recomenda({ ...novoQ('prox'), obj: 'massa' }).pq"), /e quer secar ganhando músculo e força$/);
+});
+test("Calorias · só há meta de calorias e de macros com peso desejado", () => {
+  const a = novo();
   const p = "peso: 82, altura: 170, idade: 30, sexo: 'm', obj: 'perder'", ve = x => r(a, `S.cal = { dias: {}, perfil: { ${p}${x} } }; S.novos = []; S.tela = 'calorias'; desenhar(true)`);
   ve(""); assert.equal(r(a, "calMeta()"), 0); assert.match(tela(a), /Definir meta/); assert.doesNotMatch(tela(a), /<small> \/ \d|calfracao-meta/);
   ve(", alvo: 70"); assert.ok(r(a, "calMeta()") > 1500); assert.match(tela(a), /<small> \/ 140 g<\/small><\/span><span class="calmacro-nome">Proteínas/);
   const [pr, ch, g] = JSON.parse(r(a, "JSON.stringify(calMetaMacros(calMeta()))")); assert.ok(Math.abs(pr * 4 + ch * 4 + g * 9 - r(a, "calMeta()")) < 12, "os macros somam a meta");
-  assert.equal(r(a, "S.cal.perfil = { peso: 50, altura: 170, idade: 30, sexo: 'f', alvo: 55, obj: 'perder' }; const m1 = calMeta(); S.cal.perfil.obj = 'manter'; m1 === calMeta()"), true, "abaixo do saudável, não há conta para emagrecer");
+  assert.equal(r(a, "calPlano({ peso: 50, altura: 170, alvo: 48, obj: 'perder' })[0]"), 0, "abaixo do saudável, não há conta para emagrecer");
 });
 test("Amigos · as bolinhas mostram as iniciais do nome e do sobrenome, com ponto", () => {
   const a = novo("S.nome = 'Diego'; S.sobrenome = 'Freire'; S.contaExemplo = true; S.tela = 'amigos'");

@@ -49,15 +49,26 @@ const calItens = d => calRegs(d).flatMap(r => r.itens);
 const calMacros = itens => itens.reduce((a, it) => [a[0] + it.c0 * it.por, a[1] + it.p0 * it.por, a[2] + it.gd0 * it.por], [0, 0, 0]).map(Math.round);
 /* guarda só os últimos 60 dias */
 const calPoda = () => { const D = calDados().dias, ks = Object.keys(D).sort(); ks.slice(0, -60).forEach(k => delete D[k]); };
-/* quem já está abaixo do peso saudável não recebe conta para emagrecer */
 /* meta do dia: Mifflin-St Jeor com fator 1,2 (dia parado). Os treinos do Pote entram à parte, com metade do gasto estimado */
-const CAL_OBJ = { perder: -400, manter: 0, ganhar: 300 };
+/* a conta mistura o objetivo da pessoa com o rumo do peso (desejado menor, igual ou maior que o atual): kcal por dia, proteína em g por kg e o resumo */
+const CAL_MISTURA = {
+  ganhar: { menos: [-250, 2.2, "Secar ganhando músculo e força"], igual: [0, 2, "Ganhar músculo e força no mesmo peso"], mais: [300, 1.8, "Ganhar peso com músculo e força"] },
+  perder: { menos: [-400, 2, "Perder peso e gordura"], igual: [0, 2, "Trocar gordura por músculo"], mais: [150, 2, "Ganhar peso com pouca gordura"] },
+  manter: { menos: [-400, 1.8, "Perder peso com disposição"], igual: [0, 1.6, "Manter o peso com disposição"], mais: [300, 1.8, "Ganhar peso com disposição"] },
+  render: { menos: [-250, 1.8, "Perder peso sem perder o ritmo"], igual: [0, 1.6, "Manter o peso e render mais"], mais: [200, 1.8, "Ganhar peso e render mais"] }
+};
+/* o rumo é visto a cada conta: perto do desejado (menos de 1 kg) já é manter. Ninguém é levado a emagrecer abaixo do saudável nem a engordar acima dele */
+function calPlano(p) {
+  const [de, ate] = pesoSaudavel(p.altura), d = p.alvo - p.peso;
+  const rumo = Math.abs(d) < 1 || d < 0 && p.peso < de || d > 0 && p.alvo > ate ? "igual" : d < 0 ? "menos" : "mais";
+  return (CAL_MISTURA[p.obj] || CAL_MISTURA.manter)[rumo];
+}
 const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3, calistenia: 5, hyrox: 8 };
 function calMeta() {
   const p = S.cal && S.cal.perfil; if (!p?.alvo) return 0;   // sem peso desejado não há meta
   const bmr = 10 * p.peso + 6.25 * p.altura - 5 * (p.nasc ? anosDe(p.nasc) : p.idade) + (p.sexo === "f" ? -161 : p.sexo === "m" ? 5 : -78);
   const piso = p.sexo === "f" ? 1200 : p.sexo === "m" ? 1500 : 1350;
-  return Math.round(Math.max(piso, bmr * 1.2 + (p.obj === "perder" && p.peso < pesoSaudavel(p.altura)[0] ? 0 : CAL_OBJ[p.obj] || 0)) / 10) * 10;
+  return Math.round(Math.max(piso, bmr * 1.2 + calPlano(p)[0]) / 10) * 10;
 }
 function calTreino() {
   const p = S.cal && S.cal.perfil; if (!p) return 0;
@@ -83,11 +94,10 @@ function calMacroAnel(gramas, referencia) {
     ${referencia ? calArcos(gramas / referencia, CAL_VOLTAS, 24, "var(--macro-cor)", "calmacro-volta") : ""}
   </svg>`;
 }
-/* macros do dia, em gramas: proteína pelo peso (o menor entre o atual e o desejado, até 35% das kcal), gordura 30% das kcal e carboidrato com o resto */
-const CAL_PROT = { perder: 2, manter: 1.6, ganhar: 1.8 };
+/* macros do dia, em gramas: proteína pelo peso (o menor entre o atual, o desejado e o maior saudável, até 35% das kcal), gordura 30% das kcal e carboidrato com o resto */
 function calMetaMacros(meta) {
   const p = S.cal?.perfil; if (!meta || !p?.alvo) return [0, 0, 0];
-  const prot = Math.min(Math.min(p.peso, p.alvo) * (CAL_PROT[p.obj] || 1.6), meta * .35 / 4), gord = meta * .3 / 9;
+  const prot = Math.min(Math.min(p.peso, p.alvo, pesoSaudavel(p.altura)[1]) * calPlano(p)[1], meta * .35 / 4), gord = meta * .3 / 9;
   return [prot, (meta - prot * 4 - gord * 9) / 4, gord].map(Math.round);
 }
 /* sem meta não há com o que comparar: só os gramas, com o anel tracejado */
@@ -218,7 +228,7 @@ function caloriasTela() {
   const lista = `<section id="callista" aria-labelledby="calalh"><h2 class="calalh" id="calalh">Alimentos</h2>
     <ul class="calal">${catalogo.map(o => { const { nome, med, kcal, i, rec, fav, sin, extra } = o; return `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}${extra ? ' data-x="1"' : ""}${calCasa(o) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`; }).join("")}</ul>
     <p id="calnada" class="nota mt2" role="status"${catalogo.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
-  return `<h1 tabindex="-1">Calorias</h1>
+  return `<h1 tabindex="-1">Calorias</h1>${base && !sem ? `<p class="p2">${calPlano(S.cal.perfil)[2]}</p>` : ""}
     ${resumo}
     <div class="caladd mt2">
       <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
@@ -748,12 +758,11 @@ function pratoDescricaoForm(voz) {
     <p class="erro" id="comida-erro" role="alert" hidden></p>
     <div class="acbot mt2"><button class="btn" data-a="pratoSalvarDescricao">Registrar comida</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
-/* a meta de calorias já nasce pronta para quem informou altura e peso no cadastro e peso desejado. O objetivo do cadastro diz se a conta é para perder ou ganhar; quando ele não fala de peso (disposição, correr, competir), vale o peso desejado */
-const CAL_OBJ_DE = { forca: "ganhar", massa: "ganhar", gordura: "perder" };
-const calObj = (obj, { peso, alvo } = {}) => CAL_OBJ_DE[obj] || (alvo ? alvo < peso ? "perder" : alvo > peso ? "ganhar" : "manter" : undefined);
-const calDoCorpo = (c, obj) => c?.altura && c.peso ? { dias: {}, perfil: { peso: c.peso, altura: c.altura, idade: anosDe(c.nasc), nasc: c.nasc, sexo: c.sexo, ...(c.alvo ? { alvo: c.alvo } : {}), obj: calObj(obj, c) } } : null;
+/* a meta de calorias já nasce pronta para quem informou altura e peso no cadastro e peso desejado. O objetivo do cadastro vira um destes quatro, e calPlano o mistura com o peso desejado */
+const calObj = obj => ({ forca: "ganhar", massa: "ganhar", gordura: "perder", correr: "render", competir: "render" })[obj] || "manter";
+const calDoCorpo = (c, obj) => c?.altura && c.peso ? { dias: {}, perfil: { peso: c.peso, altura: c.altura, idade: anosDe(c.nasc), nasc: c.nasc, sexo: c.sexo, ...(c.alvo ? { alvo: c.alvo } : {}), obj: calObj(obj) } } : null;
 function calMetaForm() {
-  return `${calMetaCampos((S.cal && S.cal.perfil) || { ...S.corpo, obj: CAL_OBJ_DE[S.obj] })}
+  return `${calMetaCampos((S.cal && S.cal.perfil) || { ...S.corpo, obj: calObj(S.obj) })}
     <div class="acbot mt2"><button class="btn" data-a="calMetaOk">Salvar meta</button><button class="btn b2" data-a="fechar">Cancelar</button></div>`;
 }
 /* lê e confere os campos da meta; devolve { perfil } ou { erro: [campo, texto] }. Tudo vazio: { vazio: true } */
@@ -763,12 +772,12 @@ function calMetaLer(raiz) {
   const v = id => Number(tx(id).replace(",", "."));
   const peso = v("cpeso"), altura = v("calt"), idade = v("cidade");
   const erro = !(peso >= 30 && peso <= 300) ? ["cpeso", "Peso entre 30 e 300 kg."] : !(altura >= 120 && altura <= 230) ? ["calt", "Altura entre 120 e 230 cm."] : !(idade >= 18 && idade <= 100) ? ["cidade", "Idade entre 18 e 100 anos."] : null;
-  const alvo = v("calvo"), faixa = pesoSaudavel(altura);
+  const alvo = v("calvo");
   if (!erro && tx("calvo") && !(alvo >= 30 && alvo <= 300)) return { erro: ["calvo", "Peso desejado entre 30 e 300 kg."] };
-  if (!erro && alvo && (alvo < faixa[0] || alvo > faixa[1])) return { erro: ["calvo", imcTx(faixa)] };
+  const fora = erro ? null : alvoConfere(alvo, peso, altura); if (fora && !fora.segue) return { erro: ["calvo", fora.tx] };
   if (erro) return { erro };
   const nasc = S.corpo?.nasc && anosDe(S.corpo.nasc) === Math.round(idade) ? { nasc: S.corpo.nasc } : {};
-  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), ...nasc, sexo: r("csexo") || "n", ...(alvo ? { alvo: Math.round(alvo * 10) / 10 } : {}), obj: r("cobj") || calObj("", { peso, alvo }) } };
+  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), ...nasc, sexo: r("csexo") || "n", ...(alvo ? { alvo: Math.round(alvo * 10) / 10 } : {}), obj: r("cobj") || calObj(S.obj) } };
 }
 function calMetaErro(raiz, [id, texto]) { const p = raiz.querySelector("#calerr"); p.textContent = texto; if (id === "calvo") p.insertAdjacentHTML?.("afterbegin", I.perigo); p.hidden = false; raiz.querySelector("#" + id).focus(); dizer(texto); }
 function calMetaCampos(p) {
@@ -779,7 +788,7 @@ function calMetaCampos(p) {
     <label class="rot" for="calvo">Peso desejado (kg), opcional</label><input id="calvo" class="campo" data-f="calc" inputmode="decimal" autocomplete="off" value="${p.alvo ? String(p.alvo).replace(".", ",") : ""}">
     <label class="rot" for="cidade">Idade</label><input id="cidade" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.nasc ? anosDe(p.nasc) : p.idade || ""}">
     <fieldset class="calop mt2"><legend class="rot">Sexo, para a conta</legend>${[["f", "Feminino"], ["m", "Masculino"], ["n", "Prefiro não dizer"]].map(([v, l]) => rad("csexo", v, l, (p.sexo || "n") === v)).join("")}</fieldset>
-    <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${[["perder", "Perder peso"], ["manter", "Manter"], ["ganhar", "Ganhar massa"]].map(([v, l]) => rad("cobj", v, l, p.obj === v)).join("")}</fieldset>
+    <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${[["ganhar", "Músculo e força"], ["perder", "Perder gordura"], ["manter", "Disposição"], ["render", "Correr ou competir"]].map(([v, l]) => rad("cobj", v, l, p.obj === v)).join("")}</fieldset>
     <p id="calerr" class="erro" role="alert" hidden></p>
     <p class="s p2 mt2">Os treinos registrados no Pote somam metade do gasto estimado. É uma estimativa e não substitui nutricionista ou médico.</p>`;
 }

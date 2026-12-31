@@ -1557,7 +1557,7 @@ const AC = {
     if (l.vazio) return calMetaErro(dlg, ["cpeso", "Peso entre 30 e 300 kg."]);
     if (l.erro) return calMetaErro(dlg, l.erro);
     calDados().perfil = l.perfil;
-    fechaE(); desenhar(true); if (calMeta()) dizer(`Meta de ${fmtK(calMeta())} kcal por dia`); else toast("Sem peso desejado, não há meta");
+    fechaE(); desenhar(true); if (calMeta()) toast(alvoConfere(l.perfil.alvo, l.perfil.peso, l.perfil.altura)?.tx || `Meta de ${fmtK(calMeta())} kcal por dia`); else toast("Sem peso desejado, não há meta");
   },
   pratoTira(d) { const P = T.prato; if (!P || !P.itens || !P.itens[+d.v]) return; const [x] = P.itens.splice(+d.v, 1); pratoGuardar(); desenhar(true); dizer(`${x.nome} saiu do prato`); },
   pratoKcal() { S.pratoSemKcal = !S.pratoSemKcal; desenhar(); },
@@ -1673,7 +1673,7 @@ const AC = {
       T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
       const vai = T.qFalta || T.qErro?.[0];
       if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
-        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); else if (vai === "qalvo") dizer(imcTx(alvoFora(q))); return; }
+        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); else if (vai === "qalvo") dizer(alvoAviso(q).tx); return; }
       if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i, abre: 0, obj: q.obj }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }

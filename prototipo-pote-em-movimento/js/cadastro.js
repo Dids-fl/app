@@ -138,15 +138,18 @@ function rolaAlvo() {
 }
 /* peso saudável para a altura: IMC de 18,5 a 24,9 */
 const pesoSaudavel = cm => [Math.ceil(18.5 * (cm / 100) ** 2), Math.floor(24.95 * (cm / 100) ** 2)];
-const alvoFora = q => { const v = +q.alvo; if (!v) return null; const f = pesoSaudavel(rolaValor(q, "altura")); return v < f[0] || v > f[1] ? f : null; };
-const imcTx = ([de, ate]) => `Peso fora do saudável. Escolha de ${de} a ${ate} kg.`;
-const imcAviso = q => { const f = alvoFora(q); return f ? `${I.perigo}<span>${imcTx(f)}</span><button class="lk" data-a="alvoLimpa">Sem meta</button>` : ""; };
-/* o aviso aparece quando a roleta para e some quando o peso passa a valer; até lá, o Continuar não segue */
+/* null quando o desejado está no saudável. Quem está acima do peso pode ter uma meta no caminho, ainda acima do saudável e menor que o peso atual: o aviso aparece, mas segue */
+const alvoConfere = (alvo, peso, altura) => { if (!alvo) return null; const [de, ate] = pesoSaudavel(altura); if (alvo >= de && alvo <= ate) return null;
+  return alvo > ate && alvo < peso ? { segue: true, tx: `Meta acima do saudável (${de} a ${ate} kg).` } : { segue: false, tx: `Peso fora do saudável. Escolha de ${de} a ${Math.max(ate, Math.ceil(peso) - 1)} kg.` }; };
+const alvoAviso = q => alvoConfere(+q.alvo, rolaValor(q, "peso"), rolaValor(q, "altura"));
+const alvoFora = q => alvoAviso(q)?.segue === false;
+const imcAviso = q => { const f = alvoAviso(q); return f ? `${I.perigo}<span>${f.tx}</span><button class="lk" data-a="alvoLimpa">Sem meta</button>` : ""; };
+/* o aviso aparece quando a roleta para e some quando o peso é saudável; fora do que vale, o Continuar não segue */
 function rolaImc() {
   const p = $("#qimc"), el = $("#qalvo"); if (!p || !el) return;
-  const h = imcAviso(S.q), antes = !p.hidden; el.classList.toggle("falta", !!h); if (p.dataset.tx === h || !h && !antes) return;
+  const h = imcAviso(S.q), antes = !p.hidden; el.classList.toggle("falta", alvoFora(S.q)); p.classList.toggle("leve", !alvoFora(S.q)); if (p.dataset.tx === h || !h && !antes) return;
   p.dataset.tx = h; p.innerHTML = h; p.hidden = !h;
-  if (h) dizer(imcTx(alvoFora(S.q)));
+  if (h) dizer(alvoAviso(S.q).tx);
   if (antes !== !!h) { rolasPosiciona(); rolasAoApp(true); }
 }
 const rolasNoLugar = () => $$(".rola").forEach(el => { const i = rolaOnde(el.dataset.c); el.dataset.i = i; el.scrollTop = i * ROLA_ALT; });
@@ -309,7 +312,8 @@ function recomenda(q) {
   const nov = q.exp === "nunca" || q.exp === "volta", bas = (q.plano || S.troca?.plano || S.plano) === "basico";
   const g = !q.g ? null : bas ? "Corpo todo A/B" : q.g <= 2 ? (nov ? "Corpo todo A/B" : "Superior/Inferior") : q.g === 3 ? (nov ? "Corpo todo A/B" : "A·B·C") : q.g === 4 ? "Superior/Inferior" : "Push·Pull·Legs";
   const r = !q.r ? null : bas || nov || q.obj !== "correr" ? "Do zero aos 5 km" : "Rumo aos 10 km";
-  const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${q.obj ? ` e quer ${{ forca: "ficar mais forte", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor", massa: "ganhar massa muscular", competir: "treinar para competição" }[q.obj]}` : ""}`;
+  const mix = q.modo === "prox" && S.cal?.perfil?.alvo ? calPlano({ ...S.cal.perfil, obj: calObj(q.obj) })[2] : "";
+  const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${mix ? ` e quer ${mix[0].toLowerCase() + mix.slice(1)}` : q.obj ? ` e quer ${{ forca: "ficar mais forte", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor", massa: "ganhar massa muscular", competir: "treinar para competição" }[q.obj]}` : ""}`;
   return { g, r, pq };
 }
 /* e-mail na frente, telefone logo abaixo, Google e Apple lado a lado */
@@ -378,7 +382,7 @@ function questionario() {
         <div class="rog"><span class="rot">Altura <span>(cm)</span></span><div class="rop">${rola(q, "altura")}</div></div></div>
       <div class="rolas rpeso"><div class="rog"><span class="rot">Peso atual <span>(kg)</span></span><div class="rop">${rola(q, "peso")}</div></div>
         <div class="rog"><span class="rot"><b class="pp">Peso </b><b class="dd">desejado</b> <span>(opcional)</span></span><div class="rop">${rola(q, "alvo")}</div></div></div>
-      <div id="qimc" class="qimc"${alvoFora(q) ? "" : " hidden"}>${imcAviso(q)}</div>
+      <div id="qimc" class="qimc${alvoFora(q) ? "" : " leve"}"${alvoAviso(q) ? "" : " hidden"}>${imcAviso(q)}</div>
       ${T.qErro?.[1] ? `<p id="qder" class="erro" role="alert">${T.qErro[1]}</p>` : ""}
       <div><span class="rot" id="qsx">Sexo</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
     ${rod()}`;

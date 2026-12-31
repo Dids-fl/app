@@ -156,7 +156,7 @@ async function reciboMostra(h) {
 }
 function concluirQ() {
   const q = S.q, r = recomenda(q), corpo = q.modo === "ob" ? corpoDoQ(q) : null, keep = { tema: S.tema, fonte: S.fonte };
-  if (q.modo === "prox") { S.prox = { g: q.g, r: q.r, x: { ...q.x } }; S.progDez = r.g; S.obj = q.obj; S.exp = q.exp; if (S.cal?.perfil) S.cal.perfil.obj = calObj(q.obj, S.cal.perfil);
+  if (q.modo === "prox") { S.prox = { g: q.g, r: q.r, x: { ...q.x } }; S.progDez = r.g; S.obj = q.obj; S.exp = q.exp; if (S.cal?.perfil) S.cal.perfil.obj = calObj(q.obj);
     const novos = [r.g, r.r].filter(Boolean).flatMap(aplicaPrograma); S.q = null; S.tela = "perfil";
     dizer(`Metas de ${MES_P} salvas${novos.length ? `. ${novos.length === 1 ? "Novo treino" : "Novos treinos"} em Meus treinos: ${novos.join(", ")}` : ""}`); return; }
   S = Object.assign(zero(), keep, { ob: true, contaExemplo: false, testeAte: Date.now() + 7 * 86400000, semG: 0, entrada: HOJE_D ? { dias: DIAS_ENTRADA, cabe: cabeNaEntrada(semPlano(q), DIAS_ENTRADA) } : null,
