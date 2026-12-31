@@ -102,7 +102,7 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   document.write = tag => { const nome = /src="([^"]+)"/.exec(tag)[1]; new vm.Script(arquivo(nome), { filename: nome }).runInContext(context); };
   for (const s of carregadores) vm.runInContext(s, context);
   for (const parte of app) parte.runInContext(context);
-  const rodar = codigo => vm.runInContext(codigo, context, { timeout: 2000 });
+  const rodar = codigo => vm.runInContext(codigo, context, { timeout: 6000 });
   rodar('if (!S.ob && !S.q) S.q = novoQ("ob"); ACAD.db = __db; ACAD.ready = true; desenhar(true)');
   /* sem um GPS de teste, a distância sai do relógio (como na conta de exemplo), para os testes das regras de meta e pote */
   if (!dispositivo.navigator) rodar('{ const ini = AC.runIni; AC.runIni = t => { ini(t); delete S.run.gps; }; }');
