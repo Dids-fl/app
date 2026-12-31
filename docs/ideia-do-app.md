@@ -605,6 +605,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Perfil:** cartão "Seu peso", com gráfico e a meta; a evolução também mostra exercícios sem carga (repetições ou segundos). O peso anotado refaz a meta de calorias.
   - **Plano:** trocar para um plano maior desfaz o cancelamento, e o app avisa.
 - **Revisão, segunda parte (31/12/2026):** as listas de adicionar e trocar exercício mostram como fazer, embaixo da própria linha, e a tela de variação também. Mudar o jeito de anotar de um exercício próprio mantém o bi-set e o descanso; recriar um exercício tirado usa o jeito escolhido na hora; Desfazer atualiza a lista aberta. Uma máquina é salva uma vez só, e erro ao gravar ou apagar não vira aviso de sucesso. Entrar por e-mail e buscar a cópia da nuvem mostram o andamento no botão. Tirar um exercício do treino avulso tem Desfazer. Na web, escolher um treino recomendado para um dia da semana não leva mais ao Início. Ações sem botão foram retiradas do código.
+- **Avisos nas janelas e câmera bloqueada (31/12/2026):** com uma janela aberta, o aviso com Desfazer aparece no alto da tela, porque embaixo cobria os botões da janela. Quem liga Reduzir transparência no aparelho volta a ler o aviso, que ficava escuro sobre escuro. Sem câmera, a leitura de código de barras indica digitar o código, e não a galeria, que ali não funciona.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
