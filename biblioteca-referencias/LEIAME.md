@@ -87,4 +87,5 @@ São 46 arquivos (cerca de 66 MB). Os arquivos `.html` são cópias da página o
   - Strategic Writing for UX, Microcopy;
   - Monetizing Innovation, Hacking Growth;
   - livros de comunidade, copy e preço.
-- **Guias de iOS e Android:** o Apple HIG e o Material Design só abrem com JavaScript. Consulte online: https://developer.apple.com/design/human-interface-guidelines e https://m3.material.io
+- **Guia da Apple (HIG):** lido no site oficial em 31/12/2026. Resumo próprio em `docs/regras-apple-hig.md`; o original fica em https://developer.apple.com/design/human-interface-guidelines
+- **Guia do Android:** o Material Design só abre com JavaScript. Consulte online: https://m3.material.io

@@ -251,6 +251,8 @@ Os livros de marca falam de cor como lembrança e emoção. As regras de interfa
 - Os limites não são arredondados: 4,499:1 reprova.
 - Cor sozinha não pode ser a única pista de estado.
 
+**Atualização de 31/12/2026:** o guia da Apple foi lido no site oficial, e o resumo está em `docs/regras-apple-hig.md`. Ele vale no lugar dos pontos da Apple abaixo.
+
 **Material 3 e Apple HIG:** as páginas não carregaram (dependem de JavaScript). Os pontos abaixo vêm do conhecimento geral, não da leitura de hoje:
 - **Material 3**:
   - papéis de cor: primária, secundária, terciária, cada uma com sua versão "container" e sua cor "on" para o texto por cima;
