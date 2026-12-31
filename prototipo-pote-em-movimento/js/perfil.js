@@ -242,7 +242,7 @@ const evolNumero = (v, tx) => `<div class="evo-n" role="status"><b>${v}</b><span
 const evolDiaTx = diaMes;
 const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
-  return grafLinha(h, med.fmt, titulo, false, undefined, undefined, {
+  return grafLinha(h, titulo, false, undefined, undefined, {
     ...eixo, precisao: med.un === "km" ? .01 : med.un === "km/h" ? .1 : 1,
     y: evolEixoY(med), valor: med.fmt
   });
@@ -364,7 +364,7 @@ function evolEx(x, periodo) {
   if (h.length < 2) return `${evolNumero(evolUn(x, u.v), u.rot)}<p class="p2">${histDe(x).length > 1 ? "Só há um registro neste período. Escolha outro em Trocar." : "Repita este exercício para ver o gráfico."}</p>`;
   const semKg = x.so || x.tempo, eixo = semKg ? x.tempo ? "Tempo" : "Repetições" : assistido(x.id) ? "Ajuda" : "Carga";
   const tx = sel !== u ? `${sel.rot}${semKg ? "" : ` · ${sel.r} ${sel.r === 1 ? "repetição" : "repetições"}`}` : `${dif ? `${dif > 0 ? "+" : "−"}${evolUn(x, Math.abs(dif))}` : semKg ? "Mesma marca" : "Mesma carga"} em ${n} ${n === 1 ? um : uns}`;
-  return `${evolNumero(evolUn(x, sel.v), tx)}${grafLinha(h, v => semKg ? x.tempo ? `${v} s` : v : `${kgf(v)} kg`, `${eixo} por ${EVOL_PERIODOS[periodo].por}, em ${semKg ? x.tempo ? "segundos" : "repetições" : "kg"}`, assistido(x.id))}`;
+  return `${evolNumero(evolUn(x, sel.v), tx)}${grafLinha(h, `${eixo} por ${EVOL_PERIODOS[periodo].por}, em ${semKg ? x.tempo ? "segundos" : "repetições" : "kg"}`, assistido(x.id))}`;
 }
 /* os exercícios com carga, um por movimento: o que está na tela ou o mais repetido */
 const mesmoMov = (a, b) => { const f = famDe(a.id)?.f; return a.id === b.id || !!f && famDe(b.id)?.f === f; };
@@ -380,7 +380,7 @@ function pesoCard() {
   const sel = h[T.ptPeso] || h.at(-1), dif = l.length > 1 ? Math.round((l.at(-1)[1] - l[0][1]) * 10) / 10 : 0, alvo = S.cal?.perfil?.alvo;
   const tx = sel && sel !== h.at(-1) ? sel.rot : l.length > 1 ? `${dif ? `${dif > 0 ? "+" : "−"}${kgf(Math.abs(dif))} kg` : "Mesmo peso"} desde ${evolRotPeriodo(l[0][0], "diario")}` : "";
   return `<section class="card evol-perfil evo" aria-label="Seu peso"><div class="cabx"><h2>Seu peso</h2><button class="lk" data-a="pesoAbre">${kg ? "Atualizar" : "Anotar"}</button></div>
-    ${kg ? `${evolNumero(`${kgf(sel ? sel.v : kg)} kg`, tx)}${alvo ? `<p class="p2">Meta: ${kgf(alvo)} kg</p>` : ""}${h.length > 1 ? grafLinha(h, v => `${kgf(Math.round(v * 10) / 10)} kg`, "Seu peso, em kg", false, "ptPeso", T.ptPeso) : '<p class="s p2 mt">Atualize de vez em quando para ver o gráfico.</p>'}` : '<p class="p2">Anote para acompanhar a mudança.</p>'}</section>`;
+    ${kg ? `${evolNumero(`${kgf(sel ? sel.v : kg)} kg`, tx)}${alvo ? `<p class="p2">Meta: ${kgf(alvo)} kg</p>` : ""}${h.length > 1 ? grafLinha(h, "Seu peso, em kg", false, "ptPeso", T.ptPeso) : '<p class="s p2 mt">Atualize de vez em quando para ver o gráfico.</p>'}` : '<p class="p2">Anote para acompanhar a mudança.</p>'}</section>`;
 }
 function evolCard() {
   const { k, exs, x, periodo } = evolEscolha(); if (!k) return "";

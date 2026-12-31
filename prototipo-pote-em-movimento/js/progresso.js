@@ -252,7 +252,7 @@ function evolGrafVazio(msg, titulo = "") {
   return evolCartaoGraf(`${titulo ? `<h4>${titulo}</h4>` : ""}<svg class="evol-vazio" viewBox="0 0 280 89" preserveAspectRatio="none" aria-hidden="true">${[21, 34, 26, 48, 40, 62, 76].map((a, i) => `<rect x="${i * 41}" y="${89 - a}" width="28" height="${a}" rx="5" fill="var(--fill)"/>`).join("")}</svg><p class="s p2 mt">${msg}</p>`, true);
 }
 /* gráfico com um ponto tocável por sessão ou período */
-function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
+function grafLinha(h, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
   const vs = h.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), folga = (mx - mn) * 0.15 || Math.max(1, mx * 0.1);
   const esq = eixos ? 52 : 34, dir = eixos ? 308 : 300;
   const larguraRotulo = eixos?.larguraRotulo ?? 30;
@@ -317,7 +317,7 @@ function gCardio() {
     return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
   return `${ch}${rec}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada treino, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
     ${grafAbas(todos.length)}<p class="mt" role="status"><b>${sel.tx}</b>${g.por ? ` <span class="s p2">média ${g.por === "mês" ? "do mês" : "da semana"}</span>` : ""}</p>
-    ${grafLinha(h, fmt, `${nomeM} por ${g.por || "treino"}, em ${un}`, menor)}</div>
+    ${grafLinha(h, `${nomeM} por ${g.por || "treino"}, em ${un}`, menor)}</div>
     <div class="card"><h2>Último treino · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado ao anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">No próximo treino, aparece a comparação com este.</p>'}${u.manual ? '<p class="s p2 mt">Registrado depois: vale o número informado.</p>' : ""}</div>
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}`;
 }
