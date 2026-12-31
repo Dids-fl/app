@@ -5,11 +5,12 @@ import { router, useFocusEffect } from "expo-router";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Animated, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
+import { Animated, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
 import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
+import Esqueleto, { marcaEntrada } from "./Esqueleto";
 import { agendaLembretes, confereLembretes, type EstadoLembretes, type Lembrete } from "./lembretes";
 import { PAGINA } from "../pagina/pagina";
 import { atualizaWidget, TEM_WIDGET } from "../widget";
@@ -208,7 +209,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
     let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown; abre?: boolean; folha?: boolean; base?: unknown; desde?: unknown; ajustes?: boolean };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
-    if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
+    if (m.tipo === "barra" && focada.current && carregada.current) { setBarra(!!m.vis); if (m.vis) marcaEntrada(true); }
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
     else if (m.tipo === "demo" && DEV) setDemo(m.modo || "");
     else if (m.tipo === "tema") { setTemaEscuro(!!m.escuro); if (focada.current) setTemaDoApp(!!m.escuro); }
@@ -243,6 +244,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
       const ok = await compartilhaImagem(m.img).catch(() => false);
       injeta(`window.poteCompartilhou && window.poteCompartilhou(${ok});`);
     } else if (m.tipo === "arquivo" && focada.current && typeof m.texto === "string") {
+      if (!m.texto) marcaEntrada(false); // conta excluída: a próxima abertura volta ao começo
       const ok = await compartilhaCopia(m.texto).catch(() => false);
       injeta(`window.poteArquivo && window.poteArquivo(${ok});`);
     } else if (m.tipo === "galeria") {
@@ -263,7 +265,8 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
       </Pressable>
     </View>
   );
-  if (!montada) return <View style={{ flex: 1, backgroundColor: fundo }} />;
+  const esqueleto = <Esqueleto aba={aba} escuro={escuro} topo={ANDROID ? 0 : insets.top} ativo={focadaNaTela} />;
+  if (!montada) return <View style={{ flex: 1, backgroundColor: fundo, paddingTop: topo }}>{esqueleto}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: fundo, paddingTop: topo, paddingBottom: coberto }} onLayout={e => setAlto(e.nativeEvent.layout.height)}>
       {focadaNaTela && <StatusBar style={escuro ? "light" : "dark"} />}
@@ -287,7 +290,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         onError={() => { setErro(true); setBarra(true); }}
         onHttpError={(e: WebViewHttpErrorEvent): void => { if (e.nativeEvent.statusCode >= 500) { setErro(true); setBarra(true); } }}
         startInLoadingState
-        renderLoading={(): React.ReactElement => <View style={[st.centro, st.carregando, { backgroundColor: fundo }]}><ActivityIndicator /></View>}
+        renderLoading={(): React.ReactElement => <View style={[st.carregando, { backgroundColor: fundo }]}>{esqueleto}</View>}
         textZoom={100} // a página cuida da letra: no Android, o aumento do sistema entraria duas vezes
         javaScriptEnabled
         domStorageEnabled
