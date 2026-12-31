@@ -109,7 +109,7 @@ window.poteTema = v => { if (window.poteNativo) window.poteNativo.escuro = v; te
 const ABAS = [["inicio", "Início"], ["treino", "Treino"], ["amigos", "Amigos"], ["calorias", "Calorias"], ["perfil", "Perfil"]];
 /* as páginas do Progresso ficam dentro do Perfil */
 const abaDaTela = t => t === "progresso" ? "perfil" : t;
-const abaDe = k => abaDaTela(S.tela) === k || (k === abaDaTela(planosOrigem()) && S.tela === "planos") || (k === abaDaTela(S.semDe) && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar"));
+const abaDe = k => abaDaTela(S.tela) === k || (k === abaDaTela(planosOrigem()) && S.tela === "planos") || (k === abaDaTela(S.semDe) && S.tela === "semana") || (k === "inicio" && (S.tela === "treinei" || S.tela === "avulso")) || (k === "calorias" && S.tela === "prato") || (k === "treino" && (S.tela === "acad" || S.tela === "pers" || S.tela === "explorar" || S.tela === "rapido"));
 const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 /* No app do Expo com a barra de abas nativa, cada aba é uma cópia da página. Só a aba visível grava;
    ao aparecer, ela relê o estado salvo pelas outras. A barra da página fica escondida. */

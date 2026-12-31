@@ -247,6 +247,8 @@ window.addEventListener("popstate", e => {
     } else if (estado?.[HIST_SUB] === "explorar" && S.tela !== "explorar" && !LIVRES[estado.atividade]) {
       AC.expOpen({ v: estado.atividade, historico: false });
       gravar();
+    } else if (estado?.[HIST_SUB] === "rapido" && S.tela !== "rapido") {
+      marcarAba();
     } else if (estado?.[HIST_EDITOR] && S.tela !== "pers") {
       marcarAba();
     } else if (estado?.[HIST_Q]) {

@@ -3899,3 +3899,50 @@ test("Amigos · os dados simulados gravam séries e recordes, para a pessoa não
   const comRec = gym.filter(n => n[1] > 0).length;
   assert.ok(comRec > 0 && comRec < gym.length / 2, comRec + " de " + gym.length);
 });
+test("Treino rápido · todas as combinações: nada perigoso, repetido ou que use a limitação, no tempo pedido", () => {
+  const a = novo();
+  for (const lim of ["[]", "['joelho']", "['ombro']", "['lombar']", "['joelho', 'ombro', 'lombar']"]) {
+    const erros = a.rodar(`(() => { S.saude = { lim: ${lim} }; const o = [], casa = new Set(["ha", "pc"]);
+      for (const min of RAP_MIN) for (const onde in RAP_ONDE) for (const foco in RAP_FOCO) for (const v of [0, 1]) {
+        const l = rapMonta({ min, onde, foco, v }), xs = exsDaLista("academia", l), t = [min, onde, foco, v].join(" ");
+        if (l.length < 3 || xs.length !== l.length) o.push("faltou exercício: " + t);
+        if (new Set(l.map(i => exCanon(i.id))).size !== l.length) o.push("repetido: " + t);
+        if (l.some(i => perigoDe(i.id) || exBase(i.id).variacao || riscosDe("academia", i).length)) o.push("não podia entrar: " + t);
+        if (onde !== "academia" && l.some(i => !casa.has(exBase(i.id).equip) || /banco|inclinad|barra/.test(norm(exBase(i.id).nome)))) o.push("não dá em casa: " + t);
+        if (onde === "corpo" && l.some(i => exBase(i.id).equip !== "pc")) o.push("pede equipamento: " + t);
+        if (minEx(xs) > min || (!S.saude.lim.length && minEx(xs) < min - 5)) o.push("tempo errado: " + t + " deu " + minEx(xs));
+      } return o.join("; "); })()`);
+    assert.equal(erros, "", lim);
+  }
+});
+test("Treino rápido · três toques montam, mudar uma escolha volta ao pronto, trocar e começar não guardam ficha", () => {
+  const a = novo("S.metasAtuais = { ...S.metasAtuais, g: 3 }; trGarante(); S.treinos = []; S.sub.treino = 'academia'; S.tela = 'treino'");
+  a.rodar("desenhar(true)");
+  assert.match(texto(a), /data-a="rapAbre"/);
+  a.clicar("rapAbre"); assert.match(texto(a), /Quanto tempo você tem\?/); assert.doesNotMatch(texto(a), /aria-pressed="true"/);
+  a.clicar("rapEsc", { v: "30" }); assert.match(texto(a), /Onde vai treinar\?/);
+  a.clicar("rapVolta"); assert.match(texto(a), /Quanto tempo/); a.clicar("rapEsc", { v: "30" });
+  a.clicar("rapEsc", { v: "corpo" }); assert.match(texto(a), /O que quer treinar\?/);
+  a.clicar("rapEsc", { v: "todo" }); assert.match(texto(a), /Treino pronto[^]*Começar treino[^]*Agachamento livre/);
+  a.clicar("rapMuda", { v: "0" }); a.clicar("rapVolta"); assert.match(texto(a), /Treino pronto/);
+  a.clicar("rapMuda", { v: "0" }); a.clicar("rapEsc", { v: "20" }); assert.match(texto(a), /Treino pronto[^]*20 min/);
+  const antes = a.rodar("T.rap.l.map(i => i.id).join()"); a.clicar("rapTroca", { i: "1" });
+  const depois = a.rodar("T.rap.l.map(i => i.id).join()"); assert.notEqual(antes, depois); assert.equal(antes.split(",")[0], depois.split(",")[0]);
+  a.clicar("rapOutro"); assert.notEqual(a.rodar("T.rap.l.map(i => i.id).join()"), depois);
+  a.clicar("rapComeca");
+  assert.equal(a.rodar("[S.wk.k, S.wk.nome, S.wk.lista.length, S.treinos.length, S.tela].join('|')"), "academia|Corpo todo, 20 min|4|0|treino");
+  assert.doesNotMatch(texto(a), /undefined|NaN/);
+});
+test("Treino rápido · na academia respeita as máquinas cadastradas; salvar segue o limite do Básico e sem plano pede para reativar", () => {
+  const a = novo("S.metasAtuais = { ...S.metasAtuais, g: 3 }; trGarante(); S.treinos = []; S.plano = 'basico'; S.trial = null");
+  a.rodar("ACAD.list = [{ id: 'x', exercicios: ['extensora', 'supmaq'] }]");
+  assert.equal(a.rodar("['cima', 'baixo', 'todo'].flatMap(foco => rapMonta({ min: 60, onde: 'academia', foco })).filter(i => !recTemMaquina(i.id, exsMinhaAcad())).length"), 0);
+  assert.ok(a.rodar("rapMonta({ min: 60, onde: 'academia', foco: 'baixo' }).some(i => i.id === 'extensora')"));
+  const monta = () => { a.clicar("rapAbre"); a.clicar("rapEsc", { v: "20" }); a.clicar("rapEsc", { v: "halter" }); a.clicar("rapEsc", { v: "cima" }); };
+  for (let i = 0; i < 3; i++) { monta(); a.clicar("rapSalva"); a.rodar("dlg.open && dlg.close()"); }
+  assert.equal(a.rodar("S.treinos.map(t => t.nome).join('|')"), "Parte de cima, 20 min|Parte de cima, 20 min (2)|Parte de cima, 20 min (3)");
+  monta(); a.clicar("rapSalva"); assert.match(modal(a), /Limite do plano Básico/); igual(a, "S.treinos.length", 3);
+  a.clicar("rapComeca"); igual(a, "S.wk.nome", "Parte de cima, 20 min");
+  a.rodar("S.wk = null; S.testeAte = 0; S.cancel = true; S.cancelAte = '2026-11-01'; S.tela = 'treino'; T.rap = null"); igual(a, "semAcesso()", true);
+  a.clicar("rapAbre"); assert.match(modal(a), /Treino rápido faz parte dos planos/); igual(a, "S.tela", "treino");
+});

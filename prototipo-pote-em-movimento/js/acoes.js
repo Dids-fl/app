@@ -66,6 +66,7 @@ function abrirSaidaFicha(destino = null) {
 }
 const SOBRE = [[IC_PLANO, "Cobrança", "Nada é cobrado. Preços e planos são exemplos."], [I.potinho, "Doações", "ONGs, valores, times e ligas são fictícios."], [I.perfil, "Conta", "Ainda não existe. Tudo fica neste aparelho."], [I.camera, "Fotos de comida", "O resultado é um exemplo."], [I.relogio, "Avisos", "As notificações só chegam no app do celular."]];
 const AC = {
+  ...RAP_ACOES,
   ir(d) {
     const deOnde = d.v === "impacto" && d.de || null;
     if (d.v === "impacto") { T.irImp = true; d = { ...d, v: "perfil" }; }

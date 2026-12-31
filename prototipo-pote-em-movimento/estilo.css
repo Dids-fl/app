@@ -856,6 +856,12 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .mrow{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:64px;padding:var(--e3) var(--e4);border-radius:var(--r-medio);background:var(--sup);border:1px solid var(--borda);font-weight:var(--p-medio);text-align:left}
 .mrow span{flex:1;min-width:0}.mrow svg{width:28px;height:28px;flex:none}.mrow>svg:last-child{width:20px;height:20px;color:var(--txt2)}.tlinha p{margin:var(--e2) var(--e2) 0;text-wrap:balance}
 .acops{margin-top:var(--e4)}.acops .lk{margin-top:var(--e2)}
+/* treino rápido: a pergunta com as respostas desenhadas, e o treino pronto */
+.rap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3);margin-top:var(--e4)}.rap.um,.grande .rap{grid-template-columns:minmax(0,1fr)}
+.rap button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:var(--e3);min-height:144px;padding:var(--e4);border-radius:var(--r-medio);background:var(--sup);font-weight:var(--p-medio);text-align:left}.rap.um button{flex-direction:row;align-items:center;justify-content:flex-start;min-height:89px}
+.rap button:active{background:var(--suave)}.rap svg{width:55px;height:55px;flex:none}.rap.um svg{width:34px;height:34px}.rap .ap{opacity:.28}
+.rapm{display:flex;flex-wrap:wrap;gap:0 var(--e2);margin-bottom:var(--e2)}.rapm button{min-height:48px;padding:0}.rapm span{display:inline-flex;align-items:center;gap:var(--e1);padding:var(--e2) var(--e3);border-radius:var(--r-pilula);background:var(--sup)}.rapm button:active span{background:var(--suave)}.rapm svg{width:16px;height:16px}
+.rapr{margin:var(--e3) 0}.rapl{list-style:none;margin:0 0 var(--e4);padding:0;border-radius:var(--r-medio);background:var(--sup)}.rapl li{display:flex;align-items:center;gap:var(--e2);min-height:64px;padding:var(--e2) var(--e2) var(--e2) var(--e4)}.rapl li>span{flex:1;min-width:0}.rapl b,.rapl .s{display:block}.rapl b{font-weight:var(--p-medio);line-height:1.3;overflow-wrap:anywhere}.rapsv{margin-top:var(--e3);min-height:48px}
 .tvl{margin:var(--e3) 0 0;padding-left:var(--e4)}.tvl li{padding:2px 0}dialog>.rmenu{margin:var(--e3) 0 0}
 .calvias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:var(--e3)}
 .calvias button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:68px;padding:5px 0;border-radius:var(--r-fino);background:var(--fill);color:var(--txt);font-size:min(var(--t-m),3.7vw);font-weight:var(--p-medio);line-height:1.15}

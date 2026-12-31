@@ -43,6 +43,7 @@ const V = {
   prato() { return pratoTela(); },
   pers() { return persTela(); },
   explorar() { return LIVRES[S.expK] ? livreTela(ativDe(S.expK)) : explorarTela(); },
+  rapido() { return rapidoTela(); },
   treinei() { return treineiTela(); },
   avulso() { return avulsoTela(); },
   semana() { return semanaTela(); },
