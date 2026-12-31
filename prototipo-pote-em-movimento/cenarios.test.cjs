@@ -1783,6 +1783,32 @@ test("Calorias · só há meta de calorias e de macros com peso desejado", () =>
   const [pr, ch, g] = JSON.parse(r(a, "JSON.stringify(calMetaMacros(calMeta()))")); assert.ok(Math.abs(pr * 4 + ch * 4 + g * 9 - r(a, "calMeta()")) < 12, "os macros somam a meta");
   assert.equal(r(a, "calPlano({ peso: 50, altura: 170, alvo: 48, obj: 'perder' })[0]"), 0, "abaixo do saudável, não há conta para emagrecer");
 });
+test("Treinos recomendados · objetivo, rumo do peso e experiência mudam exercícios, séries, repetições e descanso", () => {
+  const a = novo("S.plano = 'pro'; S.contaExemplo = false"), J = c => JSON.parse(r(a, `JSON.stringify(${c})`));
+  const pessoa = (obj, exp, alvo) => r(a, `S.obj = '${obj}'; S.exp = '${exp}'; S.cal = ${alvo ? `{ dias: {}, perfil: { peso: 80, altura: 180, idade: 30, sexo: 'm', alvo: ${alvo}, obj: calObj('${obj}') } }` : "null"}`);
+  const rec = (k, nome) => J(`expOps('${k}').find(x => x.nome === '${nome}')`), ids = t => t.l.map(i => i.id), it = (t, id) => t.l.find(i => i.id === id), dose = i => [i.ser.length, +i.ser[0].r, +i.ser[0].r2, i.desc];
+  const antes = J("recsDe('academia').map(x => x.l)"); r(a, "S.obj = null; S.exp = null; S.cal = null"); assert.deepEqual(J("expOps('academia').slice(1).map(x => x.l)").length, antes.length); assert.equal(rec("academia", "Corpo todo").nivel, undefined, "sem respostas, nada muda");
+  // todo exercício trocado existe, é do mesmo músculo, não é perigoso nem variação
+  assert.deepEqual(J("[REC_DIFICIL, REC_FACIL].flatMap(m => Object.entries(m)).flatMap(([k, l]) => l.filter(n => { const x = exBase(k), b = exBase(n); return !x || !b || b.perigo || b.variacao || b.grupo !== x.grupo; }))"), []);
+  pessoa("forca", "exp", 90); let t = rec("academia", "Corpo todo"); assert.equal(t.nivel, "Mais difícil"); assert.ok(ids(t).includes("agacha") && ids(t).includes("barrafixa")); assert.deepEqual(dose(it(t, "agacha")), [4, 4, 6, 180]);
+  assert.equal(rec("academia", "Superiores para começar").nivel, undefined, "treino de quem começa continua fácil");
+  pessoa("massa", "exp", 90); const cresce = rec("academia", "Superiores para começar").l; pessoa("massa", "exp", 70); const seca = rec("academia", "Superiores para começar").l;
+  assert.deepEqual(cresce.slice(0, 2).map(i => i.ser.length), [4, 4]); assert.deepEqual(seca.slice(0, 2).map(i => i.ser.length), [4, 3], "secando, menos séries a mais"); assert.deepEqual(dose(seca[0]), [4, 6, 10, 120]);
+  pessoa("gordura", "nunca", 70); t = rec("academia", "Superiores para começar"); assert.equal(t.nivel, "Mais fácil"); assert.ok(ids(t).includes("flexao-de-joelhos-peso-corporal")); assert.deepEqual(t.l.map(i => i.ser.length), [3, 3, 2, 2, 2]); assert.deepEqual(dose(t.l[0]), [3, 10, 12, 90]);
+  assert.ok(!ids(rec("funcional", "Força com kettlebell")).includes("remreneg"));
+  // no Básico, quem é experiente recebe as séries e repetições, mas não os exercícios mais difíceis
+  pessoa("forca", "exp", 90); r(a, "S.plano = 'basico'"); t = rec("academia", "Corpo todo"); assert.ok(ids(t).includes("leg") && !ids(t).includes("agacha")); assert.deepEqual(dose(t.l[0]), [4, 4, 6, 180]); r(a, "S.plano = 'pro'");
+  // limitação no joelho: a troca não entra; bem acima do peso, a puxada não vira barra fixa
+  r(a, "S.saude = { lim: ['joelho'] }"); assert.ok(!ids(rec("academia", "Corpo todo")).includes("agacha")); r(a, "S.saude = null; S.cal.perfil.peso = 120"); assert.ok(ids(rec("academia", "Corpo todo")).includes("pux"));
+  // em todas as combinações: nada perigoso, nada repetido e nenhum treino abaixo do tempo mínimo
+  for (const o of ["forca", "gordura", "saude", "correr", "massa", "competir"]) for (const e of ["nunca", "volta", "ini", "exp"]) { pessoa(o, e, 70);
+    assert.deepEqual(J("Object.keys(FICHAS).flatMap(k => expOps(k).filter(x => x.l.some(i => perigoDe(i.id)) || new Set(x.l.map(i => exCanon(i.id))).size < x.l.length || minEx(exsDaLista(k, x.l)) * 60 < PISO_FICHA).map(x => x.nome))"), [], `${o} ${e}`);
+    assert.deepEqual(J("Object.values(PROGS).filter(p => p[0] === 'academia').flatMap(p => p[1]).filter(([, l]) => { const x = progPara('academia', l); return x.some(i => perigoDe(i.id)) || new Set(x.map(i => exCanon(i.id))).size < x.length || minEx(exsDaLista('academia', x)) * 60 < PISO_FICHA; })"), []);
+    assert.ok(J("RAP_MIN.flatMap(min => Object.keys(RAP_ONDE).flatMap(onde => Object.keys(RAP_FOCO).map(foco => Math.abs(minEx(exsDaLista('academia', rapMonta({ min, onde, foco }))) - min) <= 10 || rapMonta({ min, onde, foco }).length < 4))).every(Boolean)"), `treino rápido no tempo: ${o} ${e}`); }
+  // na tela, o motivo; e o treino já salvo não muda quando as respostas mudam
+  pessoa("massa", "exp", 70); r(a, "S.metasAtuais = { g: 3, r: 0 }; S.mods = {}"); a.clicar("expOpen", { v: "academia" }); assert.match(tela(a), /Para secar ganhando músculo e força\. Some 1 ou 2 caminhadas leves na semana\./); assert.match(tela(a), /Mais difícil/);
+  r(a, "S.treinos = S.treinos.filter(t => t.orig !== 'p-academia')"); a.clicar("expAdd", { v: "p-academia" }); const guardado = "JSON.stringify(S.treinos.find(t => t.orig === 'p-academia').l)", salvo = r(a, guardado); assert.match(salvo, /"r":"6","r2":"10"/); pessoa("saude", "nunca", 70); r(a, "desenhar(true)"); assert.equal(r(a, guardado), salvo);
+});
 test("Amigos · as bolinhas mostram as iniciais do nome e do sobrenome, com ponto", () => {
   const a = novo("S.nome = 'Diego'; S.sobrenome = 'Freire'; S.contaExemplo = true; S.tela = 'amigos'");
   assert.equal(r(a, "turmaPessoas(false).map(p => p.letra).join(' ')"), "D.F. P.L. J.S. R.C.");

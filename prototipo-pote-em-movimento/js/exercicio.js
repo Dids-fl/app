@@ -65,12 +65,14 @@ const PROGS = {
 const progItens = (pk, l) => (!l ? persPadrao(pk) : FICHAS[pk] ? l.map(([id, s]) => ({ id, n: s })) : l.map(([nm, v, u]) => ({ nome: nm, v, u }))).map(it => itNormK(pk, it));
 /* nomes dos treinos de um programa */
 const progTreinos = nome => { const p = PROGS[nome]; return p ? p[1].map(([n]) => n) : []; };
+/* o treino do programa já com as máquinas, a experiência e o objetivo da pessoa */
+const progPara = (pk, l, q = S) => { const P = treinoPerfil(q); return recDosa(pk, recNivela(pk, recNaAcademia(pk, progItens(pk, l)), P), P).map(it => itNormK(pk, it)); };
 function aplicaPrograma(nome) {
   const p = PROGS[nome]; if (!p || LIVRES[p[0]]) return [];
   trGarante(); const [pk, lista] = p, novos = [];
   lista.forEach(([n, l], i) => {
     if (trsDe(pk).some(t => t.nome === n)) return;
-    S.treinos.push({ id: `prog-${pk}-${Date.now()}-${i}`, pk, nome: n, de: DATA_CENARIO.slice(0, 5), l: recNaAcademia(pk, progItens(pk, l)).map(it => itNormK(pk, it)), orig: "prog:" + nome });
+    S.treinos.push({ id: `prog-${pk}-${Date.now()}-${i}`, pk, nome: n, de: DATA_CENARIO.slice(0, 5), l: progPara(pk, l), orig: "prog:" + nome });
     novos.push(n);
   });
   return novos;

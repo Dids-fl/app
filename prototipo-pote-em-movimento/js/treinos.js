@@ -557,22 +557,82 @@ function recDasMaquinas() {
   }
   return l.length < 3 ? [] : [{ id: "r-academia-maquinas", pk: "academia", nome: "Com as suas máquinas", por: "Feito para a sua academia", rec: true, maquinas: true, l }];
 }
+/* ---------- recomendados para a pessoa: objetivo, rumo do peso e experiência do cadastro ----------
+   Muda só o que o app sugere; o treino que já está em Meus treinos fica como está. Sem objetivo e experiência, nada muda */
+const treinoPerfil = (q = S) => ({ foco: q.obj === "forca" ? "forca" : q.obj && calObj(q.obj), exp: q.exp, nov: q.exp === "nunca" || q.exp === "volta", rumo: S.cal?.perfil?.alvo ? calRumo(S.cal.perfil) : "" });
+/* o mesmo músculo, um passo mais difícil (quem treina há mais de 1 ano, fora do Básico) ou mais fácil (quem nunca treinou ou está voltando) */
+const REC_DIFICIL = { leg: ["agacha"], gobletkb: ["agacha"], supreto: ["supino-com-pausa-barra"], pux: ["barrafixa"], rembaixa: ["remada-no-banco-inclinado-seal-row-halteres"], remuni: ["remcurv"], desenv: ["desenvolvimento-militar-barra"],
+  ele: ["elevacao-lateral-na-polia-polia-cabo"], elevlat: ["elevacao-lateral-na-polia-polia-cabo"], roscadir: ["rosca-inclinada-halteres"], roscamar: ["rosca-martelo-inclinada-halteres"], pulley: ["testa"], flexora: ["stiff"], hipthrust: ["elevacao-pelvica-com-pausa-barra"],
+  abd: ["abdominal-canivete-v-up-peso-corporal"], supra: ["abdominal-canivete-v-up-peso-corporal"], prancha: ["prancha-rkc-peso-corporal"], flexao: ["flexao-com-pausa-peso-corporal"], rkb: ["remreneg"], gob: ["agachamento-com-kettlebell-no-rack-kettlebell"],
+  agachapc: ["agachamento-bulgaro-peso-corporal"], "remada-australiana-invertida-barra-fixa-paralelas": ["barrafixa"], "mergulho-no-banco-banco": ["mergulho-nas-paralelas-triceps-barra-fixa-paralelas"], pon: ["ponte-com-uma-perna-esticada-peso-corporal"], rol: ["saca-rolhas-corkscrew-peso-corporal"] };
+const REC_FACIL = { agacha: ["gobletkb", "extensora"], remcurv: ["remuni", "rembaixa"], testa: ["pulley", "triceps-corda-polia-cabo"], stiff: ["flexora"], flexao: ["flexao-de-joelhos-peso-corporal"], remreneg: ["rkb"], pto: ["prancha"], rol: ["meio-enrolar-half-roll-back-peso-corporal"], "teaser-peso-corporal": ["teaser-com-joelhos-dobrados-peso-corporal"] };
+/* o que já nasceu para quem começa não fica mais difícil */
+const REC_DE_INICIO = new Set(["Superiores para começar", "Core para iniciantes", "Rumo à barra fixa"]);
+function recNivela(pk, l, P = treinoPerfil()) {
+  const mapa = P.exp === "exp" && temPro() ? REC_DIFICIL : P.nov ? REC_FACIL : null; if (!mapa) return l;
+  const minha = pk === "academia" ? exsMinhaAcad() : null, usados = new Set(l.map(it => exCanon(it.id))), c = S.cal?.perfil || S.corpo; let mudou = false;
+  const pesado = c?.peso && c.altura && c.peso > pesoSaudavel(c.altura)[1] * 1.2;   // bem acima do peso, a puxada continua melhor que a barra fixa
+  const r = l.map(it => { const id = (mapa[it.id] || []).find(n => { const b = exBase(n); return b && (podeRecomendar(pk, b, exBase(it.id)) || !b.perigo && FICHAS[pk].exs.some(x => x.id === n)) && !(n === "barrafixa" && pesado) && !usados.has(exCanon(n)) && !riscosDe(pk, { id: n }).length && (!minha?.size || recTemMaquina(n, minha)); });
+    if (!id) return it; usados.add(exCanon(id)); mudou = true; return { id, n: it.ser ? it.ser.length : it.n || 3 }; });
+  return mudou ? r : l;
+}
+/* repetições (de, até) e descanso dos exercícios principais e dos que isolam um músculo só */
+const REC_DOSE = { forca: [[4, 6, 180], [8, 10, 90]], ganhar: [[6, 10, 120], [10, 15, 90]], perder: [[8, 12, 90], [12, 15, 60]], manter: [[8, 12, 90], [10, 15, 60]], render: [[5, 8, 120], [8, 12, 60]] };
+const REC_DOSE_PC = { forca: [5, 8, 120], ganhar: [6, 12, 90], perder: [8, 15, 60], manter: [8, 12, 60], render: [8, 12, 60] };
+const REC_TEMPO = { nunca: "00:20", volta: "00:30", ini: "00:40", exp: "01:00" };
+const recPrincipal = b => !!b?.secundarios?.length && !["bi", "tc", "pa", "cr", "an", "ab", "ad"].includes(b.grupo);
+function recReps(pk, it, P, soReps) {
+  const x = exPor(pk, it.id), b = exBase(it.id), reg = x && regDe(x); if (!x || !b || pk === "pilates") return null;
+  if (reg === "tempo") return b.grupo === "cr" && REC_TEMPO[P.exp] ? { t: b.nivel === "Iniciante" || P.exp !== "exp" ? REC_TEMPO[P.exp] : "00:30" } : null;
+  if (!P.foco) return null;
+  if (pk === "funcional") return P.nov ? [8, 10, 60] : P.foco === "perder" ? [12, 15, 45] : P.foco === "forca" || P.foco === "ganhar" ? [8, 10, 90] : [10, 12, 60];
+  /* treino rápido: descanso curto não combina com carga máxima, e em casa os exercícios são leves */
+  if (soReps && reg === "reps" && b.grupo !== "cr" && b.equip !== "fx") return P.nov ? [8, 12] : [10, 15];
+  if (soReps && P.foco === "forca" && !P.nov && recPrincipal(b) && reg !== "reps") return [6, 8];
+  if (reg === "reps") return b.grupo === "cr" ? [10, 15, 60] : P.nov ? [6, 10, 90] : REC_DOSE_PC[P.foco];
+  const c = recPrincipal(b); if (P.nov) return c ? [10, 12, 90] : [12, 15, 60];
+  return P.foco === "forca" && c && P.exp !== "exp" ? [6, 8, 120] : REC_DOSE[P.foco][c ? 0 : 1];
+}
+/* séries: quem nunca treinou faz menos; quem treina há mais de 1 ano faz uma a mais nos principais, e menos delas quando está secando, porque se recupera pior */
+function recDosa(pk, l, P = treinoPerfil(), soReps) {
+  if (!FICHAS[pk] || !P.foco && !P.exp) return l;
+  let c = 0; const mais = P.exp !== "exp" ? 0 : P.rumo === "menos" ? 1 : 2;
+  return l.map((item, i) => {
+    const it = copia(itNorm(pk, item)), d = recReps(pk, it, P, soReps); if (!d) return it;
+    if (!soReps && pk === "academia" && P.foco) { const n = P.exp === "nunca" && i > 1 ? 2 : P.nov ? 3 : recPrincipal(exBase(it.id)) && c++ < mais ? 4 : P.exp === "exp" ? 3 : it.ser.length;
+      it.ser = Array.from({ length: n }, (_, j) => ({ ...it.ser[Math.min(j, it.ser.length - 1)] })); }
+    if (d.t) { it.ser.forEach(s => { s.t = d.t; }); return it; }
+    it.faixa = true; it.ser.forEach(s => { s.r = String(d[0]); s.r2 = String(d[1]); }); if (!soReps) it.desc = d[2];
+    return it;
+  });
+}
+/* primeiro o que combina com o objetivo e com a experiência */
+const REC_COMBINA = { forca: /força|barra/, ganhar: /força/, perder: /gordura|energia/, manter: /costas|postura|fôlego/, render: /fôlego|velocidade|5 km|ritmo da prova/ };
+const recNota = (r, P = treinoPerfil()) => (REC_COMBINA[P.foco]?.test(r.por) ? 2 : 0) + (P.exp === "exp" && temPro() ? recInter(r) ? 1 : REC_DE_INICIO.has(r.nome) || /começando/.test(r.por) ? -3 : 0 : recInter(r) ? -4 : /começando/.test(r.por) && P.nov ? 1 : 0);
+/* "secar ganhando músculo e força": o objetivo já misturado com o peso desejado */
+const querTx = q => { if (!q.obj) return ""; const p = S.cal?.perfil; if (p?.alvo) { const t = calPlano({ ...p, obj: calObj(q.obj) })[2]; return t[0].toLowerCase() + t.slice(1); }
+  return { forca: "ficar mais forte", gordura: "perder gordura", saude: "ter mais disposição", correr: "correr melhor", massa: "ganhar massa muscular", competir: "treinar para competição" }[q.obj]; };
+/* quem quer secar e só faz força ganha uma sugestão de caminhada leve */
+const recCaminhada = () => treinoPerfil().rumo === "menos" && !["corrida", "bike", "natacao", "danca", "hyrox"].some(ativMeta);
 /* explorar: o treino base do app e os recomendados, para pôr nos seus treinos */
-const expOps = pk => (pk === "academia" ? recDasMaquinas() : []).concat([trPadrao(pk)], recsDe(pk).sort((a, b) => recInter(a) - recInter(b))).map(r => { const l = recNaAcademia(pk, r.l); return l === r.l ? r : { ...r, l, ajustado: true }; });
+const expOps = pk => (pk === "academia" ? recDasMaquinas() : []).concat([trPadrao(pk)], recsDe(pk)).map((r, i) => [r, r.maquinas ? 9 : recNota(r), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(([r]) => {
+  const l = recNaAcademia(pk, r.l), a = l === r.l ? r : { ...r, l, ajustado: true }; if (!FICHAS[pk]) return a;
+  const P = treinoPerfil(), n = P.exp === "exp" && REC_DE_INICIO.has(r.nome) || r.maquinas ? l : recNivela(pk, l, P), d = recDosa(pk, n, P);
+  return d === a.l ? a : { ...a, l: d, ...(n !== l ? { nivel: P.nov ? "Mais fácil" : "Mais difícil" } : {}) }; });
 /* corrida e caminhada dividem a aba: fora da Minha semana, o Explorar mostra as duas */
 const expPks = (pk, semana) => !semana && (pk === "corrida" || pk === "caminhada") ? ["corrida", "caminhada"] : [pk];
 function explorarTela() {
   const pk = S.expK, ts = trsDe(pk), dia = S.expDe === "semana" ? S.semEd?.d : undefined;
   const semana = dia !== undefined;
   return `<div class="qtopo"><button data-a="expVolta" aria-label="${semana ? "Voltar à Minha semana" : "Voltar aos seus treinos"}">${I.voltar}</button></div>
-    <h1 tabindex="-1">Recomendados</h1><p class="p2">${persNome(pk)}${semana ? ` · ${capD(dia)}` : ""}${expOps(pk).some(r => r.ajustado || r.maquinas) ? ". Ajustados às máquinas da sua academia" : ""}</p>
+    <h1 tabindex="-1">Recomendados</h1><p class="p2">${persNome(pk)}${semana ? ` · ${capD(dia)}` : ""}${expOps(pk).some(r => r.ajustado || r.maquinas) ? ". Ajustados às máquinas da sua academia" : ""}</p>${FICHAS[pk] && pk !== "pilates" && querTx(S) ? `<p class="p2">Para ${querTx(S)}${pk === "academia" && recCaminhada() ? ". Some 1 ou 2 caminhadas leves na semana" : ""}.</p>` : ""}
     ${temDistanciaSimulada(ativDe(pk)) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}
     ${expPks(pk, semana).map((gk, _, gs) => `${gs.length > 1 ? `<h2 class="sech">${persNome(gk)}</h2>` : ""}${expOps(gk).map(r => {
       const pk = gk, ts = trsDe(gk), salvo = ts.find(t => t.orig === r.id);
       const pendente = semana && semRascunho().fichas?.find(t => t.orig === r.id);
       const ficha = salvo || pendente || r, nm = esc(ficha.nome), trava = !temPro() && recInter(r) && !salvo && !pendente;
       return `<section class="ts r" aria-label="${nm}"><div class="tsh"><h2>${nm}</h2>${salvo ? `<span class="mrc salvo">${I.certo}Nos seus treinos</span>` : ""}</div>
-        <p class="s p2 mt">${tResumo(pk, ficha.l)}${ficha === r ? ` · ${r.por}` : ""}${r.rec ? ` · ${recInter(r) ? "Intermediário" : "Iniciante"}` : ""}</p><p class="s mt tnm">${esc(tNomes(pk, ficha.l))}</p>
+        <p class="s p2 mt">${tResumo(pk, ficha.l)}${ficha === r ? ` · ${r.por}` : ""}${ficha === r && r.nivel ? ` · ${r.nivel}` : r.rec ? ` · ${recInter(r) ? "Intermediário" : "Iniciante"}` : ""}</p><p class="s mt tnm">${esc(tNomes(pk, ficha.l))}</p>
         ${trava ? `<p class="s p2 mt">No Básico, os treinos prontos são os de iniciante.</p><button class="btn b2 mt" data-a="planos" aria-label="Ver planos para usar ${nm}">Ver planos</button>`
           : semana ? `<button class="btn mt" data-a="expAdd" data-v="${r.id}" aria-label="Escolher ${nm} para ${DIAS_L[dia]}">Escolher este treino</button>`
           : salvo ? `<button class="btn mt" data-a="tComeca" data-v="${salvo.id}" aria-label="Começar agora: ${nm}">Começar agora</button>

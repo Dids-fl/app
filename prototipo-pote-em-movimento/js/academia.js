@@ -88,7 +88,7 @@ function exMesmoMusculo(c) {
   const p = T.exPick, x = p?.modo === "troca" && exBase(S.wk.lista[p.e]?.id);
   if (!x) return [];
   const minha = fichaK() === "academia" ? exsMinhaAcad() : new Set(), sec = x.secundarios || [];
-  const nota = b => (minha.has(exCanon(b.id)) ? 8 : LIVRE_EQ.has(b.equip) ? 4 : 0) + (b.registro === x.registro ? 2 : 0) + (b.nivel === "Iniciante" ? 1 : 0) + (b.secundarios || []).filter(g => sec.includes(g)).length * .4;
+  const nota = b => (minha.has(exCanon(b.id)) ? 8 : LIVRE_EQ.has(b.equip) ? 4 : 0) + (b.registro === x.registro ? 2 : 0) + (b.nivel === (S.exp === "exp" ? "Intermediário" : "Iniciante") ? 1 : 0) + (b.secundarios || []).filter(g => sec.includes(g)).length * .4;
   return c.map((o, i) => ({ o, i, b: exBase(o.id) })).filter(({ b }) => podeRecomendar(fichaK(), b, x) && b.grupo === x.grupo && !REC_FORA.test(norm(b.nome)))
     .map(q => ({ ...q, n: nota(q.b), minha: minha.has(exCanon(q.b.id)) })).sort((a, b) => b.n - a.n || a.i - b.i)
     .filter((q, i, l) => { const f = famDe(q.o.id)?.f; return !f || l.findIndex(z => famDe(z.o.id)?.f === f) === i; }).slice(0, TROCA_N);

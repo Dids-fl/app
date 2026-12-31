@@ -312,8 +312,7 @@ function recomenda(q) {
   const nov = q.exp === "nunca" || q.exp === "volta", bas = (q.plano || S.troca?.plano || S.plano) === "basico";
   const g = !q.g ? null : bas ? "Corpo todo A/B" : q.g <= 2 ? (nov ? "Corpo todo A/B" : "Superior/Inferior") : q.g === 3 ? (nov ? "Corpo todo A/B" : "A·B·C") : q.g === 4 ? "Superior/Inferior" : "Push·Pull·Legs";
   const r = !q.r ? null : bas || nov || q.obj !== "correr" ? "Do zero aos 5 km" : "Rumo aos 10 km";
-  const mix = q.modo === "prox" && S.cal?.perfil?.alvo ? calPlano({ ...S.cal.perfil, obj: calObj(q.obj) })[2] : "";
-  const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${mix ? ` e quer ${mix[0].toLowerCase() + mix.slice(1)}` : q.obj ? ` e quer ${{ forca: "ficar mais forte", gordura: "perder gordura", saude: "saúde e disposição", correr: "correr melhor", massa: "ganhar massa muscular", competir: "treinar para competição" }[q.obj]}` : ""}`;
+  const pq = `${nov ? "Você está começando ou voltando" : "Você já treina"}${q.obj ? ` e quer ${querTx(q)}` : ""}`;
   return { g, r, pq };
 }
 /* e-mail na frente, telefone logo abaixo, Google e Apple lado a lado */
@@ -401,7 +400,7 @@ function questionario() {
     const ag = [r.g].filter(Boolean).flatMap(n => progTreinos(n).filter(t => !trsDe(PROGS[n][0]).some(x => x.nome === t)));
     return `${topo}<h1 tabindex="-1">Seu novo plano</h1><p class="p2 mt">${r.pq}. Dá para trocar depois.</p>
     <div class="nota mt"><b>O que muda agora:</b> ${ag.length ? `os treinos ${ag.join(", ")} entram em Meus treinos` : "os treinos deste programa já estão em Meus treinos"}.<br><b>O que muda em ${MES_P}:</b> as metas, ${metasTx(q.g, q.r, q.x)} por semana.</div>
-    ${r.g ? `<div class="card"><p class="s p2">Academia · ${q.g} por semana</p><h2>${r.g}</h2><p class="s mt">Treinos: ${progTreinos(r.g).join(", ")}. Cerca de 45 min cada.</p></div>` : ""}
+    ${r.g ? `<div class="card"><p class="s p2">Academia · ${q.g} por semana</p><h2>${r.g}</h2><p class="s mt">Treinos: ${progTreinos(r.g).join(", ")}. Cerca de ${Math.max(...PROGS[r.g][1].map(([, l]) => minEx(exsDaLista("academia", progPara("academia", l, q)))))} min cada.</p></div>` : ""}
     ${r.r ? `<div class="card"><p class="s p2">Corrida / caminhada · ${q.r} por semana</p><p class="s mt">Toque em Iniciar: o app mede distância, tempo e ritmo e desenha o caminho no mapa.</p></div>` : ""}
     ${MODS.filter(m => q.x[m.k]).map(m => `<div class="card"><p class="s p2">${m.n} · ${q.x[m.k]} por semana</p><p class="s mt">Antes de começar, abra Treino, escolha a modalidade e toque em ${LIVRES[m.k] ? "Iniciar" : "Iniciar treino"}.</p></div>`).join("")}
     <p class="mt2">Em ${MES_P}, o ${pl.nome} separa até <b>${brl(pl.pote)} por mês</b> ${ONGS[S.ong].para}: com essa meta, cerca de ${tetoPorTreino(pl, qTot(q), SEMS_DEZ)} por treino.</p>

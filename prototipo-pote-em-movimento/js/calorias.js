@@ -58,11 +58,11 @@ const CAL_MISTURA = {
   render: { menos: [-250, 1.8, "Perder peso sem perder o ritmo"], igual: [0, 1.6, "Manter o peso e render mais"], mais: [200, 1.8, "Ganhar peso e render mais"] }
 };
 /* o rumo é visto a cada conta: perto do desejado (menos de 1 kg) já é manter. Ninguém é levado a emagrecer abaixo do saudável nem a engordar acima dele */
-function calPlano(p) {
+function calRumo(p) {
   const [de, ate] = pesoSaudavel(p.altura), d = p.alvo - p.peso;
-  const rumo = Math.abs(d) < 1 || d < 0 && p.peso < de || d > 0 && p.alvo > ate ? "igual" : d < 0 ? "menos" : "mais";
-  return (CAL_MISTURA[p.obj] || CAL_MISTURA.manter)[rumo];
+  return Math.abs(d) < 1 || d < 0 && p.peso < de || d > 0 && p.alvo > ate ? "igual" : d < 0 ? "menos" : "mais";
 }
+const calPlano = p => (CAL_MISTURA[p.obj] || CAL_MISTURA.manter)[calRumo(p)];
 const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3, calistenia: 5, hyrox: 8 };
 function calMeta() {
   const p = S.cal && S.cal.perfil; if (!p?.alvo) return 0;   // sem peso desejado não há meta

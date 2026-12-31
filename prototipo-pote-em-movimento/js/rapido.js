@@ -55,6 +55,7 @@ const RAP_EX = {
     cr: RAP_CORE, lo: RAP_LOMBAR
   }
 };
+const RAP_CASA_DIFICIL = new Set(["prancha-rkc-peso-corporal", "abdominal-canivete-v-up-peso-corporal", "flexao-com-pausa-peso-corporal"]);
 /* o exercício com o nome curto da ficha da academia, quando ela tem um; senão, o da base */
 const rapEx = id => exPor("academia", exCanon(id)) || exPor("academia", id);
 const rapServe = id => podeRecomendar("academia", EX[id]) && !riscosDe("academia", { id }).length;
@@ -73,7 +74,9 @@ function rapMonta({ min, onde, foco, v = 0 }) {
   while (l.length < n && ordem.some(g => cs[g].length)) for (const g of ordem) { if (l.length < n && cs[g].length) l.push({ g, id: cs[g].shift(), n: 3 }); }
   let sobra = min * 60 - l.length * 3 * (30 + desc);
   for (const it of l.concat(l)) if (sobra >= 30 + desc && it.n < 5) { it.n++; sobra -= 30 + desc; }
-  return l.map(({ g, id, n }) => { const x = rapEx(id); return { g, ...itPadrao({ ...x, n }), desc }; });
+  /* o tempo escolhido manda no descanso e nas séries; a experiência muda o exercício, e o objetivo, as repetições. Em casa, só entra o que não pede nada */
+  const P = treinoPerfil(), base = l.map(({ id, n }) => ({ id: rapEx(id).id, n })), niv = recNivela("academia", base, P).map((it, i) => onde === "academia" || RAP_CASA_DIFICIL.has(it.id) || P.nov && exBase(it.id)?.equip === "pc" ? it : base[i]);
+  return recDosa("academia", niv.map(({ id, n }) => ({ ...itPadrao({ ...rapEx(id), n }), desc })), P, true).map((it, i) => ({ g: l[i].g, ...it }));
 }
 /* outro exercício do mesmo músculo que ainda não está no treino */
 const rapTroca = (r, i) => { const usados = new Set(r.l.map(it => exCanon(it.id))), c = rapCands(r.onde, r.l[i].g), j = c.findIndex(id => exCanon(id) === exCanon(r.l[i].id)); return c.slice(j + 1).concat(c.slice(0, Math.max(0, j))).find(id => !usados.has(exCanon(id))); };
