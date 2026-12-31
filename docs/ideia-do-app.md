@@ -568,9 +568,14 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **30/12/2026 · Peso desejado em "Sobre você":** nascimento e altura ficam numa linha; peso atual e peso desejado (opcional), na de baixo. A tela inteira cabe sem rolar a partir de 320 x 568: a altura das roletas é a que sobra e, em telas baixas, o nome do campo vai para dentro dele. Só com letra grande a tela rola.
   - **Peso desejado:** a roleta segue o peso atual, mais apagada, até a pessoa tocar nela. Só depois disso ele é guardado.
 - **30/12/2026 · Meta de calorias só com peso desejado:** sem ele, a aba Calorias mostra só o que foi registrado, sem meta de calorias nem de macros.
-  - **Conta:** peso, altura, idade e sexo dão a meta de calorias. A proteína sai do peso (2 g por kg para emagrecer, 1,8 para ganhar, 1,6 para manter, até 35% das calorias), a gordura é 30% e o carboidrato completa.
-  - **Objetivo primeiro:** força e massa são para ganhar e perder gordura é para emagrecer, seja qual for o peso desejado. Nos outros objetivos (disposição, correr, competir), vale o peso desejado.
-  - **Peso saudável:** o desejado precisa ficar entre IMC 18,5 e 24,9. Fora disso, aparece um aviso com triângulo e o Continuar espera; "Sem meta" volta ao começo. Quem já está abaixo do saudável não recebe conta para emagrecer.
+  - **Conta:** peso, altura, idade e sexo dão a meta de calorias. A proteína sai do peso (de 1,6 a 2,2 g por kg, até 35% das calorias), a gordura é 30% e o carboidrato completa.
+  - **Mistura:** a conta junta o objetivo com o rumo do peso (desejado menor, igual ou maior que o atual; a menos de 1 kg já é manter). O resumo aparece embaixo do título de Calorias e em "Seu novo plano".
+    - Músculo e força: secar ganhando músculo (−250 kcal, 2,2 g/kg), ganhar músculo no mesmo peso (0, 2) ou ganhar peso com músculo (+300, 1,8).
+    - Perder gordura: perder peso e gordura (−400, 2), trocar gordura por músculo (0, 2) ou ganhar peso com pouca gordura (+150, 2).
+    - Disposição: perder (−400, 1,8), manter (0, 1,6) ou ganhar peso (+300, 1,8).
+    - Correr ou competir: perder peso sem perder o ritmo (−250, 1,8), manter (0, 1,6) ou ganhar peso (+200, 1,8).
+    - Os números são estimativas do Pote e precisam da revisão de um nutricionista antes da loja. Os treinos sugeridos continuam saindo dos dias por semana e da experiência.
+  - **Peso saudável:** o desejado fica entre IMC 18,5 e 24,9. Quem está acima disso pode escolher uma meta no caminho, menor que o peso atual: o aviso amarelo aparece, mas o Continuar segue. Nos outros casos, o aviso é vermelho e o Continuar espera; "Sem meta" volta ao começo. Quem já está abaixo do saudável não recebe conta para emagrecer, e ninguém recebe conta para engordar acima do saudável.
 - **30/12/2026 · Nome, sobrenome e iniciais:** o cadastro pede nome e sobrenome, lado a lado. Na aba Amigos, as bolinhas mostram as duas iniciais com ponto (P.L.).
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
