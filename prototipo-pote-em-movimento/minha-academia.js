@@ -36,7 +36,6 @@ const CFG_FT = { usar: true, alfa: 0.25, modelo: "modelos/efficientnet_lite0_r3_
 /* cabeça CLIP (cabeca_clip.js → window.POTE_CABECA): desligada; na rodada 3 ficou abaixo da EfficientNet (58% contra 64%) */
 const CFG_CABECA = { usar: false, alfa: null };
 const ACAD = { list: [], db: null, mem: false, ready: false, urls: new Map(), stats: { bytes: 0, msModelo: 0, msAnalise: 0, msOcr: 0, samBytes: 0, msSamModelo: 0, msSamEnc: 0, msSamDec: 0 } };
-const acadEx = () => new Set(ACAD.list.flatMap(x => x.exercicios || []));
 
 /* ---------- IndexedDB (com queda para memória) ---------- */
 function idbOpen() {
@@ -494,7 +493,7 @@ function acRecortePreparar() {
 }
 async function acRecorteRodar() {
   const A = T.ac; if (!A || A.samSt !== "pronto") return;
-  if (!A.pontos.some(p => p.l !== 0)) { A.mascara = null; acRecorteDesenhar(); acRecorteStatus(); render(true); return; }   // sem ponto de aparelho não há o que recortar
+  if (!A.pontos.some(p => p.l !== 0)) { A.mascara = null; A.modoPonto = 1; acRecorteDesenhar(); acRecorteStatus(); render(true); return; }   // sem ponto de aparelho não há o que recortar
   A.samOcupado = true; acRecorteStatus();
   try { const m = await samDecode(A.foto, A.pontos); if (T.ac === A) A.mascara = m; }
   catch (e) { console.info("Minha Academia: falha no recorte.", e); toast("Não consegui recortar. Tente tocar em outro ponto ou pule."); }

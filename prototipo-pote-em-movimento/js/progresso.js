@@ -179,8 +179,6 @@ function volRegioes(h, vol, dias) {
   v[v.indexOf(Math.max(...v))] += vol - v.reduce((a, b) => a + b, 0);
   return v;
 }
-const cardioKs = () => EVOL_F.filter(k => k === "academia" && ativsK().includes(k) || sessoesCardio(k).length)
-  .concat(Object.keys(CTIPO).filter(k => ativsK().includes(k) || sessoesCardio(k).length));
 /* conta de exemplo: medidas de exemplo para os treinos já feitos, melhorando aos poucos */
 function exemploCardio(k, f, i, n) {
   const p = n > 1 ? i / (n - 1) : 1, longo = /longa/i.test(f[1]);

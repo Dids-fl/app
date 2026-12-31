@@ -217,10 +217,6 @@ const AC = {
   psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; if (k === "impacto" && S.psDe) { T.ps = null; return AC.ir({ v: S.psDe }); } T.ps = PSEC_CONF.includes(k) ? "config" : null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
   iniciar(t0) { if (!S.wk) { const k = t0.pk; S.wk = { k, ong: S.ong, nome: t0.nome, tid: t0.id, lista: copia(t0.l), ini: Date.now(), mais: 0, ab: 0, at: 0, er: "", ser: exsDaLista(k, t0.l).map(x => Array.from({ length: x.n }, (_, i) => novaSer(x, i))) }; S.rest = null; } S.tela = "treino"; S.sub.treino = S.wk.k || "academia"; desenhar(true); },
-  abrir(d) { largar(); S.wk.ab = +d.e; S.wk.at = prox(+d.e); desenhar(); const s = $(".ex.ab"); s.scrollIntoView({ block: "nearest" }); const b = $("button", s); if (b) b.focus({ preventScroll: true }); },
-  corrigir(d) { largar(); const s = S.wk.ser[d.e][d.i]; s.velho = [s.kg, s.reps]; S.wk.ab = +d.e; S.wk.at = +d.i; desenhar(); $(".atual input").focus(); },
-  mm(d) { if (segurou) { segurou = false; return; } AC.mmPasso(d); },
-  mmPasso(d) { const x = XS()[S.wk.ab], s = S.wk.ser[S.wk.ab][S.wk.at], p = d.k === "kg" ? x.passo : 1, v = num(s[d.k]); s[d.k] = kgf(Math.max(d.k === "kg" ? 0 : 1, (isNaN(v) ? 0 : v) + p * d.v)); $("#c" + d.k).value = s[d.k]; dizer(s[d.k]); },
   registrar(d) { registrar(+d.e, +d.i); },
   exMenu(d) {
     const e = +d.e, x = XS()[e], n = XS().length;
@@ -1706,7 +1702,7 @@ const AC = {
   acSamModo(d) { T.ac.modoPonto = d.v === "0" ? 0 : 1; desenhar(); },
   acSam(d, e, el) { acRecorteToque(e, el); },
   acSamDes() { const A = T.ac; if (A.pontos && A.pontos.length && !A.samOcupado) { A.pontos.pop(); acRecorteRodar(); } },
-  acSamRec() { const A = T.ac; if (!A.samOcupado) { A.pontos = []; A.mascara = null; desenhar(); } },
+  acSamRec() { const A = T.ac; if (!A.samOcupado) { A.pontos = []; A.mascara = null; A.modoPonto = 1; desenhar(); } },
   acSamOk() { if (!T.ac.samOcupado) acRecorteConcluir(true); },
   acSamPular() { acRecorteConcluir(false); },
   acAlt(d) { AC.acPick(d); },
@@ -1860,6 +1856,8 @@ const AC = {
   async contaEntra(d, ev, b) {
     if (T.contaVai) return;
     const codigo = String($("#conta-cod", dlg)?.value || "").replace(/\D/g, "");
+    /* o código errado já esvaziou o campo: tocar em Entrar de novo não troca o aviso certo por este */
+    if (!codigo && $("#conta-er", dlg)?.textContent) return $("#conta-cod", dlg)?.focus();
     if (codigo.length !== 6) return contaErroNaTela("O código tem 6 números.");
     T.contaVai = true; contaErroNaTela("");
     try {

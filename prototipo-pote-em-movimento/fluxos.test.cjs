@@ -4062,7 +4062,21 @@ test("Calorias · a comida em texto vira itens com calorias: 2 ovos e arroz", ()
   a.no("#comida-desc").value = "2 ovos e arroz"; a.clicar("pratoSalvarDescricao");
   assert.ok(a.rodar("calItens().length") >= 1); assert.ok(a.rodar("calItens().reduce((t, x) => t + kcalDe(x), 0)") > 100);
 });
-test("Treino · mais e menos na tela de foco mudam o valor da série", () => {
-  const a = novo(); treino(a, "academia"); a.rodar("S.wk.ab = 0; S.wk.at = 0");
-  a.rodar("S.wk.ser[0][0].r = '10'"); a.clicar("mm", { k: "r", v: "1" }); igual(a, "Number(S.wk.ser[0][0].r)", 11);
+test("Conta · tocar em Entrar com o campo esvaziado mantém o aviso de código errado", async () => {
+  const a = novo(); a.clicar("contaCodigo", {}); a.no("#conta-er").textContent = "Código errado."; a.no("#conta-cod").value = "";
+  await a.rodar("AC.contaEntra({}, null, null)"); assert.equal(a.no("#conta-er").textContent, "Código errado.");
+  a.no("#conta-cod").value = "12"; await a.rodar("AC.contaEntra({}, null, null)"); assert.equal(a.no("#conta-er").textContent, "O código tem 6 números.");
+});
+test("Minha Academia · recomeçar o recorte volta para Somar, e Tirar só liga com a máquina marcada", () => {
+  const a = novo(); a.rodar("S.tela = 'acad'; T.ac = { st: 'recorte', samSt: 'pronto', modoPonto: 0, pontos: [{ x: .5, y: .5, l: 1 }], mascara: null }; desenhar()");
+  assert.doesNotMatch(texto(a), /data-a="acSamModo" data-v="0"\s+disabled/); a.clicar("acSamRec", {});
+  igual(a, "T.ac.modoPonto", 1); igual(a, "T.ac.pontos.length", 0); assert.match(texto(a), /data-a="acSamModo" data-v="0"\s+disabled/);
+});
+test("Personal · o link de um aluno já acompanhado abre o aluno sem perguntar", async () => {
+  const a = novo(); const c = a.rodar("novoCodigo()"); a.rodar(`alunosPoe([{ codigo: ${JSON.stringify(c)}, nome: 'Bia', desde: DATA_TREINO_ISO }]); globalThis.BUSCOU = ''; location.hostname = 'localhost'; alunoBusca = c => { BUSCOU = c; }`);
+  assert.equal(await a.rodar(`linkUsa('#aluno=' + codigoTx(${JSON.stringify(c)}))`), ""); igual(a, "BUSCOU", c); assert.doesNotMatch(modal(a), /Acompanhar este aluno/);
+});
+test("Carga · arquivo que não chega nem na terceira vez vira aviso com Tentar de novo", () => {
+  const c = require("node:fs").readFileSync(__dirname + "/js/carga.js", "utf8");
+  assert.match(c, /n >= 2\) return faltaAviso\(\)/); assert.match(c, /Parte do app não carregou/); assert.match(c, /Tentar de novo/);
 });

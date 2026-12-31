@@ -100,15 +100,6 @@ const diasTreinados = () => {
   if (S.contaExemplo) FEITOS.forEach(f => { if (SEM_ATUAL.has(f[0])) datas.add(f[0]); });
   return datas.size;
 };
-const seqDias = () => {
-  const anteriores = semanas().slice(0, -1).reverse().filter(w => w[3] !== "pausa" && w[1] !== null);
-  return diasTreinados() + anteriores.slice(0, seq()).reduce((soma, w) => soma + w[1], 0);
-};
-/* traço de giz: tremido de leve, para parecer feito à mão */
-const giz = (x1, y1, x2, y2, k) => { const t = (i, a) => (Math.sin(k * 12.9898 + i * 78.233) * a).toFixed(1); return `M${x1} ${y1}Q${((x1 + x2) / 2 + +t(1, 1.6)).toFixed(1)} ${((y1 + y2) / 2 + +t(2, 1.6)).toFixed(1)} ${(x2 + +t(3, .8)).toFixed(1)} ${(y2 + +t(4, .8)).toFixed(1)}`; };
-/* risquinhos de contagem: grupos de 5 (quatro em pé e um cortando) */
-const risquinhos = (n, x, y) => { let d = "", g = 0, i = 0; for (; i < Math.min(n, 20); i++) { const grp = Math.floor(i / 5), j = i % 5, gx = x + grp * 27;
-    d += j < 4 ? giz(gx + j * 5, y, gx + j * 5 + .8, y + 13, i) : giz(gx - 3, y + 10, gx + 19, y + 2, i); } return d; };
 /* lousa branca atrás do porquinho (ele cobre o lado direito): "dias de sequência" no alto, o número com um foguinho que tremula,
    escrito à mão, e o canetão apoiado embaixo. O quadro tem cores apagadas; o número, o fogo e o texto ficam em destaque */
 const lousa = () => { const n = seq(), w = n > 9 ? 72 : 42;
@@ -183,7 +174,6 @@ const mSvg = (c, y = 0, h = 120) => `<svg class="mv" viewBox="0 ${y} 320 ${h}" a
 const mEst = (i, f) => i < f ? "f" : i === f ? "c" : "v";
 /* traço das partes que faltam: a próxima em verde piscando, as outras em cinza */
 const mFalta = (st, fundo = "none") => `class="${st === "c" ? "cur" : ""}" fill="${fundo}" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="6 5"`;
-const mCk = (x, y, cor = "var(--txdado)") => `<path d="M${(x - 6.5).toFixed(1)} ${y.toFixed(1)}l4.5 4.5 8.5-9" fill="none" stroke="${cor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 /* natação: piscina vista de cima, com as raias na vertical. Cada raia é uma sessão: o nadador (palitinho cinza, visto de cima)
    espera no começo da raia; feita a sessão, ele fica no fim, a raia enche de água e o bloco de saída ganha ✓ */

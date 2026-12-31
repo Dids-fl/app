@@ -28,8 +28,6 @@ function rascunhoTira() {
 }
 let rascT = 0;
 const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) { rascunhoPoe(); salvar(); } };   // antes de confirmar os 18 anos, nada fica guardado
-let segurou = false, rep = null;
-const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
 /* segurar para confirmar: o botão enche em 1,1 s; soltar antes ou sair com o dedo esvazia */
 let segT = null, segV = null;
 /* a vibração cresce com o botão: de um toque leve e espaçado (p = 0) a pulsos longos e quase colados (p = 1) */
@@ -44,9 +42,6 @@ document.addEventListener("pointerdown", e => { const b = e.target.closest(".seg
 document.addEventListener("pointermove", e => { if (!segT) return; const b = $(".segura.on"), r = b?.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top - 24 || e.clientY > r.bottom + 24) segSolta(); });
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, segSolta));
 document.addEventListener("contextmenu", e => { if (e.target.closest?.(".segura")) e.preventDefault(); });
-document.addEventListener("pointerdown", e => { const b = e.target.closest("[data-a=mm]"); if (!b || !S.wk) return; pararRep(); segurou = false;
-  rep = setTimeout(() => { rep = setInterval(() => { segurou = true; AC.mmPasso(b.dataset); }, 90); }, 450); });
-["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, pararRep));
 document.addEventListener("focusin", e => { if (campoDeTexto(e.target)) document.body.classList.add("digitando"); });
 /* a barra de abas volta só depois do toque: se voltasse na hora, o botão tocado logo acima dela ficaria coberto */
 document.addEventListener("focusout", e => { if (campoDeTexto(e.target)) setTimeout(() => { if (!campoDeTexto(document.activeElement)) document.body.classList.remove("digitando"); }, 250); });

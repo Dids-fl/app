@@ -201,7 +201,6 @@ function semCamposAtivos(c, campo) {
   });
   return resultado;
 }
-const treinoNome = k => trDoDia(k, HOJE_D)?.nome || ativNome(k);
 /* atividades de hoje que ainda faltam, na ordem do plano; as puladas hoje saem da fila */
 const pendenteHoje = k => !feitoHoje(k) && ativFeitas(k) < ativMeta(k) && !(S.pulHoje || []).includes(k);
 const pendenteNoDia = (k, adiante) => adiante === 0 ? pendenteHoje(k)
@@ -304,11 +303,6 @@ const semResumoDia = (i, c, l = semPlano(c)[i]) => l.map(k => {
   const al = alDe(i, k, c);
   return `${ativCurto(k)}${al ? ` ${al}` : ""}`;
 }).join(" · ") || "Dia livre";
-function limparSemana(c) {
-  c.semana = semVazia();
-  c.semAl = null;
-  c.ordensDesmarcadas = {};
-}
 function lacunasSemana(c) {
   const pl = semPlano(c);
   return semK(c).map(k => [k, DIAS.filter((_, i) => pl[i].includes(k)).length, semMeta(c, k)])
@@ -343,8 +337,6 @@ function semanaTela() {
     ${mudo || nAl(c) ? `<button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar notificações" : "Silenciar notificações por 7 dias"}</button>` : ""}
     <p class="s p2 mt">Modelo semanal: repete toda semana. Só conta o treino feito no dia combinado. Mudar hoje vale na próxima semana.</p>`;
 }
-/* botões dos dias disponíveis (4 + 3) */
-const dispChips = (c, acao) => `<div class="dias d4" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((x, d) => `<button data-a="${acao}" data-v="${d}" aria-pressed="${dispDe(c).includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>`;
 /* alarme de cada treino do dia: S.semAl[dia][atividade] = "HH:MM" */
 const alDe = (i, k, c = S) => ((c.semAl || {})[i] || {})[k] || "";
 const nAl = c => { const pl = semPlano(c); return DIAS.reduce((t, _, i) => t + pl[i].filter(k => alDe(i, k, c)).length, 0); };
@@ -419,7 +411,7 @@ function acad() {
       <p class="p2 mt">${erro ? "Este navegador não conseguiu rodar o recorte. A análise usa a foto inteira." : "O app recorta só a máquina e ignora o resto da foto. Se faltar um pedaço, toque nele também."}</p>
       ${A.retomado && !erro ? `<p class="s mt" style="color:var(--pend)">O navegador recarregou a página para ativar a IA. Continuando de onde parou.</p>` : ""}
       <div class="acsam"><canvas id="acsamc" data-a="acSam" aria-label="Foto da máquina. Toque nela para recortar."></canvas><div class="st" id="acsamst" aria-live="polite"></div></div>
-      ${ok ? `<div class="esc" role="radiogroup" aria-label="O que o toque faz">${[[1, "Somar parte"], [0, "Tirar parte"]].map(([v, l]) => `<button ${attrsRadio((v === 0) === rem)} aria-pressed="${(v === 0) === rem}" data-a="acSamModo" data-v="${v}">${l}</button>`).join("")}</div>
+      ${ok ? `<div class="esc" role="radiogroup" aria-label="O que o toque faz">${[[1, "Somar parte"], [0, "Tirar parte"]].map(([v, l]) => `<button ${attrsRadio((v === 0) === rem)} aria-pressed="${(v === 0) === rem}" data-a="acSamModo" data-v="${v}" ${v || (A.pontos || []).some(p => p.l !== 0) ? "" : "disabled"}>${l}</button>`).join("")}</div>
         <div class="duas"><button class="btn b2" data-a="acSamDes" ${np ? "" : "disabled"}>Desfazer</button><button class="btn b2" data-a="acSamRec" ${np ? "" : "disabled"}>Recomeçar</button></div>` : ""}
       ${A.mascara ? `<button class="btn mt2" data-a="acSamOk">Usar recorte</button>` : ""}
       <button class="btn ${erro ? "" : "b2"} mt" data-a="acSamPular">${erro ? "Continuar com a foto inteira" : "Pular recorte"}</button>

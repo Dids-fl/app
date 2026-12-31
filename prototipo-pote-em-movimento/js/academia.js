@@ -230,5 +230,4 @@ function histHtml(x, vs = [x]) {
     ${carga ? '<p class="s p2 mt">1RM estimado: a carga que você levantaria uma vez, calculada pela melhor série.</p>' : ""}
     <h3 class="mt2">Treinos</h3>${vs.length > 1 ? tabHistVars(vs) : tabHist(x)}`;
 }
-const campo = (k, l, v) => `<div class="cp"><label for="c${k}">${l}</label><div class="stp"><button data-a="mm" data-k="${k}" data-v="-1" aria-label="Diminuir ${k === "kg" ? "carga" : "repetições"}">−</button><input id="c${k}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(v)}"><button data-a="mm" data-k="${k}" data-v="1" aria-label="Aumentar ${k === "kg" ? "carga" : "repetições"}">+</button></div></div>`;
 

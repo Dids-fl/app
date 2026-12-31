@@ -121,6 +121,8 @@ async function linkUsa(tx) {
   const c = codigoLimpo(l.v); if (!codigoVale(c)) return "O link chegou incompleto. Peça para enviar de novo.";
   if (acompLe()?.codigo === c) return "Este link é o seu. Envie para o seu personal.";
   if (!nuvemUrl()) return SEM_SERVIDOR;
+  /* quem já acompanha este aluno vai direto para ele */
+  if (alunosLe().some(x => x.codigo === c)) { if (dlg.open) fechaE(); AC.psAbre({ v: "personal" }); alunoBusca(c); return ""; }
   try { const r = await acompPega(c); T.alunoNovo = { codigo: c, nome: r.d.nome };
     abrir("Acompanhar este aluno?", `<p class="mt"><b>${esc(r.d.nome)}</b> autorizou você a ver os treinos e as cargas.</p><button class="btn" data-a="alunoOk">Acompanhar</button><button class="btn b2" data-a="fechar">Agora não</button>`); return "";
   } catch (e) { return acompErroTx(e); }

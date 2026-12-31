@@ -666,6 +666,7 @@ ol.pas{padding-left:1.6em}.tvl{padding-left:1.9em}.calop input{flex:none}
 .tsv svg{width:24px;height:24px}
 .esc button{min-height:48px;padding:var(--e2) var(--e4);border:1.5px solid var(--bfun);border-radius:var(--r-medio);font-size:var(--t-s);font-weight:var(--p-medio)}
 .esc button[aria-pressed=true]{background:var(--acao);color:var(--txacao);border-color:var(--acao)}
+.esc button:disabled{color:var(--txt2);border-style:dashed;cursor:not-allowed}
 .esc.rolo{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1 * var(--e4));margin-right:calc(-1 * var(--e4));padding:0 var(--e4)}
 .esc.rolo::-webkit-scrollbar,main::-webkit-scrollbar{display:none}
 .esc.rolo button{flex:none;white-space:nowrap}
@@ -1618,3 +1619,6 @@ button.tm-pal{color:var(--acao);border-radius:13px}:root:not([data-tema=escuro])
 .celp li{display:grid;grid-template-rows:89px auto;align-items:end;text-align:center;color:var(--txt2)}
 .celp i{display:block;background:var(--dado);opacity:.5;border-radius:5px}
 .celp .hoje{color:var(--txt)}.celp .hoje i{opacity:1}
+/* um arquivo do app não chegou nem na terceira tentativa: aviso fixo no alto, com o botão de tentar de novo */
+.meio{position:fixed;inset:calc(var(--e3) + env(safe-area-inset-top,0px)) var(--e4) auto;z-index:60;max-width:26rem;margin-inline:auto;padding:var(--e4);border:1.5px solid var(--bfun);border-radius:var(--r-medio);background:var(--sup);color:var(--tinta)}
+.meio .btn{margin-top:var(--e3)}
