@@ -176,7 +176,7 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhuma notificação prevista nos próximos dias." : "Nenhuma notificação. Dá para pôr uma em cada treino.";
 }
-const PSEC = { config: "Configurações", personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Meta da semana", pausa: "Pausa", tema: "Aparência", time: "ONG", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias" };
+const PSEC = { config: "Configurações", personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Meta da semana", pausa: "Pausa", tema: "Aparência", time: "ONG", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias", get celular() { return CEL_NOME; } };
 /* o que mora em Configurações: o Voltar destas páginas leva para lá */
 const PSEC_CONF = ["conta", "saude", "tema", "pausa", "copia", "priv"];
 function evolSeletor(acao, titulo, opcoes, selecionada) {
@@ -519,6 +519,7 @@ function perfil() {
     <button class="btn b2 mt" data-a="${S.pausa ? "retomar" : "pausar"}">${S.pausa ? "Retomar o compromisso" : "Pausar o compromisso"}</button>`,
     tema: () => `${radios("tema", [["sistema", "Igual ao celular"], ["claro", "Claro"], ["escuro", "Escuro"]], S.tema)}`,
     calorias: () => calPreferencias(),
+    celular: celularTela,
     time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt" data-a="trocaOng">Trocar de ONG</button>`,
     saude: () => `<p class="mt">${S.saude ? `Limitações: <b>${S.saude.lim.join(", ")}</b>. Autorizado em ${dataLonga(S.saude.em.split("/").reverse().join("-"))}. A revisão da ficha está ativa antes de cada treino.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar a ficha e escolher o que incluir em cada sessão."}</p>
     ${["joelho", "ombro", "lombar"].some(l => !S.saude?.lim.includes(l)) ? `<h3 class="mt2">Adicionar limitação</h3><p class="s p2">Ao tocar, a limitação fica guardada só neste aparelho e a revisão da ficha passa a valer.</p>
@@ -534,7 +535,7 @@ function perfil() {
   return `<div class="pes"><span class="av" aria-hidden="true">${MARCA}</span><div><h1 tabindex="-1">${esc(S.nome || "") || "Perfil"}</h1><p class="p2">${situacao}</p></div><button class="eng" data-a="psAbre" data-v="config" aria-label="Configurações">${IC_ENG}</button></div>
   ${n ? `<div class="nums">${total > 0 ? num(total < 1 ? brl(total) : `R$ ${fmtKg(Math.floor(total))}`, total >= 2 ? "gerados" : "gerado", ' class="din"') : ""}${num(fmtKg(n), n === 1 ? "treino" : "treinos")}${num(sq, sq === 1 ? "semana" : "semanas")}</div>` : ""}
   ${progressoResumo()}
-  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}</div>`;
+  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}${temCel() ? lin("celular", IC_CELREL, S.cel ? "Conectado" : "Conectar") : ""}</div>`;
 }
 const IC_ENG = ic('<circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.600 1.900 1.100 2.500-.900 1.700 2.900-2 1.750v2.100l2 1.750-1.700 2.900-2.500-.900-1.900 1.100-.500 2.600h-3.400l-.500-2.600-1.900-1.100-2.500.900-1.700-2.900 2-1.750v-2.100l-2-1.750 1.700-2.900 2.500.900 1.900-1.100z"/>');
 const IC_LUA = ic('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'), IC_CADEADO = ic('<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>');

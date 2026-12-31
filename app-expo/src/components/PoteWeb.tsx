@@ -15,16 +15,19 @@ import { PAGINA } from "../pagina/pagina";
 import { atualizaWidget, TEM_WIDGET } from "../widget";
 import { TEM_GRAVACAO, type EstadoGravacao } from "./gravacao";
 import { leRoletas, TEM_ROLETAS, type PropsRoleta, type Roleta } from "./roletas";
+import { abreAjustesSaude, leSaude, TEM_SAUDE } from "./saude";
 import { TEM_TATIL, vibraNoCelular } from "./tatil";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
-   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, sistema, letra, escuro, loja, dev } antes de a página carregar;
+   - window.poteNativo = { abas, aba, ativa, galeria, lembretes, compartilha, arquivo, convida, widget, tatil, roletas, gravar, saude, sistema, letra, escuro, loja, dev } antes de a página carregar;
    - window.poteAba(aba, ativa) quando a aba aparece ou sai de cena;
    - mensagens da página: barra (mostrar/esconder), aba (trocar), galeria,
      lembretes (lista para agendar; com pedir, mostra o pedido do celular), convidar (texto do convite), widget (o pote e os treinos dos próximos 7 dias), demo (trocar de demonstração, só em desenvolvimento), ajustes (abrir os do celular),
+     saude (ler os dados do app Saúde ou do Health Connect; com pedir, mostra o pedido do celular; com ajustes, abre o Health Connect),
      tatil (vibrar, só no iPhone), roletas (o lugar e os valores das roletas de "Sobre você"; lista vazia tira todas), rolaTreme (chacoalhar a roleta sem resposta), compartilhar (o recibo do treino, em PNG), arquivo (a cópia dos dados, em JSON; texto vazio apaga a que ficou), tema (claro ou escuro, para a barra de status), veu (há uma janela aberta: o app escurece a faixa do relógio), gravar (abre ou fecha a câmera do treino, por cima da página) e sair;
-   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo), window.poteArquivo(deu certo) e window.poteGravacao(estado);
+   - respostas do app: window.poteGaleriaFoto(dataURL), window.poteLembretes(estado), window.poteRoleta(campo, posição), window.poteCompartilhou(deu certo), window.poteArquivo(deu certo), window.poteSaude(dados) e window.poteGravacao(estado);
+   - window.poteSaudeVer() quando a pessoa volta ao app: a página decide se pede os dados de novo;
    - window.poteLetra(escala) quando a pessoa muda o tamanho da letra nos ajustes do celular;
    - window.poteTema(escuro) quando o celular muda de claro para escuro, ou o contrário;
    - window.poteVoltar() quando a pessoa toca no Voltar do Android. */
@@ -40,7 +43,7 @@ const Gravador = Gravacao?.default;
 
 const js = (v: unknown) => JSON.stringify(v);
 const ANDROID = Platform.OS === "android";
-const nativo = (aba: Aba, letra: number, escuro: boolean) => ({ abas: true, aba, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: TEM_WIDGET, tatil: TEM_TATIL, roletas: TEM_ROLETAS, gravar: TEM_GRAVACAO, sistema: Platform.OS, letra, escuro, loja: !DEV, dev: DEV });
+const nativo = (aba: Aba, letra: number, escuro: boolean) => ({ abas: true, aba, ativa: false, galeria: true, lembretes: true, compartilha: true, arquivo: true, convida: true, widget: TEM_WIDGET, tatil: TEM_TATIL, roletas: TEM_ROLETAS, gravar: TEM_GRAVACAO, saude: TEM_SAUDE, sistema: Platform.OS, letra, escuro, loja: !DEV, dev: DEV });
 /* No Android, o código que o app põe antes da página pode chegar atrasado: a página se achava num navegador e mostrava a própria barra
    embaixo da barra do celular. Na página embutida, o recado vai escrito dentro dela, e js/carga.js o lê antes de tudo */
 const comNativo = (aba: Aba, letra: number, escuro: boolean) => PAGINA.replace("<head>", () => `<head><meta name="pote-nativo" content="${js(nativo(aba, letra, escuro)).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`);
@@ -183,10 +186,10 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   useEffect(() => {
     const ouvinte = AppState.addEventListener("change", estado => {
-      if (estado === "active" && focada.current && carregada.current) confereLembretes()?.then(avisaLembretes);
+      if (estado === "active" && focada.current && carregada.current) { confereLembretes()?.then(avisaLembretes); injeta("window.poteSaudeVer && window.poteSaudeVer();"); }
     });
     return () => ouvinte.remove();
-  }, [avisaLembretes]);
+  }, [avisaLembretes, injeta]);
 
   useEffect(() => { injeta(`document.documentElement.style.setProperty('--pad-abas', '${folga}px');`); }, [folga, injeta]);
 
@@ -203,7 +206,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
     if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown; abre?: boolean; folha?: boolean; base?: unknown };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown; abre?: boolean; folha?: boolean; base?: unknown; desde?: unknown; ajustes?: boolean };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) setBarra(!!m.vis);
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
@@ -213,6 +216,11 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
     else if (m.tipo === "lembretes" && focada.current && Array.isArray(m.lista)) avisaLembretes(await agendaLembretes(m.lista, m.pedir !== false));
+    else if (m.tipo === "saude" && focada.current) {
+      if (m.ajustes) return abreAjustesSaude();
+      const dados = await leSaude(m.desde, !!m.pedir);
+      injeta(`window.poteSaude && window.poteSaude(${js(dados)});`);
+    }
     else if (m.tipo === "roletas" && RoletaDoCelular) { if (focada.current) { setRoletas(antes => leRoletas(m.roletas, antes)); setCorte(typeof m.corte === "number" ? m.corte : 0); } }
     else if (m.tipo === "rolaTreme" && focada.current) setTremor(t => ({ c: String(m.c), vez: t.vez + 1 }));
     else if (m.tipo === "gravar" && Gravacao && focada.current) {

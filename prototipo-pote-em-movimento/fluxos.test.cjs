@@ -3946,3 +3946,47 @@ test("Treino rápido · na academia respeita as máquinas cadastradas; salvar se
   a.rodar("S.wk = null; S.testeAte = 0; S.cancel = true; S.cancelAte = '2026-11-01'; S.tela = 'treino'; T.rap = null"); igual(a, "semAcesso()", true);
   a.clicar("rapAbre"); assert.match(modal(a), /Treino rápido faz parte dos planos/); igual(a, "S.tela", "treino");
 });
+const comSaude = (sistema = "ios", estado = "") => { const a = novo("S.metasAtuais = { ...S.metasAtuais, g: 3, r: 3 }; S.semana = Object.fromEntries([0,1,2,3,4,5,6].map(d => [d, ['academia', 'corrida']])); S.disp = [0,1,2,3,4,5,6]; S.cadastro = '2026-01-01'; S.novos = []; S.entrada = null; " + estado);
+  a.rodar(`window.poteNativo = { saude: true, sistema: ${JSON.stringify(sistema)} }; var foi = []; window.ReactNativeWebView = { postMessage: m => foi.push(JSON.parse(m)) }; S.tela = 'perfil'; T.ps = 'celular'; desenhar(true)`); return a; };
+const lidos = (a, treinos, mais = {}) => a.rodar(`window.poteSaude(${JSON.stringify({ estado: "ok", kcal: 300, peso: { kg: 70.44, dia: "2026-11-13" }, passos: [{ dia: "2026-11-13", n: 4000 }, { dia: "2026-11-14", n: 5310 }], treinos, ...mais })})`);
+const TW = { id: "w1", k: "corrida", pe: "corrida", dia: "2026-11-13", hora: "07:00", t: 1800, m: 5000, de: "Relógio" };
+test("Dados do celular · conectar pede ao aparelho, mostra os números e não guarda nada do que foi lido", () => {
+  const a = comSaude(); assert.match(texto(a), /Conectar/); igual(a, "S.cel || false", false);
+  a.clicar("celLiga"); assert.equal(a.rodar("foi.filter(m => m.tipo === 'saude' && m.pedir).length"), 1);
+  igual(a, "S.cel || false", false);
+  lidos(a, [TW]); igual(a, "S.cel", true);
+  assert.match(texto(a), /5\.310[^]*passos hoje[^]*300[^]*kcal gastas[^]*70,4/);
+  assert.doesNotMatch(a.rodar("JSON.stringify(S)"), /5310|70\.44|"w1"/);
+  a.clicar("celDesliga"); igual(a, "S.cel", false); igual(a, "T.cel", null);
+});
+test("Dados do celular · treino do relógio conta para a meta no dia certo, sem valor no pote, e uma vez só", () => {
+  const a = comSaude("android", "S.cel = true;");
+  lidos(a, [TW, { ...TW, id: "w2", m: 1500 }, { ...TW, id: "curta", dia: "2026-11-14", m: 900 }, { ...TW, id: "velha", dia: "2026-11-06" }, { ...TW, id: "g", k: "academia", m: 0, t: 1200, dia: "2026-11-14" }, { ...TW, id: "g2", k: "academia", m: 0, t: 600, dia: "2026-11-12" }]);
+  assert.equal(a.rodar("celNovos().map(w => w.id).sort().join()"), "g,w1");
+  const antes = a.rodar("JSON.stringify([pote(), runSem(), proxValor()])");
+  a.clicar("celPoe", { v: "w1" });
+  const [p, r, v] = JSON.parse(antes); assert.deepEqual(JSON.parse(a.rodar("JSON.stringify([pote(), runSem(), proxValor()])")), [p, r + 1, v]);
+  assert.equal(a.rodar("JSON.stringify([S.novos[0].dia, S.novos[0].data, S.novos[0].manual, S.novos[0].m, S.novos.length])"), '["2026-11-13","13/11",true,5000,1]');
+  assert.equal(a.rodar("celNovos().map(w => w.id).join()"), "g");
+  a.clicar("celPoe", { v: "w1" }); igual(a, "S.novos.length", 1);
+  a.rodar("registraTreino('Corpo todo', 'gym', S.ong, false)"); assert.equal(a.rodar("celNovos().length"), 0);
+});
+test("Dados do celular · fora do dia combinado entra só no histórico; o Início avisa só do que conta", () => {
+  const a = comSaude("ios", "S.cel = true;"); a.rodar("S.semana = { 5: ['corrida'] }");
+  lidos(a, [TW]); assert.match(texto(a), /Fora do dia combinado/); assert.equal(a.rodar("celAviso()"), "");
+  const r = a.rodar("runSem()"); a.clicar("celPoe", { v: "w1" }); igual(a, "runSem()", r); igual(a, "S.novos[0].extra", true);
+  lidos(a, [{ ...TW, id: "h", dia: "2026-11-14" }]); assert.match(a.rodar("celAviso()"), /Corrida do relógio/);
+});
+test("Dados do celular · permissão negada, dado torto e página comum não quebram a tela", () => {
+  const a = comSaude("android"); a.clicar("celLiga"); a.rodar("window.poteSaude({ estado: 'negado' })");
+  igual(a, "S.cel || false", false); assert.match(texto(a), /não liberou[^]*Abrir o Health Connect/);
+  a.clicar("celAjustes"); assert.equal(a.rodar("foi.at(-1).ajustes"), true);
+  a.rodar("S.cel = true; window.poteSaude({ estado: 'ok', passos: [null, { dia: '<b>', n: 3 }], peso: { kg: 'x' }, treinos: [null, { id: 'z', k: 'constructor', dia: '2026-11-14', t: 1, m: 1 }, { id: '\"><img>', k: 'corrida', dia: '2026-11-14', hora: '08:00', t: 1800, m: 4000 }] })");
+  assert.match(texto(a), /Nenhum treino|Treinos para adicionar/); assert.doesNotMatch(texto(a), /<img>|undefined|NaN/);
+  const b = novo("S.tela = 'perfil'; T.ps = null"); b.rodar("desenhar(true)"); assert.doesNotMatch(texto(b), /data-v="celular"/);
+});
+test("Dados do celular · usar o peso atualiza o cadastro e a meta de calorias", () => {
+  const a = comSaude("ios", "S.cel = true; S.corpo = { peso: 80, altura: 175, nasc: '1990-01-01', sexo: 'm' }; S.cal = { dias: {}, perfil: { peso: 80, altura: 175, idade: 36, sexo: 'm', obj: 'manter' } };");
+  lidos(a, []); const m = a.rodar("calMeta()"); a.clicar("celPeso");
+  assert.equal(a.rodar("[S.corpo.peso, S.cal.perfil.peso].join()"), "70.4,70.4"); assert.ok(a.rodar("calMeta()") < m); assert.doesNotMatch(texto(a), /data-a="celPeso"/);
+});
