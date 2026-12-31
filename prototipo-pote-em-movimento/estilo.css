@@ -1383,7 +1383,7 @@ html.teclado dialog .btn:not(.b2):not(.er){position:sticky;bottom:0;z-index:3}
 /* tela baixa: o nome do campo fica dentro dele, para sobrar altura para as roletas */
 @media (max-height:700px){html:not(.grande) #app .sob [for=qnome]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html:not(.grande) #app .sob .rot{margin-top:var(--e2)}html:not(.grande) #app #tela:has(.sob)>.qrod{padding:var(--e2) 0 0}}
 .rolas-nativas .ri,.rolas-nativas[data-sistema=ios] .rop::before{visibility:hidden}
-@media (max-width:340px){html:not(.grande) #app .rolas{gap:var(--e1)}html:not(.grande) .rog .rot{letter-spacing:-.045em}}
+@media (max-width:340px){html:not(.grande) #app .rolas{gap:var(--e1)}html:not(.grande) .rog .rot{letter-spacing:-.045em;white-space:normal;line-height:1.3}}
 .grande .rolas,.grande .rolas.rpeso{grid-template-columns:minmax(0,1fr)}
 /* planos: nomes lado a lado e o plano escolhido embaixo, tudo numa tela */
 .segs{display:grid;gap:var(--e1);margin-top:var(--e3);padding:var(--e1);border-radius:var(--r-grande);background:var(--fill)}.segs.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
