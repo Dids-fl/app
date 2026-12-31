@@ -111,6 +111,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (a) { e.preventDefault(); AC[a](); } });
 /* roletas: a rolagem não sobe pela página, então é ouvida na descida; as setas do teclado andam um valor */
 document.addEventListener("scroll", e => { if (e.target.classList?.contains("rola")) rolaMexeu(e.target); else rolasAoApp(); }, { capture: true, passive: true });
+window.addEventListener("resize", rolasPosiciona); document.fonts?.ready?.then(rolasPosiciona);
 /* no app, as roletas do celular acompanham a tela: tamanho, teclado, fim das animações e janelas que abrem por cima */
 if (ROLAS_NATIVAS) {
   document.documentElement.classList.add("rolas-nativas");

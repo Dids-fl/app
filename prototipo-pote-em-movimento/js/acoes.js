@@ -1633,7 +1633,7 @@ const AC = {
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
   qSexo(d) { S.q.sexo = d.v; if (T.qFalta === "qsexo") T.qFalta = null; desenhar(); },
-  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); rolaDia(); gravar(); },
+  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); if (d.c === "peso") rolaAlvo(); rolaDia(); gravar(); },
   qOng(d) { T.qFalta = null; S.q.ong = d.v; vibrar(12); PORQ.toque(); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {

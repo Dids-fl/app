@@ -34,7 +34,7 @@ const CASOS = {
   "roletas no lugar em 280 pontos": async nav => {
     const d = await aparelho(nav, 280, 653, 1), p = await d.abre("inicio");
     await p.evaluate(() => { poteAba("inicio", true); delete S.q.abre; for (let i = 0; i < 12; i++) { S.q.i = i; desenhar(true); if (document.querySelector(".rola")) break; } });
-    await p.waitForFunction(() => msgs.findLast(m => m.tipo === "roletas")?.roletas.length === 5); await p.waitForTimeout(300);
+    await p.waitForFunction(() => msgs.findLast(m => m.tipo === "roletas")?.roletas.length === 6); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { rolasAoApp(true); return { larga: innerWidth, l: msgs.findLast(m => m.tipo === "roletas").roletas.map(r => { const b = document.querySelector("#q" + r.c).getBoundingClientRect(), z = 280 / innerWidth; return [r.x - b.left * z, r.y - b.top * z, r.w - b.width * z].map(Math.abs).concat(280 - r.x - r.w); }) }; });
     assert.equal(r.larga, 320); for (const [x, y, w, sobra] of r.l) assert.ok(x < 1 && y < 1 && w < 1 && sobra > 0, `roleta fora da caixa: ${[x, y, w, sobra]}`);
     return d;
