@@ -74,13 +74,13 @@ const DISPUTAS = [
   ["treinos", "Treinos", p => p.treinos.length, v => plural(v, "treino", "treinos"), "Conta cada treino registrado na semana."],
   ["dias", "Dias ativos", p => new Set(p.treinos.map(x => x.d)).size, v => plural(v, "dia", "dias"), "Conta os dias com pelo menos um treino."],
   ["tempo", "Tempo", p => somaT(p, "min"), tempoTx, "Soma o tempo de todos os treinos."],
-  ["volume", "Volume", p => somaT(p, "kg"), v => CENAS.kg(v), "Peso vezes repetições. Cargas muito acima do seu normal ficam de fora."],
-  ["series", "Séries", p => somaT(p, "ser"), v => plural(v, "série", "séries"), "Conta as séries concluídas."],
-  ["recordes", "Recordes", p => somaT(p, "rec"), v => plural(v, "recorde", "recordes"), "Cada recorde pessoal batido vale uma medalha."],
-  ["evolucao", "Evolução", p => p.base ? Math.round(somaT(p, "kg") / p.base * 100) : 0, pcTx, "Compara com a sua média das últimas 4 semanas. 100% é igualar a média."],
-  ["ape", "A pé", p => somaT(p, "km", x => x.t === "c"), kmTx, "Soma caminhada e corrida."],
-  ["pedal", "Pedal", p => somaT(p, "km", x => x.t === "b"), kmTx, "Soma os quilômetros de bicicleta."],
-  ["percurso", "Maior percurso", p => Math.max(0, ...p.treinos.filter(x => x.t === "c").map(x => x.km)), kmTx, "Vale a maior distância a pé de uma vez só."]];
+  ["volume", "Volume", p => somaT(p, "kg"), v => CENAS.kg(v), "Peso vezes repetições. Cargas muito acima do seu normal ficam de fora.", "Sua primeira carga"],
+  ["series", "Séries", p => somaT(p, "ser"), v => plural(v, "série", "séries"), "Conta as séries concluídas.", "Sua primeira série"],
+  ["recordes", "Recordes", p => somaT(p, "rec"), v => plural(v, "recorde", "recordes"), "Cada recorde pessoal batido vale uma medalha.", "Seu primeiro recorde"],
+  ["evolucao", "Evolução", p => p.base ? Math.round(somaT(p, "kg") / p.base * 100) : 0, pcTx, "Compara com a sua média das últimas 4 semanas. 100% é igualar a média.", "Sua primeira carga"],
+  ["ape", "A pé", p => somaT(p, "km", x => x.t === "c"), kmTx, "Soma caminhada e corrida.", "Seu primeiro km a pé"],
+  ["pedal", "Pedal", p => somaT(p, "km", x => x.t === "b"), kmTx, "Soma os quilômetros de bicicleta.", "Seu primeiro pedal"],
+  ["percurso", "Maior percurso", p => Math.max(0, ...p.treinos.filter(x => x.t === "c").map(x => x.km)), kmTx, "Vale a maior distância a pé de uma vez só.", "Seu primeiro percurso"]];
 /* menor régua possível de cada cena, para a primeira semana de uma turma */
 const REGUA_MIN = { te: 60, ma: 1000, se: 10, pe: 3, bi: 5, pc: 3 };
 const REGUA_DE = { te: "tempo", ma: "volume", se: "series", pe: "ape", bi: "pedal", pc: "percurso" };
@@ -91,12 +91,12 @@ function turmaNaCena(l) {
   for (let d = 1; fica.size < 4; d++) [i - d, i + d].forEach(j => { if (l[j] && fica.size < 4) fica.add(j); });
   return l.filter((_, j) => fica.has(j));
 }
-function disputa([id, nome, mede, fm, regra], pessoas, ant) {
+function disputa([id, nome, mede, fm, regra, falta = "Seu primeiro treino"], pessoas, ant) {
   const l = pessoas.map(p => ({ ...p, v: mede(p) })).sort((a, b) => b.v - a.v || !!b.eu - !!a.eu);
   l.forEach(p => { p.p = p.v ? 1 + l.filter(q => q.v > p.v).length : 0; p.tx = p.v ? fm(p.v) : ant ? "Não fez" : "Ainda não"; });
   const eu = l.find(p => p.eu), acima = l.filter(p => p.v > eu.v).at(-1), abaixo = l.find(p => p.v < eu.v), junto = l.filter(p => p.v === eu.v && !p.eu).map(p => p.nome);
   const dif = v => id === "evolucao" ? plural(Math.round(v), "ponto", "pontos") : fm(+v.toFixed(1));
-  const frase = !eu.v ? id === "evolucao" && !eu.base ? "Aparece na próxima semana" : ant ? "Você não fez nesta semana" : "Seu primeiro treino entra aqui"
+  const frase = !eu.v ? id === "evolucao" && !eu.base ? "Aparece na próxima semana" : ant ? "Você não fez nesta semana" : `${falta} entra aqui`
     : acima ? `${dif(acima.v - eu.v)} atrás de ${acima.nome}` : junto.length ? `Empate com ${junto.join(" e ")}` : abaixo ? `${dif(eu.v - abaixo.v)} à frente de ${abaixo.nome}` : "Convide um amigo para disputar";
   return { id, nome, regra, l, eu, frase };
 }
@@ -106,7 +106,7 @@ function turmaSemana(ant) {
   const passada = turmaPessoas(true), pessoas = ant ? passada : turmaPessoas(false), regua = {};
   Object.entries(REGUA_DE).forEach(([k, id]) => { const mede = DISPUTAS.find(d => d[0] === id)[2]; regua[k] = Math.max(REGUA_MIN[k], ...passada.map(mede)); });
   const dia = ant ? 6 : HOJE_D, L = DISPUTAS.map(d => disputa(d, pessoas, ant));
-  const chave = JSON.stringify([dia, regua, pessoas.map(p => [p.k, p.letra, p.base, p.sem])]);
+  const chave = JSON.stringify([dia, regua, pessoas.map(p => [p.k, p.letra, p.nome, p.base, p.sem])]);
   if (cenasProntas.chave !== chave) cenasProntas = { chave, svg: {} };
   const guarda = cenasProntas.svg;
   const cena = i => guarda[i] ||= (d => { const na = turmaNaCena(d.l), ks = pessoas.length > 4 ? na : pessoas; return CENAS.desenha(d.id, d.nome, ks, dia, regua); })(L[i]);

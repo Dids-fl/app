@@ -1821,6 +1821,22 @@ test("Amigos · turma só com você, convite com nome e sobrenome, pedal em 4 vi
   // a cartela tem 10 lugares: com 12 treinos, 9 selos e "+3"
   assert.match(cena("0").length ? r(a, "(() => { const ks = turmaPessoas(false); ks[0].sem = Array(12).fill([0, 'g', 30, 0, 0, 0, 0]); return CENAS.desenha('treinos', 'Treinos', ks, HOJE_D, {}); })()") : "", />\+3</);
 });
+test("Amigos · corrida sem sobreposição, nome na cartela, frase de cada disputa, volume e evolução legíveis", () => {
+  const a = novo("S.contaExemplo = true; S.turma = TURMA_EXEMPLO");
+  const cena = (id, z = "0", regua = "{}") => r(a, `(() => { const ks = turmaPessoas(false); ${z}; return CENAS.desenha('${id}', 'x', ks, HOJE_D, ${regua}); })()`);
+  // todos no zero: o topo de cada bolinha (18 de raio) fica abaixo dos pés da pessoa de cima
+  const pes = [...cena("ape", "ks.forEach(p => p.sem = [])", "{ pe: 10 }").matchAll(/translate\(46\.0 (\d+\.\d)\) rotate\(0\) scale\((0?\.\d+)\)/g)].map(m => [+m[1], +m[2]]);
+  assert.equal(pes.length, 4); pes.slice(1).forEach(([y, e], i) => assert.ok(y - 18 * e >= pes[i][0] + 18 * pes[i][1] - 1, `vias ${pes}`));
+  // o nome vem do que a pessoa digitou: cabe na cartela e não vira código
+  const c = cena("treinos", "ks[1].nome = '<b>x'; ks[2].nome = 'Maximiliano'");
+  assert.match(c, />Você</); assert.match(c, />&#60;b&#62;x</); assert.doesNotMatch(c, /<b>/); assert.match(c, />Maximili…</);
+  // quem só não pedalou não lê "primeiro treino"
+  const frase = id => r(a, `disputa(DISPUTAS.find(d => d[0] === '${id}'), [{ k: 'V', eu: true, nome: 'Você', base: 100, treinos: [] }], false).frase`);
+  assert.equal(frase("pedal"), "Seu primeiro pedal entra aqui"); assert.equal(frase("ape"), "Seu primeiro km a pé entra aqui"); assert.equal(frase("treinos"), "Seu primeiro treino entra aqui");
+  // pouco peso ainda mostra o número da placa; sem carga, a evolução não mostra 0%
+  assert.match(cena("volume", "ks.forEach((p, i) => p.sem = [[0, 'g', 30, i ? 20000 : 300, 1, 0, 0]])", "{ ma: 1000 }"), />\+300 kg</);
+  assert.doesNotMatch(cena("evolucao", "ks.forEach(p => p.sem = [])"), />0%</);
+});
 test("Amigos · as bolinhas mostram as iniciais do nome e do sobrenome, com ponto", () => {
   const a = novo("S.nome = 'Diego'; S.sobrenome = 'Freire'; S.contaExemplo = true; S.tela = 'amigos'");
   assert.equal(r(a, "turmaPessoas(false).map(p => p.letra).join(' ')"), "D.F. P.L. J.S. R.C.");
