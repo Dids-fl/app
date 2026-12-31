@@ -286,7 +286,6 @@ function hojeCard() {
   const treino = h && !ativo && trDoDia(h, HOJE_D), seguir = fila.find(k => k !== h);
   const prox = proximoTreino(pl);
   const alarmes = alarmesAtivos(S), al = alarmes && h && !ativo && alDe(HOJE_D, h);
-  const alProx = alarmes && seguir && alDe(HOJE_D, seguir);
   const fezHoje = ativsK().some(feitoHoje), faltaSem = S.pausa ? 0 : metaSemAtual() - semN(), cabem = S.pausa ? 0 : cabemSem();
   return `<section class="hj" aria-labelledby="hjT"><p class="s p2 hj-topo" id="hjT"><span>Hoje · ${DIAS_L[HOJE_D]}</span>${al ? `<span class="hal">${I.sino}<span class="sr">notificação às </span>${al}</span>` : ""}</p>
     ${h ? `<div class="hl"><span class="hic">${ativIco(h)}</span><div><h2>${ativNome(h)}</h2><p class="s p2">${ativo ? `${esc(S.wk?.nome || S.run?.nome || (S.run ? cNome(h) : FICHAS[h].nome))} · ${S.run?.st === "pausado" ? "pausada" : "em andamento"}` : treino ? `${esc(treino.nome)} · ${tResumo(treino.pk, treino.l)}` : "Crie ou escolha um treino."}</p></div></div>
