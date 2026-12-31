@@ -1,6 +1,6 @@
 # Regras de dados
 
-Atualizado em 27/12/2026. Este documento descreve o que o código faz e o que ainda precisa ser decidido. Não substitui a política de privacidade nem o parecer de um advogado de proteção de dados (LGPD).
+Atualizado em 31/12/2026. Este documento descreve o que o código faz e o que ainda precisa ser decidido. Não substitui a política de privacidade nem o parecer de um advogado de proteção de dados (LGPD).
 
 ## Princípios
 
@@ -18,7 +18,7 @@ Atualizado em 27/12/2026. Este documento descreve o que o código faz e o que ai
 | Trajeto de corrida, caminhada e bicicleta | Distância, ritmo e mapa | Aparelho | Com o treino ou a conta |
 | **Data de nascimento, altura, peso, peso desejado e sexo** | Confirmar os 18 anos e calcular a meta de calorias e de macros. O peso desejado é opcional | Aparelho | Com a conta. Altura, peso e sexo da meta mudam em Calorias |
 | **Limitações físicas** (dado sensível) | Revisar o treino antes de começar | Aparelho, só com autorização | Em "Apagar dados de saúde" ou com a conta |
-| Refeições, peso, altura e meta de calorias | Contar calorias | Aparelho | Ao excluir a conta |
+| Refeições, peso (com a data de cada anotação), altura e meta de calorias | Contar calorias e mostrar a mudança do peso | Aparelho | Ao excluir a conta |
 | Fotos da Minha Academia | Reconhecer aparelhos | Aparelho. O reconhecimento também roda nele | Ao excluir o aparelho cadastrado ou a conta |
 | Plano e ONG escolhida | Regras do pote | Aparelho | Ao excluir a conta |
 | Cópia na nuvem (opcional) | Recuperar em outro celular | Servidor, criptografada antes de sair | Ao desligar a nuvem ou excluir a conta |

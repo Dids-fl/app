@@ -593,6 +593,17 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Amigos e planos:** dá para mudar o nome da turma e tirar alguém, com Desfazer; o convite leva nome e código. **Entrar por código ainda depende do servidor.** Trocar para um plano menor lista o que a pessoa deixa de ter.
   - **Busca:** erro de digitação encontra o exercício, e há filtros por músculo e equipamento.
   - **Leitura:** "ficha", "sessão" e "inventário" viraram "treino" e "Minha academia"; em 320 pontos e com letra grande, nomes, iniciais, selo, campos de kg e repetições e a tela de Planos (também deitada) cabem inteiros; o dia aberto da Semana ficou mais curto.
+- **31/12/2026 · Revisão completa do código, das ações e das telas:** todo o código foi lido, todas as ações foram tocadas e as contas foram conferidas; os achados foram corrigidos de uma vez.
+  - **Séries e recordes:** aquecimento não entra mais no volume, nas séries nem no recorde; as quedas do drop set entram; o mesmo exercício duas vezes no treino soma certo; no aparelho que ajuda (barra assistida), o recorde é a menor ajuda.
+  - **Treino:** trocar a ordem ou tirar um exercício mantém ou desfaz o bi-set certo; desmarcar uma série para o descanso; o cronômetro continua se a janela fechar; o treino em andamento mostra o descanso nas outras abas; Pausar e Finalizar ficam sempre à vista na natação e na corrida; o percurso aceita até 12 horas.
+  - **Aviso de descanso no celular:** com o app fora da tela, o celular avisa o fim do descanso, só para quem já aceitou os lembretes.
+  - **Já treinei:** qualquer atividade de hoje pode ser registrada. Se ela não falta na semana, entra como treino extra: não conta na meta nem no pote. Corrida, bike e natação aceitam o tempo; o treino avulso aceita as séries.
+  - **Histórico:** a correção vale para a semana aberta, e a exclusão para o mês ainda sem doação.
+  - **Rascunhos:** treino avulso, treino rápido e comida descrita continuam lá se o app fechar.
+  - **Calorias:** setas para o dia anterior e o seguinte; mais comidas do dia a dia reconhecidas ("arroz feijão e carne", água, hambúrguer, miojo); total enquanto edita; Desfazer ao tirar; caloria informada à mão quando a comida não é conhecida; peso exato e mais alimentos no prato da foto; número impossível é recusado.
+  - **Antes de escolher:** Recomendados e Treino rápido mostram os exercícios e o passo a passo; as listas têm "Mostrar mais"; o editor faz bi-set.
+  - **Perfil:** cartão "Seu peso", com gráfico e a meta; a evolução também mostra exercícios sem carga (repetições ou segundos). O peso anotado refaz a meta de calorias.
+  - **Plano:** trocar para um plano maior desfaz o cancelamento, e o app avisa.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
