@@ -50,6 +50,8 @@ const dataBr = iso => iso.split("-").reverse().join("/"), dataCurta = iso => dat
 /* data como se fala: "21 de dezembro"; o ano só aparece quando não é o de hoje */
 const MESES_L = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const dataLonga = iso => `${+iso.slice(8, 10) === 1 ? "1º" : +iso.slice(8, 10)} de ${MESES_L[iso.slice(5, 7) - 1]}${iso.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : ` de ${iso.slice(0, 4)}`}`;
+/* data curta para a tela: "15 nov". Aceita a chave dos dados ("15/11") ou o dia ISO; o espaço não quebra */
+const diaMes = d => { const [a, b] = d.includes("-") ? [d.slice(8, 10), d.slice(5, 7)] : d.split("/"); return `${+a}\u00a0${MESES[b - 1].slice(0, 3)}`; };
 const domingosDe = mes => { let d = domDe(mes + "-01"), n = 0, ult = d; while (d.slice(0, 7) === mes) { ult = d; n++; d = isoMais(d, 7); } return [n, ult]; };
 /* hoje no app: dia da semana (0 = segunda), datas da semana, semanas do mês e nomes dos meses */
 let HOJE_D, DATA_CENARIO, DATA_TREINO_ISO, DIA_ANO, SEGUNDA, DOMINGO, MES_ISO, MES_CENARIO, SEMS, SEMS_DEZ, FECHA, FECHA_L, DIAS_ENTRADA, MES_N, MES_P, MES_D;
@@ -164,7 +166,7 @@ const EXS = [
 const FICHAS = {
   academia: { nome: "Corpo todo B", min: 25, exs: EXS },
   funcional: { nome: "Funcional A", min: 30, exs: [
-    { id: "kbs", nome: "Swing com kettlebell", desc: 60, n: 3, passo: 2, ant: null, hist: [],
+    { id: "kbs", nome: "Kettlebell swing", desc: 60, n: 3, passo: 2, ant: null, hist: [],
       passos: ["Pés um pouco além dos ombros, kettlebell no chão à frente.", "Leve o quadril para trás e balance o peso entre as pernas.", "Estenda o quadril com força e deixe o peso subir até a altura do peito."] },
     { id: "gob", nome: "Agachamento goblet", desc: 60, n: 3, passo: 2, ant: null, hist: [],
       passos: ["Segure o kettlebell junto ao peito, com os cotovelos para baixo.", "Agache mantendo o peito aberto e os calcanhares no chão.", "Suba empurrando o chão."] },
@@ -199,6 +201,8 @@ const FICHAS = {
 };
 /* exercícios que dá para incluir em cada atividade: os da base (exercicios.js) do tipo certo */
 const TIPOS_DE = { academia: ["M", "C"], funcional: ["F"], pilates: ["P"], calistenia: ["C"] };
+/* a flexão simples é da calistenia, mas quem busca flexão no Funcional quer essa, e não só a com medicine ball */
+const daAtiv = (k, e) => TIPOS_DE[k].includes(e.tipo) || k === "funcional" && e.id === "flexao";
 /* mobilidade e cardio entram em qualquer treino, só quando a pessoa escolhe: o app não troca um exercício de força por eles */
 const TIPOS_EXTRA = { B: "Mobilidade", K: "Cardio" };
 /* o app só recomenda o que é da atividade (ou do mesmo tipo do exercício trocado), não é perigoso e não é variação (exercicios-variacoes.js e exercicios-modalidades.js) */
@@ -227,7 +231,7 @@ const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); c
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
 /* a base não muda com o app aberto: a lista de cada atividade é montada uma vez. Primeiro os da atividade, depois mobilidade, cardio e as variações; os perigosos ficam no fim */
 const LISTA_BASE = {};
-const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && !e.variacao, e => e.tipo === "B" && !e.perigo && !e.variacao, e => e.tipo === "K" && !e.perigo && !e.variacao, e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && e.variacao, e => TIPOS_EXTRA[e.tipo] && !e.perigo && e.variacao, e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || TIPOS_EXTRA[e.tipo])]
+const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && !e.variacao, e => daAtiv(k, e) && !TIPOS_DE[k].includes(e.tipo), e => e.tipo === "B" && !e.perigo && !e.variacao, e => e.tipo === "K" && !e.perigo && !e.variacao, e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && e.variacao, e => TIPOS_EXTRA[e.tipo] && !e.perigo && e.variacao, e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || TIPOS_EXTRA[e.tipo])]
   .flatMap(f => BASE.lista.filter(e => f(e) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)))
   .map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, tipo: e.tipo, sin: `${e.outros || ""}${TIPOS_EXTRA[e.tipo] ? ` ${e.tipoNome}` : ""}` }));
 const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })

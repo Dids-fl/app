@@ -29,16 +29,16 @@ function seuPote() {
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
       <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${semAcesso() ? potePara() : cancelado ? `<p class="s p2 mt"><b>Renovação cancelada.</b> O pote não vai encher depois do teste.</p><button class="btn b2 mt" data-a="reativar">Reativar renovação</button>` : emTeste() ? `<p class="s p2">Depois do teste, cada treino da meta separa cerca de <b class="din">${tetoPorTreino(P(), metaSem(), semsDoTeste())}</b>.${mes !== MES_ISO ? ` Seu teste acaba em ${fimTeste()}, então a doação começa em ${MES_P}.` : ""}</p>` : (v => `<p class="s p2">${v > 0 ? `O próximo treino da meta separa <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
-      ${cancelado ? "" : `<ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Treinos", "", "Treinos: já somam valor"] : ["", I.vazio, "Treinos", q, `Treinos: aguardando, ${q}`], ["", I.vazio, "Soma final", fecha, `Soma final em ${fecha}: ainda não feita`], ["", I.vazio, "Pote doa", doa, `A Pote doa em ${doa}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol>`}</section>
+      ${cancelado ? "" : `<ol class="passos" aria-label="Caminho do dinheiro">${(q => [total > 0 ? ["ok", I.certo, "Treinos", "", "Treinos: já somam valor"] : ["", I.vazio, "Treinos", q, `Treinos: aguardando, ${q}`], ["", I.vazio, "Soma final", diaMes(domingosDe(mes)[1]), `Soma final em ${fecha}: ainda não feita`], ["", I.vazio, "Pote doa", diaMes(isoMais(mesMais(mes + "-01", 1), -1)), `A Pote doa em ${doa}: ainda não feito`]])(emTeste() ? "depois do teste" : semAcesso() ? "ao reativar" : "no 1º treino").map(([cl, ic, t, sub, sr]) => `<li${cl ? ` class="${cl}"` : ""}>${ic}<span aria-hidden="true">${t}${sub ? `<br><small>${sub}</small>` : ""}</span><span class="sr">${sr}</span></li>`).join("")}</ol>`}</section>
     ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino somou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
-      ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">PRÉVIA</span></div>
+      ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">Prévia</span></div>
         <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar prévia</button>` : '<p class="s p2 mt">A prévia aparece depois do primeiro treino que somar valor para uma ONG.</p>'}</section>
     ${mesesAnteriores()}
     <details class="mais"><summary>Ver detalhes</summary>
       <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A soma ${mes === MES_ISO ? "do mês" : `de ${MES_P}`} fecha em ${fecha} e a Pote doa em ${doa}, com comprovante. O certificado final sai depois da doação.</p>
-      ${S.contaExemplo ? `<h3 class="mt2">Outubro</h3><p class="mt"><b class="din">${brl(TETO() / 2)}</b> doados em 31/10. <span class="est co">${I.certo}Doação feita</span></p>
+      ${S.contaExemplo ? `<h3 class="mt2">Outubro</h3><p class="mt"><b class="din">${brl(TETO() / 2)}</b> doados em 31 de outubro. <span class="est co">${I.certo}Doação feita</span></p>
       <p class="s p2 mt">Os 2 treinos do teste grátis não geraram valor, e a semana pausada não somou dinheiro.</p>` : ""}
       <h3 class="mt2">Para onde vai o dinheiro</h3><p class="mt">${QUEM_DOA} Você paga só a assinatura. Cada treino cumprido aumenta a doação da Pote para a sua ONG, até o teto do plano.</p><p class="mt"><b>O valor dos treinos não feitos fica com a empresa Pote.</b></p></details>`;
 }
@@ -47,14 +47,14 @@ function times() {
   const t = Object.keys(TIMES).map(k => [k, TIMES[k][0] + pote(k), TIMES[k][1]]).sort((a, b) => b[1] - a[1]);
   const repasses = REPASSES_EXEMPLO[S.ong] || [];
   const fd = 68400 + novosMes().filter(n => !n.extra).length;
-  return `<section class="resumo" style="margin-top:var(--e4)" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">${QUEM_DOA}</p><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. ${LOJA ? "Ainda não há doações reais." : "Não há doações reais no protótipo."}</p>
+  return `<section class="card mt2" aria-labelledby="trk"><h2 id="trk">Ranking de ${MES_N}</h2><p class="s p2">${QUEM_DOA}</p><p class="s p2">Pessoas, valores da comunidade e posições são exemplos. ${LOJA ? "Ainda não há doações reais." : "Não há doações reais no protótipo."}</p>
     <ol class="cmp mt">${t.map((x, i) => `<li class="${x[0] === S.ong ? "eu" : ""}"><span class="nm"><b>${i + 1}º ${ONGS[x[0]].nome}</b><small>${x[0] === S.ong ? "Seu time · " : ""}${x[2]} pessoas</small></span><span class="r"><b>${brlRepasse(x[1])}</b></span></li>`).join("")}</ol></section>
-    <section class="resumo" aria-labelledby="tdes"><h2 id="tdes">Desafio da comunidade</h2>
+    <section class="card mt2" aria-labelledby="tdes"><h2 id="tdes">Desafio da comunidade</h2>
       <div class="lin"><span class="cx"><span class="v">${fd.toLocaleString("pt-BR")} de 100.000 treinos</span><div class="meter" aria-hidden="true"><i style="width:${fd / 1000}%"></i></div><span class="x">Meta de todo o app até ${FECHA_L}</span></span></div><p class="s p2 mt">Meta coletiva, só para acompanhar: todo treino que conta entra sozinho, não muda o pote de ninguém e não precisa de inscrição.</p></section>
-    <section class="resumo" aria-labelledby="trep"><h2 id="trep">Doações da Pote ${ONGS[S.ong].para} · exemplos</h2>
+    <section class="card mt2" aria-labelledby="trep"><h2 id="trep">Doações da Pote ${ONGS[S.ong].para} · exemplos</h2>
       ${repasses.length ? `<ul class="et mt">${repasses.map(r => `<li>
         <span class="${r.data ? 'est co' : 'p2'}">${r.data ? I.certo : I.relogio}</span><b>${r.mes}: ${brlRepasse(r.valor)}</b><br>
-        ${r.data ? `<span class="s p2">Doado em ${r.data}, com comprovante</span><br><button class="lk s" data-a="comprovante" data-k="${S.ong}" data-v="${r.mes}">Ver comprovante</button>`
+        ${r.data ? `<span class="s p2">Doado em ${diaMes(r.data)}, com comprovante</span><br><button class="lk s" data-a="comprovante" data-k="${S.ong}" data-v="${r.mes}">Ver comprovante</button>`
           : '<span class="s p2">Em processamento, ainda não confirmado</span>'}</li>`).join("")}</ul>`
         : '<p class="s p2 mt">Ainda não há doações exibidas para esta ONG.</p>'}</section>`;
 }
@@ -97,7 +97,7 @@ const fimPlanoIso = () => S.cancelAte || renovaIso();
 function avisosCobranca() {
   if (!S.ob || semAcesso()) return [];
   const L = [], poe = (iso, titulo, corpo) => { const em = new Date(isoMais(iso, -AVISO_DIAS) + "T10:00:00").getTime(); if (em > Date.now()) L.push({ em, titulo, corpo }); };
-  const dia = iso => dataBr(iso).slice(0, 5);
+  const dia = dataLonga;
   if (emTeste()) poe(fimTesteIso(), "Seu teste grátis acaba em 2 dias", S.cancel ? `Em ${dia(fimTesteIso())}. A renovação está cancelada: nada será cobrado.` : `A primeira cobrança é em ${dia(fimTesteIso())}. Para não ser cobrado, cancele antes.`);
   if (S.cancel) { if (!emTeste()) poe(fimPlanoIso(), "Seu plano termina em 2 dias", `O acesso vai até ${dia(fimPlanoIso())}. Nada será cobrado.`); return L; }
   for (let n = 0; n < 3; n++) { const iso = mesMais(renovaIso(), n); poe(iso, "Seu plano renova em 2 dias", `A próxima cobrança é em ${dia(iso)}. Dá para cancelar antes, no Perfil.`); }
@@ -158,7 +158,7 @@ const lembAviso = (c, tem = nAl(c)) => !tem ? "" : !LEMB_NATIVO ? '<p class="s p
 const alarmesAtivos = c => !S.pausa && !alarmesSilenciados(c) && (!metaSemAtual() || semN() < metaSemAtual());
 function alMotivo(c = S) {
   if (S.pausa) return "Pausa ligada: nenhuma notificação.";
-  if (alarmesSilenciados(c)) return `Notificações silenciadas até ${c.lemb.silencioData}.`;
+  if (alarmesSilenciados(c)) return `Notificações silenciadas até ${diaMes(c.lemb.silencioData)}.`;
   if (metaSemAtual() && semN() >= metaSemAtual()) return "Semana cumprida: as notificações voltam na segunda.";
   if (LEMB_NATIVO && !modoDemo) {
     const p = lembretesLista(c).find(x => x.k), d = p && new Date(p.em);
@@ -176,7 +176,7 @@ function alMotivo(c = S) {
   }
   return nAl(c) ? "Nenhuma notificação prevista nos próximos dias." : "Nenhuma notificação. Dá para pôr uma em cada treino.";
 }
-const PSEC = { config: "Configurações", personal: "Personal", copia: "Cópia dos dados", impacto: "Impacto", priv: "Privacidade e dados", plano: "Plano", metas: "Meta da semana", pausa: "Pausa", tema: "Aparência", time: "ONG", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias", get celular() { return CEL_NOME; } };
+const PSEC = { config: "Configurações", personal: "Personal", copia: "Cópia dos dados", impacto: "Seu pote", priv: "Privacidade e dados", plano: "Plano", metas: "Meta da semana", pausa: "Pausa", tema: "Aparência", time: "ONG", conta: "Conta", saude: "Dados de saúde", calorias: "Preferências de calorias", get celular() { return CEL_NOME; } };
 /* o que mora em Configurações: o Voltar destas páginas leva para lá */
 const PSEC_CONF = ["conta", "saude", "tema", "pausa", "copia", "priv"];
 function evolSeletor(acao, titulo, opcoes, selecionada) {
@@ -229,7 +229,7 @@ function evolValor(m, sess) {
 const evolTexto = (m, v) => v == null ? "Sem dados" : m.fmt(v) + (m.un ? " " + m.un : "");
 const evolNome = m => m.k === "ritmo" ? "Ritmo médio" : m.k === "vel" ? "Velocidade média" : m.nome + " total";
 const evolNumero = (v, tx) => `<div class="evo-n" role="status"><b>${v}</b><span>${tx}</span></div>`;
-const evolDiaTx = d => d.slice(8) + "/" + d.slice(5, 7);
+const evolDiaTx = diaMes;
 const evolEixoY = m => m.nome + (m.un ? " (" + m.un + ")" : "");
 function evolGraf(h, med, titulo, eixo) {
   return grafLinha(h, med.fmt, titulo, false, undefined, undefined, {
@@ -296,7 +296,7 @@ function evolPainel(sess, k, periodo) {
   const media = med.k === "ritmo" ? " médio" : med.k === "vel" ? " média" : "";
   const titulo = med.nome + (media || " total") + " por " + cfg.por;
   const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
-  const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : undefined,
+  const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : periodo === "anual" ? 34 : 46,
     marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
   const detalhe = media && sess.length && calFixo() ? '<p class="s p2">Sessões ao ar livre usam distância estimada.</p>' : "";
   if (med.k === "vol") {
@@ -503,12 +503,12 @@ function perfil() {
     plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)}</p><p>A Pote doa até ${brl(p.pote).replace(",00", "")} por mês</p>
     <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
-    <div class="duas">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
+    <div class="acbot mt2">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
     config: () => `<div class="lis">${linha("nomeAbre", "", I.perfil, "Seu nome", esc([S.nome, S.sobrenome].filter(Boolean).join(" ") || "Adicionar"))}${semContas() ? "" : lin("conta", IC_CHAVE, contaLe() ? "" : "Entrar")}${lin("saude", IC_SAUDE, S.saude ? "Guardados" : "Nenhum")}${lin("tema", IC_LUA, temaL)}${lin("pausa", IC_PAUSA, S.pausa ? "Ligada" : "", "Pausar o compromisso")}</div>
     <div class="lis">${lin("copia", IC_NUVEM, nuvemLe()?.codigo ? "Na nuvem" : "Fazer")}${lin("priv", IC_CADEADO, "")}${LOJA ? "" : linha("sobre", "", I.info, "Sobre esta versão")}</div>
     <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>
     <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`,
-    metas: () => `<div class="lis">${linha("semOpen", "", I.calendario, "Minha semana", (n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length))}</div><p class="mt">${cap(MES_N)}: <b>${metasTx(metasAtuais().g, metasAtuais().r, S.mods)}</b> por semana. ${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
+    metas: () => `<div class="lis">${linha("semOpen", "", I.calendario, "Minha semana", (n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length))}</div><h2 class="sech">${cap(MES_N)}, por semana</h2>${carencia() ? "" : `<ul class="lmetas lm-n">${ATIV_KS().filter(k => ativMetaPadrao(k) > 0).map(k => `<li class="cfg"><span class="ml">${ativIco(k)}${ativNome(k)}</span><b>${ativMetaPadrao(k)}</b></li>`).join("")}</ul>`}<p class="s p2 mt">${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, `treinos de academia em ${MES_N}`)}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em ${MES_N}`)}</div>`).join("")}</div>` : ""}
@@ -520,7 +520,7 @@ function perfil() {
     tema: () => `${radios("tema", [["sistema", "Igual ao celular"], ["claro", "Claro"], ["escuro", "Escuro"]], S.tema)}`,
     calorias: () => calPreferencias(),
     celular: celularTela,
-    time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt" data-a="trocaOng">Trocar de ONG</button>`,
+    time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt2" data-a="trocaOng">Trocar de ONG</button>`,
     saude: () => `<p class="mt">${S.saude ? `Limitações: <b>${S.saude.lim.join(", ")}</b>. Autorizado em ${dataLonga(S.saude.em.split("/").reverse().join("-"))}. A revisão da ficha está ativa antes de cada treino.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar a ficha e escolher o que incluir em cada sessão."}</p>
     ${["joelho", "ombro", "lombar"].some(l => !S.saude?.lim.includes(l)) ? `<h3 class="mt2">Adicionar limitação</h3><p class="s p2">Ao tocar, a limitação fica guardada só neste aparelho e a revisão da ficha passa a valer.</p>
     <div class="rbt mt" role="group" aria-label="Adicionar limitação">${[["joelho", "Joelho"], ["ombro", "Ombro"], ["lombar", "Lombar"]].filter(([k]) => !S.saude?.lim.includes(k)).map(([k, l]) => `<button class="pill" data-a="saudeAdd" data-v="${k}">${I.mais}${l}</button>`).join("")}</div>` : ""}

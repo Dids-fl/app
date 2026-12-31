@@ -72,7 +72,7 @@ const famDe = id => fams().de[FICHA_BASE[id] || id];
 function famOps(k, f, atual) {
   return f.itens.map(it => {
     const id = exCanon(it.id), daFicha = FICHAS[k].exs.some(x => x.id === id);
-    return daFicha || id === atual || id === it.id && (TIPOS_DE[k].includes(it.e.tipo) || TIPOS_EXTRA[it.e.tipo]) ? { ...it, id } : null;
+    return daFicha || id === atual || id === it.id && (daAtiv(k, it.e) || TIPOS_EXTRA[it.e.tipo]) ? { ...it, id } : null;
   }).filter(Boolean);
 }
 const EQ_CURTO = { pc: "Sem carga" }, eqCurto = e => EQ_CURTO[e.equip] || e.equipNome.split("/")[0];
@@ -103,6 +103,8 @@ function varEfeito(it) {
   const s = it.e.secundariosNomes || []; return s.length ? `Também trabalha ${listaE(s.slice(0, 2).map(q => q.toLowerCase()))}` : it.e.grupoNome;
 }
 /* lista curta: uma linha por movimento. Quem digita uma variação vê e adiciona essa variação */
+const VAR_ACESSORIO = new Set(["md", "bs", "bo", "trx", "ag", "bc"]);   // bola, bosu, TRX, argola e banco
+const ehAcessorio = r => VAR_ACESSORIO.has(EX[FICHA_BASE[r.id] || r.id]?.equip);
 function movLinhas(k, c, q, usados) {
   const R = new Map(), t = norm(String(q || "").trim()), ps = palavrasBusca(q), grupo = ps.length && Object.values(BASE.GRUPOS || {}).some(g => ps.every(p => norm(g).includes(p)));
   c.forEach(e => {
@@ -111,8 +113,11 @@ function movLinhas(k, c, q, usados) {
     const id = exCanon(d.it.id); if (R.has(d.f.k) || id !== e.id && usados?.has(id)) return;
     R.set(d.f.k, { e, id, f: d.f });
   });
+  /* sem pedir uma variação pelo nome, o movimento abre no jeito básico: Flexão abre sem carga, e não com medicine ball */
+  R.forEach(r => { if (!r.f || norm(r.e.nome) === norm(r.f.nome) || ps.some(p => !norm(r.f.nome).includes(p))) return;
+    const b = famOps(k, r.f).find(i => i.eq === "pc" && !i.e.perigo && !i.jei && !i.pos && !usados?.has(i.id)); if (b && ehAcessorio(r)) { r.e = b.e; r.id = b.id; } });
   const L = [...R.values()]; if (!t || grupo) return L;
-  const nota = r => { const n = norm(r.f ? r.f.nome : r.e.nome); return (n === t ? 0 : n.startsWith(t) ? 1 : ps.length && ps.every(p => n.includes(p)) ? 2 : 3) * 2 + (perigoDe(r.id) ? 1 : 0); };
+  const nota = r => { const n = norm(r.f ? r.f.nome : r.e.nome); return (n === t ? r.f && ehAcessorio(r) ? 1.5 : 0 : n.startsWith(t) ? r.id === "flexao" ? .5 : 1 : ps.length && ps.every(p => n.includes(p)) ? 2 : 3) * 2 + (perigoDe(r.id) ? 1 : 0); };
   return L.map((r, i) => ({ r, i, n: nota(r) })).sort((a, b) => a.n - b.n || a.i - b.i).map(q => q.r);
 }
 const nomeCheio = id => { const e = EX[FICHA_BASE[id] || id], n = exName(e.id), v = eqCurto(e); return VAR_PESO.test(e.nome.toLowerCase()) || norm(n).includes(norm(v).split(" ")[0]) ? n : `${n} · ${v}`; };

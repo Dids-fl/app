@@ -1,6 +1,6 @@
 /* ---------- progresso ---------- */
-const semTx = ([d, n, m, k]) => n === null ? `Semana até ${d}: sem dados. Você ainda não usava o app.` : k === "pausa" ? `Semana até ${d}: pausada${S.contaExemplo ? " (viagem)" : ""}. A sequência ficou guardada.`
-  : `Semana até ${d}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${m ? `${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}` : "sem meta nesta semana"}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot || !S.contaExemplo ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
+const semTx = ([d, n, m, k]) => n === null ? `Semana até ${diaMes(d)}: sem dados. Você ainda não usava o app.` : k === "pausa" ? `Semana até ${diaMes(d)}: pausada${S.contaExemplo ? " (viagem)" : ""}. A sequência ficou guardada.`
+  : `Semana até ${diaMes(d)}${k === "atual" ? (S.pausa ? " (em pausa)" : " (em andamento)") : ""}: ${m ? `${n} de ${m} ${m === 1 ? "treino" : "treinos"}${k === "atual" ? " da meta" : ""}` : "sem meta nesta semana"}${k === "teste" ? ", no teste grátis" : ""}${k === "prot" ? (P().prot || !S.contaExemplo ? ". A proteção de sequência cobriu esta semana." : ". Meta não cumprida.") : ""}`;
 function semDetalhe(q) {
   const [d, n, , estado] = q;
   if (n === null || estado === "pausa") return `<p class="s p2">${semTx(q)}</p>`;
@@ -11,16 +11,16 @@ function semDetalhe(q) {
       return [k, ativMeta(k), feitosSem(tipo), ativFeitas(k)];
     }).filter(([, meta, feitos]) => meta > 0 || feitos > 0)
     : [["academia", mg, fg], ["corrida", mr, fr]].filter(l => S.contaExemplo || l[1] || l[2]).concat(Object.entries((S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k) || {}).filter(([k]) => k !== "academia" && k !== "corrida").map(([k, [m, f]]) => [k, m, f]));
-  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p>${linhas.length ? `<table aria-label="Treinos por modalidade até ${d}"><thead><tr><th>Modalidade</th><th>Meta</th><th>Feitos</th><th>Pendentes</th></tr></thead>
+  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p>${linhas.length ? `<table aria-label="Treinos por modalidade até ${diaMes(d)}"><thead><tr><th>Atividade</th><th>Meta</th><th>Feitos</th><th>Faltam</th></tr></thead>
     <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>` : ""}
-    ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Pendentes.</p>' : ""}`;
+    ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Faltam.</p>' : ""}`;
 }
 function gSemana() {
   const todas = semanas(), inicio = Math.max(0, todas.length - 4);
   const w = todas.slice(inicio);
   return `<div class="card"><h2>Últimas semanas</h2>${notaEntrada()}
     <div class="gb mes" role="group" aria-label="Treinos por semana">${w.map((q, posicao) => { const i = inicio + posicao, [mg, mr, fg, fr] = divisao(q[0]), pz = q[3] === "pausa", sd = q[1] === null, ok = !sd && !pz && q[2] > 0 && q[1] >= q[2];
-      return `<button data-a="sem" data-i="${i}" aria-expanded="${S.semG === i}" aria-controls="sem-detalhe-${i}" aria-label="${semTx(q)}"><span class="d" aria-hidden="true">${q[0]}</span>${sd ? `<span class="sd" aria-hidden="true">sem dados</span>` : `<span class="cel">${aneisSem(mg, fg, mr, fr, q[3] === "atual", pz, q[0])}</span>`}<span class="st" aria-hidden="true">${sd ? "" : pz ? "P" : ok ? I.certo : q[2] ? `${q[1]}/${q[2]}` : ""}</span></button>
+      return `<button data-a="sem" data-i="${i}" aria-expanded="${S.semG === i}" aria-controls="sem-detalhe-${i}" aria-label="${semTx(q)}"><span class="d" aria-hidden="true">${diaMes(q[0])}</span>${sd ? `<span class="sd" aria-hidden="true">sem dados</span>` : `<span class="cel">${aneisSem(mg, fg, mr, fr, q[3] === "atual", pz, q[0])}</span>`}<span class="st" aria-hidden="true">${sd ? "" : pz ? "P" : ok ? I.certo : q[2] ? `${q[1]}/${q[2]}` : ""}</span></button>
         <div class="sem-detalhe" id="sem-detalhe-${i}"${S.semG === i ? "" : " hidden"}>${S.semG === i ? semDetalhe(q) : ""}</div>`; }).reverse().join("")}</div></div>`;
 }
 /* academia e corrida de cada semana: [metaG, metaR, feitosG, feitosR]. Em outubro a meta era 1 + 1; em novembro, 6 + 6, mais as outras atividades em DIVISAO_MODS; a semana atual usa a meta da conta */
@@ -30,10 +30,10 @@ const DIVISAO_MODS = { "01/11": { bike: [6, 6], pilates: [6, 6], natacao: [6, 6]
 const divisao = d => (w => w ? [w.k.academia?.[0] || 0, w.k.corrida?.[0] || 0, w.k.academia?.[1] || 0, w.k.corrida?.[1] || 0] : S.contaExemplo && DIVISAO[d])(histSem(d)) || [ativMeta("academia"), ativMeta("corrida"), gymSem(), runSem()];
 /* ---------- detalhe da semana: cada atividade, no mesmo desenho das últimas semanas ---------- */
 const icoD = k => k === "academia" ? ICO_G : k === "corrida" ? ICO_R : (MODS.find(m => m.k === k) || {}).d || "";
-const NOME_LIN = { academia: "Academia", corrida: "Corrida", bike: "Bicicleta", natacao: "Natação", pilates: "Pilates", funcional: "Funcional", danca: "Dança", calistenia: "Calistenia", hyrox: "Hyrox" };
+const IC_TALHER = ic('<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.500 1.500-3.500 4.500-3.500 8.500V14H18"/>');
 function porAtividade() {
   const L = ativsK().filter(k => ativMeta(k) > 0).map(k => { const m = ativMeta(k), f = Math.min(ativFeitas(k), m);
-    return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${NOME_LIN[k] || ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
+    return `<div class="lin" role="listitem" aria-label="${ativNome(k)}: ${f} de ${m}"><span class="d" aria-hidden="true">${ativCurto(k)}</span><span class="cel"><svg class="mm" viewBox="0 0 ${m * 26 - 2} 24" aria-hidden="true">${Array.from({ length: m }, (_, j) => aro(12 + j * 26, icoD(k), 1, j < f ? 1 : 0)).join("")}</svg></span><span class="st" aria-hidden="true">${f >= m ? I.certo : `${f}/${m}`}</span></div>`; });
   return !L.length ? "" : `<div class="card mt2"><h2>Por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
 }
 /* ---------- resumo do Progresso: os dias combinados desta semana e o que falta para a sequência ---------- */
@@ -53,8 +53,8 @@ function resumoSemana() {
     <p class="p2">${frase}</p></section>`;
 }
 /* o que abre ao tocar no cartão da semana: cada atividade e como a sequência conta */
-const semanaInfo = () => `${porAtividade()}<h3 class="mt2">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"}</h3><p class="p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18/10 ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 08/11.`
-  : "A semana até 08/11 não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>${protPlano() ? `<p class="mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}${FECHAR}`;
+const semanaInfo = () => `${porAtividade()}<h3 class="mt2">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"}</h3><p class="p2 mt">A sequência conta semanas seguidas com a meta cumprida, a mesma do quadro no Início. ${!S.contaExemplo ? "Cumpra a meta da semana para começar a sequência." : P().prot ? `A semana até 18 de outubro ficou pausada, e a proteção do plano ${P().nome} cobriu a semana até 8 de novembro.`
+  : "A semana até 8 de novembro não fechou a meta, e o plano Básico não tem proteção. A sequência recomeça quando você fechar uma semana."}</p>${protPlano() ? `<p class="mt">Proteções em ${MES_N}: ${Math.max(0, P().prot - protUsadas())} de ${P().prot} disponíveis.</p>` : ""}${FECHAR}`;
 /* ---------- histórico: todos os treinos, do mais novo ao mais antigo, com o que cada um valeu ---------- */
 const TIPO_K = t => t === "gym" ? "academia" : t === "run" ? "corrida" : t;
 const DEMO_TREINOS = [
@@ -87,7 +87,7 @@ function demoSessoesAntigas() {
         const unidade = m.tipo === "natacao" ? 100 : 1000;
         const t = distancia ? Math.round(distancia / unidade * ritmo) : Math.round(m.min * (1 + variacao) * 60);
         const vol = m.vol ? Math.round(m.vol * (0.84 + p * 0.29 + variacao) / 10) * 10 : 0;
-        L.push({ dia, data: evolDiaTx(dia), nome: m.nome, tipo: m.tipo, pk: m.pk,
+        L.push({ dia, data: dataCurta(dia), nome: m.nome, tipo: m.tipo, pk: m.pk,
           t, m: distancia, vol, demo: true, v: 0, o: -L.length - 1 });
       });
     });
@@ -198,7 +198,7 @@ function medidasSessao(n) {
 /* medidas de cada atividade: [chave, nome, valor da sessão, texto do valor, unidade, menor é melhor] */
 const cardioMedidas = k => {
   if (EVOL_F.includes(k)) return [["vol", "Volume", x => x.vol || null, v => `${fmtKg(v)} kg`, "kg"]];
-  const dist = k === "natacao" ? ["dist", "Distância", x => x.m || null, v => `${Math.round(v)} m`, "m"] : ["dist", "Distância", x => x.m ? x.m / 1000 : null, v => `${v.toFixed(2).replace(".", ",")} km`, "km"];
+  const dist = k === "natacao" ? ["dist", "Distância", x => x.m || null, v => `${fmtKg(v)} m`, "m"] : ["dist", "Distância", x => x.m ? x.m / 1000 : null, v => `${v.toFixed(2).replace(".", ",")} km`, "km"];
   const tempo = ["tempo", "Tempo", x => x.t ? x.t / 60 : null, v => `${Math.round(v)} min`, "min"];
   if (CARDIO[k].tempo) return [tempo];
   if (k === "bike") return [dist, ["vel", "Velocidade", x => x.m && x.t ? x.m / 1000 / (x.t / 3600) : null, v => `${v.toFixed(1).replace(".", ",")} km/h`, "km/h"], tempo];
@@ -216,7 +216,8 @@ function escalaDoGrafico(valores, passo = 1, baseZero = false) {
   return { lo, hi, ampliada };
 }
 const evolMarcaEscala = txt => `<span class="evol-escala">${txt}</span>`;
-function evolCartaoGraf(conteudo) {
+function evolCartaoGraf(conteudo, vazio) {
+  if (vazio) return `<div class="card evol-graf-card"><div class="evol-graf-conteudo">${conteudo}</div></div>`;
   const referencia = `<div class="evol-graf-referencia" aria-hidden="true">
     <h4>Distribuição das medidas por semana</h4>
     <ul class="evol-legenda s"><li><i></i>Proteínas</li><li><i></i>Carboidratos</li><li><i></i>Gorduras</li></ul>
@@ -227,7 +228,7 @@ function evolCartaoGraf(conteudo) {
   return `<div class="card evol-graf-card">${referencia}<div class="evol-graf-conteudo">${conteudo}</div></div>`;
 }
 function evolGrafVazio(msg, titulo = "") {
-  return evolCartaoGraf(`${titulo ? `<h4>${titulo}</h4>` : ""}<svg class="evol-vazio" viewBox="0 0 280 89" preserveAspectRatio="none" aria-hidden="true">${[21, 34, 26, 48, 40, 62, 76].map((a, i) => `<rect x="${i * 41}" y="${89 - a}" width="28" height="${a}" rx="5" fill="var(--fill)"/>`).join("")}</svg><p class="s p2 mt">${msg}</p>`);
+  return evolCartaoGraf(`${titulo ? `<h4>${titulo}</h4>` : ""}<svg class="evol-vazio" viewBox="0 0 280 89" preserveAspectRatio="none" aria-hidden="true">${[21, 34, 26, 48, 40, 62, 76].map((a, i) => `<rect x="${i * 41}" y="${89 - a}" width="28" height="${a}" rx="5" fill="var(--fill)"/>`).join("")}</svg><p class="s p2 mt">${msg}</p>`, true);
 }
 /* gráfico com um ponto tocável por sessão ou período */
 function grafLinha(h, fmt, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
@@ -279,7 +280,7 @@ function gCardio() {
   const [, nomeM, val, fmt, un, menor] = md || [];
   const ch = ks.length > 1 ? `<div class="abas grade" role="group" aria-label="Atividade">${ks.map(q => `<button data-a="cdK" data-v="${q}" aria-pressed="${q === k}">${ativIco(q)}<span>${ativNome(q)}</span></button>`).join("")}</div>` : "";
   if (!k) return vazioHtml("Ainda sem treinos para comparar", "Sua evolução aparece aqui depois dos primeiros treinos.", BT_TREINAR);
-  const recs = recLinhas(k), rec = recs.length ? `<div class="card"><h2>Seus recordes</h2><table class="mt recs"><tbody>${recs.map(([n, v, d]) => `<tr><td>${n}</td><td>${v} · ${dataAno(d)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const recs = recLinhas(k), rec = recs.length ? `<div class="card"><h2>Seus recordes</h2><table class="mt recs"><tbody>${recs.map(([n, v, d]) => `<tr><td>${n}<span class="s p2 vtab">${dataAno(d)}</span></td><td>${v}</td></tr>`).join("")}</tbody></table></div>` : "";
   if (EVOL_F.includes(k) && !temPro()) return `${ch}${rec}<div class="card"><h2>Comparar treinos está no Pro</h2><p class="mt">No Básico, o volume por período e a carga de cada exercício continuam liberados. A comparação do cardio também.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
   if (!L.length) return `${ch}${rec || vazioHtml(ativNome(k), `Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.`, BT_TREINAR)}`;
   L.forEach(x => { x.dia ||= evolData(x); });
@@ -287,11 +288,11 @@ function gCardio() {
   const h = g.pts.map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` })), sel = h[S.ptG] || h.at(-1);
   const mch = ms.length > 1 ? `<div class="abas" role="group" aria-label="Medida">${ms.map(m => `<button data-a="cdM" data-v="${m[0]}" aria-pressed="${m === md}" ${L.some(x => m[2](x) != null) ? "" : "disabled"}>${m[1]}</button>`).join("")}</div>` : "";
   const u = L[L.length - 1], ant = L.length > 1 ? L[L.length - 2] : null;
-  const resumo = x => [x.m ? (k === "natacao" ? `${Math.round(x.m)} m` : `${km2(x.m)} km`) : "", x.t ? mmss(x.t) : "", ...ms.filter(m => m[0] !== "dist" && m[0] !== "tempo" && m[2](x) != null).map(m => m[3](m[2](x)))].filter(Boolean).join(" · ");
+  const resumo = x => [x.m ? (k === "natacao" ? `${fmtKg(x.m)} m` : `${km2(x.m)} km`) : "", x.t ? mmss(x.t) : "", ...ms.filter(m => m[0] !== "dist" && m[0] !== "tempo" && m[2](x) != null).map(m => m[3](m[2](x)))].filter(Boolean).join(" · ");
   const comp = ms.map(m => { const a = ant && m[2](ant), b = m[2](u); if (a == null || b == null || Math.abs(b - a) < 1e-9) return "";
     const melhor = m[5] ? b < a : b > a, dif = Math.abs(b - a);
     const tx = m[0] === "vol" ? `${fmtKg(dif)} kg ${b > a ? "a mais" : "a menos"}` : m[0] === "ritmo" ? `${mmss(dif)} ${melhor ? "mais rápido" : "mais lento"}` : m[0] === "vel" ? `${dif.toFixed(1).replace(".", ",")} km/h ${melhor ? "a mais" : "a menos"}`
-      : m[0] === "tempo" ? `${Math.round(dif)} min ${b > a ? "a mais" : "a menos"}` : `${k === "natacao" ? `${Math.round(dif)} m` : `${dif.toFixed(2).replace(".", ",")} km`} ${b > a ? "a mais" : "a menos"}`;
+      : m[0] === "tempo" ? `${Math.round(dif)} min ${b > a ? "a mais" : "a menos"}` : `${k === "natacao" ? `${fmtKg(dif)} m` : `${dif.toFixed(2).replace(".", ",")} km`} ${b > a ? "a mais" : "a menos"}`;
     return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
   return `${ch}${rec}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
     ${grafAbas(todos.length)}<p class="mt" role="status"><b>${sel.tx}</b>${g.por ? ` <span class="s p2">média ${g.por === "mês" ? "do mês" : "da semana"}</span>` : ""}</p>
@@ -309,12 +310,12 @@ const ligaLista = () => { const base = Math.max(ptsSem(), 300);
   return PESSOAS.map(p => [p[0], Math.round(base * p[1] / 50) * 50, false]).concat([["Você", ptsSem(), true]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); };
 function liga() {
   const l = ligaLista(), eu = l.findIndex(p => p[2]) + 1;
-  const lin = (p, i) => `<tr class="${p[2] ? "eu" : ""}"><td>${i + 1}º</td><td>${p[0]}</td><td>${p[1]}</td></tr>`;
-  const zona = `<tr class="zona"><td colspan="3">${I.sobe}Até o 5º sobem para a Liga Bronze</td></tr>`;
-  const perto = eu > 6 ? `<tr class="zona"><td colspan="3">…</td></tr>${l.slice(eu - 2, eu + 1).map((p, j) => lin(p, eu - 2 + j)).join("")}` : eu === 6 ? lin(l[5], 5) : "";
-  return `<div class="card"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">${ptsSem()} pontos nesta semana · 50 por treino que conta · termina domingo, ${dataLonga(DOMINGO)}</p>
-    <table class="mt"><thead><tr><th>Posição</th><th>Pessoa</th><th>Pontos</th></tr></thead><tbody>${l.slice(0, 5).map(lin).join("")}${zona}${perto}</tbody></table>
-    <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><table class="mt"><tbody>${l.map(lin).join("")}</tbody></table></details>
+  const lin = (p, i) => `<li class="${p[2] ? "eu" : ""}"><span class="nm"><b>${i + 1}º ${p[0]}</b></span><span class="r"><b>${fmtKg(p[1])}</b></span></li>`;
+  const zona = `<li class="zona">${I.sobe}<span>Até o 5º sobem para a Liga Bronze</span></li>`;
+  const perto = eu > 6 ? `<li class="zona" aria-hidden="true">…</li>${l.slice(eu - 2, eu + 1).map((p, j) => lin(p, eu - 2 + j)).join("")}` : eu === 6 ? lin(l[5], 5) : "";
+  return `<div class="card mt2"><h2>Liga Ferro · ${eu}º lugar</h2><p class="s p2">${fmtKg(ptsSem())} pontos nesta semana · 50 por treino que conta · termina domingo, ${dataLonga(DOMINGO)}</p>
+    <ol class="cmp mt" aria-label="Pontos da semana">${l.slice(0, 5).map(lin).join("")}${zona}${perto}</ol>
+    <details class="mais"><summary>Ver a liga inteira (${l.length})</summary><ol class="cmp mt">${l.map(lin).join("")}</ol></details>
     <p class="s p2 mt">Pessoas e pontos de exemplo. A Liga Ferro é a primeira: ninguém desce dela.</p></div>`;
 }
 /* ---------- Progresso, dentro do Perfil: a semana e a evolução ficam na tela do Perfil; Recordes, Histórico e Alimentação abrem em páginas próprias ---------- */
@@ -325,7 +326,7 @@ function progressoTela() {
 }
 /* o que o Perfil mostra logo depois dos números */
 function progressoResumo() {
-  const treinos = historico().length, comida = linha("progAbre", "comida", I.calorias, "Alimentação");
+  const treinos = historico().length, comida = linha("progAbre", "comida", IC_TALHER, "Alimentação");
   if (!treinos) return `<div class="lis">${comida}</div>`;
   const recs = ativsUsadas().reduce((n, k) => n + recLinhas(k).length, 0);
   return `${resumoSemana()}${evolCard()}

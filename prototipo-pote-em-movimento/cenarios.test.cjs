@@ -774,7 +774,10 @@ test("P3-05 · a meta de calorias fica na aba Calorias, já com o objetivo da pe
   assert.equal(r(a, "PASSOS_OB.includes('pronto')"), false, "o começo não pede peso nem altura");
   const t = r(a, "calMetaCampos({ obj: 'ganhar' })");
   for (const id of ["cpeso", "calt", "cidade"]) assert.match(t, new RegExp(`id="${id}"`));
-  assert.match(t, /name="cobj" value="ganhar" checked/);   // quem quer ganhar força já vem com "Ganhar massa"
+  assert.match(t, /name="cobj" value="forca" checked/);   // as mesmas opções do cadastro, já na resposta da pessoa
+  assert.equal((t.match(/name="cobj"/g) || []).length, 6);
+  assert.match(r(a, "calMetaCampos({ obj: 'perder' })"), /value="gordura" checked/);
+  assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '70' }, '#calt': { value: '170' }, '#cidade': { value: '30' }, 'input[name=\"cobj\"]:checked': { value: 'massa' } })[s] || null }).perfil.obj"), r(a, "calObj('massa')"));
   assert.deepEqual(r(a, "JSON.stringify(calMetaLer({ querySelector: s => ({ '#cpeso': { value: '' }, '#calt': { value: '' }, '#cidade': { value: '' } })[s] || null }))"), JSON.stringify({ vazio: true }));
   assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '20' }, '#calt': { value: '170' }, '#cidade': { value: '30' } })[s] || null }).erro[0]"), "cpeso");
   assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '70,5' }, '#calt': { value: '170' }, '#cidade': { value: '30' }, 'input[name=\"csexo\"]:checked': { value: 'm' }, 'input[name=\"cobj\"]:checked': { value: 'manter' } })[s] || null }).perfil.peso"), 70.5);
@@ -987,8 +990,8 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
 test("Progresso · mostra as últimas quatro semanas, com a atual", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
   a.clicar("ir", { v: "progresso" }); a.clicar("progAbre", { v: "hist" });
-  const datas = [...tela(a).matchAll(/<span class="d" aria-hidden="true">(\d\d\/\d\d)<\/span>/g)].map(m => m[1]);
-  assert.deepEqual(datas, ["15/11", "08/11", "01/11", "25/10"]);
+  const datas = [...tela(a).matchAll(/<span class="d" aria-hidden="true">([^<]+)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(datas, ["15 nov", "8 nov", "1 nov", "25 out"].map(d => d.replace(" ", "\u00a0")));
   const antiga = String(r(a, "semanas().findIndex(s => s[0] === '25/10')"));
   a.clicar("sem", { i: antiga });
   assert.ok(tela(a).includes('id="sem-detalhe-' + antiga + '"><p'));
@@ -1584,7 +1587,7 @@ test("Minha semana · silêncio vence em sete dias e o prazo sobrevive ao reload
   a.clicar("semOpen");
   a.clicar("mudo");
   a.clicar("semSalva");
-  assert.match(r(a, "alMotivo()"), /silenciadas até 18\/11/);
+  assert.match(r(a, "alMotivo()"), /silenciadas até 18.nov/);
   assert.equal(r(a, "alarmesAtivos(S)"), false);
   min(a, 7 * 24 * 60 - 1);
   a = a.recarregar();
@@ -1688,12 +1691,12 @@ test("Cadastro · objetivo, ponto de partida e ONG começam sem nada marcado e p
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(m), [",,,9", "forca,,,9", "forca,,,9", "forca,ini,,9", "forca,ini,,9", "forca,ini,patas,9"]);
   const b = novo(); b.clicar("refazer"); assert.equal((tela(b).match(/aria-checked="true"/g) || []).length, r(b, "S.obj") ? 1 : 0);
 });
-test("Cadastro · os desenhos saem inteiros em qualquer instante e o Refazer segue com a lista", () => {
+test("Cadastro · os desenhos saem inteiros em qualquer instante e o Refazer mostra os mesmos cartões", () => {
   const a = abrirApp(); a.clicar("abreOk");
-  assert.doesNotMatch(r(a, `[...OPS.obj[2], ...OPS.exp[2]].map(([v]) => PORQ.pose(v)).join("") + Object.keys(ONGS).map(k => PORQ.causa(k) + PORQ.vidro(k)).join("")`), /NaN|undefined|Infinity|<text/);
+  assert.doesNotMatch(r(a, `[...OPS.obj[1], ...OPS.exp[1]].map(([v]) => PORQ.pose(v)).join("") + Object.keys(ONGS).map(k => PORQ.causa(k) + PORQ.vidro(k)).join("")`), /NaN|undefined|Infinity|<text/);
   assert.doesNotMatch(r(a, `Array.from({ length: 170 }, (_, i) => PORQ.abertura(i * 50, i % 14)).join("")`), /NaN|undefined|Infinity/);
   noPasso(a, "exp"); assert.match(tela(a), />Estou voltando a treinar</);
-  const b = novo(); b.clicar("refazer"); assert.match(tela(b), /class="op"/); assert.doesNotMatch(tela(b), /class="obc"/);
+  const b = novo(); b.clicar("refazer"); assert.equal((tela(b).match(/class="obc"/g) || []).length, 6); assert.doesNotMatch(tela(b), /class="op"|1 de 4/);
 });
 test("Plano · barra a partir de 20% e nada guardado antes de a pessoa dizer que é adulta", () => {
   const a = abrirApp(); a.clicar("abreOk");

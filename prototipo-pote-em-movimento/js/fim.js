@@ -2,6 +2,8 @@
    Telas em ordem: resumo do treino, meta da semana cumprida, pote cheio e, por último, a nota do app. Só entram as que aconteceram */
 const fimAntes = () => ({ n: semN(), pote: pote(), nivel: nivelPote(), seq: seq() });
 function abreFim(antes, msg, r = null) {
+  /* o aviso da última série não fica por cima do resumo */
+  limparDesfazer(); $("#toast").hidden = true;
   const o = S.novos.length - 1, h = S.novos[o]; if (!h) return;
   const teto = TETO(), v = pote(), ps = ["resumo"], N = S.notaApp || {}; let marco = 0;
   if (!S.pausa && metaSemAtual() > 0 && antes.n < metaSemAtual() && semN() >= metaSemAtual()) { marco = marcoNovo(seq()); ps.push(marco ? "marco" : "meta"); }
@@ -27,7 +29,7 @@ const confete = () => `<div class="confete" aria-hidden="true">${Array.from({ le
 /* os números do treino: o primeiro é o principal */
 function fimNumeros(h, r) {
   const k = TIPO_K(h.tipo), t = h.t || h.dur || r?.dur || 0, ser = r?.ser || 0, L = [];
-  if (h.m > 0) { L.push(["Distância", k === "natacao" ? h.m : km2(h.m), k === "natacao" ? "m" : "km"]); if (t) { L.push(["Tempo", mmss(t), ""]); L.push(k === "bike" ? ["Velocidade", (h.m / 1000 / (t / 3600)).toFixed(1).replace(".", ","), "km/h"] : ["Ritmo", k === "natacao" ? mmss(t / (h.m / 100)) : ritmoV(t, h.m), cRitmoUn(k)]); } return L; }
+  if (h.m > 0) { L.push(["Distância", k === "natacao" ? fmtKg(h.m) : km2(h.m), k === "natacao" ? "m" : "km"]); if (t) { L.push(["Tempo", mmss(t), ""]); L.push(k === "bike" ? ["Velocidade", (h.m / 1000 / (t / 3600)).toFixed(1).replace(".", ","), "km/h"] : ["Ritmo", k === "natacao" ? mmss(t / (h.m / 100)) : ritmoV(t, h.m), cRitmoUn(k)]); } return L; }
   const vol = h.vol || r?.vol;
   if (vol) L.push(["Volume", vol.toLocaleString("pt-BR"), "kg"]);
   if (t) L.push(["Tempo", String(Math.max(1, Math.round(t / 60))), "min"]); else if (h.medida) L.push(["Feito", esc(h.medida), ""]);

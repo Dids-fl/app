@@ -162,7 +162,7 @@ function qualOuvir() {
   });
 }
 /* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia ---------- */
-const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança fitness", funcional: "Funcional", pilates: "Pilates", calistenia: "Calistenia", hyrox: "Hyrox" })[pk];
+const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança", funcional: "Funcional", pilates: "Pilates", calistenia: "Calistenia", hyrox: "Hyrox" })[pk];
 const edTr = () => { trGarante(); return S.treinos.find(t => t.id === S.edId); };
 const persLista = () => { const t = edTr(); t.l = t.l.map(it => itNormK(t.pk, it)); return t.l; };
 const DESCS = [0, 30, 45, 60, 90, 120, 180];
@@ -217,7 +217,7 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>` : "";
   const criar = q && !igual ? `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar ${ex ? "exercício" : "etapa"} “${esc(qOrig)}”</button>` : "";
   return `${filtro}${v.length ? `<div class="ex">${v.map(e => ex ? movLinha(S.persK, e, "pAdd", { troca: T.padd?.troca != null, nota: minha.has(e.id) ? "na minha academia" : "" }) : `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
-    ${c.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
+    ${c.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
     : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
 /* a variação de um movimento: chega pela lista ou pelo nome da variação no cartão */
 function pVariar() {
@@ -241,7 +241,7 @@ function persTela() {
   const pk = S.persK = t.pk, ex = !!FICHAS[pk], l = persLista();
   const add = `<button class="btn mt2" data-a="pAddAbre">${I.mais}Adicionar ${ex ? "exercício" : "etapa"}</button>`;
   return `<div class="rtopo"><button class="btn b2" data-a="persCancel">Cancelar</button><h1 tabindex="-1">${S.edNovo ? "Novo treino" : "Editar treino"}</h1><button class="btn" data-a="persBack">Salvar</button></div>
-    <p class="p2" style="text-align:center">${persNome(pk)}${t.aluno ? " · para aluno" : ""}${S.semEd ? ` · ${capD(S.semEd.d)}` : ""}</p>
+    <p class="p2">${persNome(pk)}${t.aluno ? " · para aluno" : ""}${S.semEd ? ` · ${capD(S.semEd.d)}` : ""}</p>
     <label class="rot" for="tnome">Nome do treino</label><input id="tnome" class="campo" data-f="tnome" value="${esc(t.nome)}" autocomplete="off" maxlength="40">
     ${S.edNovo || t.aluno ? "" : (dd => `<div class="cfg mt"><span>Dias</span><button class="tdia" data-a="tDias" data-v="${t.id}" aria-label="Dias deste treino: ${dd.length ? dd.map(d => DIAS_L[d]).join(", ") : "nenhum"}${alTreino(t)}. Escolher dias e notificação">${I.calendario}<span>${diasTx(dd)}${alTreino(t)}</span></button></div>`)(trDias(t))}
     ${T.perr ? `<p id="pers-erro" class="erro mt" role="alert">${esc(T.perr)}</p>` : ""}
@@ -389,7 +389,7 @@ function tdAlarmeTx(t) {
   if (!T.td.length) return "";
   const h = tdHora(t), k = ativDe(t.pk), varios = !T.tdAlM && new Set(T.td.map(d => alDe(d, k)).filter(Boolean)).size > 1;
   return `<div class="cfg mt"><span class="ml">${I.sino}Notificação</span><span class="tdal">${h ? `<input type="time" value="${h}" data-f="tdh" aria-label="Horário da notificação">` : ""}<button class="sw" role="switch" data-a="tdAlarme" aria-checked="${!!h}" aria-label="Notificação nos dias deste treino"></button></span></div>
-    ${varios ? '<p class="s p2">Cada dia tem um horário. Mudar aqui vale para todos.</p>' : ""}${h && alarmesSilenciados(S) ? `<p class="s p2 mt">Notificações silenciadas até ${S.lemb.silencioData}.</p>` : ""}${lembAviso(S, h)}`;
+    ${varios ? '<p class="s p2">Cada dia tem um horário. Mudar aqui vale para todos.</p>' : ""}${h && alarmesSilenciados(S) ? `<p class="s p2 mt">Notificações silenciadas até ${diaMes(S.lemb.silencioData)}.</p>` : ""}${lembAviso(S, h)}`;
 }
 /* janela para escolher os dias de um treino, com o que muda antes de salvar */
 function tdHtml() {
@@ -409,8 +409,8 @@ const tdAbre = () => abrir(T.tdNovo ? "Em quais dias você faz este treino?" : "
 const tMenuHtml = t => `<div class="rmenu" role="group" aria-label="Opções de ${esc(t.nome)}">
       <button data-a="persOpen" data-v="${t.id}">${I.editar}Editar</button>
       <button data-a="tDias" data-v="${t.id}">${I.calendario}Dias e notificação</button>
-      <button data-a="tRenomear" data-v="${t.id}">${I.nota}Renomear</button>
-      <button data-a="tDup" data-v="${t.id}">${I.mais}Duplicar</button>
+      <button data-a="tRenomear" data-v="${t.id}">${IC_NOME}Renomear</button>
+      <button data-a="tDup" data-v="${t.id}">${IC_COPIA}Duplicar</button>
       <button data-a="tEnvia" data-v="${t.id}">${I.enviar}Enviar por link</button>
       <button class="er" data-a="tDel" data-v="${t.id}">${I.tirar}Remover</button></div>`;
 /* "Quarta-feira", "Seg, Qui" ou "Sem dia marcado", com o alarme se houver */
@@ -515,7 +515,7 @@ function avulsoTela() {
   const k = S.avK, a = T.av || (T.av = avNovo()), ops = avOps(k), c = regCampo(k);
   return `<div class="qtopo"><button data-a="avVolta" aria-label="Voltar à escolha do treino">${I.voltar}</button></div>
     <h1 tabindex="-1">Treino avulso</h1><p class="p2">${ativNome(k)} · hoje</p>
-    <label class="rot" for="avMin">Duração (min)</label><input id="avMin" class="campo" inputmode="numeric" autocomplete="off" value="${esc(a.min)}" aria-describedby="avMinD"><p class="s p2" id="avMinD">Para contar: pelo menos ${c.min} min.</p>
+    <label class="rot" for="avMin">Duração (min)</label><input id="avMin" class="campo" inputmode="numeric" autocomplete="off" value="${esc(a.min)}" aria-describedby="avMinD"><p class="s p2 mt" id="avMinD">Para contar: pelo menos ${c.min} min.</p>
     <h2 class="sech">Exercícios</h2>
     <ol class="avl">${a.exs.map((x, i) => `<li class="avx"><div class="avh"><label class="rot" for="avE${i}">Exercício ${i + 1}</label>${a.exs.length > 1 ? `<button class="ib" data-a="avTira" data-i="${i}" aria-label="Tirar o exercício ${i + 1}">${I.tirar}</button>` : ""}</div>
       <select id="avE${i}" class="campo"><option value="">Escolha o exercício</option>${ops.map(([id, n]) => `<option value="${esc(id)}"${id === x.id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>

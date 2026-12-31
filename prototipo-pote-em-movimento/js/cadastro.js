@@ -3,7 +3,7 @@
 const atividadesDoPlano = ob => { const c = ob ? S.q : null, ks = c ? semK(c) : ativsK(), nomes = ks.map(ativCurto);
   return `${nomes.length ? `${nomes.join(", ")}${nomes.length < ATIV_KS().length ? " e as outras atividades do app" : ""}` : "As 9 atividades do app"}`; };
 /* exportação: o que a pessoa reconhece, com nomes legíveis */
-const rotuloQ = (k, v) => (OPS[k]?.[2] || []).find(([c]) => c === v)?.[1] || v || null;
+const rotuloQ = (k, v) => (OPS[k]?.[1] || []).find(([c]) => c === v)?.[1] || v || null;
 const dadosLegiveis = () => {
   const tipo = t => t === "gym" ? "Academia" : t === "run" ? "Corrida / caminhada" : ativNome(t);
   const pl = S.ob ? semPlano() : {};
@@ -302,8 +302,8 @@ function voltarPassoQ(passo) {
   desenhar(true);
 }
 const OPS = {
-  obj: ["Qual seu objetivo?", "Onde você quer chegar?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"], ["massa", "Ganhar massa muscular"], ["competir", "Treinar para competição"]]],
-  exp: ["Qual seu ponto de partida?", "O plano começa de onde você está.", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
+  obj: ["Qual seu objetivo?", [["forca", "Ficar mais forte"], ["gordura", "Perder gordura"], ["saude", "Ter mais disposição"], ["correr", "Correr melhor"], ["massa", "Ganhar massa muscular"], ["competir", "Treinar para competição"]]],
+  exp: ["Qual seu ponto de partida?", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
 /* no Básico, os treinos prontos são os de iniciante */
 const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m", "Força na barra", "Meia prova", "Prova completa"]);
@@ -340,7 +340,7 @@ function contaTela() {
 /* no cadastro, a barra já começa em 20%; no Refazer, segue contando os passos */
 const qPct = () => { const n = passos().length; return S.q.modo === "ob" ? Math.round(20 + 80 * S.q.i / (n - 1)) : Math.round((S.q.i + 1) / n * 100); };
 const qTopo = () => { const q = S.q, p = qPct();
-  return `<div class="qtopo">${q.i || q.modo !== "ob" || !q.abre ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>${q.modo === "ob" ? "" : `<span class="s p2 n">${q.i + 1} de ${passos().length}</span>`}</div>`; };
+  return `<div class="qtopo">${q.i || q.modo !== "ob" || !q.abre ? `<button data-a="qBack" aria-label="Voltar">${I.voltar}</button>` : ""}<div class="qbar" role="progressbar" aria-label="Montando o seu plano" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div></div>`; };
 /* a abertura: o porquinho treina, o pote enche e, na virada do mês, a doação sai e ele recomeça. Roda sozinha */
 const naAbertura = () => S.q?.modo === "ob" && !S.q.i && !!S.q.abre && !BLOQ;
 const jaTemConta = () => modoDemo || S.ob ? "" : semContas() ? `<button class="btn jaconta" data-a="copiaRec">Já uso o Pote</button>`
@@ -359,7 +359,7 @@ const PERSONAL = [["so", "Treino por conta própria"], ["com", "Treino com perso
 const personalTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Como você treina?</h1>
     <div class="obcena" id="obcena" role="img" aria-label="Um porquinho levanta halteres e outro, o personal, apita com a prancheta na mão.">${PORQ.dupla()}</div></div>
     <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l.replace(" /", "&nbsp;/")}</button>`).join("")}</div>`;
-/* no cadastro, cada resposta é um cartão com o porquinho; o Refazer do Perfil segue com a lista */
+/* cada resposta é um cartão com o porquinho, no cadastro e no Refazer do Perfil */
 /* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */
 const semResposta = () => T.qFalta === "qops" ? " falta" : "";
 const obCartoes = (op, atual) => `<div class="obcs${semResposta()}" id="qops" role="radiogroup" aria-label="Opções">${op.map(([v, l], i) => `<button class="obc" ${attrsRadio(atual === v, i === 0 && !op.some(([k]) => k === atual))} data-a="qOp" data-v="${v}"><span class="fig">${PORQ.pose(v)}</span><span class="nm">${l.replace(/ (\d) ano$/, " $1&nbsp;ano")}</span></button>`).join("")}</div>`;
@@ -372,8 +372,7 @@ function questionario() {
   if (naAbertura()) return aberturaTela();
   if (st === "grava") return gravaTela();
   if (st === "personal") return personalTela();
-  if (OPS[st] && q.modo === "ob") return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][2], q[st])}${rod()}`;
-  if (OPS[st]) { const [t, d, op] = OPS[st]; return `${topo}<h1 tabindex="-1">${t}</h1>${d ? `<p class="p2 mt">${d}</p>` : ""}<div class="mt2">${radios("qOp", op, q[st])}</div>${rod("", !q[st])}`; }
+  if (OPS[st]) return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][1], q[st])}${rod()}`;
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 plsub">Para calcular a sua meta de calorias.</p>
     <div class="qdados sob"><div class="nomes"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" enterkeyhint="next"${T.qFalta === "qnome" ? ' aria-invalid="true"' : ""} value="${esc(q.nome || "")}"></div>
         <div><label class="rot" for="qsobrenome">Sobrenome</label><input id="qsobrenome" class="campo${T.qFalta === "qsobrenome" ? " falta" : ""}" data-f="qDado" data-c="sobrenome" data-enter="qNext" maxlength="40" autocomplete="family-name" autocapitalize="words" placeholder="Seu sobrenome" enterkeyhint="next"${T.qFalta === "qsobrenome" ? ' aria-invalid="true"' : ""} value="${esc(q.sobrenome || "")}"></div></div>

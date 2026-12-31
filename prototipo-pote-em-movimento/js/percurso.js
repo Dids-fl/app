@@ -1,7 +1,7 @@
 /* ---------- corrida: GPS simulado; a distância sai do tempo, então as duas telas do modo lado a lado mostram o mesmo ---------- */
 const LAP = 2000;
 /* atividades no padrão da corrida: distância simulada (ou tempo, na dança e no Hyrox); contam na semana a partir de um mínimo */
-const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome: "Pedalada", ritmo: 150, min: 3000 }, natacao: { tipo: "natacao", nome: "Natação", ritmo: 1500, min: 500 }, danca: { tipo: "danca", nome: "Dança fitness", tempo: true, min: 1200 }, hyrox: { tipo: "hyrox", nome: "Hyrox", tempo: true, min: 1200 } };
+const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome: "Pedalada", ritmo: 150, min: 3000 }, natacao: { tipo: "natacao", nome: "Natação", ritmo: 1500, min: 500 }, danca: { tipo: "danca", nome: "Dança", tempo: true, min: 1200 }, hyrox: { tipo: "hyrox", nome: "Hyrox", tempo: true, min: 1200 } };
 const cK = () => S.run ? S.run.k || "corrida" : CARDIO[S.sub.treino] ? S.sub.treino : "corrida";
 const tipoDaSessao = () => S.run?.pk || S.tipoRun;
 const cNome = k => k === "corrida" ? (tipoDaSessao() === "corrida" ? "Corrida" : "Caminhada") : CARDIO[k].nome;
@@ -22,12 +22,12 @@ const cDist = (k, t, r = S.run) => {
   if (r?.gps) return r.gps.m;
   return runCalc(tempoNoModo(k, t, r)).m;
 };
-const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(tempoNoModo(k, t)) : k === "natacao" ? String(Math.round(m)) : km2(m);
+const cMostra = (k, t, m) => cRegra(k).tempo ? mmss(tempoNoModo(k, t)) : k === "natacao" ? fmtKg(m) : km2(m);
 const cUn = k => cRegra(k).tempo ? "min" : k === "natacao" ? "m" : "km";
 const cRitmo = (k, t, m) => {
   const tempo = tempoNoModo(k, t);
-  if (k === "natacao") return m >= 25 && tempo >= 20 ? mmss(tempo / (m / 100)) : "–";
-  if (k === "bike") return tempo > 20 && m > 20 ? (m / 1000 / (tempo / 3600)).toFixed(1).replace(".", ",") : "–";
+  if (k === "natacao") return m >= 25 && tempo >= 20 ? mmss(tempo / (m / 100)) : "--:--";
+  if (k === "bike") return tempo > 20 && m > 20 ? (m / 1000 / (tempo / 3600)).toFixed(1).replace(".", ",") : "0,0";
   return ritmoV(tempo, m);
 };
 const cRitmoUn = k => k === "natacao" ? "min/100 m" : k === "bike" ? "km/h" : "min/km";
@@ -61,7 +61,7 @@ function runVe() {
 }
 /* segundos que faltam na contagem antes de gravar */
 const runCont = () => S.run?.cont && S.run.st === "gravando" ? Math.max(0, Math.ceil((S.run.anc - Date.now()) / 1000)) : 0;
-const ritmoV = (t, m) => m > 20 ? mmss(t / (m / 1000)) : "–";
+const ritmoV = (t, m) => m > 20 ? mmss(t / (m / 1000)) : "--:--";
 let rMetaEst = "";
 const rMeta = (t, m) => {
   const k = cK(), C = cRegra(k);
@@ -433,7 +433,7 @@ const trajetoDe = h => h.rota ? rotaTrechos(h.rota) : simAnos && !h.gps && !h.ma
 function sessaoGpsHtml(h, msg = "") {
   const k = TIPO_K(h.tipo), sp = h.sp || [], pior = Math.max(1, ...sp);
   return `${mapaHtml("h" + (h.o ?? "fim"), trajetoDe(h), k)}
-    <div class="kpi"><div><span class="s p2">Distância</span><b>${k === "natacao" ? h.m : km2(h.m)}</b><span class="s p2">${k === "natacao" ? "m" : "km"}</span></div><div><span class="s p2">Tempo</span><b>${mmss(h.t)}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade" : "Ritmo"}</span><b>${k === "bike" ? (h.m / 1000 / (h.t / 3600 || 1)).toFixed(1).replace(".", ",") : k === "natacao" ? mmss(h.t / (h.m / 100 || 1)) : ritmoV(h.t, h.m)}</b><span class="s p2">${cRitmoUn(k)}</span></div></div>
+    <div class="kpi"><div><span class="s p2">Distância</span><b>${k === "natacao" ? fmtKg(h.m) : km2(h.m)}</b><span class="s p2">${k === "natacao" ? "m" : "km"}</span></div><div><span class="s p2">Tempo</span><b>${mmss(h.t)}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade" : "Ritmo"}</span><b>${k === "bike" ? (h.m / 1000 / (h.t / 3600 || 1)).toFixed(1).replace(".", ",") : k === "natacao" ? mmss(h.t / (h.m / 100 || 1)) : ritmoV(h.t, h.m)}</b><span class="s p2">${cRitmoUn(k)}</span></div></div>
     ${sp.length ? `<h3 class="mt2">Cada km</h3><ol class="voltas-km">${sp.map((q, i) => `<li><span class="s p2">Km ${i + 1}</span><i style="width:${Math.max(8, q / pior * 100)}%"></i><b>${mmss(q)}</b></li>`).join("")}</ol>` : ""}
     ${msg ? `<p class="s mt2">${msg}</p>` : ""}${FECHAR}`;
 }
@@ -456,7 +456,7 @@ function corrida() {
     ${etapasEmCurso()}
     ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `${mapaHtml("run", S.run.gps.tr, k)}<p class="s p2 mt">Deixe o app aberto e a tela acesa: com o celular bloqueado, o GPS para.</p>` : k === "natacao" ? "" : rota(m)}
     ${S.run.auto ? `<p class="erro" role="alert">A gravação pausou sozinha depois de 4 horas.</p>` : ""}
-    <div class="duas"><button class="btn" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="runFim">Finalizar</button></div>
+    <div class="duas"><button class="btn${runCont() ? " b2" : ""}" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="runFim">Finalizar</button></div>
     ${LOJA || (S.run.gps && !modoDemo) ? "" : `<details ${V.dmr ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl">${S.run.gps && !S.run.gps.sim && temDistanciaSimulada(k) ? '<button data-a="gpsSimula">Simular percurso</button>' : `<button data-a="runVel" aria-pressed="${S.run.vel > 1}">${S.run.vel > 1 ? "Tempo normal" : "Acelerar 20 vezes"}</button>`}${naPiscina(k) ? '<button data-a="runPis" data-v="10">Somar 10 piscinas</button>' : ""}</div></details>`}`;
 }
 const rota = m => `<svg class="rota" viewBox="0 0 358 200" aria-hidden="true"><path d="${ROTA}" fill="none" stroke="var(--bfun)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>

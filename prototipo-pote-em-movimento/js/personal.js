@@ -65,7 +65,7 @@ const achaLink = tx => { const m = /#(treino|aluno)=([\w.-]+)/.exec(String(tx ||
 async function enviaTexto(titulo, tx, url, copiado) {
   if (window.poteNativo?.convida) return avisaApp({ tipo: "convidar", texto: `${tx} ${url}` }, true);
   if (navigator.share) try { return await navigator.share({ title: "Pote", text: tx, url }); } catch (e) { if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(`${tx} ${url}`); toast(copiado); } catch (e) { abrir(titulo, `<p class="mt">${esc(tx)}</p><p class="mt" style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all"><b>${esc(url)}</b></p>${FECHAR}`); }
+  try { await navigator.clipboard.writeText(`${tx} ${url}`); toast(copiado); } catch (e) { T.envia = copiado; abrir(titulo, `<p class="mt">${esc(tx.match(/^.*?[.?](?= |$)/)?.[0] || tx)}</p><input class="campo mt" id="envia-tx" readonly aria-label="Mensagem com o link" value="${esc(`${tx} ${url}`)}"><button class="btn" data-a="enviaCopia">${IC_COPIA}Copiar mensagem</button>${FECHAR}`); }
 }
 /* resumo das séries: "3 × 10 · 40 kg", "3 × 8 a 12", "4 × 50 m" */
 function serTx(it) {
@@ -199,7 +199,7 @@ function personalAtalho() {
 const trsAluno = pk => { trGarante(); return S.treinos.filter(t => t.aluno && t.pk === pk && !treinoEmRascunho(t)); };
 const alunoCard = t => { const nm = esc(t.nome);
   return `<section class="ts" aria-label="${nm}, treino para aluno"><div class="tsh"><h2>${nm}</h2><button class="ib" data-a="tMenu" data-v="${t.id}" aria-expanded="${T.tm === t.id}" aria-label="Opções de ${nm}">${I.pontos}</button></div>
-    ${T.tm === t.id ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}"><button data-a="persOpen" data-v="${t.id}">${I.editar}Editar</button><button data-a="tDup" data-v="${t.id}">${I.mais}Duplicar</button><button class="er" data-a="tDel" data-v="${t.id}">${I.tirar}Remover</button></div>` : ""}
+    ${T.tm === t.id ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}"><button data-a="persOpen" data-v="${t.id}">${I.editar}Editar</button><button data-a="tDup" data-v="${t.id}">${IC_COPIA}Duplicar</button><button class="er" data-a="tDel" data-v="${t.id}">${I.tirar}Remover</button></div>` : ""}
     <p class="s p2 mt">${tResumo(t.pk, t.l)}</p><p class="s mt tnm">${esc(tNomes(t.pk, t.l))}</p>
     <button class="btn b2 mt" data-a="tEnvia" data-v="${t.id}" aria-label="Enviar para aluno: ${nm}">${I.enviar}Enviar para aluno</button></section>`; };
 const alunosTreinos = pk => (L => L.length ? `<h2 class="sech">Para alunos (${L.length})</h2>${L.map(alunoCard).join("")}` : "")(trsAluno(pk));

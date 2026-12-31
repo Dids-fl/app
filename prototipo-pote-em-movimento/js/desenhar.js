@@ -203,7 +203,7 @@ function desenhar(topo) {
   acertaCalendario();
   tema(); const m = $("#tela"), y = m.scrollTop, f = sig(document.activeElement), qz = !S.ob || S.q, conta = precisaConta();
   $("header").innerHTML = `${MARCA}${MARCA_NOME}${qz ? "" : `<span class="ong">${ONGS[S.ong].nome}</span>`}`;
-  const faixa = '<button class="lk sobrev" data-a="sobre">' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Plano de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + DATA_CENARIO.slice(0, 5) : '') + '</button>'
+  const faixa = '<button class="lk sobrev" data-a="sobre">' + (modoDemo === "exemplo" ? "Conta de exemplo" : simAnos ? "Dados simulados" : modoDemo ? "Plano de demonstração" : "Protótipo") + (calFixo() ? ' · dia simulado: ' + diaMes(DATA_TREINO_ISO) : '') + '</button>'
     + (simAnos ? '<button class="lk" data-a="simZera">Recomeçar</button><button class="lk" data-a="sairDemo">Sair</button>' : modoDemo ? '<button class="lk" data-a="sairDemo">Sair da demonstração</button>' : "");
   const semTopo = !qz && (LOJA || S.tela !== "perfil" || !!T.ps);   // aviso de protótipo e dia simulado só no Perfil
   $("#app").classList.toggle("so-faixa", !qz && !semTopo);

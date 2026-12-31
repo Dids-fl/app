@@ -30,22 +30,22 @@ function aulaTela() {
     <button class="lk" style="color:var(--erro);margin-top:13px" data-a="descartar">Descartar aula</button>${T.gravador === "aberta" ? '<div class="vagagrava" aria-hidden="true"></div>' : ""}
     ${LOJA ? "" : `<details ${V.dm ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl"><button data-a="dmTempo">Avançar 5 min</button></div></details>`}`;
 }
-const descTx = d => `${Math.floor(d / 60) ? Math.floor(d / 60) + "min" : ""}${d % 60 ? ` ${d % 60}s` : ""}`.trim();
+const descTx = d => `${Math.floor(d / 60) ? Math.floor(d / 60) + " min" : ""}${d % 60 ? ` ${d % 60} s` : ""}`.trim();
 function exercicio(x, e) {
   const ss = S.wk.ser[e], fl = T.flash, ea = S.wk.erAt, er = ea && ea[0] === e ? S.wk.er : "";
   const mv = movDe(fichaK(), x), rec = recordeNoTreino(x, e), recJ = rec ? ss.findIndex(q => q.tp !== "a" && serieFeita(x, q) && (m => m[0] === rec.s[0] && m[1] === rec.s[1])(numerosDaSerie(x, q))) : -1, g = grupoDe(x);
   const sobe = cargaSugerida(x, e);
   return `<section class="hv" aria-label="${x.nome}"><div class="hvh"><div class="hvt"><h2>${mv.nome}</h2>${mv.f ? `<button class="vtroca" data-a="exVar" data-e="${e}" aria-label="Trocar a variação: ${esc(mv.varia)}"><span>${esc(mv.varia)}</span>${I.desce}</button>` : g ? `<p class="s p2">${esc(g)}</p>` : ""}</div><span class="hvb"><button data-a="demo" data-e="${e}" aria-label="Vídeo: como fazer ${x.nome}">${I.play}</button><button data-a="exMenu" data-e="${e}" aria-label="Opções de ${x.nome}">${IC_MAIS3}</button></span></div>${avisoPerigo(x.id)}
     <div class="chips">${x.desc ? `<button class="chip" data-a="exDesc" data-e="${e}" aria-label="Descanso de ${descTx(x.desc)}. Mudar"><span>${I.relogio}${descTx(x.desc)}</span></button>` : ""}${x.plano?.bi && XS()[e + 1] ? `<p class="chip bi"><span>${IC_ELO}Bi-set com ${esc(XS()[e + 1].nome)}</span></p>` : ""}${sobe ? `<button class="chip sobe" data-a="cargaSobe" data-e="${e}"><span>${sobe.assist ? I.desce : I.sobe}${sobe.tx}</span></button>` : ""}</div>${sobe ? `<p class="s p2 motivo">${sobe.porque}</p>` : ""}
-    ${x.plano && x.plano.nota ? `<button class="exnota" data-a="exNota" data-e="${e}" aria-label="Nota de ${esc(x.nome)}: ${esc(x.plano.nota)}. Editar">${IC_LAPIS}<span>${esc(x.plano.nota)}</span></button>` : ""}
+    ${x.plano && x.plano.nota ? `<button class="exnota" data-a="exNota" data-e="${e}" aria-label="Nota de ${esc(x.nome)}: ${esc(x.plano.nota)}. Editar">${I.nota}<span>${esc(x.plano.nota)}</span></button>` : ""}
     <div class="tr th" aria-hidden="true"><span>Série</span><span class="thu">Último<br>${x.so ? (x.min ? "min" : x.tempo ? "seg" : "reps") : "kg"}</span><span class="thu">${x.so ? "" : "Kg<br>atual"}</span><span>${x.min ? "Min" : x.tempo ? "Seg" : "Reps"}</span><span></span></div>
     ${ss.map((q, j) => { const a = q.tp === "a" ? null : antDe(x)?.[serNum(ss, j) - 1], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
       return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}${q.rpe ? `, esforço RPE ${q.rpe}` : ""}. Trocar o tipo"><span class="sertp${q.tp ? " t" + q.tp : ""}">${j + 1}: ${TIPOS_SER[q.tp || ""][1]}</span></button><span class="ult" aria-label="Última vez: ${a ? (x.so ? a[1] : kgf(a[0]) + " kg") : "sem registro"}">${a ? (x.so ? a[1] : kgf(a[0])) : "·"}</span>
         ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}${a ? `. Última vez: ${kgf(a[0])}` : ""}" value="${esc(q.kg)}"${a ? ` placeholder="${kgf(a[0])}"` : ""}${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true" aria-describedby="sererr"' : ""}>`}
         <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.min ? "Minutos" : x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : a ? ` placeholder="${a[1]}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true" aria-describedby="sererr"' : ""}>
         <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>${bad && er ? `<p class="erro" id="sererr" role="alert">${er}</p>` : ""}${q.tp === "d" && q.dr && !x.so ? q.dr.map((r, n) => `<div class="tr qd${ok ? " ok" : ""}"><span class="qdl">↳ ${n + 1}ª queda</span><span aria-hidden="true"></span><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dkg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.kg)}" placeholder="${quedaSug(q, n)}"><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dreps" inputmode="numeric" autocomplete="off" aria-label="Repetições da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.reps)}" placeholder="${esc(q.reps)}"><button class="ib qx" data-a="quedaRem" data-e="${e}" data-i="${j}" data-q="${n}" aria-label="Tirar a ${n + 1}ª queda">${I.tirar}</button></div>`).join("") + (q.dr.length < 5 ? `<button class="qmais" data-a="quedaMais" data-e="${e}" data-i="${j}">${I.mais}Mais uma queda</button>` : "") : ""}${j === recJ ? `<p class="exrec"><span>${IC_TROFEU}Recorde · ${listaE(rec.tipos)}</span></p>` : ""}`; }).join("")}
-    ${x.tempo ? `<button class="maisser" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}
-    <button class="maisser" data-a="serMais" data-e="${e}">${I.mais}Adicionar série</button></section>`;
+    ${x.tempo ? `<button class="radd" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}
+    <button class="radd" data-a="serMais" data-e="${e}">${I.mais}Adicionar série</button></section>`;
 }
 /* ---------- treino no estilo dos apps de musculação: tipos de série, recorde na hora, editar a lista durante o treino ---------- */
 const TIPOS_SER = { "": ["N", "Normal", "Série de trabalho"], a: ["A", "Aquecimento", "Fora dos recordes"], f: ["F", "Até a falha", "Sem sobrar repetição"], d: ["D", "Drop set", "Menos carga, sem pausa"] };
@@ -58,6 +58,8 @@ const serNum = (ss, j) => ss.slice(0, j + 1).filter(q => !q.tp || q.tp !== "a").
 const IC_MAIS3 = ic('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', 2.4);
 const IC_ELO = ic('<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>');
 const IC_LAPIS = ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
+const IC_NOME = ic('<path d="M5 8V5h14v3M12 5v14M9 19h6"/>');   /* Renomear: letra, para não repetir o lápis de Editar */
+const IC_COPIA = ic('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
 const IC_TROFEU = ic('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>');
 /* melhor série, comparando carga e depois repetições (ou só repetições, ou tempo) */
 const melhorSer = (x, l) => l.reduce((m, a) => !m || (x.so ? a[1] > m[1] : a[0] > m[0] || (a[0] === m[0] && a[1] > m[1])) ? a : m, null);
@@ -102,8 +104,8 @@ function exPickLista(q) {
   const criar = nomeQ && !igual ? `<div class="excriar mt2"><p class="s p2">Criar “${esc(nomeQ.slice(0, 40))}”, anotado por:</p><div class="esc">${[["carga", "Carga e reps"], ["reps", "Só reps"], ["tempo", "Tempo"]].map(([r, l]) => `<button data-a="exCriar" data-v="${r}">${l}</button>`).join("")}</div></div>` : "";
   const topo = mesmo.length ? `<h3 class="pkh">Mesmo músculo: ${esc(mesmo[0].b.grupoNome.toLowerCase())}</h3>${mesmo.map(m => bt({ e: m.o, id: m.o.id, f: famDe(m.o.id)?.f }, m.minha ? "na sua academia" : "")).join("")}${v.length ? '<h3 class="pkh">Outros exercícios</h3>' : ""}` : "";
   return criar + topo + (v.length ? v.map(r => bt(r)).join("")
-    + (resto.length > v.length ? `<p class="s p2 mt" style="text-align:center">Mostrando ${v.length} de ${resto.length}. Digite para achar o seu.</p>` : "")
-    : topo ? "" : '<p class="p2 mt2" style="text-align:center">Nenhum exercício com esse nome.</p>');
+    + (resto.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${resto.length}. Digite para achar o seu.</p>` : "")
+    : topo ? "" : '<p class="p2 mt2">Nenhum exercício com esse nome.</p>');
 }
 const RPES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /* aquecimento a partir da carga de trabalho: 50% × 10, 70% × 5, 85% × 3 */
@@ -139,7 +141,7 @@ const marcaEixoGraf = (x, base) => verticalGradeGraf(x, base, base + 5);
 /* gráfico simples da evolução de um exercício */
 /* gráficos de evolução: os últimos 12 treinos ou tudo. Com mais de 40, "Tudo" junta por mês (ou por semana, se o período for curto) */
 const GRAF_N = 12, GRAF_JUNTA = 40;
-const dataAno = iso => dataCurta(iso) + (iso.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : "/" + iso.slice(2, 4));
+const dataAno = iso => diaMes(iso) + (iso.slice(0, 4) === DATA_TREINO_ISO.slice(0, 4) ? "" : "\u00a0" + iso.slice(0, 4));
 function pontosGraf(h, junta) {
   const um = p => ({ ...p, d: dataAno(p.dia) });
   if (h.length <= GRAF_N || !T.grafTudo) return { pts: h.slice(-GRAF_N).map(um), por: "" };

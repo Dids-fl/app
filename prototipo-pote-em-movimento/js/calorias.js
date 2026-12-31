@@ -505,9 +505,9 @@ function pratoCameraTela(estado) {
     <div class="comida-topo">
       <button class="comida-fechar" data-a="fechar" aria-label="Fechar câmera">${I.voltar}</button>
       <div class="comida-modos" role="group" aria-label="Modo da câmera">
-        <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Foto do prato</span></button>
+        <button id="comida-foto" data-a="comidaModo" data-v="foto" aria-pressed="${foto}" aria-label="Fotografar prato de comida" ${pratoRestam() > 0 ? "" : "disabled"}>${I.camera}<span>Prato</span></button>
         <button id="comida-rotulo" data-a="comidaModo" data-v="rotulo" aria-pressed="${rot}" aria-label="${pratoRestam() > 0 ? "Ler" : "Digitar"} rótulo nutricional">${IC_ROTULO}<span>Rótulo</span></button>
-        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${IC_BARRAS}<span>Código de barras</span></button>
+        <button id="comida-codigo" data-a="comidaModo" data-v="codigo" aria-pressed="${cod}" aria-label="Ler código de barras">${IC_BARRAS}<span>Código</span></button>
       </div>
     </div>
     <div class="comida-centro">
@@ -746,7 +746,7 @@ function pratoDescricaoForm(voz) {
   return `<label class="rot" for="comida-desc">O que você comeu?</label>
     <div class="caldesc-entrada">
       <textarea class="campo" id="comida-desc" maxlength="160" placeholder="Ex.: arroz, feijão e frango"></textarea>
-      ${voz && temVoz ? `<button id="comida-mic" class="ib" data-a="pratoDitar" aria-label="Começar a ouvir" aria-pressed="false">${I.mic}</button>` : ""}
+      ${voz && temVoz ? `<button id="comida-mic" class="mic" data-a="pratoDitar" aria-label="Começar a ouvir" aria-pressed="false">${I.mic}</button>` : ""}
     </div>
     ${voz && !temVoz ? '<p class="s p2 mt">O ditado não está disponível neste navegador. Você pode escrever a descrição.</p>' : ""}
     <label class="rot" for="comida-ref">Refeição</label>
@@ -776,10 +776,13 @@ function calMetaLer(raiz) {
   if (!erro && tx("calvo") && !(alvo >= 30 && alvo <= 300)) return { erro: ["calvo", "Peso desejado entre 30 e 300 kg."] };
   const fora = erro ? null : alvoConfere(alvo, peso, altura); if (fora && !fora.segue) return { erro: ["calvo", fora.tx] };
   if (erro) return { erro };
+  const ob = r("cobj");
   const nasc = S.corpo?.nasc && anosDe(S.corpo.nasc) === Math.round(idade) ? { nasc: S.corpo.nasc } : {};
-  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), ...nasc, sexo: r("csexo") || "n", ...(alvo ? { alvo: Math.round(alvo * 10) / 10 } : {}), obj: r("cobj") || calObj(S.obj) } };
+  return { perfil: { peso: Math.round(peso * 10) / 10, altura: Math.round(altura), idade: Math.round(idade), ...nasc, sexo: r("csexo") || "n", ...(alvo ? { alvo: Math.round(alvo * 10) / 10 } : {}), obj: calObj(ob || S.obj) }, ob };
 }
 function calMetaErro(raiz, [id, texto]) { const p = raiz.querySelector("#calerr"); p.textContent = texto; if (id === "calvo") p.insertAdjacentHTML?.("afterbegin", I.perigo); p.hidden = false; raiz.querySelector("#" + id).focus(); dizer(texto); }
+/* a mesma pergunta do cadastro: a resposta da pessoa ou, se a meta veio de outro objetivo, a primeira que dá a mesma conta */
+const calObDe = o => calObj(S.obj) === o && S.obj ? S.obj : OPS.obj[1].map(([v]) => v).find(v => calObj(v) === o);
 function calMetaCampos(p) {
   const rad = (n, v, l, on) => `<label><input type="radio" name="${n}" value="${v}"${on ? " checked" : ""}>${l}</label>`;
   return `<p class="s p2 mt">Serve só para a conta da meta e fica neste aparelho. Sem peso desejado, não há meta.</p>
@@ -787,8 +790,8 @@ function calMetaCampos(p) {
     <div><label class="rot" for="calt">Altura (cm)</label><input id="calt" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.altura || ""}"></div></div>
     <label class="rot" for="calvo">Peso desejado (kg), opcional</label><input id="calvo" class="campo" data-f="calc" inputmode="decimal" autocomplete="off" value="${p.alvo ? String(p.alvo).replace(".", ",") : ""}">
     <label class="rot" for="cidade">Idade</label><input id="cidade" class="campo" data-f="calc" inputmode="numeric" autocomplete="off" value="${p.nasc ? anosDe(p.nasc) : p.idade || ""}">
-    <fieldset class="calop mt2"><legend class="rot">Sexo, para a conta</legend>${[["f", "Feminino"], ["m", "Masculino"], ["n", "Prefiro não dizer"]].map(([v, l]) => rad("csexo", v, l, (p.sexo || "n") === v)).join("")}</fieldset>
-    <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${[["ganhar", "Músculo e força"], ["perder", "Perder gordura"], ["manter", "Disposição"], ["render", "Correr ou competir"]].map(([v, l]) => rad("cobj", v, l, p.obj === v)).join("")}</fieldset>
+    <fieldset class="calop mt2"><legend class="rot">Sexo</legend>${SEXOS.map(([v, l]) => rad("csexo", v, l, (p.sexo || "n") === v)).join("")}</fieldset>
+    <fieldset class="calop mt2"><legend class="rot">Objetivo</legend>${OPS.obj[1].map(([v, l]) => rad("cobj", v, l, v === calObDe(p.obj))).join("")}</fieldset>
     <p id="calerr" class="erro" role="alert" hidden></p>
     <p class="s p2 mt2">Os treinos registrados no Pote somam metade do gasto estimado. É uma estimativa e não substitui nutricionista ou médico.</p>`;
 }

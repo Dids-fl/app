@@ -85,8 +85,8 @@ const potinho = (h, h0, desce) => { const f = Math.max(0, Math.min(1, h / 46)), 
     <clipPath id="cpa"><rect x="265" y="49" width="58" height="71" rx="13"/></clipPath></defs>
   <ellipse cx="294" cy="123" rx="34" ry="4" fill="var(--ferro)" opacity=".3"/>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="#fff" opacity=".22"/>
-  <g clip-path="url(#cpa)"><g id="moe"${de > 0 || desce && de ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="var(--ambar)"/><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="url(#moedas)"/>
-    <ellipse cx="282" cy="${y.toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/><ellipse cx="303" cy="${(y - 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/></g></g>
+  <g clip-path="url(#cpa)"><g id="moe"${de > 0 || desce && de ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}>${f ? `<rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="var(--ambar)"/><rect x="258" y="${y.toFixed(1)}" width="72" height="80" fill="url(#moedas)"/>
+    <ellipse cx="282" cy="${y.toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/><ellipse cx="303" cy="${(y - 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>` : ""}</g></g>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="none" stroke="var(--tinta)" stroke-width="2.5"/>
   <path d="M270 62v38" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>
   <rect x="271" y="35" width="46" height="13" rx="4" fill="var(--dado)" stroke="var(--tinta)" stroke-width="2.5"/><rect x="285" y="39.5" width="18" height="3.5" rx="1.75" fill="var(--tinta)"/>
@@ -137,7 +137,7 @@ const MODS = [
   { k: "funcional", n: "Funcional", d: '<path d="M8.6 10.4 7.5 7.2A2.6 2.6 0 0 1 10 3.8h4a2.6 2.6 0 0 1 2.5 3.4l-1.1 3.2"/><path d="M7.4 20.5a6.4 6.4 0 1 1 9.2 0z"/>' },
   { k: "calistenia", n: "Calistenia", d: '<path d="M3 3h18M7.5 3v5l4.5 3.5L16.5 8V3M12 11.5V16l-2.5 5M12 16l2.5 5"/><circle cx="12" cy="6.6" r="2"/>' },
   { k: "hyrox", n: "Hyrox", d: '<path d="M2.5 20.5h16.8l2.2-2.5M5 20.5V17h12v3.5M16 17V4.5M6.5 17v-5h6.5v5M8.2 12V8.5h3V12"/>' },
-  { k: "danca", n: "Dança fitness", d: '<circle cx="13" cy="4.5" r="2"/><path d="m13 7.5-2 5.5 4 3-1.5 5M11 13l-4.5 4M12.5 9l5-2.5M12.5 9 7 8"/>' }
+  { k: "danca", n: "Dança", d: '<circle cx="13" cy="4.5" r="2"/><path d="m13 7.5-2 5.5 4 3-1.5 5M11 13l-4.5 4M12.5 9l5-2.5M12.5 9 7 8"/>' }
 ];
 /* só conta as atividades que existem hoje: metas salvas de atividades que saíram (ginástica, aulas coletivas) ficam de fora */
 const META_MINIMA = 2;

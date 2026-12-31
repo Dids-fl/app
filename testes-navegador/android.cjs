@@ -55,11 +55,11 @@ const CASOS = {
       assert.deepEqual(d.erros, [], n); if (ult) await ult.fecha(); ult = d;
     } return ult;
   },
-  "Ver impacto abre o Impacto na outra aba": async nav => {
+  "Ver seu pote abre a página na outra aba": async nav => {
     const d = await aparelho(nav, 384, 832, 1), a = await d.abre("inicio"), b = await d.abre("perfil");
     await a.evaluate(`poteAba("inicio", true); ${CONTA} salvar(); AC.irImpacto()`);
     assert.equal(await a.evaluate(() => msgs.findLast(m => m.tipo === "aba").t), "perfil"); await a.evaluate(() => poteAba("inicio", false));
-    await b.evaluate(() => poteAba("perfil", true)); assert.equal(await b.evaluate(() => S.tela + "/" + T.ps), "perfil/impacto"); assert.match(await b.textContent("#tela h1"), /Impacto/);
+    await b.evaluate(() => poteAba("perfil", true)); assert.equal(await b.evaluate(() => S.tela + "/" + T.ps), "perfil/impacto"); assert.match(await b.textContent("#tela h1"), /Seu pote/);
     // a seta volta para onde a pessoa estava, e abrir o Perfil pela barra não repete o pedido
     assert.equal(await b.getAttribute("[data-a=psVolta]", "aria-label"), "Voltar ao Início");
     await b.evaluate(() => AC.psVolta()); assert.equal(await b.evaluate(() => msgs.findLast(m => m.tipo === "aba").t), "inicio");

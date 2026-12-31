@@ -93,7 +93,7 @@ const AC = {
     desenhar(true); },
   pular(d) { const f = hojeFila(), i = f.indexOf(d.v); if (i < 0 || !f[i + 1]) return; T.pularK = d.v;
     const prox = f[i + 1], treino = trDoDia(prox, HOJE_D);
-    confirmar(`Pular ${ativNome(d.v).toLowerCase()} hoje?`, `Você vai para ${ativNome(prox).toLowerCase()}${treino ? `: ${esc(treino.nome)}` : ""}. Dá para trazer de volta no cartão Hoje.`, "pularOk", "Pular"); },
+    confirmar(`Pular ${ativNome(d.v).toLowerCase()} hoje?`, `Você vai para ${ativNome(prox).toLowerCase()}${treino && !norm(ativNome(prox)).includes(norm(treino.nome)) ? `: ${esc(treino.nome)}` : ""}. Dá para trazer de volta no cartão Hoje.`, "pularOk", "Pular"); },
   pularOk() { const k = T.pularK; fechaE(); if (!k) return; S.pulHoje = (S.pulHoje || []).concat(k); T.pularK = null; desenhar(); const h = hojeK();
     dizer(h ? `${ativNome(k)} pulada. Agora: ${ativNome(h).toLowerCase()}.` : `${ativNome(k)} pulada.`); const b = $(".hj .btn"); if (b) b.focus(); },
   pularVolta() { S.pulHoje = []; desenhar(); dizer("Atividades de hoje de volta"); },
@@ -250,7 +250,7 @@ const AC = {
       e < n - 1 ? t("exBi", IC_ELO, x.plano?.bi ? "Separar" : "Bi-set", x.plano?.bi ? "Separar do próximo" : "Juntar com o próximo (bi-set)") : "",
       t("exDesc", I.relogio, `Descanso<small>${descTx(x.desc)}</small>`, `Tempo de descanso: ${descTx(x.desc)}`),
       !x.so && temPro() ? t("exPasso", I.sobe, `Aumento<small>${kgf(passoDe(x))} kg</small>`, `Aumento da carga: ${kgf(passoDe(x))} kg`) : "",
-      t("exNota", IC_LAPIS, "Nota", x.plano?.nota ? "Editar nota" : "Adicionar nota"),
+      t("exNota", I.nota, "Nota", x.plano?.nota ? "Editar nota" : "Adicionar nota"),
       n > 1 ? t("exRem", IC_LIXO, "Remover", "Remover do treino", ' class="er"') : ""].join("")}</div>${FECHAR}`);
   },
   exTroca(d) { exPickAbre("troca", +d.e); },
@@ -405,7 +405,7 @@ const AC = {
   potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir(`Pote de ${MES_N}`, `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
-      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa cerca de ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver impacto</button>${FECHAR}`); },
+      <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa cerca de ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver seu pote</button>${FECHAR}`); },
   relSem() { S.tela = "progresso"; S.sub.progresso = "semana"; desenhar(true); },
   irHist() { S.tela = "progresso"; S.sub.progresso = "hist"; S.histK = ""; desenhar(true); },
   irImpacto() { fechaE(); S.sub.impacto = "pote"; AC.ir({ v: "impacto", de: S.tela === "inicio" ? "inicio" : null }); },
@@ -550,9 +550,9 @@ const AC = {
     const c = regCampo(k, d.m), t = d.t && d.t !== "avulso" ? treineiAchar(k, d.t) : null, avulso = d.t === "avulso";
     const ini = t && FICHAS[t.pk] ? Math.max(c.min, minEx(exsDaLista(t.pk, t.l))) : c.min;
     const tt = d.t ? ` data-t="${esc(d.t)}"` : "";
-    abrir(t ? esc(t.nome) : avulso ? "Treino avulso" : `Registrar ${ativNome(k).toLowerCase()}`, `<p class="mt">Feito hoje, ${DATA_CENARIO.slice(0, 5)}. Só dá para registrar o treino do dia: um treino de outro dia que não foi registrado fica fora da semana.</p>
+    abrir(t ? esc(t.nome) : avulso ? "Treino avulso" : `Registrar ${ativNome(k).toLowerCase()}`, `<p class="mt">Feito hoje, ${dataLonga(DATA_TREINO_ISO)}. Só dá para registrar o treino do dia: um treino de outro dia que não foi registrado fica fora da semana.</p>
       <label class="rot mt" for="rgV">${c.rot}</label><input id="rgV" class="campo" inputmode="decimal" autocomplete="off" value="${String(ini).replace(".", ",")}" aria-describedby="rgMin rgErr">
-      <p class="s p2" id="rgMin">Para contar: pelo menos ${String(c.min).replace(".", ",")} ${c.un}.</p><p class="erro" id="rgErr" role="alert"></p>
+      <p class="s p2 mt" id="rgMin">Para contar: pelo menos ${String(c.min).replace(".", ",")} ${c.un}.</p><p class="erro" id="rgErr" role="alert"></p>
       ${k === "bike" ? `<button class="lk" data-a="regFeito" data-v="bike"${tt} data-m="${d.m === "indoor" ? "" : "indoor"}">${d.m === "indoor" ? "Foi na rua? Registrar em km" : "Foi bike parada? Registrar em minutos"}</button>` : ""}
       <p class="s p2 mt">${S.pausa ? "Conta para a meta. Com a pausa ligada, a sequência fica parada até você retomar." : "Conta para a meta e para a sequência."} O pote fica igual: só treinos acompanhados pelo app separam valor para a ONG.</p>
       <button class="btn" data-a="regFeitoOk" data-v="${k}"${tt} data-m="${d.m || ""}">Registrar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
@@ -671,7 +671,7 @@ const AC = {
   comprovante(d) {
     const repasse = REPASSES_EXEMPLO[d.k]?.find(r => r.mes === d.v && r.data);
     if (!repasse) return;
-    abrir(`Comprovante de ${repasse.mes.toLowerCase()}`, `<p class="mt">A Pote doou <b>${brlRepasse(repasse.valor)}</b> ${ONGS[d.k].para}, em ${repasse.data}.</p><p class="s p2 mt">Comprovante de exemplo.</p>${FECHAR}`);
+    abrir(`Comprovante de ${repasse.mes.toLowerCase()}`, `<p class="mt">A Pote doou <b>${brlRepasse(repasse.valor)}</b> ${ONGS[d.k].para}, em ${diaMes(repasse.data)}.</p><p class="s p2 mt">Comprovante de exemplo.</p>${FECHAR}`);
   },
   /* convite: só um texto e o endereço do app. Sem lista de contatos e sem dado de treino */
   async convidar() {
@@ -1021,6 +1021,12 @@ const AC = {
     if (T.tm) { T.tm = null; desenhar(); } if (dlg.open) fechaE();
     const url = await linkDoTreino(t); if (url.length > LINK_MAX) return toast("Este treino é grande demais para um link");
     return enviaTexto("Enviar treino", `Treino “${t.nome}” no Pote. Abra o link, ou copie esta mensagem e cole no app em Novo treino, Receber treino por link:`, url, "Link copiado");
+  },
+  /* sem compartilhar nem copiar direto: a mensagem fica num campo de uma linha e o botão copia inteira */
+  async enviaCopia() {
+    const c = $("#envia-tx", dlg); if (!c) return; let ok = false;
+    try { await navigator.clipboard.writeText(c.value); ok = true; } catch (e) { c.focus(); c.select(); c.setSelectionRange?.(0, c.value.length); try { ok = document.execCommand("copy"); } catch (x) {} }
+    if (ok) { fechaE(); toast(T.envia); } else dizer("Mensagem selecionada: toque em Copiar");
   },
   alunoTreino() { abrir("Treino de quê?", `<div class="ex mt">${PK_ENVIA.map(k => `<button class="pk" data-a="alunoNovo" data-v="${k}"><span>${persNome(k)}</span></button>`).join("")}</div>${FECHAR}`); },
   alunoNovo(d) {
@@ -1556,7 +1562,7 @@ const AC = {
     const l = calMetaLer(dlg);
     if (l.vazio) return calMetaErro(dlg, ["cpeso", "Peso entre 30 e 300 kg."]);
     if (l.erro) return calMetaErro(dlg, l.erro);
-    calDados().perfil = l.perfil;
+    calDados().perfil = l.perfil; if (l.ob) S.obj = l.ob;
     fechaE(); desenhar(true); if (calMeta()) toast(alvoConfere(l.perfil.alvo, l.perfil.peso, l.perfil.altura)?.tx || `Meta de ${fmtK(calMeta())} kcal por dia`); else toast("Sem peso desejado, não há meta");
   },
   pratoTira(d) { const P = T.prato; if (!P || !P.itens || !P.itens[+d.v]) return; const [x] = P.itens.splice(+d.v, 1); pratoGuardar(); desenhar(true); dizer(`${x.nome} saiu do prato`); },
@@ -1661,7 +1667,7 @@ const AC = {
   qNext() {
     const q = S.q, st = passos()[q.i];
     if (BLOQ) { BLOQ = false; return desenhar(true); }
-    if (q.modo === "ob" && (OPS[st] && !q[st] || st === "time" && !q.ong)) {
+    if (OPS[st] && !q[st] || q.modo === "ob" && st === "time" && !q.ong) {
       T.qFalta = "qops"; desenhar(); const el = $("#qops");
       $("#qops button")?.focus({ preventScroll: true }); treme(el); dizer("Escolha uma opção"); return;
     }

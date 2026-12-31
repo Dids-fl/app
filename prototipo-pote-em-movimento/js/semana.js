@@ -225,14 +225,13 @@ function falaPosTreino() {
   const treino = S.ultimoTreino;
   if (!treino || treinoAtivo()) return "";
   const nome = esc(treino.nome);
-  return `<div class="fala-treino">
-    <svg viewBox="-24 -26 158 158" aria-hidden="true">${porco(0, 0, 1, "feliz")}</svg>
-    <p class="s"><span class="sr">O porquinho diz </span>${treino.motivo
-      ? `Encerramos <b>${nome}</b>. ${esc(treino.motivo)}`
-      : treino.manual ? `Anotei <b>${nome}</b>. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.${S.pausa ? " Com a pausa ligada, a sequência fica parada." : ""}`
-      : treino.extra ? `Registrei <b>${nome}</b> como sessão ${treino.parcial ? "parcial" : "extra"}.${treino.fora ? " Hoje não estava combinado para essa atividade." : ""} A meta e o pote ficam iguais.`
-      : treino.teste || treino.valor === 0 || treino.metaCumprida ? `Registrei <b>${nome}</b>. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida, !!treino.semAcesso)}`
-      : `Registrei <b>${nome}</b> e separei <b>${brl(treino.valor)}</b> ${ONGS[treino.ong].para}.`}</p>
+  return `<div class="fala-treino">${treino.motivo ? I.info : I.certo}
+    <p>${treino.motivo
+      ? `Encerrado: <b>${nome}</b>. ${esc(treino.motivo)}`
+      : treino.manual ? `<b>${nome}</b> anotado. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.${S.pausa ? " Com a pausa ligada, a sequência fica parada." : ""}`
+      : treino.extra ? `<b>${nome}</b> entrou como sessão ${treino.parcial ? "parcial" : "extra"}.${treino.fora ? " Hoje não estava combinado para essa atividade." : ""} A meta e o pote ficam iguais.`
+      : treino.teste || treino.valor === 0 || treino.metaCumprida ? `<b>${nome}</b> registrado. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida, !!treino.semAcesso)}`
+      : `<b>${nome}</b> registrado. Separamos <b>${brl(treino.valor)}</b> ${ONGS[treino.ong].para}.`}</p>
   </div>`;
 }
 /* quem ainda não fez nenhum treino vê o que já ficou pronto e o que falta; depois do primeiro, os cartões de relance */
@@ -315,7 +314,7 @@ function semEditor(c) {
     if (!ds.includes(i)) return `<section class="sdia off" aria-label="${dia}, fora dos seus dias"><button class="sdh" disabled><span><strong>${dia}</strong><span class="s p2">Fora dos seus dias</span></span></button></section>`;
     const marca = i === HOJE_D ? "hoje" : "";
     return `<section class="sdia" aria-label="${dia}${marca ? `, ${marca}` : ""}">
-      <button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><span><strong>${dia}${i === HOJE_D ? " · hoje" : ""}</strong><span class="s p2" id="dia-resumo-${i}">${semResumoDia(i, c, pl[i])}</span></span>${I.seta}</button>
+      <button class="sdh" data-a="semDia" data-i="${i}" aria-expanded="${aberto}" aria-controls="dia-edit-${i}"><span><strong>${dia}${i === HOJE_D ? " · hoje" : ""}</strong><span class="s p2${pl[i].length ? " sics" : ""}" id="dia-resumo-${i}">${pl[i].length ? `<span class="sr">${semResumoDia(i, c, pl[i])}</span>${pl[i].map(k => `<span aria-hidden="true">${ativIco(k)}${alDe(i, k, c)}</span>`).join("")}` : "Dia livre"}</span></span>${I.seta}</button>
       <div class="sdia-edit" id="dia-edit-${i}"${aberto ? "" : " hidden"}>${aberto ? semEdita(i, c, pl[i]) : ""}</div></section>`;
   }).join("")}
     ${avisos.length ? `<p class="s p2 mt2">${I.info}${textoLacunas(avisos)}</p>` : ""}`;
@@ -323,14 +322,14 @@ function semEditor(c) {
 function semanaTela() {
   const c = semRascunho(), mudo = alarmesSilenciados(c);
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
-    ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">O rascunho que você adiou no cadastro está disponível. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
+    ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">Você tem um rascunho do cadastro. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
     <h2 class="sech">Dias disponíveis</h2>${diasTravados(dispDe(c))}<p class="s p2 mt trv">${CADEADO}Travados até o mês acabar.</p>${fixoSw(c.diasFixos, "semFixo")}
     ${LOJA || S.diasFixos ? "" : '<button class="lk mt" data-a="simMes">Protótipo: simular o começo do próximo mês</button>'}
     <h2 class="sech">O que fazer em cada dia</h2>
     ${semEditor(c)}
     <p class="s mt2" role="status"><b id="sem-alarme-status">${alMotivo(c)}</b></p>${lembAviso(c)}
     ${mudo || nAl(c) ? `<button class="btn b2 mt" data-a="mudo">${mudo ? "Reativar notificações" : "Silenciar notificações por 7 dias"}</button>` : ""}
-    <p class="s p2 mt">Modelo semanal: o que você marcar aqui se repete toda semana. Só conta o treino feito no dia combinado. Mudar o dia de hoje vale a partir da próxima semana.</p>`;
+    <p class="s p2 mt">Modelo semanal: repete toda semana. Só conta o treino feito no dia combinado. Mudar hoje vale na próxima semana.</p>`;
 }
 /* botões dos dias disponíveis (4 + 3) */
 const dispChips = (c, acao) => `<div class="dias d4" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((x, d) => `<button data-a="${acao}" data-v="${d}" aria-pressed="${dispDe(c).includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>`;
@@ -395,7 +394,7 @@ function acad() {
     <div id="aclist">${acadLista()}</div>` : ""}<p class="s p2 mt2">As fotos ficam só neste aparelho.</p>`;
   if (st === "foto") return `${acTopo(1)}<h1 tabindex="-1">Foto da máquina</h1><p class="p2 mt">Fotografe o aparelho vazio, inteiro no quadro e sem pessoas ao fundo. Dê um passo para trás se precisar.</p>
     ${A.foto ? `<img class="acprev" src="${blobURL("ac:foto", A.foto)}" alt="Prévia da foto"><button class="btn" data-a="acNext">Continuar</button>${fileBtn("acfoto", "Refazer foto", "btn b2 mt")}`
-      : `${fileBtn("acfoto", "Adicionar foto ou imagem", "btn mt2")}<p class="s p2 mt" style="text-align:center">No celular, abre a câmera. No computador, escolha um arquivo.</p>`}`;
+      : `${fileBtn("acfoto", "Adicionar foto ou imagem", "btn mt2")}<p class="s p2 mt">No celular, abre a câmera. No computador, escolha um arquivo.</p>`}`;
   if (st === "placaQ") return `${acTopo(2)}<h1 tabindex="-1">Tem uma placa?</h1><p class="p2 mt">A placa ajuda a separar máquinas parecidas, como cadeira extensora e cadeira flexora.</p>
     <div class="mt2"><button class="op" data-a="acPlaca" data-v="1"><span class="tx">Sim, vou fotografar</span>${I.seta}</button><button class="op" data-a="acPlaca" data-v="0"><span class="tx">Não tem</span>${I.seta}</button></div>`;
   if (st === "placa") return `${acTopo(2)}<h1 tabindex="-1">Foto da placa</h1><p class="p2 mt">Chegue perto para o texto ficar legível.</p>
@@ -459,7 +458,7 @@ function acad() {
       <h2 class="mt2">Exercícios possíveis (${(x.exercicios || []).length})</h2><p class="s p2">Toque num exercício para colocar num treino de academia.</p>${exBotoes(x.exercicios || [])}
       ${x.observacoes ? `<div class="card"><h3>Observações</h3><p class="mt" style="white-space:pre-wrap">${esc(x.observacoes)}</p></div>` : ""}
       ${x.textoPlaca ? `<details><summary>Texto lido da placa</summary><pre class="placa">${esc(x.textoPlaca)}</pre></details>` : ""}
-      ${LOJA ? "" : `<p class="s p2 mt2">Protótipo${calFixo() ? ` · calendário em ${DATA_CENARIO}` : ""}</p>`}
+      ${LOJA ? "" : `<p class="s p2 mt2">Protótipo${calFixo() ? ` · calendário em ${dataLonga(DATA_TREINO_ISO)}` : ""}</p>`}
       <div class="duas"><button class="btn b2" data-a="acEdit" data-v="${x.id}">Editar</button><button class="btn er" data-a="acDel" data-v="${x.id}">Excluir</button></div>`;
   }
   return "";
