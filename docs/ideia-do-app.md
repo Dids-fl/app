@@ -551,6 +551,11 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Dados simulados (só no teste):** os treinos simulados de 3 anos passaram a gravar séries e recordes, para a pessoa não aparecer zerada na turma simulada.
   - **Progresso:** a semana, a evolução, Recordes, Histórico e Alimentação ficam no Perfil. "Convidar um amigo" saiu do Perfil e virou o Convidar da aba Amigos.
   - **Falta para funcionar entre celulares:** o servidor de contas. Sem ele, o convite manda só o endereço do app, o código não entra em nenhuma turma e um celular não vê os treinos do outro. O limite de pessoas por turma ainda não foi decidido.
+- **30/12/2026 · Treino rápido, na academia ou em casa:** na aba Treino, a linha **Treino rápido** faz três perguntas, uma por tela: quanto tempo (20, 30, 45 ou 60 min), onde (academia, em casa com halteres, em casa sem nada) e o quê (corpo todo, parte de cima, pernas e glúteos, abdômen). O treino sai pronto, e dá para mudar cada escolha, trocar um exercício, montar outro, começar ou salvar.
+  - **O que entra:** listas nossas, só com exercícios de iniciante. Nada perigoso, nenhuma variação e nada que use o joelho, o ombro ou a lombar de quem marcou essa limitação. Em casa, nada pede banco, barra ou porta. Na academia, quem cadastrou as máquinas só recebe as que tem.
+  - **Tempo:** a conta é nossa: 30 s por série mais o descanso (60 s até 30 min, 75 s em 45 min, 90 s em 60 min). O menor treino é de 20 min porque o app só conta sessões a partir de 15 min.
+  - **Doação e planos:** conta para a meta e para o pote como qualquer treino. Começar não ocupa vaga de treino salvo; salvar segue o limite do Básico. Quem está sem plano vê o convite para reativar.
+  - **Ainda não tem:** elástico, kettlebell e barra em casa, e a linha só aparece para quem tem academia entre as atividades.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
