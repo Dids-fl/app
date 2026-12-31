@@ -135,14 +135,13 @@ const tmCriar = () => `${turma() ? tmVolta : ""}<h1 tabindex="-1">${turma() ? "O
 const tmVolta = `<div class="qtopo"><button data-a="tmVolta" aria-label="Voltar aos Amigos">${I.voltar}</button></div>`;
 const tmCodigo = () => `${tmVolta}<h1 tabindex="-1">Entrar na turma</h1><label class="rot" for="tmCod">Código do convite</label><input id="tmCod" class="campo" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="MANHA7">
   <button class="btn mt2" data-a="tmCodOk">Continuar</button><p class="p2 mt2">Se você recebeu um link, é só abrir.</p>`;
-const tmConvite = () => `${tmVolta}${tmLetras()}<p class="p2">Júlia chamou você</p><h1 tabindex="-1">${TURMA_EXEMPLO.nome}</h1><p class="p2">Rafa e Pedro já estão aqui</p>
-  <button class="btn mt2" data-a="tmEntra">Entrar grátis</button><button class="btn b2 mt" data-a="tmVolta">Agora não</button><p class="p2 mt2">A turma vê seu primeiro nome, seus treinos e seus resultados.</p>`;
-const TM_SO_VOCE = "Os amigos entram quando as contas do Pote forem ligadas. Por enquanto, a turma fica só neste celular.";
+const tmConvite = () => `${tmVolta}${tmLetras()}<h1 tabindex="-1">${TURMA_EXEMPLO.nome}</h1><p class="p2">${listaE([1, 2, 0].map(i => `${AMIGOS_EXEMPLO[i].nome} ${AMIGOS_EXEMPLO[i].sobre}`))} já estão aqui</p>
+  <button class="btn mt2" data-a="tmEntra">Entrar grátis</button><button class="btn b2 mt" data-a="tmVolta">Agora não</button><p class="p2 mt2">A turma vê seu nome, seus treinos e seus resultados.</p>`;
 function tmQuem() {
   const l = turmaPessoas(false);
   return `${tmVolta}<h1 tabindex="-1">${esc(turma().nome)}</h1><p class="p2">${l.length} de ${TURMA_MAX} pessoas</p>
   <ul class="card tm-lista">${l.map(p => `<li class="tm-l f${p.eu ? " eu" : ""}">${tmBola(p)}<b>${esc(p.nome)}</b><span class="p2">${p.criou ? "Criou a turma" : ""}</span></li>`).join("")}</ul>
-  ${l.length < 2 ? `<p class="p2 mt2">${TM_SO_VOCE}</p>` : ""}${l.length < TURMA_MAX ? `<button class="btn mt2" data-a="tmConvida">${I.mais}Convidar amigos</button>` : ""}
+  ${l.length < TURMA_MAX ? `<button class="btn mt" data-a="tmConvida">${I.mais}Convidar amigos</button>` : ""}
   <div class="lis mt2">${turma2() ? linha("tmMuda", "", I.pessoas, esc(turma2().nome), "Abrir") : linha("tmNova", "", I.mais, "Outra turma", temPro() ? "" : "No Pro")}</div><button class="btn b2 mt2" data-a="tmSai">Sair da turma</button>`;
 }
 function tmTreinos() {

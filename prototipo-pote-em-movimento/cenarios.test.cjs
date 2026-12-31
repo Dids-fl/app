@@ -1809,6 +1809,18 @@ test("Treinos recomendados · objetivo, rumo do peso e experiência mudam exerc�
   pessoa("massa", "exp", 70); r(a, "S.metasAtuais = { g: 3, r: 0 }; S.mods = {}"); a.clicar("expOpen", { v: "academia" }); assert.match(tela(a), /Para secar ganhando músculo e força\. Some 1 ou 2 caminhadas leves na semana\./); assert.match(tela(a), /Mais difícil/);
   r(a, "S.treinos = S.treinos.filter(t => t.orig !== 'p-academia')"); a.clicar("expAdd", { v: "p-academia" }); const guardado = "JSON.stringify(S.treinos.find(t => t.orig === 'p-academia').l)", salvo = r(a, guardado); assert.match(salvo, /"r":"6","r2":"10"/); pessoa("saude", "nunca", 70); r(a, "desenhar(true)"); assert.equal(r(a, guardado), salvo);
 });
+test("Amigos · turma só com você, convite com nome e sobrenome, pedal em 4 vias e cartela com mais de 10", () => {
+  const a = novo("S.contaExemplo = false; S.turma = { nome: 'Minha turma' }; T.tmTela = 'turma'"); a.clicar("ir", { v: "amigos" }); r(a, "T.tmTela = 'turma'; desenhar(true)");
+  assert.doesNotMatch(tela(a), /contas do Pote|só neste celular/); assert.match(tela(a), /<\/ul>\s*<button class="btn mt" data-a="tmConvida">/, "convidar logo abaixo da lista");
+  r(a, "S.contaExemplo = true; S.turma = null; T.tmTela = 'convite'; desenhar(true)");
+  assert.match(tela(a), /Júlia Souza, Rafa Costa e Pedro Lima já estão aqui/); assert.doesNotMatch(tela(a), /chamou você/);
+  // todos no zero: cada bicicleta numa via, sem dividir a altura com outra
+  const cena = z => r(a, `S.turma = TURMA_EXEMPLO; (() => { const ks = turmaPessoas(false); ${z}; return CENAS.desenha('pedal', 'Pedal', ks, HOJE_D, { bi: 30 }); })()`);
+  const zero = cena("ks.forEach(p => p.sem = p.sem.filter(x => x[1] !== 'b'))"), rodas = [...zero.matchAll(/translate\(48\.0 (\d+\.\d)\)/g)].map(m => +m[1]);
+  assert.equal(rodas.length, 4); rodas.slice(1).forEach((y, i) => assert.ok(y - rodas[i] >= 33, `vias ${rodas}`));
+  // a cartela tem 10 lugares: com 12 treinos, 9 selos e "+3"
+  assert.match(cena("0").length ? r(a, "(() => { const ks = turmaPessoas(false); ks[0].sem = Array(12).fill([0, 'g', 30, 0, 0, 0, 0]); return CENAS.desenha('treinos', 'Treinos', ks, HOJE_D, {}); })()") : "", />\+3</);
+});
 test("Amigos · as bolinhas mostram as iniciais do nome e do sobrenome, com ponto", () => {
   const a = novo("S.nome = 'Diego'; S.sobrenome = 'Freire'; S.contaExemplo = true; S.tela = 'amigos'");
   assert.equal(r(a, "turmaPessoas(false).map(p => p.letra).join(' ')"), "D.F. P.L. J.S. R.C.");
