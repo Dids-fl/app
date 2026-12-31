@@ -609,6 +609,8 @@ async function leitorDeBarras() {
   return new BarcodeDetector({ formats: FORMATOS_BARRA });
 }
 const comidaAtiva = estado => T.barras === estado && dlg.open;
+/* no código de barras não há galeria: o caminho é digitar os números */
+const semCameraTx = estado => `Câmera indisponível. ${estado.modo === "codigo" ? "Digite o código de barras." : "Você pode usar uma foto da galeria."}`;
 const comidaStatus = texto => { $("#barra-status").textContent = texto; };
 const codigoDetectado = itens => itens.find(item => /^(?:\d{8}|\d{12,14})$/.test(item.rawValue))?.rawValue;
 function pararLeitura(camera) {
@@ -713,7 +715,7 @@ async function comidaAbrirCamera(estado) {
   } catch {
     if (!comidaAtiva(estado) || estado.camera !== camera) return;
     barraParar(estado);
-    comidaStatus("Câmera indisponível. Você pode usar uma foto da galeria.");
+    estado.semCamera = true; comidaStatus(semCameraTx(estado));
   }
 }
 async function comidaGaleria(file) {

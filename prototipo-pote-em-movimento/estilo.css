@@ -1170,6 +1170,9 @@ input,b,.num,#dn,.ult{font-variant-numeric:tabular-nums}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--fundo) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 #desc{background:color-mix(in srgb,var(--sup) 78%,transparent) !important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--borda) !important}
 #toast{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+/* com uma janela aberta, o aviso vai para o alto, sobre a área escurecida: embaixo ele cobria os botões da janela */
+dialog #toast{top:calc(var(--e3) + env(safe-area-inset-top,0px));bottom:auto}
+dialog:has(#barra-video) #toast{top:34dvh}
 /* toque: realce no aperto, encolhe 3% */
 button,.btn,.lin{transition:transform var(--m-toque) var(--curva),background-color var(--m-toque) ease,opacity var(--m-toque) ease}
 button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
@@ -1177,7 +1180,7 @@ button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
 dialog{border-radius:var(--r-folha) var(--r-folha) 0 0;transition-timing-function:var(--curva-folha) !important}
 .lin{border-top:.5px solid var(--borda)}.lin:last-of-type{border-bottom:.5px solid var(--borda)}
 @media (prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}}
-@media (prefers-reduced-transparency:reduce){header,#desc,#toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sup) !important}}
+@media (prefers-reduced-transparency:reduce){header,#desc,#toast{-webkit-backdrop-filter:none;backdrop-filter:none}header,#desc{background:var(--sup) !important}}
 /* números com a fonte arredondada do sistema (SF Rounded no iPhone), no lugar da condensada */
 :root{--f-placar:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;--p-placar:700;--fill:rgba(120,120,128,.12)}
 :root[data-tema=escuro]{--fill:rgba(120,120,128,.24)}

@@ -1352,7 +1352,7 @@ const AC = {
     $("#comida-captura").hidden = cod;
     $("#comida-captura").setAttribute("aria-label", rot ? "Fotografar rótulo" : "Capturar foto");
     galeriaAtualiza(estado);
-    if (estado.camera?.pronta) { comidaStatus(""); comidaLer(estado); }
+    if (estado.camera?.pronta) { comidaStatus(""); comidaLer(estado); } else if (estado.semCamera) comidaStatus(semCameraTx(estado));
   },
   comidaCapturar() {
     const estado = T.barras, camera = estado?.camera;

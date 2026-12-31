@@ -2280,3 +2280,13 @@ test("Revisão · tirar exercício do treino avulso pode ser desfeito", () => {
   a.rodar(`avLer = () => {}; AC.avTira({ i: "1" })`); assert.equal(a.rodar("T.av.exs.length"), 1);
   a.rodar("AC.desfazer()"); assert.equal(a.rodar("T.av.exs[1].r"), "7");
 });
+test("Revisão · sem câmera, o aviso indica um caminho que existe naquele modo", () => {
+  const a = novo("");
+  assert.match(a.rodar(`semCameraTx({ modo: "codigo" })`), /Digite o código de barras/);
+  assert.match(a.rodar(`semCameraTx({ modo: "foto" })`), /foto da galeria/);
+});
+test("Revisão · o aviso não cobre os botões da janela e continua legível com transparência reduzida", () => {
+  const css = require("node:fs").readFileSync(__dirname + "/estilo.css", "utf8");
+  assert.match(css, /dialog #toast\{top:[^}]*bottom:auto\}/);
+  assert.doesNotMatch(css, /prefers-reduced-transparency[^\n]*#toast\{[^}]*background:var\(--sup\)/);
+});
