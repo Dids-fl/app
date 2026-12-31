@@ -566,9 +566,12 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Quem desce de plano com 2 turmas:** escolhe com qual fica.
   - **Falta:** o servidor de contas precisa conferir os mesmos limites ao aceitar um convite.
 - **30/12/2026 · Peso desejado em "Sobre você":** nascimento e altura ficam numa linha; peso atual e peso desejado (opcional), na de baixo. A tela inteira cabe sem rolar a partir de 320 x 568: a altura das roletas é a que sobra e, em telas baixas, o nome do campo vai para dentro dele. Só com letra grande a tela rola.
-  - **Sem meta:** a roleta do peso desejado começa no peso atual, escrito "Sem meta", e o acompanha até a pessoa escolher.
-  - **Para que serve:** se for menor que o atual, a meta de calorias é para perder peso; se for maior, para ganhar. Vale mais que o objetivo do cadastro. Dá para mudar depois na meta de calorias.
-  - **Limite:** não aceita peso desejado abaixo do saudável para a altura (IMC 18,5).
+  - **Peso desejado:** a roleta segue o peso atual, mais apagada, até a pessoa tocar nela. Só depois disso ele é guardado.
+- **30/12/2026 · Meta de calorias só com peso desejado:** sem ele, a aba Calorias mostra só o que foi registrado, sem meta de calorias nem de macros.
+  - **Conta:** peso, altura, idade e sexo dão a meta de calorias. A proteína sai do peso (2 g por kg para emagrecer, 1,8 para ganhar, 1,6 para manter, até 35% das calorias), a gordura é 30% e o carboidrato completa.
+  - **Objetivo primeiro:** força e massa são para ganhar e perder gordura é para emagrecer, seja qual for o peso desejado. Nos outros objetivos (disposição, correr, competir), vale o peso desejado.
+  - **Peso saudável:** o desejado precisa ficar entre IMC 18,5 e 24,9. Fora disso, aparece um aviso com triângulo e o Continuar espera; "Sem meta" volta ao começo. Quem já está abaixo do saudável não recebe conta para emagrecer.
+- **30/12/2026 · Nome, sobrenome e iniciais:** o cadastro pede nome e sobrenome, lado a lado. Na aba Amigos, as bolinhas mostram as duas iniciais com ponto (P.L.).
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
