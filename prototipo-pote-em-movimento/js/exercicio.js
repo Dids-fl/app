@@ -36,14 +36,14 @@ function revisaoAbre() {
   const usadas = lk.filter(l => itens.some(it => riscosDe(t.pk, it).includes(l)));
   const temTroca = itens.some((it, i) => riscosDe(t.pk, it).length && altSegura(t.pk, itens, i)), trocou = Object.keys(T.revTroca || {}).length;
   abrir("Revise o treino antes de começar", `<p class="mt"><b>${esc(t.nome)}</b> · ${esc(listaE(S.saude.lim))}</p>
-    <p class="s p2 mt">${FICHAS[t.pk] && usadas.length ? `Os itens que usam ${usadas.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer${temTroca ? ", ou troque por outro exercício nesta sessão" : ""}.`
-      : FICHAS[t.pk] && lk.length ? `${trocou ? "Com a troca, nenhum item" : "Nenhum item"} desta sessão usa ${lk.map(l => LIM_NOME[l]).join(" ou ")}. Desmarque o que preferir pular.` : "Desmarque o que prefere pular nesta sessão."}</p>
+    <p class="s p2 mt">${FICHAS[t.pk] && usadas.length ? `Os itens que usam ${usadas.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer${temTroca ? ", ou troque por outro exercício neste treino" : ""}.`
+      : FICHAS[t.pk] && lk.length ? `${trocou ? "Com a troca, nenhum item" : "Nenhum item"} deste treino usa ${lk.map(l => LIM_NOME[l]).join(" ou ")}. Desmarque o que preferir pular.` : "Desmarque o que prefere pular neste treino."}</p>
     ${outras.length ? `<p class="s p2 mt">O app não reconhece ${esc(listaE(outras.map(o => `“${o}”`)))} nos exercícios: confira você mesmo os itens que ${outras.length === 1 ? "usam essa região" : "usam essas regiões"}.</p>` : ""}
-    <fieldset class="rev-ficha mt"><legend class="sr">Itens da sessão</legend>
+    <fieldset class="rev-ficha mt"><legend class="sr">Itens do treino</legend>
       ${itens.map((item, i) => {
         const info = itInfo(t.pk, item), rs = riscosDe(t.pk, item), alt = rs.length ? altSegura(t.pk, itens, i) : null;
         const marcado = desm ? !desm.includes(i) : !rs.length;
-        return `<label><input type="checkbox" data-f="revItem" value="${i}" ${marcado ? "checked" : ""}><span>${esc(info.nome)}${FICHAS[t.pk] ? seloPerigo(item.id) : ""}${rs.length ? `<span class="risco">Usa ${rs.map(l => LIM_NOME[l] || l).join(" e ")}</span>` : T.revTroca?.[i] ? '<span class="s p2" style="display:block">Troca desta sessão</span>' : ""}</span></label>
+        return `<label><input type="checkbox" data-f="revItem" value="${i}" ${marcado ? "checked" : ""}><span>${esc(info.nome)}${FICHAS[t.pk] ? seloPerigo(item.id) : ""}${rs.length ? `<span class="risco">Usa ${rs.map(l => LIM_NOME[l] || l).join(" e ")}</span>` : T.revTroca?.[i] ? '<span class="s p2" style="display:block">Troca deste treino</span>' : ""}</span></label>
           ${FICHAS[t.pk] && info.passos ? `<details class="gl rcomo"><summary>Como fazer<span class="sr"> ${esc(info.nome)}</span></summary><ol class="pas">${info.passos.map(p => `<li>${p}</li>`).join("")}</ol></details>` : ""}
           ${alt ? `<button class="lk s rtroca" data-a="revTroca" data-i="${i}">Trocar por ${esc(exPor(t.pk, alt).nome)}</button>` : rs.length && !T.revTroca?.[i] ? `<p class="s p2 rtroca">Não há troca do mesmo grupo muscular que poupe ${rs.map(l => LIM_NOME[l] || "essa região").join(" e ")}.</p>` : ""}`;
       }).join("")}</fieldset>

@@ -13,7 +13,7 @@ function semDetalhe(q) {
     : [["academia", mg, fg], ["corrida", mr, fr]].filter(l => S.contaExemplo || l[1] || l[2]).concat(Object.entries((S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k) || {}).filter(([k]) => k !== "academia" && k !== "corrida").map(([k, [m, f]]) => [k, m, f]));
   return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p>${linhas.length ? `<table aria-label="Treinos por modalidade até ${diaMes(d)}"><thead><tr><th>Atividade</th><th>Feitos</th><th>Faltam</th></tr></thead>
     <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${feitos} de ${meta}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>` : ""}
-    ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Faltam.</p>' : ""}`;
+    ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Treinos extras e parciais aparecem em Feitos. Os que contam para a meta reduzem Faltam.</p>' : ""}`;
 }
 function gSemana() {
   const todas = semanas(), inicio = Math.max(0, todas.length - 4);
@@ -113,8 +113,8 @@ const histConta = h => !h.parcial && !h.extra;
 const dadosDoTreino = l => l.cel ? "Veio do app de saúde do celular." : l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.gps === "sim" ? "Percurso simulado." : l.gps ? "Distância medida pelo GPS." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? simAnos ? "Percurso fictício." : "Distância estimada." : "";
 /* duas marcas: contou (com o valor, quando houver) ou não contou; o motivo aparece ao tocar */
 const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
-const histMotivo = h => h.demo ? "Sessão fictícia da demonstração." : h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
-  : h.extra ? "Sessão extra: esta atividade já tinha sido feita no dia." : h.manual ? "Registrado depois: conta para a meta, sem valor no pote."
+const histMotivo = h => h.demo ? "Treino fictício da demonstração." : h.parcial ? "Treino incompleto: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
+  : h.extra ? "Treino extra: esta atividade já tinha sido feita no dia." : h.manual ? "Registrado depois: conta para a meta, sem valor no pote."
   : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.semAcesso ? "Plano encerrado: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : "Contou para a meta.";
 /* dia como se fala: Hoje, Ontem, Segunda-feira; depois de uma semana, com a data */
 const diaHumano = iso => { const n = Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(iso)) / 864e5), s = diaCompleto(iso);
@@ -305,7 +305,7 @@ function gCardio() {
   if (!k) return vazioHtml("Ainda sem treinos para comparar", "Sua evolução aparece aqui depois dos primeiros treinos.", BT_TREINAR);
   const recs = recLinhas(k), rec = recs.length ? `<div class="card"><h2>Seus recordes</h2><table class="mt recs"><tbody>${recs.map(([n, v, d]) => `<tr><td>${n}<span class="s p2 vtab">${dataAno(d)}</span></td><td>${v}</td></tr>`).join("")}</tbody></table></div>` : "";
   if (EVOL_F.includes(k) && !temPro()) return `${ch}${rec}<div class="card"><h2>Comparar treinos está no Pro</h2><p class="mt">No Básico, o volume por período e a carga de cada exercício continuam liberados. A comparação do cardio também.</p><button class="btn b2 mt2" data-a="planos">Ver planos</button></div>`;
-  if (!L.length) return `${ch}${rec || vazioHtml(ativNome(k), `Ainda sem sessões. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.`, BT_TREINAR)}`;
+  if (!L.length) return `${ch}${rec || vazioHtml(ativNome(k), `Ainda sem treinos. A evolução aparece aqui depois do primeiro treino${EVOL_F.includes(k) ? " com carga" : ""}.`, BT_TREINAR)}`;
   L.forEach(x => { x.dia ||= evolData(x); });
   const todos = L.map(x => ({ dia: x.dia, v: val(x) })).filter(p => p.v != null), g = pontosGraf(todos, vs => vs.reduce((a, b) => a + b, 0) / vs.length);
   const h = g.pts.map(p => ({ ...p, tx: `${p.d}: ${fmt(p.v)}` })), sel = h[S.ptG] || h.at(-1);
@@ -317,10 +317,10 @@ function gCardio() {
     const tx = m[0] === "vol" ? `${fmtKg(dif)} kg ${b > a ? "a mais" : "a menos"}` : m[0] === "ritmo" ? `${mmss(dif)} ${melhor ? "mais rápido" : "mais lento"}` : m[0] === "vel" ? `${dif.toFixed(1).replace(".", ",")} km/h ${melhor ? "a mais" : "a menos"}`
       : m[0] === "tempo" ? `${Math.round(dif)} min ${b > a ? "a mais" : "a menos"}` : `${k === "natacao" ? `${fmtKg(dif)} m` : `${dif.toFixed(2).replace(".", ",")} km`} ${b > a ? "a mais" : "a menos"}`;
     return `<li class="${melhor ? "sobe" : ""}">${m[1]}: ${tx}</li>`; }).filter(Boolean);
-  return `${ch}${rec}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada sessão, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
+  return `${ch}${rec}${mch}<div class="card"><h2>${ativNome(k)}: ${fmt(todos.at(-1).v)}</h2><p class="s p2">${md[0] === "vol" ? "Soma de kg × repetições de todas as séries de cada treino" : `${nomeM} de cada treino, na ordem dos treinos`}${menor ? ". Mais alto no gráfico, mais rápido" : ""}.</p>
     ${grafAbas(todos.length)}<p class="mt" role="status"><b>${sel.tx}</b>${g.por ? ` <span class="s p2">média ${g.por === "mês" ? "do mês" : "da semana"}</span>` : ""}</p>
-    ${grafLinha(h, fmt, `${nomeM} por ${g.por || "sessão"}, em ${un}`, menor)}</div>
-    <div class="card"><h2>Última sessão · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">Na próxima sessão, aparece a comparação com esta.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
+    ${grafLinha(h, fmt, `${nomeM} por ${g.por || "treino"}, em ${un}`, menor)}</div>
+    <div class="card"><h2>Último treino · ${dataAno(u.dia)}</h2><p class="mt">${resumo(u)}</p>${comp.length ? `<p class="s p2 mt">Comparado à anterior (${dataAno(ant.dia)}):</p><ul class="cdcomp">${comp.join("")}</ul>` : ant ? "" : '<p class="s p2 mt">No próximo treino, aparece a comparação com este.</p>'}${u.manual ? '<p class="s p2 mt">Registrada depois: vale o número informado.</p>' : ""}</div>
     ${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}`;
 }
 /* todas as sessões do movimento, cada uma com a variação que foi feita */

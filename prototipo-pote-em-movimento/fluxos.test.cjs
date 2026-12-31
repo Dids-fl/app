@@ -387,7 +387,7 @@ test("Sessões · acabamento parcial oferece preservar o que foi registrado sem 
   a.clicar("registrar", { e: "0", i: "0" });
   a.clicar("finalizar");
   igual(a, "feitas()", 1);
-  assert.match(modal(a), /Salvar sessão parcial/);
+  assert.match(modal(a), /Salvar treino parcial/);
   a.clicar("salvarParcial");
   const voltou = a.recarregar();
   igual(voltou, "S.wk", null);
@@ -977,8 +977,8 @@ test("P1-06 · etapas marcadas abaixo do mínimo podem virar sessão parcial", (
   assert.match(texto(a), /só conta na semana a partir de 20 min/);
   min(a, 5);
   a.clicar("runFim");
-  assert.match(modal(a), /Salvar sessão parcial/);
-  assert.match(modal(a), /apaga esta sessão/);
+  assert.match(modal(a), /Salvar treino parcial/);
+  assert.match(modal(a), /apaga este treino/);
   a.clicar("runOk", { v: "parcial" });
   igual(a, "S.novos.length", 1);
   igual(a, "S.novos[0].parcial", true);
@@ -1381,18 +1381,18 @@ test("Cardio · Progresso mostra a evolução de cada sessão e compara com a an
   a.clicar("ir", { v: "progresso" });
   a.clicar("progAbre", { v: "rec" });
   a.clicar("cdK", { v: "corrida" });
-  assert.match(texto(a), /Ainda sem sessões/);
+  assert.match(texto(a), /Ainda sem treinos/);
   a.rodar("S.novos.push({ data: '07/11', nome: 'Corrida leve', tipo: 'run', ong: 'patas', t: 1800, m: 5000, medida: '5,00 km em 30:00' })");
   treino(a, "corrida"); min(a, 31); a.clicar("runFim"); a.clicar("runOk");
   a.clicar("ir", { v: "progresso" }); assert.match(texto(a), /data-v="rec"[^]*Recordes/); a.clicar("progAbre", { v: "rec" });
   const t = texto(a);
-  assert.match(t, /<svg class="gl"[^>]*aria-label="Distância por sessão, em km"/);
-  assert.match(t, /Última sessão · 14.nov/);
+  assert.match(t, /<svg class="gl"[^>]*aria-label="Distância por treino, em km"/);
+  assert.match(t, /Último treino · 14.nov/);
   assert.match(t, /Comparado à anterior \(7.nov\)/);
   assert.match(t, /Seus recordes/);
   assert.match(t, /Melhor ritmo/);
   a.clicar("cdM", { v: "ritmo" });
-  assert.match(texto(a), /aria-label="Ritmo por sessão, em min\/km"/);
+  assert.match(texto(a), /aria-label="Ritmo por treino, em min\/km"/);
   assert.match(texto(a), /Mais alto no gráfico, mais rápido/);
   a.clicar("pt", { i: "0" });
   assert.match(texto(a), /aria-pressed="true" aria-label="7.nov: 6:00 min\/km"/);
@@ -1415,12 +1415,12 @@ test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da a
   const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
   a.clicar("ir", { v: "progresso" });
   a.clicar("progAbre", { v: "rec" });
-  assert.match(texto(a), /<h2>Pilates<\/h2><p>Ainda sem sessões/);
+  assert.match(texto(a), /<h2>Pilates<\/h2><p>Ainda sem treinos/);
   assert.doesNotMatch(texto(a), /data-a="cdK"/);
   const b = abrirApp(undefined, "?demo=exemplo");
   assert.match(b.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; desenhar(true); document.querySelector('#tela').innerHTML"), /class="abas grade"[\s\S]*data-v="academia"[\s\S]*<span>Academia<\/span>/);
   b.rodar("S.tela = 'progresso'; S.sub.progresso = 'rec'; S.cdK = null; desenhar(true)");
-  assert.match(texto(b), /aria-label="Volume por sessão, em kg"/);
+  assert.match(texto(b), /aria-label="Volume por treino, em kg"/);
   assert.match(texto(b), /Maior volume/);
   b.rodar("S.cdK = 'bike'; desenhar(true)");
   assert.match(texto(b), /Velocidade/);
@@ -3420,7 +3420,7 @@ test("Volta · treino esquecido no teste grátis continua sem valor depois que o
 });
 test("Volta · treino esquecido incompleto vira sessão parcial, e o vazio só pode ser descartado", () => {
   let a = vaiPara(esquecido("uma"), meioDia(2026, 12, 15));
-  assert.match(folha(a), /Faltaram \d+ séries[^]*Salvar sessão parcial/); assert.doesNotMatch(folha(a), /abertoFim/);
+  assert.match(folha(a), /Faltaram \d+ séries[^]*Salvar treino parcial/); assert.doesNotMatch(folha(a), /abertoFim/);
   a.clicar("salvarParcial"); igual(a, "S.novos[0].parcial", true); igual(a, "S.novos[0].dia", "2026-12-12");
   a = vaiPara(esquecido(""), meioDia(2026, 12, 15));
   assert.match(folha(a), /Nenhuma série foi registrada/); assert.doesNotMatch(folha(a), /abertoFim|salvarParcial/);
@@ -3483,7 +3483,7 @@ test("Metas e dias · o cadastro e os dias do mês não aceitam uma meta que nã
 test("Primeiro treino · em dia fora dos combinados, o app avisa e deixa incluir hoje", () => {
   const [a] = contaEm(meioDia(2026, 12, 12), "S.semana = { 0: ['academia'], 1: [], 2: ['academia'], 3: [], 4: [], 5: [], 6: [] }; S.disp = [0, 2]; S.entrada = { dias: 2, cabe: cabeNaEntrada(semPlano(), 2) }");
   igual(a, "metaSemAtual()", 0); a.clicar("tComeca", { v: a.rodar("trsDe('academia')[0].id") });
-  assert.match(texto(a), /Sessão extra: entra no histórico[^]*Incluir hoje nos meus dias/); assert.doesNotMatch(texto(a), /Para contar:/);
+  assert.match(texto(a), /Treino extra: entra no histórico[^]*Incluir hoje nos meus dias/); assert.doesNotMatch(texto(a), /Para contar:/);
   a.clicar("finalizar"); assert.doesNotMatch(folha(a), /contar na semana/); a.clicar("fechar");
   a.clicar("hojeInclui", { v: "academia" }); assert.match(texto(a), /Para contar:/); igual(a, "metaSemAtual()", 1); assert.match(a.rodar("$('#toast').textContent"), /A meta desta semana agora é 1 treino$/); igual(a, "S.disp.join()", "0,2,5");
   a.clicar("dmSer"); a.avancar(60 * 60000); a.clicar("finalizar"); igual(a, "!!S.novos[0].extra", false); igual(a, "semN()", 1);
@@ -3491,7 +3491,7 @@ test("Primeiro treino · em dia fora dos combinados, o app avisa e deixa incluir
 });
 test("Primeiro treino · natação em dia fora dos combinados: o aviso só aparece no treino, e incluir hoje faz contar", () => {
   const [a] = contaEm(meioDia(2026, 12, 12), "S.mods = { natacao: 1 }; S.metasAtuais.x = { natacao: 1 }; S.semana = { 0: ['natacao'], 1: [], 2: ['academia'], 3: [], 4: [], 5: [], 6: [] }; S.disp = [0, 2]; S.entrada = { dias: 2, cabe: cabeNaEntrada(semPlano(), 2) }; S.treinos.push({ id: 'nat', pk: 'natacao', nome: 'Nado', l: persPadrao('natacao') })");
-  a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "natacao" }); assert.doesNotMatch(texto(a), /Incluir hoje|sessão extra/);
+  a.clicar("ir", { v: "treino" }); a.clicar("sub", { k: "treino", v: "natacao" }); assert.doesNotMatch(texto(a), /Incluir hoje|treino extra/);
   a.clicar("tComeca", { v: a.rodar("trsDe('natacao')[0].id") }); igual(a, "S.run.vale", false); assert.match(texto(a), /Incluir hoje nos meus dias/);
   a.clicar("hojeInclui", { v: "natacao" }); igual(a, "S.run.vale + '/' + S.run.extra", "true/false"); assert.doesNotMatch(texto(a), /Incluir hoje/);
 });

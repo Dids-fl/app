@@ -459,7 +459,7 @@ function registraTreino(nome, tipo, ong, teste = emTeste(), medicao = {}) {
     const fora = !feitoHoje(k);
     S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo, ong, teste, emPausa: !!S.pausa, extra: true, ...(fora ? { fora: true } : {}), ...medicao });
     S.ultimoTreino = { nome, valor: 0, ong, extra: true, fora };
-    return fora ? "Hoje não estava combinado para esta atividade: entrou como sessão extra. A meta e o pote ficam iguais." : "Sessão extra registrada. A meta e o pote ficam iguais.";
+    return fora ? "Hoje não estava combinado para esta atividade: entrou como extra. A meta e o pote ficam iguais." : "Treino extra registrado. A meta e o pote ficam iguais.";
   }
   fixarLancamentos();
   const valor = teste ? 0 : proxValor(), metaCumprida = metaDaAtivCumprida(k);

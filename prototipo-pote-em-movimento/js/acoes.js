@@ -37,7 +37,7 @@ const confirmar = (t, txt, ok, okTx, er) => abrir(t, `<p class="mt">${txt}</p><b
 const fechaE = () => { volta = null; dlg.close(); };
 function modalTrocaOng() {
   const opcoes = Object.entries(ONGS).map(([k, ong]) => [k, ong.nome, ong.causa]);
-  abrir("Trocar de ONG", `<p class="s mt">A troca vale para os treinos que você começar depois. As sessões em andamento e os valores já separados ficam com a ONG escolhida na época.</p>
+  abrir("Trocar de ONG", `<p class="s mt">A troca vale para os treinos que você começar depois. Os treinos em andamento e os valores já separados ficam com a ONG escolhida na época.</p>
     ${radios("ongEscolhe", opcoes, T.ongSel)}
     <button class="btn mt" data-a="ongOk" ${T.ongSel === S.ong ? "disabled" : ""}>Confirmar troca de ONG</button>
     <button class="btn b2 mt" data-a="fechar">Voltar</button>`);
@@ -410,7 +410,7 @@ const AC = {
   },
   tabMais(d) { const y = dlg.scrollTop, n = (T.tabN || 20) + 20; AC.hist({ e: d.e, n, fica: 1 }); dlg.scrollTop = y; },
   histV(d) { T.histV = d.v; AC.hist({ e: d.e, fica: 1 }); $(`[data-a=histV][data-v="${d.v}"]`, dlg)?.focus({ preventScroll: true }); },
-  hist(d) { const x0 = XS()[d.e]; if (!d.fica) T.histV = null; const vs = varsComHist(x0, id => exPor(fichaK(), id)), x = vs.find(q => q.id === T.histV) || x0; T.histE = +d.e; T.tabN = d.n || 20; abrir(`Evolução: ${vs.length > 1 ? movDe(fichaK(), x).nome : x.nome}`, `${vs.length > 1 ? varAbas("histV", vs, x, ` data-e="${d.e}"`) : ""}${histDe(x).length ? histHtml(x, vs) : `<p class="mt">${antDe(x) ? "Na sessão anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : `Sem registro anterior. ${x.tempo ? "Comece com um tempo que você aguente sem perder a postura." : x.so ? "Comece com as repetições que você faz sem perder a postura." : "Comece com uma carga que você controle bem."}`}</p>`}${FECHAR}`); },
+  hist(d) { const x0 = XS()[d.e]; if (!d.fica) T.histV = null; const vs = varsComHist(x0, id => exPor(fichaK(), id)), x = vs.find(q => q.id === T.histV) || x0; T.histE = +d.e; T.tabN = d.n || 20; abrir(`Evolução: ${vs.length > 1 ? movDe(fichaK(), x).nome : x.nome}`, `${vs.length > 1 ? varAbas("histV", vs, x, ` data-e="${d.e}"`) : ""}${histDe(x).length ? histHtml(x, vs) : `<p class="mt">${antDe(x) ? "No treino anterior: " + antDe(x).filter(Boolean).map(([kg, r]) => val(x, kg, r)).join(", ") + "." : `Sem registro anterior. ${x.tempo ? "Comece com um tempo que você aguente sem perder a postura." : x.so ? "Comece com as repetições que você faz sem perder a postura." : "Comece com uma carga que você controle bem."}`}</p>`}${FECHAR}`); },
   demo(d) {
     const x = XS()[d.e], tem = CORPO[x.id]; A = { on: false, t0: 0, p: 0, raf: 0 };
     abrir(x.nome, `${tem ? `<svg class="palco" viewBox="0 0 320 204" role="img" aria-label="Desenho do movimento. A descrição está nos passos abaixo."></svg><div class="ctl"><button data-a="tocar" data-v="${x.id}">Reproduzir</button><button data-a="pos" data-v="${x.id}" data-k="0">Em cima</button><button data-a="pos" data-v="${x.id}" data-k="1">Embaixo</button></div>` : '<p class="s p2 mt">A animação deste exercício ainda não foi feita.</p>'}${avisoPerigo(x.id)}<ol class="pas">${x.passos.map(p => `<li>${p}</li>`).join("")}</ol>${FECHAR}`);
@@ -438,9 +438,9 @@ const AC = {
     if (!S.wk) return;
     const feitasAgora = feitas(), fs = nSer() - feitasAgora, fm = faltaSer(), ft = Math.ceil((tMin() - tempoWk()) / 60), k = fichaK();
     const extra = feitoHoje(k) || !vale(k);
-    if (fs > 0 || ft > 0 || fm > 0) return abrir(extra ? "O treino ainda não acabou" : "Ainda não dá para contar este treino", `<p class="mt">${extra ? "Para registrar a sessão extra completa, falta:" : "Para contar na semana, falta:"}</p><ul style="padding-left:21px;margin-top:5px">${fs > 0 ? `<li>registrar ${fs} ${fs === 1 ? "série" : "séries"}</li>` : ""}${fm > 0 ? `<li>adicionar ${fm} ${fm === 1 ? "série" : "séries"}: o mínimo é ${SER_MIN}</li>` : ""}${ft > 0 ? `<li>treinar por mais ${ft} min</li>` : ""}</ul>
+    if (fs > 0 || ft > 0 || fm > 0) return abrir(extra ? "O treino ainda não acabou" : "Ainda não dá para contar este treino", `<p class="mt">${extra ? "Para registrar o treino extra completo, falta:" : "Para contar na semana, falta:"}</p><ul style="padding-left:21px;margin-top:5px">${fs > 0 ? `<li>registrar ${fs} ${fs === 1 ? "série" : "séries"}</li>` : ""}${fm > 0 ? `<li>adicionar ${fm} ${fm === 1 ? "série" : "séries"}: o mínimo é ${SER_MIN}</li>` : ""}${ft > 0 ? `<li>treinar por mais ${ft} min</li>` : ""}</ul>
       <button class="btn" data-a="fechar">Continuar treino</button>
-      ${feitasAgora ? '<p class="s p2 mt">Você pode guardar as séries feitas como sessão parcial. A meta e o pote ficam iguais.</p><button class="btn b2" data-a="salvarParcial">Salvar sessão parcial</button>' : ""}<button class="lk mt" style="color:var(--erro)" data-a="descartar">Descartar treino</button>`);
+      ${feitasAgora ? '<p class="s p2 mt">Você pode guardar as séries feitas como parcial. A meta e o pote ficam iguais.</p><button class="btn b2" data-a="salvarParcial">Salvar treino parcial</button>' : ""}<button class="lk mt" style="color:var(--erro)" data-a="descartar">Descartar treino</button>`);
     largar();
     const series = seriesDaFicha(), vol = volumeDe(series);
     const rec = XS().map((x, e) => (r => r ? `${x.nome}: ${val(x, r.s[0], r.s[1])} (${r.tipos.join(", ")})` : "")(recordeNoTreino(x, e))).filter(Boolean);
@@ -463,7 +463,7 @@ const AC = {
       teste: emTeste(), emPausa: !!S.pausa, extra: true, parcial: true, series, sr: seriesFeitas(), dur: Math.round(tempoWk()) });
     S.ultimoTreino = { nome, ong, valor: 0, extra: true, parcial: true };
     abreFim(antes, "A meta e o pote ficam iguais.", { ser: feitas(), vol: volumeDe(series), dur: Math.round(tempoWk()), rec: [] });
-    encerraFicha("Sessão parcial salva. A meta e o pote ficam iguais.");
+    encerraFicha("Treino parcial salvo. A meta e o pote ficam iguais.");
   },
   descartar() { abrir("Descartar este treino?", `<p class="mt">${feitas() ? `${feitas() === 1 ? "A série registrada será apagada." : `As ${feitas()} séries registradas serão apagadas.`}` : "Nenhuma série foi registrada ainda."}</p><button class="btn" data-a="fechar">Continuar treino</button><button class="btn er" data-a="descartaOk">Descartar</button>`); },
   descartaOk() { fechaE(); if (S.wk) S.ultimoTreino = { nome: S.wk.nome || FICHAS[fichaK()]?.nome || "o treino", valor: 0, ong: S.ong, motivo: "Ele foi descartado: a meta e o pote ficam iguais." }; S.wk = S.rest = null; S.tela = "inicio"; desenhar(true); },
@@ -619,8 +619,8 @@ const AC = {
       S.run.temposModo?.[v] > 0 || (k === "natacao" && v === "piscina" && (S.run.voltas || S.run.m0))
     ));
     const parcial = !ok && (tempo >= 60 || m > 0 || (!outro && S.run.etapa > 0));
-    const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como sessão parcial: entra no histórico, e a meta e o pote ficam iguais." : outro ? "Ainda não há uma medição para guardar neste modo." : "Ainda não há o que guardar desta sessão."}`
-      : extra ? (cFeitaHoje(k) ? "A sessão extra entra no histórico. A meta e o pote ficam iguais." : FORA_TX) : "";
+    const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como parcial: entra no histórico, e a meta e o pote ficam iguais." : outro ? "Ainda não há uma medição para guardar neste modo." : "Ainda não há o que guardar deste treino."}`
+      : extra ? (cFeitaHoje(k) ? "O treino extra entra no histórico. A meta e o pote ficam iguais." : FORA_TX) : "";
     const medida = C.tempo ? mmss(tempo) + (k === "bike" ? " de bike parada" : "") : naPiscina(k)
       ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m${S.run.m0 ? `, mais ${S.run.m0} m antes da troca` : ""}) em ${mmss(tempo)}`
       : `${k === "natacao" ? Math.round(m) + " m" : km2(m) + " km"} em ${mmss(tempo)}`;
@@ -636,7 +636,7 @@ const AC = {
       ${outro ? `<p class="s p2 mt">Também há dados em ${outro[1]}. O registro guarda a medição do modo escolhido.</p><button class="btn b2 mt" data-a="runReverModo" data-v="${outro[0]}">Rever ${outro[1]}</button>`
         : '<p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>'}
       ${ok ? '<button class="btn" data-a="runOk">Finalizar e registrar</button><button class="btn b2" data-a="fechar">Voltar ao treino</button>'
-        : `${parcial ? '<button class="btn" data-a="runOk" data-v="parcial">Salvar sessão parcial</button>' : ""}<button class="btn b2" data-a="fechar">Voltar ao treino</button>${parcial ? '<p class="s p2 mt2">Encerrar sem registrar apaga esta sessão, inclusive as etapas marcadas.</p>' : ""}<button class="btn er" data-a="runOk">Encerrar sem registrar</button>`}`);
+        : `${parcial ? '<button class="btn" data-a="runOk" data-v="parcial">Salvar treino parcial</button>' : ""}<button class="btn b2" data-a="fechar">Voltar ao treino</button>${parcial ? '<p class="s p2 mt2">Encerrar sem registrar apaga este treino, inclusive as etapas marcadas.</p>' : ""}<button class="btn er" data-a="runOk">Encerrar sem registrar</button>`}`);
   },
   runReverModo(d) {
     if (!S.run || T.runFim?.sessao !== S.run || !MODOS_C[S.run.k]?.some(([v]) => v === d.v)) return;
@@ -648,7 +648,7 @@ const AC = {
     T.runFim = null;
     if (!r) return;
     if (r.sessao !== S.run || (r.conta && (cFeita(r.k) || (!r.teste && proxValor() !== r.valor)))) {
-      return abrir("Confira o treino novamente", `<p class="mt">A sessão ou o valor mudou. Volte ao treino e reveja a finalização.</p>${FECHAR}`);
+      return abrir("Confira o treino novamente", `<p class="mt">O treino ou o valor mudou. Volte ao treino e reveja a finalização.</p>${FECHAR}`);
     }
     fechaE();
     const { k, ong, teste, conta, extra, medicao } = r, nome = S.run.nome || cNome(k), antes = fimAntes();
@@ -663,14 +663,14 @@ const AC = {
       const fora = !cFeitaHoje(k);
       S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo: CARDIO[k].tipo, ong, teste, emPausa: !!S.pausa, extra, ...(fora ? { fora: true } : {}), ...medicao });
       S.ultimoTreino = { nome, valor: 0, ong, extra, fora };
-      msg = fora ? "Hoje não estava combinado para esta atividade: entrou como sessão extra. A meta e o pote ficam iguais." : "Sessão extra registrada. A meta e o pote ficam iguais.";
+      msg = fora ? "Hoje não estava combinado para esta atividade: entrou como extra. A meta e o pote ficam iguais." : "Treino extra registrado. A meta e o pote ficam iguais.";
     } else if (d.v === "parcial" && r.parcial) {
       S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo: CARDIO[k].tipo, ong, teste, emPausa: !!S.pausa, extra: true, parcial: true, ...medicao });
       S.ultimoTreino = { nome, valor: 0, ong, extra: true, parcial: true };
-      msg = "Sessão parcial salva. A meta e o pote ficam iguais.";
+      msg = "Treino parcial salvo. A meta e o pote ficam iguais.";
     } else {
-      msg = "Sessão encerrada sem registro. A meta e o pote ficam iguais.";
-      S.ultimoTreino = { nome, valor: 0, ong, motivo: "A sessão não foi registrada e a meta e o pote ficam iguais." };
+      msg = "Treino encerrado sem registro. A meta e o pote ficam iguais.";
+      S.ultimoTreino = { nome, valor: 0, ong, motivo: "O treino não foi registrado e a meta e o pote ficam iguais." };
     }
     if (conta || extra || (d.v === "parcial" && r.parcial)) abreFim(antes, msg);
     S.run = null; kmAntes = -1; gpsAcerta(); S.tela = "inicio"; desenhar(true); dizer(msg);
@@ -1076,7 +1076,7 @@ const AC = {
     const t = T.revisaoTreino, i = +d.i; if (!t || !t.l[i]) return;
     T.revDesm = $$('[data-f="revItem"]', dlg).filter(el => !el.checked).map(el => +el.value);
     const alt = altSegura(t.pk, revItens(t), i); if (!alt) return;
-    T.revTroca[i] = alt; T.revDesm = T.revDesm.filter(j => j !== i); revisaoAbre(); dizer(`Trocado por ${exPor(t.pk, alt).nome} nesta sessão`);
+    T.revTroca[i] = alt; T.revDesm = T.revDesm.filter(j => j !== i); revisaoAbre(); dizer(`Trocado por ${exPor(t.pk, alt).nome} neste treino`);
   },
   tRevisado() {
     const t = T.revisaoTreino;

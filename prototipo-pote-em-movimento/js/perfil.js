@@ -311,7 +311,7 @@ function evolPainel(sess, k, periodo) {
   const pos = d => (periodos.indexOf(d) + 0.5) / periodos.length;
   const eixo = { x: cfg.eixo, pos, larguraRotulo: periodo === "mensal" ? 16 : periodo === "anual" ? 34 : 46,
     marcas: periodos.map(d => ({ label: rotulo(d, true), pos: pos(d) })) };
-  const detalhe = media && sess.length && calFixo() ? '<p class="s p2">Sessões ao ar livre usam distância estimada.</p>' : "";
+  const detalhe = media && sess.length && calFixo() ? '<p class="s p2">Treinos ao ar livre usam distância estimada.</p>' : "";
   if (med.k === "vol") {
     const dias = periodos.map(d => { const g = grupo(d), v = REGIOES.map((_, i) => g.reduce((a, x) => a + x.vg[i], 0)); return { dia: rotulo(d), marca: rotulo(d, true), valores: v.some(x => x > 0) ? v : null }; });
     const usa = REGIOES.map((_, i) => i).filter(i => dias.some(x => x.valores?.[i] > 0));
@@ -534,7 +534,7 @@ function perfil() {
     calorias: () => calPreferencias(),
     celular: celularTela,
     time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt2" data-a="trocaOng">Trocar de ONG</button>`,
-    saude: () => `${S.saude ? `<h2 class="sech">Suas limitações</h2><div class="rbt mt" role="group" aria-label="Suas limitações">${S.saude.lim.map(l => `<button class="pill" data-a="saudeTira" data-v="${l}" aria-label="Tirar limitação: ${l}">${cap(l)}${I.tirar}</button>`).join("")}</div>` : ""}<p class="mt">${S.saude ? `Autorizado em ${dataLonga(S.saude.em.split("/").reverse().join("-"))}. Antes de cada treino, você revisa os exercícios.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar o treino e escolher o que incluir em cada sessão."}</p>
+    saude: () => `${S.saude ? `<h2 class="sech">Suas limitações</h2><div class="rbt mt" role="group" aria-label="Suas limitações">${S.saude.lim.map(l => `<button class="pill" data-a="saudeTira" data-v="${l}" aria-label="Tirar limitação: ${l}">${cap(l)}${I.tirar}</button>`).join("")}</div>` : ""}<p class="mt">${S.saude ? `Autorizado em ${dataLonga(S.saude.em.split("/").reverse().join("-"))}. Antes de cada treino, você revisa os exercícios.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar o treino e escolher o que incluir em cada treino."}</p>
     ${["joelho", "ombro", "lombar"].some(l => !S.saude?.lim.includes(l)) ? `<h3 class="mt2">Adicionar limitação</h3><p class="s p2">Ao tocar, a limitação fica guardada só neste aparelho e você revisa os exercícios antes de cada treino.</p>
     <div class="rbt mt" role="group" aria-label="Adicionar limitação">${[["joelho", "Joelho"], ["ombro", "Ombro"], ["lombar", "Lombar"]].filter(([k]) => !S.saude?.lim.includes(k)).map(([k, l]) => `<button class="pill" data-a="saudeAdd" data-v="${k}">${I.mais}${l}</button>`).join("")}</div>` : ""}
     ${S.saude ? `<button class="btn b2 mt2" data-a="saudeDel">Apagar dados de saúde</button>` : ""}`

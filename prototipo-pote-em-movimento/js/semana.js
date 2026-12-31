@@ -100,14 +100,14 @@ function avisaAberto() {
     <button class="btn" data-a="abertoFim">Ver e finalizar</button>`); return true; }
   const fz = feitas(), fs = nSer() - fz, nome = esc(S.wk.nome || FICHAS[fichaK()].nome), min = Math.max(1, Math.round(tempoWk() / 60));
   abrir("Treino aberto", `<p class="mt"><b>${nome}</b>, de ${quando}, ficou sem finalizar. ${fs <= 0 ? `Ele entra nesse dia, com ${min} min.` : fz ? `${fs === 1 ? "Faltou 1 série" : `Faltaram ${fs} séries`}: dá para guardar o que foi feito, sem mudar a meta nem o pote.` : "Nenhuma série foi registrada."}</p>
-    ${fs <= 0 ? '<button class="btn" data-a="abertoFim">Finalizar treino</button>' : fz ? '<button class="btn" data-a="salvarParcial">Salvar sessão parcial</button>' : ""}
+    ${fs <= 0 ? '<button class="btn" data-a="abertoFim">Finalizar treino</button>' : fz ? '<button class="btn" data-a="salvarParcial">Salvar treino parcial</button>' : ""}
     <button class="btn er" data-a="descartaOk">Descartar</button>`);
   return true;
 }
 /* o app ficou muito tempo sem medir a sessão: a pessoa diz se continuou treinando */
 function avisaBuraco() {
   const b = S.run?.buraco; if (!b) return false;
-  abrir("Você continuou treinando?", `<p class="mt">O app ficou ${b >= 5400 ? `${Math.round(b / 3600)} horas` : `${Math.round(b / 60)} min`} sem medir. A sessão está pausada em ${mmss(S.run.t)}.</p>
+  abrir("Você continuou treinando?", `<p class="mt">O app ficou ${b >= 5400 ? `${Math.round(b / 3600)} horas` : `${Math.round(b / 60)} min`} sem medir. O treino está pausado em ${mmss(S.run.t)}.</p>
     <button class="btn" data-a="buraco">Não, manter ${mmss(S.run.t)}</button><button class="btn b2" data-a="buraco" data-v="soma">Sim, somar esse tempo</button>`);
   return true;
 }
@@ -161,9 +161,9 @@ const vale = k => !S.semana || combinadoHoje().includes(k);
 /* no começo da conta, antes do primeiro treino, dá para incluir o dia de hoje: quem se cadastra fora dos seus dias pode começar já */
 const podeIncluirHoje = k => !calFixo() && !!S.semana && carencia() && ativsK().includes(k) && !vale(k) && !S.novos.some(n => !n.parcial);
 const incluiHojeBt = k => podeIncluirHoje(k) ? `<button class="btn b2 ajusta" data-a="hojeInclui" data-v="${k}">Incluir hoje nos meus dias</button>` : "";
-const foraHtml = k => podeIncluirHoje(k) ? `<p class="p2 mt">Hoje não está nos seus dias: o treino seria sessão extra, sem mudar a meta nem o pote.</p>${incluiHojeBt(k)}` : "";
-const EXTRA_CURTA = "Sessão extra: entra no histórico, sem mudar a meta nem o pote.";
-const FORA_TX = "Hoje não está combinado para esta atividade. O treino entra no histórico como sessão extra, sem mudar a meta nem o pote.";
+const foraHtml = k => podeIncluirHoje(k) ? `<p class="p2 mt">Hoje não está nos seus dias: o treino seria extra, sem mudar a meta nem o pote.</p>${incluiHojeBt(k)}` : "";
+const EXTRA_CURTA = "Treino extra: entra no histórico, sem mudar a meta nem o pote.";
+const FORA_TX = "Hoje não está combinado para esta atividade. O treino entra no histórico como extra, sem mudar a meta nem o pote.";
 // Horários e fichas de atividades desmarcadas continuam no rascunho até salvar.
 /* grava a nova ordem do dia, mantendo a posição guardada das atividades desmarcadas */
 function semAplicaOrdem(c, d, antes, l) {
@@ -222,7 +222,7 @@ const botaoHoje = (k, t = trDoDia(k, HOJE_D), destaque = false) => {
   const acao = ativo ? "Retomar treino" : !t ? "Escolher treino" : extra ? "Iniciar treino extra" : "Iniciar treino";
   const nome = ativo ? S.wk?.nome || S.run?.nome : t?.nome;
   const contexto = destaque ? "Hoje" : "Sua semana";
-  return `${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}${extra ? `<p class="s p2 mt">${feitoHoje(k) ? "Já contou hoje." : "Hoje não está combinado."} Uma sessão extra não muda o pote.</p>` : ""}
+  return `${temDistanciaSimulada(k) ? `<p class="s p2 mt">${medicaoTx()}</p>` : ""}${extra ? `<p class="s p2 mt">${feitoHoje(k) ? "Já contou hoje." : "Hoje não está combinado."} Um treino extra não muda o pote.</p>` : ""}
     <button class="btn" data-a="hojeIr" data-v="${k}" aria-label="${acao} · ${esc(nome || ativNome(k))} · ${contexto}">${acao}</button>`;
 };
 function falaPosTreino() {
@@ -233,7 +233,7 @@ function falaPosTreino() {
     <p>${treino.motivo
       ? `Encerrado: <b>${nome}</b>. ${esc(treino.motivo)}`
       : treino.manual ? `<b>${nome}</b> anotado. Conta para a meta, e o pote fica igual porque o treino foi registrado depois.${S.pausa ? " Com a pausa ligada, a sequência fica parada." : ""}`
-      : treino.extra ? `<b>${nome}</b> entrou como sessão ${treino.parcial ? "parcial" : "extra"}.${treino.fora ? " Hoje não estava combinado para essa atividade." : ""} A meta e o pote ficam iguais.`
+      : treino.extra ? `<b>${nome}</b> entrou como ${treino.parcial ? "parcial" : "extra"}.${treino.fora ? " Hoje não estava combinado para essa atividade." : ""} A meta e o pote ficam iguais.`
       : treino.teste || treino.valor === 0 || treino.metaCumprida ? `<b>${nome}</b> registrado. ${impactoDoTreino(treino.teste, treino.valor, treino.ong, treino.metaCumprida, !!treino.semAcesso)}`
       : `<b>${nome}</b> registrado. Separamos <b>${brl(treino.valor)}</b> ${ONGS[treino.ong].para}.`}</p>
   </div>`;

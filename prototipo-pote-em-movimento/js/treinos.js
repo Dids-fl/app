@@ -463,7 +463,7 @@ function treinosAba(k) {
   const aviso = gym ? (k === "academia" ? runFeita() : da) : (k === "corrida" ? gymHoje() : da), feito = gym ? feitoHoje(k) : vale(k) && cFeita(k);
   return `<div class="tblocos">${temDistanciaSimulada(k) && calFixo() ? `<p class="s p2">${medicaoTx()}</p>` : ""}
     ${aviso ? da : ""}
-    ${um ? `${feito ? '<p class="p2">Já contou hoje. Outro treino entra como sessão extra.</p>' : ""}${trDestaque(um, um.id === hid)}
+    ${um ? `${feito ? '<p class="p2">Já contou hoje. Outro treino entra como extra.</p>' : ""}${trDestaque(um, um.id === hid)}
       <div class="touts">${outros.length ? "<h2>Outros treinos</h2>" : ""}<ul class="slista">${outros.map(trLinha).join("")}<li><button class="slin tlin" data-a="tNovo" data-v="${pk}">${I.mais}<span class="nm">Adicionar novo treino</span>${I.seta}</button></li></ul></div>`
       : `<section class="tprim" aria-labelledby="tprim-t">${vazioSvg()}<h2 id="tprim-t">Escolha seu primeiro treino</h2>${novoOpcoes(pk, nProprios() > 0 || semAcesso())}</section>`}
     ${k === "academia" ? rapLinha() : ""}

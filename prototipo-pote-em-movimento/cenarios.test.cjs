@@ -276,7 +276,7 @@ for (const pk of ["corrida", "bike", "natacao", "danca"]) {
     treino(a, pk);
     min(a, 2);
     a.clicar("runFim");
-    assert.match(modal(a), /Salvar sessão parcial/);
+    assert.match(modal(a), /Salvar treino parcial/);
     a.clicar("runOk", { v: "parcial" });
     assert.equal(r(a, "S.novos[0].parcial"), true);
     assert.equal(r(a, `ativFeitas('${pk}')`), 0);
@@ -284,7 +284,7 @@ for (const pk of ["corrida", "bike", "natacao", "danca"]) {
     if (pk === "natacao") cardio(a, pk, 16, () => a.clicar("runPis", { v: "10" }) || a.clicar("runPis", { v: "10" }));
     else cardio(a, pk, 25);
     assert.equal(r(a, `ativFeitas('${pk}')`), 1);
-    assert.equal(r(a, "S.novos[1].extra"), undefined, "a sessão de verdade não virou extra");
+    assert.equal(r(a, "S.novos[1].extra"), undefined, "o treino de verdade não virou extra");
     assert.ok(r(a, "pote()") >= p);
     regras(a); textoLimpo(a);
   });
@@ -293,7 +293,7 @@ test("Parcial · sessão recém-iniciada não oferece parcial e encerrar não re
   const a = novo();
   treino(a, "corrida");
   a.clicar("runFim");
-  assert.doesNotMatch(modal(a), /Salvar sessão parcial/);
+  assert.doesNotMatch(modal(a), /Salvar treino parcial/);
   a.clicar("runOk");
   assert.equal(r(a, "S.novos.length"), 0);
 });
@@ -603,7 +603,7 @@ test("P2-08 · revisão marca o que usa o joelho e troca por outro exercício", 
   treino(a, "academia");
   assert.match(modal(a), /data-a="revTroca" data-i="0"/);
   a.clicar("revTroca", { i: "0" });
-  assert.match(modal(a), /Troca desta sessão/);
+  assert.match(modal(a), /Troca deste treino/);
   const nova = r(a, "T.revTroca[0]");
   assert.equal(r(a, `riscosDe('academia', { id: '${nova}' }).length`), 0);
   assert.equal(r(a, `EX['${nova}'].grupo`), "gl", "a troca é do mesmo grupo muscular");
@@ -967,7 +967,7 @@ test("P3-38 · toque duplo ao finalizar não mostra erro", () => {
   const a = novo();
   treino(a, "corrida"); min(a, 21); a.clicar("runFim"); a.clicar("runOk");
   a.clicar("runOk");
-  assert.doesNotMatch(modal(a), /A sessão ou o valor mudou/);
+  assert.doesNotMatch(modal(a), /O treino ou o valor mudou/);
 });
 test("P3-39 · o editor de corrida fala em etapa e repetição", () => {
   const a = novo();
@@ -1337,9 +1337,9 @@ test("V · revisão só oferece troca quando existe uma", () => {
   assert.doesNotMatch(modal(a), /ou troque por outro exercício/);
   r(a, "fechaE(); trsDe('academia')[0].l[0] = { id: 'afundo-reverso-halteres', s: 3, r: 10 }; salvar()");
   treino(a, "academia");
-  assert.match(modal(a), /ou troque por outro exercício nesta sessão/);
+  assert.match(modal(a), /ou troque por outro exercício neste treino/);
   a.clicar("revTroca", { i: "0" });
-  assert.match(modal(a), /Com a troca, nenhum item desta sessão usa o joelho/);
+  assert.match(modal(a), /Com a troca, nenhum item deste treino usa o joelho/);
 });
 
 test("Natação · trocar de modo não converte tempo da piscina em distância", () => {
@@ -1482,7 +1482,7 @@ test("Natação · finalização recupera a medição anterior e recusa sessão 
   a.clicar("runModo", { v: "aberta" });
   a.clicar("runFim");
   assert.match(modal(a), /0 m em 0:00/);
-  assert.doesNotMatch(modal(a), /Salvar sessão parcial/);
+  assert.doesNotMatch(modal(a), /Salvar treino parcial/);
   assert.match(modal(a), /Rever Piscina/);
   a.clicar("runReverModo", { v: "piscina" });
   assert.match(modal(a), /500 m .* em 18:00/);
