@@ -550,7 +550,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Quem aparece:** Pedro, Júlia e Rafa só existem na conta de exemplo e nos dados simulados. A conta de verdade começa em "Treine com a sua turma" e a turma criada tem só a própria pessoa.
   - **Dados simulados (só no teste):** os treinos simulados de 3 anos passaram a gravar séries e recordes, para a pessoa não aparecer zerada na turma simulada.
   - **Progresso:** a semana, a evolução, Recordes, Histórico e Alimentação ficam no Perfil. "Convidar um amigo" saiu do Perfil e virou o Convidar da aba Amigos.
-  - **Falta para funcionar entre celulares:** o servidor de contas. Sem ele, o convite manda só o endereço do app, o código não entra em nenhuma turma e um celular não vê os treinos do outro. O limite de pessoas por turma ainda não foi decidido.
+  - **Falta para funcionar entre celulares:** o servidor de contas. Sem ele, o convite manda só o endereço do app, o código não entra em nenhuma turma e um celular não vê os treinos do outro.
 - **30/12/2026 · Treino rápido, na academia ou em casa:** na aba Treino, a linha **Treino rápido** faz três perguntas, uma por tela: quanto tempo (20, 30, 45 ou 60 min), onde (academia, em casa com halteres, em casa sem nada) e o quê (corpo todo, parte de cima, pernas e glúteos, abdômen). O treino sai pronto, e dá para mudar cada escolha, trocar um exercício, montar outro, começar ou salvar.
   - **O que entra:** listas nossas, só com exercícios de iniciante. Nada perigoso, nenhuma variação e nada que use o joelho, o ombro ou a lombar de quem marcou essa limitação. Em casa, nada pede banco, barra ou porta. Na academia, quem cadastrou as máquinas só recebe as que tem.
   - **Tempo:** a conta é nossa: 30 s por série mais o descanso (60 s até 30 min, 75 s em 45 min, 90 s em 60 min). O menor treino é de 20 min porque o app só conta sessões a partir de 15 min.
@@ -560,6 +560,11 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Regra do treino do relógio:** a pessoa adiciona com um toque, só os desta semana e do mínimo de cada atividade para cima, uma vez por atividade no dia. No dia combinado, conta para a meta, sem valor no pote. Fora dele, entra só no histórico. Não entra sozinho porque ocuparia o lugar do treino feito no Pote, que vale para a ONG. Treino digitado à mão no app de saúde não aparece.
   - **Privacidade:** o que é lido não é guardado nem enviado. Só ficam o treino adicionado e o peso que a pessoa escolher usar.
   - **Para funcionar de verdade:** não abre no Expo Go; precisa do app instalado. Nas demonstrações, os dados são inventados e isso está escrito na tela. Antes das lojas: declarar o acesso ao Health Connect no Play Console, mostrar a política de privacidade quando o Android a pedir pela tela de permissões e ligar o HealthKit na conta da Apple.
+- **30/12/2026 · Limites das turmas:** até 4 pessoas por turma, para todos aparecerem no desenho das disputas. Cada pessoa participa de 1 turma no Básico e de 2 no Pro e no Solidário; quem está sem plano segue o limite do Básico. É um começo: dá para aumentar depois.
+  - **Turma completa:** o botão de convidar some, e a tela mostra "4 de 4 pessoas".
+  - **Segundo convite no Básico:** a pessoa escolhe entre trocar de turma e mudar de plano.
+  - **Quem desce de plano com 2 turmas:** escolhe com qual fica.
+  - **Falta:** o servidor de contas precisa conferir os mesmos limites ao aceitar um convite.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
