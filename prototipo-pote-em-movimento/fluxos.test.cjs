@@ -3597,11 +3597,11 @@ test("Treino · trocar mostra primeiro o mesmo músculo, com a máquina da pesso
   const minha = a.rodar("BASE.lista.filter(b => b.grupo === 'pe' && b.equip === 'mq' && b.tipo === 'M' && !b.variacao && !REC_FORA.test(norm(b.nome))).at(-1).id");
   a.rodar(`ACAD.list = [{ id: 1, nome: "Máquina", exercicios: [${JSON.stringify(minha)}] }]`);
   a.clicar("exTroca", { e: "0" });
-  const m = modal(a), ids = [...m.split("Outros exercícios")[0].matchAll(/data-a="exPick" data-v="([^"]+)"/g)].map(x => x[1]);
+  const m = modal(a), ids = [...new Set([...m.split("Outros exercícios")[0].matchAll(/data-a="exPick" data-v="([^"]+)"/g)].map(x => x[1]))];
   assert.match(m, /Mesmo músculo: peito[^]*na sua academia[^]*Outros exercícios/);
   assert.equal(a.rodar(`exCanon("${ids[0]}")`), a.rodar(`exCanon("${minha}")`)); assert.equal(ids.length, 8);
   for (const id of ids) igual(a, `exBase("${id}").grupo`, "pe");
-  assert.ok(!ids.includes("supreto")); assert.equal(m.split(`data-v="${ids[0]}"`).length, 2, "sem repetir embaixo");
+  assert.ok(!ids.includes("supreto")); assert.ok(!m.split("Outros exercícios")[1].includes(`data-v="${ids[0]}"`), "sem repetir embaixo");
   a.rodar("AC.fechar && fechaE()"); a.clicar("exAdd"); assert.doesNotMatch(modal(a), /Mesmo músculo/, "ao adicionar, a lista é a geral");
   assert.doesNotMatch(a.rodar("T.exPick = { modo: 'troca', e: 0 }; exPickLista('agachamento')"), /Mesmo músculo/, "quem digita procura em todos");
 });

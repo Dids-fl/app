@@ -47,7 +47,7 @@ const exemplo = () => Object.assign(zero(), { ob: true, mods: todas6(), prox: { 
   semAl: { 0: { academia: "18:00" }, 2: { academia: "18:00" }, 4: { academia: "18:00" }, 5: { academia: "18:00" } }, salvos: [
   { id: "s0", pk: "academia", nome: "Corpo todo A", de: "26/10", orig: "prog:Corpo todo A/B", l: [{ id: "gobletkb", n: 3 }, { id: "remuni", n: 3 }, { id: "supreto", n: 3 }, { id: "desenv", n: 3 }, { id: "prancha", n: 3 }] },
   { id: "s1", pk: "academia", nome: "Pernas pesado", de: "07/11", l: [{ id: "agacha", n: 4 }, { id: "extensora", n: 3 }, { id: "flexora", n: 3 }, { id: "pantu", n: 4 }] },
-  { id: "s2", pk: "corrida", nome: "Longão de domingo", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
+  { id: "s2", pk: "corrida", nome: "Corrida longa", de: "08/11", l: [{ nome: "Caminhada para aquecer", v: 5, u: "min" }, { nome: "Corrida leve", v: 40, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }] },
   { id: "s3", pk: "natacao", nome: "Técnica de crawl", de: "08/11", l: [{ nome: "Aquecimento em crawl leve", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }, { nome: "Pull buoy", v: 200, u: "m" }] }] });
 let S = zero();
 /* só a conta de exemplo e as demonstrações ficam no dia fixo */

@@ -30,7 +30,7 @@ window.POTE_SIM = (() => {
       const pernas = diaSem(iso) === 2, dur = Math.round((46 + v * 16) * 60);
       return { nome: pernas ? "Pernas pesado" : "Corpo todo B", tipo: "gym", dur, exs: pernas ? B : A };
     }
-    const [dist, ritmo, nome, un] = k === "corrida" ? diaSem(iso) === 1 ? [3200 + 4300 * p, 430 - 95 * p, "Corrida leve", 1000] : h("cam" + iso) < .3 ? [4000 + 1200 * p, 690 - 40 * p, "Caminhada no parque", 1000] : [4200 + 6300 * p, 440 - 90 * p, "Longão de sábado", 1000]
+    const [dist, ritmo, nome, un] = k === "corrida" ? diaSem(iso) === 1 ? [3200 + 4300 * p, 430 - 95 * p, "Corrida leve", 1000] : h("cam" + iso) < .3 ? [4000 + 1200 * p, 690 - 40 * p, "Caminhada no parque", 1000] : [4200 + 6300 * p, 440 - 90 * p, "Corrida longa", 1000]
       : k === "bike" ? [12000 + 16000 * p, 190 - 45 * p, "Pedalada", 1000] : [600 + 900 * p, 175 - 40 * p, "Técnica de crawl", 100];
     const passo = k === "natacao" ? 25 : 10, m = Math.round(dist * (1 + v * .24) / passo) * passo, t = Math.round(m / un * ritmo * (1 + (h("r" + iso) - .5) * .08));
     const s = { nome, tipo: k === "corrida" ? "run" : k, m, t, medida: `${k === "natacao" ? m + " m" : km2(m) + " km"} em ${mmss(t)}` };

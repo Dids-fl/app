@@ -120,6 +120,18 @@ function exMesmoMusculo(c) {
 }
 /* exercício que não está na base: a pessoa cria e diz como ele é anotado */
 const REG_EX = [["carga", "Carga e reps"], ["reps", "Só reps"], ["tempo", "Tempo"]];
+/* muda o jeito de anotar, também nos treinos que usam o exercício; o que já tem registro não muda */
+function exPropPoeReg(k, p, reg) {
+  if ((p.reg || "reps") === reg || exPropTravado(k, p.id)) return;
+  p.reg = reg;
+  (S.treinos || []).filter(t => t.pk === k).forEach(t => { t.l = t.l.map(it => it.id === p.id ? { ...itPadrao(exPor(k, p.id)), desc: it.desc, nota: it.nota || "", ...(it.bi ? { bi: true } : {}) } : it); });
+}
+function exPropCria(k, nome, reg) {
+  S.exProp = S.exProp || {}; const l = S.exProp[k] = S.exProp[k] || [];
+  let p = l.find(x => norm(x.nome) === norm(nome));
+  if (!p) l.push(p = { id: "u-" + Date.now(), nome, reg }); else if (p.fora) { delete p.fora; exPropPoeReg(k, p, reg); }
+  return p;
+}
 const criarExHtml = (nome, acao) => `<div class="excriar mt2"><p class="s p2">Criar “${esc(nome.slice(0, 40))}”, anotado por:</p><div class="esc">${REG_EX.map(([r, l]) => `<button data-a="${acao}" data-v="${r}">${l}</button>`).join("")}</div></div>`;
 function exPickLista(q) {
   const k = fichaK(), usados = new Set(S.wk.lista.map(it => it.id)), t = norm(String(q || "").trim());

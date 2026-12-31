@@ -121,13 +121,16 @@ function movLinhas(k, c, q, usados) {
   return L.map((r, i) => ({ r, i, n: nota(r) })).sort((a, b) => a.n - b.n || a.i - b.i).map(q => q.r);
 }
 const nomeCheio = id => { const e = EX[FICHA_BASE[id] || id], n = exName(e.id), v = eqCurto(e); return VAR_PESO.test(e.nome.toLowerCase()) || norm(n).includes(norm(v).split(" ")[0]) ? n : `${n} · ${v}`; };
+/* os passos de um exercício, com o aviso dos perigosos */
+const comoHtml = x => `${avisoPerigo(x.id)}<ol class="pas">${x.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>`;
 function movLinha(k, r, a, o = {}) {
   const ico = o.troca ? I.troca : I.mais, vb = o.troca ? "Trocar por" : "Adicionar", selo = seloPerigo(r.id), varios = r.f && famOps(k, r.f).length > 1, e = r.e;
   const nota = o.nota ? `<span class="s p2"> · ${o.nota}</span>` : "";
   if (!varios && e.grupo === "Criado por você") return `<div class="vl"><button class="pk" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(e.nome)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button><button class="mais" data-a="exPropAbre" data-v="${esc(r.id)}" aria-label="Editar ${esc(e.nome)}">${IC_LAPIS}</button></div>`;
-  if (!varios) return `<button class="vl" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(e.nome)}"><span class="pk"><span>${esc(e.nome)}${selo}</span><span class="s p2">${esc(e.grupo.replace("Peso corporal", "Sem carga"))}${nota}</span></span><span class="mais" aria-hidden="true">${ico}</span></button>`;
+  const como = nm => exPor(k, r.id)?.passos?.length ? `<button class="como" data-a="comoLista" data-k="${k}" data-v="${esc(r.id)}" aria-expanded="false" aria-label="Como fazer ${esc(nm)}">${I.play}</button>` : "";
+  if (!varios) return `<div class="vl"><button class="pk" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(e.nome)}"><span>${esc(e.nome)}${selo}</span><span class="s p2">${esc(e.grupo.replace("Peso corporal", "Sem carga"))}${nota}</span></button>${como(e.nome)}<button class="mais" data-a="${a}" data-v="${esc(r.id)}" aria-hidden="true" tabindex="-1">${ico}</button></div>`;
   const b = EX[FICHA_BASE[r.id] || r.id];
-  return `<div class="vl"><button class="pk" data-a="vAbre" data-m="${esc(r.id)}" aria-label="${esc(r.f.nome)}: escolher a variação"><span>${esc(r.f.nome)}${selo}</span><span class="s p2">${b.grupoNome} · ${esc(varTx(r.id))}${nota}</span></button><button class="mais" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(nomeCheio(r.id))}">${ico}</button></div>`;
+  return `<div class="vl"><button class="pk" data-a="vAbre" data-m="${esc(r.id)}" aria-label="${esc(r.f.nome)}: escolher a variação"><span>${esc(r.f.nome)}${selo}</span><span class="s p2">${b.grupoNome} · ${esc(varTx(r.id))}${nota}</span></button>${como(nomeCheio(r.id))}<button class="mais" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(nomeCheio(r.id))}">${ico}</button></div>`;
 }
 /* escolher a variação: cada opção já leva para uma combinação que existe na base */
 const VAR_MAX = 8;
@@ -147,7 +150,7 @@ function varEscolha(k, id, atual) {
     return `<h2 class="vh" id="v-${c}">${t}</h2><div class="esc${c === "eq" ? " rolo" : ""}" role="group" aria-labelledby="v-${c}">${ver.map(o => `<button data-a="vPoe" data-k="${c}" data-v="${esc(o.ir.id)}" aria-pressed="${o.on}">${esc(o.tx)}${o.l.every(i => i.e.perigo) ? seloPerigo(o.l[0].id) : ""}</button>`).join("")}${tudo ? "" : `<button data-a="vMais" data-k="${c}">Mais ${os.length - ver.length}</button>`}</div>`;
   };
   return { s, f: d.f, grupo: s.e.grupoNome, html: `${grupo("Equipamento", "eq", eqs)}${grupo(tPos, "pos", poss)}${grupo("Jeito de fazer", "jei", jeis)}
-    <div class="vr" role="status"><b>${esc(nomeCheio(s.id))}</b><span class="p2">${varEfeito(s)}</span></div>${avisoPerigo(s.id)}` };
+    <div class="vr" role="status"><b>${esc(nomeCheio(s.id))}</b><span class="p2">${varEfeito(s)}</span></div>${avisoPerigo(s.id)}${exPor(k, s.id)?.passos?.length ? `<div class="verexs"><details><summary><span><b>Como fazer</b></span>${I.desce}</summary><ol class="pas">${exPor(k, s.id).passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol></details></div>` : ""}` };
 }
 /* trocar só a variação guarda o plano: séries, repetições, descanso e nota. A carga recomeça, porque cada variação tem a sua */
 function itVaria(k, velho, x) {

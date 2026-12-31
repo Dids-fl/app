@@ -277,7 +277,7 @@ function voltarDaSubTela(tela) {
 /* no navegador, o Voltar do aparelho faz o mesmo que o Voltar da tela: fecha a janela ou sai da tela de dentro, sem deixar o app.
    Uma marca só basta: ela é posta de novo enquanto ainda houver o que fechar. No app, quem cuida disso é poteVoltar */
 const HIST_FUNDA = "poteFunda", FUNDAS = ["progresso", "semana", "treinei", "avulso", "planos"], SUBS = ["acad", "explorar", "rapido", "prato"];
-const telaFunda = () => !!S.ob && !S.q && (FUNDAS.includes(S.tela) || S.tela === "perfil" && !!T.ps || S.tela === "amigos" && !!T.tmTela);
+const telaFunda = () => !!S.ob && !S.q && (FUNDAS.includes(S.tela) || S.tela === "perfil" && !!T.ps || S.tela === "amigos" && !!T.tmTela || S.tela === "explorar" && S.expDe === "semana");
 let fundaT = 0;
 function fundaAcerta() {
   if (window.poteNativo || self !== top || !window.history || fundaT) return;
@@ -290,7 +290,8 @@ function fundaAcerta() {
 /* devolve true quando o Voltar já foi atendido aqui */
 function fundaVolta(estado) {
   if (window.poteNativo || S.q || !S.ob || S.tela === "pers") return false;
-  if (T.fundaSai) { T.fundaSai = false; if (!dlg.open && !telaFunda() && !SUBS.includes(S.tela)) { window.history.replaceState({ [HIST_ABA]: S.tela }, ""); return true; } }
+  if (T.fundaSai) { T.fundaSai = false; if (!dlg.open && !telaFunda() && !SUBS.includes(S.tela)) { window.history.replaceState({ [HIST_ABA]: S.tela }, ""); return true; }
+    if (!dlg.open && SUBS.includes(S.tela) && !estado?.[HIST_SUB]) { marcarSubTela(S.tela, S.tela === "explorar" ? { atividade: S.expK } : {}); return true; } }
   if (dlg.open) {
     const f = $('[data-a="fechar"]', dlg); if (f) f.click(); else dlg.close();
     if (SUBS.includes(S.tela)) marcarSubTela(S.tela, S.tela === "explorar" ? { atividade: S.expK } : {});

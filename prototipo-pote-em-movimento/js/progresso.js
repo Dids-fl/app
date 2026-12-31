@@ -183,7 +183,7 @@ const cardioKs = () => EVOL_F.filter(k => k === "academia" && ativsK().includes(
   .concat(Object.keys(CTIPO).filter(k => ativsK().includes(k) || sessoesCardio(k).length));
 /* conta de exemplo: medidas de exemplo para os treinos já feitos, melhorando aos poucos */
 function exemploCardio(k, f, i, n) {
-  const p = n > 1 ? i / (n - 1) : 1, longo = /Longão/.test(f[1]);
+  const p = n > 1 ? i / (n - 1) : 1, longo = /longa/i.test(f[1]);
   if (k === "corrida") { const m = longo ? 10000 : 5000, ritmo = (longo ? 410 : 390) - p * 40; return { data: f[0], nome: f[1], t: Math.round(m / 1000 * ritmo), m, pk: "corrida" }; }
   if (k === "bike") { const m = 18000 + Math.round(p * 6) * 1000, v = 23 + p * 4; return { data: f[0], nome: f[1], t: Math.round(m / 1000 / v * 3600), m }; }
   if (k === "natacao") { const m = 800 + Math.round(p * 4) * 100, r = 165 - p * 20; return { data: f[0], nome: f[1], t: Math.round(m / 100 * r), m }; }

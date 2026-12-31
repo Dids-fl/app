@@ -334,7 +334,7 @@ function semEditor(c) {
 function semanaTela() {
   const c = semRascunho(), mudo = alarmesSilenciados(c);
   return `<div class="rtopo"><button class="btn b2" data-a="semCancel">Cancelar</button><h1 tabindex="-1">Semana</h1><button class="btn" data-a="semSalva">Salvar</button></div>
-    ${S.semanaAdiada && JSON.stringify(c) === JSON.stringify(semDados()) ? '<div class="nota mt">Você tem um rascunho do cadastro. <button class="lk" data-a="semRecuperaAdiada">Recuperar rascunho</button></div>' : ""}
+    
     <h2 class="sech">Dias disponíveis</h2>${diasTravados(dispDe(c))}<p class="s p2 mt trv">${CADEADO}Travados até o mês acabar.</p>${fixoSw(c.diasFixos, "semFixo")}
     ${LOJA || S.diasFixos ? "" : '<button class="lk mt" data-a="simMes">Protótipo: simular o começo do próximo mês</button>'}
     <h2 class="sech">O que fazer em cada dia</h2>
@@ -401,7 +401,7 @@ function acad() {
   if (st === "carregando") return `<h1 tabindex="-1">Minha academia</h1><p class="sr" role="status">Carregando seu cadastro…</p><div aria-hidden="true"><div class="esq c"></div><div class="esq c"></div><div class="esq c"></div></div>`;
   if (st === "lista") return `${acTopo(0)}<h1 tabindex="-1">Minha academia</h1><p class="p2 mt">Conte aqui os aparelhos e exercícios que você viu na sua academia. Assim o app recomenda exercícios feitos para você.</p>
     ${ACAD.mem ? `<p class="erro">Este navegador não guarda suas máquinas: elas somem ao fechar o app.</p>` : ""}
-    <div class="acops">${acOpcoes()}<button class="lk" data-a="acManual">Cadastrar pelo nome</button></div>
+    <div class="acops">${acOpcoes()}<button class="btn b2" data-a="acManual">Escolher pelo nome</button></div>
     ${ACAD.list.length ? `<h2 class="mt2">Suas máquinas (${ACAD.list.length})</h2><label class="rot" for="acq">Buscar</label><input id="acq" class="campo" data-f="acq" value="${esc(A.q || "")}" autocomplete="off">
     <div id="aclist">${acadLista()}</div>` : ""}<p class="s p2 mt2">As fotos ficam só neste aparelho.</p>`;
   if (st === "foto") return `${acTopo(1)}<h1 tabindex="-1">Foto da máquina</h1><p class="p2 mt">Fotografe o aparelho vazio, inteiro no quadro e sem pessoas ao fundo. Dê um passo para trás se precisar.</p>

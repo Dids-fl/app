@@ -61,12 +61,12 @@ async function acadPut(item) {
   const i = ACAD.list.findIndex(x => x.id === item.id); if (i >= 0) ACAD.list[i] = item; else ACAD.list.unshift(item);
   if (!ACAD.db) return;
   try { await idbTx("readwrite", s => s.put(item)); }
-  catch (e) { ACAD.mem = true; toast("Não consegui gravar no aparelho. Este item fica só até fechar o app."); }
+  catch (e) { ACAD.mem = true; toast("Não consegui gravar no aparelho. Este item fica só até fechar o app."); return false; }
 }
 async function acadDel(id) {
   ACAD.list = ACAD.list.filter(x => x.id !== id);
   [...ACAD.urls.keys()].filter(k => k.startsWith(id)).forEach(k => { URL.revokeObjectURL(ACAD.urls.get(k)); ACAD.urls.delete(k); });
-  if (ACAD.db) try { await idbTx("readwrite", s => s.delete(id)); } catch (e) { toast("Não consegui apagar do aparelho."); }
+  if (ACAD.db) try { await idbTx("readwrite", s => s.delete(id)); } catch (e) { toast("Não consegui apagar do aparelho."); return false; }
 }
 /* O cadastro e a recuperação da análise usam registros separados. */
 const ACAD_ETAPAS_CADASTRO = new Set(["foto", "placaQ", "placa", "recorte", "analise", "resultado", "corrigir", "detalhe"]);
@@ -620,6 +620,7 @@ async function analisar() {
 async function acadSalvar() {
   const A = T.ac, e = EQ.porId[A.sel], nome = (A.nome || "").trim() || (e ? e.nome : "");
   if (!nome) { toast("Dê um nome ao equipamento."); return; }
+  if (A.salvando) return; A.salvando = true;
   const agora = Date.now(), old = A.editId ? ACAD.list.find(x => x.id === A.editId) : null;
   let thumb = old ? old.thumb : null;
   try { if (!old && A.foto) thumb = await reduzir(A.foto, 240); } catch (er) { thumb = null; }
@@ -629,11 +630,11 @@ async function acadSalvar() {
     exercicios: A.exercicios || (e ? e.exercicios.slice() : (old ? old.exercicios : [])), musculos: A.musculos || (e ? e.musculos.slice() : (old ? old.musculos : [])),
     observacoes: A.obs || "", criado: old ? old.criado : agora, atualizado: agora
   });
-  await acadPut(item);
+  const gravou = await acadPut(item);
   await acadLimparCadastro();
   ["ac:foto", "ac:placa", "ac:entrada"].forEach(k => { if (ACAD.urls.has(k)) { ACAD.urls.delete(k); } });
   if (T.ac === A && S.tela === "acad") { abrirItemAcademia(item.id); salvar(); render(); }
-  toast(old ? "Equipamento atualizado." : "Salvo na Minha academia.");
+  if (gravou !== false) toast(old ? "Equipamento atualizado" : "Salvo na Minha academia");
 }
 async function acadArquivo(f, file) {
   if (!file) return;

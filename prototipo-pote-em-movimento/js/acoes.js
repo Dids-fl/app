@@ -174,19 +174,9 @@ const AC = {
     dias.forEach(o => { (a[o] = a[o] || {})[d.v] = h; semOrdemPorAlarme(c, o); });
     T.semReord = null; desenhar(); toast(`Notificação de ${ativCurto(d.v)} às ${h} também ${listaE(dias.map(naDia))}`);
     const b = $(`[data-a=semAlTodos][data-d="${i}"][data-v="${d.v}"]`); if (b) b.focus(); },
-  semRecuperaAdiada() {
-    if (!S.semanaAdiada || JSON.stringify(semRascunho()) !== JSON.stringify(semDados())) return;
-    const c = semRascunho();
-    c.semana = copia(S.semanaAdiada.semana);
-    c.semAl = copia(S.semanaAdiada.semAl);
-    c.recuperouAdiada = true;
-    desenhar(true);
-    toast("Rascunho recuperado. Salve para aplicar à sua semana.");
-  },
   semConclui(salvar) {
     if (salvar) {
-      const { fichas = [], ordensDesmarcadas, recuperouAdiada, ...dados } = semRascunho();
-      if (recuperouAdiada) S.semanaAdiada = null;
+      const { fichas = [], ordensDesmarcadas, ...dados } = semRascunho();
       dados.semAl = semCamposAtivos(dados, "semAl");
       dados.semTr = semCamposAtivos(dados, "semTr");
       const ids = new Set(Object.values(dados.semTr).flatMap(Object.values));
@@ -215,13 +205,6 @@ const AC = {
   qDisp(d) { const q = S.q, L = q.disp, i = +d.v; q.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort();
     if (T.semDia === i) T.semDia = null;
     T.segDica = false; montaSemana(q); desenhar(); },
-  qAdiarSemana() {
-    const q = S.q;
-    q.disp = [];
-    limparSemana(q);
-    T.semDia = null;
-    AC.qNext();
-  },
   /* na semana do cadastro, o toque curto só pede para continuar segurando. Teclado e leitor de tela (detail 0) confirmam direto */
   qSegura(d, e) { if (e && e.detail === 0) return AC.qNext(); if (T.segDica) return; T.segDica = true; desenhar(); },
   desfazer() {
@@ -233,8 +216,6 @@ const AC = {
   },
   psAbre(d) { if (S.tela !== "perfil") AC.ir({ v: "perfil" }); T.ps = d.v; T.aluno = null; desenhar(true); }, psVolta() { const k = T.ps; if (k === "impacto" && S.psDe) { T.ps = null; return AC.ir({ v: S.psDe }); } T.ps = PSEC_CONF.includes(k) ? "config" : null; desenhar(true); const b = $(`[data-a=psAbre][data-v=${k}]`); if (b) b.focus(); },
   sub(d) { largar(); S.sub[d.k] = d.v; S.ptG = null; desenhar(); },
-  irCarga() { S.tela = "progresso"; S.sub.progresso = "rec"; S.cdK = "academia"; S.ptG = null; desenhar(true); },
-  irProg() { S.tela = "progresso"; S.sub.progresso = "semana"; desenhar(true); },
   iniciar(t0) { if (!S.wk) { const k = t0.pk; S.wk = { k, ong: S.ong, nome: t0.nome, tid: t0.id, lista: copia(t0.l), ini: Date.now(), mais: 0, ab: 0, at: 0, er: "", ser: exsDaLista(k, t0.l).map(x => Array.from({ length: x.n }, (_, i) => novaSer(x, i))) }; S.rest = null; } S.tela = "treino"; S.sub.treino = S.wk.k || "academia"; desenhar(true); },
   abrir(d) { largar(); S.wk.ab = +d.e; S.wk.at = prox(+d.e); desenhar(); const s = $(".ex.ab"); s.scrollIntoView({ block: "nearest" }); const b = $("button", s); if (b) b.focus({ preventScroll: true }); },
   corrigir(d) { largar(); const s = S.wk.ser[d.e][d.i]; s.velho = [s.kg, s.reps]; S.wk.ab = +d.e; S.wk.at = +d.i; desenhar(); $(".atual input").focus(); },
@@ -367,9 +348,7 @@ const AC = {
   },
   exCriar(d) {
     const nome = String($("#expq")?.value || "").trim().slice(0, 40), k = fichaK(); if (!nome || !S.wk) return;
-    S.exProp = S.exProp || {}; const l = S.exProp[k] = S.exProp[k] || [];
-    let p = l.find(x => norm(x.nome) === norm(nome)); if (!p) l.push(p = { id: "u-" + Date.now(), nome, reg: d.v }); delete p.fora;
-    AC.exPick({ v: p.id });
+    AC.exPick({ v: exPropCria(k, nome, d.v).id });
   },
   /* exercício criado por você: mudar o nome, o jeito de anotar, ou tirar da lista */
   exPropAbre(d) {
@@ -382,15 +361,13 @@ const AC = {
     const nome = String($("#exp-nome", dlg)?.value || "").trim().slice(0, 40), er = $("#exp-er", dlg);
     const erro = !nome ? "Digite o nome do exercício." : L.some(x => x !== p && !x.fora && norm(x.nome) === norm(nome)) ? "Você já criou um exercício com esse nome." : "";
     if (erro) { if (er) { er.textContent = erro; er.hidden = false; } $("#exp-nome", dlg)?.focus(); return; }
-    const mudou = (p.reg || "reps") !== e.reg && !exPropTravado(e.k, e.id);
-    p.nome = nome;
-    if (mudou) { p.reg = e.reg; (S.treinos || []).filter(t => t.pk === e.k).forEach(t => { t.l = t.l.map(it => it.id === e.id ? { ...itPadrao(exPor(e.k, e.id)), nota: it.nota || "" } : it); }); }
+    p.nome = nome; exPropPoeReg(e.k, p, e.reg);
     exPropVolta(); toast("Exercício salvo");
   },
   exPropTira() {
     const e = T.exProp, p = e && exProprios(e.k).find(x => x.id === e.id); if (!p) return;
     p.fora = true; exPropVolta();
-    toastDesf(`${p.nome} saiu da lista`, () => { delete p.fora; });
+    toastDesf(`${p.nome} saiu da lista`, () => { delete p.fora; const l = dlg.open && T.exPick && $("#expl", dlg); if (l) l.innerHTML = exPickLista(T.exPick.q); });
   },
   serRem(d) {
     const e = +d.e, i = +d.i, it = wkIt(e); if (!S.wk || S.wk.ser[e].length < 2) return;
@@ -536,7 +513,8 @@ const AC = {
   avVolta() { T.av = null; T.avErr = ""; S.tela = "treinei"; desenhar(true); },
   avSalvar() { avLer(); T.av.salvar = !T.av.salvar; desenhar(); if (T.av.salvar) $("#avNome")?.focus(); },
   avMais() { avLer(); T.av.exs.push({ id: "", ser: "", reps: "", kg: "" }); T.avErr = ""; desenhar(); $(`#avE${T.av.exs.length - 1}`)?.focus(); },
-  avTira(d) { avLer(); const i = +d.i; if (T.av.exs.length < 2) return; T.av.exs.splice(i, 1); desenhar(); dizer(`Exercício ${i + 1} tirado`); },
+  avTira(d) { avLer(); const i = +d.i, av = T.av; if (av.exs.length < 2) return; const [x] = av.exs.splice(i, 1); desenhar();
+    toastDesf(`Exercício ${i + 1} tirado`, () => { if (T.av !== av || S.tela !== "avulso") return false; avLer(); av.exs.splice(i, 0, x); }); },
   avEscolhe(d) { avLer(); T.avPick = { i: +d.i, q: "" }; T.fMu = T.fEq = "";
     abrir("Escolha o exercício", `<div class="calbusca mt">${I.lupa}<input type="search" id="avq" data-f="avq" placeholder="Pesquise um exercício" aria-label="Pesquisar exercício" autocomplete="off" enterkeyhint="search"></div><div id="avlista">${avLista()}</div>${FECHAR}`); },
   avPoe(d) { const p = T.avPick, x = p && T.av?.exs[p.i]; if (!x || !exPor(S.avK, d.v)) return; x.id = d.v; if (exPor(S.avK, d.v).so) x.kg = ""; T.avPick = null; T.avErr = T.avCampo = ""; fechaE(); desenhar(); $(`#avR${p.i}`)?.focus(); },
@@ -876,13 +854,7 @@ const AC = {
     if (v || alvo === metas) alvo[d.k] = v; else delete alvo[d.k];
     salvaMetaProx(metas);
   },
-  pMod(d) {
-    const metas = { ...S.prox, x: { ...S.prox.x } };
-    if (metas.x[d.v]) delete metas.x[d.v]; else metas.x[d.v] = 1;
-    salvaMetaProx(metas);
-  },
   fixo() { S.fixo = !S.fixo; desenhar(); },
-  qDiasFixos() { S.q.diasFixos = !S.q.diasFixos; desenhar(); },
   semFixo() { const c = semRascunho(); c.diasFixos = !c.diasFixos; desenhar(); },
   mesFixo() { if (T.mes) { T.mes.fixo = !T.mes.fixo; desenhar(); } },
   mesDisp(d) { if (!T.mes) return; const L = T.mes.disp, i = +d.v; T.mes.disp = L.includes(i) ? L.filter(x => x !== i) : L.concat(i).sort(); T.mes.metas = null; desenhar(); },
@@ -963,7 +935,7 @@ const AC = {
   nuvemCodigo() { const n = nuvemLe(); if (n?.codigo) abrir("Seu código de recuperação", `<p class="mt" style="font-size:var(--t-l);font-weight:var(--p-forte);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">${codigoTx(n.codigo)}</p><p class="mt">Guarde fora deste celular. Sem ele, ninguém recupera a cópia, nem o Pote. Não mostre a ninguém.</p><button class="btn" data-a="nuvemCopia">Copiar código</button>${FECHAR}`); },
   async nuvemCopia() { const n = nuvemLe(); try { await navigator.clipboard.writeText(codigoTx(n.codigo)); toast("Código copiado"); } catch (e) { toast("Não deu para copiar. Anote o código."); } },
   async nuvemJa(d, e, b) { toast(await botaoAnda(b, "Guardando", async pronto => { const ok = await nuvemEnvia(); if (ok) await pronto?.(); return ok; }) ? "Cópia guardada" : "Não deu para guardar agora"); },
-  async nuvemPega() { const n = nuvemLe(); try { const { id, prova, chave } = await nuvemChaves(n.codigo), r = await nuvemPede("ler", { id, prova }); copiaConfirma(await nuvemAbre(r.dados, chave), { codigo: n.codigo, versao: r.versao, em: r.em, st: "ok" }); } catch (e) { toast(nuvemErroTx(e)); } },
+  nuvemPega(d, e, b) { return botaoAnda(b, "Buscando a cópia", async () => { const n = nuvemLe(); try { const { id, prova, chave } = await nuvemChaves(n.codigo), r = await nuvemPede("ler", { id, prova }); copiaConfirma(await nuvemAbre(r.dados, chave), { codigo: n.codigo, versao: r.versao, em: r.em, st: "ok" }); } catch (e) { toast(nuvemErroTx(e)); } }); },
   nuvemForca() { confirmar("Manter os dados daqui?", "A cópia que está na nuvem será trocada pelos dados deste aparelho.", "nuvemForcaOk", "Trocar a cópia", true); },
   async nuvemForcaOk() { fechaE(); const n = nuvemLe(); toast(await nuvemEnvia(n.outra) ? "Cópia guardada" : "Não deu para guardar agora"); },
   nuvemDesliga() { confirmar("Desligar a cópia na nuvem?", "A cópia será apagada do servidor e o código deixa de valer. Os dados deste aparelho continuam aqui.", "nuvemDesligaOk", "Desligar e apagar", true); },
@@ -1131,7 +1103,7 @@ const AC = {
   async enviaCopia() {
     const c = $("#envia-tx", dlg); if (!c) return; let ok = false;
     try { await navigator.clipboard.writeText(c.value); ok = true; } catch (e) { c.focus(); c.select(); c.setSelectionRange?.(0, c.value.length); try { ok = document.execCommand("copy"); } catch (x) {} }
-    if (ok) { fechaE(); toast(T.envia); } else dizer("Mensagem selecionada: toque em Copiar");
+    if (ok) { fechaE(); toast(T.envia); } else toast("Mensagem selecionada. Agora toque em Copiar no menu do celular.");
   },
   alunoTreino() { abrir("Treino de quê?", `<div class="ex mt">${PK_ENVIA.map(k => `<button class="pk" data-a="alunoNovo" data-v="${k}"><span>${persNome(k)}</span></button>`).join("")}</div>${FECHAR}`); },
   alunoNovo(d) {
@@ -1298,6 +1270,12 @@ const AC = {
     if (!L || !el) return;
     const antes = L.n, linhas = () => $$(".pk, .lcat button", el); const de = linhas().length; L.n = antes + 30; el.innerHTML = faz(); linhas()[de]?.focus({ preventScroll: true });
   },
+  /* os passos abrem embaixo da linha, sem sair da lista */
+  comoLista(d, e, b) {
+    const l = b.closest(".vl"), n = l?.nextElementSibling, x = exPor(d.k, d.v); if (!l || !x?.passos?.length) return;
+    const aberto = n?.classList.contains("vcomo"); if (aberto) n.remove(); else l.insertAdjacentHTML("afterend", `<div class="vcomo">${comoHtml(x)}</div>`);
+    b.setAttribute("aria-expanded", String(!aberto));
+  },
   /* ver os exercícios e como fazer antes de escolher o treino */
   verExs(d) {
     const q = d.v === "rapido" ? T.rap?.l && { ...rapTreino(T.rap), pk: "academia" } : null, pk = q ? "academia" : d.k, f = q || trsDe(pk).find(z => z.id === d.v) || expOps(pk).find(z => z.id === d.v); if (!f) return;
@@ -1309,7 +1287,7 @@ const AC = {
   pCriar(d) {
     if (S.tela !== "pers") return;
     const nome = String(T.pq || "").trim().slice(0, FICHAS[S.persK] ? 40 : 60), pk = S.persK; if (!nome) return;
-    if (FICHAS[pk]) { S.exProp = S.exProp || {}; const l = S.exProp[pk] = S.exProp[pk] || []; let p = l.find(x => norm(x.nome) === norm(nome)); if (!p) l.push(p = { id: "u-" + Date.now(), nome, reg: d?.v || "reps" }); delete p.fora; T.pq = ""; return AC.pAdd({ v: p.id }); }
+    if (FICHAS[pk]) { const p = exPropCria(pk, nome, d?.v || "reps"); T.pq = ""; return AC.pAdd({ v: p.id }); }
     S.etProp = S.etProp || {}; const l = S.etProp[pk] = S.etProp[pk] || []; if (!l.some(e => norm(e.nome) === norm(nome))) l.push({ nome, v: 10, u: "min" }); T.pq = ""; AC.pAdd({ v: l.find(e => norm(e.nome) === norm(nome)).nome });
   },
   acExAdd(d) {
@@ -1755,11 +1733,11 @@ const AC = {
   acDelOk() {
     const id = T.acDel;
     fechaE();
-    acadDel(id).then(() => {
+    acadDel(id).then(ok => {
       if (S.acItem === id && S.tela === "acad") {
         abrirItemAcademia(null); salvar(); desenhar(true);
       }
-      toast("Equipamento excluído.");
+      if (ok !== false) toast("Equipamento excluído");
     });
   },
   /* fim de treino e aviso de cobrança */
@@ -1792,7 +1770,6 @@ const AC = {
   rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); rolaImc(); rolaDia(); gravar(); },
   alvoLimpa() { if (!S.q) return; S.q.alvo = ""; T.qErro = null; rolaAlvo(); rolaImc(); gravar(); $("#qalvo")?.focus?.({ preventScroll: true }); dizer("Sem peso desejado"); },
   qOng(d) { T.qFalta = null; S.q.ong = d.v; vibrar(12); PORQ.toque(); desenhar(); },
-  qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
     const q = S.q, anterior = q.i;
     if (!passos().includes(d.v)) return;
@@ -1867,26 +1844,26 @@ const AC = {
     abrir("Seu e-mail", `<p class="p2 mt">Mandamos um código. Sem senha.</p><label class="rot mt2" for="conta-em">E-mail</label><input id="conta-em" class="campo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(T.contaEm || "")}" data-enter="contaManda"><p id="conta-er" class="erro" role="alert" hidden></p><button class="btn mt2" data-a="contaManda">Enviar código</button>${FECHAR}`);
     $("#conta-em", dlg)?.focus();
   },
-  async contaManda() {
+  async contaManda(d, e, b) {
     if (T.contaVai) return;
     const em = String($("#conta-em", dlg)?.value ?? T.contaEm ?? "").trim(), er = contaErroNaTela;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return er(CONTA_ERRO.email);
     T.contaEm = em; T.contaVai = true; er("");
-    try { const r = await contaPede("codigo", { email: em }); T.contaDe = Date.now() + r.espera * 1000; if (dlg.open) AC.contaCodigo(); }
+    try { const r = await botaoAnda(b, "Enviando", () => contaPede("codigo", { email: em })); T.contaDe = Date.now() + r.espera * 1000; if (dlg.open) { AC.contaCodigo(); toast("Código enviado"); } }
     catch (e) { er(contaErroTx(e)); } finally { T.contaVai = false; }
   },
   contaCodigo() {
     abrir("Digite o código", `<p class="p2 mt">Enviado para <b>${esc(T.contaEm)}</b>. Vale por 10 minutos.</p><label class="rot mt2" for="conta-cod">Código de 6 números</label><input id="conta-cod" class="campo codigo6" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="12" data-f="contaCod" data-enter="contaEntra"><p id="conta-er" class="erro" role="alert" hidden></p><button class="btn mt2" data-a="contaEntra">Entrar</button><button class="btn b2" data-a="contaOutro">Enviar outro código</button><button class="lk" data-a="contaEmail">Trocar e-mail</button>`);
     $("#conta-cod", dlg)?.focus();
   },
-  contaOutro() { const s = Math.ceil(((T.contaDe || 0) - Date.now()) / 1000); if (s > 0) return contaErroNaTela(`Espere ${s} ${s === 1 ? "segundo" : "segundos"} para pedir outro.`); return AC.contaManda(); },
-  async contaEntra() {
+  contaOutro(d, e, b) { const s = Math.ceil(((T.contaDe || 0) - Date.now()) / 1000); if (s > 0) return contaErroNaTela(`Espere ${s} ${s === 1 ? "segundo" : "segundos"} para pedir outro.`); return AC.contaManda(d, e, b); },
+  async contaEntra(d, ev, b) {
     if (T.contaVai) return;
     const codigo = String($("#conta-cod", dlg)?.value || "").replace(/\D/g, "");
     if (codigo.length !== 6) return contaErroNaTela("O código tem 6 números.");
     T.contaVai = true; contaErroNaTela("");
     try {
-      const r = await contaPede("entrar", { email: T.contaEm, codigo });
+      const r = await botaoAnda(b, "Entrando", () => contaPede("entrar", { email: T.contaEm, codigo }));
       contaPoe({ email: r.email, sessao: r.sessao }); T.contaEm = null; fechaE();
       if (contaPasso()) { AC.qNext(); toast("Conta criada"); }
       else if (T.entrarConta && !S.ob) abrir("Você entrou", `<p class="mt">Seus treinos ficam na sua cópia. Para trazê-los, use o código de recuperação ou o arquivo.</p>${copiaRecupera()}<button class="btn b2" data-a="contaDoZero">Começar um plano novo</button>`);

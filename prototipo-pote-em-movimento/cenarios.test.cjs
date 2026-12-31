@@ -2243,3 +2243,40 @@ test("Revisão · o conteúdo da janela só muda por dlgPoe, que não apaga o av
   const js = require("node:fs").readdirSync(__dirname + "/js").map(f => require("node:fs").readFileSync(__dirname + "/js/" + f, "utf8")).join("\n");
   assert.equal(js.split("dlg.innerHTML =").length - 1, 1);
 });
+test("Revisão · as listas de exercícios mostram como fazer sem sair da lista", () => {
+  const a = abrirApp(), h = a.rodar(`movLinhas("academia", exsDaAtiv("academia"), "", new Set()).slice(0, 3).map(r => movLinha("academia", r, "pAdd")).join("")`);
+  assert.equal(h.split('data-a="comoLista"').length - 1, 3);
+  assert.ok(!/undefined/.test(h));
+  assert.match(a.rodar(`comoHtml(exPor("academia", "leg"))`), /<ol class="pas">(<li>.+<\/li>){3}/);
+  assert.match(a.rodar(`varEscolha("academia", "supreto", "").html`), /Como fazer/);
+});
+const comEx = () => novo(`S.exProp = { academia: [{ id: "u-1", nome: "Meu ex", reg: "reps" }] }; S.treinos = [{ id: "z", pk: "academia", nome: "T", de: "01/01", l: [{ ...itPadrao(exPor("academia", "u-1")), bi: true, desc: 75 }, itPadrao(exPor("academia", "leg"))] }];`);
+test("Revisão · mudar o jeito de anotar mantém o bi-set e o descanso", () => {
+  const a = comEx(); a.rodar(`exPropPoeReg("academia", exProprios("academia")[0], "tempo")`);
+  assert.deepEqual(JSON.parse(a.rodar(`JSON.stringify([S.treinos[0].l[0].bi, S.treinos[0].l[0].desc, S.exProp.academia[0].reg])`)), [true, 75, "tempo"]);
+});
+test("Revisão · recriar um exercício tirado usa o jeito escolhido agora", () => {
+  const a = comEx(); a.rodar(`S.exProp.academia[0].fora = true`);
+  assert.deepEqual(JSON.parse(a.rodar(`exPropCria("academia", "meu EX", "tempo"); JSON.stringify(S.exProp.academia)`)), [{ id: "u-1", nome: "Meu ex", reg: "tempo" }]);
+});
+test("Revisão · nenhuma ação fica sem botão que leve a ela", () => {
+  const fs = require("node:fs"), arqs = fs.readdirSync(__dirname + "/js").map(f => __dirname + "/js/" + f).concat(__dirname + "/index.html", __dirname + "/minha-academia.js"), js = arqs.map(f => fs.readFileSync(f, "utf8")).join("\n");
+  const so = JSON.parse(abrirApp().rodar("JSON.stringify(Object.keys(AC))")).filter(k => js.split(new RegExp(`\\b${k}\\b`)).length <= 2);
+  assert.deepEqual(so.sort(), ["qEditar", "semDisp"]);
+});
+test("Revisão · erro ao guardar ou apagar uma máquina não vira aviso de sucesso, e tocar duas vezes salva uma só", () => {
+  const m = require("node:fs").readFileSync(__dirname + "/minha-academia.js", "utf8"), ac = require("node:fs").readFileSync(__dirname + "/js/acoes.js", "utf8");
+  assert.match(m, /if \(A\.salvando\) return; A\.salvando = true;/);
+  assert.match(m, /if \(gravou !== false\) toast\(/);
+  assert.match(ac, /if \(ok !== false\) toast\("Equipamento excluído"\)/);
+});
+test("Revisão · escolher treino recomendado para um dia da semana conta como tela de dentro", () => {
+  const a = novo(`S.tela = "explorar"; S.expK = "academia"; S.expDe = "semana";`);
+  assert.equal(a.rodar("telaFunda()"), true);
+  assert.equal(a.rodar(`S.expDe = "treino"; telaFunda()`), false);
+});
+test("Revisão · tirar exercício do treino avulso pode ser desfeito", () => {
+  const a = novo(`S.tela = "avulso"; S.avK = "academia"; T.av = avNovo(); T.av.exs.push({ ...T.av.exs[0], r: "7" });`);
+  a.rodar(`avLer = () => {}; AC.avTira({ i: "1" })`); assert.equal(a.rodar("T.av.exs.length"), 1);
+  a.rodar("AC.desfazer()"); assert.equal(a.rodar("T.av.exs[1].r"), "7");
+});

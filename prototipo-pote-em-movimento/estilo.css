@@ -510,7 +510,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .avesc span{min-width:0;overflow-wrap:anywhere}
 .avesc svg{width:21px;height:21px;flex:none;color:var(--nomex)}
 .filtros{display:grid;margin-bottom:var(--e3);grid-template-columns:1fr 1fr;gap:var(--e2)}
-.filtros .campo{margin-top:0;min-width:0}
+.filtros .campo{margin-top:0;min-width:0}@media (max-width:374px){.filtros{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}.filtros .campo{padding:0 var(--e2)}}
 .grande .filtros{grid-template-columns:minmax(0,1fr)}
 .avn{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2)}.avn.a3{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}.avx .rot{margin-top:var(--e3)}
 select.campo{appearance:auto;font:inherit;color:var(--txt)}
@@ -874,7 +874,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .mop svg{width:24px;height:24px;flex:none}.tprim .mop button{background:var(--suave);border-color:transparent}dialog .mop{margin-top:var(--e4)}dialog .mop button{background:var(--fundo)}@media (max-width:340px){.tprim{padding:var(--e3)}.mop button{padding-inline:var(--e3)}}
 .mrow{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:64px;padding:var(--e3) var(--e4);border-radius:var(--r-medio);background:var(--sup);border:1px solid var(--borda);font-weight:var(--p-medio);text-align:left}
 .mrow span{flex:1;min-width:0}.mrow svg{width:28px;height:28px;flex:none}.mrow>svg:last-child{width:20px;height:20px;color:var(--txt2)}.tlinha p{margin:var(--e2) 0 0;text-wrap:balance}
-.acops{margin-top:var(--e4)}.acops .lk{margin-top:var(--e2)}
+.acops{margin-top:var(--e4)}.acops .btn{margin-top:var(--e2)}
 /* treino rápido: a pergunta com as respostas desenhadas, e o treino pronto */
 .rap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3);margin-top:var(--e4)}.rap.um,.grande .rap{grid-template-columns:minmax(0,1fr)}
 .rap button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:var(--e3);min-height:144px;padding:var(--e4);border-radius:var(--r-medio);background:var(--sup);font-weight:var(--p-medio);text-align:left}.rap.um button{flex-direction:row;align-items:center;justify-content:flex-start;min-height:89px}
@@ -1551,11 +1551,13 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .avperigo{display:flex;align-items:flex-start;gap:var(--e2);margin:var(--e2) 0;color:var(--erro);font-size:var(--t-s);text-align:left}
 .avperigo svg{flex:none;width:21px;height:21px}
 /* movimentos e variações: uma linha por movimento, com + ao lado */
-.vl{display:grid;grid-template-columns:minmax(0,1fr) 55px;align-items:center;width:100%;padding:0;text-align:left}
+.vl{display:grid;grid-template-columns:minmax(0,1fr) auto 55px;align-items:center;width:100%;padding:0;text-align:left}
 .vl .pk{border:0;min-height:55px}
-.vl .mais{display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border-radius:var(--r-pilula);color:var(--acao)}:root:not([data-tema=escuro]) .vl .mais{color:var(--foco)}
+.vl .como{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:var(--r-pilula);color:var(--txt2)}.vl .como svg{display:block;width:21px;height:21px}.vl .como[aria-expanded=true]{background:var(--fill);color:var(--txt)}
+.vcomo{padding:0 var(--e3) var(--e4)}.vcomo .pas{margin-top:0}
+.vl .mais{grid-column:3;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border-radius:var(--r-pilula);color:var(--acao)}:root:not([data-tema=escuro]) .vl .mais{color:var(--foco)}
 .vl .mais svg{display:block;width:21px;height:21px;margin:0}
-.vl .pk:active,.vl .mais:active,button.vl:active{background:var(--fill)}
+.vl .pk:active,.vl .mais:active,.vl .como:active,button.vl:active{background:var(--fill)}
 .vh{margin:var(--e4) 0 0;font-size:var(--t-s);font-weight:var(--p-medio)}.vh+.esc{margin-top:var(--e2)}.esc .perigo{margin-left:var(--e1)}
 .esc.rolo{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--e3)*-1);padding-inline:var(--e3)}.esc.rolo::-webkit-scrollbar{display:none}.esc.rolo button{flex:none}
 .vr{margin-top:var(--e4);padding:var(--e3);border-radius:var(--r-medio);background:var(--sup)}dialog .vr{background:var(--fill)}.vr b,.vr span{display:block}
@@ -1563,7 +1565,7 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .vtroca span{min-width:0;overflow-wrap:anywhere}.vtroca svg{flex:none;width:16px;height:16px}.vtroca:active{opacity:.7}
 .evo .esc.rolo{margin-bottom:var(--e3)}
 .rnm{flex:1;min-width:0}.vtab{display:block}
-.vrod{position:sticky;bottom:-21px;z-index:3;margin:var(--e3) 0 -21px;padding:var(--e2) 0 21px;background:var(--sup2)}.vrod .btn+.btn{margin-top:var(--e2)}
+.vrod{position:sticky;bottom:-21px;z-index:3;margin:var(--e3) 0 -21px;padding:var(--e2) 0 21px;background:var(--sup2)}.vrod .btn+.btn{margin-top:var(--e2)}.vr~.verexs [open]{scroll-margin-bottom:188px}
 
 /* ---------- aba Amigos: carrossel de disputas ---------- */
 .tm-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--e3)}

@@ -126,7 +126,7 @@ const GLOSSARIO = {
    na semana atual, segue o mesmo ritmo (6 por dia) nos dias antes de hoje, conforme o dia escolhido em ?hoje */
 const SEM_ATUAL = new Set(Array.from({ length: 7 }, (_, i) => `${dd(9 + i)}/11`));
 const FEITOS = (() => {
-  const A = [["gym", ["Corpo todo A", "Corpo todo B", "Pernas pesado"]], ["run", ["Corrida leve", "Longão de domingo"]], ["bike", ["Pedal contínuo"]],
+  const A = [["gym", ["Corpo todo A", "Corpo todo B", "Pernas pesado"]], ["run", ["Corrida leve", "Corrida longa"]], ["bike", ["Pedal contínuo"]],
     ["pilates", ["Pilates"]], ["natacao", ["Técnica de crawl"]], ["funcional", ["Funcional"]], ["danca", ["Aula de dança fitness"]]];
   /* cada atividade folga no mesmo dia em que o plano da semana dá folga (ver semPadrao) */
   const folga = j => [0, 2, 4, 1, 3, 5, 6][(j * 2 + 6) % 7];

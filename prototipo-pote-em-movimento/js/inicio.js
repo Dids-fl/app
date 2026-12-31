@@ -325,3 +325,5 @@ if (qs.has("lado") && self === top) {
     else if (["acad", "treino"].includes(S.tela)) desenhar();
   });
 }
+/* ao abrir "Como fazer", os passos entram na tela, e não atrás dos botões */
+document.addEventListener("toggle", e => { if (e.target.open && e.target.closest?.(".verexs")) e.target.scrollIntoView({ block: "nearest" }); }, true);
