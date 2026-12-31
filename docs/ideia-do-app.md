@@ -565,6 +565,10 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
   - **Segundo convite no Básico:** a pessoa escolhe entre trocar de turma e mudar de plano.
   - **Quem desce de plano com 2 turmas:** escolhe com qual fica.
   - **Falta:** o servidor de contas precisa conferir os mesmos limites ao aceitar um convite.
+- **30/12/2026 · Peso desejado em "Sobre você":** nascimento e altura ficam numa linha; peso atual e peso desejado (opcional), na de baixo. A tela inteira cabe sem rolar a partir de 320 x 568: a altura das roletas é a que sobra e, em telas baixas, o nome do campo vai para dentro dele. Só com letra grande a tela rola.
+  - **Sem meta:** a roleta do peso desejado começa no peso atual, escrito "Sem meta", e o acompanha até a pessoa escolher.
+  - **Para que serve:** se for menor que o atual, a meta de calorias é para perder peso; se for maior, para ganhar. Vale mais que o objetivo do cadastro. Dá para mudar depois na meta de calorias.
+  - **Limite:** não aceita peso desejado abaixo do saudável para a altura (IMC 18,5).
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
