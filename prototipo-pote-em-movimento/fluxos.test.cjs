@@ -1056,7 +1056,7 @@ test("Cadastro · ganhar massa e treinar para competição entram no objetivo, c
   assert.match(texto(a), /data-v="massa"[^]*Ganhar massa muscular/); assert.match(texto(a), /data-v="competir"[^]*Treinar para competição/);
   a.clicar("qOp", { v: "massa" }); igual(a, "S.q.obj + qTot(S.q)", "massa0");
   igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'massa').perfil.obj", "ganhar");
-  igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f' }, 'competir').perfil.obj", "manter");
+  igual(a, "calDoCorpo({ altura: 170, peso: 70, nasc: '1995-01-01', sexo: 'f', alvo: 70 }, 'competir').perfil.obj", "manter");
   assert.equal(a.rodar("new Set(['forca','gordura','saude','correr','massa','competir'].map(v => PORQ.pose(v))).size"), 6);
   assert.doesNotMatch(a.rodar("PORQ.pose('massa') + PORQ.pose('competir')"), /NaN|undefined/);
 });
@@ -1874,17 +1874,17 @@ test("Calorias · meta inclui metade do gasto do treino e vira denominador do an
   a.rodar("dlg.querySelector('#cpeso').value = '70,0'; dlg.querySelector('#calt').value = '170'; dlg.querySelector('#cidade').value = '15'");
   a.clicar("calMetaOk");
   assert.equal(a.rodar("dlg.querySelector('#calerr').textContent"), "Idade entre 18 e 100 anos.");
-  a.rodar("dlg.querySelector('#cidade').value = '30'; dlg.querySelector('input[name=\"csexo\"]:checked').value = 'm'");
+  a.rodar("dlg.querySelector('#cidade').value = '30'; dlg.querySelector('#calvo').value = '70'; dlg.querySelector('input[name=\"cobj\"]:checked').value = 'manter'; dlg.querySelector('input[name=\"csexo\"]:checked').value = 'm'");
   a.clicar("calMetaOk");
-  assert.equal(a.rodar("JSON.stringify(S.cal.perfil)"), JSON.stringify({ peso: 70, altura: 170, idade: 30, sexo: "m", obj: "manter" }));
+  assert.equal(a.rodar("JSON.stringify(S.cal.perfil)"), JSON.stringify({ peso: 70, altura: 170, idade: 30, sexo: "m", alvo: 70, obj: "manter" }));
   assert.match(texto(a), /Ajustar meta/);
   a.clicar("ir", { v: "calorias" });
   assert.equal(a.rodar("calMeta()"), 1940);   // (700 + 1062,5 - 150 + 5) × 1,2
   a.rodar("S.cal.perfil.obj = 'perder'");
   assert.equal(a.rodar("calMeta()"), 1540);
-  a.rodar("S.cal.perfil = { peso: 45, altura: 150, idade: 60, sexo: 'f', obj: 'perder' }");
+  a.rodar("S.cal.perfil = { peso: 45, altura: 150, idade: 60, sexo: 'f', alvo: 45, obj: 'perder' }");
   assert.equal(a.rodar("calMeta()"), 1200);   // piso
-  a.rodar("S.cal.perfil = { peso: 70, altura: 170, idade: 30, sexo: 'm', obj: 'manter' }");
+  a.rodar("S.cal.perfil = { peso: 70, altura: 170, idade: 30, sexo: 'm', alvo: 70, obj: 'manter' }");
   const antes = a.rodar("calTreino()");
   a.rodar("S.novos.push({ data: DATA_CENARIO.slice(0, 5), nome: 'Corrida', tipo: 'run', t: 1800 })");
   assert.equal(a.rodar("calTreino()") - antes, 140);   // 8 MET × 70 kg × 0,5 h, metade
@@ -1898,7 +1898,7 @@ test("Calorias · meta inclui metade do gasto do treino e vira denominador do an
   assert.doesNotMatch(vazio, /class="calarc"/);
   assert.match(a.rodar("calAnel(300, 0)"), /class="calr">kcal hoje/);
   assert.doesNotMatch(c, /calsub|comidas · meta/);
-  assert.match(c, /<b>12<\/b><small> \/ 104 g<\/small><\/span><span class="calmacro-nome">Proteínas[^]*<b>30<\/b><small> \/ 260 g<\/small><\/span><span class="calmacro-nome">Carboidratos[^]*<b>10<\/b><small> \/ 69 g<\/small><\/span><span class="calmacro-nome">Gorduras/);
+  assert.match(c, /<b>12<\/b><small> \/ 112 g<\/small><\/span><span class="calmacro-nome">Proteínas[^]*<b>30<\/b><small> \/ 252 g<\/small><\/span><span class="calmacro-nome">Carboidratos[^]*<b>10<\/b><small> \/ 69 g<\/small><\/span><span class="calmacro-nome">Gorduras/);
   assert.match(c, /class="calarc"[^>]*r="67"[^>]*stroke="var\(--ok\)"[^>]*stroke-dasharray=/);
   a.rodar(`S.cal.dias[diaLocal()][0].itens[0].kcal0 = ${meta + 50}; desenhar(true)`);
   c = texto(a);
@@ -1930,8 +1930,9 @@ test("Calorias · macros exibem registrado e meta ao lado e preservam voltas com
   a.rodar("calDados().dias[diaLocal()] = [{ ref:'almoco', itens:[{ nome:'Prato', c0:125, p0:50, gd0:0, por:2.5 }] }]; desenhar(true)");
   assert.match(texto(a), /<b>125<\/b><small> g[^]*<b>313<\/b><small> g/, "sem meta, só os gramas");
   assert.doesNotMatch(texto(a), /class="calmacro-volta"/);
+  a.rodar("S.cal.perfil = { peso: 70, altura: 170, idade: 30, sexo: 'm', alvo: 70, obj: 'manter' }");
   const c = a.rodar("calMacroCirculos(calRegs().flatMap(x => x.itens), 2000)");
-  assert.match(c, /<b>125<\/b><small> \/ 100 g[^]*<b>313<\/b><small> \/ 250 g/);
+  assert.match(c, /<b>125<\/b><small> \/ 112 g[^]*<b>313<\/b><small> \/ 238 g/);
   assert.match(c, /class="calmacro-volta"/);
 });
 test("Treino · um treino em destaque com o único Iniciar; os outros são linhas que abrem numa folha", () => {
@@ -1969,7 +1970,7 @@ test("Calorias · prato da versão anterior fica nos registros e vai na exporta�
   assert.match(texto(a), /Almoço<\/b><span class="p2">209 kcal<\/span>/);
   assert.equal(a.rodar("[7, 12, 16, 20].map(h => refAgora(h)).join()"), "cafe,almoco,lanche,jantar");
   assert.equal(a.rodar("JSON.stringify(dadosLegiveis().calorias.dias[diaLocal()])"), JSON.stringify([{ refeicao: "Almoço", alimentos: [{ nome: "arroz branco", gramas: 165, kcal: 209 }] }]));
-  assert.match(a.rodar("JSON.stringify(DOCS.priv)"), /data de nascimento[^]*altura, peso e sexo/);
+  assert.match(a.rodar("JSON.stringify(DOCS.priv)"), /data de nascimento[^]*altura, peso, peso desejado \(opcional\) e sexo/);
   a.rodar("S.pratoSemKcal = true; desenhar(true)");
   a.clicar("ir", { v: "calorias" });
   assert.doesNotMatch(texto(a), /kcal/);
@@ -3986,7 +3987,7 @@ test("Dados do celular · permissão negada, dado torto e página comum não que
   const b = novo("S.tela = 'perfil'; T.ps = null"); b.rodar("desenhar(true)"); assert.doesNotMatch(texto(b), /data-v="celular"/);
 });
 test("Dados do celular · usar o peso atualiza o cadastro e a meta de calorias", () => {
-  const a = comSaude("ios", "S.cel = true; S.corpo = { peso: 80, altura: 175, nasc: '1990-01-01', sexo: 'm' }; S.cal = { dias: {}, perfil: { peso: 80, altura: 175, idade: 36, sexo: 'm', obj: 'manter' } };");
+  const a = comSaude("ios", "S.cel = true; S.corpo = { peso: 80, altura: 175, nasc: '1990-01-01', sexo: 'm' }; S.cal = { dias: {}, perfil: { peso: 80, altura: 175, idade: 36, sexo: 'm', alvo: 72, obj: 'manter' } };");
   lidos(a, []); const m = a.rodar("calMeta()"); a.clicar("celPeso");
   assert.equal(a.rodar("[S.corpo.peso, S.cal.perfil.peso].join()"), "70.4,70.4"); assert.ok(a.rodar("calMeta()") < m); assert.doesNotMatch(texto(a), /data-a="celPeso"/);
 });

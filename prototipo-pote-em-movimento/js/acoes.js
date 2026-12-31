@@ -1557,7 +1557,7 @@ const AC = {
     if (l.vazio) return calMetaErro(dlg, ["cpeso", "Peso entre 30 e 300 kg."]);
     if (l.erro) return calMetaErro(dlg, l.erro);
     calDados().perfil = l.perfil;
-    fechaE(); desenhar(true); dizer(`Meta de ${fmtK(calMeta())} kcal por dia`);
+    fechaE(); desenhar(true); if (calMeta()) dizer(`Meta de ${fmtK(calMeta())} kcal por dia`); else toast("Sem peso desejado, não há meta");
   },
   pratoTira(d) { const P = T.prato; if (!P || !P.itens || !P.itens[+d.v]) return; const [x] = P.itens.splice(+d.v, 1); pratoGuardar(); desenhar(true); dizer(`${x.nome} saiu do prato`); },
   pratoKcal() { S.pratoSemKcal = !S.pratoSemKcal; desenhar(); },
@@ -1620,8 +1620,8 @@ const AC = {
   fimDepois() { S.notaApp = { em: DATA_TREINO_ISO }; AC.fimProx(); },
   cobOk(d) { S.cobVisto = d.v; desenhar(); },
   cobPlano() { AC.ir({ v: "perfil" }); AC.psAbre({ v: "plano" }); },
-  nomeAbre() { abrir("Seu nome", `<label class="rot mt" for="nomeT">Como podemos te chamar?</label><input id="nomeT" class="campo" maxlength="40" autocomplete="given-name" value="${esc(S.nome || "")}"><button class="btn" data-a="nomeOk">Salvar</button>${FECHAR}`); },
-  nomeOk() { S.nome = String(dlg.querySelector("#nomeT")?.value || "").trim().slice(0, 40); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
+  nomeAbre() { abrir("Seu nome", `<label class="rot mt" for="nomeT">Nome</label><input id="nomeT" class="campo" maxlength="40" autocomplete="given-name" autocapitalize="words" value="${esc(S.nome || "")}"><label class="rot" for="sobreT">Sobrenome</label><input id="sobreT" class="campo" maxlength="40" autocomplete="family-name" autocapitalize="words" value="${esc(S.sobrenome || "")}"><button class="btn" data-a="nomeOk">Salvar</button>${FECHAR}`); },
+  nomeOk() { const le = id => String(dlg.querySelector(id)?.value || "").trim().slice(0, 40); S.nome = le("#nomeT"); S.sobrenome = le("#sobreT"); fechaE(); desenhar(); toast(S.nome ? "Nome salvo" : "Nome apagado"); },
   /* questionário */
   abreOk() { S.q.abre = 0; desenhar(true); },
   qOp(d) { vibrar(12); T.qFalta = null; PORQ.toque(); const st = passos()[S.q.i]; S.q[st] = d.v; desenhar(); },
@@ -1633,7 +1633,8 @@ const AC = {
     /* no limite, o botão sai do foco: o foco passa para o botão do outro lado */
     const b = $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${d.v}"]`); if (b?.disabled) $(`[data-a="qMeta"][data-k="${d.k}"][data-v="${-d.v}"]`)?.focus(); },
   qSexo(d) { S.q.sexo = d.v; if (T.qFalta === "qsexo") T.qFalta = null; desenhar(); },
-  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); if (d.c === "peso") rolaAlvo(); rolaDia(); gravar(); },
+  rolaIr(d) { const el = $("#q" + d.c); if (!S.q || !ROLAS[d.c] || !el) return; rolaMarca(el, +d.i, d.c); rolaVai(el, +d.i); rolaImc(); rolaDia(); gravar(); },
+  alvoLimpa() { if (!S.q) return; S.q.alvo = ""; T.qErro = null; rolaAlvo(); rolaImc(); gravar(); $("#qalvo")?.focus?.({ preventScroll: true }); dizer("Sem peso desejado"); },
   qOng(d) { T.qFalta = null; S.q.ong = d.v; vibrar(12); PORQ.toque(); desenhar(); },
   qEditarOng() { AC.qEditar({ v: "time" }); },
   qEditar(d) {
@@ -1672,7 +1673,7 @@ const AC = {
       T.qFalta = menor ? null : qEmBranco(q) || null; T.qErro = T.qFalta ? null : d.erro || null;
       const vai = T.qFalta || T.qErro?.[0];
       if (vai) { desenhar(); const el = $("#" + vai), alvo = vai === "qsexo" ? $("#qsexo button") : el;
-        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); return; }
+        alvo?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "center" }); treme(el); if (T.qFalta) dizer(`Falta: ${Q_NOMES[vai]}`); else if (vai === "qalvo") dizer(imcTx(alvoFora(q))); return; }
       if (menor) { BLOQ = true; S.q = Object.assign(novoQ("ob"), { i: q.i, abre: 0, obj: q.obj }); S.contaIniciada = false; desenhar(true); try { localStorage.removeItem(KEY); } catch (e) {} return; }
       S.contaIniciada = true;   // daqui em diante o plano pode ser guardado
     }

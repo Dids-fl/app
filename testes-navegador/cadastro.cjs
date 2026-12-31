@@ -26,7 +26,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   const lado = async onde => assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollWidth - document.querySelector("#tela").clientWidth), 0, `${nome}: ${onde} rola para o lado`);
   // no app, a roleta é do celular: a página diz onde ela fica e o que mostra, e recebe a posição escolhida
   const roletaDoCelular = async (c, v) => {
-    await p.waitForFunction(c => { const r = window.roletas?.find(x => x.c === c), b = document.querySelector("#q" + c).getBoundingClientRect(); return r && ["x", "y"].every(k => Math.abs(r[k] - b[k]) < 1) && Math.abs(r.w - b.width) < 1 && r.h >= 72; }, c);
+    await p.waitForFunction(c => { const r = window.roletas?.find(x => x.c === c), b = document.querySelector("#q" + c).getBoundingClientRect(); return r && ["x", "y"].every(k => Math.abs(r[k] - b[k]) < 1) && Math.abs(r.w - b.width) < 1 && r.h >= 60; }, c);
     assert.equal(await p.evaluate(c => getComputedStyle(document.querySelector(`#q${c} .ri`)).visibility, c), "hidden", `${nome}: a roleta da página aparece junto com a do celular`);
     await p.evaluate(([c, v]) => window.poteRoleta(c, window.roletas.find(x => x.c === c).itens.indexOf(v)), [c, v]);
     if (v === "fev") assert.deepEqual(await p.evaluate(() => { const r = window.roletas.find(x => x.c === "d"); return [S.q.nasc.slice(0, 5), r.itens[r.i]]; }), ["28/02", "28"], `${nome}: o dia não voltou para 28`);
@@ -43,7 +43,7 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
       for (const tx of ["Perder gordura", "Ter mais disposição", "Correr melhor", "Ganhar massa muscular", "Treinar para competição", "Ficar mais forte"]) await mexe(tx, "ao ser escolhido");
       await mexe("Ficar mais forte", "no segundo toque"); await p.emulateMedia({ reducedMotion: "reduce" });
       await mexe("Correr melhor", "com reduzir movimento"); await mexe("Ficar mais forte", "com reduzir movimento"); await p.emulateMedia({ reducedMotion: null }); },
-    "Sobre você": async () => { await p.fill("#qnome", "Ana");
+    "Sobre você": async () => { await p.fill("#qnome", "Ana"); await p.fill("#qsobrenome", "Lima");
       // com o teclado aberto, o Continuar não sobe: nem quando ele cobre a página (iPhone), nem quando a página encolhe (Android)
       const fim = () => p.evaluate(() => Math.round(document.querySelector("#tela .qrod .btn").getBoundingClientRect().bottom)), antes = await fim(), tam = p.viewportSize();
       await p.evaluate(() => { document.documentElement.classList.add("teclado"); document.documentElement.style.setProperty("--teclado", "300px"); }); await p.waitForTimeout(250);
@@ -59,9 +59,14 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
         await p.waitForFunction(([id, v]) => document.querySelector(`#${id} [aria-selected=true]`)?.textContent === v, [id, v]); };
       for (const [id, v] of [["qd", "31"], ["qm", "fev"], ["qaltura", "168"]]) await vai(id, v);
       await p.waitForFunction(() => S.q.nasc === "28/02/1995");
-      // "Sem meta" acompanha o peso atual até a pessoa escolher o desejado, e nada rola
+      // nome e sobrenome têm a mesma largura, e as duas roletas de peso também. O desejado segue o atual até ser tocado; fora do saudável, o aviso aparece e nada rola
       const meta = () => p.evaluate(() => { const el = document.querySelector("#qalvo"); return el.children[+el.dataset.i].textContent; });
-      await vai("qpeso", "82"); await p.waitForFunction(() => { const el = document.querySelector("#qalvo"); return +el.dataset.i === 52; }); assert.equal(await meta(), "Sem meta", nome); await vai("qalvo", "76"); assert.equal(await meta(), "76", nome);
+      await vai("qpeso", "82"); await p.waitForFunction(() => { const el = document.querySelector("#qalvo"); return +el.dataset.i === 52; }); assert.equal(await meta(), "82", nome); assert.equal(await p.evaluate(() => S.q.alvo + document.querySelector("#qalvo").classList.contains("segue")), "true", nome);
+      const larg = await p.evaluate(() => [["#qnome", "#qsobrenome"], ["#qpeso", "#qalvo"]].map(l => { const [a, b] = l.map(x => document.querySelector(x).getBoundingClientRect()); return Math.abs(a.width - b.width) < 1 && Math.abs(a.top - b.top) < 1; })); assert.deepEqual(larg, [true, true], nome);
+      const rolagem = () => p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; });
+      await vai("qalvo", "45"); await p.waitForFunction(() => !document.querySelector("#qimc").hidden); assert.ok(await rolagem() <= 0, `${nome}: Sobre você rola com o aviso de peso`);
+      await p.locator("#tela .qrod .btn").click(); assert.equal(await p.evaluate(() => passos()[S.q.i]), "nome", `${nome}: seguiu com peso fora do saudável`); await p.waitForTimeout(500);
+      await vai("qalvo", "60"); await p.waitForFunction(() => document.querySelector("#qimc").hidden); await vai("qpeso", "80"); await p.waitForTimeout(200); assert.equal(await meta(), "60", `${nome}: o desejado mudou depois de escolhido`);
       assert.ok(await p.evaluate(() => { const t = document.querySelector("#tela"); return t.scrollHeight - t.clientHeight; }) <= 0, `${nome}: Sobre você rola`);
       // sem o sexo, Continuar chacoalha o campo em vermelho e não sai da tela
       await p.locator("#tela .qrod .btn").click();

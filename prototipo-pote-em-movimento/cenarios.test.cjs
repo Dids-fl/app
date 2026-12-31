@@ -778,7 +778,7 @@ test("P3-05 · a meta de calorias fica na aba Calorias, já com o objetivo da pe
   assert.deepEqual(r(a, "JSON.stringify(calMetaLer({ querySelector: s => ({ '#cpeso': { value: '' }, '#calt': { value: '' }, '#cidade': { value: '' } })[s] || null }))"), JSON.stringify({ vazio: true }));
   assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '20' }, '#calt': { value: '170' }, '#cidade': { value: '30' } })[s] || null }).erro[0]"), "cpeso");
   assert.equal(r(a, "calMetaLer({ querySelector: s => ({ '#cpeso': { value: '70,5' }, '#calt': { value: '170' }, '#cidade': { value: '30' }, 'input[name=\"csexo\"]:checked': { value: 'm' }, 'input[name=\"cobj\"]:checked': { value: 'manter' } })[s] || null }).perfil.peso"), 70.5);
-  r(a, "S.cal = { dias: {}, perfil: { peso: 70, altura: 175, idade: 30, sexo: 'm', obj: 'manter' } }");
+  r(a, "S.cal = { dias: {}, perfil: { peso: 70, altura: 175, idade: 30, sexo: 'm', obj: 'manter', alvo: 70 } }");
   assert.ok(r(a, "calMeta()") > 1500);
 });
 test("P3-06 · a cena mostra o objeto das atividades da pessoa", () => {
@@ -1723,43 +1723,61 @@ test("Plano · quem parou em O que treinar ou Vezes por semana volta na lista de
   }
 });
 /* preenche "Sobre você" de uma vez, como quem rolou todas as roletas */
-const sobreVoce = (a, extra = {}) => r(a, `Object.assign(S.q, ${JSON.stringify({ nome: "Ana", nasc: "25/03/1995", altura: "175", peso: "72", sexo: "f", ...extra })})`);
+const sobreVoce = (a, extra = {}) => r(a, `Object.assign(S.q, ${JSON.stringify({ nome: "Ana", sobrenome: "Lima", nasc: "25/03/1995", altura: "175", peso: "72", sexo: "f", ...extra })})`);
 test("Sobre você · Continuar para no nome e no sexo em branco, e as roletas valem como estão", () => {
   const a = abrirApp(), passoAtual = () => r(a, "passos()[S.q.i]"), falta = () => r(a, "T.qFalta");
   a.clicar("qOp", { v: "saude" }); a.clicar("qNext"); assert.equal(passoAtual(), "nome");
-  for (const c of ["nome", "d", "m", "a", "altura", "peso", "sexo"]) assert.match(tela(a), new RegExp(`id="q${c}"`));
+  for (const c of ["nome", "sobrenome", "d", "m", "a", "altura", "peso", "sexo"]) assert.match(tela(a), new RegExp(`id="q${c}"`));
   assert.match(tela(a), /Feminino[^]*Masculino[^]*Não dizer/); assert.doesNotMatch(tela(a), /opcionais|undefined|NaN/);
   const passo = (campo, responde) => { a.clicar("qNext"); assert.equal(passoAtual(), "nome"); assert.equal(falta(), campo); assert.match(tela(a), new RegExp(`falta" id="${campo}"|id="${campo}" class="campo falta"`)); responde(); };
   passo("qnome", () => a.preencher({ f: "qDado", c: "nome" }, "Ana"));
+  passo("qsobrenome", () => a.preencher({ f: "qDado", c: "sobrenome" }, "Lima"));
   passo("qsexo", () => a.clicar("qSexo", { v: "f" }));
   assert.equal(falta(), null); 
   assert.equal(r(a, "localStorage.getItem(KEY)"), null, "nada fica guardado antes de confirmar os 18 anos");
   a.clicar("qNext"); assert.equal(passoAtual(), "exp");
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), { nasc: "1995-01-01", altura: 170, peso: 70, sexo: "f" }, "o valor inicial vale sem mexer");
   const b = abrirApp(); b.clicar("qOp", { v: "saude" }); b.clicar("qNext"); r(b, "rolaGuarda(S.q, 'd', 31); rolaGuarda(S.q, 'm', 2)"); assert.equal(r(b, "S.q.nasc + '|' + diaQueCabe(S.q)"), "31/02/1995|28");
-  r(b, "rolaGuarda(S.q, 'd', 28); S.q.nome = 'Ana'; S.q.sexo = 'm'; S.q.peso = '72,5'"); b.clicar("qNext"); assert.equal(r(b, "S.q.nasc + '|' + S.q.altura + '|' + S.q.peso"), "28/02/1995|170|72,5");
+  r(b, "rolaGuarda(S.q, 'd', 28); S.q.nome = 'Ana'; S.q.sobrenome = 'Lima'; S.q.sexo = 'm'; S.q.peso = '72,5'"); b.clicar("qNext"); assert.equal(r(b, "S.q.nasc + '|' + S.q.altura + '|' + S.q.peso"), "28/02/1995|170|72,5");
 });
 test("Sobre você · as roletas só têm valores, começam num valor que já vale, e data que não existe pede correção", () => {
   const a = abrirApp(); a.clicar("qOp", { v: "saude" }); a.clicar("qNext");
   for (const v of ["Dia", "Mês", "Ano", "cm", "kg"]) assert.doesNotMatch(tela(a), new RegExp(`role="option"[^>]*>${v}<`));
-  assert.match(tela(a), /Nascimento <span>\(dia\/mês\/ano\)<[^]*Altura <span>\(cm\)<[^]*Peso atual <span>\(kg\)<[^]*Peso desejado <span>\(opcional\)</);
+  assert.match(tela(a), /Nascimento <span>\(dia\/mês\/ano\)<[^]*Altura <span>\(cm\)<[^]*Peso atual <span>\(kg\)<[^]*<b class="pp">Peso <\/b><b class="dd">desejado<\/b> <span>\(opcional\)</);
   assert.equal(tela(a).match(/role="option"[^>]*aria-selected="true"/g).length, 6);
   assert.deepEqual(JSON.parse(r(a, "JSON.stringify(Object.keys(ROLAS).map(c => rolaItens(c)[rolaOnde(c)]))")), [1, 1, 1995, 170, 70, 70]);
   sobreVoce(a, { nasc: r(a, "dataBr(isoMais(DATA_TREINO_ISO, 1))") }); a.clicar("qNext");
   assert.equal(r(a, "passos()[S.q.i]"), "nome"); assert.match(tela(a), /Confira a data de nascimento/);
 });
-test("Sobre você · peso desejado é opcional, acompanha o peso atual e decide a meta de calorias", () => {
-  const a = abrirApp(); a.clicar("qOp", { v: "forca" }); a.clicar("qNext"); sobreVoce(a, { peso: "82", altura: "170" });
-  const alvo = () => r(a, "ROLAS.alvo.tx(rolaValor(S.q, 'alvo'))"), corpo = () => JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))"));
-  assert.equal(alvo(), "Sem meta"); assert.equal(corpo().alvo, undefined); assert.equal(r(a, "calDoCorpo(corpoDoQ(S.q), 'forca').perfil.obj"), "ganhar");
-  r(a, "rolaGuarda(S.q, 'peso', 90)"); assert.equal(r(a, "rolaValor(S.q, 'alvo')"), 90, "sem escolha, segue o peso atual");
-  r(a, "rolaGuarda(S.q, 'alvo', 76)"); assert.equal(alvo(), 76); assert.equal(corpo().alvo, 76);
-  assert.equal(r(a, "JSON.stringify([calDoCorpo(corpoDoQ(S.q), 'forca').perfil.obj, calDoCorpo(corpoDoQ(S.q), 'forca').perfil.alvo])"), '["perder",76]');
-  r(a, "rolaGuarda(S.q, 'alvo', 95)"); assert.equal(r(a, "calDoCorpo(corpoDoQ(S.q), 'gordura').perfil.obj"), "ganhar");
-  r(a, "rolaGuarda(S.q, 'alvo', 45)"); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "nome"); assert.match(tela(a), /O mínimo para a sua altura é 54 kg/);
-  r(a, "rolaGuarda(S.q, 'alvo', 76); rolaGuarda(S.q, 'peso', 76)"); assert.equal(alvo(), "Sem meta"); assert.equal(corpo().alvo, undefined); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "exp");
+test("Sobre você · peso desejado é opcional, segue o atual até ser tocado e só vale dentro do saudável", () => {
+  const a = abrirApp(); a.clicar("qOp", { v: "saude" }); a.clicar("qNext"); sobreVoce(a, { peso: "82", altura: "170" }); r(a, "desenhar(true)");
+  const alvo = () => r(a, "rolaValor(S.q, 'alvo')"), corpo = () => JSON.parse(r(a, "JSON.stringify(corpoDoQ(S.q))")), poe = v => r(a, `rolaGuarda(S.q, 'alvo', ${v}); desenhar(true)`);
+  assert.equal(alvo(), 82); assert.match(tela(a), /class="rola segue" id="qalvo"/); assert.equal(corpo().alvo, undefined, "sem tocar, não há peso desejado");
+  r(a, "rolaGuarda(S.q, 'peso', 90)"); assert.equal(alvo(), 90, "segue o peso atual"); assert.equal(r(a, "S.q.alvo"), "");
+  r(a, "rolaGuarda(S.q, 'peso', 82)"); poe(70); assert.equal(alvo(), 70); assert.equal(corpo().alvo, 70, "aceita menor que o atual"); assert.doesNotMatch(tela(a), /segue|Peso fora/);
+  r(a, "rolaGuarda(S.q, 'peso', 95)"); assert.equal(alvo(), 70, "depois de tocar, não segue mais"); r(a, "rolaGuarda(S.q, 'peso', 82)");
+  for (const v of [45, 53, 73, 120]) { poe(v); assert.match(tela(a), /class="rola falta" id="qalvo"/); assert.match(tela(a), /id="qimc" class="qimc"><svg[^]*Peso fora do saudável\. Escolha de 54 a 72 kg\./); a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "nome", `${v} kg não segue`); }
+  a.clicar("alvoLimpa"); assert.equal(r(a, "S.q.alvo"), ""); assert.equal(corpo().alvo, undefined);
+  for (const v of [54, 72]) { poe(v); assert.match(tela(a), /id="qimc" class="qimc" hidden/); }
+  a.clicar("qNext"); assert.equal(r(a, "passos()[S.q.i]"), "exp");
   const le = v => JSON.parse(r(a, `JSON.stringify(calMetaLer({ querySelector: s => ({ '#cpeso': { value: '82' }, '#calt': { value: '170' }, '#cidade': { value: '30' }, '#calvo': { value: '${v}' } })[s] || null }))`));
-  assert.equal(le("76,5").perfil.alvo, 76.5); assert.equal(le("").perfil.alvo, undefined); assert.equal(le("40").erro[0], "calvo"); assert.equal(le("900").erro[0], "calvo");
+  assert.equal(le("70,5").perfil.alvo, 70.5); assert.equal(le("70,5").perfil.obj, "perder"); assert.equal(le("").perfil.alvo, undefined); for (const v of ["40", "100", "900"]) assert.equal(le(v).erro[0], "calvo");
+});
+test("Calorias · só há meta de calorias e de macros com peso desejado, e o objetivo do cadastro vale mais que ele", () => {
+  const a = novo(), obj = (o, peso, alvo) => r(a, `calDoCorpo({ altura: 170, peso: ${peso}, nasc: '1995-01-01', sexo: 'f'${alvo ? `, alvo: ${alvo}` : ""} }, '${o}').perfil.obj`);
+  assert.equal(obj("massa", 80, 65), "ganhar"); assert.equal(obj("forca", 80, 65), "ganhar"); assert.equal(obj("gordura", 60, 65), "perder");
+  assert.equal(obj("saude", 80, 65), "perder"); assert.equal(obj("correr", 60, 65), "ganhar"); assert.equal(obj("competir", 65, 65), "manter");
+  const p = "peso: 82, altura: 170, idade: 30, sexo: 'm', obj: 'perder'", ve = x => r(a, `S.cal = { dias: {}, perfil: { ${p}${x} } }; S.novos = []; S.tela = 'calorias'; desenhar(true)`);
+  ve(""); assert.equal(r(a, "calMeta()"), 0); assert.match(tela(a), /Definir meta/); assert.doesNotMatch(tela(a), /<small> \/ \d|calfracao-meta/);
+  ve(", alvo: 70"); assert.ok(r(a, "calMeta()") > 1500); assert.match(tela(a), /<small> \/ 140 g<\/small><\/span><span class="calmacro-nome">Proteínas/);
+  const [pr, ch, g] = JSON.parse(r(a, "JSON.stringify(calMetaMacros(calMeta()))")); assert.ok(Math.abs(pr * 4 + ch * 4 + g * 9 - r(a, "calMeta()")) < 12, "os macros somam a meta");
+  assert.equal(r(a, "S.cal.perfil = { peso: 50, altura: 170, idade: 30, sexo: 'f', alvo: 55, obj: 'perder' }; const m1 = calMeta(); S.cal.perfil.obj = 'manter'; m1 === calMeta()"), true, "abaixo do saudável, não há conta para emagrecer");
+});
+test("Amigos · as bolinhas mostram as iniciais do nome e do sobrenome, com ponto", () => {
+  const a = novo("S.nome = 'Diego'; S.sobrenome = 'Freire'; S.contaExemplo = true; S.tela = 'amigos'");
+  assert.equal(r(a, "turmaPessoas(false).map(p => p.letra).join(' ')"), "D.F. P.L. J.S. R.C.");
+  assert.equal(r(a, "[iniciais('Ana Paula', ''), iniciais('ana', ''), iniciais('<b>', '&x'), iniciais('', ''), iniciais('Érica', 'de Souza')].join('|')"), "A.P.|A.|B.X.||É.D.");
+  assert.match(tela(a), />D\.F\.<\/text>/);
 });
 test("Sobre você · menor de 18 é barrado sem guardar nada e pode corrigir a data", () => {
   const a = abrirApp(); a.clicar("qOp", { v: "correr" }); a.clicar("qNext"); const fez18 = r(a, "dataBr((+DATA_TREINO_ISO.slice(0, 4) - 18) + DATA_TREINO_ISO.slice(4))"), amanha = r(a, "dataBr((+DATA_TREINO_ISO.slice(0, 4) - 18) + isoMais(DATA_TREINO_ISO, 1).slice(4))");
@@ -1769,7 +1787,7 @@ test("Sobre você · menor de 18 é barrado sem guardar nada e pode corrigir a d
 });
 test("Sobre você · a meta de calorias nasce pronta, e sem altura ou peso fica para depois", () => {
   const fim = extra => { const a = abrirApp(); noPasso(a, "planos", `{ obj: "gordura", ${extra} disp: [0, 2, 4] }`); r(a, "S.q.semana = semSugere(S.q, S.q.disp); concluirQ(); desenhar(true); salvar()"); return a.recarregar(); };
-  const a = fim('nasc: "25/03/1995", altura: "175", peso: "72,5", sexo: "f",');
+  const a = fim('nasc: "25/03/1995", altura: "175", peso: "72,5", alvo: "65", sexo: "f",');
   const p = JSON.parse(r(a, "JSON.stringify(S.cal.perfil)")); assert.equal(p.obj, "perder"); assert.equal(p.altura, 175); assert.equal(p.nasc, "1995-03-25"); assert.ok(r(a, "calMeta()") >= 1200);
   assert.match(r(a, "calMetaForm()"), /id="cpeso"[^>]*value="72,5"/); assert.match(r(a, "JSON.stringify(dadosLegiveis().conta)"), /1995-03-25[^]*Feminino/);
   const b = fim('nasc: "25/03/1995", altura: "175",'); assert.equal(r(b, "calMeta()"), 0); assert.match(r(b, "calMetaForm()"), /id="calt"[^>]*value="175"/);
@@ -1791,7 +1809,7 @@ test("Plano · do começo ao fim com uma escolha em cada pergunta, com texto lim
     a.clicar("qNext");
   }
   assert.equal(vistos.join(), "obj,nome,exp,personal,metas,time,lemb,planos");
-  assert.equal(r(a, "S.nome"), "Ana"); assert.equal(r(a, "metaSem()"), 3); regras(a);
+  assert.equal(r(a, "S.nome + S.sobrenome"), "AnaLima"); assert.equal(r(a, "metaSem()"), 3); regras(a);
 });
 test("Cadastro novo · o nome não vira código na tela", () => {
   const a = abrirApp();

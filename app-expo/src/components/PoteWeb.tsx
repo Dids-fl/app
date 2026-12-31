@@ -308,7 +308,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
         <View style={[st.roletas, corte > 0 && { bottom: undefined, height: corte }]} pointerEvents="box-none">
           {roletas.map(r => (
             // tocar na roleta guarda o teclado, como em qualquer tela do celular
-            <View key={r.c} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h }} 
+            <View key={r.c} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, opacity: r.fraco ? 0.6 : 1 }} 
               onTouchStart={() => injeta("document.activeElement && document.activeElement.blur();")}>
               <Tremor vez={tremor.c === r.c ? tremor.vez : 0}><RoletaDoCelular r={r} escuro={escuro} aoEscolher={i => {
                 setRoletas(l => l.map(o => (o.c === r.c ? { ...o, i } : o)));
