@@ -683,18 +683,30 @@ const AC = {
   tmPasso(d) { const c = $("#tela .tm-car"); if (c) tmVai(c, Math.max(0, Math.min(DISPUTAS.length - 1, (T.tmI || 0) + +d.v)), true); },
   tmSemana() { T.tmAnt = !T.tmAnt; desenhar(true); },
   tmTurma() { T.tmTela = "turma"; desenhar(true); },
-  tmCodigo() { T.tmTela = "codigo"; desenhar(true); },
+  tmNova() { if (turmasCheias()) return avisoTurmas(); T.tmTela = "nova"; desenhar(true); },
+  tmMuda() { const t = turma2(); if (!t) return; S.turma2 = turma(); S.turma = t; T.tmTela = null; T.tmI = 0; T.tmAnt = false; desenhar(true); dizer(`${t.nome} aberta`); },
+  tmFica(d) { const t = d.v === "2" ? turma2() : turma(), sai = d.v === "2" ? turma() : turma2(); if (!t || !sai) return;
+    confirmar(`Ficar na ${esc(t.nome)}?`, `Você sai da ${esc(sai.nome)}. Seus treinos continuam guardados.`, d.v === "2" ? "tmFica2" : "tmFica1", "Ficar nesta turma"); },
+  tmFica1() { fechaE(); S.turma2 = null; T.tmTela = null; desenhar(true); },
+  tmFica2() { fechaE(); const t = turma2(); if (t) S.turma = t; S.turma2 = null; T.tmTela = null; T.tmI = 0; desenhar(true); },
+  tmCodigo() { if (dlg.open) fechaE(); T.tmTela = "codigo"; desenhar(true); },
   tmVolta() { T.tmTela = null; desenhar(true); },
   tmCodOk() {
     if (!String($("#tmCod")?.value || "").trim()) return dizer("Digite o código do convite");
     if (turmaDemo()) { T.tmTela = "convite"; return desenhar(true); }
     abrir("Ainda não dá para entrar", `<p class="mt">${TM_SO_VOCE.split(". ")[0]}.</p>${FECHAR}`);
   },
-  tmEntra() { S.turma = { ...TURMA_EXEMPLO }; T.tmTela = null; desenhar(true); dizer(`Você entrou na ${S.turma.nome}`); },
-  tmCria() { S.turma = { nome: textoCurto($("#tmNome")?.value || "", 24) || "Minha turma" }; T.tmTela = "turma"; T.tmI = 0; desenhar(true); return AC.tmConvida(); },
-  tmConvida() { return enviaTexto("Convidar amigos", "Estou treinando com o Pote. Treina comigo?", POTE_SITE, "Convite copiado"); },
+  tmEntra(d) {
+    if (dlg.open) fechaE();
+    if (turma()?.ex) { T.tmTela = null; desenhar(true); return dizer("Você já está nesta turma"); }
+    if (turma2()?.ex) return AC.tmMuda();
+    const troca = d?.v === "troca";
+    if (turmasCheias() && !troca) return abrir(`Trocar de turma?`, `<p class="mt">${temPro() ? "Você já está em 2 turmas" : semAcesso() ? "Sem plano, é 1 turma por pessoa" : "O Básico tem 1 turma"}. Para entrar, saia da ${esc(turma().nome)}${temPro() ? "" : semAcesso() ? " ou reative o plano" : " ou mude de plano"}.</p><button class="btn" data-a="tmEntra" data-v="troca">Sair da ${esc(turma().nome)} e entrar</button>${temPro() ? "" : semAcesso() ? '<button class="btn b2" data-a="reativar">Reativar o plano</button>' : '<button class="btn b2" data-a="limPlanos">Ver planos</button>'}${FECHAR}`);
+    turmaPoe({ ...TURMA_EXEMPLO }, troca); T.tmTela = null; desenhar(true); dizer(`Você entrou na ${S.turma.nome}`); },
+  tmCria() { if (turmasCheias()) return avisoTurmas(); turmaPoe({ nome: textoCurto($("#tmNome")?.value || "", 24) || "Minha turma" }); T.tmTela = "turma"; desenhar(true); return AC.tmConvida(); },
+  tmConvida() { if (turmaCheia()) return dizer(`A turma está completa: ${TURMA_MAX} pessoas`); return enviaTexto("Convidar amigos", "Estou treinando com o Pote. Treina comigo?", POTE_SITE, "Convite copiado"); },
   tmSai() { confirmar("Sair da turma?", "Você deixa de ver as disputas e os treinos dos amigos. Seus treinos continuam guardados.", "tmSaiOk", "Sair da turma", true); },
-  tmSaiOk() { fechaE(); S.turma = null; T.tmTela = null; T.tmI = 0; desenhar(true); dizer("Você saiu da turma"); },
+  tmSaiOk() { fechaE(); S.turma = turma2(); S.turma2 = null; T.tmTela = null; T.tmI = 0; desenhar(true); dizer("Você saiu da turma"); },
   palma(d) { const p = { ...S.palmas }; if (p[d.v]) delete p[d.v]; else { p[d.v] = true; vibrar(12); } S.palmas = p; desenhar(); },
   /* perfil */
   limPlanos() { fechaE(); AC.planos(); },

@@ -1807,8 +1807,8 @@ test("Planos · três nomes lado a lado, Pro já escolhido, e os benefícios seg
   assert.deepEqual(nomes, [["Básico", "false"], ["Pro", "true"], ["Solidário", "false"]]);
   const lista = () => tela(a).split('<ul class="plt">')[1].split("</ul>")[0];
   const linhas = () => [...lista().matchAll(/<li(?: class="(\w+)")?>[^]*?<\/svg><span>([^]*?)<\/span><\/li>/g)].map(([, c, tx]) => `${c === "nao" ? "✕" : "✓"} ${tx.replace(/<span class="sr">Não inclui: <\/span>|<\/?span(?: class="inteiro")?>/g, "")}`);
-  const recursos = ["As 9 atividades", "Certificado da doação", "Todos os treinos prontos", "Treinos seus sem limite", "Progressão de carga", "3 fotos ou rótulos por dia", "Proteção de sequência", "Proteção extra todo mês", "Selo Solidário"];
-  for (const [plano, pote, tem] of [["pro", 10, 7], ["solidario", 20, 9], ["basico", 5, 2]]) {
+  const recursos = ["As 9 atividades", "Certificado da doação", "Todos os treinos prontos", "Treinos seus sem limite", "Progressão de carga", "3 fotos ou rótulos por dia", "2 turmas de amigos", "Proteção de sequência", "Proteção extra todo mês", "Selo Solidário"];
+  for (const [plano, pote, tem] of [["pro", 10, 8], ["solidario", 20, 10], ["basico", 5, 2]]) {
     if (plano !== "pro") a.clicar("plSel", { v: plano });
     assert.deepEqual(linhas(), [`✓ A Pote doa até R$ ${pote}/mês`, ...recursos.map((x, i) => `${i < tem ? "✓" : "✕"} ${x}`)], plano);
     assert.doesNotMatch(lista(), /<em|ganha|perde/); assert.doesNotMatch(tela(a), /Comparado ao/);

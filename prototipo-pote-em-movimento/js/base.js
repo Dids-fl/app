@@ -99,6 +99,7 @@ const BENEF = [
   ["Treinos seus sem limite", 2],
   ["Progressão de carga", 2],
   ["3 fotos ou rótulos por dia", 2],
+  ["2 turmas de amigos", 2],
   ["Proteção de sequência", 2],
   ["Proteção extra todo mês", 3],
   ["Selo Solidário", 3]
@@ -111,6 +112,7 @@ const GLOSSARIO = {
   "Montar o meu": "Criar os seus próprios treinos, escolhendo exercícios ou etapas. Até 3 no Básico, sem limite no Pro e no Solidário.",
   "Progressão de carga": "Quando você bate a meta de repetições, o app sugere a próxima carga. Mostra também o gráfico de cada exercício e a estimativa do máximo para 1 repetição.",
   "Foto do prato": "Fotografe o prato inteiro: uma IA lista os alimentos, as porções e estima as calorias. É uma estimativa e pode errar. Fotografar um rótulo gasta o mesmo limite: 1 por dia no Básico e 3 no Pro e no Solidário.",
+  "Turmas de amigos": "Grupos de até 4 pessoas que disputam a semana na aba Amigos. Você participa de 1 no Básico e de 2 no Pro e no Solidário.",
   "Proteção de sequência": "Se uma semana não fechar a meta, a proteção cobre essa semana e a sequência não zera. É 1 por mês no Pro e 2 no Solidário; o Básico não tem.",
   "Certificado": "Um comprovante mensal do valor que os seus treinos somaram na doação da Pote. Traz o valor e a ONG.",
   "Selo Solidário": "Uma marca extra no certificado de quem assina o Solidário.",

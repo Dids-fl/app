@@ -21,6 +21,18 @@ const EU_EXEMPLO = { base: 11700,
 const turmaDemo = () => !!S.contaExemplo || simAnos;
 /* turma guardada: { nome, ex } (ex = com as pessoas de exemplo). null = saiu; sem nada = nunca mexeu */
 const turma = () => { const t = S.turma === undefined ? turmaDemo() ? TURMA_EXEMPLO : null : S.turma; return t && t.ex && !turmaDemo() ? null : t; };
+/* até 4 pessoas por turma: é quanto cabe na cena. O servidor de contas terá de conferir o mesmo limite ao aceitar um convite.
+   S.turma é a aberta e S.turma2 a outra: 1 no Básico e sem plano, 2 no Pro e no Solidário */
+const TURMA_MAX = 4;
+const turma2 = () => { const t = S.turma2; return turma() && t && !(t.ex && !turmaDemo()) ? t : null; };
+const turmasMax = () => temPro() ? 2 : 1;
+const turmasCheias = () => !!turma() && (turma2() ? 2 : 1) >= turmasMax();
+const turmaCheia = () => turmaPessoas(false).length >= TURMA_MAX;
+/* a turma nova fica aberta e a de antes vira a outra. troca: sai da que está aberta */
+function turmaPoe(t, troca) { const de = turma(); S.turma2 = troca || !de ? turma2() : de; S.turma = t; T.tmI = 0; T.tmAnt = false; }
+const TM_CONVITE = '<button class="btn b2" data-a="tmCodigo">Tenho um convite</button>';
+const avisoTurmas = () => abrir(temPro() ? "Você já está em 2 turmas" : semAcesso() ? "Sem plano, é 1 turma" : "O Básico tem 1 turma",
+  `<p class="mt">${temPro() ? "Para participar de outra, saia de uma delas." : `Você está na ${esc(turma().nome)}. Com o Pro ou o Solidário, dá para participar de 2.`}</p>${temPro() ? "" : semAcesso() ? '<button class="btn" data-a="reativar">Reativar o plano</button>' : '<button class="btn" data-a="limPlanos">Ver planos</button>'}${TM_CONVITE}${FECHAR}`);
 /* os seus treinos, do mais antigo ao mais novo, com as medidas que valem nas disputas */
 function turmaMeus() {
   const maior = {}, vols = [];
@@ -100,16 +112,21 @@ function turmaSemana(ant) {
 const ICM = ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>');
 const tmBola = p => `<span class="tm-in${p.cor ? " c" : ""}"${p.cor ? ` style="background:${p.cor}"` : ""} aria-hidden="true">${esc(p.letra)}</span>`;
 const tmPessoas = n => plural(n, "pessoa", "pessoas");
-const tmTopo = subt => `<div class="tm-cab"><h1 tabindex="-1"><button data-a="tmTurma"><b>${esc(turma().nome)}${I.seta}</b><span class="p2">${subt}</span></button></h1><button class="lk" data-a="tmConvida" aria-label="Convidar amigos">${I.mais}<span>Convidar</span></button></div>
+const tmTopo = subt => `<div class="tm-cab"><h1 tabindex="-1"><button data-a="tmTurma"><b>${esc(turma().nome)}${I.seta}</b><span class="p2">${subt}</span></button></h1>${turmaCheia() ? "" : `<button class="lk" data-a="tmConvida" aria-label="Convidar amigos">${I.mais}<span>Convidar</span></button>`}</div>
   <div class="abas" role="group" aria-label="Mostrar">${[["disputas", "Disputas"], ["treinos", "Treinos"]].map(([v, l]) => `<button data-a="tmAba" data-v="${v}" aria-pressed="${(T.tmAba || "disputas") === v}">${l}</button>`).join("")}</div>`;
 function amigosTela() {
   if (T.tmTela === "codigo") return tmCodigo();
   if (T.tmTela === "convite" && turmaDemo()) return tmConvite();
-  if (!turma()) return tmCriar();
+  if (!turma() || T.tmTela === "nova" && !turmasCheias()) return tmCriar();
+  if (turma2() && turmasMax() < 2) return tmEscolhe();
   return T.tmTela === "turma" ? tmQuem() : T.tmAba === "treinos" ? tmTreinos() : tmDisputas();
 }
 const tmLetras = () => CENAS.abertura(["J", "R", "P", "V"]);
-const tmCriar = () => `<h1 tabindex="-1">Amigos</h1>${tmLetras()}<h2>Treine com a sua turma</h2><p class="p2">Todo mundo entra nas 10 disputas da semana.</p>
+/* o plano mudou e sobrou uma turma: a pessoa escolhe com qual fica */
+const tmEscolhe = () => `<h1 tabindex="-1">Com qual turma você fica?</h1><p class="p2">${semAcesso() ? "Sem plano, você participa" : "No Básico, você participa"} de 1 turma.</p>
+  <div class="lis mt2">${linha("tmFica", "1", I.pessoas, esc(turma().nome))}${linha("tmFica", "2", I.pessoas, esc(turma2().nome))}</div>
+  <button class="btn b2 mt2" data-a="${semAcesso() ? "reativar" : "planos"}">${semAcesso() ? "Reativar o plano" : "Ver planos"}</button>`;
+const tmCriar = () => `${turma() ? tmVolta : ""}<h1 tabindex="-1">${turma() ? "Outra turma" : "Amigos"}</h1>${tmLetras()}<h2>Treine com a sua turma</h2><p class="p2">Até ${TURMA_MAX} pessoas, em 10 disputas por semana.</p>
   <label class="rot" for="tmNome">Nome da turma</label><input id="tmNome" class="campo" maxlength="24" autocomplete="off" placeholder="Turma da manhã">
   <button class="btn mt2" data-a="tmCria">${I.mais}Convidar amigos</button><button class="btn b2 mt" data-a="tmCodigo">Tenho um convite</button>`;
 const tmVolta = `<div class="qtopo"><button data-a="tmVolta" aria-label="Voltar aos Amigos">${I.voltar}</button></div>`;
@@ -120,9 +137,10 @@ const tmConvite = () => `${tmVolta}${tmLetras()}<p class="p2">Júlia chamou voc�
 const TM_SO_VOCE = "Os amigos entram quando as contas do Pote forem ligadas. Por enquanto, a turma fica só neste celular.";
 function tmQuem() {
   const l = turmaPessoas(false);
-  return `${tmVolta}<h1 tabindex="-1">${esc(turma().nome)}</h1><p class="p2">${tmPessoas(l.length)}</p>
+  return `${tmVolta}<h1 tabindex="-1">${esc(turma().nome)}</h1><p class="p2">${l.length} de ${TURMA_MAX} pessoas</p>
   <ul class="card tm-lista">${l.map(p => `<li class="tm-l f${p.eu ? " eu" : ""}">${tmBola(p)}<b>${esc(p.nome)}</b><span class="p2">${p.criou ? "Criou a turma" : ""}</span></li>`).join("")}</ul>
-  ${l.length < 2 ? `<p class="p2 mt2">${TM_SO_VOCE}</p>` : ""}<button class="btn mt2" data-a="tmConvida">${I.mais}Convidar amigos</button><button class="btn b2 mt" data-a="tmSai">Sair da turma</button>`;
+  ${l.length < 2 ? `<p class="p2 mt2">${TM_SO_VOCE}</p>` : ""}${l.length < TURMA_MAX ? `<button class="btn mt2" data-a="tmConvida">${I.mais}Convidar amigos</button>` : ""}
+  <div class="lis mt2">${turma2() ? linha("tmMuda", "", I.pessoas, esc(turma2().nome), "Abrir") : linha("tmNova", "", I.mais, "Outra turma", temPro() ? "" : "No Pro")}</div><button class="btn b2 mt2" data-a="tmSai">Sair da turma</button>`;
 }
 function tmTreinos() {
   const L = turmaPessoas(false).concat(turmaPessoas(true)).flatMap(p => p.treinos.map(x => ({ ...x, p }))).filter(x => x.dia > isoMais(DATA_TREINO_ISO, -7))

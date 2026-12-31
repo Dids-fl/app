@@ -3990,3 +3990,31 @@ test("Dados do celular · usar o peso atualiza o cadastro e a meta de calorias",
   lidos(a, []); const m = a.rodar("calMeta()"); a.clicar("celPeso");
   assert.equal(a.rodar("[S.corpo.peso, S.cal.perfil.peso].join()"), "70.4,70.4"); assert.ok(a.rodar("calMeta()") < m); assert.doesNotMatch(texto(a), /data-a="celPeso"/);
 });
+test("Amigos · 4 pessoas por turma: completa, some o convite", () => {
+  const a = novo("S.contaExemplo = true; S.turma = undefined; S.plano = 'pro'"); a.clicar("ir", { v: "amigos" });
+  assert.equal(a.rodar("turmaPessoas(false).length"), 4); assert.doesNotMatch(texto(a), /data-a="tmConvida"/);
+  a.clicar("tmTurma"); assert.match(texto(a), /4 de 4 pessoas/); assert.doesNotMatch(texto(a), /data-a="tmConvida"/);
+  a.rodar("S.turma = { nome: 'Nova' }; desenhar(true)"); assert.match(texto(a), /1 de 4 pessoas[^]*data-a="tmConvida"/);
+});
+test("Amigos · 1 turma no Básico e 2 no Pro e no Solidário, com troca, saída e queda de plano", () => {
+  const nomes = a => a.rodar("[turma(), turma2()].map(t => t ? t.nome : '-').join('|')");
+  for (const pl of ["pro", "solidario"]) {
+    const a = novo(`S.plano = '${pl}'; S.turma = { nome: 'Casa' }; S.tela = 'amigos'`); a.clicar("tmTurma"); a.clicar("tmNova");
+    assert.match(texto(a), /Outra turma[^]*data-a="tmCria"/);
+    a.rodar("turmaPoe({ nome: 'Trabalho' })"); assert.equal(nomes(a), "Trabalho|Casa");
+    a.clicar("tmNova"); assert.match(modal(a), /já está em 2 turmas/); a.clicar("tmCria"); assert.equal(nomes(a), "Trabalho|Casa");
+    a.clicar("tmMuda"); assert.equal(nomes(a), "Casa|Trabalho"); a.clicar("tmSaiOk"); assert.equal(nomes(a), "Trabalho|-");
+  }
+  const b = novo("S.plano = 'basico'; S.turma = { nome: 'Casa <b>' }; S.tela = 'amigos'"); b.clicar("tmTurma"); b.clicar("tmNova");
+  assert.match(modal(b), /O Básico tem 1 turma[^]*Casa &lt;b&gt;[^]*limPlanos/); b.clicar("tmCria"); assert.equal(nomes(b), "Casa <b>|-");
+  b.rodar("S.turma2 = { nome: 'Trabalho' }; T.tmTela = null; desenhar(true)"); assert.match(texto(b), /Com qual turma você fica/);
+  b.clicar("tmFica", { v: "2" }); assert.match(modal(b), /Ficar na Trabalho/); assert.equal(nomes(b), "Casa <b>|Trabalho"); b.clicar("tmFica2"); assert.equal(nomes(b), "Trabalho|-");
+});
+test("Amigos · segundo convite: o Básico troca de turma ou muda de plano; o Pro entra na segunda", () => {
+  const nomes = a => a.rodar("[turma(), turma2()].map(t => t ? t.nome : '-').join('|')");
+  const a = novo("S.contaExemplo = true; S.plano = 'basico'; S.turma = { nome: 'Casa' }; S.tela = 'amigos'");
+  a.clicar("tmEntra"); assert.match(modal(a), /Sair da Casa e entrar[^]*Ver planos/); assert.equal(nomes(a), "Casa|-");
+  a.clicar("tmEntra", { v: "troca" }); assert.equal(nomes(a), "Turma da manhã|-");
+  const b = novo("S.contaExemplo = true; S.plano = 'pro'; S.turma = { nome: 'Casa' }; S.tela = 'amigos'");
+  b.clicar("tmEntra"); assert.equal(nomes(b), "Turma da manhã|Casa"); b.clicar("tmEntra"); assert.equal(nomes(b), "Turma da manhã|Casa");
+});
