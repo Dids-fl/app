@@ -12,7 +12,22 @@ function abrirModoDemo(modo) {
   location.search = destino.toString();
 }
 /* respostas de quem tem menos de 18 anos não são gravadas */
-const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) salvar(); };   // antes de confirmar os 18 anos, nada fica guardado
+/* o que a pessoa está preenchendo (treino avulso, treino rápido, comida descrita) sobrevive a fechar o app */
+function rascunhoPoe() {
+  const r = {};
+  if (T.av && S.tela === "avulso") { avLer(); r.av = T.av; r.dia = T.rgDia; }
+  if (T.rap && S.tela === "rapido") r.rap = T.rap;
+  if (T.comidaTx) r.comidaTx = T.comidaTx;
+  if (Object.keys(r).length) S.rascunhos = r; else delete S.rascunhos;
+}
+function rascunhoTira() {
+  const r = S.rascunhos; if (!r) return;
+  if (r.av) { T.av = r.av; T.rgDia = r.dia; }
+  if (r.rap) T.rap = r.rap;
+  if (r.comidaTx) T.comidaTx = r.comidaTx;
+}
+let rascT = 0;
+const gravar = () => { if (!BLOQ && (S.ob || S.contaIniciada || modoDemo)) { rascunhoPoe(); salvar(); } };   // antes de confirmar os 18 anos, nada fica guardado
 let segurou = false, rep = null;
 const pararRep = () => { clearTimeout(rep); clearInterval(rep); rep = null; };
 /* segurar para confirmar: o botão enche em 1,1 s; soltar antes ou sair com o dedo esvazia */
@@ -129,16 +144,19 @@ const limpaErro = (aviso, ...campos) => { if (aviso) { aviso.hidden = true; avis
 document.addEventListener("input", e => {
   if (e.target.dataset.f === "contaCod") { const v = e.target.value.replace(/\D/g, "").slice(0, 6); if (v !== e.target.value) e.target.value = v; if (v.length === 6) AC.contaEntra(); return; }
   const k = e.target.dataset.k, f = e.target.dataset.f;
-  if (f === "cdesc") comidaEstima();
+  if (f === "cdesc") { T.comidaTx = e.target.value.trim() ? e.target.value : null; comidaEstima(); }
+  if (f === "cdesc" || S.tela === "avulso" && !dlg.open) { clearTimeout(rascT); rascT = setTimeout(gravar, 400); }
   if (f === "calbusca") calFiltra(e.target.value);
   if (f === "refpeso") {
     const linha = refNoRascunho(e.target.dataset);
     if (linha) { linha.peso = e.target.value; linha.alterado = true; }
   }
-  if (f === "refbusca" && T.calEd) {
-    T.calEd.busca = e.target.value;
-    T.calEd.limite = REF_PAGINA;
-    $("#refcatalogo").innerHTML = refCatalogoLista(T.calEd);
+  if (f === "refkcal") { const linha = refNoRascunho(e.target.dataset); if (linha) linha.kcal = e.target.value; }
+  if ((f === "refpeso" || f === "refkcal") && T.calEd) { const t = $("#refed-tot"); if (t) t.textContent = refTotalTx(T.calEd); }
+  if (f === "refbusca" && catAberto()) {
+    const ed = catAberto(); ed.busca = e.target.value;
+    ed.limite = REF_PAGINA;
+    $("#refcatalogo").innerHTML = refCatalogoLista(ed);
   }
   if (f === "expick") { const l = $("#expl"); if (T.exPick) T.exPick.q = e.target.value; if (l) l.innerHTML = exPickLista(e.target.value); }
   if (f === "avq" && T.avPick) { T.avPick.q = e.target.value; $("#avlista").innerHTML = avLista(); return; }
@@ -203,6 +221,7 @@ document.addEventListener("change", e => {
     if (T.avPick && dlg.open) $("#avlista").innerHTML = avLista(); else if (dlg.open && T.exPick) $("#expl").innerHTML = exPickLista(T.exPick.q); else if ($("#plist")) $("#plist").innerHTML = pLista();
     $("#" + id)?.focus();
   }
+  if (e.target.dataset.f === "prpeso") AC.pratoPeso({ v: e.target.dataset.v, peso: e.target.value });
   if (e.target.dataset.f === "calhistorico") AC.calDia({ v: e.target.value });
   const f = e.target.dataset.f;
   if (f === "revItem") {
@@ -291,6 +310,7 @@ if (qs.has("lado") && self === top) {
   window.addEventListener("storage", barra);
   desenhar = () => barra(); descanso = () => {};
 } else {
+  rascunhoTira();
   if (S.tela === "acad") T.ac = { st: "carregando" };
   if (NATIVO_ABAS) {
     document.documentElement.classList.add("abas-nativas");

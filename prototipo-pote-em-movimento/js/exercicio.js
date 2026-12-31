@@ -109,7 +109,10 @@ const botaoT = () => { const b = $("[data-a=tocar]"); if (b) b.textContent = A.o
 const T = { ac: null, acFrom: "treino" };
 let toastT = 0;
 const render = manter => desenhar(!manter);
-const toast = t => { limparDesfazer(); const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 4000); dizer(t); };
+/* com uma folha aberta, o aviso vai para dentro dela: fora, ficaria escondido e sem toque */
+let toastEl = null;
+const toastLugar = () => { const el = toastEl ||= $("#toast"), casa = dlg.open ? dlg : document.body; if (el && casa?.appendChild && (el.isConnected === false || el.parentNode && el.parentNode !== casa)) casa.appendChild(el); return el; };
+const toast = t => { limparDesfazer(); const el = toastLugar(); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 4000); dizer(t); };
 const eqNome = id => (EQ.porId[id] || {}).nome || "";
 const chips = l => l.length ? `<div class="chips">${l.slice(0, 40).map(t => `<span>${esc(t)}</span>`).join("")}${l.length > 40 ? `<span>mais ${l.length - 40}</span>` : ""}</div>` : `<p class="s p2 mt">Nenhum.</p>`;
 const exChips = ids => chips(ids.map(id => EX[id] ? exName(id) : id));
@@ -124,8 +127,8 @@ function acadLista() {
   return `<div class="acgrid">${L.map(x => `<button class="acitem" data-a="acItem" data-v="${x.id}"><span class="ph">${x.thumb ? `<img src="${blobURL(x.id + ":t", x.thumb)}" alt="">` : I.treino}</span><b>${esc(x.nome)}</b><span class="ct">${(n => `${n} ${n === 1 ? "exercício" : "exercícios"}`)((x.exercicios || []).length)}</span></button>`).join("")}</div>`;
 }
 function acCat() {
-  const q = normTxt((T.ac && T.ac.cq) || ""), T0 = EQ.lista.filter(x => !q || normTxt(x.nome + " " + x.kw.join(" ")).includes(q)), L = T0.slice(0, 8);
-  return L.length ? `${T0.length > 8 ? `<p class="s p2 mt">Mostrando 8 de ${T0.length}. Digite para achar o seu.</p>` : ""}<div class="card menu lcat">${L.map(x => `<button data-a="acPick" data-v="${x.id}"><span><b>${esc(x.nome)}</b><small>${x.musculos.join(", ")} · ${x.exercicios.length} ${x.exercicios.length === 1 ? "exercício" : "exercícios"}</small></span>${I.seta}</button>`).join("")}</div>`
+  const q = normTxt((T.ac && T.ac.cq) || ""), T0 = EQ.lista.filter(x => !q || normTxt(x.nome + " " + x.kw.join(" ")).includes(q)), L = T0.slice(0, listaN("ac", q, 8));
+  return L.length ? `<div class="card menu lcat">${L.map(x => `<button data-a="acPick" data-v="${x.id}"><span><b>${esc(x.nome)}</b><small>${x.musculos.join(", ")} · ${x.exercicios.length} ${x.exercicios.length === 1 ? "exercício" : "exercícios"}</small></span>${I.seta}</button>`).join("")}</div>${listaMais("ac", L.length, T0.length)}`
     : `<p class="p2 mt">Nada no catálogo. Use o nome livre abaixo.</p>`;
 }
 function acProgUI() {

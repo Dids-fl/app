@@ -34,7 +34,7 @@ function seuPote() {
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
       ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">Prévia</span></div>
-        <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar prévia</button>` : '<p class="s p2 mt">A prévia aparece depois do primeiro treino que somar valor para uma ONG.</p>'}</section>
+        <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar</button>` : '<p class="s p2 mt">A prévia aparece depois do primeiro treino que somar valor para uma ONG.</p>'}</section>
     ${mesesAnteriores()}
     <details class="mais"><summary>Ver detalhes</summary>
       <p class="s p2 mt">Cada semana entra no mês em que termina. ${S.contaExemplo ? "Por isso há treinos do fim de outubro. " : ""}A soma ${mes === MES_ISO ? "do mês" : `de ${MES_P}`} fecha em ${fecha} e a Pote doa em ${doa}, com comprovante. O certificado final sai depois da doação.</p>
@@ -336,16 +336,19 @@ function evolK() {
 /* exercícios com carga anotada, do mais repetido ao menos */
 function exsComCarga() {
   const catalogo = Object.values(FICHAS).flatMap(f => f.exs).concat(EXS), ids = Object.keys(cargasSalvas()).map(id => catalogo.find(x => x.id === id) || daBase(id));
-  return [...new Map(EXS.concat(ids).filter(x => x && !x.so && !x.tempo && histDe(x).length).map(x => [x.id, x])).values()].sort((a, b) => histDe(b).length - histDe(a).length);
+  return [...new Map(EXS.concat(ids).filter(x => x && histDe(x).length).map(x => [x.id, x])).values()].sort((a, b) => histDe(b).length - histDe(a).length);
 }
 const diaDaCarga = p => isoMais("2025-12-31", p[1]);
-/* a série mais pesada de cada dia, semana, mês ou ano */
+/* sem carga, o que evolui são as repetições ou os segundos; no aparelho que ajuda, menos kg é melhor */
+const evolUn = (x, v) => x.min ? `${v} min` : x.tempo ? `${v} s` : x.so ? `${v} ${v === 1 ? "repetição" : "repetições"}` : `${kgf(v)} kg`;
+const evolMelhor = (x, p, a) => p.v === a.v ? p.r > a.r : assistido(x.id) ? p.v < a.v : p.v > a.v;
+/* a melhor série de cada dia, semana, mês ou ano */
 function evolPontosEx(x, periodo) {
   const G = new Map();
-  histDe(x).map(p => ({ dia: diaDaCarga(p), v: p[2], r: p[3] })).sort((a, b) => a.dia.localeCompare(b.dia)).forEach(p => {
-    const d = evolInicio(p.dia, periodo), a = G.get(d); if (!a || p.v > a.v || p.v === a.v && p.r > a.r) G.set(d, { ...p, ini: d }); });
+  histDe(x).map(p => ({ dia: diaDaCarga(p), v: x.so || x.tempo ? p[3] : p[2], r: p[3] })).sort((a, b) => a.dia.localeCompare(b.dia)).forEach(p => {
+    const d = evolInicio(p.dia, periodo), a = G.get(d); if (!a || evolMelhor(x, p, a)) G.set(d, { ...p, ini: d }); });
   return [...G.values()].slice(-({ diario: 7, semanal: 8, mensal: 12 }[periodo] || 99))
-    .map(p => { const d = periodo === "mensal" ? cap(evolNomeMes(p.ini)) : evolRotPeriodo(p.ini, periodo); return { ...p, rot: d, d: periodo === "semanal" ? evolRotPeriodo(p.ini, periodo, true) : d, tx: `${d}: ${kgf(p.v)} kg × ${p.r}` }; });
+    .map(p => { const d = periodo === "mensal" ? cap(evolNomeMes(p.ini)) : evolRotPeriodo(p.ini, periodo); return { ...p, rot: d, d: periodo === "semanal" ? evolRotPeriodo(p.ini, periodo, true) : d, tx: `${d}: ${evolUn(x, p.v)}${x.so || x.tempo ? "" : ` × ${p.r}`}` }; });
 }
 /* o que o cartão mostra: um exercício ou uma medida, e em qual período. Vale para o cartão e para a janela Trocar */
 function evolEscolha() {
@@ -358,13 +361,27 @@ function evolEx(x, periodo) {
   const h = evolPontosEx(x, periodo), u = h.at(-1), sel = h[S.ptG] || u, a = h[0], dif = Math.round((u.v - a.v) * 100) / 100, [a1, m1, d1] = a.ini.split("-").map(Number), [a2, m2, d2] = u.ini.split("-").map(Number);
   const dias = Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / 864e5);
   const [n, um, uns] = { diario: [dias, "dia", "dias"], semanal: [Math.round(dias / 7), "semana", "semanas"], mensal: [(a2 - a1) * 12 + m2 - m1, "mês", "meses"], anual: [a2 - a1, "ano", "anos"] }[periodo];
-  if (h.length < 2) return `${evolNumero(`${kgf(u.v)} kg`, u.rot)}<p class="p2">${histDe(x).length > 1 ? "Só há um registro neste período. Escolha outro em Trocar." : "Repita este exercício para ver o gráfico."}</p>`;
-  const tx = sel !== u ? `${sel.rot} · ${sel.r} ${sel.r === 1 ? "repetição" : "repetições"}` : `${dif ? `${dif > 0 ? "+" : "−"}${kgf(Math.abs(dif))} kg` : "Mesma carga"} em ${n} ${n === 1 ? um : uns}`;
-  return `${evolNumero(`${kgf(sel.v)} kg`, tx)}${grafLinha(h, v => `${kgf(v)} kg`, `Carga por ${EVOL_PERIODOS[periodo].por}, em kg`)}`;
+  if (h.length < 2) return `${evolNumero(evolUn(x, u.v), u.rot)}<p class="p2">${histDe(x).length > 1 ? "Só há um registro neste período. Escolha outro em Trocar." : "Repita este exercício para ver o gráfico."}</p>`;
+  const semKg = x.so || x.tempo, eixo = semKg ? x.tempo ? "Tempo" : "Repetições" : assistido(x.id) ? "Ajuda" : "Carga";
+  const tx = sel !== u ? `${sel.rot}${semKg ? "" : ` · ${sel.r} ${sel.r === 1 ? "repetição" : "repetições"}`}` : `${dif ? `${dif > 0 ? "+" : "−"}${evolUn(x, Math.abs(dif))}` : semKg ? "Mesma marca" : "Mesma carga"} em ${n} ${n === 1 ? um : uns}`;
+  return `${evolNumero(evolUn(x, sel.v), tx)}${grafLinha(h, v => semKg ? x.tempo ? `${v} s` : v : `${kgf(v)} kg`, `${eixo} por ${EVOL_PERIODOS[periodo].por}, em ${semKg ? x.tempo ? "segundos" : "repetições" : "kg"}`, assistido(x.id))}`;
 }
 /* os exercícios com carga, um por movimento: o que está na tela ou o mais repetido */
 const mesmoMov = (a, b) => { const f = famDe(a.id)?.f; return a.id === b.id || !!f && famDe(b.id)?.f === f; };
 const exsPorMov = (exs, x) => { const l = x ? [x].concat(exs) : exs; return exs.filter((q, i) => { const r = l.find(z => mesmoMov(z, q)); return r.id === q.id && exs.findIndex(z => z.id === q.id) === i; }); };
+/* peso corporal: um valor por dia. O peso é um só no app: anotar aqui também refaz a meta de calorias */
+const pesoAtual = () => S.pesos?.at(-1)?.[1] || S.corpo?.peso || S.cal?.perfil?.peso || 0;
+function pesoAnota(kg) {
+  const hoje = diaDoApp(), l = (S.pesos || []).filter(([d]) => d !== hoje); l.push([hoje, kg]); S.pesos = l.slice(-400);
+  if (S.corpo) S.corpo.peso = kg; if (S.cal?.perfil) S.cal.perfil.peso = kg;
+}
+function pesoCard() {
+  const kg = pesoAtual(), l = S.pesos || [], h = l.slice(-12).map(([d, v]) => ({ d: evolRotPeriodo(d, "diario", true), rot: evolRotPeriodo(d, "diario"), v, tx: `${evolRotPeriodo(d, "diario")}: ${kgf(v)} kg` }));
+  const sel = h[T.ptPeso] || h.at(-1), dif = l.length > 1 ? Math.round((l.at(-1)[1] - l[0][1]) * 10) / 10 : 0, alvo = S.cal?.perfil?.alvo;
+  const tx = sel && sel !== h.at(-1) ? sel.rot : l.length > 1 ? `${dif ? `${dif > 0 ? "+" : "−"}${kgf(Math.abs(dif))} kg` : "Mesmo peso"} desde ${evolRotPeriodo(l[0][0], "diario")}` : "";
+  return `<section class="card evol-perfil evo" aria-label="Seu peso"><div class="cabx"><h2>Seu peso</h2><button class="lk" data-a="pesoAbre">${kg ? "Atualizar" : "Anotar"}</button></div>
+    ${kg ? `${evolNumero(`${kgf(sel ? sel.v : kg)} kg`, tx)}${alvo ? `<p class="p2">Meta: ${kgf(alvo)} kg</p>` : ""}${h.length > 1 ? grafLinha(h, v => `${kgf(Math.round(v * 10) / 10)} kg`, "Seu peso, em kg", false, "ptPeso", T.ptPeso) : '<p class="s p2 mt">Atualize de vez em quando para ver o gráfico.</p>'}` : '<p class="p2">Anote para acompanhar a mudança.</p>'}</section>`;
+}
 function evolCard() {
   const { k, exs, x, periodo } = evolEscolha(); if (!k) return "";
   const { modo, sess } = evolSessK(k), vs = x ? exs.filter(q => mesmoMov(q, x)) : [];
@@ -383,7 +400,7 @@ function trocaHtml() {
 /* a janela Trocar continua aberta e se atualiza a cada escolha */
 function trocaPoe(a, v) {
   if (!dlg.open || !T.troca) return;
-  const y = $(".trlista", dlg)?.scrollTop || 0; dlg.innerHTML = `<h2 id="dt">${TROCA_T}</h2>${trocaHtml()}`;
+  const y = $(".trlista", dlg)?.scrollTop || 0; dlgPoe(TROCA_T, trocaHtml());
   const l = $(".trlista", dlg); if (l) l.scrollTop = a === "cdK" ? 0 : y;
   $$(`[data-a="${a}"]`, dlg).find(b => b.dataset.v === v)?.focus({ preventScroll: true });
 }

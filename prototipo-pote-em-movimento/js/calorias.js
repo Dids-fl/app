@@ -42,7 +42,10 @@ function calDados() {
   }
   return S.cal;
 }
-function calRegs(d = diaLocal()) {
+/* em Calorias dá para voltar até 30 dias, para anotar o que ficou para trás. Fora dessas telas, vale sempre hoje */
+const CAL_VOLTA = 30;
+const calDiaAberto = () => { const h = diaLocal(), d = T.calDia; return d && d < h && d >= isoMais(h, -CAL_VOLTA) && ["calorias", "prato"].includes(S.tela) ? d : h; };
+function calRegs(d = calDiaAberto()) {
   return calDados().dias[d] || (simAnos ? window.POTE_SIM.refeicoes(d, S.simDia) : demoHistorico() ? demoRefeicoes(d) : []);
 }
 const calItens = d => calRegs(d).flatMap(r => r.itens);
@@ -72,7 +75,7 @@ function calMeta() {
 }
 function calTreino() {
   const p = S.cal && S.cal.perfil; if (!p) return 0;
-  const g = novosHoje().reduce((a, n) => a + (CAL_MET[n.tipo] || 5) * p.peso * ((n.t || 45 * 60) / 3600), 0);
+  const dia = calDiaAberto(), g = S.novos.filter(n => diaDe(n) === dia || dia === diaLocal() && diaDe(n) === DATA_TREINO_ISO).reduce((a, n) => a + (CAL_MET[n.tipo] || 5) * p.peso * ((medidasSessao(n).t || 45 * 60) / 3600), 0);
   return Math.round(g / 2 / 10) * 10;
 }
 const calMacTx = itens => { const [c, p, g] = calMacros(itens);
@@ -104,7 +107,7 @@ function calMetaMacros(meta) {
 function calMacroCirculos(itens, meta) {
   const [carbo, proteina, gordura] = calMacros(itens);
   const metas = calMetaMacros(meta), macros = [["Proteínas", proteina], ["Carboidratos", carbo], ["Gorduras", gordura]];
-  return `<ul class="calmacro-lista" aria-label="Macronutrientes de hoje">${macros.map(([nome, gramas], i) => {
+  return `<ul class="calmacro-lista" aria-label="Macronutrientes do dia">${macros.map(([nome, gramas], i) => {
     const referencia = metas[i];
     return `<li>${calMacroAnel(gramas, referencia)}<span class="calmacro-texto"><span class="calmacro-valor"><b>${fmtK(gramas)}</b><small>${meta ? ` / ${fmtK(referencia)}` : ""} g</small></span><span class="calmacro-nome">${nome}</span></span></li>`;
   }).join("")}</ul>`;
@@ -112,13 +115,13 @@ function calMacroCirculos(itens, meta) {
 /* O anel cresce pelo que foi registrado no dia. */
 function calAnel(comido, meta) {
   const total = fmtK(comido), alvo = fmtK(meta);
-  const txt = meta ? `${total} kcal registradas de uma meta de ${alvo} kcal.` : `${total} kcal hoje.`;
+  const txt = meta ? `${total} kcal registradas de uma meta de ${alvo} kcal.` : `${total} kcal no dia.`;
   const fonte = (valor, maior) => Math.min(maior, Math.floor(120 / Math.max(4, valor.length)));
   const miolo = meta ? `
     <text x="80" y="75" class="caln" style="font-size:${fonte(total, 30)}px">${total}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>
     <line x1="52" x2="108" y1="83" y2="83" class="calfracao-linha"/>
     <text x="80" y="103" class="calfracao-meta" style="font-size:${fonte(alvo, 20)}px">${alvo}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>`
-    : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">kcal hoje</text>`;
+    : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">${calDiaAberto() === diaLocal() ? "kcal hoje" : "kcal no dia"}</text>`;
   return `<div class="calanel"><svg viewBox="9 9 142 142" aria-hidden="true">
     <circle cx="80" cy="80" r="67" class="caltr${meta ? "" : " solto"}" pathLength="100"/>
     ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--ok)", "calarc") : ""}
@@ -157,7 +160,7 @@ function refAgrupa(registros) {
 }
 /* mais que isto num alimento só é erro de digitação */
 const PESO_MAX = 5000;
-const refErroPeso = regs => regs.some(r => r.itens.some(l => l.alterado && num(l.peso) > PESO_MAX)) ? "O peso de cada alimento vai até 5.000 g." : "Digite um peso maior que zero.";
+const refErroPeso = regs => regs.some(r => r.itens.some(l => !refAplicaKcal({ ...l, item: { ...l.item } }))) ? "As calorias vão de 0 a 5.000." : regs.some(r => r.itens.some(l => l.alterado && num(l.peso) > PESO_MAX)) ? "O peso de cada alimento vai até 5.000 g." : "Digite um peso maior que zero.";
 const refLinha = item => ({ item: { ...item }, peso: item.g0 ? String(gDe(item)) : "", alterado: false });
 function refAplicaPeso(linha) {
   if (linha.peso === "") return !linha.item.g0;
@@ -173,8 +176,20 @@ function refAplicaPeso(linha) {
   x.g0 = porcao;
   return true;
 }
+/* comida descrita sem calorias pode ganhar as calorias depois */
+const refSemKcal = (item, origem) => origem === "descricao" && !(item.kcal0 > 0);
+function refAplicaKcal(linha) {
+  const tx = String(linha.kcal ?? "").trim(); if (!tx) return true;
+  const v = num(tx); if (!Number.isFinite(v) || v < 0 || v > PESO_MAX) return false;
+  linha.item.kcal0 = v / linha.item.por; return true;
+}
+/* o total acompanha o que está sendo editado, antes de salvar */
+function refTotal(ed) {
+  return ed.registros.flatMap(r => r.itens).reduce((t, l) => { const x = { ...l, item: { ...l.item } }; if (x.alterado) refAplicaPeso(x); refAplicaKcal(x); return t + kcalDe(x.item); }, 0);
+}
+const refTotalTx = ed => `Total: ${fmtK(refTotal(ed))} kcal`;
 function refEdicaoHtml(ed) {
-  const lista = ed.registros.flatMap((r, ri) => r.itens.map(({ item, peso }, ii) => {
+  const lista = ed.registros.flatMap((r, ri) => r.itens.map(({ item, peso, kcal }, ii) => {
     const nome = esc(item.nome), un = item.unidade === "mL" ? "mL" : "g", medida = un === "mL" ? "Volume" : "Peso", dados = `data-r="${ri}" data-i="${ii}"`;
     return `<li class="refed"><b>${nome}</b><div class="refed-controles">
       <div><span class="s p2">Porções</span><div class="stp" role="group" aria-label="Porções de ${nome}">
@@ -183,10 +198,11 @@ function refEdicaoHtml(ed) {
         <button id="refaum-${ri}-${ii}" type="button" aria-label="Aumentar porções de ${nome}" data-a="refQuantidade" ${dados} data-v="1">${I.mais}</button>
       </div></div>
       <label class="refed-peso s p2">${medida} (${un})<input class="campo n" inputmode="decimal" data-f="refpeso" ${dados} aria-label="${medida} de ${nome} em ${un}" value="${esc(peso)}"></label>
-    </div></li>`;
+    </div>${!S.pratoSemKcal && refSemKcal(item, r.origem) ? `<label class="refed-kcal s p2">Calorias, se souber<input class="campo n" inputmode="decimal" data-f="refkcal" ${dados} aria-label="Calorias de ${nome}" value="${esc(kcal ?? "")}"></label>` : ""}</li>`;
   })).join("");
   return `${lista ? `<ul>${lista}</ul>` : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
     <div class="refed-acoes">
+      ${lista && !S.pratoSemKcal ? `<p class="refed-tot" id="refed-tot">${refTotalTx(ed)}</p>` : ""}
       ${ed.erro ? `<p class="erro s" role="alert">${ed.erro}</p>` : ""}
       <button class="btn b2 ic" data-a="refCatalogo">${I.mais}Adicionar</button>
       <button class="btn b2" data-a="refCancela">Cancelar</button>
@@ -194,17 +210,17 @@ function refEdicaoHtml(ed) {
     </div>`;
 }
 function calRefeicoes(regs, sem, consulta = false) {
-  if (!consulta && T.calEd && T.calEd.dia !== diaLocal()) T.calEd = null;
+  if (!consulta && T.calEd && T.calEd.dia !== calDiaAberto()) T.calEd = null;
   const aberta = consulta ? null : T.calEd?.ref || T.calRefAberta;
   if (!consulta) T.calRefAberta = null;
   return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
-    <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : "Refeições de hoje"}</h2>
+    <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : calDiaAberto() === diaLocal() ? "Refeições de hoje" : "Refeições do dia"}</h2>
     ${REFS.map(([ref, , icn]) => {
       const itens = refAgrupa(refRegistros(ref, regs)).flatMap(r => r.itens.map(item => ({
         item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
       })));
       const comKcal = itens.filter(x => x.temKcal);
-      const ant = consulta || itens.length || T.calEd ? null : refRepeteDe(ref);
+      const ant = consulta || itens.length || T.calEd || calDiaAberto() !== diaLocal() ? null : refRepeteDe(ref);
       const resumo = !itens.length ? ant ? `${ant.quando[0].toUpperCase()}${ant.quando.slice(1)}: ${esc(ant.tx.toLowerCase())}` : "Sem registros" : sem ? ""
         : !comKcal.length ? "Calorias não informadas"
         : `${fmtK(pratoKcal(comKcal.map(x => x.item)))} kcal${comKcal.length < itens.length ? " registradas" : ""}`;
@@ -221,6 +237,11 @@ function calRefeicoes(regs, sem, consulta = false) {
     }).join("")}
   </section>`;
 }
+/* setas para andar entre os dias */
+function calDiaHtml() {
+  const h = diaLocal(), d = calDiaAberto(), tx = d === h ? "Hoje" : d === isoMais(h, -1) ? "Ontem" : dataLonga(d), fim = d <= isoMais(h, -CAL_VOLTA);
+  return `<div class="caldia" role="group" aria-label="Dia mostrado"><button data-a="calVai" data-v="-1" aria-label="Dia anterior"${fim ? " disabled" : ""}>${I.voltar}</button><b aria-live="polite">${tx}</b><button data-a="calVai" data-v="1" aria-label="Dia seguinte"${d === h ? " disabled" : ""}>${I.seta}</button></div>`;
+}
 function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto ou rótulo" : "fotos ou rótulos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
@@ -232,7 +253,7 @@ function caloriasTela() {
     <ul class="calal">${catalogo.map(o => { const { nome, med, kcal, i, rec, fav, sin, extra } = o; return `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}${extra ? ' data-x="1"' : ""}${calCasa(o) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`; }).join("")}</ul>
     <p id="calnada" class="nota mt2" role="status"${catalogo.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>${base && !sem ? `<p class="p2">${calPlano(S.cal.perfil)[2]}</p>` : ""}
-    ${resumo}
+    ${calDiaHtml()}${resumo}
     <div class="caladd mt2">
       <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
       <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
@@ -244,7 +265,7 @@ function caloriasTela() {
     ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo. O rótulo você ainda pode digitar.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
     ${calRefeicoes(regs, sem)}
     <div id="calfim">${semAcento(T.calBusca || "") ? "" : lista}</div>
-    <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas. Macarrão, leite desnatado, pizza, whey e sorvete vêm do USDA.</p>`;
+    <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas. Macarrão, leite desnatado, pizza, whey e sorvete vêm do USDA; lanches prontos, sushi e barra de cereal são médias.</p>`;
 }
 /* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
 const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -263,7 +284,7 @@ const ALIMENTOS = [
   ["Arroz branco cozido", "4 colheres (100 g)", 100, 128, 28, 2.5, 0.2],
   ["Feijão cozido", "1 concha (100 g)", 100, 76, 13.6, 4.8, 0.5],
   ["Peito de frango grelhado", "1 filé (100 g)", 100, 159, 0, 32, 2.5],
-  ["Carne bovina grelhada", "1 bife (100 g)", 100, 219, 0, 36, 7.3],
+  ["Carne bovina grelhada", "1 bife (100 g)", 100, 219, 0, 36, 7.3, "", "bife churrasco"],
   ["Ovo cozido", "1 unidade (50 g)", 50, 73, 0.6, 6.6, 4.8],
   ["Pão francês", "1 unidade (50 g)", 50, 150, 29, 4, 1.6],
   ["Batata-doce cozida", "1 pedaço (100 g)", 100, 77, 18.4, 0.6, 0.1],
@@ -363,7 +384,7 @@ const ALIM_100 = [
   ["Sardinha assada", "2 unidades", 100, 164, 0, 32.2, 3, "", "peixe"],
   ["Salmão grelhado", "1 filé", 100, 243, 0, 26.1, 14.5, "", "peixe"],
   ["Pescada frita", "1 filé", 100, 154, 0, 28.6, 3.6, "", "peixe"],
-  ["Merluça assada", "1 filé", 100, 122, 0, 26.6, 0.9, "", "peixe"],
+  ["Merluça assada", "1 filé", 100, 122, 0, 26.6, 0.9, "", "peixe file grelhado"],
   ["Camarão cozido", "6 unidades", 100, 90, 0, 19, 1],
   ["Ovo frito", "1 unidade", 50, 240, 1.2, 15.6, 18.6],
   ["Omelete de queijo", "1 unidade", 100, 268, 0.4, 15.6, 22, "", "ovo mexido"],
@@ -406,7 +427,7 @@ const ALIM_100 = [
   ["Açúcar", "1 colher de chá", 5, 387, 99.5, 0.3, 0],
   ["Rapadura", "1 pedaço", 30, 352, 90.8, 1, 0.1, "", "doce"],
   ["Café sem açúcar", "1 xícara", 50, 9, 1.5, 0.7, 0.1, "mL"],
-  ["Refrigerante de cola", "1 lata", 350, 34, 8.7, 0, 0, "mL"],
+  ["Refrigerante de cola", "1 lata", 350, 34, 8.7, 0, 0, "mL", "coca coca-cola refri"],
   ["Refrigerante de guaraná", "1 lata", 350, 39, 10, 0, 0, "mL"],
   ["Água de coco", "1 copo", 200, 22, 5.3, 0, 0, "mL"],
   ["Caldo de cana", "1 copo", 200, 65, 18.1, 0, 0, "mL", "garapa"],
@@ -415,6 +436,17 @@ const ALIM_100 = [
   ["Tofu", "1 fatia", 50, 64, 2.1, 6.5, 4, "", "soja queijo"],
   ["Cerveja pilsen", "1 lata", 350, 41, 3.3, 0.6, 0, "mL", "chopp"],
   ["Leite desnatado", "1 copo", 200, 34, 5, 3.4, 0.1, "mL"],
+  ["Água", "1 copo", 200, 0, 0, 0, 0, "mL"],
+  ["Chá sem açúcar", "1 xícara", 200, 1, 0.3, 0, 0, "mL", "mate camomila verde preto"],
+  ["Hambúrguer com pão", "1 unidade", 110, 250, 29, 12.3, 9.4, "", "sanduiche lanche burger"],
+  ["X-salada", "1 unidade", 200, 249, 20, 13, 13, "", "xis cheeseburger cheese burger lanche sanduiche"],
+  ["Misto-quente", "1 unidade", 110, 268, 26, 14, 12, "", "sanduiche presunto queijo"],
+  ["Sanduíche natural de frango", "1 unidade", 150, 191, 20, 12, 7, "", "lanche"],
+  ["Sushi", "6 peças", 150, 145, 28, 5, 1.4, "", "japones hot roll uramaki temaki"],
+  ["Macarrão instantâneo", "1 pacote", 85, 440, 62, 9.5, 17, "", "miojo lamen"],
+  ["Vitamina de banana", "1 copo", 300, 81, 13, 2.8, 2, "mL", "leite batida"],
+  ["Barra de cereal", "1 unidade", 22, 389, 72, 5, 9, "", "barrinha"],
+  ["Creatina", "1 dose", 5, 0, 0, 0, 0, "", "suplemento"],
   ["Pizza de queijo", "1 fatia", 107, 266, 33.6, 11.2, 9.3, "", "mussarela muçarela"],
   ["Whey protein em pó", "1 dose", 30, 352, 6.3, 78.1, 1.6, "", "proteina suplemento scoop"],
   ["Sorvete de creme", "1 bola", 60, 207, 23.6, 3.5, 11, "", "baunilha gelato"]
@@ -498,6 +530,8 @@ function demoRefeicoes(dia) {
   });
 }
 const REF_PAGINA = 5;
+/* o mesmo catálogo serve à refeição em edição e ao prato da foto */
+const catAberto = () => S.tela === "prato" ? T.prBusca : T.calEd;
 function refCatalogoLista(ed) {
   const achados = ALIMENTOS.map((a, i) => ({ a, i })).filter(({ a }) => calBate(semAcento(`${a[0]} ${a[8] || ""}`), semAcento(ed.busca || "")));
   const linhas = achados.slice(0, ed.limite).map(({ a: [nome, med, , kcal], i }) => `<li><span><b>${nome}</b><small>${med}</small></span>
@@ -754,6 +788,8 @@ const comidaPal = t => semAcento(t).split(/[^a-z0-9]+/).filter(p => p && !["de",
 function comidaAcha(tx) {
   const q = comidaPal(tx); if (!q.length) return null;
   if (q.join() === "salada") q[0] = "alface";
+  if (q.join() === "hamburguer" || q.join() === "burger") q.push("pao");
+  if (q.join() === "peixe") q.push("file");
   let melhor = null;
   ALIMENTOS.forEach((a, i) => {
     const nome = comidaPal(a[0]), sin = comidaPal(a[8] || "");
@@ -778,16 +814,21 @@ function comidaParte(tx) {
   const f = Math.min(g, PESO_MAX) / a[2], x = calItemAvulso(a), r = k => Math.round(x[k] * f * 100) / 100;
   return { ...x, g0: Math.max(1, Math.round(x.g0 * f)), kcal0: Math.round(x.kcal0 * f), c0: r("c0"), p0: r("p0"), gd0: r("gd0") };
 }
+/* "arroz feijão" e "arroz com feijão" são dois alimentos da lista, não um prato pronto */
+function comidaSepara(t) {
+  const p = comidaPal(t).filter(x => x !== "com"), base = new Set(ALIMENTOS.slice(0, CAL_COMUNS).map(a => comidaPal(a[0])[0]).concat("frango", "salada"));
+  return p.length > 1 && p.every(x => base.has(x)) && new Set(p).size === p.length ? p : null;
+}
 /* devolve [{ item, tx }]; item nulo = não está na lista */
 function comidaLe(texto) {
-  const parte = t => { const i = comidaParte(t); if (i) return [{ item: i, tx: t }]; const c = t.split(/\s+com\s+/i); return c.length > 1 ? c.flatMap(parte) : [{ item: null, tx: t }]; };
+  const parte = t => { const s = comidaSepara(t); if (s) return s.flatMap(parte); const i = comidaParte(t); if (i) return [{ item: i, tx: t }]; const c = t.split(/\s+com\s+/i); return c.length > 1 ? c.flatMap(parte) : [{ item: null, tx: t }]; };
   return String(texto).split(/[,;+\n]|\se\s/i).map(t => t.trim().replace(/^(e|com)\s+/i, "").replace(/[.!]+$/, "")).filter(Boolean).slice(0, 12).flatMap(parte);
 }
 function comidaEstima() {
   const e = $("#comida-est", dlg), c = $("#comida-desc", dlg); if (!e || !c) return;
   const L = comidaLe(c.value), ok = L.filter(x => x.item), sem = L.filter(x => !x.item);
   e.hidden = !L.length || S.pratoSemKcal && !sem.length;
-  e.innerHTML = !L.length ? "" : `${ok.length ? `<b>${S.pratoSemKcal ? "" : `Cerca de ${fmtK(pratoKcal(ok.map(x => x.item)))} kcal`}</b><span>${ok.map(({ item }) => `${esc(item.nome)}, ${gDe(item)} ${item.unidade || "g"}`).join("<br>")}</span>` : ""}${sem.length ? `<span class="p2">Sem calorias na lista: ${sem.map(x => esc(x.tx)).join(", ")}</span>` : ""}`;
+  e.innerHTML = !L.length ? "" : `${ok.length ? `<b>${S.pratoSemKcal ? "" : `Cerca de ${fmtK(pratoKcal(ok.map(x => x.item)))} kcal`}</b><span>${ok.map(({ item }) => { const a = ALIMENTOS.find(x => x[0] === item.nome); return `${esc(item.nome)}, ${a && a[2] === gDe(item) && a[1].includes("(") ? a[1] : `${gDe(item)} ${item.unidade || "g"}`}`; }).join("<br>")}</span>` : ""}${sem.length ? `<span class="p2">Sem calorias na lista: ${sem.map(x => esc(x.tx)).join(", ")}</span>` : ""}`;
 }
 function pratoDescricaoForm(voz) {
   const campos = [
@@ -823,7 +864,7 @@ function calMetaLer(raiz) {
   const tx = id => String((raiz.querySelector("#" + id) || {}).value || "").trim(), r = n => (raiz.querySelector(`input[name="${n}"]:checked`) || {}).value;
   if (!tx("cpeso") && !tx("calt") && !tx("cidade")) return { vazio: true };
   const v = id => Number(tx(id).replace(",", "."));
-  const peso = v("cpeso"), altura = v("calt"), idade = v("cidade");
+  const peso = v("cpeso"), alt1 = v("calt"), altura = alt1 > 0 && alt1 < 3 ? Math.round(alt1 * 100) : alt1, idade = v("cidade");
   const erros = [[peso >= 30 && peso <= 300, "cpeso", "Peso entre 30 e 300 kg."], [altura >= 120 && altura <= 230, "calt", "Altura entre 120 e 230 cm."], [idade >= 18 && idade <= 100, "cidade", "Idade entre 18 e 100 anos."]].filter(([ok]) => !ok).map(([, id, t]) => [id, t]), erro = erros[0] || null;
   const alvo = v("calvo");
   if (!erro && tx("calvo") && !(alvo >= 30 && alvo <= 300)) return { erro: ["calvo", "Peso desejado entre 30 e 300 kg."] };
@@ -883,14 +924,16 @@ function pratoTela() {
   const it = P.itens || [], sem = S.pratoSemKcal, codigo = P.origem === "codigo", manual = P.origem === "descricao";
   const informado = manual || codigo;
   if (!it.length) return `${topo}<h1 tabindex="-1">Seu prato</h1>${foto ? `<div class="mt">${foto}</div>` : ""}<p class="mt">${P.id ? "Você tirou todos os alimentos: este prato saiu das refeições de hoje." : "Não encontrei comida nesta foto. Tente fotografar o prato inteiro, de cima e com boa luz."}</p>
-    <div class="acbot mt2"><button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
+    <div class="acbot mt2"><button class="btn" data-a="pratoMais">${I.mais}Adicionar alimento</button><button class="btn b2" data-a="pratoBack">Voltar</button></div>`;
   return `${topo}<div class="duas" style="align-items:center">${foto}<div><h1 tabindex="-1">Seu prato</h1><span class="ia">${codigo ? "Dados do Open Food Facts" : manual ? "Registro por descrição" : "Estimativa por IA"}${P.exemplo ? " · exemplo" : ""}</span></div></div>
     ${P.exemplo ? `<p class="nota mt">Resultado de exemplo: o servidor da foto ainda não foi ligado.</p>` : ""}
     ${sem ? "" : `<p class="s p2 mt2">${informado ? "Total da porção" : "Total estimado"}</p><p class="prtot">${informado ? `${fmtK(pratoKcal(it))} kcal` : faixaKcal(pratoKcal(it))}</p>${calMacTx(it)}`}
     <p class="rot">Refeição</p><div class="esc" role="group" aria-label="Refeição">${REFS.map(([k, n]) => `<button data-a="pratoRef" data-v="${k}" aria-pressed="${P.ref === k}">${n}</button>`).join("")}</div>
     <ol class="prlista${T.pratoChega ? " chega" : ""}" aria-label="Alimentos do prato">${it.map((x, i) => `<li><span><b>${esc(x.nome)}</b><small>${!manual || x.g0 ? `${gDe(x)} ${x.unidade || "g"}` : "Porção sem peso informado"}${sem || (manual && !x.kcal0) ? "" : ` · ${informado ? "" : "cerca de "}${kcalDe(x)} kcal`}</small></span>
       <span class="prq"><button data-a="pratoTira" data-v="${i}" aria-label="Tirar ${esc(x.nome)}">${I.tirar}</button></span>
+      ${x.g0 ? `<label class="prpeso s p2">${x.unidade === "mL" ? "Volume (mL)" : "Peso (g)"}<input class="campo n" inputmode="numeric" data-f="prpeso" data-v="${i}" autocomplete="off" aria-label="${x.unidade === "mL" ? "Volume em mL" : "Peso em gramas"} de ${esc(x.nome)}" value="${gDe(x)}"></label>` : ""}
       <div class="prpor" role="group" aria-label="Porção de ${esc(x.nome)}">${PORCOES.map(([v, l], j) => `<button data-a="pratoPor" data-v="${i}" data-p="${j}" aria-pressed="${Math.abs(x.por - v) < 0.01}">${l}</button>`).join("")}</div></li>`).join("")}</ol>
+    <button class="btn b2 mt2 ic" data-a="pratoMais">${I.mais}Adicionar alimento</button>
     <p class="s p2 mt">${informado ? "1× é a porção registrada. Toque para mudar ou remover." : "1× é a porção que a IA viu. Toque para mudar ou tire o que não estiver no prato."}</p>
     <button class="btn b2 mt2" data-a="pratoKcal" aria-pressed="${!!sem}">${sem ? "Mostrar as calorias" : "Esconder as calorias"}</button>
     ${codigo ? `<p class="s p2 mt2">Fonte: <a href="${OFF_FONTE}${esc(it[0].codigo)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>.</p>`
@@ -913,7 +956,7 @@ function calAvisarAdicao(dia, salvo, antes, nome) {
   const msg = nome || qtd === 1 ? `${nome || salvo.itens[0].nome} entrou ${refNa(salvo.ref)}`
     : `${qtd} alimentos entraram ${refNa(salvo.ref)}`;
   const esperado = JSON.stringify(salvo);
-  toastDesf(msg, () => {
+  toastDesf(msg + (dia === diaLocal() ? "" : ` de ${refDiaFala(dia)}`), () => {
     const atual = calRegs(dia).find(r => r.id === salvo.id);
     if (JSON.stringify(atual) !== esperado) return false;
     pratoGuardar(antes ? { ...antes, dia } : { dia, id: salvo.id, itens: [] });
@@ -1004,7 +1047,7 @@ async function pratoEnviar() {
     }
   } catch (e) { return pratoErro("Sem conexão com o servidor. Confira a internet e tente de novo.", true); }
   if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
-  const dia = diaLocal(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
+  const dia = calDiaAberto(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
   pratoGasta(o.restantes);
   T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
   pratoGuardar(); calPoda(); T.pratoChega = true; desenhar(true); T.pratoChega = false; gravar();

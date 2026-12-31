@@ -17,12 +17,14 @@ const dadosLegiveis = () => {
     }))])),
     treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null,
       ...(n.t == null ? {} : { duracaoSegundos: n.t }), ...(n.m == null ? {} : { distanciaMetros: n.m }),
-      ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual })),
+      ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual,
+      ...(n.sr?.length ? { exercicios: n.sr.map(([id, nome, , ser]) => ({ nome, series: ser.map(s => serTxH(n.sr.find(q => q[0] === id)[2], s)) })) } : {}) })),
     meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => itInfo(t.pk, it).nome) })),
     acompanhamento: (a => a ? { autorizadoEm: a.desde, atualizadoEm: a.em ? new Date(a.em).toISOString() : null } : null)(acompLe()), alunosQueAcompanho: alunosLe().map(a => a.nome),
     dadosDeSaude: S.saude ? { limitacoes: S.saude.lim, guardadoEm: S.saude.em } : null,
     calorias: S.cal ? { dadosDaMeta: S.cal.perfil || null, metaPorDia: calMeta() || null, dias: Object.fromEntries(Object.entries(S.cal.dias || {}).map(([d, L]) => [d, L.map(r => ({ refeicao: refNome(r.ref), alimentos: r.itens.map(x => ({ nome: x.nome, ...(x.unidade === "mL" ? { mililitros: gDe(x) } : { gramas: gDe(x) }), kcal: kcalDe(x),
       ...(x.codigo ? { codigoDeBarras: x.codigo, fonte: "Open Food Facts" } : {}) })) }))])) } : null,
+    pesosAnotados: (S.pesos || []).map(([dia, kg]) => ({ dia, kg })),
     preferencias: { aparencia: S.tema, pausa: S.pausa || null }
   };
 };
@@ -423,7 +425,7 @@ function questionario() {
     ${rod("", !!e, `<p class="qtotal" role="status">${e && q.modo !== "ob" ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
   if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1>
     <div class="obcausa"><svg id="obcausa" viewBox="0 0 160 128" aria-hidden="true">${PORQ.causa(q.ong)}</svg>${PORQ.vidro(q.ong)}</div>
-    <div class="obongs${semResposta()}" id="qops" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${ONGS[k].causa}</span></button>`).join("")}</div>
+    <div class="obongs${semResposta()}" id="qops" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${q.ong === k ? ONGS[k].faz : ONGS[k].causa}</span></button>`).join("")}</div>
     <p class="p2 obregra">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>
     ${q.ong ? `<button class="lk" data-a="ongInfo" data-v="${q.ong}">Conhecer a ${ONGS[q.ong].nome}</button>` : ""}
     ${rod()}`;

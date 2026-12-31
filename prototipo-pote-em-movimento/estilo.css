@@ -256,7 +256,7 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .hvb button{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--r-fino);background:var(--fundo);border:1px solid var(--borda);color:var(--txt2)}
 .hvb svg{width:22px;height:22px}
 .motivo{margin:0 0 var(--e1)}
-.hv .tr{grid-template-columns:minmax(0,1fr) 3.4rem 3.4rem 3rem 44px;gap:5px}
+.hv .tr{grid-template-columns:minmax(0,1fr) 3.4rem 3.4rem 3rem 48px;gap:5px}
 .hv .tr .ult{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r-fino);background:var(--fundo);color:var(--txt2);font-family:var(--f-placar);font-weight:var(--p-placar);font-size:var(--t-m);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .hv .tr.th span{white-space:nowrap}.hv .tr.th .thu{line-height:1.15;overflow:visible}
 .hv .tr .n{display:flex;align-items:center;width:100%;min-width:0;height:48px;margin:0;padding:0;justify-content:flex-start}
@@ -512,7 +512,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 .filtros{display:grid;margin-bottom:var(--e3);grid-template-columns:1fr 1fr;gap:var(--e2)}
 .filtros .campo{margin-top:0;min-width:0}
 .grande .filtros{grid-template-columns:minmax(0,1fr)}
-.avn{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2)}.avx .rot{margin-top:var(--e3)}
+.avn{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2)}.avn.a3{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}.avx .rot{margin-top:var(--e3)}
 select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .slin.tlin{grid-template-columns:24px 1fr 20px}.tlin>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .slin{display:grid;grid-template-columns:24px 1fr auto auto 20px;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:var(--e2) var(--e4);background:transparent;color:var(--txt);font:inherit;text-align:left}
@@ -952,6 +952,13 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .refed-controles .stp .n{display:grid;place-items:center;padding:0 5px}
 .refed-acoes{display:grid;gap:var(--e2);padding:var(--e2) var(--e3) var(--e3)}
 .refed-acoes button{min-height:48px}
+.refed-kcal{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}.refed-kcal .campo{margin:0;width:8rem;min-height:48px}
+.refed-tot{font-weight:var(--p-medio)}
+/* dia mostrado em Calorias */
+.caldia{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}.caldia b{font-weight:var(--p-medio)}
+.caldia button{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r-medio);color:var(--txt)}.caldia button:active{background:var(--fill)}.caldia button:disabled{opacity:.35}.caldia svg{width:20px;height:20px}
+/* Pausar e Finalizar ficam à mão mesmo com a tela comprida */
+.rbarra .btn{flex:1 1 0;min-width:0}.rbarra{flex-wrap:nowrap;position:sticky;bottom:calc(-1*var(--e6));z-index:2;margin-top:var(--e4);padding:var(--e2) 0;background:var(--fundo)}
 #refcatalogo .calal{max-height:45dvh;overflow:auto}
 .calrefs{display:grid;gap:var(--e2)}
 .calrefb{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:0 var(--e3);border:1.5px solid var(--bfun);border-radius:var(--r-fino);background:var(--sup);color:var(--txt);text-align:left;font-weight:var(--p-medio)}
@@ -1023,18 +1030,19 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calit{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);width:100%;min-height:48px;padding:var(--e1) var(--e2) var(--e1) 0;text-align:left;color:var(--txt2);font-size:var(--t-s);border-top:1px solid var(--borda)}
 .calit svg{width:18px;height:18px;flex:none}
 .prpor{grid-column:1/-1;display:flex;gap:var(--e1)}
-.prpor button{flex:1;min-width:48px;min-height:48px;border-radius:var(--r-fino);border:1px solid var(--bfun);background:var(--sup);color:var(--txt);font-weight:var(--p-medio)}
+.prpor button{flex:1;min-width:0;padding:0;text-align:center;min-height:48px;border-radius:var(--r-fino);border:1px solid var(--bfun);background:var(--sup);color:var(--txt);font-weight:var(--p-medio)}
 .prpor button[aria-pressed="true"]{background:var(--acao);border-color:var(--acao);color:var(--txacao)}
 .calop .rot{margin-top:0}.calop{border:0;padding:0;margin:var(--e4) 0 0;display:flex;flex-wrap:wrap;gap:var(--e1)}.calop legend{padding:0;margin-bottom:var(--e1)}
 .calop label{min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 13px;border:1.5px solid var(--bfun);border-radius:999px}
 .calop input{width:20px;height:20px;accent-color:var(--acao)}
 .prfoto{width:96px;height:72px;object-fit:cover;border-radius:var(--r-fino);display:block}
-.prlista{list-style:none;padding:0;margin:var(--e3) 0 0;display:grid;gap:var(--e2)}
+.prlista{list-style:none;padding:0;margin:var(--e3) 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2)}
 .prlista li{display:grid;grid-template-columns:1fr auto;gap:var(--e2);align-items:center;padding:var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
 .prlista b{display:block;line-height:1.25}.prlista small{color:var(--txt2);font-size:var(--t-s)}
 .prq{display:flex;align-items:center;gap:var(--e1)}
 .prq button{min-width:48px;min-height:48px;border-radius:var(--r-fino);border:1px solid var(--borda);background:var(--suave);color:var(--txt);font-size:var(--t-l);display:grid;place-items:center}
 .prq button svg{width:20px;height:20px}
+.prpeso{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--e2)}.prpeso .campo{margin:0;width:7rem;min-height:48px}
 .prtot{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:var(--t-l);line-height:1.2}
 .ia{display:inline-block;font-size:var(--t-xs);padding:2px 8px;border-radius:999px;background:var(--suave);color:var(--txt)}
 .acdesc{margin-top:var(--e1)}
@@ -1081,7 +1089,7 @@ pre.placa{white-space:pre-wrap;font:1rem/1.45 ui-monospace,Consolas,monospace;co
 .toast{pointer-events:none;bottom:var(--toast-b, 96px)}
 .toast button{pointer-events:auto}
 /* com Desfazer, o aviso tem a altura de um botão e fica rente ao menu, para tapar menos a lista */
-.toast:has(button){min-height:48px;padding:0 var(--e2) 0 var(--e4);line-height:1.2}
+.toast:has(button){min-height:48px;padding:var(--e1) var(--e2) var(--e1) var(--e4);line-height:1.2}
 html:not(.abas-nativas) .toast:has(button){bottom:var(--toast-b,calc(74px + env(safe-area-inset-bottom,0px)))}
 .tr .an .vz{font-style:normal;font-weight:var(--p-forte);font-size:var(--t-m)}
 nav{display:flex;flex:none;gap:2px;border-top:1px solid var(--borda);background:var(--sup);padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px))}
@@ -1339,7 +1347,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 @media (prefers-reduced-motion:reduce){.sw.foi::after,.sw.foi::before,.chega>li,.chega>li::after,.esq,.mapa::before,.recf::before{animation:none !important}.chega>li::after,.mapa::before{opacity:0}.anda>i{animation-duration:.01s}}
 @media (prefers-reduced-motion:reduce){.confete{display:none}.ganhos li{animation:none}.qbar i{transition:none}}
 /* celulares estreitos: colunas menores para o texto de 16 caber */
-@media (max-width:374px){.abas.grade button{flex-basis:calc((100% - var(--e1))/2)}.abas button{padding-inline:3px}.hv .tr{grid-template-columns:minmax(0,1fr) 2.9rem 2.9rem 2.6rem 40px;gap:3px}.stp button{flex-basis:40px}.cfg .stp{width:117px !important}.hvb{gap:3px}.rdias{gap:3px}nav button{letter-spacing:-.05em}}
+@media (max-width:374px){.abas.grade button{flex-basis:calc((100% - var(--e1))/2)}.abas button{padding-inline:3px}.hv .tr{grid-template-columns:minmax(0,1fr) 2.7rem 2.7rem 2.5rem 48px;gap:3px}.stp button{flex-basis:48px}.cfg .stp{width:131px !important}.hvb{gap:3px}.rdias{gap:3px}nav button{letter-spacing:-.05em}}
 @media (max-width:349px){nav button:not([aria-current]){font-size:0;gap:0}nav button{padding-inline:0}}
 /* ==== alinhamento, menos linhas, botão apertado e teclado (22/12/2026) ==== */
 /* texto sempre à esquerda; centro só dentro de botões, abas, anéis e tabelas de números */
@@ -1455,7 +1463,11 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .rab:active{transform:none!important;filter:none!important}.rab{white-space:nowrap;min-height:48px;margin-block:calc(var(--e3)*-1)}.rab i{font-style:normal}.grande .rab i{display:none}.rsem h2{white-space:nowrap}.grande .rsem h2{white-space:normal}   /* transform ou filter ao toque tiraria a área esticada de baixo do dedo */
 .rab::after{content:"";position:absolute;inset:0;border-radius:var(--r-grande)}.rab:active::after{background:var(--txt);opacity:.05}
 /* cartão da evolução */
-.card.evo{display:block;margin-top:var(--e4)}.evo>.p2{margin-top:var(--e1)}
+.card.evo{display:block;margin-top:var(--e4)}
+.rbi{display:flex;align-items:center;gap:var(--e1);margin-top:var(--e2)}.rbi svg{width:20px;height:20px;flex:none}
+/* exercícios de um treino, com o passo a passo ao abrir */
+.verexs{margin-top:var(--e2)}.verexs details{margin:0}.verexs summary{color:var(--txt);text-decoration:none;padding:var(--e1) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:55px;list-style:none;cursor:pointer}.verexs summary::-webkit-details-marker{display:none}
+.verexs summary>span{display:grid;min-width:0}.verexs summary>svg{width:20px;height:20px;flex:none}.verexs [open] summary>svg{transform:rotate(180deg)}.verexs summary:active{opacity:.7}.evo>.p2{margin-top:var(--e1)}
 .evo-n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--e2);margin-top:var(--e2)}
 .evo-n b{font-family:var(--f-placar);font-size:var(--t-xl);font-weight:var(--p-placar);line-height:1.1;font-variant-numeric:tabular-nums}.evo-n span{color:var(--dado);font-weight:var(--p-medio)}
 .evo .evol-graf-card{margin-top:var(--e3);padding:0;background:none}.evo .evol-graf-referencia{display:none}
@@ -1512,6 +1524,7 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .grande .sech{font-size:min(var(--t-l),8.5vw)}.grande .passos li{text-align:left}.grande .gb.mes button{grid-template-columns:auto minmax(0,1fr) auto}.grande .gb.mes button :is(.d,.st){font-size:min(1em,5vw)}.grande #tela .abas.grade button:first-child:nth-last-child(-n+3),.grande #tela .abas.grade button:first-child:nth-last-child(-n+3)~button{flex:1 1 100%;min-width:0}.grande .topo:has(.fz) h1{white-space:normal;overflow-wrap:anywhere}
 .grande .rg.carga{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 48px;gap:var(--e1)}.grande .rg.carga.fx{grid-template-columns:48px minmax(0,1fr) minmax(0,2.4fr) 48px}.grande .rg.th,.grande .rg.th button{font-size:min(var(--t-xs),5vw);text-transform:none;letter-spacing:0}
 .grande :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw,18px)}.grande [data-a=evolVisao]{font-size:min(var(--t-s),5vw,21px)}
+@media (max-width:374px){.prlista li{padding:var(--e2)}}
 @media (max-width:374px){html:not(.grande) .lis>button{gap:var(--e1)}html:not(.grande) .lis :is(.cx,.v2){letter-spacing:-.03em}}
 .grande .serpe{flex-wrap:wrap}
 /* tela estreita: os campos de carga e repetições ficam com 48 de largura */

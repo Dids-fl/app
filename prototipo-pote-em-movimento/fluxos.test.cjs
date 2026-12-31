@@ -460,7 +460,7 @@ test("Sessões · sessão extra válida entra no histórico com meta e saldo int
   igual(a, "feitosSem('bike')", 2);
   igual(a, "semN()", 1);
   igual(a, "pote()", valor);
-  render(a, "semDetalhe(semanas().at(-1))", /Bicicleta<\/td><td>2 de 3<\/td><td>2<\/td>/);
+  render(a, "semDetalhe(semanas().at(-1))", /Bicicleta<\/td><td>1 de 3 e 1 extra<\/td><td>2<\/td>/);
 });
 test("Sessões · navegação durante gravação conserva atividade, etapa e relógio", () => {
   const a = novo();
@@ -648,7 +648,7 @@ test("Impacto · certificado e compartilhamento mostram o saldo da ONG seleciona
   a.clicar("certOng", { v: "mar" });
   render(a, "seuPote()", /data-a="compartilhar" data-v="mar"/);
   a.clicar("compartilhar", { v: "mar" });
-  assert.ok(modal(a).includes(a.rodar("brl(pote('mar')) + '</b> para o Mar Limpo'")));
+  assert.ok(/já somam/.test(modal(a)) && modal(a).includes(a.rodar("brl(pote('mar')) + ' para o Mar Limpo'")), "o texto pronto para enviar sai com o saldo");
 });
 test("Sessões · recarregar gravação ativa preserva o tempo transcorrido", () => {
   let a = novo();
@@ -936,7 +936,7 @@ test("P1-04 · registrar treino feito em até 3 toques conta na meta sem mexer n
   igual(a, "ativFeitas('natacao')", 1);
   igual(a, "pote()", pote0);
   a.clicar("regFeito");
-  assert.doesNotMatch(modal(a), /data-v="natacao"/);
+  assert.match(modal(a), /Como treino extra[^]*data-v="natacao"/, "a que já foi feita só entra de novo como extra");
 });
 test("P1-04 · registro abaixo do mínimo não conta", () => {
   const a = novo();
@@ -1341,7 +1341,7 @@ test("Já treinei essa atividade · treino avulso de academia pede duração e e
   igual(a, "S.tela", "avulso");
   assert.doesNotMatch(texto(a), /Nome/);
   assert.match(texto(a), /Duração \(min\)/);
-  assert.match(texto(a), /Kg \(opcional\)/);
+  assert.match(texto(a), /Kg<span class="sr"> \(opcional\)/);
   a.clicar("avOk");
   assert.match(texto(a), /id="avErr"[^>]*>[^<]*duração/);
   a.no("#avMin").value = "40";
@@ -1366,14 +1366,12 @@ test("Já treinei essa atividade · treino avulso de academia pede duração e e
   igual(a, "gymSem()", 1);
   igual(a, "S.treinos.length", antes);
 });
-test("Já treinei essa atividade · só aparece para a atividade combinada para hoje", () => {
+test("Já treinei · fora do combinado para hoje, entra como treino extra e não conta na meta", () => {
   const a = novo();
   agenda(a, {4:["academia"]});
   a.clicar("ir", { v: "inicio" });
-  assert.doesNotMatch(texto(a), /Já treinei/);
+  assert.match(texto(a), /Já treinei/); assert.doesNotMatch(texto(a), /Já treinei essa atividade/);
   igual(a, "regPendentes().length", 0);
-  a.clicar("treinei", { v: "academia" });
-  assert.notEqual(a.rodar("S.tela"), "treinei");
 });
 test("Cardio · Progresso mostra a evolução de cada sessão e compara com a anterior", () => {
   const a = novo("S.testeAte = 0");
@@ -1388,7 +1386,7 @@ test("Cardio · Progresso mostra a evolução de cada sessão e compara com a an
   const t = texto(a);
   assert.match(t, /<svg class="gl"[^>]*aria-label="Distância por treino, em km"/);
   assert.match(t, /Último treino · 14.nov/);
-  assert.match(t, /Comparado à anterior \(7.nov\)/);
+  assert.match(t, /Comparado ao anterior \(7.nov\)/);
   assert.match(t, /Seus recordes/);
   assert.match(t, /Melhor ritmo/);
   a.clicar("cdM", { v: "ritmo" });
@@ -1409,7 +1407,7 @@ test("Cardio · treino registrado depois entra com o número informado; dança m
   const t = texto(a);
   assert.match(t, /<h2>Dança: 45 min/);
   assert.doesNotMatch(t, /data-a="cdM"/);
-  assert.match(t, /Registrada depois: vale o número informado/);
+  assert.match(t, /Registrado depois: vale o número informado/);
 });
 test("Evolução · sem dados mostra o aviso; a conta de exemplo tem volume da academia e cardio", () => {
   const a = novo("S.metasAtuais = { g: 0, r: 0 }; S.mods = { pilates: 1 }");
@@ -1584,7 +1582,7 @@ test("Evolução · treino de academia concluído guarda o volume de kg × repet
   const a = novo("S.plano = 'pro'");
   treino(a, "academia");
   a.rodar("XS().forEach((x, e) => S.wk.ser[e].forEach(s => { if (regDe(x) === 'tempo') s.t = '00:40'; else { if (!x.so) s.kg = '20'; s.reps = '10'; } s.ok = true; }))");
-  const esperado = a.rodar("volumeDe(seriesDaFicha())");
+  const esperado = a.rodar("volumeWk()");
   assert.ok(esperado > 0);
   a.avancar(40 * 60000);
   a.clicar("finalizar");
@@ -1673,7 +1671,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   a.clicar("ir", { v: "calorias" });
   assert.match(texto(a), /<h1 tabindex="-1">Calorias<\/h1>/);
   assert.doesNotMatch(texto(a), /calsub|Metas de macros de referência/);
-  assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
+  assert.match(texto(a), /aria-label="Macronutrientes do dia"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr solto"[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é tracejado e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto ou teclado<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
@@ -2706,10 +2704,10 @@ test("Treino · drop set tem carga inicial e quedas, que entram no volume", () =
   a.clicar("quedaRem", { e: "0", i: "1", q: "2" });
   igual(a, "S.wk.ser[0][1].dr.length", 2);
   a.rodar("S.wk.ser[0][1].dr[0].kg = '70'");
-  const v0 = a.rodar("volumeDe(seriesDaFicha())");
+  const v0 = a.rodar("volumeWk()");
   a.clicar("registrar", { e: "0", i: "1" });
   igual(a, "S.wk.ser[0][1].dr.map(q => q.kg + 'x' + q.reps).join(' ')", "70x8 60x8");
-  igual(a, "volumeDe(seriesDaFicha())", v0 + 800 + 70 * 8 + 60 * 8);
+  igual(a, "volumeWk()", v0 + 800 + 70 * 8 + 60 * 8);
   a.clicar("serTipoOk", { e: "0", i: "1", v: "" });
   igual(a, "S.wk.ser[0][1].dr", undefined);
 });

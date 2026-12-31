@@ -47,13 +47,15 @@ const ritmo = t => (cK() === "corrida" ? (tipoDaSessao() === "corrida" ? 340 : 6
 function runCalc(t) { let m = 0; const sp = []; let last = 0; for (let s = 0; s < t; s += 2) { const d = Math.min(2, t - s); const a = m; m += d * 1000 / ritmo(s); if (Math.floor(m / 1000) > Math.floor(a / 1000)) { sp.push(s + d - last); last = s + d; } } return { m, sp, resto: t - last }; }
 /* distância total, tempo de cada km e tempo do km atual: do GPS ou, na conta de exemplo, da simulação */
 const runMedida = t => S.run?.gps ? { m: S.run.gps.m, sp: S.run.gps.sp, resto: Math.max(0, tempoNoModo(S.run.k, t) - S.run.gps.km) } : runCalc(t);
-const tempoRun = () => !S.run ? 0 : S.run.st === "gravando" ? Math.min(4 * 3600, S.run.t + Math.max(0, Date.now() - S.run.anc) / 1000 * S.run.vel) : S.run.t;
+/* teto de uma gravação: uma prova longa cabe, um celular esquecido não soma o dia inteiro */
+const RUN_MAX = 12 * 3600;
+const tempoRun = () => !S.run ? 0 : S.run.st === "gravando" ? Math.min(RUN_MAX, S.run.t + Math.max(0, Date.now() - S.run.anc) / 1000 * S.run.vel) : S.run.t;
 /* de tempos em tempos a sessão guarda que ainda está sendo medida. Se o app ficou fechado (20 min com GPS, 2 h sem), ela pausa no último momento medido */
 function runVe() {
   const r = S.run; if (!r || r.st !== "gravando" || r.cont || calFixo() || window.poteInativo || document.hidden) return false;
   const agora = Date.now(), v = Math.max(r.visto || agora, Math.min(r.anc, agora));
   if (agora - v > (r.gps && temDistanciaSimulada(r.k) ? 1200000 : PARADO)) {
-    r.t = Math.min(4 * 3600, r.t + (v - r.anc) / 1000 * r.vel); r.st = "pausado"; r.buraco = Math.round((agora - v) / 1000); r.visto = v; if (r.gps) r.gps.novo = true;
+    r.t = Math.min(RUN_MAX, r.t + (v - r.anc) / 1000 * r.vel); r.st = "pausado"; r.buraco = Math.round((agora - v) / 1000); r.visto = v; if (r.gps) r.gps.novo = true;
     salvar(); return true;
   }
   if (!r.visto || agora - r.visto > 15000) { r.visto = agora; salvar(); }
@@ -473,8 +475,8 @@ function corrida() {
     <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>${S.run.extra ? incluiHojeBt(k) : ""}
     ${etapasEmCurso()}
     ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `${mapaHtml("run", S.run.gps.tr, k)}<p class="s p2 mt">Deixe o app aberto e a tela acesa: com o celular bloqueado, o GPS para.</p>` : k === "natacao" ? "" : rota(m)}
-    ${S.run.auto ? `<p class="erro" role="alert">A gravação pausou sozinha depois de 4 horas.</p>` : ""}
-    <div class="duas"><button class="btn${runCont() ? " b2" : ""}" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="${runCont() ? "runCancela" : "runFim"}">${runCont() ? "Cancelar" : "Finalizar"}</button></div>
+    ${S.run.auto ? `<p class="erro" role="alert">A gravação pausou sozinha depois de ${RUN_MAX / 3600} horas.</p>` : ""}
+    <div class="duas rbarra"><button class="btn${runCont() ? " b2" : ""}" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="${runCont() ? "runCancela" : "runFim"}">${runCont() ? "Cancelar" : "Finalizar"}</button></div>
     ${LOJA || (S.run.gps && !modoDemo) ? "" : `<details ${V.dmr ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl">${S.run.gps && !S.run.gps.sim && temDistanciaSimulada(k) ? '<button data-a="gpsSimula">Simular percurso</button>' : `<button data-a="runVel" aria-pressed="${S.run.vel > 1}">${S.run.vel > 1 ? "Tempo normal" : "Acelerar 20 vezes"}</button>`}${naPiscina(k) ? '<button data-a="runPis" data-v="10">Somar 10 piscinas</button>' : ""}</div></details>`}`;
 }
 const rota = m => `<svg class="rota" viewBox="0 0 358 200" aria-hidden="true"><path d="${ROTA}" fill="none" stroke="var(--bfun)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>

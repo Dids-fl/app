@@ -152,21 +152,21 @@ test("Registrar · bike parada em minutos e alternância de modo", () => {
   a.clicar("regFeitoOk", { v: "bike", m: "indoor" });
   assert.equal(r(a, "ativFeitas('bike')"), 1);
 });
-test("Registrar · não registra a mesma atividade duas vezes nem com treino em andamento", () => {
+test("Registrar · a mesma atividade de novo entra como extra, e nada se registra com treino em andamento", () => {
   const a = novo();
   registrar(a, "corrida", 5);
-  registrar(a, "corrida", 5);
-  assert.equal(r(a, "S.novos.length"), 1);
+  assert.equal(r(a, "ativFeitas('corrida')"), 1); registrar(a, "corrida", 5);
+  assert.equal(r(a, "S.novos.length"), 2); assert.equal(r(a, "ativFeitas('corrida')"), 1); assert.equal(r(a, "S.novos[1].extra"), true); regras(a);
   treino(a, "academia");
   a.clicar("regFeito");
   assert.equal(a.no("#dlg").open && /Qual atividade/.test(modal(a)), false);
   assert.doesNotMatch(tela(a), /data-a="regFeito"/);
 });
-test("Registrar · com tudo feito, avisa que não há o que registrar", () => {
+test("Registrar · com tudo feito, o registro avisa que é treino extra", () => {
   const a = novo("S.mods = {}; S.metasAtuais = { g: 1, r: 0 }");
   registrar(a, "academia", 30);
   a.clicar("regFeito");
-  assert.match(modal(a), /Não há atividade pendente/);
+  assert.match(modal(a), /extra/i);
 });
 test("Registrar · depois do registro, a sessão da mesma atividade vira extra e o pote não muda", () => {
   const a = novo("S.mods.bike = 2");
@@ -324,7 +324,7 @@ test("Termos · regra de registro depois e mínimos aparecem no Perfil", () => {
   a.clicar("ir", { v: "perfil" });
   const termos = r(a, "regrasContagem()") + r(a, "REGRA_MANUAL");
   assert.match(termos, /Natação: a partir de 500 m/);
-  assert.match(termos, /não separa valor para a ONG/);
+  assert.match(termos, /O pote só recebe treinos acompanhados pelo app/);
   textoLimpo(a);
 });
 test("Telas · as cinco abas renderizam sem texto quebrado em vários estados", () => {
@@ -1147,13 +1147,14 @@ test("A3 P3-09 e P3-18 · registro posterior explica o limite e a pausa", () => 
   assert.match(modal(a), /Com a pausa ligada, a sequência fica parada/);
   assert.doesNotMatch(modal(a), /para a sequência\./);
 });
-test("A3 P3-11 · sem pendência, o botão de registrar some", () => {
+test("A3 P3-11 · sem pendência, o botão vira registro de treino extra", () => {
   const a = novo();
   r(a, "S.tela = 'inicio'; desenhar(true)");
   assert.match(tela(a), /data-a="(regFeito|treinei)"[^>]*>.*(Já treinei|Treinei essa atividade)/);
   r(a, "regPendentes().forEach(k => S.novos.push({ tipo: k === 'academia' ? 'gym' : k === 'corrida' ? 'run' : k, nome: 'Registro', data: DATA_CENARIO.slice(0, 5), manual: true })); desenhar(true)");
   assert.equal(r(a, "regPendentes().length"), 0);
-  assert.doesNotMatch(tela(a), /data-a="(regFeito|treinei)"/);
+  assert.match(tela(a), /data-a="regFeito"[^>]*>.*Já treinei</);
+  a.clicar("regFeito"); assert.match(modal(a), /entra como extra/);
 });
 test("A3 P3-12, 13 e 26 · conta de exemplo segue o dia escolhido", () => {
   for (const h of [0, 1, 2, 3, 4, 5, 6]) {
@@ -1626,7 +1627,7 @@ test("Progresso · treino registrado continua na semana com meta zero", () => {
   a = a.recarregar();
   a.clicar("ir", { v: "progresso" }); a.clicar("progAbre", { v: "hist" });
   if (r(a, "S.semG") !== 0) a.clicar("sem", { i: "0" });
-  assert.match(tela(a), /<td>Bicicleta<\/td><td>1 de 0<\/td><td>0<\/td>/);
+  assert.match(tela(a), /<td>Bicicleta<\/td><td>0 de 0 e 1 extra<\/td><td>0<\/td>/);
   assert.equal(r(a, "semN()"), 0);
   assert.equal(r(a, "pote()"), saldo);
 });
@@ -2179,4 +2180,66 @@ test("Gravar treino · o botão abre a câmera do app, e o fim do treino a fecha
   r(a, "AC.gravador({}); poteGravacao('aberta'); AC.descartaOk()"); assert.equal(r(a, "S.wk"), null); assert.equal(ult().abre, false, "sem treino, a câmera fecha");
   r(a, "poteGravacao('aberta')"); assert.equal(r(a, "T.gravador"), null, "resposta atrasada não reabre"); assert.equal(ult().abre, false);
   r(a, "window.poteInativo = true; poteGravacao('salvo')"); assert.equal(r(a, "T.gravRecado"), "Vídeo salvo na galeria", "quem mudou de aba lê o recado ao voltar");
+});
+
+/* revisão completa de 31/12/2026 */
+test("Revisão · aquecimento fica fora do volume e das séries, e a queda entra", () => {
+  const a = novo();
+  assert.equal(r(a, "volReg([100, 10, 'd', [[80, 5], [60, 5]]])"), 1700);
+  assert.equal(r(a, "melhorSer({ id: 'leg' }, [[100, 5], [120, 3]])[0]"), 120);
+  const g = r(a, "Object.keys(EX).find(assistido)"); assert.ok(g);
+  assert.equal(r(a, `melhorSer({ id: '${g}' }, [[40, 8], [25, 8]])[0]`), 25, "no aparelho que ajuda, menos quilos é melhor");
+  assert.equal(r(a, `evolMelhor({ id: '${g}' }, { v: 20, r: 8 }, { v: 30, r: 8 })`), true);
+});
+test("Revisão · bi-set: trocar os dois mantém o par, levar para longe ou tirar desfaz", () => {
+  const a = novo(), l = c => JSON.parse(r(a, `(() => { const l = [{ id: 'a', bi: true }, { id: 'b' }, { id: 'c' }]; ${c}; return JSON.stringify(l.map(x => x.id + (x.bi ? '+' : '')).join('')) })()`));
+  assert.equal(l("trocaLugar(l, 0, 1)"), "b+ac"); assert.equal(l("trocaLugar(l, 1, 2)"), "acb");
+  assert.equal(l("tiraDoLugar(l, 1)"), "ac"); assert.equal(l("tiraDoLugar(l, 0)"), "bc");
+});
+test("Revisão · editor: bi-set, tirar e desfazer devolvem a ficha como estava", () => {
+  const a = novo("S.treinos = [{ id: 'z', pk: 'academia', nome: 'Z', l: persPadrao('academia').slice(0, 3) }]; ");
+  r(a, "AC.persOpen({ v: 'z' }); AC.pBi({ i: 0 })"); assert.match(tela(a), /Junto com o próximo/);
+  const antes = r(a, "JSON.stringify(persLista())"); r(a, "AC.pTira({ i: 0 })"); assert.equal(r(a, "persLista().length"), 2);
+  r(a, "AC.desfazer({})"); assert.equal(r(a, "JSON.stringify(persLista())"), antes);
+});
+test("Revisão · listas compridas abrem mais no toque e a busca nova volta ao começo", () => {
+  const a = novo(); assert.equal(r(a, "listaN('p', '', 20)"), 20); r(a, "T.listaN.p.n = 50");
+  assert.equal(r(a, "listaN('p', '', 20)"), 50); assert.equal(r(a, "listaN('p', 'rosca', 20)"), 20);
+  assert.match(r(a, "listaMais('p', 20, 90)"), /Mostrar mais \(20 de 90\)/); assert.equal(r(a, "listaMais('p', 9, 9)"), "");
+});
+test("Revisão · o peso anotado vale no app todo, um por dia", () => {
+  const a = novo("S.cal = calDoCorpo({ altura: 170, peso: 80, nasc: '1995-03-25', sexo: 'f' }, 'gordura'); ");
+  r(a, "S.pesos = [['2026-01-01', 80]]; pesoAnota(79); pesoAnota(78.5)");
+  assert.equal(r(a, "S.pesos.length"), 2); assert.equal(r(a, "S.cal.perfil.peso"), 78.5); assert.equal(r(a, "pesoAtual()"), 78.5);
+  assert.match(r(a, "pesoCard()"), /78,5 kg[^]*−1,5 kg desde/);
+});
+test("Revisão · exercício sem carga também tem evolução", () => {
+  const a = novo("S.cargas = { prancha: [['01/11', 305, 0, 30], ['08/11', 312, 0, 45]] }; ");
+  assert.ok(r(a, "exsComCarga().some(x => x.id === 'prancha')")); assert.match(r(a, "evolEx(exsComCarga().find(x => x.id === 'prancha'), 'semanal')"), /45 s[^]*\+15 s/);
+});
+test("Revisão · comidas do dia a dia são reconhecidas na descrição", () => {
+  const a = novo(), ok = t => assert.equal(r(a, `comidaLe(${JSON.stringify(t)}).every(x => x.item)`), true, t);
+  ["água", "1 hamburguer", "arroz feijão e carne", "miojo", "sushi"].forEach(ok);
+});
+test("Revisão · a comida entra no dia que está aberto, e sair da tela volta para hoje", () => {
+  const a = novo("S.tela = 'calorias'; "); r(a, "desenhar(true)"); r(a, "AC.calVai({ v: '-1' })");
+  const dia = r(a, "calDiaAberto()"); assert.notEqual(dia, r(a, "diaLocal()")); assert.match(tela(a), /Ontem/);
+  r(a, "AC.ir({ v: 'inicio' })"); assert.equal(r(a, "calDiaAberto()"), r(a, "diaLocal()"));
+});
+test("Revisão · treino avulso, treino rápido e comida descrita sobrevivem a fechar o app", () => {
+  const a = novo("S.tela = 'rapido'; T.rap = { passo: 3, min: 20, onde: 'academia', foco: 'corpo', l: [] }; T.comidaTx = 'sopa'; ");
+  r(a, "gravar(); T.rap = null; T.comidaTx = null; rascunhoTira()"); assert.equal(r(a, "T.rap.min"), 20); assert.equal(r(a, "T.comidaTx"), "sopa");
+  r(a, "T.rap = null; T.comidaTx = null; S.tela = 'inicio'; gravar()"); assert.equal(r(a, "S.rascunhos === undefined"), true);
+});
+test("Revisão · atividade sem nada pendente entra como extra, sem contar na meta", () => {
+  const a = novo("S.exSem = null; "); registrar(a, "corrida", 5); const n = r(a, "ativFeitas('corrida')");
+  registrar(a, "corrida", 6); assert.equal(r(a, "ativFeitas('corrida')"), n); assert.equal(r(a, "S.novos.at(-1).extra"), true); regras(a, "extra");
+});
+test("Revisão · o app do celular recebe a hora do fim do descanso, e zero quando ele acaba", () => {
+  const a = novo(); r(a, "globalThis.MSG = []; window.poteNativo = { descanso: true }; window.ReactNativeWebView = { postMessage: m => MSG.push(JSON.parse(m)) }; AC.iniciar({ pk: 'academia', nome: 'A', l: persPadrao('academia') }); S.rest = Date.now() + 60000; avisaDescanso(); S.rest = null; avisaDescanso()");
+  const m = JSON.parse(r(a, "JSON.stringify(MSG)")).filter(x => x.tipo === "descanso").map(x => x.em > 0); assert.deepEqual(m.slice(-2), [true, false]);
+});
+test("Revisão · o conteúdo da janela só muda por dlgPoe, que não apaga o aviso que está dentro dela", () => {
+  const js = require("node:fs").readdirSync(__dirname + "/js").map(f => require("node:fs").readFileSync(__dirname + "/js/" + f, "utf8")).join("\n");
+  assert.equal(js.split("dlg.innerHTML =").length - 1, 1);
 });

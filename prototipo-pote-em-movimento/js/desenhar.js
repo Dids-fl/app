@@ -30,8 +30,11 @@ const DOCS = {
 
 /* ---------- janelas ---------- */
 const dlg = $("#dlg"); let volta = null;
-function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); mapaAcerta(); }
-dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = T.troca = T.avPick = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
+const toastSai = () => { const el = $("#toast"); if (el?.parentNode === dlg) document.body.appendChild(el); };
+/* troca o conteúdo da janela sem levar junto o aviso que está dentro dela */
+function dlgPoe(titulo, html) { toastSai(); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; if (dlg.open && $("#toast")?.hidden === false) toastLugar(); }
+function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlgPoe(titulo, html); dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); if ($("#toast")?.hidden === false) toastLugar(); dlg.scrollTop = 0; dlg.focus(); mapaAcerta(); }
+dlg.addEventListener("close", () => { if (dlg.open) return; toastSai(); pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = T.troca = T.avPick = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
 let dlgY = null;
 dlg.addEventListener("touchstart", e => { dlgY = dlg.scrollTop <= 0 && e.touches?.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
 dlg.addEventListener("touchend", e => { const y = e.changedTouches?.[0]?.clientY; if (dlgY != null && y - dlgY > 90 && !dlg.querySelector(".comida-camera")) dlg.close(); dlgY = null; });
@@ -195,7 +198,7 @@ const observaGraficosEvolucao = typeof ResizeObserver === "function" ? new Resiz
 /* com um treino em andamento, as outras abas têm o caminho de volta para ele */
 function treinoAberto() {
   const k = treinoAtivo(); if (!k || !["amigos", "calorias", "perfil", "progresso"].includes(S.tela)) return "";
-  return `<button class="andando" data-a="hojeIr" data-v="${k}">${ativIco(k)}<span><b>${esc(S.wk?.nome || S.run?.nome || ativNome(k))}</b><small>${S.run?.st === "pausado" ? "Treino pausado" : "Treino em andamento"}</small></span>${I.seta}</button>`;
+  return `<button class="andando" data-a="hojeIr" data-v="${k}">${ativIco(k)}<span><b>${esc(S.wk?.nome || S.run?.nome || ativNome(k))}</b><small id="andTx">${andandoTx()}</small></span>${I.seta}</button>`;
 }
 function desenhar(topo) {
   const emEdicao = S.tela === "pers" && !S.q;
@@ -270,7 +273,11 @@ function animar() {
 }
 /* o aviso rápido sobe quando a barra do descanso aparece, para não cobri-la */
 const deskH = d => { gravadorAcerta(); const st = document.documentElement.style, t = !d.hidden && d.getBoundingClientRect?.().top; if (st.setProperty) t > 0 ? st.setProperty("--toast-b", Math.round(innerHeight - t + 12) + "px") : st.removeProperty?.("--toast-b"); };
+/* o app pede ao celular um aviso para o fim do descanso; em 0, o aviso é cancelado */
+const avisaDescanso = () => { if (!window.poteNativo?.descanso) return; const vai = S.rest && S.wk && S.rest > Date.now(); avisaApp({ tipo: "descanso", em: vai ? S.rest : 0, corpo: vai && proxSerTx() || "" }); };
+const andandoTx = () => S.run?.st === "pausado" ? "Treino pausado" : S.wk && S.rest > Date.now() ? `Descanso ${mmss(Math.ceil((S.rest - Date.now()) / 1000))}` : "Treino em andamento";
 function descanso() {
+  avisaDescanso(); const an = $("#andTx"); if (an) an.textContent = andandoTx();
   const d = $("#desc"), r = S.rest && S.wk && S.tela === "treino" && FICHAS[S.sub.treino] ? (S.rest - Date.now()) / 1000 : 0;
   if (r <= 0) { if (S.rest && S.wk && Date.now() >= S.rest) { S.rest = null; salvar(); vibrar([30, 80, 30]); dizer("Descanso terminado"); } if (!d.hidden) { d.hidden = true; d.innerHTML = ""; deskH(d); } return; }
   if (d.hidden) { d.hidden = false; d.innerHTML = '<svg class="anel" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle id="df" cx="28" cy="28" r="24" pathLength="100"/></svg><div><span class="num" id="dn"></span><span class="s p2 dprox" id="dprox"></span></div><div class="bs"><button data-a="rs" data-v="-15" aria-label="Menos 15 segundos">−15 s</button><button data-a="rs" data-v="15" aria-label="Mais 15 segundos">+15 s</button><button class="pr" data-a="rs" data-v="0" aria-label="Pular o descanso">Pular</button></div>'; const p = proxSerTx(), dp = $("#dprox"); if (dp) dp.textContent = p ? `Próxima: ${p}` : ""; }
@@ -289,8 +296,9 @@ setInterval(() => {
   if (window.poteInativo) return;
   /* virou o dia com o app aberto: redesenha, sem atrapalhar quem está digitando ou com uma folha aberta */
   if (diaDoApp() !== DATA_TREINO_ISO && !dlg.open && !campoDeTexto(document.activeElement)) desenhar();
-  if (T.crono?.t0) { const c = T.crono, sg = Math.floor((Date.now() - c.t0) / 1000), el = $("#crn"); if (el) el.textContent = mmss(sg); if (c.meta && sg >= c.meta && !c.vib) { c.vib = true; vibrar([30, 80, 30]); dizer(`Meta de ${c.meta} segundos`); } }
-  if (S.wk && S.tela === "treino") { const r = $("#rel"); if (r) r.textContent = mmss(tempoWk()); if (S.wk.aula) { const st = $("#aula-st"), tx = aulaFalta(); if (st && st.textContent !== tx) st.textContent = tx; } if (S.rest) descanso(); }
+  if (T.crono?.t0) { const c = T.crono, sg = Math.floor((Date.now() - c.t0) / 1000), el = $("#crn"); if (el) el.textContent = mmss(sg); if (c.meta && sg >= c.meta && !c.vib) { c.vib = true; vibrar([30, 80, 30]); dizer(`Meta de ${descTx(c.meta)} batida`); } }
+  if (S.wk && S.tela === "treino") { const r = $("#rel"); if (r) r.textContent = mmss(tempoWk()); if (S.wk.aula) { const st = $("#aula-st"), tx = aulaFalta(); if (st && st.textContent !== tx) st.textContent = tx; } }
+  if (S.wk && S.rest) descanso();
   if (S.run?.cont) {
     if (Date.now() >= S.run.anc) { delete S.run.cont; salvar(); if (S.tela === "treino") desenhar(); dizer("Gravando"); }
     else { const st = $("#rst"), tx = `Começa em ${runCont()}`; if (st && !st.textContent.endsWith(tx)) st.innerHTML = I.relogio + tx; }
@@ -299,10 +307,10 @@ setInterval(() => {
   if (S.run) {
     gpsAcerta();
     const t = tempoRun(), c = runMedida(t), kc = cK(), m = cDist(kc, t), k = Math.floor(c.m / 1000);
-    if (S.run.st === "gravando" && t >= 4 * 3600) { S.run.t = t; S.run.st = "pausado"; S.run.auto = true; salvar(); if (S.tela === "treino") desenhar(); return; }
+    if (S.run.st === "gravando" && t >= RUN_MAX) { S.run.t = t; S.run.st = "pausado"; S.run.auto = true; salvar(); if (S.tela === "treino") desenhar(); return; }
     const et = $("#etapa-tempo"); if (et) { const tx = etapaTempoTx(); if (tx && et.textContent !== tx) et.textContent = tx; }
     etapaAnda();
-    if (kmAntes >= 0 && k > kmAntes && !cRegra(kc).tempo && kc !== "natacao") dizer(`Km ${k} concluído em ${mmss(c.sp[k - 1])}`); kmAntes = k;
+    if (kmAntes >= 0 && k > kmAntes && !cRegra(kc).tempo && kc !== "natacao") { vibrar([20, 60, 20]); dizer(`Km ${k} concluído em ${mmss(c.sp[k - 1])}`); } kmAntes = k;
     const ki = $("#kmi"); if (ki) ki.textContent = km2(c.m);
     const d = $("#rd"), po = (id, v) => { const e = $(id); if (e) e.textContent = v; }; if (d) { d.textContent = cMostra(kc, t, m); po("#rt", mmss(tempoNoModo(kc, t))); po("#rp", cRitmo(kc, t, m)); po("#rk", ritmoV(c.resto, c.m % 1000)); const mt = $("#rmeta"), mh = rMeta(t, m); if (mt && mh !== rMetaEst) { if (cConta(kc, t, m) && rMetaEst.includes("para contar")) dizer("Já conta na semana"); mt.innerHTML = rMetaEst = mh; } const rf = $("#rf"); if (rf) rf.setAttribute("stroke-dasharray", `${Math.min(100, m / LAP * 100)} 200`); }
   }

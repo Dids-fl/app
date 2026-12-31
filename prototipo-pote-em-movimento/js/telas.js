@@ -5,7 +5,8 @@ const ORDEM_PLANO = { basico: 0, pro: 1, solidario: 2 };
 const sobe = plano => ORDEM_PLANO[plano] > ORDEM_PLANO[S.plano];
 /* linha de lista: ícone, nome, valor e seta */
 const linha = (a, v, ico, nome, val = "") => `<button data-a="${a}"${v ? ` data-v="${v}"` : ""}>${ico}<span class="cx">${nome}</span>${val === "" ? "" : `<span class="v2">${val}</span>`}${I.seta}</button>`;
-const planosOrigem = () => S.planosDe === "progresso" ? "progresso" : "perfil";
+const PLANOS_DE = { inicio: "Início", treino: "Treino", progresso: "Progresso", calorias: "Calorias", amigos: "Amigos", explorar: "treino", rapido: "treino rápido", avulso: "treino avulso", acad: "Minha academia" };
+const planosOrigem = () => PLANOS_DE[S.planosDe] ? S.planosDe : "perfil";
 const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome}${semAcesso() ? "" : ` em ${emTeste() ? fimTeste() : renova()}`}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
 const V = {
   inicio() {
@@ -47,7 +48,7 @@ const V = {
   treinei() { return treineiTela(); },
   avulso() { return avulsoTela(); },
   semana() { return semanaTela(); },
-  planos() { const origem = planosOrigem(); return `<div class="qtopo"><button data-a="ir" data-v="${origem}" aria-label="Voltar ao ${origem}">${I.voltar}</button><h1 tabindex="-1">Planos</h1></div>${planosHtml("perfil")}`; }
+  planos() { const origem = planosOrigem(); return `<div class="qtopo"><button data-a="ir" data-v="${origem}" aria-label="Voltar: ${PLANOS_DE[origem] || "Perfil"}">${I.voltar}</button><h1 tabindex="-1">Planos</h1></div>${planosHtml("perfil")}`; }
 };
 const val = (x, kg, r) => x.min ? `${r} min` : x.tempo ? `${r} segundos` : x.so ? `${r} repetições` : `${kgf(kg)} kg × ${r}`;
 const descansoAviso = () => gymHoje() || runFeita() ? `<div class="nota" role="note"><b>Você já treinou hoje.</b> Descansar também faz parte do treino, e nada se perde se o próximo ficar para outro dia.${novosHoje().length > 1 ? " Se sentir dor que não passa, tontura ou cansaço fora do normal, pare e procure um profissional de saúde." : ""}</div>` : "";

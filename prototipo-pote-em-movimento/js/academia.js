@@ -6,7 +6,7 @@ function academia(k) {
   const EXS = XS(), N_SER = nSer(), T_MIN = tMin();
   const fz = feitas(), fm = faltaSer(), tudo = fz === N_SER && !fm, falta = Math.ceil((T_MIN - tempoWk()) / 60), f = fz / N_SER, f0 = T.miniF ?? f; T.miniF = f;
   const extra = feitoHoje(k) || !vale(k), inclui = incluiHojeBt(k);
-  const vol = S.wk.ser.flatMap((ss, e) => EXS[e].so ? [] : ss.filter(q => serieFeita(EXS[e], q)).map(q => num(q.kg) * num(q.reps))).reduce((a, b) => a + b, 0) + volQuedas();
+  const vol = volumeWk();
   return `<div class="topo"><div class="linha"><h1 tabindex="-1">${esc(S.wk.nome || F.nome)}</h1>
     <div class="acoes">${!extra && !emTeste() && proxValor() > 0 ? anilhaMini(f0, f, !!T.flash) : ""}<button class="btn fz${tudo ? "" : " b2"}" data-a="finalizar">Finalizar</button></div></div>
     <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div>${EXS.every(x => x.so) ? "" : `<div><small>Volume</small><b>${vol.toLocaleString("pt-BR")} kg</b></div>`}<div><small>Séries</small><b>${fz}/${N_SER}</b></div></div><p class="s p2 tmin">${extra ? EXTRA_CURTA : fm ? `Para contar: pelo menos ${SER_MIN} séries e ${Math.ceil(T_MIN / 60)} min de treino. ${fm === 1 ? "Falta adicionar 1 série" : `Faltam ${fm} séries`}.` : `Para contar: ${N_SER === 1 ? "a série" : `todas as ${N_SER} séries`} e ${Math.ceil(T_MIN / 60)} min de treino.`}</p></div>${inclui}${gravaBt("comeco")}
@@ -35,20 +35,29 @@ function exercicio(x, e) {
   const ss = S.wk.ser[e], fl = T.flash, ea = S.wk.erAt, er = ea && ea[0] === e ? S.wk.er : "";
   const mv = movDe(fichaK(), x), rec = recordeNoTreino(x, e), recJ = rec ? ss.findIndex(q => q.tp !== "a" && serieFeita(x, q) && (m => m[0] === rec.s[0] && m[1] === rec.s[1])(numerosDaSerie(x, q))) : -1, g = grupoDe(x);
   const sobe = cargaSugerida(x, e);
-  return `<section class="hv" aria-label="${x.nome}"><div class="hvh"><div class="hvt"><h2>${mv.nome}</h2>${mv.f ? `<button class="vtroca" data-a="exVar" data-e="${e}" aria-label="Trocar a variação: ${esc(mv.varia)}"><span>${esc(mv.varia)}</span>${I.desce}</button>` : g ? `<p class="s p2">${esc(g)}</p>` : ""}</div><span class="hvb"><button data-a="demo" data-e="${e}" aria-label="Vídeo: como fazer ${x.nome}">${I.play}</button><button data-a="exMenu" data-e="${e}" aria-label="Opções de ${x.nome}">${IC_MAIS3}</button></span></div>${avisoPerigo(x.id)}
+  return `<section class="hv" aria-label="${esc(x.nome)}"><div class="hvh"><div class="hvt"><h2>${esc(mv.nome)}</h2>${mv.f ? `<button class="vtroca" data-a="exVar" data-e="${e}" aria-label="Trocar a variação: ${esc(mv.varia)}"><span>${esc(mv.varia)}</span>${I.desce}</button>` : g ? `<p class="s p2">${esc(g)}</p>` : ""}</div><span class="hvb"><button data-a="demo" data-e="${e}" aria-label="Vídeo: como fazer ${esc(x.nome)}">${I.play}</button><button data-a="exMenu" data-e="${e}" aria-label="Opções de ${esc(x.nome)}">${IC_MAIS3}</button></span></div>${avisoPerigo(x.id)}
     <div class="chips">${x.desc ? `<button class="chip" data-a="exDesc" data-e="${e}" aria-label="Descanso de ${descTx(x.desc)}. Mudar"><span>${I.relogio}${descTx(x.desc)}</span></button>` : ""}${x.plano?.bi && XS()[e + 1] ? `<p class="chip bi"><span>${IC_ELO}Bi-set com ${esc(XS()[e + 1].nome)}</span></p>` : ""}${sobe ? `<button class="chip sobe" data-a="cargaSobe" data-e="${e}"><span>${sobe.assist ? I.desce : I.sobe}${sobe.tx}</span></button>` : ""}</div>${sobe ? `<p class="s p2 motivo">${sobe.porque}</p>` : ""}
     ${x.plano && x.plano.nota ? `<button class="exnota" data-a="exNota" data-e="${e}" aria-label="Nota de ${esc(x.nome)}: ${esc(x.plano.nota)}. Editar">${I.nota}<span>${esc(x.plano.nota)}</span></button>` : ""}
     <div class="tr th" aria-hidden="true"><span>Série</span><span class="thu">Último<br>${x.so ? (x.min ? "min" : x.tempo ? "seg" : "reps") : "kg"}</span><span class="thu">${x.so ? "" : "Kg<br>atual"}</span><span>${x.min ? "Min" : x.tempo ? "Seg" : "Reps"}</span><span></span></div>
-    ${ss.map((q, j) => { const a = q.tp === "a" ? null : antDe(x)?.[serNum(ss, j) - 1], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
+    ${ss.map((q, j) => { const a = q.tp === "a" ? null : antL(x)?.[serNum(ss, j) - 1], ok = serieFeita(x, q), bad = ea && ea[0] === e && ea[1] === j;
       return `<div class="tr${ok ? " ok" : ""}${fl && fl.e === e && fl.i === j ? " pop" : ""}"><button class="n" data-a="serTipo" data-e="${e}" data-i="${j}" aria-label="Série ${j + 1}, ${TIPOS_SER[q.tp || ""][1].toLowerCase()}${q.rpe ? `, esforço RPE ${q.rpe}` : ""}. Trocar o tipo"><span class="sertp${q.tp ? " t" + q.tp : ""}">${j + 1}: ${TIPOS_SER[q.tp || ""][1]}</span></button><span class="ult" aria-label="Última vez: ${a ? (x.so ? a[1] : kgf(a[0]) + " kg") : "sem registro"}">${a ? (x.so ? a[1] : kgf(a[0])) : "·"}</span>
         ${x.so ? `<span class="an" aria-hidden="true"></span>` : `<input id="k${e}-${j}" data-e="${e}" data-i="${j}" data-k="kg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da série ${j + 1}, ${esc(x.nome)}${a ? `. Última vez: ${kgf(a[0])}` : ""}" value="${esc(q.kg)}"${a ? ` placeholder="${kgf(a[0])}"` : ""}${bad && [].concat(S.wk.erK).includes("kg") ? ' aria-invalid="true" aria-describedby="sererr"' : ""}>`}
         <input id="r${e}-${j}" data-e="${e}" data-i="${j}" data-k="reps" inputmode="numeric" autocomplete="off" aria-label="${x.min ? "Minutos" : x.tempo ? "Segundos" : "Repetições"} da série ${j + 1}, ${esc(x.nome)}" value="${esc(q.reps)}"${(p => p && x.plano.faixa && p.r2 ? ` placeholder="${esc(p.r)}-${esc(p.r2)}"` : a ? ` placeholder="${a[1]}"` : "")(x.plano && x.plano.ser[j])}${bad && [].concat(S.wk.erK).includes("reps") ? ' aria-invalid="true" aria-describedby="sererr"' : ""}>
-        <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${x.nome} feita"><i>${I.check}</i></button></div>${bad && er ? `<p class="erro" id="sererr" role="alert">${er}</p>` : ""}${q.tp === "d" && q.dr && !x.so ? q.dr.map((r, n) => `<div class="tr qd${ok ? " ok" : ""}"><span class="qdl">↳ ${n + 1}ª queda</span><span aria-hidden="true"></span><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dkg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.kg)}" placeholder="${quedaSug(q, n)}"><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dreps" inputmode="numeric" autocomplete="off" aria-label="Repetições da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.reps)}" placeholder="${esc(q.reps)}"><button class="ib qx" data-a="quedaRem" data-e="${e}" data-i="${j}" data-q="${n}" aria-label="Tirar a ${n + 1}ª queda">${I.tirar}</button></div>`).join("") + (q.dr.length < 5 ? `<button class="qmais" data-a="quedaMais" data-e="${e}" data-i="${j}">${I.mais}Mais uma queda</button>` : "") : ""}${j === recJ ? `<p class="exrec"><span>${IC_TROFEU}Recorde · ${listaE(rec.tipos)}</span></p>` : ""}`; }).join("")}
-    ${x.tempo ? `<button class="radd" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}
+        <button class="ck" data-a="${ok ? "desmarcar" : "registrar"}" data-e="${e}" data-i="${j}" aria-pressed="${ok}" aria-label="Série ${j + 1} de ${esc(x.nome)} feita"><i>${I.check}</i></button></div>${bad && er ? `<p class="erro" id="sererr" role="alert">${er}</p>` : ""}${q.tp === "d" && q.dr && !x.so ? q.dr.map((r, n) => `<div class="tr qd${ok ? " ok" : ""}"><span class="qdl">↳ ${n + 1}ª queda</span><span aria-hidden="true"></span><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dkg" inputmode="decimal" autocomplete="off" aria-label="Carga em kg da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.kg)}" placeholder="${quedaSug(q, n)}"><input data-e="${e}" data-i="${j}" data-q="${n}" data-k="dreps" inputmode="numeric" autocomplete="off" aria-label="Repetições da ${n + 1}ª queda da série ${j + 1}, ${esc(x.nome)}" value="${esc(r.reps)}" placeholder="${esc(q.reps)}"><button class="ib qx" data-a="quedaRem" data-e="${e}" data-i="${j}" data-q="${n}" aria-label="Tirar a ${n + 1}ª queda">${I.tirar}</button></div>`).join("") + (q.dr.length < 5 ? `<button class="qmais" data-a="quedaMais" data-e="${e}" data-i="${j}">${I.mais}Mais uma queda</button>` : "") : ""}${j === recJ ? `<p class="exrec"><span>${IC_TROFEU}Recorde · ${listaE(rec.tipos)}</span></p>` : ""}`; }).join("")}
+    ${x.tempo && prox(e) >= 0 ? `<button class="radd" data-a="cronoAbre" data-e="${e}">${I.relogio}Cronômetro da série ${Math.max(1, prox(e) + 1)}</button>` : ""}
     <button class="radd" data-a="serMais" data-e="${e}">${I.mais}Adicionar série</button></section>`;
 }
 /* ---------- treino no estilo dos apps de musculação: tipos de série, recorde na hora, editar a lista durante o treino ---------- */
 const TIPOS_SER = { "": ["N", "Normal", "Conta em tudo"], a: ["A", "Aquecimento", "Sem recorde"], f: ["F", "Até a falha", "Sem sobrar"], d: ["D", "Drop set", "Baixa a carga"] };
+/* bi-set: a marca fica no primeiro dos dois. Trocar os dois de lugar mantém o par; levar um para longe desfaz. Devolve se desfez */
+function trocaLugar(l, e, o) {
+  const a = Math.min(e, o), b = a + 1, dentro = !!l[a].bi, fim = !!l[b].bi, antes = !!l[a - 1]?.bi;
+  [l[a], l[b]] = [l[b], l[a]]; delete l[a].bi; delete l[b].bi;
+  if (dentro) { l[a].bi = true; if (fim) l[b].bi = true; return false; }
+  if (antes) delete l[a - 1].bi;
+  return antes || fim;
+}
+function tiraDoLugar(l, e) { const [x] = l.splice(e, 1); if (l[e - 1]?.bi && !(x.bi && l[e])) delete l[e - 1].bi; return x; }
 const GRUPO_C = {};
 function grupoDe(x) { const k = fichaK(); let m = GRUPO_C[k]; if (!m || !(x.id in m)) m = GRUPO_C[k] = Object.fromEntries(exsDaAtiv(k).map(o => [o.id, o.grupo || ""])); return m[x.id] || ""; }
 /* só o que leva anilha: barra, Smith e as máquinas carregadas à mão */
@@ -66,7 +75,7 @@ const IC_NOME = ic('<path d="M5 8V5h14v3M12 5v14M9 19h6"/>');   /* Renomear: let
 const IC_COPIA = ic('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
 const IC_TROFEU = ic('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>');
 /* melhor série, comparando carga e depois repetições (ou só repetições, ou tempo) */
-const melhorSer = (x, l) => l.reduce((m, a) => !m || (x.so ? a[1] > m[1] : a[0] > m[0] || (a[0] === m[0] && a[1] > m[1])) ? a : m, null);
+const melhorSer = (x, l) => l.reduce((m, a) => !m || (x.so ? a[1] > m[1] : (assistido(x.id) ? a[0] < m[0] : a[0] > m[0]) || (a[0] === m[0] && a[1] > m[1])) ? a : m, null);
 /* recorde batido neste treino: a melhor série de hoje, sem aquecimento, passa a melhor de antes */
 /* recordes batidos neste treino, sem aquecimento: carga, 1RM estimado e volume da série (ou repetições, ou tempo) */
 function recordeNoTreino(x, e) {
@@ -79,9 +88,9 @@ function recordeNoTreino(x, e) {
   if (x.so) { const h = maior(T0, a => a[1]); if (h[1] > maior(H, a => a[1])[1]) { s = h; tipos.push(x.tempo ? "tempo" : "repetições"); } }
   else {
     const hb = melhorSer(x, T0), ab = melhorSer(x, H);
-    if (melhorSer(x, [ab, hb]) === hb && (hb[0] !== ab[0] || hb[1] !== ab[1])) { s = hb; tipos.push("carga"); }
+    if (melhorSer(x, [ab, hb]) === hb && (hb[0] !== ab[0] || hb[1] !== ab[1])) { s = hb; tipos.push(assistido(x.id) ? "menos ajuda" : "carga"); }
     const ultima = (antDe(x) || []).filter(Boolean);
-    for (const [nome, f, i] of [["1RM", a => rm1(a[0], a[1]), 6], ["volume da série", a => a[0] * a[1], 5]]) {
+    if (!assistido(x.id)) for (const [nome, f, i] of [["1RM", a => rm1(a[0], a[1]), 6], ["volume da série", a => a[0] * a[1], 5]]) {
       const h = maior(T0, f), antes = Math.max(...H.concat(ultima).map(f), ...histDe(x).map(p => p[i] || 0)); if (f(h) > antes + 1e-9) { s ||= h; tipos.push(nome); }
     }
   }
@@ -116,12 +125,12 @@ function exPickLista(q) {
   const k = fichaK(), usados = new Set(S.wk.lista.map(it => it.id)), t = norm(String(q || "").trim());
   const todos = exsDaAtiv(k), achou = todos.filter(passaFiltro).filter(buscaEx(q)), c = achou.filter(x => !usados.has(x.id));
   const troca = T.exPick?.modo === "troca", bt = (r, nota) => movLinha(k, r, "exPick", { troca, nota });
-  const mesmo = t || temFiltroEx() ? [] : exMesmoMusculo(c), ja = new Set(mesmo.map(m => famDe(m.o.id)?.f || m.o.id)), resto = movLinhas(k, c, q, usados).filter(r => !ja.has(r.f || r.id)), v = resto.slice(0, 25);
+  const mesmo = t || temFiltroEx() ? [] : exMesmoMusculo(c), ja = new Set(mesmo.map(m => famDe(m.o.id)?.f || m.o.id)), resto = movLinhas(k, c, q, usados).filter(r => !ja.has(r.f || r.id)), v = resto.slice(0, listaN("ex", q, 25));
   const nomeQ = String(q || "").trim(), igual = nomeQ && exsDaAtiv(k).some(x => norm(x.nome) === t);
   const criar = nomeQ && !igual ? criarExHtml(nomeQ, "exCriar") : "";
   const topo = mesmo.length ? `<h3 class="pkh">Mesmo músculo: ${esc(mesmo[0].b.grupoNome.toLowerCase())}</h3>${mesmo.map(m => bt({ e: m.o, id: m.o.id, f: famDe(m.o.id)?.f }, m.minha ? "na sua academia" : "")).join("")}${v.length ? '<h3 class="pkh">Outros exercícios</h3>' : ""}` : "";
   return filtroEx(todos) + criar + topo + (v.length ? v.map(r => bt(r)).join("")
-    + (resto.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${resto.length}. Digite para achar o seu.</p>` : "")
+    + listaMais("ex", v.length, resto.length)
     : topo ? "" : `<p class="p2 mt2">${achou.length ? achou.length === 1 ? "Esse exercício já está no treino." : "Os resultados dessa busca já estão no treino." : t ? "Nenhum exercício com esse nome." : "Nenhum exercício com esses filtros."}</p>`);
 }
 /* quem já anotou o exercício não troca o jeito de anotar: misturaria quilos com segundos na evolução */
@@ -195,14 +204,14 @@ function grafEx(h, fmt) {
     ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${h.length > GRAF_N ? 2 : 4}" fill="var(--dado)"/>`).join("")}
     <text x="${P[0][0]}" y="142" text-anchor="start">${h[0].d}</text>${h.length > 1 ? `<text x="${P[P.length - 1][0]}" y="142" text-anchor="end">${h[h.length - 1].d}</text>` : ""}</svg>`;
 }
-const rm1 = (kg, r) => kg * (1 + r / 30);
+const rm1 = (kg, r) => r > 1 ? kg * (1 + r / 30) : kg;
 const varAbas = (a, vs, x, mais = "", pre = "") => `<div class="esc rolo mt" role="group" aria-label="Variação">${vs.map(q => `<button data-a="${a}" data-v="${pre}${esc(q.id)}"${mais} aria-pressed="${q.id === x.id}">${esc(varTx(q.id))}</button>`).join("")}</div>`;
 function histHtml(x, vs = [x]) {
-  const H = histDe(x), carga = !x.so && !x.tempo, med = carga ? [["carga", "Carga máx."], ["rm", "1RM estimado"], ["vol", "Volume"]] : [["carga", x.tempo ? "Maior tempo" : "Mais repetições"]];
+  const as = assistido(x.id), H = histDe(x), carga = !x.so && !x.tempo && !as, med = as ? [["carga", "Menor ajuda"]] : carga ? [["carga", "Carga máx."], ["rm", "1RM estimado"], ["vol", "Volume"]] : [["carga", x.tempo ? "Maior tempo" : "Mais repetições"]];
   const ok = med.filter(([m]) => m !== "vol" || (temPro() && H.filter(p => p[4] > 0).length > 0)), m = ok.find(q => q[0] === T.hm) ? T.hm : "carga";
   const pts = H.filter(p => m !== "vol" || p[4] > 0).map(p => ({ dia: isoMais("2025-12-31", p[1]), v: m === "rm" ? Math.round(rm1(p[2], p[3]) * 10) / 10 : m === "vol" ? p[4] : x.so ? p[3] : p[2] }));
   const fmt = v => m === "vol" ? `${Math.round(v).toLocaleString("pt-BR")} kg` : x.min ? `${v} min` : x.tempo ? `${v} s` : x.so ? `${v} reps` : `${kgf(v)} kg`;
-  const b = melhorSer(x, H.map(p => [p[2], p[3]])), g = pontosGraf(pts, vs => Math.max(...vs));
+  const b = melhorSer(x, H.map(p => [p[2], p[3]])), g = pontosGraf(pts, vs => (as ? Math.min : Math.max)(...vs));
   return `${ok.length > 1 ? `<div class="esc mt" role="group" aria-label="Medida do gráfico">${ok.map(([k, l]) => `<button data-a="histM" data-v="${k}" data-e="${T.histE}" aria-pressed="${k === m}">${l}</button>`).join("")}</div>` : ""}
     ${pts.length > 1 ? grafAbas(pts.length, T.histE) + (g.por ? `<p class="s p2 mt">Melhor de cada ${g.por}.</p>` : "") + grafEx(g.pts, fmt) : '<p class="s p2 mt">O gráfico aparece a partir do segundo treino com este exercício.</p>'}
     <div class="stats mt"><div><small>Melhor série</small><b>${val(x, b[0], b[1])}</b></div>${carga ? `<div><small>1RM estimado</small><b>${kgf(Math.round(rm1(b[0], b[1]) * 10) / 10)} kg</b></div>` : ""}</div>

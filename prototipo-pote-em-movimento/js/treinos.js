@@ -191,7 +191,7 @@ function qualOuvir() {
 const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança", funcional: "Funcional", pilates: "Pilates", calistenia: "Calistenia", hyrox: "Hyrox" })[pk];
 const edTr = () => { trGarante(); return S.treinos.find(t => t.id === S.edId); };
 const persLista = () => { const t = edTr(); t.l = t.l.map(it => itNormK(t.pk, it)); return t.l; };
-const DESCS = [0, 30, 45, 60, 90, 120, 180];
+const DESCS = [0, 30, 45, 60, 90, 120, 150, 180];
 const repeticoesValidas = n => Number.isInteger(n) && n > 0 && n < 1000;
 function medidaSerieValida(campo, valor) {
   const v = valor.trim();
@@ -214,11 +214,13 @@ function rotCard(pk, it, i, n) {
     ${T.pm === i ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}">
       <button data-a="pMover" data-i="${i}" data-v="-1" ${i ? "" : "disabled"}>${I.sobe}Subir na lista</button>
       <button data-a="pMover" data-i="${i}" data-v="1" ${i < n - 1 ? "" : "disabled"}>${I.desce}Descer na lista</button>
+      ${!et && i < n - 1 ? `<button data-a="pBi" data-i="${i}">${IC_ELO}${it.bi ? "Separar do próximo" : "Fazer junto com o próximo (bi-set)"}</button>` : ""}
       <button data-a="pAddAbre" data-i="${i}">${I.troca}Trocar ${et ? "etapa" : "exercício"}</button>
       <button class="er" data-a="pTira" data-i="${i}" ${n < 2 ? "disabled" : ""}>${I.tirar}Tirar ${et ? "etapa" : "exercício"}</button></div>` : ""}
-    <div class="rbt"><button class="pill" data-a="pDesc" data-i="${i}" aria-expanded="${T.pd === i}">${I.relogio}${et ? "Recuperação" : "Descanso"}: ${it.desc ? descTx(it.desc) : "--"}</button>
+    ${it.bi && i < n - 1 ? `<p class="s p2 rbi">${IC_ELO}Junto com o próximo, sem descanso entre os dois</p>` : ""}
+    <div class="rbt">${it.bi && i < n - 1 ? "" : `<button class="pill" data-a="pDesc" data-i="${i}" aria-expanded="${T.pd === i}">${I.relogio}${et ? "Recuperação" : "Descanso"}: ${it.desc ? descTx(it.desc) : "--"}</button>`}
       <button class="pill" data-a="pNota" data-i="${i}" aria-expanded="${T.pn === i || !!it.nota}">${I.nota}Nota</button></div>
-    ${T.pd === i ? `<div class="esc" role="group" aria-label="${et ? "Recuperação entre repetições" : "Descanso entre séries"}">${DESCS.map(v => `<button data-a="pDescV" data-i="${i}" data-v="${v}" aria-pressed="${(it.desc || 0) === v}">${v ? descTx(v) : "Sem"}</button>`).join("")}</div>` : ""}
+    ${T.pd === i && !(it.bi && i < n - 1) ? `<div class="esc" role="group" aria-label="${et ? "Recuperação entre repetições" : "Descanso entre séries"}">${DESCS.map(v => `<button data-a="pDescV" data-i="${i}" data-v="${v}" aria-pressed="${(it.desc || 0) === v}">${v ? descTx(v) : "Sem"}</button>`).join("")}</div>` : ""}
     ${T.pn === i || it.nota ? `<textarea id="pn${i}" class="campo rnt" rows="2" aria-label="Nota de ${nm}" data-f="pnota" data-x="${i}" placeholder="Ex.: banco na regulagem 4">${esc(it.nota || "")}</textarea>` : ""}
     <div class="${cls} th"><span>${et ? "Rep." : "Série"}</span>${cg ? "<span>KG</span>" : ""}${repsH}<span></span></div>
     ${linhas}
@@ -234,7 +236,7 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
   const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id)) && (!ex || passaFiltro(e))).filter(buscaEx(qOrig));
   /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
-  const achados = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, 20);
+  const achados = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, listaN("p", q, 20));
   const igual = q && cat.some(e => norm(e.nome) === q);
   const apenasIncluidos = q && !c.length && encontrados.length;
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
@@ -243,7 +245,7 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>${filtroEx(cat)}` : "";
   const criar = !q || igual ? "" : ex ? criarExHtml(qOrig, "pCriar") : `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar etapa “${esc(qOrig)}”</button>`;
   return `${filtro}${v.length ? `<div class="ex">${v.map(e => ex ? movLinha(S.persK, e, "pAdd", { troca: T.padd?.troca != null, nota: minha.has(e.id) ? "na minha academia" : "" }) : `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
-    ${c.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
+    ${listaMais("p", v.length, c.length)}`
     : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
 /* a variação de um movimento: chega pela lista ou pelo nome da variação no cartão */
 function pVariar() {
@@ -524,37 +526,45 @@ function treineiTela() {
     ${LIVRES[k] ? "" : `<h2 class="sech">Outro treino</h2><ul class="slista"><li><button class="slin tlin" data-a="avAbre" data-v="${k}" aria-label="Montar um treino avulso${FICHAS[k] ? ". Dá para salvar nos seus treinos" : ""}">${I.mais}<span><span class="nm">Montar treino avulso</span>${FICHAS[k] ? '<span class="s p2">Dá para salvar nos seus treinos</span>' : ""}</span>${I.seta}</button></li></ul>`}`;
 }
 /* registro de treino feito fora do app: conta para a meta, sem valor para a ONG */
+const REG_VIROU = "O dia virou enquanto você preenchia. Toque de novo para registrar no dia de hoje.";
+const regVirou = () => { const h = diaDoApp(), v = !!T.rgDia && T.rgDia !== h; T.rgDia = h; return v; };
+/* quem registra distância pode dizer também o tempo, e aí o ritmo aparece */
+const regTempo = (k, m) => ["km", "m"].includes(regCampo(k, m).un);
 function regGrava(k, nome, medida, mais = {}) {
+  const conta = regConta(k), msg = conta ? "Conta para a meta e o pote fica igual." : "Treino extra: a meta e o pote ficam iguais.";
   const tipo = k === "academia" ? "gym" : k === "corrida" ? "run" : k, antes = fimAntes();
-  S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo, ong: S.ong, teste: emTeste(), emPausa: !!S.pausa, manual: true, medida, ...mais });
-  S.ultimoTreino = { nome, valor: 0, ong: S.ong, manual: true };
-  const m = MODS.find(q => q.k === k); if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k)) - 1 };
-  abreFim(antes, "Conta para a meta e o pote fica igual.");
-  S.tela = "inicio"; desenhar(true); toast("Treino registrado. Conta para a meta e o pote fica igual.");
+  S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome, tipo, ong: S.ong, teste: emTeste(), emPausa: !!S.pausa, manual: true, ...(conta ? {} : { extra: true, ...(vale(k) ? {} : { fora: true }) }), medida, ...mais });
+  S.ultimoTreino = { nome, valor: 0, ong: S.ong, manual: true, ...(conta ? {} : { extra: true }) };
+  const m = MODS.find(q => q.k === k); if (m && conta) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k)) - 1 };
+  abreFim(antes, msg);
+  S.tela = "inicio"; desenhar(true); toast(conta ? "Treino registrado. Conta para a meta e o pote fica igual." : "Treino extra registrado. A meta e o pote ficam iguais.");
 }
 /* treino avulso de academia, funcional ou pilates: duração, exercícios, repetições e carga opcional. Não vira treino salvo */
-const AV_KG = 999, AV_REPS = 999;
+const AV_KG = 999, AV_REPS = 999, AV_SER = 20;
 /* o que cada exercício pede: repetições, segundos ou minutos, e a carga só em quem usa peso */
 const avRot = x => !x || regDe(x) !== "tempo" ? "Repetições" : x.min ? "Minutos" : "Segundos";
+/* listas compridas: mostra um pedaço e abre mais no toque. Busca nova volta ao começo */
+const listaN = (k, q, n) => { const L = T.listaN ||= {}; if (!L[k] || L[k].q !== q) L[k] = { q, n }; return L[k].n; };
+const listaMais = (k, v, tot) => tot > v ? `<button class="btn b2 mt" data-a="listaMais" data-v="${k}">Mostrar mais (${v} de ${tot})</button>` : "";
 function avLista() {
   const k = S.avK, q = T.avPick?.q || "", cat = exsDaAtiv(k), t = norm(q.trim()), nota = x => { const n = norm(x.nome); return !t || n === t ? 0 : n.startsWith(t) ? 1 : 2; };
-  const l = cat.filter(passaFiltro).filter(buscaEx(q)).map((x, i) => [x, nota(x), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x), v = l.slice(0, 25);
-  return filtroEx(cat) + (v.length ? `<div class="ex mt">${v.map(x => `<button class="pk" data-a="avPoe" data-v="${esc(x.id)}"><span>${esc(x.nome)}${seloPerigo(x.id)}</span><span class="s p2">${esc(x.grupo.replace("Peso corporal", "Sem carga"))}</span></button>`).join("")}</div>${l.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${l.length}. Digite para achar o seu.</p>` : ""}` : `<p class="p2 mt2">Nenhum exercício ${q ? "com esse nome" : "com esses filtros"}.</p>`);
+  const l = cat.filter(passaFiltro).filter(buscaEx(q)).map((x, i) => [x, nota(x), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x), v = l.slice(0, listaN("av", q, 25));
+  return filtroEx(cat) + (v.length ? `<div class="ex mt">${v.map(x => `<button class="pk" data-a="avPoe" data-v="${esc(x.id)}"><span>${esc(x.nome)}${seloPerigo(x.id)}</span><span class="s p2">${esc(x.grupo.replace("Peso corporal", "Sem carga"))}</span></button>`).join("")}</div>${listaMais("av", v.length, l.length)}` : `<p class="p2 mt2">Nenhum exercício ${q ? "com esse nome" : "com esses filtros"}.</p>`);
 }
-const avNovo = () => ({ min: "", exs: [{ id: "", reps: "", kg: "" }], salvar: false, nome: "" });
+const avNovo = () => ({ min: "", exs: [{ id: "", ser: "", reps: "", kg: "" }], salvar: false, nome: "" });
 function avLer() { const a = T.av; if (!a) return;
   a.min = $("#avMin")?.value ?? a.min; a.nome = $("#avNome")?.value ?? a.nome;
-  a.exs.forEach((x, i) => { x.reps = $(`#avR${i}`)?.value ?? x.reps; x.kg = $(`#avK${i}`)?.value ?? x.kg; }); }
+  a.exs.forEach((x, i) => { x.ser = $(`#avS${i}`)?.value ?? x.ser; x.reps = $(`#avR${i}`)?.value ?? x.reps; x.kg = $(`#avK${i}`)?.value ?? x.kg; }); }
 function avulsoTela() {
   const k = S.avK, a = T.av || (T.av = avNovo()), c = regCampo(k), ruim = id => T.avCampo === id ? ' aria-invalid="true" aria-describedby="avErr"' : "";
   return `<div class="qtopo"><button data-a="avVolta" aria-label="Voltar à escolha do treino">${I.voltar}</button></div>
     <h1 tabindex="-1">Treino avulso</h1><p class="p2">${ativNome(k)} · hoje</p>
     <label class="rot" for="avMin">Duração (min)</label><input id="avMin" class="campo" inputmode="numeric" autocomplete="off" value="${esc(a.min)}"${ruim("avMin") || ' aria-describedby="avMinD"'}><p class="s p2 mt" id="avMinD">Para contar: pelo menos ${c.min} min.</p>
-    <h2 class="sech">Exercícios</h2>
+    <h2 class="sech">Exercícios</h2><p class="s p2">O kg é opcional.</p>
     <ol class="avl">${a.exs.map((x, i) => { const e = x.id && exPor(k, x.id); return `<li class="avx"><div class="avh"><span class="rot">Exercício ${i + 1}</span>${a.exs.length > 1 ? `<button class="ib" data-a="avTira" data-i="${i}" aria-label="Tirar o exercício ${i + 1}">${I.tirar}</button>` : ""}</div>
       <button id="avE${i}" class="campo avesc" data-a="avEscolhe" data-i="${i}" aria-haspopup="dialog" aria-label="Exercício ${i + 1}: ${e ? esc(e.nome) : "escolher"}"${ruim("avE" + i)}><span>${e ? esc(e.nome) : "Escolha o exercício"}</span>${I.desce}</button>
-      <div class="avn"><div><label class="rot" for="avR${i}">${avRot(e)}</label><input id="avR${i}" class="campo" inputmode="numeric" autocomplete="off" value="${esc(x.reps)}"${ruim("avR" + i)}></div>
-      ${e && e.so ? "" : `<div><label class="rot" for="avK${i}">Kg (opcional)</label><input id="avK${i}" class="campo" inputmode="decimal" autocomplete="off" value="${esc(x.kg)}"${ruim("avK" + i)}></div>`}</div></li>`; }).join("")}</ol>
+      <div class="avn a3"><div><label class="rot" for="avS${i}">Séries</label><input id="avS${i}" class="campo" inputmode="numeric" autocomplete="off" value="${esc(x.ser || "")}" placeholder="1"${ruim("avS" + i)}></div><div><label class="rot" for="avR${i}">${{ Repetições: "Reps", Minutos: "Min", Segundos: "Seg" }[avRot(e)]}<span class="sr"> (${avRot(e).toLowerCase()} por série)</span></label><input id="avR${i}" class="campo" inputmode="numeric" autocomplete="off" value="${esc(x.reps)}"${ruim("avR" + i)}></div>
+      ${e && e.so ? "" : `<div><label class="rot" for="avK${i}">Kg<span class="sr"> (opcional)</span></label><input id="avK${i}" class="campo" inputmode="decimal" autocomplete="off" value="${esc(x.kg)}"${ruim("avK" + i)}></div>`}</div></li>`; }).join("")}</ol>
     <button class="btn b2 mt" data-a="avMais">${I.mais}Adicionar exercício</button>
     <div class="cfg mt2"><span>Salvar nos meus treinos</span><button class="sw" role="switch" aria-checked="${!!a.salvar}" data-a="avSalvar" aria-label="Salvar nos meus treinos"></button></div>
     ${a.salvar ? `<label class="rot" for="avNome">Nome do treino</label><input id="avNome" class="campo" maxlength="40" autocomplete="off" value="${esc(a.nome)}" placeholder="${esc(nomeLivreDaFicha(k, n => `Treino avulso ${n}`))}">` : ""}
@@ -668,7 +678,7 @@ function explorarTela() {
       const pendente = semana && semRascunho().fichas?.find(t => t.orig === r.id);
       const ficha = salvo || pendente || r, nm = esc(ficha.nome), trava = !temPro() && recInter(r) && !salvo && !pendente;
       return `<section class="ts r" aria-label="${nm}"><div class="tsh"><h2>${nm}</h2>${salvo ? `<span class="mrc salvo">${I.certo}Nos seus treinos</span>` : ""}</div>
-        <p class="s p2 mt">${tResumo(pk, ficha.l)}${ficha === r ? ` · ${r.por}` : ""}${ficha === r && r.nivel ? ` · ${r.nivel}` : r.rec ? ` · ${recInter(r) ? "Intermediário" : "Iniciante"}` : ""}</p><p class="s mt tnm">${esc(tNomes(pk, ficha.l))}</p>
+        <p class="s p2 mt">${tResumo(pk, ficha.l)}${ficha === r ? ` · ${r.por}` : ""}${ficha === r && r.nivel ? ` · ${r.nivel}` : r.rec ? ` · ${recInter(r) ? "Intermediário" : "Iniciante"}` : ""}</p><p class="s mt tnm">${esc(tNomes(pk, ficha.l))}</p><button class="lk" data-a="verExs" data-k="${pk}" data-v="${ficha.id}" aria-label="Ver os exercícios de ${nm}">Ver ${FICHAS[pk] ? "exercícios" : "etapas"}</button>
         ${trava ? `<p class="s p2 mt">No Básico, os treinos prontos são os de iniciante.</p><button class="btn b2 mt" data-a="planos" aria-label="Ver planos para usar ${nm}">Ver planos</button>`
           : semana ? `<button class="btn mt" data-a="expAdd" data-v="${r.id}" aria-label="Escolher ${nm} para ${DIAS_L[dia]}">Escolher este treino</button>`
           : salvo ? `<button class="btn mt" data-a="tComeca" data-v="${salvo.id}" aria-label="Começar agora: ${nm}">Começar agora</button>

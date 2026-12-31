@@ -112,7 +112,8 @@ function rapidoTela() {
     ${outras.length ? `<p class="nota">O app não reconhece ${esc(listaE(outras.map(o => `“${o}”`)))} nos exercícios. Confira a lista antes de começar.</p>` : ""}
     <ol class="rapl">${r.l.map((it, i) => { const nm = esc(exPor("academia", it.id).nome);
       return `<li><span><b>${nm}</b><span class="s p2">${it.ser.length} séries · ${BASE.GRUPOS[it.g]}</span></span>${rapTroca(r, i) ? `<button class="ib" data-a="rapTroca" data-i="${i}" aria-label="Trocar ${nm} por outro exercício">${I.troca}</button>` : ""}</li>`; }).join("")}</ol>
-    <button class="btn b2" data-a="rapOutro">Montar outro</button>
+    <button class="btn b2" data-a="verExs" data-v="rapido">Como fazer</button>
+    <button class="btn b2 mt" data-a="rapOutro">Montar outro</button>
     <button class="lk rapsv" data-a="rapSalva">Salvar nos meus treinos</button>`
     : `<p class="mt">Nenhum exercício deste foco poupa ${listaE(usa.map(l => LIM_NOME[l]))}. Escolha outra parte do corpo.</p><button class="btn mt" data-a="rapMuda" data-v="2">Escolher outra parte</button>`}`;
 }
@@ -125,8 +126,8 @@ const RAP_ACOES = {
   },
   rapEsc(d) {
     const r = T.rap, k = RAP_PASSOS[r?.passo]?.[0]; if (!k) return;
-    r[k] = k === "min" ? +d.v : d.v; r.passo = r.volta || r.passo === 2 ? 3 : r.passo + 1; r.volta = false;
-    if (r.passo === 3) rapRefaz();
+    const v = k === "min" ? +d.v : d.v, igual = r.l && r[k] === v; r[k] = v; r.passo = r.volta || r.passo === 2 ? 3 : r.passo + 1; r.volta = false;
+    if (r.passo === 3 && !igual) rapRefaz();   // tocar na mesma opção não desfaz as trocas
     desenhar(true);
   },
   rapMuda(d) { const r = T.rap; if (!r) return; r.passo = +d.v; r.volta = true; desenhar(true); },

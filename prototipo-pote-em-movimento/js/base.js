@@ -297,7 +297,10 @@ const etCat = pk => ETAPAS[pk].l.concat(ETAPAS[pk].mais, ((S.etProp || {})[pk] |
 /* nome e tipo de anotação de um item da lista: exercício (pela base) ou etapa (dela mesma) */
 const itInfo = (pk, it) => FICHAS[pk] ? exPor(pk, it.id) || { nome: it.id, so: true } : { nome: it.nome, reg: it.reg };
 const itNormK = (pk, it) => FICHAS[pk] ? itNorm(pk, it) : etNorm(it);
-const exsDaLista = (k, l) => l.map(it => { it = itNorm(k, it); const x = exPor(k, it.id); return x && { ...x, n: it.ser.length, desc: it.desc ?? x.desc, plano: it }; }).filter(Boolean);
+const exsDaLista = (k, l) => l.map(it => { it = itNorm(k, it); const x = exPor(k, it.id); return x && { ...x, n: it.ser.length, desc: it.desc ?? x.desc, plano: it, pula: 0 }; }).filter(Boolean)
+  /* o mesmo exercício duas vezes no treino: o segundo começa onde o primeiro parou */
+  .map((x, i, L) => { const antes = L.slice(0, i).filter(q => q.id === x.id); return antes.length ? { ...x, pula: antes.reduce((n, q) => n + serTrab(q), 0) } : x; });
+const serTrab = x => x.plano ? x.plano.ser.filter(q => q.tp !== "a").length : x.n;
 /* cardio dentro do treino: conta o tempo planejado, não 30 s por série */
 const segSeries = x => x.min && x.plano ? x.plano.ser.reduce((a, q) => a + (segDe(q.t) || 0), 0) : x.n * 30;
 const minEx = l => { const m = l.reduce((a, x) => a + segSeries(x) + x.n * (x.desc || 60), 0) / 60; return m < 15 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; };
@@ -311,9 +314,9 @@ const AULA_MIN = 1800;
 const PISO_FICHA = 900;
 const tMin = () => S.wk?.aula ? AULA_MIN : Math.max(PISO_FICHA, tMinL(XS()));
 const tMinDe = k => Math.max(PISO_FICHA, tMinL(exsDaLista(k, persPadrao(k))));
-/* e um mínimo de trabalho: 6 séries, ou 10 min planejados em exercícios por tempo (esteira, prancha) */
+/* e um mínimo de trabalho: 6 séries (aquecimento não entra), ou 10 min planejados em exercícios por tempo (esteira, prancha) */
 const SER_MIN = 6;
-const faltaSerL = l => l.reduce((a, x) => a + (regDe(x) === "tempo" && x.plano ? x.plano.ser.reduce((t, q) => t + (segDe(q.t) || 0), 0) : 0), 0) >= 600 ? 0 : Math.max(0, SER_MIN - l.reduce((a, x) => a + x.n, 0));
+const faltaSerL = l => l.reduce((a, x) => a + (regDe(x) === "tempo" && x.plano ? x.plano.ser.reduce((t, q) => t + (segDe(q.t) || 0), 0) : 0), 0) >= 600 ? 0 : Math.max(0, SER_MIN - l.reduce((a, x) => a + serTrab(x), 0));
 const faltaSer = () => S.wk?.aula ? 0 : faltaSerL(XS());
 const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const DIAS_L = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"];

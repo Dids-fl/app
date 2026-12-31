@@ -102,8 +102,7 @@ const CEL_ACOES = {
   celDesliga() { S.cel = false; T.cel = null; salvar(); desenhar(true); toast(`${CEL_NOME} desconectado`); },
   celPeso() {
     const kg = Math.round((T.cel?.peso?.kg || 0) * 10) / 10; if (!(kg >= 30 && kg <= 300)) return;
-    if (S.corpo?.peso) S.corpo.peso = kg;
-    if (S.cal?.perfil?.peso) S.cal.perfil.peso = kg;
+    pesoAnota(kg);
     salvar(); desenhar(); toast("Peso atualizado");
   },
   celPoe(d) {

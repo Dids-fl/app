@@ -131,14 +131,15 @@ const semVazia = () => Object.fromEntries(DIAS.map((_, i) => [i, []]));
 const semPadrao = (c = S) => { const pl = semVazia();
   semK(c).forEach((k, a) => { for (let j = 0; j < Math.min(7, semMeta(c, k)); j++) pl[ORD_D[(a * 2 + j) % 7]].push(k); });
   return pl; };
-/* sugestão a partir das metas e dos dias livres: no máximo uma vez por dia cada atividade, no dia menos cheio e sem repetir em dias seguidos */
+/* No cadastro, só a primeira vez de cada atividade procura os dias que faltam até domingo: espremer todas neles deixaria a semana inteira torta para sempre.
+   sugestão a partir das metas e dos dias livres: no máximo uma vez por dia cada atividade, no dia menos cheio e sem repetir em dias seguidos */
 const semSugere = (c, dias, base = {}) => { const pl = {}; DIAS.forEach((_, i) => { pl[i] = dias.includes(i) ? (base[i] || []).slice() : []; });
   semK(c).slice().sort((a, b) => semMeta(c, b) - semMeta(c, a)).forEach(k => {
     const jaPlanejados = dias.filter(d => pl[d].includes(k)).length;
     for (let j = jaPlanejados; j < Math.min(semMeta(c, k), dias.length); j++) {
       const viz = d => [(d + 6) % 7, (d + 1) % 7].some(v => pl[v].includes(k));
       let melhor = null, nota = Infinity;
-      dias.filter(d => !pl[d].includes(k)).sort((a, b) => (a - HOJE_D + 7) % 7 - (b - HOJE_D + 7) % 7).forEach(d => { const n = pl[d].length * 10 + (viz(d) ? 4 : 0) + (c === S.q && HOJE_D && d < HOJE_D ? 25 : 0); if (n < nota) { nota = n; melhor = d; } });
+      dias.filter(d => !pl[d].includes(k)).sort((a, b) => (a - HOJE_D + 7) % 7 - (b - HOJE_D + 7) % 7).forEach(d => { const n = pl[d].length * 10 + (viz(d) ? 4 : 0) + (!j && c === S.q && d < HOJE_D ? 25 : 0); if (n < nota) { nota = n; melhor = d; } });
       if (melhor !== null) pl[melhor].push(k); } });
   /* no cadastro, nenhum dia escolhido fica livre enquanto outro acumula atividades */
   if (c === S.q && !Object.values(base).flat().length && Object.values(pl).flat().length >= dias.length) for (const vago of dias.filter(d => !pl[d].length)) {
@@ -292,8 +293,8 @@ function hojeCard() {
     ${h ? `<div class="hl"><span class="hic">${ativIco(h)}</span><div><h2>${ativNome(h)}</h2><p class="s p2">${ativo ? `${esc(S.wk?.nome || S.run?.nome || (S.run ? cNome(h) : FICHAS[h].nome))} · ${S.run?.st === "pausado" ? "pausada" : "em andamento"}` : treino ? `${esc(treino.nome)} · ${tResumo(treino.pk, treino.l)}` : "Crie ou escolha um treino."}</p></div></div>
       ${botaoHoje(h, treino, true)}
 `
-    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · notificação às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${!cabem ? "Os dias combinados desta semana já passaram." : `${cabem === 1 ? "Ainda cabe 1 treino" : `Ainda cabem ${cabem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}`}</p>` : ""}</div></div>${!pl[HOJE_D].length && !fezHoje && !semTreinos() ? '<button class="btn b2 mt" data-a="ir" data-v="treino">Fazer treino extra</button>' : ""}`}
-    ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : h && regPendentes().includes(h) ? `<button class="btn b2" data-a="treinei" data-v="${h}" aria-label="Já treinei essa atividade: registrar ${ativNome(h).toLowerCase()} feita hoje">${I.certo}Já treinei essa atividade</button>`
+    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · notificação às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${!cabem ? "Os dias combinados desta semana já passaram." : `${cabem === 1 ? "Ainda cabe 1 treino" : `Ainda cabem ${cabem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}`}</p>` : ""}</div></div>`}
+    ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regTodas().length ? "" : !h ? `${semTreinos() ? "" : '<button class="btn b2" data-a="ir" data-v="treino">Fazer treino extra</button>'}<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>` : regPendentes().includes(h) ? `<button class="btn b2" data-a="treinei" data-v="${h}" aria-label="Já treinei essa atividade: registrar ${ativNome(h).toLowerCase()} feita hoje">${I.certo}Já treinei essa atividade</button>`
       : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
       + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular atividade atual: ${ativNome(h).toLowerCase()}, e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular atividade atual</button>` : ""))}
     ${!ativo && pul ? `<div class="hj-links"><button class="lk" data-a="pularVolta">Trazer de volta ${pul === 1 ? "a atividade pulada" : "as atividades puladas"}</button></div>` : ""}</section>`;
@@ -390,10 +391,10 @@ let desfT = 0;
 function limparDesfazer(escopo) {
   if (!T.desf || (escopo && T.desfEscopo !== escopo)) return;
   clearTimeout(desfT);
-  $("#toast").hidden = true;
+  toastLugar().hidden = true;
   T.desf = T.desfEscopo = null;
 }
-const toastDesf = (t, volta, escopo = null, duracao = 6000) => { const el = $("#toast"); el.innerHTML = `<span>${esc(t)}</span><button data-a="desfazer">Desfazer</button>`; el.hidden = false; T.desf = volta; T.desfEscopo = escopo;
+const toastDesf = (t, volta, escopo = null, duracao = 6000) => { const el = toastLugar(); el.innerHTML = `<span>${esc(t)}</span><button data-a="desfazer">Desfazer</button>`; el.hidden = false; T.desf = volta; T.desfEscopo = escopo;
   clearTimeout(toastT); clearTimeout(desfT); desfT = setTimeout(limparDesfazer, duracao); dizer(`${t}. Desfazer disponível por alguns segundos.`); };
 function acad() {
   const A = T.ac || (T.ac = { st: "lista" }), st = A.st;

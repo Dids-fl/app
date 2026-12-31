@@ -338,22 +338,32 @@ const serieFeita = (x, s) => s.ok && numerosDeSerieValidos(...numerosDaSerie(x, 
 const histDe = x => (S.contaExemplo ? x.hist || [] : []).concat(cargasSalvas()[x.id] || [])
   .filter(([, , kg, r]) => numerosDeSerieValidos(kg, r));
 /* resumo de um exercício numa sessão: a série mais pesada, o volume e as melhores marcas */
-const cargaResumo = regs => { const [kg, r] = regs.reduce((m, a) => a[0] > m[0] || a[0] === m[0] && a[1] > m[1] ? a : m);
-  return [kg, r, Math.round(regs.reduce((t, [k, q]) => t + k * q, 0)), Math.max(...regs.map(([k, q]) => k * q)), Math.max(...regs.map(([k, q]) => rm1(k, q)))]; };
+const assistido = id => exBase(id)?.registro === "assist";
+/* uma série guardada: [kg, reps], mais o tipo quando é aquecimento ("a") ou drop set ("d", com as quedas) */
+const volReg = ([k, q, , dr]) => k * q + (dr || []).reduce((t, [a, r]) => t + a * r, 0);
+/* no aparelho que ajuda, a melhor série é a de menor ajuda, e a ajuda não é volume levantado */
+const cargaResumo = (regs, id) => { const as = assistido(id), [kg, r] = regs.reduce((m, a) => (as ? a[0] < m[0] : a[0] > m[0]) || a[0] === m[0] && a[1] > m[1] ? a : m);
+  return as ? [kg, r, 0, 0, 0] : [kg, r, Math.round(regs.reduce((t, s) => t + volReg(s), 0)), Math.max(...regs.map(([k, q]) => k * q)), Math.max(...regs.map(([k, q]) => rm1(k, q)))]; };
 /* o que foi feito em cada exercício, para o Histórico: [id, nome, medida, séries]. Medida: c carga, r repetições, s segundos, m minutos */
 const serMedida = x => regDe(x) === "tempo" ? x.min ? "m" : "s" : x.so ? "r" : "c";
-const seriesFeitas = () => XS().map((x, e) => [x.id, x.nome, serMedida(x), S.wk.ser[e].filter(s => serieFeita(x, s)).map(s => numerosDaSerie(x, s))]).filter(x => x[3].length);
+const seriesFeitas = () => XS().map((x, e) => [x.id, x.nome, serMedida(x), S.wk.ser[e].filter(s => serieFeita(x, s)).map(s => serReg(x, s))]).filter(x => x[3].length);
+const serReg = (x, s) => { const n = numerosDaSerie(x, s), dr = s.tp === "d" && !x.so ? (s.dr || []).map(q => [num(q.kg), num(q.reps)]).filter(q => numerosDeSerieValidos(...q)) : [];
+  return s.tp === "a" ? [...n, "a"] : dr.length ? [...n, "d", dr] : n; };
+/* as séries que valem de um exercício na sessão: sem aquecimento, somando as vezes em que ele aparece */
+const srTrab = (sr, id) => (sr || []).filter(x => x[0] === id).flatMap(x => x[3]).filter(s => s[2] !== "a");
 /* a última vez de cada exercício, depois de corrigir ou apagar um treino */
 function refazUltimas(velhas) {
-  velhas.forEach(([id, , , ser]) => {
-    const u = (S.novos || []).map((n, i) => [diaDe(n), i, n.sr?.find(x => x[0] === id)]).filter(x => x[2]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).at(-1);
-    if (u) (S.ultimasSeries ||= {})[id] = u[2][3].map(s => [...s]);
+  [...new Set(velhas.map(x => x[0]))].forEach(id => {
+    const ser = srTrab(velhas, id);
+    const u = (S.novos || []).map((n, i) => [diaDe(n), i, srTrab(n.sr, id)]).filter(x => x[2].length).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).at(-1);
+    if (u) (S.ultimasSeries ||= {})[id] = copia(u[2]);
     else if (JSON.stringify((S.ultimasSeries?.[id] || []).filter(Boolean)) === JSON.stringify(ser)) delete S.ultimasSeries[id];
   });
 }
 /* acha na aba Carga o registro que veio desta sessão */
 function cargaDaSessao(id, dia, ser) {
-  const [kg, r] = cargaResumo(ser), L = cargasSalvas()[id] || [];
+  if (!ser.length) return -1;
+  const [kg, r] = cargaResumo(ser, id), L = cargasSalvas()[id] || [];
   return L.map(p => isoMais("2025-12-31", p[1]) === dia && p[2] === kg && p[3] === r).lastIndexOf(true);
 }
 function registraCargas(series) {
@@ -362,7 +372,7 @@ function registraCargas(series) {
     const registradas = registros.filter(Boolean);
     if (!registradas.length) return;
     /* a série de maior volume e a de maior 1RM nem sempre são a mais pesada: ficam guardadas para o recorde não se repetir */
-    (cargas[id] ||= []).push([DATA_CENARIO.slice(0, 5), DIA_ANO, ...cargaResumo(registradas)]);
+    (cargas[id] ||= []).push([DATA_CENARIO.slice(0, 5), DIA_ANO, ...cargaResumo(registradas, id)]);
     ultimas[id] = registros;
   });
 }
@@ -371,19 +381,21 @@ const antDe = x => {
   const validas = ultimas?.map(s => s && numerosDeSerieValidos(...s) ? s : null);
   return validas?.some(Boolean) ? validas : S.contaExemplo ? x.ant : undefined;
 };
+/* o que foi feito da última vez, a partir da vez em que o exercício aparece no treino */
+const antL = x => { const l = antDe(x), d = x.pula ? l?.slice(x.pula) : l; return d?.length ? d : l; };
 /* próxima carga (Pro): se todas as séries de trabalho da última vez bateram a meta de repetições na mesma carga, sugere subir um passo.
    O passo vem do aparelho e a pessoa pode trocar em Opções. No aparelho que ajuda (assistido), evoluir é tirar peso da ajuda */
 const PASSO_EQ = { ba: 2.5, ez: 2.5, ha: 2, kb: 4, an: 2.5, mq: 5, cb: 5, sm: 5 }, PASSOS_KG = [1, 2, 2.5, 4, 5, 10];
 const passoDe = x => S.passos?.[exCanon(x.id)] || PASSO_EQ[exBase(x.id)?.equip] || x.passo || 2.5;
 function cargaSugerida(x, e) {
   if (!temPro() || !S.wk || x.so || x.tempo) return null;
-  const ult = S.ultimasSeries?.[x.id], plano = (x.plano?.ser || []).filter(p => p.tp !== "a"), ss = S.wk.ser[e];
+  const ult = S.ultimasSeries?.[x.id] && antL(x), plano = (x.plano?.ser || []).filter(p => p.tp !== "a"), ss = S.wk.ser[e];
   if (!ult || !ult.length || ult.some(s => !s || !numerosDeSerieValidos(...s)) || ult.length < plano.length) return null;
-  const kg = Math.max(...ult.map(s => s[0])), trab = ult.filter(s => s[0] === kg);
+  const assist = assistido(x.id), kg = (assist ? Math.min : Math.max)(...ult.map(s => s[0])), trab = ult.filter(s => s[0] === kg);
   if (!(kg > 0) || trab.length < plano.length) return null;
   const meta = i => { const p = plano[Math.min(i, plano.length - 1)]; return p ? num(x.plano.faixa && p.r2 ? p.r2 : p.r) : 0; };
   if (!trab.every(([, r], i) => meta(i) > 0 && r >= meta(i))) return null;
-  const assist = exBase(x.id)?.registro === "assist", novo = Math.round((assist ? kg - passoDe(x) : kg + passoDe(x)) * 100) / 100;
+  const novo = Math.round((assist ? kg - passoDe(x) : kg + passoDe(x)) * 100) / 100;
   if (novo <= 0 || novo >= 1000) return null;
   const faltam = ss.filter(q => q.tp !== "a" && !q.ok), jaFoi = q => { const v = num(q.kg); return assist ? v <= novo : v >= novo; };
   if (!faltam.length || faltam.every(jaFoi)) return null;
@@ -416,12 +428,11 @@ const abertoDeOutroDia = () => !calFixo() && (S.wk ? !!S.wk.dia && S.wk.dia < di
   : !!S.run?.dia && S.run.dia < diaReal() && S.run.st === "pausado" && Date.now() - (S.run.visto || S.run.anc) > PARADO);
 const feitas = () => S.wk ? XS().reduce((n, x, e) => n + S.wk.ser[e].filter(s => serieFeita(x, s)).length, 0) : 0;
 /* série nova começa com o que foi feito na mesma série da última vez; uma série a mais repete a última */
-const novaSer = (x, i) => { const anteriores = antDe(x), a = anteriores?.[Math.min(i, anteriores.length - 1)], p = x.plano && x.plano.ser[i];
-  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? kgf(a[0]) : "", reps: p ? (p.t ? String(x.min ? Math.max(1, Math.round(segDe(p.t) / 60)) : segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}), ...(p && p.tp === "d" && !x.so ? { dr: novasQuedas() } : {}) }; };
+const novaSer = (x, i) => { const anteriores = antL(x), p = x.plano && x.plano.ser[i], w = x.plano ? x.plano.ser.slice(0, i).filter(q => q.tp !== "a").length : i, a = anteriores?.[Math.min(w, anteriores.length - 1)];
+  return { kg: x.so ? "" : p && p.kg ? p.kg : a ? p?.tp === "a" ? kgf(Math.round(a[0] / 2 / 2.5) * 2.5) : kgf(a[0]) : "", reps: p ? (p.t ? String(x.min ? Math.max(1, Math.round(segDe(p.t) / 60)) : segDe(p.t)) : p.r || "") : a ? String(a[1]) : "", ok: false, ...(p && p.tp ? { tp: p.tp } : {}), ...(p && p.tp === "d" && !x.so ? { dr: novasQuedas() } : {}) }; };
 /* drop set: a série guarda a carga inicial e as quedas (kg e reps de cada uma) */
 const novasQuedas = () => [{ kg: "", reps: "" }, { kg: "", reps: "" }];
 const quedaSug = (q, n) => { const k = num(q.kg); return k > 0 ? kgf(Math.max(2.5, Math.round(k * Math.max(.2, 1 - .2 * (n + 1)) / 2.5) * 2.5)) : ""; };
-const volQuedas = () => S.wk ? S.wk.ser.reduce((t, ss, e) => t + (XS()[e]?.so ? 0 : ss.filter(q => q.tp === "d" && q.ok && q.dr).reduce((a, q) => a + q.dr.reduce((b, r) => b + ((num(r.kg) || 0) * (num(r.reps) || 0)), 0), 0)), 0) : 0;
 /* sequência: semanas com a meta cumprida. A pausa congela; a proteção do plano cobre a semana até 08/11. No Básico, essa semana zerou */
 const seqAnt = () => S.contaExemplo ? (P().prot ? 5 : 0) : semHist().reduce((a, w) => w.e === "pausa" ? a : w.e === "prot" || w.m > 0 && w.n >= w.m ? a + 1 : 0, 0);
 /* a semana atual entra na sequência quando a meta dela é cumprida */
@@ -445,10 +456,13 @@ function impactoDoTreino(teste, valor, ong, metaCumprida, parado = semAcesso()) 
   return metaCumprida ? `${META_ATIV_CUMPRIDA} ${impacto}` : impacto;
 }
 function seriesDaFicha() {
-  return Object.fromEntries(XS().map((x, e) => [x.id,
-    S.wk.ser[e].map(s => serieFeita(x, s) ? numerosDaSerie(x, s) : null)]));
+  const o = {};
+  XS().forEach((x, e) => (o[x.id] ||= []).push(...S.wk.ser[e].filter(s => s.tp !== "a").map(s => serieFeita(x, s) ? serReg(x, s) : null)));
+  return o;
 }
-const volumeDe = series => Math.round(XS().reduce((t, x) => regDe(x) === "tempo" ? t : t + (series[x.id] || []).filter(Boolean).reduce((a, [kg, r]) => a + kg * r, 0), 0) + volQuedas());
+/* volume do treino aberto: kg × repetições, com as quedas. Aquecimento e aparelho que ajuda ficam fora */
+const contaVol = (x, q) => q.tp !== "a" && !x.so && regDe(x) !== "tempo" && !assistido(x.id) && serieFeita(x, q);
+const volumeWk = () => S.wk ? Math.round(XS().reduce((t, x, e) => t + S.wk.ser[e].filter(q => contaVol(x, q)).reduce((a, q) => a + volReg(serReg(x, q)), 0), 0)) : 0;
 function encerraFicha(msg) {
   S.wk = S.rest = S.ptG = null;
   S.tela = "inicio"; desenhar(true); dizer(msg);
@@ -474,8 +488,11 @@ const protPlano = () => semAcesso() ? 0 : P().prot;
 const SO_COM_PLANO = "Seu plano terminou. Este recurso volta quando você reativar.";
 const avisoSemPlano = oq => abrir(`${oq} faz parte dos planos`, `<p class="mt">${SO_COM_PLANO}</p><button class="btn" data-a="reativar">Reativar o plano</button>${FECHAR}`);
 /* treino feito fora do app: só hoje, só atividade que ainda falta, sem valor para a ONG */
-const REGRA_MANUAL = "Registrar depois vale só para treinos feitos hoje e para atividades que ainda faltam na semana. Conta para a meta e para a sequência, mas não separa valor para a ONG: o pote só recebe treinos acompanhados pelo app.";
+const REGRA_MANUAL = "Só dá para registrar o treino de hoje. Ele conta para a meta quando a atividade ainda falta na semana; se não, entra como extra. O pote só recebe treinos acompanhados pelo app.";
 const regPendentes = () => ativsK().filter(k => vale(k) && !feitoHoje(k) && ativFeitas(k) < ativMeta(k));
+/* dia livre, meta cumprida ou segundo treino do dia: dá para registrar, como extra */
+const regConta = k => regPendentes().includes(k);
+const regTodas = () => { const p = regPendentes(); return p.concat(ativsK().filter(k => !p.includes(k))); };
 const regCampo = (k, modo) => FICHAS[k] ? { rot: "Duração (min)", min: Math.ceil(tMinDe(k) / 60), max: 360, un: "min" }
   : k === "bike" && modo === "indoor" ? { rot: "Tempo de bike parada (min)", min: 20, max: 360, un: "min" }
   : CARDIO[k].tempo ? { rot: "Duração (min)", min: CARDIO[k].min / 60, max: 360, un: "min" }

@@ -115,7 +115,7 @@ const lousa = () => { const n = seq(), w = n > 9 ? 72 : 42;
   return `<g class="lousa"><rect x="10" y="-10" width="146" height="102" rx="5" fill="#A9AEB2" opacity=".9"/><rect x="14" y="-6" width="138" height="94" rx="2.5" fill="#EEEDE8"/>
     <path d="M27 4q16-5 34-2" stroke="#000" stroke-width="5" opacity=".04" fill="none" stroke-linecap="round"/>
     <g font-family="Caveat,'Segoe Print','Bradley Hand',cursive" font-weight="700">
-      <text x="19" y="15" font-size="21.5" fill="#3E4349" stroke="#3E4349" stroke-width=".9" stroke-linejoin="round" transform="rotate(-3 19 15)" textLength="128" lengthAdjust="spacingAndGlyphs">semanas de sequência</text>
+      <text x="19" y="15" font-size="21.5" fill="#3E4349" stroke="#3E4349" stroke-width=".9" stroke-linejoin="round" transform="rotate(-3 19 15)" textLength="128" lengthAdjust="spacingAndGlyphs">${n === 1 ? "semana" : "semanas"} de sequência</text>
       <g transform="rotate(-4 60 50)"><text x="21" y="76" font-size="70" fill="#D62839" stroke="#D62839" stroke-width="2" stroke-linejoin="round">${n}</text>
       <g transform="translate(${26 + w} 26) scale(2.2)"><g class="fogo"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" fill="#F07A2B"/>
       <path class="miolo" d="M6.6 9.5c.8 1.6 2.8 2.4 2.8 4.6a2.9 2.9 0 0 1-5.8 0c0-1.5.9-2.4 1.7-3 .1.8.6 1.2 1.1 1.3-.3-1-.2-2 .2-2.9z" fill="#FFD166"/></g></g></g></g>
