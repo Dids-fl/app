@@ -86,7 +86,7 @@ test("Perfil · edição abaixo do mínimo mantém a última meta válida", () =
 test("Perfil · cadastro de limitação permite revisar a ficha sem gravar sessão antecipadamente", () => {
   const a = novo("S.saude = {lim:['joelho']}");
   treino(a, "academia");
-  assert.match(modal(a), /Revise a ficha antes de treinar/);
+  assert.match(modal(a), /Revise o treino antes de começar/);
   igual(a, "S.wk", null);
   igual(a, "S.novos.length", 0);
 });
@@ -460,7 +460,7 @@ test("Sessões · sessão extra válida entra no histórico com meta e saldo int
   igual(a, "feitosSem('bike')", 2);
   igual(a, "semN()", 1);
   igual(a, "pote()", valor);
-  render(a, "semDetalhe(semanas().at(-1))", /Bicicleta<\/td><td>3<\/td><td>2<\/td><td>2<\/td>/);
+  render(a, "semDetalhe(semanas().at(-1))", /Bicicleta<\/td><td>2 de 3<\/td><td>2<\/td>/);
 });
 test("Sessões · navegação durante gravação conserva atividade, etapa e relógio", () => {
   const a = novo();
@@ -544,7 +544,7 @@ test("Agenda · Desfazer a ficha agendada preserva outro horário salvo depois",
   a.clicar("tdSalva");
   a.clicar("semOpen");
   a.preencher({ f: "semh", d: "6", v: "pilates" }, "10:15");
-  a.clicar("semSalva");
+  a.rodar("T.volta = T.desf"); a.clicar("semSalva"); a.rodar("T.desf = T.volta"); // o aviso novo toma o lugar do Desfazer na tela
   a.clicar("desfazer");
   igual(a, "semPlano()[6].join()", "pilates");
   igual(a, "alDe(6,'pilates')", "10:15");
@@ -1076,11 +1076,11 @@ test("Início · a conta nova abre no Início, com 3 passos e sem treino sugerid
   igual(a, "S.tela + S.sub.treino", "treinoacademia"); igual(a, "S.treinos.length", 0);
   assert.match(texto(a), /Escolha seu primeiro treino[^]*Ver treinos recomendados[^]*Criar do zero[^]*Receber treino por link/); assert.doesNotMatch(texto(a), /class="btn"/, "sem botão verde na aba vazia");
   a.rodar("aplicaPrograma('Corpo todo A/B')"); a.clicar("ir", { v: "inicio" });
-  assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
+  assert.doesNotMatch(texto(a), /prontos para começar/, "com tudo pronto, a lista sai"); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
 });
 test("Início · quem só corre ou pedala não tem treino para escolher", () => {
   const a = recemChegada({ g: 0, r: 1, x: { bike: 1 } });
-  assert.match(texto(a), /<b>3 de 3<\/b> prontos para começar/); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
+  assert.doesNotMatch(texto(a), /prontos para começar/, "com tudo pronto, a lista sai"); assert.doesNotMatch(texto(a), /data-a="primeiro"/);
 });
 test("Início · Sua semana só aparece depois do primeiro treino e de 7 dias de conta", () => {
   const a = recemChegada({ g: 2, r: 0, x: {} }), ve = () => /Sua semana/.test(a.rodar("V.inicio()"));
@@ -1138,15 +1138,15 @@ test("Início simples · trilha de 3 passos e semana em linhas, sem botões repe
   assert.match(texto(a), /class="slin hoje" data-a="semIr" data-v="academia"/);
   assert.equal((texto(a).match(/>Iniciar treino</g) || []).length, 1);
   assert.doesNotMatch(texto(a), /A seguir hoje/);
-  assert.match(texto(a), /data-a="semOpen">[\s\S]*?Editar dias/);
+  assert.match(texto(a), /data-a="semOpen">[\s\S]*?Editar semana/);
 });
 test("Porquinho · tocar não mostra fala; as moedas do pote sobem de novo até o nível dos treinos do mês", () => {
   const a = novo();
   a.clicar("ir", { v: "inicio" });
   assert.equal(a.rodar("nivelPote()"), 0);
-  a.rodar("S.novos.push({ data: '14/11', nome: 'Teste', tipo: 'gym', teste: true }, { data: '14/11', nome: 'Extra', tipo: 'gym', extra: true }); desenhar(true)");
+  a.rodar("S.novos.push({ data: '14/11', nome: 'Um', tipo: 'gym' }, { data: '14/11', nome: 'Teste', tipo: 'gym', teste: true }, { data: '14/11', nome: 'Extra', tipo: 'gym', extra: true }); desenhar(true)");
   const n = a.rodar("nMes()");
-  assert.equal(a.rodar("nivelPote()"), 1 / n, "conta o treino do período de teste e deixa o extra de fora");
+  assert.equal(a.rodar("nivelPote()"), 1 / n, "só enche com o treino que somou valor: teste e extra ficam de fora");
   a.clicar("porco");
   const t = texto(a);
   assert.doesNotMatch(t, /fala-treino|O porquinho diz/);
@@ -1343,19 +1343,19 @@ test("Já treinei essa atividade · treino avulso de academia pede duração e e
   assert.match(texto(a), /Duração \(min\)/);
   assert.match(texto(a), /Kg \(opcional\)/);
   a.clicar("avOk");
-  assert.match(a.no("#avErr").textContent, /duração/);
+  assert.match(texto(a), /id="avErr"[^>]*>[^<]*duração/);
   a.no("#avMin").value = "40";
   a.clicar("avOk");
-  assert.match(a.no("#avErr").textContent, /pelo menos um exercício/);
-  const ex = a.rodar("avOps('academia')[0][0]"), ex2 = a.rodar("avOps('academia')[1][0]");
-  a.no("#avE0").value = ex;
+  assert.match(texto(a), /id="avErr"[^>]*>[^<]*pelo menos um exercício/);
+  const ex = a.rodar("exsDaAtiv('academia').find(x => !exPor('academia', x.id).so && regDe(exPor('academia', x.id)) !== 'tempo').id"), ex2 = a.rodar("exsDaAtiv('academia').filter(x => !exPor('academia', x.id).so && regDe(exPor('academia', x.id)) !== 'tempo')[1].id");
+  a.clicar("avEscolhe", { i: "0" }); a.clicar("avPoe", { v: ex });
   a.clicar("avOk");
-  assert.match(a.no("#avErr").textContent, /repetições/);
+  assert.match(texto(a), /id="avErr"[^>]*>[^<]*repetições/);
   a.no("#avR0").value = "12"; a.no("#avK0").value = "20";
   a.clicar("avMais");
   igual(a, "T.av.exs.length", 2);
   igual(a, "T.av.exs[0].reps", "12");
-  a.no("#avE1").value = ex2; a.no("#avR1").value = "10"; a.no("#avK1").value = "";
+  a.clicar("avEscolhe", { i: "1" }); a.clicar("avPoe", { v: ex2 }); a.no("#avR1").value = "10"; a.no("#avK1").value = "";
   a.clicar("avOk");
   igual(a, "S.tela", "inicio");
   igual(a, "S.novos.at(-1).nome", "Treino avulso");
@@ -1477,9 +1477,9 @@ test("Treino avulso · pode ser salvo nos seus treinos e o volume entra na Evolu
   a.clicar("treinei", { v: "academia" });
   assert.match(texto(a), /Dá para salvar nos seus treinos/);
   a.clicar("avAbre", { v: "academia" });
-  const ex = a.rodar("avOps('academia').find(([id]) => { const e = exPor('academia', id); return !e.so && regDe(e) !== 'tempo'; })[0]");
+  const ex = a.rodar("exsDaAtiv('academia').find(({ id }) => { const e = exPor('academia', id); return !e.so && regDe(e) !== 'tempo'; }).id");
   a.no("#avMin").value = "45";
-  a.no("#avE0").value = ex; a.no("#avR0").value = "10"; a.no("#avK0").value = "32,5";
+  a.clicar("avEscolhe", { i: "0" }); a.clicar("avPoe", { v: ex }); a.no("#avR0").value = "10"; a.no("#avK0").value = "32,5";
   a.clicar("avSalvar");
   assert.match(texto(a), /Nome do treino/);
   a.no("#avNome").value = "Treino do hotel";
@@ -1539,7 +1539,7 @@ test("Progresso · dentro do Perfil, com a semana antes das opções, sem abas, 
   assert.match(t, /aria-label="sábado: hoje"/);
   assert.match(t, /aria-label="terça-feira: sem treino"/);
   assert.doesNotMatch(t, /data-k="progresso"/);
-  assert.match(t, /Faltam 6 para começar a sequência/);
+  assert.match(t, /Você já fez 1\. Cada treino que falta ainda conta\./, "não promete o que não cabe mais na semana");
   assert.match(t, /data-v="hist"[^]*Histórico<[^]*1 treino</);
   assert.doesNotMatch(t, /data-v="liga"/);
   a.clicar("ir", { v: "impacto" });
@@ -1676,15 +1676,15 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /aria-label="Macronutrientes de hoje"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr solto"[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é tracejado e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto, teclado ou áudio<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
+  assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto ou teclado<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Fotografar prato de comida[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
   assert.match(a.no("#barra-status").textContent, /Câmera indisponível/);
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
-  assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 2);
-  assert.match(texto(a), /data-voz="1"[^]*Áudio[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
+  assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 1);
+  assert.match(texto(a), />Rótulo<[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
   assert.doesNotMatch(texto(a), /data-ref="/);
   assert.match(texto(a), /3 de 3 fotos ou rótulos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
@@ -1848,14 +1848,14 @@ test("Calorias · áudio transcreve para o mesmo campo editável", () => {
   const a = novo();
   a.clicar("ir", { v: "calorias" });
   a.clicar("pratoDescrever", { voz: "1" });
-  assert.match(modal(a), /O ditado não está disponível/);
+  assert.match(modal(a), /Descrever uma comida em texto/, "sem ditado no aparelho, abre o texto"); assert.doesNotMatch(texto(a), />Áudio</);
   a.rodar("window.SpeechRecognition = class { start() {} abort() {} }");
   a.clicar("pratoDescrever", { voz: "1" });
   assert.equal(a.rodar("T.voz.lang"), "pt-BR");
   a.rodar("T.voz.onresult({ results: [[{transcript:'Uma banana'}]] })");
   assert.equal(a.no("#comida-desc").value, "Uma banana");
   a.clicar("pratoSalvarDescricao");
-  assert.equal(a.rodar("calItens()[0].nome"), "Uma banana");
+  assert.equal(a.rodar("calItens()[0].nome"), "Banana");
   assert.equal(a.rodar("T.voz"), null);
 });
 
@@ -2506,7 +2506,7 @@ test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quand
   assert.match(t, /<li data-n="maca"><span><b>Maçã/);
   assert.match(t, /<li data-n="arroz branco cozido" hidden>/);
   assert.match(t, /id="calnada" class="nota mt2" role="status" hidden/);
-  a.rodar("T.calBusca = 'pizza'; desenhar()");
+  a.rodar("T.calBusca = 'xqzw'; desenhar()");
   assert.doesNotMatch(texto(a), /id="calnada"[^>]*hidden/);
 });
 test("Limite do dia · prato e rótulo somam no mesmo limite do plano; o código de barras não gasta", async () => {
@@ -2648,7 +2648,7 @@ test("Treino estilo musculação · recorde na hora, resumo ao finalizar e evolu
   a.clicar("rotSalvar");
   igual(a, `S.treinos.find(t => t.id === ${JSON.stringify(tid)}).l.length`, a.rodar("S.fimT.r.lista.length"));
   assert.ok(a.rodar("S.novos.at(-1).dur > 0"));
-  igual(a, "S.cargas.leg.at(-1).length", 5);
+  igual(a, "S.cargas.leg.at(-1).length", 7);
 });
 test("Treino · RPE, recordes por tipo, aquecimento automático e anilhas", () => {
   const a = novo("S.cargas = { leg: [['10/11', 314, 100, 10, 1000]] }");
@@ -2865,7 +2865,7 @@ test("Calendário · no dia seguinte o treino pode contar de novo, e na segunda 
   igual(a, "semN()", 0); igual(a, "seq()", 1); igual(a, "pote()", saldo); igual(a, "semHist().length", 1);
   a.rodar("S.tela = 'progresso'; S.sub.progresso = 'hist'; S.semG = 0; desenhar(true)");
   assert.match(texto(a), /Semana até 13.dez: 2 de 2 treinos/);
-  assert.match(texto(a), /<td>Academia<\/td><td>2<\/td><td>2<\/td>/);
+  assert.match(texto(a), /<td>Academia<\/td><td>2 de 2<\/td><td>0<\/td>/);
 });
 
 test("Calendário · vira o dia com o app aberto, sem recarregar", () => {
@@ -2992,7 +2992,7 @@ test("Cancelamento · depois do fim, o treino conta para a meta e a sequência, 
   assert.match(a.rodar("histMotivo(historico()[0])"), /Plano encerrado/);
   a.rodar("S.tela = 'perfil'; T.ps = 'impacto'; desenhar(true)");
   assert.match(texto(a), /O pote está parado/); assert.match(texto(a), /ao reativar/); assert.match(texto(a), /Meses anteriores/);
-  a.rodar("T.ps = 'plano'; desenhar(true)"); assert.match(texto(a), /terminou em 1º de janeiro/); assert.match(texto(a), /Reativar o plano/);
+  a.rodar("T.ps = 'plano'; desenhar(true)"); assert.match(texto(a), /Sem plano[^]*acabou em 1º de janeiro/); assert.match(texto(a), /Reativar o plano/);
 });
 test("Cancelamento · reativar confirma o preço, renova a partir de hoje e o pote volta", () => {
   let [a, ap] = cancelada();
@@ -3307,7 +3307,7 @@ test("Excluir conta · o botão do Perfil exclui segurando, toque curto só expl
 test("Início · quem já treinou vê três cartões de relance; quem não treinou vê o que falta para começar", () => {
   const a = novo();
   a.clicar("ir", { v: "inicio" });
-  assert.match(texto(a), /<b>\d de 3<\/b> prontos para começar/);
+  assert.match(texto(a), /Para começar|class="hj"/);
   assert.doesNotMatch(texto(a), /class="rel3"/);
   a.rodar("S.novos.push({ data: '14/11', nome: 'Teste', tipo: 'gym' }); desenhar(true)");
   assert.equal((texto(a).match(/class="an"/g) || []).length, 3);
@@ -3346,7 +3346,7 @@ test("Testadores · cadastro na quinta não deixa dia escolhido livre e só pede
   a.rodar("concluirQ(); desenhar(true)");
   igual(a, "metaSemAtual()", 1); igual(a, "metaSem()", 3); igual(a, "ativsK().length", 2);
   a.rodar("S.tela = 'inicio'; desenhar(true)");
-  assert.doesNotMatch(a.rodar("hojeCard()"), /qualquer dia/); assert.match(a.rodar("hojeCard()"), /Falta 1 treino<?[^]*Só contam os dias combinados/);
+  assert.doesNotMatch(a.rodar("hojeCard()"), /qualquer dia/); assert.match(a.rodar("hojeCard()"), /Ainda cabe 1 treino nesta semana\. Só contam os dias combinados/);
 });
 test("Testadores · sem dia combinado até domingo, a meta começa na segunda", () => {
   const a = cadastroEm(meioDia(2026, 12, 24), "{disp:[0,2]}");
@@ -4023,4 +4023,48 @@ test("Amigos · segundo convite: o Básico troca de turma ou muda de plano; o Pr
   a.clicar("tmEntra", { v: "troca" }); assert.equal(nomes(a), "Turma da manhã|-");
   const b = novo("S.contaExemplo = true; S.plano = 'pro'; S.turma = { nome: 'Casa' }; S.tela = 'amigos'");
   b.clicar("tmEntra"); assert.equal(nomes(b), "Turma da manhã|Casa"); b.clicar("tmEntra"); assert.equal(nomes(b), "Turma da manhã|Casa");
+});
+
+/* ---------- histórico: ver, corrigir e apagar o próprio treino (31/12) ---------- */
+const comTreinoFeito = () => { const a = novo(); treino(a, "academia"); concluirFicha(a); a.rodar("S.fimT = null; AC.irHist()"); a.clicar("histAb", { v: a.rodar("historico()[0].data + '-' + historico()[0].o") }); return a; };
+test("Histórico · o treino aberto mostra tempo, volume e as séries de cada exercício", () => {
+  const a = comTreinoFeito();
+  assert.match(texto(a), /class="hdet"><p><b>\d+ min · [\d.,]+ kg de volume<\/b><\/p><ul><li><span>[^<]+<\/span><span class="p2">[^<]*kg × \d+/);
+  assert.match(texto(a), /data-a="histCorr"[^]*data-a="histDel"/);
+});
+test("Histórico · corrigir muda as séries, o volume e a carga guardada; valor errado não passa", () => {
+  const a = comTreinoFeito(), id = a.rodar("historico()[0].data + '-' + historico()[0].o"), vol = a.rodar("S.novos[0].vol"), kg = a.rodar("S.novos[0].sr[0][3][0][0]"), r = a.rodar("S.novos[0].sr[0][3][0][1]");
+  a.clicar("histCorr", { v: id });
+  a.rodar("S.novos[0].sr").forEach((x, e) => x[3].forEach(([k, q], i) => { a.no(`#hcK${e}-${i}`).value = String(k); a.no(`#hcR${e}-${i}`).value = String(q); }));
+  a.no("#hcK0-0").value = "5000"; a.clicar("histCorrOk", { v: id });
+  igual(a, "S.novos[0].vol", vol);
+  a.no("#hcK0-0").value = String(kg + 5); a.clicar("histCorrOk", { v: id });
+  igual(a, "S.novos[0].vol", vol + 5 * r); igual(a, "S.novos[0].sr[0][3][0][0]", kg + 5); igual(a, "S.ultimasSeries[S.novos[0].sr[0][0]][0][0]", kg + 5);
+});
+test("Histórico · apagar tira da meta, do pote e das cargas; Desfazer devolve", () => {
+  const a = comTreinoFeito(), id = a.rodar("historico()[0].data + '-' + historico()[0].o"), antes = a.rodar("JSON.stringify([S.novos, S.cargas, S.ultimasSeries, semN(), pote()])");
+  a.clicar("histDel", { v: id }); assert.match(modal(a), /sai do histórico, da meta da semana e das suas cargas/); a.clicar("histDelOk");
+  igual(a, "S.novos.length", 0); igual(a, "semN()", 0); igual(a, "pote()", 0);
+  a.clicar("desfazer"); assert.equal(a.rodar("JSON.stringify([S.novos, S.cargas, S.ultimasSeries, semN(), pote()])"), antes);
+});
+test("Histórico · treino de semana fechada não muda mais", () => {
+  const a = novo(); a.rodar("S.novos.push({ nome: 'Antigo', tipo: 'gym', dia: isoMais(SEGUNDA, -1), data: diaMes(isoMais(SEGUNDA, -1)), ong: S.ong, centavos: 5 }); AC.irHist()");
+  const id = a.rodar("historico().find(h => h.nome === 'Antigo').data + '-' + historico().find(h => h.nome === 'Antigo').o");
+  a.clicar("histAb", { v: id }); assert.match(texto(a), /A semana deste treino já fechou/); assert.doesNotMatch(texto(a), /data-a="histDel"/);
+  a.clicar("histDel", { v: id }); a.clicar("histDelOk"); igual(a, "S.novos.length", 1);
+});
+test("Histórico · apagar o treino que contou faz o extra do mesmo dia contar no lugar", () => {
+  const a = novo(); treino(a, "academia"); concluirFicha(a); a.rodar("S.fimT = null"); treino(a, "academia"); concluirFicha(a);
+  igual(a, "S.novos.map(n => !!n.extra).join()", "false,true"); const v = a.rodar("pote()");
+  a.rodar("S.fimT = null; AC.irHist()"); a.clicar("histDel", { v: a.rodar("S.novos[0].data + '-100000'") }); a.clicar("histDelOk");
+  igual(a, "S.novos.map(n => !!n.extra).join()", "false"); igual(a, "pote()", v); igual(a, "semN()", 1);
+});
+test("Calorias · a comida em texto vira itens com calorias: 2 ovos e arroz", () => {
+  const a = novo(); a.clicar("ir", { v: "calorias" }); a.clicar("pratoDescrever", {});
+  a.no("#comida-desc").value = "2 ovos e arroz"; a.clicar("pratoSalvarDescricao");
+  assert.ok(a.rodar("calItens().length") >= 1); assert.ok(a.rodar("calItens().reduce((t, x) => t + kcalDe(x), 0)") > 100);
+});
+test("Treino · mais e menos na tela de foco mudam o valor da série", () => {
+  const a = novo(); treino(a, "academia"); a.rodar("S.wk.ab = 0; S.wk.at = 0");
+  a.rodar("S.wk.ser[0][0].r = '10'"); a.clicar("mm", { k: "r", v: "1" }); igual(a, "Number(S.wk.ser[0][0].r)", 11);
 });

@@ -142,9 +142,11 @@ function migraSilencio(lemb) {
   delete lemb.mudo;
   return true;
 }
+const KEY_AVARIA = KEY + "-avaria";
 const ler = () => {
+  let r = null;
   try {
-    const r = localStorage.getItem(KEY), o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
+    r = localStorage.getItem(KEY); const o = r ? JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
     migraQ(o); migraCiclo(o);
     if (r && !o.paleta2 && o.tema === "sistema") o.tema = "escuro";
     S = Object.assign(zero(), o, { paleta2: true });
@@ -161,7 +163,10 @@ const ler = () => {
     const silencioMigrado = migraSilencio(S.lemb);
     const silencioRascunhoMigrado = migraSilencio(S.semRasc?.lemb);
     if (valoresFixados || silencioMigrado || silencioRascunhoMigrado) salvar();
-  } catch (e) {}
+  } catch (e) {
+    /* o que estava guardado não abre: fica uma cópia intacta ao lado, e a pessoa é avisada antes de recomeçar */
+    if (r && !S.ob) { S = zero(); T.avaria = true; try { if (!localStorage.getItem(KEY_AVARIA)) localStorage.setItem(KEY_AVARIA, r); } catch (_) {} }
+  }
   if (!S.ob && !S.q) S.q = novoQ("ob");
 };
 const salvar = () => {
@@ -317,7 +322,7 @@ const lancamentosDoMes = () => exemplosDoPote().map((f, i) => ({
 })));
 const lancs = () => lancamentosDoMes().filter(l => l.centavos > 0).map(l => ({ ...l, v: l.centavos / 100 }));
 /* quanto o pote está cheio (0 a 1): treinos do mês que contaram para a meta, sobre a meta do mês */
-const nivelPote = () => Math.min(1, (exemplosDoPote().length + novosMes().filter(n => !n.extra && !n.parcial && !n.emPausa && !n.semAcesso).length) / Math.max(1, nMes()));
+const nivelPote = () => Math.min(1, (exemplosDoPote().length + novosMes().filter(n => !n.extra && !n.parcial && !n.emPausa && !n.semAcesso && !n.teste && !n.manual).length) / Math.max(1, nMes()));
 const pote = k => lancamentosDoMes().reduce((a, l) => a + (!k || l.ong === k ? l.centavos : 0), 0) / 100;
 const feitosSem = (tipo, extras = true) => exSem(tipo) + novosSem().filter(n => n.tipo === tipo && (extras || !n.extra)).length;
 const semN = () => ativsK().reduce((total, k) => total + ativFeitas(k), 0);
@@ -332,14 +337,32 @@ const numerosDaSerie = (x, s) => [x.so ? 0 : num(s.kg), num(s.reps)];
 const serieFeita = (x, s) => s.ok && numerosDeSerieValidos(...numerosDaSerie(x, s)) && (x.tempo || repeticoesValidas(num(s.reps)));
 const histDe = x => (S.contaExemplo ? x.hist || [] : []).concat(cargasSalvas()[x.id] || [])
   .filter(([, , kg, r]) => numerosDeSerieValidos(kg, r));
+/* resumo de um exercício numa sessão: a série mais pesada, o volume e as melhores marcas */
+const cargaResumo = regs => { const [kg, r] = regs.reduce((m, a) => a[0] > m[0] || a[0] === m[0] && a[1] > m[1] ? a : m);
+  return [kg, r, Math.round(regs.reduce((t, [k, q]) => t + k * q, 0)), Math.max(...regs.map(([k, q]) => k * q)), Math.max(...regs.map(([k, q]) => rm1(k, q)))]; };
+/* o que foi feito em cada exercício, para o Histórico: [id, nome, medida, séries]. Medida: c carga, r repetições, s segundos, m minutos */
+const serMedida = x => regDe(x) === "tempo" ? x.min ? "m" : "s" : x.so ? "r" : "c";
+const seriesFeitas = () => XS().map((x, e) => [x.id, x.nome, serMedida(x), S.wk.ser[e].filter(s => serieFeita(x, s)).map(s => numerosDaSerie(x, s))]).filter(x => x[3].length);
+/* a última vez de cada exercício, depois de corrigir ou apagar um treino */
+function refazUltimas(velhas) {
+  velhas.forEach(([id, , , ser]) => {
+    const u = (S.novos || []).map((n, i) => [diaDe(n), i, n.sr?.find(x => x[0] === id)]).filter(x => x[2]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).at(-1);
+    if (u) (S.ultimasSeries ||= {})[id] = u[2][3].map(s => [...s]);
+    else if (JSON.stringify((S.ultimasSeries?.[id] || []).filter(Boolean)) === JSON.stringify(ser)) delete S.ultimasSeries[id];
+  });
+}
+/* acha na aba Carga o registro que veio desta sessão */
+function cargaDaSessao(id, dia, ser) {
+  const [kg, r] = cargaResumo(ser), L = cargasSalvas()[id] || [];
+  return L.map(p => isoMais("2025-12-31", p[1]) === dia && p[2] === kg && p[3] === r).lastIndexOf(true);
+}
 function registraCargas(series) {
   const cargas = S.cargas = cargasSalvas(), ultimas = S.ultimasSeries ||= {};
   Object.entries(series).forEach(([id, registros]) => {
     const registradas = registros.filter(Boolean);
     if (!registradas.length) return;
-    const [kg, repsOuSegundos] = registradas.reduce((melhor, atual) =>
-      atual[0] > melhor[0] || (atual[0] === melhor[0] && atual[1] > melhor[1]) ? atual : melhor);
-    (cargas[id] ||= []).push([DATA_CENARIO.slice(0, 5), DIA_ANO, kg, repsOuSegundos, Math.round(registradas.reduce((t, [k, r]) => t + k * r, 0))]);
+    /* a série de maior volume e a de maior 1RM nem sempre são a mais pesada: ficam guardadas para o recorde não se repetir */
+    (cargas[id] ||= []).push([DATA_CENARIO.slice(0, 5), DIA_ANO, ...cargaResumo(registradas)]);
     ultimas[id] = registros;
   });
 }

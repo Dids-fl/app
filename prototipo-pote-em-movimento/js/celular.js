@@ -31,7 +31,7 @@ window.poteSaude = d => {
   T.cel = { estado: String(d.estado), kcal: celNum(d.kcal) ? d.kcal : null, peso: d.peso && celNum(d.peso.kg) && celIso(d.peso.dia) ? d.peso : null,
     passos: (Array.isArray(d.passos) ? d.passos : []).filter(p => p && celIso(p.dia) && celNum(p.n)).slice(-7),
     treinos: (Array.isArray(d.treinos) ? d.treinos : []).filter(w => w && typeof w.id === "string" && celIso(w.dia) && celNum(w.t) && celNum(w.m) && (Object.hasOwn(CARDIO, w.k) || Object.hasOwn(FICHAS, w.k))) };
-  if (pedi && d.estado === "ok") { S.cel = true; salvar(); dizer(`${CEL_NOME} conectado`); }
+  if (pedi && d.estado === "ok") { S.cel = true; salvar(); toast(`${CEL_NOME} conectado`); }
   if (window.poteInativo || S.q) return;
   if (S.tela === "inicio" && !dlg.open || S.tela === "perfil" && (!T.ps || T.ps === "celular")) desenhar();
 };
@@ -95,11 +95,11 @@ const CEL_ACOES = {
   celAbre() { AC.psAbre({ v: "celular" }); },
   celLiga() {
     if (T.cel?.lendo) return;
-    if (CEL_DEMO) { S.cel = true; celPede(); salvar(); desenhar(true); return dizer(`${CEL_NOME} conectado`); }
+    if (CEL_DEMO) { S.cel = true; celPede(); salvar(); desenhar(true); return toast(`${CEL_NOME} conectado`); }
     T.celPedi = true; celPede(true); desenhar();
   },
   celAjustes() { avisaApp({ tipo: "saude", ajustes: true }, true); },
-  celDesliga() { S.cel = false; T.cel = null; salvar(); desenhar(true); dizer(`${CEL_NOME} desconectado`); },
+  celDesliga() { S.cel = false; T.cel = null; salvar(); desenhar(true); toast(`${CEL_NOME} desconectado`); },
   celPeso() {
     const kg = Math.round((T.cel?.peso?.kg || 0) * 10) / 10; if (!(kg >= 30 && kg <= 300)) return;
     if (S.corpo?.peso) S.corpo.peso = kg;

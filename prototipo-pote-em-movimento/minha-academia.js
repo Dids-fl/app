@@ -633,7 +633,7 @@ async function acadSalvar() {
   await acadLimparCadastro();
   ["ac:foto", "ac:placa", "ac:entrada"].forEach(k => { if (ACAD.urls.has(k)) { ACAD.urls.delete(k); } });
   if (T.ac === A && S.tela === "acad") { abrirItemAcademia(item.id); salvar(); render(); }
-  toast(old ? "Equipamento atualizado." : "Salvo no inventário.");
+  toast(old ? "Equipamento atualizado." : "Salvo na Minha academia.");
 }
 async function acadArquivo(f, file) {
   if (!file) return;

@@ -82,6 +82,32 @@ function qPontua(item, M) {
   });
   return { p, por: [...new Set(por.map(x => String(x).toLowerCase()))] };
 }
+/* gestos que as palavras soltas confundem: a frase inteira aponta o exercício e o aparelho.
+   [o que a pessoa diz, nomes de exercício que ganham, aparelhos que ganham] */
+const QGESTOS = [
+  [/empurr\w* .*(perna|pe\b|pes\b)|(perna|pes\b).* empurr/, /^leg press/, /^leg press/],
+  [/(barra|puxador|pegador|puxa\w*|desce\w*).*\b(pra|para|ate) (baixo|o peito)|polia alta/, /^puxada alta|^puxada com|^puxada/, /^puxada|graviton/, /corda|quadril|perna|deita|empurr|agach|supino/],
+  [/pontas? d[oe]s? pes?\b|calcanhar|batata da perna/, /^panturrilha/, /^panturrilha/],
+  [/pernas? (retas?|esticadas?|estendidas?|duras?)/, /^stiff|^levantamento terra romeno/, null, /sent|deit|barriga|abdom|levant\w* (as|a) perna/],
+  [/corda.*(baixo|desce|empurr)|(baixo|desce|empurr).*corda/, /^triceps corda/, /crossover|functional/, /pular|pula|onda|chao/],
+  [/barriga (pra|para) baixo.*(cotovelo|antebraco)|(parad|segur)\w*.*(cotovelo|antebraco)s?\b/, /^prancha/, /colchonete/],
+  [/(pe|perna)s? (na|a|pra|para) frente.*(agach|desc|joelho|and)|and\w*.*(pe|perna)s? (na|a|pra|para) frente|passo (largo|grande|pra frente|para frente)/, /^afundo|^passada/, null],
+  [/(abr\w*|afast\w*|separ\w*) .*(perna|joelho|coxa)/, /^cadeira abdutora/, /abdutora/],
+  [/(estic\w*|estend\w*) .*(perna|joelho)/, /^cadeira extensora/, /^cadeira extensora/, /deit|chao|halter|barra|barriga/],
+  [/(dobr\w*|flexion\w*) .*(perna|joelho)/, /^cadeira flexora|^mesa flexora/, /^cadeira flexora|^mesa flexora/, /agach|chao|halter|barra|barriga/],
+  [/(fech\w*|junt\w*|apert\w*) .*(perna|joelho|coxa)/, /^cadeira adutora/, /adutora/],
+  [/cabos? (d[oe]s|em|nos|para os|dos) (dois|2|ambos) lados?|dois cabos|cabo de cada lado/, /cross|cruzamento/, /crossover|functional/]
+];
+const qFrase = t => " " + String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+/* quanto o nome ganha com o gesto: 8 no primeiro nome da regra e um pouco menos nos parecidos */
+function qGesto(txt, nome, modo) {
+  const t = qFrase(txt), n = norm(nome); let p = 0;
+  QGESTOS.forEach(([diz, ex, eq, nao]) => { const alvo = modo === "eq" ? eq : ex; if (alvo && diz.test(t) && !nao?.test(t) && alvo.test(n)) p = Math.max(p, 9 + (/^(leg press 45|leg press horizontal|puxada alta|panturrilha em pe|panturrilha sentado|stiff$|triceps corda|prancha$|afundo$|passada|cadeira abdutora$|cadeira adutora$|crossover)/.test(n) ? 3 : 0)); });
+  if (p > 9 && n === "prancha") p += 9;
+  if (p && /\bdeitad[oa]\b/.test(t) && /horizontal|45/.test(n)) p += 1;
+  if (p && /\bsentad[oa]\b|\bsentar\b/.test(t) && /sentado/.test(n)) p += 2;
+  return p;
+}
 /* adaptações de casa (mochila, cadeira, toalha, bastão): só passam à frente quando a pessoa fala do objeto */
 const EQ_CASA = new Set(["mo", "ca", "dz", "bt", "tz", "bp", "by", "fi"]);
 /* as variações (exercicios-variacoes.js) vêm depois do exercício básico, a não ser que a descrição combine bem mais com elas.
@@ -94,7 +120,7 @@ function qualTop(txt, modo) {
   const querExtra = M.ws.some(w => /\bt:[BK]\b/.test(QSIN[w] || ""));
   /* caneleira, bloco e outros itens de casa só ficam atrás quando a pessoa não falou deles */
   const pediu = eq => M.ws.some(w => (QSIN[w] || "").split(" ").includes("e:" + eq));
-  const r = L.map(it => { const s = qPontua(it, M); return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) + (s.p && it.tipo === "ex" && BASE_FICHA[it.x.id] ? .6 : 0) + (s.p && it.tipo === "ex" && M.ws.includes(it.pal[0]) ? 1.2 : 0) - (it.tipo === "ex" && (TIPOS_EXTRA[it.x.tipo] && !querExtra || EQ_CASA.has(it.x.equip) && !pediu(it.x.equip)) ? 3 : 0) - (it.tipo === "ex" && it.x.variacao ? 5 : 0) }; })
+  const r = L.map(it => { const s = qPontua(it, M), gesto = qGesto(txt, it.nome, modo === "eq" ? "eq" : "ex"); s.p += gesto; return { ...it, ...s, p: s.p + (s.p && it.tipo === "ex" && minha.has(it.id) ? .5 : 0) + (s.p && it.tipo === "ex" && it.x.nivel === "Iniciante" ? .1 : 0) + (s.p && it.tipo === "ex" && BASE_FICHA[it.x.id] ? .6 : 0) + (s.p && it.tipo === "ex" && M.ws.includes(it.pal[0]) ? 1.2 : 0) - (it.tipo === "ex" && (TIPOS_EXTRA[it.x.tipo] && !querExtra || EQ_CASA.has(it.x.equip) && !pediu(it.x.equip)) ? 3 : 0) - (it.tipo === "ex" && it.x.variacao ? 5 : 0) }; })
     .filter(it => it.p >= 3).sort((a, b) => b.p - a.p || a.nome.length - b.nome.length);
   if (modo === "eq") return r.slice(0, 5);
   const vistos = new Map();
@@ -206,16 +232,16 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const minha = S.persK === "academia" ? exsMinhaAcad() : new Set(), soMinha = !!T.pMinha && minha.size > 0;
   const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
   const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
-  const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id))).filter(buscaEx(qOrig));
+  const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id)) && (!ex || passaFiltro(e))).filter(buscaEx(qOrig));
   /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
   const achados = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, 20);
   const igual = q && cat.some(e => norm(e.nome) === q);
   const apenasIncluidos = q && !c.length && encontrados.length;
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
     ? `Nenhum ${ex ? "exercício" : "item"} de ${persNome(S.persK).toLowerCase()} com esse nome.`
-    : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino.";
-  const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>` : "";
-  const criar = q && !igual ? `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar ${ex ? "exercício" : "etapa"} “${esc(qOrig)}”</button>` : "";
+    : ex && temFiltroEx() ? "Nenhum exercício com esses filtros." : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino.";
+  const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>${filtroEx(cat)}` : "";
+  const criar = !q || igual ? "" : ex ? criarExHtml(qOrig, "pCriar") : `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar etapa “${esc(qOrig)}”</button>`;
   return `${filtro}${v.length ? `<div class="ex">${v.map(e => ex ? movLinha(S.persK, e, "pAdd", { troca: T.padd?.troca != null, nota: minha.has(e.id) ? "na minha academia" : "" }) : `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
     ${c.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${c.length}. Digite para achar o seu.</p>` : ""}`
     : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
@@ -252,7 +278,8 @@ const bid = nome => (BASE.lista.find(e => e.nome.toLowerCase() === nome.toLowerC
 /* recomendados: dois por atividade, com o motivo */
 const RECS = () => ({
   academia: [["Costas e bíceps", "Para ganhar força", [["remcurv", 4], ["pux", 3], ["roscadir", 3], ["roscamar", 3]]],
-    ["Superiores para começar", "Bom para quem está começando", [["supreto", 3], ["desenv", 3], ["elevlat", 3], ["flexao", 3], ["supra", 3]]]],
+    ["Superiores para começar", "Bom para quem está começando", [["supreto", 3], ["desenv", 3], ["elevlat", 3], ["flexao", 3], ["supra", 3]]],
+    ["Corpo todo leve", "Para perder gordura", [["leg", 3], ["rembaixa", 3], ["supreto", 3], ["flexora", 3], ["desenv", 3], ["prancha", 3]]]],
   funcional: [["Circuito metabólico", "Para perder gordura", [["burpee", 3], ["kbswing", 3], ["escalador", 3], ["boxjump", 3]]],
     ["Força com kettlebell", "Para ganhar força", [["kbs", 4], ["gob", 4], ["remreneg", 3], ["thrusterha", 3]]]],
   pilates: [["Core para iniciantes", "Bom para quem está começando", [["cem", 3], ["rol", 3], ["cir", 3], [bid("Criss-Cross"), 3], [bid("Teaser"), 3]]],
@@ -503,24 +530,31 @@ function regGrava(k, nome, medida, mais = {}) {
   S.ultimoTreino = { nome, valor: 0, ong: S.ong, manual: true };
   const m = MODS.find(q => q.k === k); if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k)) - 1 };
   abreFim(antes, "Conta para a meta e o pote fica igual.");
-  S.tela = "inicio"; desenhar(true); dizer("Treino registrado. Conta para a meta e o pote fica igual.");
+  S.tela = "inicio"; desenhar(true); toast("Treino registrado. Conta para a meta e o pote fica igual.");
 }
 /* treino avulso de academia, funcional ou pilates: duração, exercícios, repetições e carga opcional. Não vira treino salvo */
-const avOps = k => FICHAS[k].exs.map(x => [x.id, x.nome]).concat((S.exProp?.[k] || []).map(x => [x.id, x.nome])).sort((a, b) => a[1].localeCompare(b[1], "pt"));
+const AV_KG = 999, AV_REPS = 999;
+/* o que cada exercício pede: repetições, segundos ou minutos, e a carga só em quem usa peso */
+const avRot = x => !x || regDe(x) !== "tempo" ? "Repetições" : x.min ? "Minutos" : "Segundos";
+function avLista() {
+  const k = S.avK, q = T.avPick?.q || "", cat = exsDaAtiv(k), t = norm(q.trim()), nota = x => { const n = norm(x.nome); return !t || n === t ? 0 : n.startsWith(t) ? 1 : 2; };
+  const l = cat.filter(passaFiltro).filter(buscaEx(q)).map((x, i) => [x, nota(x), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x), v = l.slice(0, 25);
+  return filtroEx(cat) + (v.length ? `<div class="ex mt">${v.map(x => `<button class="pk" data-a="avPoe" data-v="${esc(x.id)}"><span>${esc(x.nome)}${seloPerigo(x.id)}</span><span class="s p2">${esc(x.grupo.replace("Peso corporal", "Sem carga"))}</span></button>`).join("")}</div>${l.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${l.length}. Digite para achar o seu.</p>` : ""}` : `<p class="p2 mt2">Nenhum exercício ${q ? "com esse nome" : "com esses filtros"}.</p>`);
+}
 const avNovo = () => ({ min: "", exs: [{ id: "", reps: "", kg: "" }], salvar: false, nome: "" });
 function avLer() { const a = T.av; if (!a) return;
   a.min = $("#avMin")?.value ?? a.min; a.nome = $("#avNome")?.value ?? a.nome;
-  a.exs.forEach((x, i) => { x.id = $(`#avE${i}`)?.value ?? x.id; x.reps = $(`#avR${i}`)?.value ?? x.reps; x.kg = $(`#avK${i}`)?.value ?? x.kg; }); }
+  a.exs.forEach((x, i) => { x.reps = $(`#avR${i}`)?.value ?? x.reps; x.kg = $(`#avK${i}`)?.value ?? x.kg; }); }
 function avulsoTela() {
-  const k = S.avK, a = T.av || (T.av = avNovo()), ops = avOps(k), c = regCampo(k);
+  const k = S.avK, a = T.av || (T.av = avNovo()), c = regCampo(k), ruim = id => T.avCampo === id ? ' aria-invalid="true" aria-describedby="avErr"' : "";
   return `<div class="qtopo"><button data-a="avVolta" aria-label="Voltar à escolha do treino">${I.voltar}</button></div>
     <h1 tabindex="-1">Treino avulso</h1><p class="p2">${ativNome(k)} · hoje</p>
-    <label class="rot" for="avMin">Duração (min)</label><input id="avMin" class="campo" inputmode="numeric" autocomplete="off" value="${esc(a.min)}" aria-describedby="avMinD"><p class="s p2 mt" id="avMinD">Para contar: pelo menos ${c.min} min.</p>
+    <label class="rot" for="avMin">Duração (min)</label><input id="avMin" class="campo" inputmode="numeric" autocomplete="off" value="${esc(a.min)}"${ruim("avMin") || ' aria-describedby="avMinD"'}><p class="s p2 mt" id="avMinD">Para contar: pelo menos ${c.min} min.</p>
     <h2 class="sech">Exercícios</h2>
-    <ol class="avl">${a.exs.map((x, i) => `<li class="avx"><div class="avh"><label class="rot" for="avE${i}">Exercício ${i + 1}</label>${a.exs.length > 1 ? `<button class="ib" data-a="avTira" data-i="${i}" aria-label="Tirar o exercício ${i + 1}">${I.tirar}</button>` : ""}</div>
-      <select id="avE${i}" class="campo"><option value="">Escolha o exercício</option>${ops.map(([id, n]) => `<option value="${esc(id)}"${id === x.id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
-      <div class="avn"><div><label class="rot" for="avR${i}">Repetições</label><input id="avR${i}" class="campo" inputmode="numeric" autocomplete="off" value="${esc(x.reps)}"></div>
-      <div><label class="rot" for="avK${i}">Kg (opcional)</label><input id="avK${i}" class="campo" inputmode="decimal" autocomplete="off" value="${esc(x.kg)}"></div></div></li>`).join("")}</ol>
+    <ol class="avl">${a.exs.map((x, i) => { const e = x.id && exPor(k, x.id); return `<li class="avx"><div class="avh"><span class="rot">Exercício ${i + 1}</span>${a.exs.length > 1 ? `<button class="ib" data-a="avTira" data-i="${i}" aria-label="Tirar o exercício ${i + 1}">${I.tirar}</button>` : ""}</div>
+      <button id="avE${i}" class="campo avesc" data-a="avEscolhe" data-i="${i}" aria-haspopup="dialog" aria-label="Exercício ${i + 1}: ${e ? esc(e.nome) : "escolher"}"${ruim("avE" + i)}><span>${e ? esc(e.nome) : "Escolha o exercício"}</span>${I.desce}</button>
+      <div class="avn"><div><label class="rot" for="avR${i}">${avRot(e)}</label><input id="avR${i}" class="campo" inputmode="numeric" autocomplete="off" value="${esc(x.reps)}"${ruim("avR" + i)}></div>
+      ${e && e.so ? "" : `<div><label class="rot" for="avK${i}">Kg (opcional)</label><input id="avK${i}" class="campo" inputmode="decimal" autocomplete="off" value="${esc(x.kg)}"${ruim("avK" + i)}></div>`}</div></li>`; }).join("")}</ol>
     <button class="btn b2 mt" data-a="avMais">${I.mais}Adicionar exercício</button>
     <div class="cfg mt2"><span>Salvar nos meus treinos</span><button class="sw" role="switch" aria-checked="${!!a.salvar}" data-a="avSalvar" aria-label="Salvar nos meus treinos"></button></div>
     ${a.salvar ? `<label class="rot" for="avNome">Nome do treino</label><input id="avNome" class="campo" maxlength="40" autocomplete="off" value="${esc(a.nome)}" placeholder="${esc(nomeLivreDaFicha(k, n => `Treino avulso ${n}`))}">` : ""}
@@ -567,7 +601,7 @@ const REC_DIFICIL = { leg: ["agacha"], gobletkb: ["agacha"], supreto: ["supino-c
   agachapc: ["agachamento-bulgaro-peso-corporal"], "remada-australiana-invertida-barra-fixa-paralelas": ["barrafixa"], "mergulho-no-banco-banco": ["mergulho-nas-paralelas-triceps-barra-fixa-paralelas"], pon: ["ponte-com-uma-perna-esticada-peso-corporal"], rol: ["saca-rolhas-corkscrew-peso-corporal"] };
 const REC_FACIL = { agacha: ["gobletkb", "extensora"], remcurv: ["remuni", "rembaixa"], testa: ["pulley", "triceps-corda-polia-cabo"], stiff: ["flexora"], flexao: ["flexao-de-joelhos-peso-corporal"], remreneg: ["rkb"], pto: ["prancha"], rol: ["meio-enrolar-half-roll-back-peso-corporal"], "teaser-peso-corporal": ["teaser-com-joelhos-dobrados-peso-corporal"] };
 /* o que já nasceu para quem começa não fica mais difícil */
-const REC_DE_INICIO = new Set(["Superiores para começar", "Core para iniciantes", "Rumo à barra fixa"]);
+const REC_DE_INICIO = new Set(["Corpo todo leve", "Superiores para começar", "Core para iniciantes", "Rumo à barra fixa"]);
 function recNivela(pk, l, P = treinoPerfil()) {
   const mapa = P.exp === "exp" && temPro() ? REC_DIFICIL : P.nov ? REC_FACIL : null; if (!mapa) return l;
   const minha = pk === "academia" ? exsMinhaAcad() : null, usados = new Set(l.map(it => exCanon(it.id))), c = S.cal?.perfil || S.corpo; let mudou = false;
@@ -615,7 +649,9 @@ const querTx = q => { if (!q.obj) return ""; const p = S.cal?.perfil; if (p?.alv
 /* quem quer secar e só faz força ganha uma sugestão de caminhada leve */
 const recCaminhada = () => treinoPerfil().rumo === "menos" && !["corrida", "bike", "natacao", "danca", "hyrox"].some(ativMeta);
 /* explorar: o treino base do app e os recomendados, para pôr nos seus treinos */
-const expOps = pk => (pk === "academia" ? recDasMaquinas() : []).concat([trPadrao(pk)], recsDe(pk)).map((r, i) => [r, r.maquinas ? 9 : recNota(r), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(([r]) => {
+/* quem treina há menos de 1 ano não recebe treino intermediário feito para outro objetivo. O que já está em Meus treinos continua */
+const recServe = (pk, r, P) => !FICHAS[pk] || !P.exp || P.exp === "exp" || !recInter(r) || !!REC_COMBINA[P.foco]?.test(r.por) && !P.nov || trsDe(pk).some(t => t.orig === r.id);
+const expOps = pk => (pk === "academia" ? recDasMaquinas() : []).concat([trPadrao(pk)], recsDe(pk)).filter(r => recServe(pk, r, treinoPerfil())).map((r, i) => [r, r.maquinas ? 9 : recNota(r), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(([r]) => {
   const l = recNaAcademia(pk, r.l), a = l === r.l ? r : { ...r, l, ajustado: true }; if (!FICHAS[pk]) return a;
   const P = treinoPerfil(), n = P.exp === "exp" && REC_DE_INICIO.has(r.nome) || r.maquinas ? l : recNivela(pk, l, P), d = recDosa(pk, n, P);
   return d === a.l ? a : { ...a, l: d, ...(n !== l ? { nivel: P.nov ? "Mais fácil" : "Mais difícil" } : {}) }; });

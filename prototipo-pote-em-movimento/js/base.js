@@ -128,9 +128,11 @@ const SEM_ATUAL = new Set(Array.from({ length: 7 }, (_, i) => `${dd(9 + i)}/11`)
 const FEITOS = (() => {
   const A = [["gym", ["Corpo todo A", "Corpo todo B", "Pernas pesado"]], ["run", ["Corrida leve", "Longão de domingo"]], ["bike", ["Pedal contínuo"]],
     ["pilates", ["Pilates"]], ["natacao", ["Técnica de crawl"]], ["funcional", ["Funcional"]], ["danca", ["Aula de dança fitness"]]];
-  const semana = (dias, faltou) => dias.flatMap((d, i) => A.filter(([t], j) => (i + j) % 7 !== 6 && !(faltou[t] === i)).map(([t, ns]) => [d, ns[i % ns.length], t]));
+  /* cada atividade folga no mesmo dia em que o plano da semana dá folga (ver semPadrao) */
+  const folga = j => [0, 2, 4, 1, 3, 5, 6][(j * 2 + 6) % 7];
+  const semana = (dias, faltou) => dias.flatMap((d, i) => A.filter(([t], j) => folga(j) !== i && !(faltou[t] === i)).map(([t, ns]) => [d, ns[i % ns.length], t]));
   return semana(["26/10", "27/10", "28/10", "29/10", "30/10", "31/10", "01/11"], {})
-    .concat(semana(["02/11", "03/11", "04/11", "05/11", "06/11", "07/11", "08/11"], { natacao: 0, danca: 3 }))
+    .concat(semana(["02/11", "03/11", "04/11", "05/11", "06/11", "07/11", "08/11"], { natacao: 1, danca: 2 }))
     .concat(semana(Array.from({ length: DIA_CEN }, (_, i) => `${dd(9 + i)}/11`), {}));
 })();
 /* [semana até, feitos, meta, marca]. n = null: sem dados (ainda não usava o app) */
@@ -233,15 +235,50 @@ const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); c
 const LISTA_BASE = {};
 const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && !e.variacao, e => daAtiv(k, e) && !TIPOS_DE[k].includes(e.tipo), e => e.tipo === "B" && !e.perigo && !e.variacao, e => e.tipo === "K" && !e.perigo && !e.variacao, e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && e.variacao, e => TIPOS_EXTRA[e.tipo] && !e.perigo && e.variacao, e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || TIPOS_EXTRA[e.tipo])]
   .flatMap(f => BASE.lista.filter(e => f(e) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)))
-  .map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, tipo: e.tipo, sin: `${e.outros || ""}${TIPOS_EXTRA[e.tipo] ? ` ${e.tipoNome}` : ""}` }));
-const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Da ficha padrão", sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })
+  .map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, tipo: e.tipo, mu: e.grupoNome, eq: e.equipNome, sin: `${e.outros || ""}${TIPOS_EXTRA[e.tipo] ? ` ${e.tipoNome}` : ""}` }));
+const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Do treino padrão", mu: b?.grupoNome, eq: b?.equipNome, sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })
   .concat(daListaBase(k))
-  .concat(exProprios(k).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
+  .concat(exProprios(k).filter(p => !p.fora).map(p => ({ id: p.id, nome: p.nome, grupo: "Criado por você" })));
 /* busca na lista: todas as palavras precisam aparecer, em qualquer ordem ("agachamento halter"); o texto pronto fica guardado no item */
 const BUSCA_FORA = new Set(["com", "de", "da", "do", "dos", "das", "no", "na", "nos", "nas", "em", "e", "a", "o", "ao"]);
 const palavrasBusca = q => norm(String(q || "").trim()).split(/\s+/).filter(p => p && !BUSCA_FORA.has(p)).map(p => p.length > 4 ? p.replace(/s$/, "") : p);
+/* erro de digitação: a palavra que não existe em nenhum nome vira a mais parecida ("agachamnto" acha agachamento) */
+function distancia(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let ant = Array.from({ length: b.length + 1 }, (_, j) => j), ant2 = null;
+  for (let i = 1; i <= a.length; i++) {
+    const l = [i];
+    for (let j = 1; j <= b.length; j++) {
+      l[j] = Math.min(ant[j] + 1, l[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (ant2 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) l[j] = Math.min(l[j], ant2[j - 2] + 1);
+    }
+    if (Math.min(...l) > max) return max + 1;
+    ant2 = ant; ant = l;
+  }
+  return ant[b.length];
+}
+let VOCAB = null;
+const vocabEx = () => VOCAB ||= (() => { const v = new Map(); BASE.lista.forEach(e => norm(`${e.nome} ${e.grupoNome} ${e.equipNome} ${e.outros || ""}`).split(/[^a-z0-9]+/).forEach(p => { if (p.length > 3) v.set(p, (v.get(p) || 0) + 1); })); return [...v]; })();
+const corrigePalavra = (p, vocab = vocabEx()) => {
+  if (p.length < 4 || vocab.some(([v]) => v.startsWith(p))) return p;
+  const max = p.length > 7 ? 2 : 1; let m = null;
+  for (const [v, n] of vocab) {
+    /* quem ainda está digitando: compara também com o começo da palavra */
+    const d = Math.min(distancia(p, v, max), v.length > p.length + 1 ? distancia(p, v.slice(0, p.length), max) + .5 : 9);
+    if (d <= max && (!m || d < m.d || d === m.d && n > m.n)) m = { v, d, n };
+  }
+  return m ? m.v.replace(/s$/, "") : p;
+};
+/* filtros da lista de exercícios: músculo e equipamento */
+const temFiltroEx = () => !!(T.fMu || T.fEq);
+const passaFiltro = x => (!T.fMu || x.mu === T.fMu) && (!T.fEq || x.eq === T.fEq);
+function filtroEx(cat) {
+  const op = (c, outro, tx) => { const vs = [...new Set(cat.filter(x => x[c] && (!T[outro] || x[c === "mu" ? "eq" : "mu"] === T[outro])).map(x => x[c]))].sort((a, b) => a.localeCompare(b, "pt")), sel = T[c === "mu" ? "fMu" : "fEq"];
+    return `<select class="campo" id="f${c}" data-f="f${c}" aria-label="Filtrar por ${tx.toLowerCase()}"><option value="">${tx}</option>${vs.map(v => `<option${v === sel ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>`; };
+  return `<div class="filtros mt">${op("mu", "fEq", "Músculo")}${op("eq", "fMu", "Equipamento")}</div>`;
+}
 const buscaEx = q => {
-  const t = norm(String(q || "").trim()), ps = palavrasBusca(q);
+  const t = norm(String(q || "").trim()), ps = palavrasBusca(q).map(p => corrigePalavra(p));
   return x => { if (!t) return true; const b = x.busca ||= norm(`${x.nome} ${x.grupo} ${x.sin || ""}`); return ps.length ? ps.every(p => b.includes(p)) : b.includes(t); };
 };
 const copia = v => JSON.parse(JSON.stringify(v));
@@ -274,6 +311,10 @@ const AULA_MIN = 1800;
 const PISO_FICHA = 900;
 const tMin = () => S.wk?.aula ? AULA_MIN : Math.max(PISO_FICHA, tMinL(XS()));
 const tMinDe = k => Math.max(PISO_FICHA, tMinL(exsDaLista(k, persPadrao(k))));
+/* e um mínimo de trabalho: 6 séries, ou 10 min planejados em exercícios por tempo (esteira, prancha) */
+const SER_MIN = 6;
+const faltaSerL = l => l.reduce((a, x) => a + (regDe(x) === "tempo" && x.plano ? x.plano.ser.reduce((t, q) => t + (segDe(q.t) || 0), 0) : 0), 0) >= 600 ? 0 : Math.max(0, SER_MIN - l.reduce((a, x) => a + x.n, 0));
+const faltaSer = () => S.wk?.aula ? 0 : faltaSerL(XS());
 const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const DIAS_L = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"];
 

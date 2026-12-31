@@ -4,12 +4,12 @@ function academia(k) {
   if (!S.wk) return treinosAba(k);
   if (S.wk.aula) return aulaTela();
   const EXS = XS(), N_SER = nSer(), T_MIN = tMin();
-  const fz = feitas(), tudo = fz === N_SER, falta = Math.ceil((T_MIN - tempoWk()) / 60), f = fz / N_SER, f0 = T.miniF ?? f; T.miniF = f;
+  const fz = feitas(), fm = faltaSer(), tudo = fz === N_SER && !fm, falta = Math.ceil((T_MIN - tempoWk()) / 60), f = fz / N_SER, f0 = T.miniF ?? f; T.miniF = f;
   const extra = feitoHoje(k) || !vale(k), inclui = incluiHojeBt(k);
   const vol = S.wk.ser.flatMap((ss, e) => EXS[e].so ? [] : ss.filter(q => serieFeita(EXS[e], q)).map(q => num(q.kg) * num(q.reps))).reduce((a, b) => a + b, 0) + volQuedas();
   return `<div class="topo"><div class="linha"><h1 tabindex="-1">${esc(S.wk.nome || F.nome)}</h1>
     <div class="acoes">${!extra && !emTeste() && proxValor() > 0 ? anilhaMini(f0, f, !!T.flash) : ""}<button class="btn fz${tudo ? "" : " b2"}" data-a="finalizar">Finalizar</button></div></div>
-    <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div>${EXS.every(x => x.so) ? "" : `<div><small>Volume</small><b>${vol.toLocaleString("pt-BR")} kg</b></div>`}<div><small>Séries</small><b>${fz}/${N_SER}</b></div></div><p class="s p2 tmin">${extra ? EXTRA_CURTA : `Para contar: ${N_SER === 1 ? "a série" : `todas as ${N_SER} séries`} e ${Math.ceil(T_MIN / 60)} min de treino.`}</p></div>${inclui}${gravaBt("comeco")}
+    <div class="stats"><div><small>Duração</small><b class="rel" id="rel">${mmss(tempoWk())}</b></div>${EXS.every(x => x.so) ? "" : `<div><small>Volume</small><b>${vol.toLocaleString("pt-BR")} kg</b></div>`}<div><small>Séries</small><b>${fz}/${N_SER}</b></div></div><p class="s p2 tmin">${extra ? EXTRA_CURTA : fm ? `Para contar: pelo menos ${SER_MIN} séries e ${Math.ceil(T_MIN / 60)} min de treino. ${fm === 1 ? "Falta adicionar 1 série" : `Faltam ${fm} séries`}.` : `Para contar: ${N_SER === 1 ? "a série" : `todas as ${N_SER} séries`} e ${Math.ceil(T_MIN / 60)} min de treino.`}</p></div>${inclui}${gravaBt("comeco")}
     ${EXS.map(exercicio).join("")}
     <button class="btn b2 mt" data-a="exAdd">${I.mais}Adicionar exercício</button>${gravaBt("fim")}
     ${tudo ? `<div class="pronto" role="status"><p class="est co">${I.certo}${N_SER === 1 ? "A série foi registrada" : `Todas as ${N_SER} séries registradas`}</p><p class="s p2 mt">${falta > 0 ? `Para ${extra ? "a sessão ficar completa" : "contar na semana"}, o treino precisa de mais ${falta} min. Dá para corrigir séries enquanto isso.` : extra ? "Pode finalizar. A sessão extra entra no histórico, e a meta e o pote ficam iguais." : emTeste() || proxValor() === 0 || metaDaAtivCumprida(k) ? `Pode finalizar. ${impactoDoTreino(emTeste(), emTeste() ? 0 : proxValor(), ongDoTreino(S.wk), metaDaAtivCumprida(k))}` : "Pode finalizar. O valor é separado para a ONG na hora."}</p><button class="btn ${falta > 0 ? "b2" : ""}" data-a="finalizar">${falta > 0 ? "Ver o que falta" : "Finalizar treino"}</button></div>` : ""}
@@ -48,9 +48,13 @@ function exercicio(x, e) {
     <button class="radd" data-a="serMais" data-e="${e}">${I.mais}Adicionar série</button></section>`;
 }
 /* ---------- treino no estilo dos apps de musculação: tipos de série, recorde na hora, editar a lista durante o treino ---------- */
-const TIPOS_SER = { "": ["N", "Normal", "Série de trabalho"], a: ["A", "Aquecimento", "Fora dos recordes"], f: ["F", "Até a falha", "Sem sobrar repetição"], d: ["D", "Drop set", "Menos carga, sem pausa"] };
+const TIPOS_SER = { "": ["N", "Normal", "Conta em tudo"], a: ["A", "Aquecimento", "Sem recorde"], f: ["F", "Até a falha", "Sem sobrar"], d: ["D", "Drop set", "Baixa a carga"] };
 const GRUPO_C = {};
 function grupoDe(x) { const k = fichaK(); let m = GRUPO_C[k]; if (!m || !(x.id in m)) m = GRUPO_C[k] = Object.fromEntries(exsDaAtiv(k).map(o => [o.id, o.grupo || ""])); return m[x.id] || ""; }
+/* só o que leva anilha: barra, Smith e as máquinas carregadas à mão */
+const EQ_ANILHA = new Set(["ba", "ez", "hx", "sm", "lm"]);
+const usaAnilha = x => { const b = exBase(x.id); return !x.so && (!b || EQ_ANILHA.has(b.equip) || /leg press|hack|barra t\b/.test(norm(b.nome))); };
+const barraDe = x => { const b = exBase(x.id); return !b || ["ba", "hx", "sm"].includes(b.equip) ? 20 : b.equip === "ez" ? 10 : 0; };
 const IC_FOGO = ic('<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.5-5.3 3.8-8.3.6 1.8 1.6 2.9 2.7 3.4.4-2.6 1.6-4.8 3.5-6.4-.1 3 2.5 5 3 8.2.5 4.3-2.4 9.3-6.5 9.3z"/>');
 const IC_ANILHA = ic('<path d="M2.5 12h2M19.5 12h2M9 12h6"/><rect x="4.5" y="6" width="2.5" height="12" rx="1"/><rect x="7" y="8" width="2" height="8" rx=".8"/><rect x="17" y="6" width="2.5" height="12" rx="1"/><rect x="15" y="8" width="2" height="8" rx=".8"/>');
 const IC_LIXO = ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
@@ -76,13 +80,23 @@ function recordeNoTreino(x, e) {
   else {
     const hb = melhorSer(x, T0), ab = melhorSer(x, H);
     if (melhorSer(x, [ab, hb]) === hb && (hb[0] !== ab[0] || hb[1] !== ab[1])) { s = hb; tipos.push("carga"); }
-    for (const [nome, f] of [["1RM", a => rm1(a[0], a[1])], ["volume da série", a => a[0] * a[1]]]) {
-      const h = maior(T0, f); if (f(h) > f(maior(H, f)) + 1e-9) { s ||= h; tipos.push(nome); }
+    const ultima = (antDe(x) || []).filter(Boolean);
+    for (const [nome, f, i] of [["1RM", a => rm1(a[0], a[1]), 6], ["volume da série", a => a[0] * a[1], 5]]) {
+      const h = maior(T0, f), antes = Math.max(...H.concat(ultima).map(f), ...histDe(x).map(p => p[i] || 0)); if (f(h) > antes + 1e-9) { s ||= h; tipos.push(nome); }
     }
   }
   return s ? { s, tipos } : null;
 }
 const wkIt = e => (S.wk.lista[e] = itNorm(fichaK(), S.wk.lista[e]));
+/* desfazer no treino aberto: volta a lista e as séries como estavam, se nada mudou depois */
+const wkFoto = () => JSON.stringify([S.wk.lista, S.wk.ser, !!S.wk.mudou]);
+function wkDesfazer(foto, tx) {
+  const ini = S.wk.ini, depois = wkFoto();
+  toastDesf(tx, () => {
+    if (S.wk?.ini !== ini || wkFoto() !== depois) return false;
+    [S.wk.lista, S.wk.ser, S.wk.mudou] = JSON.parse(foto); S.wk.ab = 0; S.wk.at = -1;
+  });
+}
 const DESCANSOS = [30, 45, 60, 90, 120, 150, 180];
 /* máquina ocupada: ao trocar, primeiro o que treina o mesmo músculo. Em cima, as máquinas da Minha academia; depois peso livre */
 const TROCA_N = 8;
@@ -95,17 +109,35 @@ function exMesmoMusculo(c) {
     .map(q => ({ ...q, n: nota(q.b), minha: minha.has(exCanon(q.b.id)) })).sort((a, b) => b.n - a.n || a.i - b.i)
     .filter((q, i, l) => { const f = famDe(q.o.id)?.f; return !f || l.findIndex(z => famDe(z.o.id)?.f === f) === i; }).slice(0, TROCA_N);
 }
+/* exercício que não está na base: a pessoa cria e diz como ele é anotado */
+const REG_EX = [["carga", "Carga e reps"], ["reps", "Só reps"], ["tempo", "Tempo"]];
+const criarExHtml = (nome, acao) => `<div class="excriar mt2"><p class="s p2">Criar “${esc(nome.slice(0, 40))}”, anotado por:</p><div class="esc">${REG_EX.map(([r, l]) => `<button data-a="${acao}" data-v="${r}">${l}</button>`).join("")}</div></div>`;
 function exPickLista(q) {
   const k = fichaK(), usados = new Set(S.wk.lista.map(it => it.id)), t = norm(String(q || "").trim());
-  const c = exsDaAtiv(k).filter(x => !usados.has(x.id)).filter(buscaEx(q));
+  const todos = exsDaAtiv(k), achou = todos.filter(passaFiltro).filter(buscaEx(q)), c = achou.filter(x => !usados.has(x.id));
   const troca = T.exPick?.modo === "troca", bt = (r, nota) => movLinha(k, r, "exPick", { troca, nota });
-  const mesmo = t ? [] : exMesmoMusculo(c), ja = new Set(mesmo.map(m => famDe(m.o.id)?.f || m.o.id)), resto = movLinhas(k, c, q, usados).filter(r => !ja.has(r.f || r.id)), v = resto.slice(0, 25);
+  const mesmo = t || temFiltroEx() ? [] : exMesmoMusculo(c), ja = new Set(mesmo.map(m => famDe(m.o.id)?.f || m.o.id)), resto = movLinhas(k, c, q, usados).filter(r => !ja.has(r.f || r.id)), v = resto.slice(0, 25);
   const nomeQ = String(q || "").trim(), igual = nomeQ && exsDaAtiv(k).some(x => norm(x.nome) === t);
-  const criar = nomeQ && !igual ? `<div class="excriar mt2"><p class="s p2">Criar “${esc(nomeQ.slice(0, 40))}”, anotado por:</p><div class="esc">${[["carga", "Carga e reps"], ["reps", "Só reps"], ["tempo", "Tempo"]].map(([r, l]) => `<button data-a="exCriar" data-v="${r}">${l}</button>`).join("")}</div></div>` : "";
+  const criar = nomeQ && !igual ? criarExHtml(nomeQ, "exCriar") : "";
   const topo = mesmo.length ? `<h3 class="pkh">Mesmo músculo: ${esc(mesmo[0].b.grupoNome.toLowerCase())}</h3>${mesmo.map(m => bt({ e: m.o, id: m.o.id, f: famDe(m.o.id)?.f }, m.minha ? "na sua academia" : "")).join("")}${v.length ? '<h3 class="pkh">Outros exercícios</h3>' : ""}` : "";
-  return criar + topo + (v.length ? v.map(r => bt(r)).join("")
+  return filtroEx(todos) + criar + topo + (v.length ? v.map(r => bt(r)).join("")
     + (resto.length > v.length ? `<p class="s p2 mt">Mostrando ${v.length} de ${resto.length}. Digite para achar o seu.</p>` : "")
-    : topo ? "" : '<p class="p2 mt2">Nenhum exercício com esse nome.</p>');
+    : topo ? "" : `<p class="p2 mt2">${achou.length ? achou.length === 1 ? "Esse exercício já está no treino." : "Os resultados dessa busca já estão no treino." : t ? "Nenhum exercício com esse nome." : "Nenhum exercício com esses filtros."}</p>`);
+}
+/* quem já anotou o exercício não troca o jeito de anotar: misturaria quilos com segundos na evolução */
+const exPropTravado = (k, id) => !!(cargasSalvas()[id]?.length || S.ultimasSeries?.[id] || S.wk && fichaK() === k && S.wk.lista.some(it => it.id === id));
+function exPropTela() {
+  const e = T.exProp, trava = exPropTravado(e.k, e.id), n = (S.treinos || []).filter(t => t.pk === e.k && t.l.some(it => it.id === e.id)).length;
+  abrir("Seu exercício", `<label class="rot mt" for="exp-nome">Nome</label><input id="exp-nome" class="campo" maxlength="40" autocomplete="off" data-enter="exPropSalva" value="${esc(e.nome)}"><p id="exp-er" class="erro" role="alert" hidden></p>
+    <h3 class="mt2">Anotado por</h3><div class="esc" role="group" aria-label="Anotado por">${REG_EX.map(([r, l]) => `<button data-a="exPropReg" data-v="${r}" aria-pressed="${r === e.reg}"${trava ? " disabled" : ""}>${l}</button>`).join("")}</div>
+    ${trava ? '<p class="s p2 mt">Já tem registro: o jeito de anotar não muda.</p>' : ""}
+    <button class="btn mt2" data-a="exPropSalva">Salvar</button><button class="btn er" data-a="exPropTira">Tirar da lista</button>
+    ${n ? `<p class="s p2 mt">Está em ${n} ${n === 1 ? "treino" : "treinos"}, e continua ${n === 1 ? "nele" : "neles"}.</p>` : ""}${FECHAR}`);
+}
+function exPropVolta() {
+  const v = T.exProp?.volta; T.exProp = null;
+  if (v && S.wk) { T.exPick = v; return exPickAbre(v.modo, v.e, v.q); }
+  fechaE(); desenhar();
 }
 const RPES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /* aquecimento a partir da carga de trabalho: 50% × 10, 70% × 5, 85% × 3 */
@@ -129,6 +161,7 @@ function exVarAbre() {
     <div class="vrod"><button class="btn" data-a="exPick" data-v="${esc(v.s.id)}" ${ja ? "disabled" : ""}>${ja || (troca ? "Trocar" : `${I.mais}Adicionar`)}</button><button class="btn b2" data-a="vFecha">Voltar</button></div>`);
 }
 function exPickAbre(modo, e, q = "") {
+  if (!q && !T.exPick) T.fMu = T.fEq = "";
   T.exPick = { modo, e, q };
   abrir(modo === "troca" ? `Trocar ${XS()[e].nome}` : "Adicionar exercício", `${modo === "troca" && S.wk.ser[e].some(q => q.ok) ? AVISO_TROCA : ""}
     <div class="calbusca mt">${I.lupa}<input type="search" id="expq" data-f="expick" value="${esc(q)}" placeholder="Pesquise um exercício" aria-label="Pesquisar exercício" autocomplete="off" enterkeyhint="search"></div>

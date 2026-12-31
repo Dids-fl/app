@@ -52,9 +52,9 @@ function fimTela() {
       <div class="estrelas" role="radiogroup" aria-label="Nota de 1 a 5">${[1, 2, 3, 4, 5].map(i => `<button ${attrsRadio(v === i, !v && i === 1)} class="${i <= v ? "on" : ""}" data-a="fimNota" data-v="${i}" aria-label="${i} ${i === 1 ? "estrela" : "estrelas"}">${I.estrela}</button>`).join("")}</div>
       <p class="s p2">A nota fica só neste aparelho.</p></section>${rod("Enviar nota", "fimNotaOk", '<button class="btn b2 mt" data-a="fimDepois">Agora não</button>', !v)}`; }
   const r = f.r, N = fimNumeros(h, r), [pri, ...outros] = N, n = semN(), meta = metaSemAtual(), s = seq(), tr = trajetoDe(h), sp = h.sp || [], pior = Math.max(1, ...sp);
-  const tit = h.parcial ? "Sessão parcial salva" : h.manual ? "Treino registrado" : h.extra ? "Sessão extra feita" : "Treino concluído";
+  const tit = h.parcial ? "Treino parcial salvo" : h.manual ? "Treino registrado" : h.extra ? "Treino extra feito" : "Treino concluído";
   const pct = (a, b) => Math.round((a - b) / b * 100), sinal = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), falta = Math.max(0, meta - n);
-  const comp = r?.ant ? [r.vol && r.ant.vol ? `volume ${sinal(pct(r.vol, r.ant.vol))}%` : "", r.ant.dur && r.dur ? `tempo ${sinal(Math.round((r.dur - r.ant.dur) / 60))} min` : ""].filter(Boolean).join(" · ") : "";
+  const comp = r?.ant ? [r.vol && r.ant.vol ? `volume ${sinal(pct(r.vol, r.ant.vol))}%` : "", r.ant.dur && r.dur ? `tempo ${sinal(Math.round((r.dur - r.ant.dur) / 60))} min` : ""].filter(x => x && !/ 0(%| min)$/.test(x)).join(" · ") || (r.ant.vol && r.vol || r.ant.dur && r.dur ? "igual ao último" : "") : "";
   return `<section class="fimt"><div class="fimc">${cena(!h.parcial, h.tipo === "gym" ? "halter" : h.tipo === "run" ? "tenis" : "", { de: f.antes.nivel, ganha: f.ganho > 0 && !h.parcial ? T.moedaV === f.o ? 1 : 2 : 0 })}</div>
     <h1 tabindex="-1">${tit}${nome && !h.parcial ? `, ${esc(nome)}` : ""}!</h1><p class="p2">${esc(h.nome)}</p>
     ${pri ? `<div class="fimn"><p class="fimg"><b>${pri[1]}</b>${pri[2] ? ` <span>${pri[2]}</span>` : ""}<small>${pri[0]}</small></p>${outros.length ? `<div class="fimo">${outros.map(([l, v, u]) => `<p><b>${v}</b>${u ? ` <span>${u}</span>` : ""}<small>${l}</small></p>`).join("")}</div>` : ""}</div>` : ""}
@@ -66,7 +66,7 @@ function fimTela() {
       <li>${I.estrela}<span><b>${s ? `${s} ${s === 1 ? "semana seguida" : "semanas seguidas"}` : "Sequência"}</b><small>${S.pausa ? "Parada durante a pausa" : falta ? s ? "Feche a semana para aumentar" : "Feche a semana para começar" : "Sequência em dia"}</small></span></li>
     </ul>
     ${r?.rec?.length ? `<h2 class="sech">${r.rec.length === 1 ? "1 recorde" : `${r.rec.length} recordes`}</h2><ul class="rlista">${r.rec.map(t => `<li>${IC_TROFEU} ${esc(t)}</li>`).join("")}</ul>` : ""}
-    ${comp ? `<p class="s p2 mt2">Comparado ao último ${esc(r.nome)}: ${comp}</p>` : ""}
+    ${comp ? `<p class="s p2 mt2">${comp === "igual ao último" ? `Igual ao último ${esc(r.nome)}` : `Comparado ao último ${esc(r.nome)}: ${comp}`}</p>` : ""}
     ${sp.length ? `<h2 class="sech">Cada km</h2><ol class="voltas-km">${sp.map((q, i) => `<li><span class="s p2">Km ${i + 1}</span><i style="width:${Math.max(8, q / pior * 100)}%"></i><b>${mmss(q)}</b></li>`).join("")}</ol>` : ""}
     ${r?.tid && r.mudou ? `<p class="s p2 mt2">Você mudou exercícios ou séries durante o treino.</p><button class="btn b2 mt" data-a="rotSalvar">Salvar mudanças na rotina</button>` : ""}
     ${h.parcial ? "" : `<button class="btn b2 ic mt2" data-a="recibo" data-v="${h.data}-${1e5 + f.o}">${IC_RECIBO}Ver o recibo do treino</button>`}

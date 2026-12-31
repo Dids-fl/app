@@ -186,7 +186,7 @@ async function acompPega(codigo) {
 const acompLink = () => `${linkBase()}#aluno=${codigoTx(acompLe().codigo)}`;
 
 /* ---------- telas ---------- */
-const campoLink = () => `<label class="rot mt" for="link-tx">Link ou mensagem</label><textarea id="link-tx" class="campo" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="link-er" class="erro" role="alert" hidden></p>
+const campoLink = () => `<label class="rot mt" for="link-tx">Link ou mensagem</label><textarea id="link-tx" class="campo" data-enter="*" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="link-er" class="erro" role="alert" hidden></p>
   <button class="btn" data-a="linkOk">Abrir link</button>${FECHAR}`;
 const opcaoPersonal = (a, ico, t, s) => `<button class="nop" data-a="${a}"><span class="nic">${ico}</span><span class="ntx"><b>${t}</b><small>${s}</small></span>${I.seta}</button>`;
 /* atalho do Início para quem é personal ou treina com um */

@@ -88,6 +88,9 @@ function novoQ(modo) {
   return { modo, i: 0, abre: ant ? 0 : 1, obj: ant ? S.obj || null : null, exp: ant ? S.exp || null : null, grava: null, personal: null, g: metas.g, r: metas.r, x: { ...metas.x },
     ong: ant ? S.ong || "patas" : null, nome: "", sobrenome: "", nasc: "", altura: "", peso: "", alvo: "", sexo: null, v: 9, plano: "pro", disp: [], semana: null, semAl: null, sug: false };
 }
+/* "Montar um novo plano" com alguma resposta mudada: sair pede confirmação */
+const qMexeu = () => { const f = q => JSON.stringify([q.obj, q.exp, q.g, q.r, q.x]); return S.q?.modo === "prox" && f(S.q) !== f(novoQ("prox")); };
+const qSaiPergunta = () => abrir("Sair sem salvar?", `<p class="mt">Suas metas continuam como estavam.</p><button class="btn" data-a="fechar">Continuar o plano</button><button class="btn b2" data-a="qSai">Sair sem salvar</button>`);
 const SEXOS = [["f", "Feminino"], ["m", "Masculino"], ["n", "Não dizer"]];
 /* roletas de rolar em "Sobre você": cada uma começa no próprio nome (Dia, Mês, Ano, cm, kg), que vale como em branco.
    A data fica em q.nasc como 25/03/1995; enquanto falta uma parte, ela fica vazia entre as barras */
@@ -268,6 +271,35 @@ function voltarDaSubTela(tela) {
   if (self !== top || h?.state?.[HIST_SUB] !== tela) return false;
   h.back();
   return true;
+}
+/* no navegador, o Voltar do aparelho faz o mesmo que o Voltar da tela: fecha a janela ou sai da tela de dentro, sem deixar o app.
+   Uma marca só basta: ela é posta de novo enquanto ainda houver o que fechar. No app, quem cuida disso é poteVoltar */
+const HIST_FUNDA = "poteFunda", FUNDAS = ["progresso", "semana", "treinei", "avulso", "planos"], SUBS = ["acad", "explorar", "rapido", "prato"];
+const telaFunda = () => !!S.ob && !S.q && (FUNDAS.includes(S.tela) || S.tela === "perfil" && !!T.ps || S.tela === "amigos" && !!T.tmTela);
+let fundaT = 0;
+function fundaAcerta() {
+  if (window.poteNativo || self !== top || !window.history || fundaT) return;
+  fundaT = setTimeout(() => { fundaT = 0;
+    const h = window.history, e = h.state, quer = !!S.ob && !S.q && S.tela !== "pers" && (telaFunda() || dlg.open);
+    if (quer && !(e?.[HIST_FUNDA] || e?.[HIST_SUB] || e?.[HIST_EDITOR])) h.pushState({ [HIST_FUNDA]: true }, "");
+    else if (!quer && e?.[HIST_FUNDA]) { T.fundaSai = true; h.back(); }
+  }, 0);
+}
+/* devolve true quando o Voltar já foi atendido aqui */
+function fundaVolta(estado) {
+  if (window.poteNativo || S.q || !S.ob || S.tela === "pers") return false;
+  if (T.fundaSai) { T.fundaSai = false; if (!dlg.open && !telaFunda() && !SUBS.includes(S.tela)) { window.history.replaceState({ [HIST_ABA]: S.tela }, ""); return true; } }
+  if (dlg.open) {
+    const f = $('[data-a="fechar"]', dlg); if (f) f.click(); else dlg.close();
+    if (SUBS.includes(S.tela)) marcarSubTela(S.tela, S.tela === "explorar" ? { atividade: S.expK } : {});
+    fundaAcerta(); return true;
+  }
+  if (telaFunda()) {
+    const b = $$('#tela button[aria-label^="Voltar"], #tela .rtopo button[data-a$="Cancel"]').find(x => x.getClientRects().length > 0);
+    if (b) { b.click(); fundaAcerta(); return true; }
+  }
+  if (estado?.[HIST_FUNDA]) { window.history.back(); return true; }
+  return false;
 }
 function protegerHistoricoFicha() {
   const h = window.history;

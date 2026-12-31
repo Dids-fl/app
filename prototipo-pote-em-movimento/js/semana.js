@@ -43,7 +43,10 @@ const semDados = () => ({ semana: semPlano(), semAl: S.semAl || {}, semTr: S.sem
 /* dias de treino por mês: escolhidos no cadastro e no começo de cada mês, a não ser que fiquem fixos */
 /* MES_CENARIO é o mês da semana atual, junto do calendário */
 const CADEADO = ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
-const precisaDiasMes = () => !!S.dispMes && S.dispMes !== MES_CENARIO && !S.diasFixos;
+const faltaDiasMes = () => !!S.dispMes && S.dispMes !== MES_CENARIO && !S.diasFixos;
+/* dá para deixar para depois: valem os dias do mês passado até a pessoa confirmar */
+const precisaDiasMes = () => faltaDiasMes() && S.dispAdia !== MES_CENARIO;
+const avisoDiasMes = () => !faltaDiasMes() ? "" : `<div class="nota mt cobra" role="note"><p>${I.calendario}<span><b>Confirme os dias de ${MES_N}.</b> Até lá, valem os mesmos de antes.</span></p><button class="btn b2 pq" data-a="mesAbre">Escolher dias</button></div>`;
 const fixoSw = (on, acao) => `<div class="cfg mt"><span>Manter estes dias todo mês</span><button class="sw" role="switch" aria-checked="${!!on}" data-a="${acao}" aria-label="Manter estes dias todo mês" aria-describedby="dfx-tx"></button></div>
   <p class="s p2" id="dfx-tx">${on ? "Ligado: nos próximos meses, os dias continuam os mesmos." : "Vale só para este mês. No começo do próximo, o app pergunta de novo."}</p>`;
 const diasBotoes = (ds, acao) => `<div class="dias d4" role="group" aria-label="Dias em que você pode treinar">${DIAS.map((x, d) => `<button data-a="${acao}" data-v="${d}" aria-pressed="${ds.includes(d)}" aria-label="${DIAS_L[d]}">${x}</button>`).join("")}</div>`;
@@ -68,7 +71,7 @@ function diasMesTela() {
     <p class="${falta ? "erro" : "s p2 mt"}" role="status">${falta ? faltaDiasTx(c) : m.disp.length ? `${m.disp.length} ${m.disp.length === 1 ? "dia escolhido" : "dias escolhidos"}${m.metas ? `. Meta deste mês: ${semK(c).map(k => `${ativCurto(k)}, ${semMeta(c, k)}`).join("; ")} por semana.` : ""}` : "Nenhum dia escolhido."}</p>
     ${falta ? ajustaMetaBt(c, "mesMetaCabe") : ""}
     ${fixoSw(m.fixo, "mesFixo")}
-    <div class="qrod"><button class="btn" data-a="mesOk" ${m.disp.length && !falta ? "" : "disabled"}>Confirmar dias</button></div>`;
+    <div class="qrod"><button class="btn" data-a="mesOk" ${m.disp.length && !falta ? "" : "disabled"}>Confirmar dias</button><button class="btn b2" data-a="mesDepois">Decidir depois</button></div>`;
 }
 /* treinos combinados que passaram sem ser feitos, desde o cadastro */
 const tipoDe = k => k === "academia" ? "gym" : k === "corrida" ? "run" : k;
@@ -116,9 +119,10 @@ function avisaVirada() {
     ${ks.length === 1 ? `<p>definidos ${ONGS[ks[0]].para}</p>` : `<p>definidos no mês</p>${ks.map(k => `<p class="s">${brl(mes.v[k] / 100)} ${ONGS[k].para}</p>`).join("")}`}
     <p class="s p2 mt">Doação da Pote: ${diaDoacao(mes.mes)}. O pote de ${MES_N} começa do zero.</p>`)(Object.keys(mes.v)) : "";
   const s = seqAnt(), sems = n => `${n} ${n === 1 ? "semana" : "semanas"}`;
-  const semHtml = sem ? `<p class="mt">${sem.semanas > 1 ? `A meta não foi cumprida em ${sems(sem.semanas)}. Na última, até ${dataLonga(sem.ate)}, você fez` : `Na semana até ${dataLonga(sem.ate)}, você fez`} <b>${sem.n} de ${sem.m} ${sem.m === 1 ? "treino" : "treinos"}</b>.</p>
+  const volta = sem && sem.semanas > 1 && !sem.prot;
+  const semHtml = volta ? `<p class="mt">Esta semana começa do zero: ${metaSemAtual() === 1 ? "é 1 treino" : `são ${metaSemAtual()} treinos`}.</p>${sem.antes ? `<p class="s p2 mt">Sua última sequência foi de ${sems(sem.antes)}.</p>` : ""}` : sem ? `<p class="mt">Na semana até ${dataLonga(sem.ate)}, você fez <b>${sem.n} de ${sem.m} ${sem.m === 1 ? "treino" : "treinos"}</b>.</p>
     <p class="mt">${sem.prot ? `A proteção do seu plano cobriu a semana. A sequência continua: ${sems(s)}.` : sem.antes ? `A sequência de ${sems(sem.antes)} acabou. Cumpra a meta desta semana para começar outra.` : "Cumpra a meta desta semana para começar uma sequência."}</p>` : "";
-  abrir(mes ? `${cap(MESES[+mes.mes.slice(5) - 1])} fechou` : sem.prot ? "Semana protegida" : sem.antes ? "Sequência recomeçou" : "Semana encerrada", `${mesHtml}${semHtml}<button class="btn" data-a="fechar">Entendi</button>`);
+  abrir(mes ? `${cap(MESES[+mes.mes.slice(5) - 1])} fechou` : volta ? "Bom ter você de volta" : sem.prot ? "Semana protegida" : sem.antes ? "Sequência recomeçou" : "Semana encerrada", `${mesHtml}${semHtml}<button class="btn" data-a="fechar">Entendi</button>`);
   return true;
 }
 const semRascunho = () => S.semRasc ||= copia(semDados());
@@ -243,7 +247,7 @@ function comecoHtml() {
   const L = comecoPassos(), n = L.filter(x => x[1]).length, ja = L.findIndex(x => !x[1]);
   return `<p class="s p2"><b>${n} de ${L.length}</b> prontos para começar</p><div class="comeco" aria-hidden="true">${L.map(x => `<i${x[1] ? ' class="f"' : ""}></i>`).join("")}</div>
     <ol class="comecol">${L.map(([t, ok], i) => `<li class="${ok ? "ok" : i === ja ? "ja" : ""}">${ok ? I.certo : I.vazio}<span>${t}<span class="sr">${ok ? ": feito" : ": falta"}</span></span></li>`).join("")}</ol>
-    ${n < L.length ? `<button class="btn${semTreinos() ? "" : " b2"}" data-a="primeiro">Escolher treino</button>` : ""}`;
+    <button class="btn${semTreinos() ? "" : " b2"}" data-a="primeiro">Escolher treino</button>`;
 }
 /* anel em partes: cada parte feita aproxima o círculo de fechar */
 function anelPartes(feitas, total) {
@@ -254,7 +258,7 @@ function anelPartes(feitas, total) {
 const anelCheio = f => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/>${f > 0 ? `<circle cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${Math.min(100, f * 100)} 100"/>` : ""}</svg>`;
 function relance() {
   const n = semN(), m = metaSemAtual(), sem = S.pratoSemKcal, regs = calRegs(), comido = pratoKcal(regs.flatMap(x => x.itens)), base = calMeta(), meta = base ? base + calTreino() : 0, u = historico()[0];
-  const dias = u ? Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(u.dia)) / 864e5) : 0, qd = dias <= 0 ? "Hoje" : dias === 1 ? "Ontem" : dias < 7 ? cap(DIAS_L[(new Date(u.dia + "T00:00:00Z").getUTCDay() + 6) % 7]) : evolDiaTx(u.dia);
+  const dias = u ? Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(u.dia)) / 864e5) : 0, qd = dias <= 0 ? "Hoje" : dias === 1 ? "Ontem" : dias < 7 ? cap(DIAS_L[(new Date(u.dia + "T00:00:00Z").getUTCDay() + 6) % 7].split("-")[0]) : evolDiaTx(u.dia);
   const c = (a, v, anel, ico, b, s, rot) => `<button data-a="${a}"${v ? ` data-v="${v}"` : ""} aria-label="${rot}"><span class="an">${anel}${ico}</span><b>${b}</b><small>${s}</small></button>`;
   return `<div class="rel3" role="group" aria-label="Resumo">
     ${m ? c("relSem", "", anelPartes(n, m), I.calendario, `${n} de ${m}`, "na semana", `Semana: ${n} de ${m} treinos. Abrir as semanas`) : c("relSem", "", anelCheio(0), I.calendario, "Segunda", "a meta começa", "A meta da semana começa na segunda. Abrir as semanas")}
@@ -270,18 +274,25 @@ const BT_TREINAR = '<button class="btn" data-a="ir" data-v="treino">Escolher um 
 const semTreinos = () => { trGarante(); const L = ativsK(); return !S.treinos.some(t => !t.aluno) && !treinoAtivo() && !LIVRES[hojeK()] && !(L.length && L.every(k => LIVRES[k])); };
 /* a atividade em que a pessoa escolhe o primeiro treino, enquanto não tem nenhum. Corrida, caminhada e bicicleta não têm treino para escolher */
 const primeiroFalta = () => { const L = ativsK().filter(k => !LIVRES[k]); return L.some(k => trsAtiv(k).length) ? null : L.find(k => k === hojeK()) || L[0] || null; };
+/* quantos treinos da meta ainda cabem até domingo: só nos dias combinados que faltam, ou em qualquer dia quando não há semana salva */
+function cabemSem() {
+  const pl = semPlano();
+  return ativsK().reduce((n, k) => { const falta = Math.max(0, ativMeta(k) - ativFeitas(k));
+    const dias = DIAS.filter((_, d) => d === HOJE_D ? combinadoHoje().includes(k) && pendenteHoje(k) : d > HOJE_D && (!S.semana || pl[d].includes(k))).length;
+    return n + Math.min(falta, dias); }, 0);
+}
 function hojeCard() {
   const fila = hojeFila(), ativo = treinoAtivo(), h = ativo || fila[0], pl = semPlano(), pul = (S.pulHoje || []).length;
   const treino = h && !ativo && trDoDia(h, HOJE_D), seguir = fila.find(k => k !== h);
   const prox = proximoTreino(pl);
   const alarmes = alarmesAtivos(S), al = alarmes && h && !ativo && alDe(HOJE_D, h);
   const alProx = alarmes && seguir && alDe(HOJE_D, seguir);
-  const fezHoje = ativsK().some(feitoHoje), faltaSem = S.pausa ? 0 : metaSemAtual() - semN();
+  const fezHoje = ativsK().some(feitoHoje), faltaSem = S.pausa ? 0 : metaSemAtual() - semN(), cabem = S.pausa ? 0 : cabemSem();
   return `<section class="hj" aria-labelledby="hjT"><p class="s p2 hj-topo" id="hjT"><span>Hoje · ${DIAS_L[HOJE_D]}</span>${al ? `<span class="hal">${I.sino}<span class="sr">notificação às </span>${al}</span>` : ""}</p>
     ${h ? `<div class="hl"><span class="hic">${ativIco(h)}</span><div><h2>${ativNome(h)}</h2><p class="s p2">${ativo ? `${esc(S.wk?.nome || S.run?.nome || (S.run ? cNome(h) : FICHAS[h].nome))} · ${S.run?.st === "pausado" ? "pausada" : "em andamento"}` : treino ? `${esc(treino.nome)} · ${tResumo(treino.pk, treino.l)}` : "Crie ou escolha um treino."}</p></div></div>
       ${botaoHoje(h, treino, true)}
 `
-    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · notificação às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${faltaSem === 1 ? "Falta 1 treino" : `Faltam ${faltaSem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}</p>` : ""}</div></div>`}
+    : `<div class="hl"><span class="hic">${I.certo}</span><div><h2>${fezHoje ? "Treino de hoje feito" : !pl[HOJE_D].length ? "Hoje é dia livre" : pul ? "Hoje está encerrado" : "Treinos de hoje concluídos"}</h2><p class="s p2">${prox ? `Próximo · ${DIAS_L[prox.dia]}${prox.proximaSemana ? " da próxima semana" : ""} · ${ativCurto(prox.k)}${(t => t ? ` · ${esc(t.nome)}` : "")(trDoDia(prox.k, prox.dia))}${(a => a ? ` · notificação às ${a}` : "")(alarmesAtivos(S) && alDe(prox.dia, prox.k))}` : "Monte sua semana para ver o próximo treino."}</p>${faltaSem > 0 ? `<p class="s p2">${!cabem ? "Os dias combinados desta semana já passaram." : `${cabem === 1 ? "Ainda cabe 1 treino" : `Ainda cabem ${cabem} treinos`} nesta semana. ${S.semana ? "Só contam os dias combinados." : "Treino feito em qualquer dia conta."}`}</p>` : ""}</div></div>${!pl[HOJE_D].length && !fezHoje && !semTreinos() ? '<button class="btn b2 mt" data-a="ir" data-v="treino">Fazer treino extra</button>' : ""}`}
     ${(d => d ? `<div class="hj-duo">${d}</div>` : "")((ativo || !regPendentes().length ? "" : h && regPendentes().includes(h) ? `<button class="btn b2" data-a="treinei" data-v="${h}" aria-label="Já treinei essa atividade: registrar ${ativNome(h).toLowerCase()} feita hoje">${I.certo}Já treinei essa atividade</button>`
       : `<button class="btn b2" data-a="regFeito" aria-label="Já treinei: registrar treino feito">${I.certo}Já treinei</button>`)
       + (!ativo && h && seguir ? `<button class="btn b2" data-a="pular" data-v="${h}" aria-label="Pular atividade atual: ${ativNome(h).toLowerCase()}, e ir para ${ativNome(seguir).toLowerCase()}">${I.pular}Pular atividade atual</button>` : ""))}
@@ -341,7 +352,7 @@ const semOrdem = (i, l, c = S) => `<p class="s p2 sordt">${c === S.q ? "Ordem e 
   const al = alDe(i, k, c), temAlarme = Object.hasOwn(c.semAl?.[i] || {}, k), nm = ativCurto(k);
   return `<li class="sit"><div class="sl1"><b aria-hidden="true">${j + 1}</b>${ativIco(k)}<span class="snm">${nm}</span>
     ${l.length > 1 ? `<button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="-1" ${j ? "" : "disabled"} aria-label="${j ? `Subir ${nm} para ${j}º` : `${nm} já é o primeiro`}">${I.sobe}</button><button class="ib" data-a="semMov" data-d="${i}" data-v="${k}" data-x="1" ${j < l.length - 1 ? "" : "disabled"} aria-label="${j < l.length - 1 ? `Descer ${nm} para ${j + 2}º` : `${nm} já é o último`}">${I.desce}</button>` : ""}</div>
-    <div class="sl2"><span class="salw">${I.sino}<span aria-hidden="true">Notificação</span><button class="sw" role="switch" data-a="semAl" data-d="${i}" data-v="${k}" aria-checked="${temAlarme}" aria-label="Notificação de ${nm} ${naDia(i)}"></button></span>${temAlarme ? `<input type="time" value="${al}" data-f="semh" data-d="${i}" data-v="${k}" aria-label="Horário da notificação de ${nm} ${naDia(i)}">${DIAS.some((_, o) => o !== i && semPlano(c)[o].includes(k)) ? `<button class="lk s" data-a="semAlTodos" data-d="${i}" data-v="${k}" aria-label="Usar este horário de ${nm} nos outros dias">Usar nos outros dias</button>` : ""}` : ""}</div>${c === S.q ? "" : semTrSel(i, k, c)}</li>`; }).join("")}</ol>`;
+    <div class="slr">${c === S.q ? "" : semTrSel(i, k, c)}<span class="salw">${I.sino}${c === S.q || k === "bike" ? '<span aria-hidden="true">Notificação</span>' : ""}<button class="sw" role="switch" data-a="semAl" data-d="${i}" data-v="${k}" aria-checked="${temAlarme}" aria-label="Notificação de ${nm} ${naDia(i)}"></button></span></div>${temAlarme ? `<div class="sl2"><input type="time" value="${al}" data-f="semh" data-d="${i}" data-v="${k}" aria-label="Horário da notificação de ${nm} ${naDia(i)}">${DIAS.some((_, o) => o !== i && semPlano(c)[o].includes(k)) ? `<button class="lk s" data-a="semAlTodos" data-d="${i}" data-v="${k}" aria-label="Usar este horário de ${nm} nos outros dias">Usar nos outros dias</button>` : ""}</div>` : ""}</li>`; }).join("")}</ol>`;
 /* Cada modalidade pode escolher uma ficha existente, criar ou explorar. */
 const semTrDados = (i, k) => `data-i="${i}" data-k="${k}"`;
 const semTrTitulo = (i, k) => `Treino de ${ativCurto(k)} ${naDia(i)}`;
@@ -388,13 +399,13 @@ function acad() {
   const A = T.ac || (T.ac = { st: "lista" }), st = A.st;
   if (st === "carregando") return `<h1 tabindex="-1">Minha academia</h1><p class="sr" role="status">Carregando seu cadastro…</p><div aria-hidden="true"><div class="esq c"></div><div class="esq c"></div><div class="esq c"></div></div>`;
   if (st === "lista") return `${acTopo(0)}<h1 tabindex="-1">Minha academia</h1><p class="p2 mt">Conte aqui os aparelhos e exercícios que você viu na sua academia. Assim o app recomenda exercícios feitos para você.</p>
-    ${ACAD.mem ? `<p class="erro">Este navegador não guarda o inventário: ele some ao fechar o app.</p>` : ""}
+    ${ACAD.mem ? `<p class="erro">Este navegador não guarda suas máquinas: elas somem ao fechar o app.</p>` : ""}
     <div class="acops">${acOpcoes()}<button class="lk" data-a="acManual">Cadastrar pelo nome</button></div>
     ${ACAD.list.length ? `<h2 class="mt2">Suas máquinas (${ACAD.list.length})</h2><label class="rot" for="acq">Buscar</label><input id="acq" class="campo" data-f="acq" value="${esc(A.q || "")}" autocomplete="off">
     <div id="aclist">${acadLista()}</div>` : ""}<p class="s p2 mt2">As fotos ficam só neste aparelho.</p>`;
   if (st === "foto") return `${acTopo(1)}<h1 tabindex="-1">Foto da máquina</h1><p class="p2 mt">Fotografe o aparelho vazio, inteiro no quadro e sem pessoas ao fundo. Dê um passo para trás se precisar.</p>
     ${A.foto ? `<img class="acprev" src="${blobURL("ac:foto", A.foto)}" alt="Prévia da foto"><button class="btn" data-a="acNext">Continuar</button>${fileBtn("acfoto", "Refazer foto", "btn b2 mt")}`
-      : `${fileBtn("acfoto", "Adicionar foto ou imagem", "btn mt2")}<p class="s p2 mt">No celular, abre a câmera. No computador, escolha um arquivo.</p>`}`;
+      : `${fileBtn("acfoto", "Adicionar foto ou imagem", "btn mt2")}<p class="s p2 mt">No celular, abre a câmera. No computador, escolha um arquivo.</p><button class="btn b2 mt" data-a="acManual">Escolher pelo nome</button>`}`;
   if (st === "placaQ") return `${acTopo(2)}<h1 tabindex="-1">Tem uma placa?</h1><p class="p2 mt">A placa ajuda a separar máquinas parecidas, como cadeira extensora e cadeira flexora.</p>
     <div class="mt2"><button class="op" data-a="acPlaca" data-v="1"><span class="tx">Sim, vou fotografar</span>${I.seta}</button><button class="op" data-a="acPlaca" data-v="0"><span class="tx">Não tem</span>${I.seta}</button></div>`;
   if (st === "placa") return `${acTopo(2)}<h1 tabindex="-1">Foto da placa</h1><p class="p2 mt">Chegue perto para o texto ficar legível.</p>
@@ -444,7 +455,7 @@ function acad() {
       <h2 class="mt2">Músculos</h2>${chips(mus)}
       <h2 class="mt2">Exercícios possíveis (${ids.length})</h2>${exChips(ids)}
       <label class="rot" for="acobs">Observações</label><textarea id="acobs" class="campo" data-f="acobs" placeholder="Ex.: banco na regulagem 4, fica no 2º andar">${esc(A.obs || "")}</textarea>
-      <button class="btn mt2" data-a="acSave">Salvar no inventário</button>
+      <button class="btn mt2" data-a="acSave">Salvar na Minha academia</button>
       <button class="btn b2 mt" data-a="${A.editId ? "acItem" : "acCorr"}" data-v="${A.editId || ""}">${A.editId ? "Cancelar" : "Trocar equipamento"}</button>`;
   }
   if (st === "item") {

@@ -35,7 +35,7 @@ function revisaoAbre() {
   const lk = S.saude.lim.filter(l => LIM_NOME[l]), outras = S.saude.lim.filter(l => !LIM_NOME[l]);
   const usadas = lk.filter(l => itens.some(it => riscosDe(t.pk, it).includes(l)));
   const temTroca = itens.some((it, i) => riscosDe(t.pk, it).length && altSegura(t.pk, itens, i)), trocou = Object.keys(T.revTroca || {}).length;
-  abrir("Revise a ficha antes de treinar", `<p class="mt"><b>${esc(t.nome)}</b> · ${esc(listaE(S.saude.lim))}</p>
+  abrir("Revise o treino antes de começar", `<p class="mt"><b>${esc(t.nome)}</b> · ${esc(listaE(S.saude.lim))}</p>
     <p class="s p2 mt">${FICHAS[t.pk] && usadas.length ? `Os itens que usam ${usadas.map(l => LIM_NOME[l]).join(" ou ")} começam desmarcados. Marque o que quiser fazer${temTroca ? ", ou troque por outro exercício nesta sessão" : ""}.`
       : FICHAS[t.pk] && lk.length ? `${trocou ? "Com a troca, nenhum item" : "Nenhum item"} desta sessão usa ${lk.map(l => LIM_NOME[l]).join(" ou ")}. Desmarque o que preferir pular.` : "Desmarque o que prefere pular nesta sessão."}</p>
     ${outras.length ? `<p class="s p2 mt">O app não reconhece ${esc(listaE(outras.map(o => `“${o}”`)))} nos exercícios: confira você mesmo os itens que ${outras.length === 1 ? "usam essa região" : "usam essas regiões"}.</p>` : ""}
@@ -120,7 +120,7 @@ const acTopo = n => `<div class="qtopo"><button data-a="acBack" aria-label="${T.
 const mini = (k, b, alt) => b ? `<img class="acmini" src="${blobURL(k, b)}" alt="${alt}">` : "";
 function acadLista() {
   const q = normTxt((T.ac && T.ac.q) || ""), L = ACAD.list.filter(x => !q || normTxt(x.nome + " " + eqNome(x.idEquipamento)).includes(q));
-  if (!L.length) return `<p class="p2 mt">Nada com esse nome no inventário.</p>`;
+  if (!L.length) return `<p class="p2 mt">Nada com esse nome na Minha academia.</p>`;
   return `<div class="acgrid">${L.map(x => `<button class="acitem" data-a="acItem" data-v="${x.id}"><span class="ph">${x.thumb ? `<img src="${blobURL(x.id + ":t", x.thumb)}" alt="">` : I.treino}</span><b>${esc(x.nome)}</b><span class="ct">${(n => `${n} ${n === 1 ? "exercício" : "exercícios"}`)((x.exercicios || []).length)}</span></button>`).join("")}</div>`;
 }
 function acCat() {

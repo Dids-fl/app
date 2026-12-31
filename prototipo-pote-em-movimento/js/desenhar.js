@@ -5,7 +5,7 @@ const empresaTx = () => EMPRESA.nome && EMPRESA.cnpj && EMPRESA.email ? `${EMPRE
 const DOCS = {
   priv: ["Política de privacidade", [
     ["O que guardamos", "Seu nome e sobrenome, data de nascimento, altura, peso, peso desejado (opcional) e sexo (dá para escolher “Não dizer”). Também objetivo, experiência, se você grava os treinos, se treina com personal ou é personal, a nota que você der ao app, metas, treinos, cargas, corridas com o trajeto do GPS, ONG escolhida, plano, semana com notificações e o extrato do mês. Se você autorizar, limitações físicas. Em Minha Academia, as fotos que você tirar. O vídeo do treino que você gravar vai direto para a galeria do seu celular: o Pote não guarda nem envia o vídeo. Se você criar uma conta, seu e-mail. Em Calorias, os alimentos e porções de cada refeição, os seus favoritos e a sua meta do dia. A foto do prato em si não é guardada."],
-    ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. A data de nascimento confirma que você tem 18 anos ou mais e, com altura, peso, peso desejado e sexo, calcula a sua meta de calorias e de macros. Se você guardar uma limitação, o app abre a revisão da ficha antes de iniciar o treino."],
+    ["Para quê", "Montar e registrar seus treinos, calcular quanto a Pote doa para a ONG e mostrar seu progresso. A data de nascimento confirma que você tem 18 anos ou mais e, com altura, peso, peso desejado e sexo, calcula a sua meta de calorias e de macros. Se você guardar uma limitação, o app pede para você revisar os exercícios antes de iniciar o treino."],
     ["Onde fica", "Só neste aparelho. O trajeto dos treinos ao ar livre também. Se você ligar a cópia na nuvem, os dados vão para um servidor da Cloudflare já criptografados: só o seu código abre. Se você autorizar seu personal, um resumo criptografado com seu primeiro nome, os treinos dos últimos 90 dias e as cargas vai para o mesmo servidor, e só quem tem o seu link abre. As fotos não saem do aparelho, exceto a foto do prato, que é enviada para análise e não fica guardada."],
     ["Avisos, widget e convite", "Os lembretes são criados no próprio celular, e você escolhe se quer recebê-los. O widget mostra na tela inicial o pote e o treino do dia, sem dados de saúde nem de lugar. O convite leva só um texto e o endereço do app, e quem escolhe para quem mandar é você."],
     ["Dados de saúde do celular", "Se você conectar o app Saúde (iPhone) ou o Health Connect (Android), o Pote lê treinos, distância, passos, calorias gastas e peso. Só lê, não grava nada lá. Esses dados aparecem na tela e não são guardados nem enviados. Só ficam no Pote o treino que você adicionar e o peso que você escolher usar, e eles seguem as mesmas regras dos seus outros treinos e dados, inclusive na cópia da nuvem e no resumo do personal, se você ligar. Nada disso é usado em anúncios. Dá para desconectar no Perfil e retirar a permissão no próprio celular."],
@@ -31,7 +31,7 @@ const DOCS = {
 /* ---------- janelas ---------- */
 const dlg = $("#dlg"); let volta = null;
 function abrir(titulo, html) { if (!dlg.open) volta = sig(document.activeElement); dlg.innerHTML = `<h2 id="dt">${titulo}</h2>${html}`; dlg.setAttribute("aria-labelledby", "dt"); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.focus(); mapaAcerta(); }
-dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = T.troca = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
+dlg.addEventListener("close", () => { if (dlg.open) return; pararDitado(); barraFechar(); T.runFim = T.revisaoTreino = T.troca = T.avPick = null; parar(); const f = volta && $(volta); if (f) f.focus(); });
 let dlgY = null;
 dlg.addEventListener("touchstart", e => { dlgY = dlg.scrollTop <= 0 && e.touches?.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
 dlg.addEventListener("touchend", e => { const y = e.changedTouches?.[0]?.clientY; if (dlgY != null && y - dlgY > 90 && !dlg.querySelector(".comida-camera")) dlg.close(); dlgY = null; });
@@ -142,6 +142,7 @@ window.poteGravacao = e => {
 };
 /* a câmera do celular para fotografar aparelhos não abre com a do treino ligada */
 document.addEventListener("click", e => { if (T.gravador && e.target.closest?.("input[capture]")) { T.gravador = null; gravadorAcerta(); } }, true);
+if (typeof MutationObserver === "function") new MutationObserver(() => fundaAcerta()).observe(dlg, { attributes: true, attributeFilter: ["open"] });
 if (typeof MutationObserver === "function") new MutationObserver(gravadorAcerta).observe(dlg, { attributes: true, attributeFilter: ["open"] });
 window.poteAba = (t, ativa) => {
   window.poteNativo.aba = t;
@@ -191,6 +192,11 @@ const observaGraficosEvolucao = typeof ResizeObserver === "function" ? new Resiz
     target.querySelectorAll("text").forEach(t => t.setAttribute("transform", rotuloSemEsticar(+t.getAttribute("y"), proporcao)));
   });
 }) : null;
+/* com um treino em andamento, as outras abas têm o caminho de volta para ele */
+function treinoAberto() {
+  const k = treinoAtivo(); if (!k || !["amigos", "calorias", "perfil", "progresso"].includes(S.tela)) return "";
+  return `<button class="andando" data-a="hojeIr" data-v="${k}">${ativIco(k)}<span><b>${esc(S.wk?.nome || S.run?.nome || ativNome(k))}</b><small>${S.run?.st === "pausado" ? "Treino pausado" : "Treino em andamento"}</small></span>${I.seta}</button>`;
+}
 function desenhar(topo) {
   const emEdicao = S.tela === "pers" && !S.q;
   if (emEdicao !== !!T.protegeSaidaFicha && window.removeEventListener) {
@@ -216,6 +222,7 @@ function desenhar(topo) {
   const mes = !qz && precisaDiasMes();
   const fim = !qz && !mes && fimAtivo();
   m.innerHTML = conta ? contaTela() : qz ? (S.q ? questionario() : "") : mes ? diasMesTela() : fim ? fimTela() : V[S.tela]();
+  if (!qz && !mes && !fim) m.insertAdjacentHTML?.("afterbegin", treinoAberto());
   if (observaGraficosEvolucao) {
     observaGraficosEvolucao.disconnect();
     m.querySelectorAll("svg.evol-graf").forEach(g => observaGraficosEvolucao.observe(g));
@@ -233,9 +240,11 @@ function desenhar(topo) {
   m.scrollTop = topo ? 0 : y; rolasPosiciona(); rolasAoApp(true);
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
-  T.irImp = false;
+  T.irImp = false; fundaAcerta();
   acadDepois(); amigosDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
-  if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && (avisaVirada() || avisaPerdas());
+  if (T.avaria && !dlg.open && !window.poteInativo) { T.avaria = false;
+    abrir("Não deu para abrir seus dados", `<p class="mt">O que estava guardado neste aparelho estragou. Deixamos uma cópia dele aqui, sem apagar nada.</p><p class="mt">Se você tem uma cópia dos dados, dá para voltar por ela.</p><button class="btn" data-a="copiaRec">Recuperar meus dados</button><button class="btn b2" data-a="fechar">Começar de novo</button>`); }
+  if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && !treinoAtivo() && (avisaVirada() || avisaPerdas());
 }
 /* faixa de sem internet, nas telas todas */
 const semNet = () => { const el = $("#semnet"); if (el) el.hidden = navigator.onLine !== false; };
@@ -291,7 +300,8 @@ setInterval(() => {
     gpsAcerta();
     const t = tempoRun(), c = runMedida(t), kc = cK(), m = cDist(kc, t), k = Math.floor(c.m / 1000);
     if (S.run.st === "gravando" && t >= 4 * 3600) { S.run.t = t; S.run.st = "pausado"; S.run.auto = true; salvar(); if (S.tela === "treino") desenhar(); return; }
-    const et = $("#etapa-tempo"); if (et) { const tx = etapaTempoTx(); if (tx && et.textContent !== tx) { if (/concluído/.test(tx) && !/concluído/.test(et.textContent)) dizer(tx); et.textContent = tx; } }
+    const et = $("#etapa-tempo"); if (et) { const tx = etapaTempoTx(); if (tx && et.textContent !== tx) et.textContent = tx; }
+    etapaAnda();
     if (kmAntes >= 0 && k > kmAntes && !cRegra(kc).tempo && kc !== "natacao") dizer(`Km ${k} concluído em ${mmss(c.sp[k - 1])}`); kmAntes = k;
     const ki = $("#kmi"); if (ki) ki.textContent = km2(c.m);
     const d = $("#rd"), po = (id, v) => { const e = $(id); if (e) e.textContent = v; }; if (d) { d.textContent = cMostra(kc, t, m); po("#rt", mmss(tempoNoModo(kc, t))); po("#rp", cRitmo(kc, t, m)); po("#rk", ritmoV(c.resto, c.m % 1000)); const mt = $("#rmeta"), mh = rMeta(t, m); if (mt && mh !== rMetaEst) { if (cConta(kc, t, m) && rMetaEst.includes("para contar")) dizer("Já conta na semana"); mt.innerHTML = rMetaEst = mh; } const rf = $("#rf"); if (rf) rf.setAttribute("stroke-dasharray", `${Math.min(100, m / LAP * 100)} 200`); }

@@ -103,13 +103,31 @@ const etTot = l => { let sg = 0, me = 0; l.map(etNorm).forEach(e => e.ser.forEac
 /* etapa por tempo: duração somada das repetições e quanto falta, para avisar no fim */
 const etDur = e => { const n = etNorm(e); return n.reg === "tempo" ? n.ser.reduce((a, q) => a + etVal(n, q), 0) : 0; };
 const etapaTempoTx = () => { const r = S.run, at = r?.lista?.[r.etapa || 0], d = at ? etDur(at) : 0; if (!d) return "";
-  const f = Math.ceil(d - (tempoRun() - (r.etIni || 0))); return f > 0 ? `Faltam ${mmss(f)} nesta etapa` : "Tempo da etapa concluído. Marque a etapa feita para seguir."; };
+  const f = Math.ceil(d - (tempoRun() - (r.etIni || 0))); return `Faltam ${mmss(Math.max(0, f))} nesta etapa`; };
+/* a etapa passa sozinha quando o tempo dela acaba ou, na natação, quando os metros dela foram nadados. O que passou vale para a próxima */
+const etMetros = e => { const n = etNorm(e); return n.reg === "dist" ? n.ser.reduce((a, q) => a + etVal(n, q), 0) : 0; };
+function etapaAnda() {
+  const r = S.run; if (!r?.lista?.length || r.st !== "gravando" || r.cont) return false;
+  const i0 = r.etapa || 0, t = tempoRun(), m = r.k === "natacao" ? cDist(r.k, t) : 0;
+  for (let at; at = r.lista[r.etapa || 0];) {
+    const d = etDur(at), me = r.k === "natacao" ? etMetros(at) : 0;
+    if (d && t - (r.etIni || 0) >= d) { r.etIni = (r.etIni || 0) + d; r.etM = m; }
+    else if (me && m - (r.etM || 0) >= me) { r.etM = (r.etM || 0) + me; r.etIni = t; }
+    else break;
+    r.etapa = (r.etapa || 0) + 1;
+  }
+  if (r.etapa === i0 || !r.etapa) return false;
+  const prox = r.lista[r.etapa]; salvar(); vibrar([30, 80, 30]);
+  if (S.tela === "treino" && !campoDeTexto(document.activeElement)) desenhar();
+  toast(prox ? `Etapa ${r.etapa + 1}: ${prox.nome}` : "Etapas concluídas"); return true;
+}
+const etapaMetrosTx = at => { const r = S.run, me = r.k === "natacao" ? etMetros(at) : 0; return me ? `Faltam ${Math.max(0, Math.round(me - (cDist(r.k, tempoRun()) - (r.etM || 0))))} m nesta etapa` : ""; };
 function etapasEmCurso() {
   const lista = S.run.lista || [], i = S.run.etapa || 0, atual = lista[i], prox = lista[i + 1];
   if (!lista.length) return "";
   return `<section class="card mt" aria-label="Etapas do treino">
     <p class="s p2">${esc(S.run.nome)} · ${atual ? `Etapa ${i + 1} de ${lista.length}` : (lista.length === 1 ? "Etapa concluída" : `${lista.length} de ${lista.length} etapas`)}</p>
-    ${atual ? `<h2 class="mt" id="etapa-atual" tabindex="-1">${esc(atual.nome)}</h2><p class="s">${etTx(atual)}</p>${etDur(atual) ? `<p class="s p2 mt" id="etapa-tempo">${etapaTempoTx()}</p>` : ""}
+    ${atual ? `<h2 class="mt" id="etapa-atual" tabindex="-1">${esc(atual.nome)}</h2><p class="s">${etTx(atual)}</p>${etDur(atual) ? `<p class="s p2 mt" id="etapa-tempo">${etapaTempoTx()}</p>` : etapaMetrosTx(atual) ? `<p class="s p2 mt">${etapaMetrosTx(atual)}</p>` : ""}
       ${atual.nota ? `<p class="s p2 mt">${esc(atual.nota)}</p>` : ""}
       ${prox ? `<p class="s p2 mt">A seguir · ${esc(prox.nome)} · ${etTx(prox)}</p>` : ""}
       <button class="btn b2 mt" data-a="runEtapa" data-v="1">Marcar etapa feita</button>` : `<p class="est co mt" tabindex="-1" id="etapa-feita">${I.certo}Etapas concluídas</p>${cConta(cK(), tempoRun(), cDist(cK(), tempoRun())) ? "" : `<p class="s p2 mt">As etapas marcadas ficam guardadas, mas a sessão só conta na semana a partir de ${cMinTx(cK())}. Se finalizar antes, dá para salvar como sessão parcial.</p>`}`}
@@ -449,14 +467,14 @@ function corrida() {
     ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `<div class="gps-st s" id="gps-st" role="status">${gpsHtml()}</div>` : `<p class="s p2 mt">${medicaoTx()}</p>`}
     ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, a sessão conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
     <div class="kpi"><div><span class="s p2">${S.run.temposModo ? "Tempo no modo" : "Tempo"}</span><b id="rt">${mmss(tempoNoModo(k, t))}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
-    ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}">Piscina de ${p} m</button>`).join("")}</div>
+    ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}" aria-label="Piscina de ${p} m">${p} m</button>`).join("")}</div>
       <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas || S.run?.m0 ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>
       <p class="s p2 mt"><b id="rv">${voltas} ${voltas === 1 ? "piscina" : "piscinas"}</b> de ${pisc} m${S.run?.m0 ? `, mais ${S.run.m0} m antes da troca de piscina` : ""}. Toque a cada piscina nadada, de uma borda à outra.</p></section>` : ""}
     <div class="rmeta" id="rmeta">${rMeta(t, m)}</div>${S.run.extra ? incluiHojeBt(k) : ""}
     ${etapasEmCurso()}
     ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `${mapaHtml("run", S.run.gps.tr, k)}<p class="s p2 mt">Deixe o app aberto e a tela acesa: com o celular bloqueado, o GPS para.</p>` : k === "natacao" ? "" : rota(m)}
     ${S.run.auto ? `<p class="erro" role="alert">A gravação pausou sozinha depois de 4 horas.</p>` : ""}
-    <div class="duas"><button class="btn${runCont() ? " b2" : ""}" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="runFim">Finalizar</button></div>
+    <div class="duas"><button class="btn${runCont() ? " b2" : ""}" data-a="${g ? "runPausa" : "runVolta"}">${g ? "Pausar" : "Retomar"}</button><button class="btn b2" data-a="${runCont() ? "runCancela" : "runFim"}">${runCont() ? "Cancelar" : "Finalizar"}</button></div>
     ${LOJA || (S.run.gps && !modoDemo) ? "" : `<details ${V.dmr ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl">${S.run.gps && !S.run.gps.sim && temDistanciaSimulada(k) ? '<button data-a="gpsSimula">Simular percurso</button>' : `<button data-a="runVel" aria-pressed="${S.run.vel > 1}">${S.run.vel > 1 ? "Tempo normal" : "Acelerar 20 vezes"}</button>`}${naPiscina(k) ? '<button data-a="runPis" data-v="10">Somar 10 piscinas</button>' : ""}</div></details>`}`;
 }
 const rota = m => `<svg class="rota" viewBox="0 0 358 200" aria-hidden="true"><path d="${ROTA}" fill="none" stroke="var(--bfun)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>

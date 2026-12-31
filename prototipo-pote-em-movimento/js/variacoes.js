@@ -124,6 +124,7 @@ const nomeCheio = id => { const e = EX[FICHA_BASE[id] || id], n = exName(e.id), 
 function movLinha(k, r, a, o = {}) {
   const ico = o.troca ? I.troca : I.mais, vb = o.troca ? "Trocar por" : "Adicionar", selo = seloPerigo(r.id), varios = r.f && famOps(k, r.f).length > 1, e = r.e;
   const nota = o.nota ? `<span class="s p2"> · ${o.nota}</span>` : "";
+  if (!varios && e.grupo === "Criado por você") return `<div class="vl"><button class="pk" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(e.nome)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button><button class="mais" data-a="exPropAbre" data-v="${esc(r.id)}" aria-label="Editar ${esc(e.nome)}">${IC_LAPIS}</button></div>`;
   if (!varios) return `<button class="vl" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(e.nome)}"><span class="pk"><span>${esc(e.nome)}${selo}</span><span class="s p2">${esc(e.grupo.replace("Peso corporal", "Sem carga"))}${nota}</span></span><span class="mais" aria-hidden="true">${ico}</span></button>`;
   const b = EX[FICHA_BASE[r.id] || r.id];
   return `<div class="vl"><button class="pk" data-a="vAbre" data-m="${esc(r.id)}" aria-label="${esc(r.f.nome)}: escolher a variação"><span>${esc(r.f.nome)}${selo}</span><span class="s p2">${b.grupoNome} · ${esc(varTx(r.id))}${nota}</span></button><button class="mais" data-a="${a}" data-v="${esc(r.id)}" aria-label="${vb} ${esc(nomeCheio(r.id))}">${ico}</button></div>`;

@@ -67,6 +67,11 @@ const stepper = (a, k, v, min, max, rot) => `<div class="stp" style="width:9.5re
 const iniciante = exp => exp === "nunca" || exp === "volta";
 const metaAviso = (t, exp = S.q?.exp || S.exp) => t > (iniciante(exp) ? 4 : 7) ? `<p class="s p2 mt aviso" role="note">${I.info}São ${t} treinos por semana${t > 7 ? ", mais de um por dia" : ""}. ${iniciante(exp) ? "Para quem está começando, 2 a 4 por semana costuma ser mais fácil de manter." : "Para manter por meses, 3 a 5 por semana costuma ser mais fácil."} Dá para seguir assim mesmo.</p>` : "";
 const totalErr = t => t < META_MINIMA ? `Escolha pelo menos ${META_MINIMA} treinos por semana, somando todas as atividades.` : "";
+/* cada atividade conta uma vez por dia: meta maior que os dias combinados não fecha */
+function avisoMetaDias(m) {
+  const n = dispDe().length, L = [["academia", m.g], ["corrida", m.r], ...MODS.map(x => [x.k, m.x?.[x.k] || 0])].filter(([, v]) => v > n);
+  return !L.length ? "" : `<p class="nota mt mdias" role="status">${I.info}<span>${L.length > 2 ? `${L.length} atividades com mais treinos do que os seus ${n} dias` : `${L.map(([k, v]) => `${ativCurto(k)}: ${v} treinos`).join(", ")} em ${n === 1 ? "1 dia" : `${n} dias`}`}. Cada atividade conta uma vez por dia: escolha mais dias ou baixe a meta.</span></p>`;
+}
 function salvaMetaProx(metas) {
   const erro = totalErr(qTot(metas));
   if (erro) {
@@ -111,6 +116,11 @@ function avisoCobranca() {
   const quando = n === 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`;
   return `<div class="nota mt cobra" role="note"><p>${I.relogio}<span><b>${teste ? `Seu teste grátis acaba ${quando}` : S.cancel ? `Seu plano termina ${quando}` : `Seu plano renova ${quando}`}.</b> ${S.cancel ? "A renovação está cancelada: nada será cobrado." : `Cobrança de ${precoCobranca()} em ${dataLonga(iso)}.`}</span></p>
     <div class="duas"><button class="btn b2 pq" data-a="cobPlano">Ver plano</button><button class="btn b2 pq" data-a="cobOk" data-v="${iso}">Entendi</button></div></div>`;
+}
+/* o teste acabou e o plano segue: a partir daqui, o pote passa a valer. Aparece até a pessoa ver, por uma semana */
+function avisoFimTeste() {
+  if (!S.ob || S.contaExemplo || !S.testeAte || emTeste() || semAcesso() || S.testeVisto === S.testeAte || Date.now() - S.testeAte > 7 * 86400000) return "";
+  return `<div class="nota mt cobra" role="note"><p>${I.potinho}<span><b>O teste grátis acabou.</b> Agora cada treino da meta enche o pote ${ONGS[S.ong].para}.</span></p><button class="btn b2 pq" data-a="testeVi">Entendi</button></div>`;
 }
 /* o celular só deixa perguntar uma vez: o app explica o motivo antes, depois do primeiro treino ou perto do fim do teste */
 function pedeAvisos() {
@@ -268,6 +278,9 @@ function evolNomeMes(d) {
     .format(new Date(d + "T00:00:00Z"));
 }
 function evolRotPeriodo(d, periodo, curto = false) {
+  /* a primeira semana começa no dia em que a conta foi criada, não na segunda anterior */
+  if (periodo === "semanal" && !S.contaExemplo && S.cadastro && d < S.cadastro && evolInicio(d, "diario", 6) >= S.cadastro)
+    return curto || evolInicio(d, "diario", 6) === S.cadastro ? evolDiaTx(S.cadastro) : evolDiaTx(S.cadastro) + " a " + evolDiaTx(evolInicio(d, "diario", 6));
   if (periodo === "anual") return d.slice(0, 4);
   if (periodo === "mensal") return curto
     ? String(+d.slice(5, 7))
@@ -332,7 +345,7 @@ function evolPontosEx(x, periodo) {
   histDe(x).map(p => ({ dia: diaDaCarga(p), v: p[2], r: p[3] })).sort((a, b) => a.dia.localeCompare(b.dia)).forEach(p => {
     const d = evolInicio(p.dia, periodo), a = G.get(d); if (!a || p.v > a.v || p.v === a.v && p.r > a.r) G.set(d, { ...p, ini: d }); });
   return [...G.values()].slice(-({ diario: 7, semanal: 8, mensal: 12 }[periodo] || 99))
-    .map(p => { const d = periodo === "mensal" ? cap(evolNomeMes(p.ini)) : evolRotPeriodo(p.ini, periodo); return { ...p, rot: d, d: periodo === "semanal" ? evolDiaTx(p.ini) : d, tx: `${d}: ${kgf(p.v)} kg × ${p.r}` }; });
+    .map(p => { const d = periodo === "mensal" ? cap(evolNomeMes(p.ini)) : evolRotPeriodo(p.ini, periodo); return { ...p, rot: d, d: periodo === "semanal" ? evolRotPeriodo(p.ini, periodo, true) : d, tx: `${d}: ${kgf(p.v)} kg × ${p.r}` }; });
 }
 /* o que o cartão mostra: um exercício ou uma medida, e em qual período. Vale para o cartão e para a janela Trocar */
 function evolEscolha() {
@@ -500,15 +513,15 @@ function perfil() {
     personal: personalAjuste, copia: copiaTela,
     priv: () => `<div class="card menu"><button data-a="doc" data-v="priv">Política de privacidade${I.seta}</button><button data-a="doc" data-v="termos">Termos de uso${I.seta}</button><button data-a="exportar">Exportar meus dados${I.seta}</button></div>
   <p class="s p2 mt">Seus dados ficam neste aparelho${nuvemLe()?.codigo ? " e, criptografados, na nuvem" : ""}. ${EMPRESA.email ? `Contato de privacidade: ${esc(EMPRESA.email)}` : "Contato de privacidade: a definir antes do lançamento."}</p>`,
-    plano: () => `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)}</p><p>A Pote doa até ${brl(p.pote).replace(",00", "")} por mês</p>
-    <p class="s p2 mt">${S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
+    plano: () => `${semAcesso() ? `<h2>Sem plano</h2><p class="mt">O ${p.nome} acabou em ${renova()}. Nada é cobrado.</p>` : `<h2>${p.nome}</h2><p class="mt">${precoPlano(p)}</p><p>A Pote doa até ${brl(p.pote).replace(",00", "")} por mês</p>`}
+    <p class="s p2 mt">${semAcesso() ? "Você continua registrando treinos e refeições, sem os recursos dos planos." : S.cancel ? `<b>Renovação cancelada.</b> ${emTeste() ? `Seu teste grátis continua ativo até ${fimTeste()}.` : acessoTx()}` : emTeste() ? `Teste grátis até ${fimTeste()}. A primeira cobrança, de ${precoCobranca()}, é nesse dia. Os treinos já contam para a meta.` : tr ? `O ${p.nome} continua ativo até ${renova()}.` : `Renova em ${renova()}.`}</p>
     ${avisoTrocaAgendada()}
     <div class="acbot mt2">${S.cancel ? `<button class="btn b2 pq" data-a="reativar">${semAcesso() ? "Reativar o plano" : "Reativar renovação"}</button>` : `<button class="btn b2 pq" data-a="planos">Trocar de plano</button><button class="btn b2 pq" data-a="cancelar">Cancelar renovação</button>`}</div>`,
     config: () => `<div class="lis">${linha("nomeAbre", "", I.perfil, "Seu nome", esc([S.nome, S.sobrenome].filter(Boolean).join(" ") || "Adicionar"))}${semContas() ? "" : lin("conta", IC_CHAVE, contaLe() ? "" : "Entrar")}${lin("saude", IC_SAUDE, S.saude ? "Guardados" : "Nenhum")}${lin("tema", IC_LUA, temaL)}${lin("pausa", IC_PAUSA, S.pausa ? "Ligada" : "", "Pausar o compromisso")}</div>
     <div class="lis">${lin("copia", IC_NUVEM, nuvemLe()?.codigo ? "Na nuvem" : "Fazer")}${lin("priv", IC_CADEADO, "")}${LOJA ? "" : linha("sobre", "", I.info, "Sobre esta versão")}</div>
     <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>
     <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`,
-    metas: () => `<div class="lis">${linha("semOpen", "", I.calendario, "Minha semana", (n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length))}</div><h2 class="sech">${cap(MES_N)}, por semana</h2>${carencia() ? "" : `<ul class="lmetas lm-n">${ATIV_KS().filter(k => ativMetaPadrao(k) > 0).map(k => `<li class="cfg"><span class="ml">${ativIco(k)}${ativNome(k)}</span><b>${ativMetaPadrao(k)}</b></li>`).join("")}</ul>`}<p class="s p2 mt">${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
+    metas: () => `${avisoMetaDias(S.prox)}<div class="lis">${linha("semOpen", "", I.calendario, "Minha semana", (n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length))}</div><h2 class="sech">${cap(MES_N)}, por semana</h2>${carencia() ? "" : `<ul class="lmetas lm-n">${ATIV_KS().filter(k => ativMetaPadrao(k) > 0).map(k => `<li class="cfg"><span class="ml">${ativIco(k)}${ativNome(k)}</span><b>${ativMetaPadrao(k)}</b></li>`).join("")}</ul>`}<p class="s p2 mt">${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, `treinos de academia em ${MES_N}`)}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("metaAtual", m.k, S.mods?.[m.k] || 0, 0, 6, `${m.n} em ${MES_N}`)}</div>`).join("")}</div>` : ""}
@@ -521,8 +534,8 @@ function perfil() {
     calorias: () => calPreferencias(),
     celular: celularTela,
     time: () => `<p class="mt"><b>${ONGS[S.ong].nome}</b> · ${ONGS[S.ong].causa}</p><button class="btn b2 mt2" data-a="trocaOng">Trocar de ONG</button>`,
-    saude: () => `<p class="mt">${S.saude ? `Limitações: <b>${S.saude.lim.join(", ")}</b>. Autorizado em ${dataLonga(S.saude.em.split("/").reverse().join("-"))}. A revisão da ficha está ativa antes de cada treino.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar a ficha e escolher o que incluir em cada sessão."}</p>
-    ${["joelho", "ombro", "lombar"].some(l => !S.saude?.lim.includes(l)) ? `<h3 class="mt2">Adicionar limitação</h3><p class="s p2">Ao tocar, a limitação fica guardada só neste aparelho e a revisão da ficha passa a valer.</p>
+    saude: () => `${S.saude ? `<h2 class="sech">Suas limitações</h2><div class="rbt mt" role="group" aria-label="Suas limitações">${S.saude.lim.map(l => `<button class="pill" data-a="saudeTira" data-v="${l}" aria-label="Tirar limitação: ${l}">${cap(l)}${I.tirar}</button>`).join("")}</div>` : ""}<p class="mt">${S.saude ? `Autorizado em ${dataLonga(S.saude.em.split("/").reverse().join("-"))}. Antes de cada treino, você revisa os exercícios.` : "Nenhum dado guardado. Ao registrar uma limitação, você pode revisar o treino e escolher o que incluir em cada sessão."}</p>
+    ${["joelho", "ombro", "lombar"].some(l => !S.saude?.lim.includes(l)) ? `<h3 class="mt2">Adicionar limitação</h3><p class="s p2">Ao tocar, a limitação fica guardada só neste aparelho e você revisa os exercícios antes de cada treino.</p>
     <div class="rbt mt" role="group" aria-label="Adicionar limitação">${[["joelho", "Joelho"], ["ombro", "Ombro"], ["lombar", "Lombar"]].filter(([k]) => !S.saude?.lim.includes(k)).map(([k, l]) => `<button class="pill" data-a="saudeAdd" data-v="${k}">${I.mais}${l}</button>`).join("")}</div>` : ""}
     ${S.saude ? `<button class="btn b2 mt2" data-a="saudeDel">Apagar dados de saúde</button>` : ""}`
   };
@@ -535,7 +548,7 @@ function perfil() {
   return `<div class="pes"><span class="av" aria-hidden="true">${MARCA}</span><div><h1 tabindex="-1">${esc(S.nome || "") || "Perfil"}</h1><p class="p2">${situacao}</p></div><button class="eng" data-a="psAbre" data-v="config" aria-label="Configurações">${IC_ENG}</button></div>
   ${n ? `<div class="nums">${total > 0 ? num(total < 1 ? brl(total) : `R$ ${fmtKg(Math.floor(total))}`, total >= 2 ? "gerados" : "gerado", ' class="din"') : ""}${num(fmtKg(n), n === 1 ? "treino" : "treinos")}${num(sq, sq === 1 ? "semana" : "semanas")}</div>` : ""}
   ${progressoResumo()}
-  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}${temCel() ? lin("celular", IC_CELREL, S.cel ? "Conectado" : "Conectar") : ""}</div>`;
+  <div class="lis">${S.pausa ? lin("pausa", IC_PAUSA, "Ligada") : ""}${lin("metas", I.meta, `${nMeta} ${nMeta === 1 ? "treino" : "treinos"}`)}${lin("impacto", I.potinho, brl(pote()), "Seu pote")}${lin("time", IC_ONG, ONGS[S.ong].nome)}${lin("plano", IC_PLANO, semAcesso() ? "Encerrado" : p.nome)}${lin("personal", I.pessoas, personalCurto())}${lin("calorias", I.calorias, kc ? `${fmtK(kc)} kcal` : "Definir", "Meta de calorias")}${temCel() ? lin("celular", IC_CELREL, S.cel ? "Conectado" : "Conectar") : ""}</div>`;
 }
 const IC_ENG = ic('<circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.600 1.900 1.100 2.500-.900 1.700 2.900-2 1.750v2.100l2 1.750-1.700 2.900-2.500-.900-1.900 1.100-.500 2.600h-3.400l-.500-2.600-1.900-1.100-2.500.900-1.700-2.900 2-1.750v-2.100l-2-1.750 1.700-2.900 2.500.900 1.900-1.100z"/>');
 const IC_LUA = ic('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'), IC_CADEADO = ic('<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>');

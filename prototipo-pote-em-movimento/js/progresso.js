@@ -11,8 +11,8 @@ function semDetalhe(q) {
       return [k, ativMeta(k), feitosSem(tipo), ativFeitas(k)];
     }).filter(([, meta, feitos]) => meta > 0 || feitos > 0)
     : [["academia", mg, fg], ["corrida", mr, fr]].filter(l => S.contaExemplo || l[1] || l[2]).concat(Object.entries((S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k) || {}).filter(([k]) => k !== "academia" && k !== "corrida").map(([k, [m, f]]) => [k, m, f]));
-  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p>${linhas.length ? `<table aria-label="Treinos por modalidade até ${diaMes(d)}"><thead><tr><th>Atividade</th><th>Meta</th><th>Feitos</th><th>Faltam</th></tr></thead>
-    <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${meta}</td><td>${feitos}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>` : ""}
+  return `<p class="s p2">${semTx(q).replace(/\.$/, "")}.</p>${linhas.length ? `<table aria-label="Treinos por modalidade até ${diaMes(d)}"><thead><tr><th>Atividade</th><th>Feitos</th><th>Faltam</th></tr></thead>
+    <tbody>${linhas.map(([k, meta, feitos, contam = feitos]) => `<tr><td>${ativCurto(k)}</td><td>${feitos} de ${meta}</td><td>${Math.max(0, meta - contam)}</td></tr>`).join("")}</tbody></table>` : ""}
     ${estado === "atual" && novosSem().some(t => t.extra) ? '<p class="s p2 mt">Sessões extras e parciais aparecem em Feitos. As sessões que contam para a meta reduzem Faltam.</p>' : ""}`;
 }
 function gSemana() {
@@ -37,16 +37,20 @@ function porAtividade() {
   return !L.length ? "" : `<div class="card mt2"><h2>Por atividade</h2><div class="gb mes ativ" role="list">${L.join("")}</div></div>`;
 }
 /* ---------- resumo do Progresso: os dias combinados desta semana e o que falta para a sequência ---------- */
+const IC_PARADO = ic('<path d="M9 7v10m6-10v10"/>');
 function resumoSemana() {
   const pl = semPlano(), ds = dispDe(), perd = perdas(), meta = metaSemAtual(), feitos = Math.min(semN(), meta), sq = seq();
-  const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastro && isoMais(SEGUNDA, d) < S.cadastro ? "antes"
+  /* dia combinado que passou em pausa, sem treino: nem feito, nem perdido */
+  const parado = d => { const iso = isoMais(SEGUNDA, d); return d < HOJE_D && (S.pausa && iso >= (S.pausaDe || SEGUNDA) || diaPausado(iso)) && !historico().some(h => h.dia === iso && !h.parcial); };
+  const st = d => !ds.includes(d) ? "fora" : !pl[d].length ? "livre" : S.cadastro && isoMais(SEGUNDA, d) < S.cadastro ? "antes" : parado(d) ? "pausa"
     : d === HOJE_D ? (hojeFila().length ? "hoje" : "ok") : d > HOJE_D ? "vem" : (m => !m ? "ok" : m >= pl[d].length ? "perdeu" : "parte")(perd.filter(p => p.d === d).length);
   const parte = d => `${pl[d].length - perd.filter(p => p.d === d).length}/${pl[d].length}`;
   const arco = d => { const [f, n] = parte(d).split("/"); return ` style="--parte:${Math.round(f / n * 100)}%"`; };
-  const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro" };
-  const ico = { ok: I.certo, perdeu: I.tirar, hoje: "", vem: "", fora: "", livre: "", antes: "" };
+  const rot = { ok: "feito", parte: "feito em parte", perdeu: "perdido", hoje: "hoje", vem: "combinado", fora: "fora dos seus dias", livre: "sem treino", antes: "antes do cadastro", pausa: "em pausa" };
+  const ico = { ok: I.certo, perdeu: I.tirar, hoje: "", vem: "", fora: "", livre: "", antes: "", pausa: IC_PARADO };
   const falta = meta - feitos, conta = meta ? `${feitos} de ${meta} ${meta === 1 ? "treino" : "treinos"}` : "Começa na segunda";
   const frase = S.pausa ? "Compromisso em pausa. A sequência está guardada." : !meta ? "A meta começa na segunda." : falta <= 0 ? sq > 1 ? `Meta cumprida: ${sq} semanas seguidas` : "Meta cumprida: a sequência começou"
+    : falta > cabemSem() ? `${feitos ? `Você já fez ${feitos}.` : ""} Cada treino que falta ainda conta.`.trim()
     : `${falta === 1 ? "Falta" : "Faltam"} ${falta} para ${sq ? `fechar a ${sq + 1}ª semana seguida` : "começar a sequência"}`;
   return `<section class="card rsem" aria-label="Esta semana"><div class="cabx"><h2>Esta semana</h2><button class="rab" data-a="semInfo" aria-label="${conta}. Ver a semana em detalhe">${meta ? `<span>${feitos} de ${meta}<i> ${meta === 1 ? "treino" : "treinos"}</i></span>` : conta}${I.seta}</button></div>
     <ol class="rdias">${DIAS.map((x, d) => { const e = st(d); return `<li class="${e}" aria-label="${DIAS_L[d]}: ${rot[e]}${e === "parte" ? `, ${parte(d).replace("/", " de ")}` : ""}"><span aria-hidden="true"${e === "parte" ? arco(d) : ""}>${ico[e] || (e === "hoje" ? "<u></u>" : e === "parte" ? parte(d) : "")}</span>${x}</li>`; }).join("")}</ol>
@@ -111,10 +115,29 @@ const dadosDoTreino = l => l.cel ? "Veio do app de saúde do celular." : l.modo 
 const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
 const histMotivo = h => h.demo ? "Sessão fictícia da demonstração." : h.parcial ? "Sessão incompleta: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
   : h.extra ? "Sessão extra: esta atividade já tinha sido feita no dia." : h.manual ? "Registrado depois: conta para a meta, sem valor no pote."
-  : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.semAcesso ? "Plano encerrado: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : h.v > 0 ? `Contou para a meta e separou ${brl(h.v)} para a ONG.` : "Contou para a meta.";
+  : h.teste ? "Teste grátis: conta para a meta, sem valor no pote." : h.semAcesso ? "Plano encerrado: conta para a meta, sem valor no pote." : h.emPausa ? "Feito durante a pausa." : "Contou para a meta.";
 /* dia como se fala: Hoje, Ontem, Segunda-feira; depois de uma semana, com a data */
 const diaHumano = iso => { const n = Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(iso)) / 864e5), s = diaCompleto(iso);
   return n === 0 ? "Hoje" : n === 1 ? "Ontem" : n > 1 && n < 7 ? s.split(",")[0] : s; };
+const serTxH = (u, [kg, r]) => u === "c" ? `${kg ? `${kgf(kg)} kg × ` : ""}${r}${kg ? "" : " rep."}` : u === "r" ? `${r} rep.` : u === "m" ? `${r} min` : `${r} s`;
+/* o que foi feito: tempo, volume e, em cada exercício, as séries */
+function histDetalhe(h) {
+  const vol = volDe(h), L = h.sr?.map(([, nome, u, ser]) => { const t = ser.map(s => serTxH(u, s)); return [nome, t.length > 1 && t.every(x => x === t[0]) ? `${t.length} séries de ${t[0]}` : t.join(", ")]; })
+    || h.fx?.map(([nome, n]) => [nome, `${n} ${n === 1 ? "série" : "séries"}`]) || h.exs?.map(x => [x.nome, x.kg ? `${kgf(x.kg)} kg × ${x.reps}` : `${x.reps} ${x.un || "rep."}`]) || [];
+  const res = [h.dur ? `${Math.max(1, Math.round(h.dur / 60))} min` : "", vol ? `${fmtKg(vol)} kg de volume` : ""].filter(Boolean).join(" · ");
+  return res || L.length ? `<div class="hdet">${res ? `<p><b>${res}</b></p>` : ""}${L.length ? `<ul>${L.map(([n, t]) => `<li><span>${esc(n)}</span><span class="p2">${t}</span></li>`).join("")}</ul>` : ""}</div>` : "";
+}
+/* só dá para mexer em treino seu, da semana aberta e do mês atual: o que já fechou entrou na conta da ONG */
+const histMeu = h => !h.demo && h.o >= 1e5 && !!S.novos[h.o - 1e5];
+const histMexe = h => histMeu(h) && h.dia >= SEGUNDA && h.dia.slice(0, 7) === DATA_TREINO_ISO.slice(0, 7);
+const histCorrigivel = h => !!h.sr?.length || !!h.manual && !h.cel && /^[\d.,]+ (min|km|m)$/.test(h.medida || "");
+function histCorrigeHtml(h, id) {
+  const cp = (cid, rot, val) => `<div><label class="rot" for="${cid}">${rot}</label><input id="${cid}" class="campo" data-f="calc" data-enter="*" inputmode="decimal" autocomplete="off" value="${esc(String(val).replace(".", ","))}"></div>`, un = h.manual && (h.medida || "").split(" ")[1];
+  return `${un ? `<div class="mt">${cp("hcM", { min: "Duração (min)", km: "Distância (km)", m: "Distância (m)" }[un], h.medida.split(" ")[0])}</div>` : ""}
+    ${(h.sr || []).map(([, nome, u, ser], e) => `<fieldset class="hcex"><legend>${esc(nome)}</legend>${ser.map(([kg, r], i) => `<div class="avn">${u === "c" ? cp(`hcK${e}-${i}`, `Série ${i + 1}, kg`, kg) : ""}${cp(`hcR${e}-${i}`, `${u === "c" ? "" : `Série ${i + 1}, `}${{ c: "Repetições", r: "repetições", s: "segundos", m: "minutos" }[u]}`, r)}</div>`).join("")}</fieldset>`).join("")}
+    <p id="hcErr" class="erro" role="alert" hidden></p>
+    <button class="btn" data-a="histCorrOk" data-v="${id}">Salvar</button><button class="btn b2" data-a="fechar">Cancelar</button>`;
+}
 function gHist() {
   const todos = historico();
   if (!todos.length) return vazioHtml("Ainda sem treinos", "Cada treino feito aparece aqui, com a data e o que valeu.", BT_TREINAR);
@@ -123,7 +146,7 @@ function gHist() {
   L.slice(0, n).forEach(h => { const g = dias.at(-1); if (g && g[0] === h.dia) g[1].push(h); else dias.push([h.dia, [h]]); });
   const ch = ks.length > 1 ? `<div class="esc rolo" role="group" aria-label="Atividade"><button data-a="histK" data-v="" aria-pressed="${!f}">Todas</button>${ks.map(k => `<button data-a="histK" data-v="${k}" aria-pressed="${k === f}">${ativIco(k)}${ativCurto(k)}</button>`).join("")}</div>` : "";
   const item = h => { const [tx, cl] = histTag(h), id = `${h.data}-${h.o}`, ab = T.histAb === id;
-    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button>${ab && trajetoDe(h).length ? `<button class="btn b2" data-a="verRota" data-v="${id}">Ver no mapa</button>` : ""}${ab && !h.parcial ? `<button class="btn b2 ic mt" data-a="recibo" data-v="${id}">${IC_RECIBO}Ver o recibo</button>` : ""}</li>`; };
+    return `<li><button class="hit" data-a="histAb" data-v="${id}" aria-expanded="${ab}">${ativIco(TIPO_K(h.tipo))}<span><span class="nm">${esc(h.nome)}</span>${h.medida ? `<span class="s p2">${esc(h.medida)}</span>` : ""}${ab ? `<span class="s hmot">${histMotivo(h)}${dadosDoTreino(h) ? " " + dadosDoTreino(h) : ""}${h.ong && ONGS[h.ong] && h.ong !== S.ong ? ` ONG: ${ONGS[h.ong].nome}.` : ""}</span>` : ""}</span><span class="mrc ${cl}">${cl ? I.certo : ""}${tx}</span></button>${ab ? histDetalhe(h) : ""}${ab && trajetoDe(h).length ? `<button class="btn b2" data-a="verRota" data-v="${id}">Ver no mapa</button>` : ""}${ab && !h.parcial ? `<button class="btn b2 ic mt" data-a="recibo" data-v="${id}">${IC_RECIBO}Ver o recibo</button>` : ""}${ab && histMexe(h) ? `<div class="hacoes">${histCorrigivel(h) ? `<button class="btn b2 ic" data-a="histCorr" data-v="${id}">${IC_LAPIS}Corrigir</button>` : ""}<button class="btn er" data-a="histDel" data-v="${id}">Apagar</button></div>` : ab && histMeu(h) ? '<p class="s p2 mt">A semana deste treino já fechou: ele fica como está.</p>' : ""}</li>`; };
   return `${ch}<div class="card"><h2>${L.length} ${L.length === 1 ? "treino" : "treinos"}</h2><p class="s p2">${L.filter(histConta).length} contaram para a meta</p>
     ${dias.map(([d, hs]) => `<h3 class="hdia">${diaHumano(d)}</h3><ul class="hist">${hs.map(item).join("")}</ul>`).join("")}
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
@@ -322,7 +345,7 @@ function liga() {
 const PROG_PAG = { rec: "Recordes", hist: "Histórico", comida: "Alimentação" };
 function progressoTela() {
   const pg = S.sub.progresso, treinos = historico().length;
-  return `<div class="qtopo"><button data-a="progVolta" aria-label="Voltar ao Perfil">${I.voltar}</button></div><h1 tabindex="-1">${PROG_PAG[pg]}</h1>${pg === "hist" ? `${treinos ? gSemana() : ""}${gHist()}` : pg === "rec" ? gCardio() : comidaEvol()}`;
+  return `<div class="qtopo"><button data-a="progVolta" aria-label="Voltar ${pg !== "hist" || !S.histDe ? "ao Perfil" : S.histDe === "inicio" ? "ao Início" : "a Seu pote"}">${I.voltar}</button></div><h1 tabindex="-1">${PROG_PAG[pg]}</h1>${pg === "hist" ? `${treinos ? gSemana() : ""}${gHist()}` : pg === "rec" ? gCardio() : comidaEvol()}`;
 }
 /* o que o Perfil mostra logo depois dos números */
 function progressoResumo() {

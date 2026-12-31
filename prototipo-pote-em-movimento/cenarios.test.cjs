@@ -907,9 +907,8 @@ test("P3-26 · aviso no fim de uma etapa por tempo", () => {
   treino(a, "corrida");
   assert.match(r(a, "etapaTempoTx()"), /Faltam 5:00 nesta etapa/);
   min(a, 5);
-  assert.match(r(a, "etapaTempoTx()"), /Tempo da etapa concluído/);
-  a.clicar("runEtapa", { v: "1" });
-  assert.match(r(a, "etapaTempoTx()"), /Faltam 20:00 nesta etapa/);
+  assert.equal(r(a, "etapaAnda()"), true); assert.equal(r(a, "S.run.etapa"), 1, "a etapa passa sozinha");
+  assert.match(r(a, "etapaTempoTx()"), /Faltam (20:00|19:5\d) nesta etapa/);
 });
 test("P3-27 · a conta de exemplo tem o Corpo todo A", () => {
   const a = abrirApp(undefined, "?demo=exemplo");
@@ -984,7 +983,7 @@ test("P3-31 · a conta de exemplo tem a mesma meta em todas as semanas de novemb
   assert.equal(r(a, "FEITOS.filter(f => ['26/10','27/10','28/10','29/10','30/10','31/10','01/11'].includes(f[0])).length"), 42);
   assert.equal(r(a, "FEITOS.filter(f => ['02/11','03/11','04/11','05/11','06/11','07/11','08/11'].includes(f[0])).length"), 40);
   r(a, "S.semG = semanas().findIndex(s => s[0] === '08/11'); S.tela = 'progresso'; S.sub.progresso = 'hist'; desenhar(true)");
-  assert.match(tela(a), /<td>Natação<\/td><td>6<\/td><td>5<\/td><td>1<\/td>/);
+  assert.match(tela(a), /<td>Natação<\/td><td>5 de 6<\/td><td>1<\/td>/);
 });
 
 test("Progresso · mostra as últimas quatro semanas, com a atual", () => {
@@ -1072,9 +1071,9 @@ test("A2 P2-03 · no Básico, os treinos prontos intermediários ficam travados"
   assert.equal(r(a, "JSON.stringify(recomenda({g:5,r:2,exp:'mais',obj:'correr',plano:'basico'}))").includes('"g":"Corpo todo A/B","r":"Do zero aos 5 km"'), true);
   assert.equal(r(a, "recomenda({g:5,r:2,exp:'mais',obj:'correr',plano:'pro'}).g"), "Push·Pull·Legs");
 });
-test("A2 P2-06 · treino de 1 exercício só conta depois de 15 min", () => {
+test("A2 P2-06 · treino curto só conta com 6 séries e depois de 15 min", () => {
   const a = novo();
-  r(a, "S.treinos.push({ id: 't-um', pk: 'academia', nome: 'Só um', de: '14/11', l: copia(trsDe('academia')[0].l.slice(0, 1)) }); desenhar(true)");
+  r(a, "S.treinos.push({ id: 't-um', pk: 'academia', nome: 'Só um', de: '14/11', l: copia(trsDe('academia')[0].l.slice(0, 2)) }); desenhar(true)"); assert.ok(r(a, "faltaSerL([{ ...exPor('academia', 'leg'), n: 3 }])") > 0);
   treino(a, "um");
   assert.match(tela(a), /Para contar: todas as \d séries e 15 min de treino/);
   a.clicar("dmSer"); min(a, 9); a.clicar("finalizar");
@@ -1627,7 +1626,7 @@ test("Progresso · treino registrado continua na semana com meta zero", () => {
   a = a.recarregar();
   a.clicar("ir", { v: "progresso" }); a.clicar("progAbre", { v: "hist" });
   if (r(a, "S.semG") !== 0) a.clicar("sem", { i: "0" });
-  assert.match(tela(a), /<td>Bicicleta<\/td><td>0<\/td><td>1<\/td><td>0<\/td>/);
+  assert.match(tela(a), /<td>Bicicleta<\/td><td>1 de 0<\/td><td>0<\/td>/);
   assert.equal(r(a, "semN()"), 0);
   assert.equal(r(a, "pote()"), saldo);
 });
@@ -1790,6 +1789,7 @@ test("Treinos recomendados · objetivo, rumo do peso e experiência mudam exerc�
   const a = novo("S.plano = 'pro'; S.contaExemplo = false"), J = c => JSON.parse(r(a, `JSON.stringify(${c})`));
   const pessoa = (obj, exp, alvo) => r(a, `S.obj = '${obj}'; S.exp = '${exp}'; S.cal = ${alvo ? `{ dias: {}, perfil: { peso: 80, altura: 180, idade: 30, sexo: 'm', alvo: ${alvo}, obj: calObj('${obj}') } }` : "null"}`);
   const rec = (k, nome) => J(`expOps('${k}').find(x => x.nome === '${nome}')`), ids = t => t.l.map(i => i.id), it = (t, id) => t.l.find(i => i.id === id), dose = i => [i.ser.length, +i.ser[0].r, +i.ser[0].r2, i.desc];
+  assert.equal(J("(S.obj = 'gordura', S.exp = 'nunca', expOps('funcional').some(x => x.nome === 'Força com kettlebell'))"), false, "quem começa não recebe o treino intermediário");
   const antes = J("recsDe('academia').map(x => x.l)"); r(a, "S.obj = null; S.exp = null; S.cal = null"); assert.deepEqual(J("expOps('academia').slice(1).map(x => x.l)").length, antes.length); assert.equal(rec("academia", "Corpo todo").nivel, undefined, "sem respostas, nada muda");
   // todo exercício trocado existe, é do mesmo músculo, não é perigoso nem variação
   assert.deepEqual(J("[REC_DIFICIL, REC_FACIL].flatMap(m => Object.entries(m)).flatMap(([k, l]) => l.filter(n => { const x = exBase(k), b = exBase(n); return !x || !b || b.perigo || b.variacao || b.grupo !== x.grupo; }))"), []);
@@ -1798,7 +1798,6 @@ test("Treinos recomendados · objetivo, rumo do peso e experiência mudam exerc�
   pessoa("massa", "exp", 90); const cresce = rec("academia", "Superiores para começar").l; pessoa("massa", "exp", 70); const seca = rec("academia", "Superiores para começar").l;
   assert.deepEqual(cresce.slice(0, 2).map(i => i.ser.length), [4, 4]); assert.deepEqual(seca.slice(0, 2).map(i => i.ser.length), [4, 3], "secando, menos séries a mais"); assert.deepEqual(dose(seca[0]), [4, 6, 10, 120]);
   pessoa("gordura", "nunca", 70); t = rec("academia", "Superiores para começar"); assert.equal(t.nivel, "Mais fácil"); assert.ok(ids(t).includes("flexao-de-joelhos-peso-corporal")); assert.deepEqual(t.l.map(i => i.ser.length), [3, 3, 2, 2, 2]); assert.deepEqual(dose(t.l[0]), [3, 10, 12, 90]);
-  assert.ok(!ids(rec("funcional", "Força com kettlebell")).includes("remreneg"));
   // no Básico, quem é experiente recebe as séries e repetições, mas não os exercícios mais difíceis
   pessoa("forca", "exp", 90); r(a, "S.plano = 'basico'"); t = rec("academia", "Corpo todo"); assert.ok(ids(t).includes("leg") && !ids(t).includes("agacha")); assert.deepEqual(dose(t.l[0]), [4, 4, 6, 180]); r(a, "S.plano = 'pro'");
   // limitação no joelho: a troca não entra; bem acima do peso, a puxada não vira barra fixa
@@ -1952,7 +1951,7 @@ test("Fim de treino · resumo, meta e nota vêm antes do Início, em telas separ
   assert.match(tela(a.recarregar()), /Treino concluído, Ana!/, "recarregar não perde o resumo");
   assert.deepEqual(estagios(a), ["resumo", "meta", "nota"]);
   assert.match(tela(a), /tabindex="-1">Início/); assert.equal(a.no("nav").hidden, false);
-  ficha(a, "academia"); assert.match(tela(a), /Sessão extra feita/); assert.deepEqual(estagios(a), ["resumo"], "quem adiou a nota não vê de novo no mesmo dia");
+  ficha(a, "academia"); assert.match(tela(a), /Treino extra feito/); assert.deepEqual(estagios(a), ["resumo"], "quem adiou a nota não vê de novo no mesmo dia");
 });
 test("Fim de treino · a sequência sobe do número antigo para o novo e não repete a cena", () => {
   const nums = a => [...tela(a).matchAll(/class="(nd|nv)"[^>]*>(\d+)</g)].map(m => m[2]).join();
@@ -1991,7 +1990,7 @@ test("Fim de treino · corrida, sessão parcial e treino registrado depois tamb�
   const a = novo("S.metasAtuais = { g: 1, r: 1 }"); cardio(a, "corrida", 20);
   assert.match(tela(a), /Treino concluído![^]*Distância[^]*Tempo[^]*Ritmo/); assert.equal(estagios(a)[0], "resumo");
   const b = novo(); treino(b, "academia"); b.clicar("dmSer"); b.clicar("salvarParcial");
-  assert.match(tela(b), /Sessão parcial salva/); assert.deepEqual(estagios(b), ["resumo"]);
+  assert.match(tela(b), /Treino parcial salvo/); assert.deepEqual(estagios(b), ["resumo"]);
   const c = novo("S.metasAtuais = { g: 1, r: 1 }"); registrar(c, "corrida", 5);
   assert.match(tela(c), /Treino registrado![^]*Pote igual/);
 });

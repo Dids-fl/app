@@ -8,7 +8,7 @@ const AMIGOS_EXEMPLO = [
   { k: "a1", nome: "Pedro", sobre: "Lima", base: 4150,
     sem: [[0, "g", 50, 2600, 14, 0, 0, "Peito", 18, 2], [2, "b", 70, 0, 0, 24, 1, "Pedal", 6, 3], [4, "g", 45, 2300, 13, 0, 1, "Pernas", 18, 1], [5, "c", 20, 0, 0, 2.4, 1, "Corrida", 8, 1]],
     ant: [[1, "g", 45, 2200, 12, 0, 0, "Peito", 18, 1], [3, "b", 60, 0, 0, 20, 0, "Pedal", 6, 2], [5, "g", 45, 2100, 12, 0, 0, "Pernas", 9, 1]] },
-  { k: "a2", nome: "Júlia", sobre: "Souza", base: 1700, criou: true,
+  { k: "a2", nome: "Júlia", sobre: "Souza", base: 1700,
     sem: [[1, "n", 40, 0, 0, 0, 1, "Natação", 7, 2], [2, "g", 35, 1500, 9, 0, 0, "Costas", 19, 1], [2, "c", 45, 0, 0, 7.2, 0, "Corrida", 7, 2], [3, "p", 40, 0, 0, 0, 0, "Pilates", 12, 1], [5, "c", 50, 0, 0, 8.3, 1, "Corrida", 17, 2], [6, "b", 45, 0, 0, 13, 0, "Pedal", 9, 1]],
     ant: [[1, "c", 50, 0, 0, 8, 1, "Corrida", 7, 2], [3, "p", 40, 0, 0, 0, 0, "Pilates", 12, 1], [4, "c", 52, 0, 0, 8, 0, "Corrida", 7, 1], [6, "n", 45, 0, 0, 0, 0, "Natação", 9, 1]] },
   { k: "a3", nome: "Rafa", sobre: "Costa", base: 16500,
@@ -27,6 +27,12 @@ const turma = () => { const t = S.turma === undefined ? turmaDemo() ? TURMA_EXEM
 /* até 4 pessoas por turma: é quanto cabe na cena. O servidor de contas terá de conferir o mesmo limite ao aceitar um convite.
    S.turma é a aberta e S.turma2 a outra: 1 no Básico e sem plano, 2 no Pro e no Solidário */
 const TURMA_MAX = 4;
+/* quem criou a turma muda o nome e tira pessoas. Na conta de exemplo, foi você */
+const turmaMinha = () => { const t = turma(); return !!t && t.criou !== false; };
+/* código do convite, sem letras que se confundem (0 e O, 1 e I) */
+const TM_LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const turmaCodigo = () => { const t = turma(); if (!t) return ""; if (t.cod) return t.cod;
+  const n = crypto.getRandomValues(new Uint8Array(6)); S.turma = { ...t, cod: t.ex ? "MANHA7" : [...n].map(x => TM_LETRAS[x % 32]).join("") }; return S.turma.cod; };
 const turma2 = () => { const t = S.turma2; return turma() && t && !(t.ex && !turmaDemo()) ? t : null; };
 const turmasMax = () => temPro() ? 2 : 1;
 const turmasCheias = () => !!turma() && (turma2() ? 2 : 1) >= turmasMax();
@@ -60,9 +66,9 @@ function turmaPessoas(ant) {
   const semanas = [1, 2, 3, 4].map(n => soma(isoMais(seg, -7 * n), isoMais(seg, 7 - 7 * n))).filter(Boolean);
   const media = semanas.length ? semanas.reduce((a, b) => a + b, 0) / semanas.length : 0;
   const ex = S.contaExemplo && EU_EXEMPLO;
-  const eu = { k: "V", nome: "Você", eu: true, criou: !tu?.ex, base: ex ? ex.base : media,
+  const eu = { k: "V", nome: "Você", eu: true, criou: true, base: ex ? ex.base : media,
     treinos: (ex ? linhas("V", ant ? ex.ant : ex.sem.filter(t => t[0] < HOJE_D)) : []).concat(meus.filter(x => x.dia >= seg && x.dia < isoMais(seg, 7)).map(x => ({ ...x, d: diaSem(x.dia) }))) };
-  return [eu].concat((tu?.ex ? AMIGOS_EXEMPLO : []).map(a => ({ k: a.k, nome: a.nome, sobre: a.sobre, criou: a.criou, base: a.base, treinos: linhas(a.k, ant ? a.ant : a.sem) })))
+  return [eu].concat((tu?.ex ? AMIGOS_EXEMPLO.filter(a => !tu.fora?.includes(a.k)) : []).map(a => ({ k: a.k, nome: a.nome, sobre: a.sobre, criou: a.criou, base: a.base, treinos: linhas(a.k, ant ? a.ant : a.sem) })))
     .map((p, i) => ({ ...p, letra: p.eu ? iniciais(S.nome, S.sobrenome) || "V" : iniciais(p.nome, p.sobre), cor: CENAS.COR[i ? 1 + (i - 1) % 3 : 0], sem: p.treinos.map(x => [x.d, x.t, x.min, x.kg, x.ser, x.km, x.rec]) }));
 }
 const somaT = (p, c, f = () => true) => +p.treinos.filter(f).reduce((a, x) => a + (x[c] || 0), 0).toFixed(1);
@@ -130,19 +136,19 @@ const tmEscolhe = () => `<h1 tabindex="-1">Com qual turma você fica?</h1><p cla
   <div class="lis mt2">${linha("tmFica", "1", I.pessoas, esc(turma().nome))}${linha("tmFica", "2", I.pessoas, esc(turma2().nome))}</div>
   <button class="btn b2 mt2" data-a="${semAcesso() ? "reativar" : "planos"}">${semAcesso() ? "Reativar o plano" : "Ver planos"}</button>`;
 const tmCriar = () => `${turma() ? tmVolta : ""}<h1 tabindex="-1">${turma() ? "Outra turma" : "Amigos"}</h1>${tmLetras()}<h2>Treine com a sua turma</h2><p class="p2">Até ${TURMA_MAX} pessoas, em 10 disputas por semana.</p>
-  <label class="rot" for="tmNome">Nome da turma</label><input id="tmNome" class="campo" maxlength="24" autocomplete="off" placeholder="Turma da manhã">
+  <label class="rot" for="tmNome">Nome da turma</label><input id="tmNome" class="campo" data-enter="*" maxlength="24" autocomplete="off" placeholder="Turma da manhã">
   <button class="btn mt2" data-a="tmCria">${I.mais}Convidar amigos</button><button class="btn b2 mt" data-a="tmCodigo">Tenho um convite</button>`;
 const tmVolta = `<div class="qtopo"><button data-a="tmVolta" aria-label="Voltar aos Amigos">${I.voltar}</button></div>`;
-const tmCodigo = () => `${tmVolta}<h1 tabindex="-1">Entrar na turma</h1><label class="rot" for="tmCod">Código do convite</label><input id="tmCod" class="campo" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="MANHA7">
+const tmCodigo = () => `${tmVolta}<h1 tabindex="-1">Entrar na turma</h1><label class="rot" for="tmCod">Código do convite</label><input id="tmCod" class="campo" data-enter="*" aria-describedby="tmCodEr" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="MANHA7"><p id="tmCodEr" class="erro" role="alert" hidden></p>
   <button class="btn mt2" data-a="tmCodOk">Continuar</button><p class="p2 mt2">Se você recebeu um link, é só abrir.</p>`;
 const tmConvite = () => `${tmVolta}${tmLetras()}<h1 tabindex="-1">${TURMA_EXEMPLO.nome}</h1><p class="p2">${listaE([1, 2, 0].map(i => `${AMIGOS_EXEMPLO[i].nome} ${AMIGOS_EXEMPLO[i].sobre}`))} já estão aqui</p>
   <button class="btn mt2" data-a="tmEntra">Entrar grátis</button><button class="btn b2 mt" data-a="tmVolta">Agora não</button><p class="p2 mt2">A turma vê seu nome, seus treinos e seus resultados.</p>`;
 function tmQuem() {
   const l = turmaPessoas(false);
   return `${tmVolta}<h1 tabindex="-1">${esc(turma().nome)}</h1><p class="p2">${l.length} de ${TURMA_MAX} pessoas</p>
-  <ul class="card tm-lista">${l.map(p => `<li class="tm-l f${p.eu ? " eu" : ""}">${tmBola(p)}<b>${esc(p.nome)}</b><span class="p2">${p.criou ? "Criou a turma" : ""}</span></li>`).join("")}</ul>
+  <ul class="card tm-lista">${l.map(p => `<li class="tm-l f${p.eu ? " eu" : ""}">${tmBola(p)}<b>${esc(p.nome)}</b>${p.eu ? `<span class="p2">${turmaMinha() ? "Criou a turma" : ""}</span>` : turmaMinha() ? `<button class="ib" data-a="tmTira" data-v="${p.k}" aria-label="Tirar ${esc(p.nome)} da turma">${I.tirar}</button>` : "<span></span>"}</li>`).join("")}</ul>
   ${l.length < TURMA_MAX ? `<button class="btn mt" data-a="tmConvida">${I.mais}Convidar amigos</button>` : ""}
-  <div class="lis mt2">${turma2() ? linha("tmMuda", "", I.pessoas, esc(turma2().nome), "Abrir") : linha("tmNova", "", I.mais, "Outra turma", temPro() ? "" : "No Pro")}</div><button class="btn b2 mt2" data-a="tmSai">Sair da turma</button>`;
+  <div class="lis mt2">${turmaMinha() ? linha("tmNomeAbre", "", IC_LAPIS, "Mudar o nome") : ""}${turma2() ? linha("tmMuda", "", I.pessoas, esc(turma2().nome), "Abrir") : linha("tmNova", "", I.mais, "Outra turma", temPro() ? "" : "No Pro")}</div><button class="btn b2 mt2" data-a="tmSai">Sair da turma</button>`;
 }
 function tmTreinos() {
   const L = turmaPessoas(false).concat(turmaPessoas(true)).flatMap(p => p.treinos.map(x => ({ ...x, p }))).filter(x => x.dia > isoMais(DATA_TREINO_ISO, -7))

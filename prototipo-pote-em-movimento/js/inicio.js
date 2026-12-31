@@ -108,7 +108,9 @@ document.addEventListener("keydown", e => {
   const g = e.target.closest && e.target.closest("g[data-a]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); AC[g.dataset.a](g.dataset); gravar(); }
   if (e.key === "Enter" && e.target.matches(".tr input")) { const b = e.target.closest(".tr").querySelector("[data-a=registrar]"); if (b) b.click(); }
 });
-document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (a) { e.preventDefault(); AC[a](); } });
+document.addEventListener("keydown", e => { const a = e.key === "Enter" && e.target.dataset?.enter; if (!a) return; e.preventDefault();
+  /* "*" = o botão principal da janela, ou da tela */
+  if (a === "*") (dlg.open ? dlg : $("#tela")).querySelector(".btn:not(.b2)")?.click(); else AC[a](); });
 /* roletas: a rolagem não sobe pela página, então é ouvida na descida; as setas do teclado andam um valor */
 document.addEventListener("scroll", e => { if (e.target.classList?.contains("rola")) rolaMexeu(e.target); else rolasAoApp(); }, { capture: true, passive: true });
 window.addEventListener("resize", rolasPosiciona); document.fonts?.ready?.then(rolasPosiciona);
@@ -127,6 +129,7 @@ const limpaErro = (aviso, ...campos) => { if (aviso) { aviso.hidden = true; avis
 document.addEventListener("input", e => {
   if (e.target.dataset.f === "contaCod") { const v = e.target.value.replace(/\D/g, "").slice(0, 6); if (v !== e.target.value) e.target.value = v; if (v.length === 6) AC.contaEntra(); return; }
   const k = e.target.dataset.k, f = e.target.dataset.f;
+  if (f === "cdesc") comidaEstima();
   if (f === "calbusca") calFiltra(e.target.value);
   if (f === "refpeso") {
     const linha = refNoRascunho(e.target.dataset);
@@ -138,9 +141,10 @@ document.addEventListener("input", e => {
     $("#refcatalogo").innerHTML = refCatalogoLista(T.calEd);
   }
   if (f === "expick") { const l = $("#expl"); if (T.exPick) T.exPick.q = e.target.value; if (l) l.innerHTML = exPickLista(e.target.value); }
+  if (f === "avq" && T.avPick) { T.avPick.q = e.target.value; $("#avlista").innerHTML = avLista(); return; }
   if (f === "anilha") { const r = $("#anires"); if (r) r.innerHTML = anilhasTx(num($("#anikg").value), +$("#anibar").value); }
-  if (f === "rotc") { const p = $("#rerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
-  if (f === "calc") { const p = $("#calerr"); if (p && !p.hidden) { p.hidden = true; p.textContent = ""; } }
+  if (f === "rotc" || f === "calc") erroSai(e.target);
+  if (f === "calc" && dlg.open) calRascunho();
   if ((k === "dkg" || k === "dreps") && S.wk) { const q = S.wk.ser[+e.target.dataset.e]?.[+e.target.dataset.i]?.dr?.[+e.target.dataset.q]; if (q) { q[k.slice(1)] = e.target.value; salvar(); } }
   if ((k === "kg" || k === "reps") && S.wk && e.target.dataset.e !== undefined) {
     const entrada = e.target, serie = S.wk.ser[+entrada.dataset.e][+entrada.dataset.i];
@@ -194,6 +198,11 @@ document.addEventListener("focusout", e => {
   dizer(semReordTx(r.d, r.v));
 });
 document.addEventListener("change", e => {
+  if (e.target.dataset.f === "fmu" || e.target.dataset.f === "feq") {
+    T[e.target.dataset.f === "fmu" ? "fMu" : "fEq"] = e.target.value; const id = e.target.id;
+    if (T.avPick && dlg.open) $("#avlista").innerHTML = avLista(); else if (dlg.open && T.exPick) $("#expl").innerHTML = exPickLista(T.exPick.q); else if ($("#plist")) $("#plist").innerHTML = pLista();
+    $("#" + id)?.focus();
+  }
   if (e.target.dataset.f === "calhistorico") AC.calDia({ v: e.target.value });
   const f = e.target.dataset.f;
   if (f === "revItem") {
@@ -230,6 +239,7 @@ if (!precisaConta() && S.q && (window.history?.state?.[HIST_Q] !== S.q.modo || w
 }
 window.addEventListener("popstate", e => {
   const q = S.q, estado = e.state;
+  if (!T.aposHistoricoFicha && !T.encerrandoQ && fundaVolta(estado)) return;
   if (!q) {
     if (T.aposHistoricoFicha) {
       const apos = T.aposHistoricoFicha;
@@ -265,6 +275,7 @@ window.addEventListener("popstate", e => {
     if (passos()[q.i] !== "time") delete q.voltarResumo;
     BLOQ = false;
   } else if (q.modo === "prox") {
+    if (qMexeu()) { marcarPassoQ(null); return qSaiPergunta(); }
     S.q = null;
     S.tela = "perfil";
   }

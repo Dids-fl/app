@@ -145,6 +145,6 @@ const RAP_ACOES = {
   rapSalva() {
     const r = T.rap; if (!r?.l?.length) return; if (limiteDeFichas()) return avisoLimiteDeFichas();
     trGarante(); const t = { ...rapTreino(r), id: "t" + Date.now(), nome: nomeLivreDaFicha("academia", n => rapNome(r) + (n === 1 ? "" : ` (${n})`)), de: DATA_CENARIO.slice(0, 5), orig: null };
-    S.treinos.push(t); T.rap = null; S.tela = "treino"; S.sub.treino = "academia"; desenhar(true); dizer(`${t.nome} entrou nos seus treinos`); AC.tDias({ v: t.id, novo: true });
+    S.treinos.push(t); T.rap = null; S.tela = "treino"; S.sub.treino = "academia"; desenhar(true); toast(`${t.nome} entrou nos seus treinos`); AC.tDias({ v: t.id, novo: true });
   }
 };
