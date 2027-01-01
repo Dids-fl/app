@@ -88,7 +88,7 @@ Na primeira vez, o app ajuda a montar o plano. Para voltar ao começo, apague a 
 | `exercicios.js` | Base de exercícios em português. |
 | `exercicios-textos.js` | Como fazer cada um dos 2.521 exercícios de `exercicios.js` (posição, movimento e cuidado), os outros nomes que a busca aceita e a lista dos perigosos, com o motivo. |
 | `exercicios-variacoes.js` | Monta 3.886 variações de musculação, funcional e calistenia (onde fica o peso, a postura ou o apoio), com texto próprio. |
-| `exercicios-modalidades.js` | Mais 1.240 exercícios (496 novos e 744 variações) de pilates, mobilidade, cardio, caneleira, máquinas, Hyrox e calistenia. Usa as ferramentas do arquivo de variações. Total da base: 7.647 exercícios. |
+| `exercicios-modalidades.js` | Mais 1.240 exercícios (496 novos e 744 variações) de pilates, mobilidade, cardio, caneleira, máquinas, cross training e calistenia. Usa as ferramentas do arquivo de variações. Total da base: 7.647 exercícios. |
 | `catalogo.mjs` | Gera `docs/catalogo-de-exercicios.csv` a partir da base. Rode depois de mudar os exercícios. |
 | `modelos/` | Classificador EfficientNet-Lite0 (ONNX, fp16) treinado com fotos de aparelhos e a lista de classes. |
 | `icone/` | Ícone do app em vários tamanhos. |

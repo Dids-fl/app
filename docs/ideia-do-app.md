@@ -623,6 +623,11 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **01/01/2027 · Ordem dos botões:** com os cinco botões de adicionar alimento, o Rótulo nutricional vem antes do Código de barras. Sem ditado no aparelho (quatro botões), a ordem não mudou.
 - **01/01/2027 · Círculo de rolar:** toda tela ou janela que rola tem um círculo centralizado embaixo. A seta para baixo desce quase uma tela por toque; no fim ela vira para cima e volta ao começo. Sobra um vão no fim para ele não cobrir nada, e fica acima do botão preso, quando há um. Some com o teclado aberto, na câmera e enquanto um aviso rápido aparece.
 - **01/01/2027 · Círculo sempre a 8 pontos:** o círculo de rolar fica a 8 pontos do que está embaixo dele, em qualquer sistema: a barra de abas, o botão preso ou a borda da tela. No iPhone, o app somava a altura da barra duas vezes, e por isso ele ficava alto demais.
+- **01/01/2027 · Cross training no lugar do Hyrox:** Hyrox e CrossFit são marcas de outras empresas, e o uso comercial do nome pede licença. A atividade passa a se chamar **Cross training**, um termo genérico.
+  - O nome vai sempre inteiro. Nada de "Cross" sozinho, nem jargão ou visual da CrossFit.
+  - Três treinos prontos novos: "Voltas em 12 minutos", "Um exercício por minuto" e "Série por tempo". Saem "Meia prova" e "Prova completa". Falta a revisão de um profissional de educação física.
+  - Ícone e desenho da semana novos: caixas de salto em escada, uma por sessão.
+  - Continua contando a partir de 20 min. Quem tinha Hyrox mantém a semana, os treinos e o histórico, já com o nome novo; o que a própria pessoa escreveu não muda. Os 7.647 exercícios continuam, e links antigos do personal ainda abrem.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
