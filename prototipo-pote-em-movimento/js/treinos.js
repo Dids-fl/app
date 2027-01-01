@@ -298,10 +298,11 @@ const RECS = () => ({
     ["Aula de ritmos", "Para variar a coreografia", [["Aquecimento", 5, "min"], ["Coreografia 3: ritmo latino", 10, "min"], ["Coreografia 4: axé", 10, "min"], ["Alongamento", 5, "min"]]]],
   calistenia: [["Rumo à barra fixa", "Para fazer a primeira barra", [["suspensao-na-barra-dead-hang-barra-fixa-paralelas", 3], ["barra-fixa-negativa-barra-fixa-paralelas", 3], ["barra-fixa-com-elastico-elastico-miniband", 3], ["remada-australiana-invertida-barra-fixa-paralelas", 3], ["canoinha-hollow-hold-peso-corporal", 3]]],
     ["Força na barra", "Para ganhar força", [["barrafixa", 4], ["mergulho-nas-paralelas-triceps-barra-fixa-paralelas", 4], ["flexao-pike-peso-corporal", 3], ["agachamento-bulgaro-peso-corporal", 3], ["elevacao-de-joelhos-na-barra-barra-fixa-paralelas", 3]]]],
-  /* três formatos comuns do cross training: o máximo de voltas, um exercício por minuto e a série por tempo */
+  /* formatos comuns do cross training: o máximo de voltas, um exercício por minuto, a série por tempo e a corrida entre estações */
   crosstraining: [["Voltas em 12 minutos", "Para ganhar fôlego", [["Aquecimento", 8, "min"], ["Voltas: 5 flexões, 10 agachamentos", 12, "min"], ["Descanso", 3, "min"], ["Remo", 500, "m"], ["Prancha", 1, "min"], ["Alongamento", 5, "min"]]],
     ["Um exercício por minuto", "Para manter o ritmo", [["Aquecimento", 8, "min"], ["Swing: 12 por minuto", 5, "min"], ["Burpee: 6 por minuto", 5, "min"], ["Wall ball: 10 por minuto", 5, "min"], ["Descanso", 2, "min"], ["Prancha", 1, "min"], ["Alongamento", 5, "min"]]],
-    ["Série por tempo", "Para treinar resistência", [["Aquecimento", 8, "min"], ["Corrida", 400, "m"], ["Wall ball", 30, "reps"], ["Corrida", 400, "m"], ["Burpee", 20, "reps"], ["Corrida", 400, "m"], ["Caminhada do fazendeiro", 100, "m"], ["Corrida", 400, "m"], ["Agachamento", 40, "reps"], ["Alongamento", 5, "min"]]]]
+    ["Série por tempo", "Para treinar resistência", [["Aquecimento", 8, "min"], ["Corrida", 400, "m"], ["Wall ball", 30, "reps"], ["Corrida", 400, "m"], ["Burpee", 20, "reps"], ["Corrida", 400, "m"], ["Caminhada do fazendeiro", 100, "m"], ["Corrida", 400, "m"], ["Agachamento", 40, "reps"], ["Alongamento", 5, "min"]]],
+    ["Corrida com estações", "Para juntar fôlego e força", [["Aquecimento", 8, "min"], ["Corrida", 400, "m"], ["Remo", 300, "m"], ["Corrida", 400, "m"], ["Empurrar trenó", 20, "m"], ["Corrida", 400, "m"], ["Caminhada do fazendeiro", 60, "m"], ["Corrida", 400, "m"], ["Agachamento", 25, "reps"], ["Alongamento", 5, "min"]]]]
 });
 const recsDe = pk => RECS()[pk].map(([nome, por, l], i) => ({ id: `r-${pk}-${i}`, pk, nome, por, rec: true,
   l: FICHAS[pk] ? l.map(([id, n]) => ({ id, n })) : l.map(([nome, v, u]) => ({ nome, v, u })) }));

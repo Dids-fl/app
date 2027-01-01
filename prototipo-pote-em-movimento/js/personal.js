@@ -27,7 +27,6 @@ function treinoParaLink(t) {
 }
 /* tudo o que chega por link é conferido de novo aqui: quem monta o endereço pode escrever o que quiser */
 function treinoDoLink(o) {
-  if (o?.k === "hyrox") o = semHyrox(o);
   if (!o || typeof o !== "object" || o.v !== 1 || !PK_ENVIA.includes(o.k) || !Array.isArray(o.l)) return null;
   const pk = o.k, ex = !!FICHAS[pk]; let fora = 0;
   const l = o.l.slice(0, 40).map(e => {
@@ -133,7 +132,7 @@ async function linkUsa(tx) {
 const SEM_SERVIDOR = "O acompanhamento ainda não foi ligado. Falta publicar o servidor do Pote.";
 /* fora da cópia dos dados: o link do aluno e a prova de dono ficam só neste aparelho */
 const ACOMP_KEY = KEY + "-acomp", ALUNOS_KEY = KEY + "-alunos", ACOMP_DIAS = 90;
-const guardado = (k, v) => { try { if (v === undefined) return semHyrox(JSON.parse(localStorage.getItem(k) || "null")); if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { return null; } };
+const guardado = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { return null; } };
 const acompLe = () => guardado(ACOMP_KEY), acompPoe = a => guardado(ACOMP_KEY, a);
 const alunosLe = () => guardado(ALUNOS_KEY) || [], alunosPoe = L => guardado(ALUNOS_KEY, L.length ? L : null);
 const acompChaves = codigo => nuvemChaves(codigo, "pote-acompanha-1");

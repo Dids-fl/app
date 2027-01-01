@@ -3724,7 +3724,7 @@ test("Calistenia e Cross training: escolher, montar, treinar e contar na semana"
   for (const k of ["academia", "funcional", "pilates", "calistenia"]) igual(a, "(l => l.length - new Set(l).size)(exsDaAtiv('" + k + "').map(e => e.id))", 0);
   assert.ok(a.rodar("exsDaAtiv('calistenia').length") > 70); assert.ok(a.rodar("exsDaAtiv('academia').some(e => e.id === 'flexao')"));
   /* três formatos, todos com tempo para contar; o nome vai sempre inteiro e sem jargão de marca */
-  assert.equal(a.rodar("recsDe('crosstraining').map(r => r.nome).join()"), "Voltas em 12 minutos,Um exercício por minuto,Série por tempo");
+  assert.equal(a.rodar("recsDe('crosstraining').map(r => r.nome).join()"), "Voltas em 12 minutos,Um exercício por minuto,Série por tempo,Corrida com estações");
   assert.equal(a.rodar("recsDe('crosstraining')[2].l.map(etNorm).filter(e => e.nome === 'Corrida').length"), 4);
   assert.equal(a.rodar("etTot(recsDe('crosstraining')[2].l)"), "13 min + 1700 m", "as repetições não entram na soma de metros");
   assert.equal(a.rodar("ativNome('crosstraining')"), "Cross training");
@@ -3743,17 +3743,12 @@ test("Cross training: a etapa em repetições é editada, repete a corrida e pas
   const volta = a.rodar("JSON.stringify(treinoDoLink(treinoParaLink(S.treinos[0])).l.filter(e => e.reg === 'reps').map(e => [e.nome, e.ser[0].r]))");
   assert.equal(volta, '[["Wall ball","20"]]');
 });
-test("Quem tinha Hyrox segue com a semana, os treinos e os exercícios, agora como Cross training", async () => {
-  const a = novo();
-  const velho = { mods: { hyrox: 2, bike: 1 }, semTr: { "2027-01-01": { hyrox: "t-hyrox" } }, novos: [{ tipo: "hyrox", nome: "Hyrox inicial" }, { tipo: "gym", nome: "Hyrox: corrida e remo", exs: ["hyrox-corrida-e-remo-peso-corporal", "circuito-hyrox-em-casa-peso-corporal", "hyrox-simulado-em-dupla-peso-corporal"] }],
-    treinos: [{ id: "t-hyrox", pk: "hyrox", nome: "Meu Hyrox de sábado", l: [] }, { id: "t2", pk: "hyrox", nome: "hyrox", l: [] }] };
-  const n = JSON.parse(a.rodar(`JSON.stringify(semHyrox(${JSON.stringify(velho)}))`));
-  assert.deepEqual(n.mods, { crosstraining: 2, bike: 1 }); assert.deepEqual(n.semTr["2027-01-01"], { crosstraining: "t-crosstraining" });
-  assert.equal(n.novos[0].tipo, "crosstraining"); assert.equal(n.novos[0].nome, "Treino inicial"); assert.equal(n.novos[1].nome, "Cross training: corrida e remo");
-  assert.deepEqual(n.treinos.map(t => [t.id, t.pk, t.nome]), [["t-crosstraining", "crosstraining", "Meu Hyrox de sábado"], ["t2", "crosstraining", "hyrox"]], "o nome que a pessoa deu não muda");
-  assert.ok(n.novos[1].exs.every(id => a.rodar(`!!EX[${JSON.stringify(id)}]`)), "os exercícios guardados ainda existem");
-  assert.equal(a.rodar("treinoDoLink({ v: 1, k: 'hyrox', n: 'Hyrox', l: [{ p: 'Wall ball', g: 'reps', s: [{ r: '20' }] }] })?.pk"), "crosstraining", "link antigo do personal ainda abre");
-  igual(a, "POTE_EX.lista.filter(e => /hyrox|crossfit/i.test([e.id, e.nome, e.outros, e.sin, ...e.passos].join())).length", 0);
+test("Atividade guardada com uma chave antiga segue como Cross training", () => {
+  const a = novo(), velho = { mods: { chaveantiga: 2, bike: 1, ginastica: 1 }, semTr: { "2027-01-01": { chaveantiga: "t1" } }, novos: [{ tipo: "chaveantiga" }], treinos: [{ id: "t1", pk: "chaveantiga", nome: "Meu treino", l: [] }], run: { pk: "chaveantiga", tipo: "chaveantiga" } };
+  const n = JSON.parse(a.rodar(`JSON.stringify(atualizaAtiv(${JSON.stringify(velho)}))`));
+  assert.deepEqual(n.mods, { crosstraining: 2, bike: 1, ginastica: 1 }); assert.deepEqual(n.semTr["2027-01-01"], { crosstraining: "t1" });
+  assert.deepEqual([n.novos[0].tipo, n.treinos[0].pk, n.treinos[0].nome, n.run.pk, n.run.tipo], ["crosstraining", "crosstraining", "Meu treino", "crosstraining", "crosstraining"]);
+  igual(a, "atualizaAtiv({ mods: { bike: 1 } }).mods.bike", 1);
 });
 test("Todo exercício da base tem como fazer próprio, em três passos curtos", () => {
   const a = novo();
@@ -3771,6 +3766,7 @@ test("A busca acha o exercício pelos outros nomes e pelos aparelhos de pilates"
   assert.ok(acha("calistenia", "front lever").includes("front-lever"));
   assert.ok(acha("pilates", "reformer").split(",").length >= 14);
   assert.ok(acha("funcional", "sandbag").split(",").length >= 5);
+  assert.ok(acha("funcional", "híbrido").split(",").length >= 10);
   assert.ok(acha("funcional", "cross training").includes("burpee-com-salto-em-distancia"));
 });
 test("Exercícios novos entram nos avisos de dor", () => {

@@ -850,18 +850,18 @@ Trenó com Remada a Cada Passo|1|Ande para trás e faça uma remada a cada dois 
 Trenó: Empurrar e Voltar Puxando|1|Empurre na ida e volte puxando de costas|sled push and drag back
 `);
   serie("Cross Training: ", { g: "ct", sec: "", eq: "pc", tipo: "F", reg: "t", pos: "Deixe as estações montadas perto da área de corrida.", cuida: "Comece mais leve do que você acha que aguenta." }, `
-Corrida e SkiErg|1|Corra 500 metros e faça 500 metros no SkiErg. Repita 3 vezes|cross training run ski intervals
-Corrida e Remo|1|Corra 500 metros e reme 500 metros. Repita 3 vezes|cross training run row intervals
-Corrida e Trenó|2|Corra 400 metros e empurre o trenó por 25 metros. Repita 4 vezes|cross training run sled push
-Corrida e Burpee com Salto|2|Corra 400 metros e faça 20 metros de burpee com salto. Repita|cross training run burpee broad jump
-Corrida e Fazendeiro|1|Corra 400 metros e ande 100 metros com os pesos. Repita 4 vezes|cross training run farmers carry
-Corrida e Passada com Saco|2|Corra 400 metros e faça 25 metros de passada com o saco. Repita|cross training run sandbag lunge
-Corrida e Wall Ball|1|Corra 400 metros e faça 20 wall balls. Repita 4 vezes|cross training run wall balls
+Corrida e SkiErg|1|Corra 500 metros e faça 500 metros no SkiErg. Repita 3 vezes|treino híbrido, cross training run ski intervals
+Corrida e Remo|1|Corra 500 metros e reme 500 metros. Repita 3 vezes|treino híbrido, cross training run row intervals
+Corrida e Trenó|2|Corra 400 metros e empurre o trenó por 25 metros. Repita 4 vezes|treino híbrido, cross training run sled push
+Corrida e Burpee com Salto|2|Corra 400 metros e faça 20 metros de burpee com salto. Repita|treino híbrido, cross training run burpee broad jump
+Corrida e Fazendeiro|1|Corra 400 metros e ande 100 metros com os pesos. Repita 4 vezes|treino híbrido, cross training run farmers carry
+Corrida e Passada com Saco|2|Corra 400 metros e faça 25 metros de passada com o saco. Repita|treino híbrido, cross training run sandbag lunge
+Corrida e Wall Ball|1|Corra 400 metros e faça 20 wall balls. Repita 4 vezes|treino híbrido, cross training run wall balls
 Pernas Cansadas|2|Faça 20 agachamentos e saia correndo 400 metros. Repita 5 vezes|compromised running squats
-Oito Estações com Corrida|2|Passe por 8 estações, com uma corrida curta entre elas|cross training run stations
-Estações em Dupla|1|Corram juntos e dividam as repetições de cada estação|cross training partner stations
-Quatro Estações sem Corrida|1|Passe por quatro estações, 3 minutos em cada, sem descanso|cross training station circuit
-A Cada Minuto|1|Alterne uma estação por minuto e descanse o que sobrar. São 16 minutos|cross training emom
+Oito Estações com Corrida|2|Passe por 8 estações, com uma corrida curta entre elas|treino híbrido, cross training run stations
+Estações em Dupla|1|Corram juntos e dividam as repetições de cada estação|treino híbrido, cross training partner stations
+Quatro Estações sem Corrida|1|Passe por quatro estações, 3 minutos em cada, sem descanso|treino híbrido, cross training station circuit
+A Cada Minuto|1|Alterne uma estação por minuto e descanse o que sobrar. São 16 minutos|treino híbrido, cross training emom
 Pegada Parada com Peso|1|Segure os pesos do fazendeiro parado por 1 minuto. Repita 4 vezes|farmers hold grip endurance||||t|an
 `);
   serie("", { g: "qu", sec: "om,gl", eq: "md", tipo: "F", reg: "r", pos: "Fique a um passo da parede, com a bola no peito.", cuida: "Pegue a bola já descendo para o agachamento." }, `

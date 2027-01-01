@@ -342,7 +342,7 @@ const OPS = {
   exp: ["Qual seu ponto de partida?", [["nunca", "Nunca treinei"], ["volta", "Estou voltando a treinar"], ["ini", "Treino há menos de 1 ano"], ["exp", "Treino há mais de 1 ano"]]]
 };
 /* no Básico, os treinos prontos são os de iniciante */
-const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m", "Força na barra", "Um exercício por minuto", "Série por tempo"]);
+const NIVEL_INTER = new Set(["Costas e bíceps", "Circuito metabólico", "Força com kettlebell", "Intervalado leve", "Ritmo para os 5 km", "Tiros na bicicleta", "Resistência 1500 m", "Tiros de 100 m", "Força na barra", "Um exercício por minuto", "Série por tempo", "Corrida com estações"]);
 const recInter = r => !!r.rec && NIVEL_INTER.has(r.nome);
 function recomenda(q) {
   const nov = q.exp === "nunca" || q.exp === "volta", bas = (q.plano || S.troca?.plano || S.plano) === "basico";

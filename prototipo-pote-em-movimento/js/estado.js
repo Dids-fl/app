@@ -143,18 +143,16 @@ function migraSilencio(lemb) {
   return true;
 }
 const KEY_AVARIA = KEY + "-avaria";
-/* o Hyrox virou Cross training (01/01/2027). Troca a chave da atividade, os exercícios e os nomes que o app deu; o que a pessoa escreveu fica como está */
-const NOMES_HYROX = { "Hyrox": "Cross training", "Hyrox inicial": "Treino inicial", "Circuito Hyrox em casa": "Circuito de cross training em casa", "Treino de transição do Hyrox": "Treino de transição do cross training" };
-const IDS_HYROX = { "circuito-hyrox-em-casa": "circuito-de-cross-training-em-casa", "treino-de-transicao-do-hyrox": "treino-de-transicao-do-cross-training", "hyrox-simulado-de-meia-prova": "cross-training-oito-estacoes-com-corrida", "hyrox-simulado-em-dupla": "cross-training-estacoes-em-dupla", "hyrox-pegada-para-a-prova": "cross-training-pegada-parada-com-peso" };
-const txSemHyrox = t => !/hyrox/i.test(t) ? t : Object.hasOwn(NOMES_HYROX, t) ? NOMES_HYROX[t] : t.startsWith("Hyrox: ") ? t.replace("Hyrox", "Cross training") : !/^[a-z0-9:|._-]+$/.test(t) ? t
-  : Object.keys(IDS_HYROX).reduce((a, k) => a.replace(k, IDS_HYROX[k]), t).replace(/hyrox(?=-[a-z-]+-peso-corporal)/, "cross-training").replace(/hyrox/g, "crosstraining");
-const TEXTO_LIVRE = new Set(["nome", "nota", "p", "n"]);
-const semHyrox = (o, campo) => typeof o === "string" ? (TEXTO_LIVRE.has(campo) && /^hyrox/.test(o) ? o : txSemHyrox(o)) : Array.isArray(o) ? o.map(x => semHyrox(x, campo))
-  : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [txSemHyrox(k), semHyrox(v, k)])) : o;
+/* atividade guardada com uma chave que o app não usa mais vira Cross training, com a meta, os treinos e o histórico. As que saíram do app continuam de fora */
+const ATIV_SAIU = new Set(["ginastica", "aulas"]);
+function atualizaAtiv(o) {
+  const velhas = Object.keys(o?.mods || {}).filter(k => /^[a-z]+$/.test(k) && !MODS.some(m => m.k === k) && !ATIV_SAIU.has(k));
+  return velhas.length ? JSON.parse(velhas.reduce((t, k) => t.replaceAll(`"${k}"`, '"crosstraining"'), JSON.stringify(o))) : o;
+}
 const ler = () => {
   let r = null;
   try {
-    r = localStorage.getItem(KEY); const o = r ? /hyrox/i.test(r) ? semHyrox(JSON.parse(r)) : JSON.parse(r) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
+    r = localStorage.getItem(KEY); const o = r ? atualizaAtiv(JSON.parse(r)) : modoDemo === "exemplo" ? exemplo() : simAnos ? window.POTE_SIM.estado(diaReal()) : {};
     migraQ(o); migraCiclo(o);
     if (r && !o.paleta2 && o.tema === "sistema") o.tema = "escuro";
     S = Object.assign(zero(), o, { paleta2: true });
@@ -270,7 +268,7 @@ function copiaErro(o) {
 }
 function copiaConfirma(o, volta = null) {
   const er = copiaErro(o); if (er) return abrir("Não deu para usar esta cópia", `<p class="mt">${er}</p>${FECHAR}`);
-  T.copia = { o: semHyrox(o), volta };
+  T.copia = { o: atualizaAtiv(o), volta };
   const n = o.novos.length, u = o.novos.map(diaDe).sort().at(-1);
   abrir("Usar esta cópia?", `<p class="mt"><b>${n} ${n === 1 ? "treino" : "treinos"}</b>${u ? `, até ${dataAno(u)}` : ""}.</p>${S.ob ? "<p class=\"mt\">Os dados deste aparelho serão trocados pelos da cópia.</p>" : ""}
     <button class="btn" data-a="copiaUsa">Usar a cópia</button><button class="btn b2" data-a="fechar">Voltar</button>`);
