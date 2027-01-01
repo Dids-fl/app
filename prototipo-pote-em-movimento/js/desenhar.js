@@ -252,7 +252,7 @@ function desenhar(topo) {
 }
 /* o círculo que rola: seta para baixo enquanto a tela (ou a janela) ainda desce, seta para cima no fim.
    No fim sobra um vão do tamanho dele, para não cobrir o último botão; com rodapé preso, o vão fica antes do rodapé */
-const ROLAR_MIN = 21, rolarVaos = new WeakMap(), ROLAR_PRESO = ".qrod,.rbarra,.vrod";
+const ROLAR_MIN = 21, ROLAR_DIST = 8, rolarVaos = new WeakMap(), ROLAR_PRESO = ".qrod,.rbarra,.vrod";
 let rolarEl = null, rolarQuadro = 0;
 const rolarCaixa = () => dlg.open ? dlg : $("#tela");
 const rolarTira = () => $$("#tela,.rolavao").forEach(x => { x.classList.remove("rolavel", "rolavao"); rolarVaos.delete(x); });
@@ -268,9 +268,10 @@ function rolarAcerta() {
   if (!rolarEl) { if (!vale) return; rolarEl = document.createElement("button"); rolarEl.id = "rolar"; rolarEl.type = "button"; rolarEl.dataset.a = "rolar"; rolarEl.innerHTML = ic('<path d="M12 5v14M6 13l6 6 6-6"/>'); }
   rolarEl.hidden = !vale; if (!vale) return;
   const casa = dlg.open ? dlg : $("#app"); if (rolarEl.parentNode !== casa) casa.appendChild(rolarEl);
-  const r = c.getBoundingClientRect(), abas = dlg.open ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pad-abas")) || 0;
-  const base = Math.min(r.bottom, innerHeight - abas, preso ? preso.getBoundingClientRect().top + 5 : Infinity);
-  rolarEl.style.left = Math.round(r.left + r.width / 2 - 24) + "px"; rolarEl.style.top = Math.round(base - 61) + "px";
+  const r = c.getBoundingClientRect(), raiz = getComputedStyle(document.documentElement), [abas, pe] = ["--pad-abas", "--pe"].map(k => parseFloat(raiz.getPropertyValue(k)) || 0);
+  /* sempre a ROLAR_DIST do que está embaixo: a barra de abas (medida, em cada sistema), o botão preso ou a borda da tela */
+  const chao = Math.min(r.bottom, innerHeight - Math.max(abas, pe)), base = Math.min(chao, preso ? preso.getBoundingClientRect().top : Infinity) - ROLAR_DIST;
+  rolarEl.style.left = Math.round(r.left + r.width / 2 - 24) + "px"; rolarEl.style.top = Math.round(base - 48) + "px";
   const fim = c.scrollTop + c.clientHeight >= c.scrollHeight - 8;
   rolarEl.classList.toggle("sobe", fim); rolarEl.setAttribute("aria-label", fim ? "Voltar ao começo" : "Descer a página");
 }

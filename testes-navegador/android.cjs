@@ -93,6 +93,7 @@ const CASOS = {
     const ateOFim = async () => { for (let i = 0; i < 12 && await ve() === "Descer a página"; i++) await p.click("#rolar"); assert.equal(await ve(), "Voltar ao começo"); };
     await p.evaluate(`poteAba("calorias", true); ${CONTA} S.tela = "calorias"; salvar(); desenhar(true)`);
     assert.equal(await ve(), "Descer a página"); await ateOFim();
+    assert.equal(await p.evaluate(() => Math.round(document.querySelector("#tela").getBoundingClientRect().bottom - document.querySelector("#rolar").getBoundingClientRect().bottom)), 8, "sempre a 8 da barra");
     assert.ok(await p.evaluate(() => [...document.querySelectorAll("#tela p")].at(-1).getBoundingClientRect().bottom <= document.querySelector("#rolar").getBoundingClientRect().top), "no fim, a seta fica abaixo do último texto");
     await p.click("#rolar"); assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollTop), 0); assert.equal(await ve(), "Descer a página");
     await p.evaluate(() => abrir("Longa", "<p>linha</p>".repeat(60) + FECHAR)); assert.equal(await ve(), "Descer a página", "vale também nas janelas"); await ateOFim();
