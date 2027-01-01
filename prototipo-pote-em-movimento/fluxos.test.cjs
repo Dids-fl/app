@@ -1675,7 +1675,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /class="caltr"\/>[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é contínuo e vazio, e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /<div class="calhoje"><div class="caldia"[^]*class="calresumo"[^]*<section class="calrefeicoes[^]*<\/section><\/div>\s*<div class="caladd">/, "o resumo e as refeições do dia ficam no mesmo cartão");
-  assert.match(texto(a), /id="calrefeicoes-t"[^]*id="caladd-t">Adicionar comidas<\/h2>\s*<section class="calcaixa"[^]*>Adicione com foto do prato, código de barras, rótulo nutricional ou texto<\/p>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
+  assert.match(texto(a), /id="calrefeicoes-t"[^]*id="caladd-t">Adicionar comidas nas refeições<\/h2>\s*<section class="calcaixa"[^]*>Adicione com foto do prato, código de barras, rótulo nutricional ou texto<\/p>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Fotografar prato de comida[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
@@ -3674,12 +3674,12 @@ test("Calorias · repetir traz a última refeição igual, só na refeição vaz
 test("Calorias · favorito vai para o topo, registra com a porção guardada e sai quando a pessoa tira", () => {
   const a = novo("S.tela = 'calorias'; desenhar(true)"), i = a.rodar("ALIMENTOS.findIndex(x => x[0] === 'Pão de queijo')");
   a.clicar("calAvulso", { v: String(i) }); assert.match(modal(a), /Guardar nos favoritos/); a.clicar("calFavTroca");
-  assert.match(modal(a), /Tirar dos favoritos/); assert.match(texto(a), /class="calal"><li data-n="pao de queijo"[^]*?Favorito · 40 g/);
+  assert.match(modal(a), /Tirar dos favoritos/); assert.match(texto(a), /class="calal"><li data-n="pao de queijo"[^>]*><span><b><svg class="favst"[^]*?Favorito: <\/span>Pão de queijo<\/b><small>40 g/);
   assert.equal(texto(a).split('data-n="pao de queijo"').length, 2, "aparece uma vez só");
   a.clicar("calAvulso", { v: "0", rec: "1", fav: "1" }); a.clicar("calAvulsoRef", { v: "0", rec: "1", ref: "cafe" });
-  igual(a, "calItens()[0].nome + gDe(calItens()[0])", "Pão de queijo40");
+  igual(a, "calItens()[0].nome + gDe(calItens()[0])", "Pão de queijo40"); assert.match(texto(a), /class="refcomida"><svg class="favst"[^]*?Pão de queijo/, "a estrela também marca o favorito na refeição");
   a.clicar("calAvulso", { v: "0", fav: "1" }); a.clicar("calFavTroca"); igual(a, "S.calFav.length", 0);
-  assert.doesNotMatch(texto(a), /Favorito ·/); a.clicar("calAvulso", { v: "5", fav: "1" });
+  assert.doesNotMatch(texto(a), /favst/); a.clicar("calAvulso", { v: "5", fav: "1" });
 });
 test("Calorias · mais alimentos: a lista curta esconde o resto e a busca acha por outro nome", () => {
   const a = novo("S.tela = 'calorias'; desenhar(true)");

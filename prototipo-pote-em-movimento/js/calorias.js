@@ -229,7 +229,7 @@ function calRefeicoes(regs, sem, consulta = false) {
       return `<div class="refc${ant ? " rapida" : ""}"><details name="calrefeicoes"${aberta === ref ? " open" : ""}>
         <summary>${I[icn]}<span>${refNome(ref)}${resumo ? `<small>${resumo}</small>` : ""}</span>${I.baixo}</summary>
         ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
-          <span class="refcomida">${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
+          <span class="refcomida">${calEhFav(item) ? calEstrela() : ""}${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
         </li>`).join("")}</ul>` : repete ? "" : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
         ${consulta ? "" : `<div class="refed-acoes">${repete}<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
@@ -242,6 +242,26 @@ function calDiaHtml() {
   const h = diaLocal(), d = calDiaAberto(), tx = d === h ? "Hoje" : d === isoMais(h, -1) ? "Ontem" : dataLonga(d), fim = d <= isoMais(h, -CAL_VOLTA);
   return `<div class="caldia" role="group" aria-label="Dia mostrado"><button data-a="calVai" data-v="-1" aria-label="Dia anterior"${fim ? " disabled" : ""}>${I.voltar}</button><b aria-live="polite">${tx}</b><button data-a="calVai" data-v="1" aria-label="Dia seguinte"${d === h ? " disabled" : ""}>${I.seta}</button></div>`;
 }
+/* deslizar o cartão do dia: para a esquerda, um dia a menos; para a direita, um a mais */
+let calGesto = null;
+const calSolta = () => { const g = calGesto; calGesto = null; if (g?.lado) { g.c.style.transition = calmo.matches ? "" : "transform .2s ease-out"; g.c.style.transform = ""; } return g; };
+document.addEventListener("touchstart", e => {
+  calSolta(); const c = e.touches.length === 1 && S.tela === "calorias" && !T.calEd && e.target.closest?.(".calhoje");
+  if (c) calGesto = { c, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const g = calGesto; if (!g) return;
+  const dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y);
+  if (!g.lado) { if (dy > 10 && dy >= Math.abs(dx)) calGesto = null; if (!calGesto || Math.abs(dx) < 13 || Math.abs(dx) < dy) return; g.lado = true; g.c.style.transition = ""; }
+  g.dx = dx; g.v = dx < 0 ? -1 : 1; g.pode = !$(`[data-a=calVai][data-v="${g.v}"]`, g.c)?.disabled;
+  if (!calmo.matches) g.c.style.transform = `translateX(${g.pode ? dx : dx / 5}px)`;
+}, { passive: true });
+document.addEventListener("touchcancel", calSolta);
+document.addEventListener("touchend", () => {
+  const g = calSolta(); if (!g?.lado || !g.pode || Math.abs(g.dx) < 55) return;
+  AC.calVai({ v: String(g.v) });
+  if (!calmo.matches) $(".calhoje")?.animate?.([{ transform: `translateX(${-89 * g.v}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+});
 function caloriasTela() {
   const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto ou rótulo" : "fotos ou rótulos", sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
@@ -256,7 +276,7 @@ function caloriasTela() {
   return `<h1 tabindex="-1">Calorias</h1>
     <div class="calhoje">${calDiaHtml()}${resumo}${calRefeicoes(regs, sem)}</div>
     <div class="caladd">
-      <h2 id="caladd-t">Adicionar comidas</h2>
+      <h2 id="caladd-t">Adicionar comidas nas refeições</h2>
       <section class="calcaixa" aria-labelledby="caladd-t"><p class="calcomo">Adicione com foto do prato, código de barras, rótulo nutricional${qualVozOk() ? ", áudio" : ""} ou texto</p>
       <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", r === 0 ? "Digitar rótulo nutricional" : "Fotografar rótulo nutricional")}${qualVozOk() ? via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio") : ""}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
       ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 || lim === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
@@ -271,7 +291,7 @@ function caloriasTela() {
 }
 /* a lista tem mais de cem alimentos: entram os primeiros, e o resto conforme a pessoa rola. calTodos: o catálogo da última vez que a tela foi montada */
 const CAL_LOTE = 20, calAosPoucos = typeof IntersectionObserver === "function"; let calTodos = [], calOlho = null;
-const calLinha = ({ nome, med, kcal, i, rec, fav, sin }) => `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${S.pratoSemKcal || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`;
+const calLinha = ({ nome, med, kcal, i, rec, fav, sin }) => `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}><span><b>${fav ? calEstrela() : ""}${esc(nome)}</b><small>${med}</small></span>${S.pratoSemKcal || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`;
 const calListaHtml = () => { const l = calTodos.filter(calCasa); return (calAosPoucos ? l.slice(0, T.calN ||= CAL_LOTE) : l).map(calLinha).join(""); };
 function caloriasDepois() {
   calOlho?.disconnect(); calOlho = null;
@@ -471,6 +491,8 @@ ALIMENTOS.push(...ALIM_100.map(([nome, med, g, kcal, c, p, gd, un, sin]) => { co
 const FAV_MAX = 30;
 const calFavs = () => Array.isArray(S.calFav) ? S.calFav : [];
 const calEhFav = item => calFavs().some(f => calChaveCatalogo(f.item.nome, f.item.unidade) === calChaveCatalogo(item.nome, item.unidade));
+/* a estrela cheia marca o favorito em toda lista de comida */
+const calEstrela = () => `${I.estrela.replace("<svg", '<svg class="favst"')}<span class="sr">Favorito: </span>`;
 const calMedida = item => item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : "Última porção";
 const calSemKcal = (item, origem) => origem === "descricao" && !item.kcal0;
 /* alimento por trás do botão +: dos favoritos, dos recentes ou da lista */
@@ -548,7 +570,7 @@ const REF_PAGINA = 5;
 const catAberto = () => S.tela === "prato" ? T.prBusca : T.calEd;
 function refCatalogoLista(ed) {
   const achados = ALIMENTOS.map((a, i) => ({ a, i })).filter(({ a }) => calBate(semAcento(`${a[0]} ${a[8] || ""}`), semAcento(ed.busca || "")));
-  const linhas = achados.slice(0, ed.limite).map(({ a: [nome, med, , kcal], i }) => `<li><span><b>${nome}</b><small>${med}</small></span>
+  const linhas = achados.slice(0, ed.limite).map(({ a: [nome, med, , kcal, , , , unidade], i }) => `<li><span><b>${calEhFav({ nome, unidade }) ? calEstrela() : ""}${nome}</b><small>${med}</small></span>
     ${S.pratoSemKcal ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="refAdiciona" data-v="${i}" aria-label="Adicionar ${nome}">${I.mais}</button></li>`).join("");
   return `${linhas ? `<ul class="calal">${linhas}</ul>` : '<p class="nota mt2" role="status">Nenhum alimento encontrado.</p>'}
     ${achados.length > ed.limite ? '<button class="btn b2" data-a="refMais">Carregar mais</button>' : ""}`;

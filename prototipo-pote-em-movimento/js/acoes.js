@@ -1438,7 +1438,7 @@ const AC = {
     const agora = T.calEd?.ref || refAgora(), mostraKcal = !S.pratoSemKcal && !calSemKcal(item, origem);
     abrir(`Adicionar ${nome}`, `<p class="s p2 mt">${medida}${mostraKcal ? ` · ${kcalDe(item)} kcal` : ""}</p>
       <div class="calrefs mt2" role="group" aria-label="Em qual refeição?">${REFS.map(([k, n, icn]) => `<button class="calrefb${k === agora ? " agora" : ""}" data-a="calAvulsoRef" data-v="${+d.v}"${guardado ? ' data-rec="1"' : ""} data-ref="${k}">${I[icn]}<span>${n}</span>${k === agora ? '<small><span class="sr">, </span>' + (T.calEd ? "em edição" : "agora") + '</small>' : ""}</button>`).join("")}</div>
-      <button class="btn b2 mt2" data-a="calFavTroca">${I.estrela}${fav ? "Tirar dos favoritos" : "Guardar nos favoritos"}</button>
+      <button class="btn b2 mt2" data-a="calFavTroca">${fav ? calEstrela() : I.estrela}${fav ? "Tirar dos favoritos" : "Guardar nos favoritos"}</button>
       <button class="btn b2" data-a="fechar">Cancelar</button>`);
   },
   calFavTroca() {

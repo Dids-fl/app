@@ -87,6 +87,18 @@ const CASOS = {
     await p.fill("#calbusca", "xqzw"); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => document.querySelector("#calbusca").getBoundingClientRect().top), v[0], "sem resultados, a pesquisa não sai do lugar");
     return d;
   },
+  "deslizar o cartão do dia troca de dia": async nav => {
+    const d = await aparelho(nav, 360, 740, 1), p = await d.abre("calorias");
+    await p.evaluate(`poteAba("calorias", true); ${CONTA} S.tela = "calorias"; salvar(); desenhar(true)`);
+    const desliza = (dx, dy) => p.evaluate(([dx, dy]) => {
+      const c = document.querySelector(".calhoje"), ev = (t, x, y) => { const e = new Event(t, { bubbles: true }); e.touches = t === "touchend" ? [] : [{ clientX: x, clientY: y }]; c.dispatchEvent(e); };
+      ev("touchstart", 180, 300); for (let i = 1; i <= 6; i++) ev("touchmove", 180 + dx * i / 6, 300 + dy * i / 6); ev("touchend");
+      return document.querySelector(".caldia b").textContent;
+    }, [dx, dy]);
+    assert.equal(await desliza(120, 0), "Hoje", "não passa de hoje"); assert.equal(await desliza(-30, 0), "Hoje", "deslize curto não troca");
+    assert.equal(await desliza(-60, 160), "Hoje", "rolar a tela não troca"); assert.equal(await desliza(-120, 5), "Ontem"); assert.equal(await desliza(120, 5), "Hoje");
+    return d;
+  },
   "tema do celular desde o primeiro desenho": async nav => {
     // a página acha que está no claro, mas o celular está no escuro
     const d = await aparelho(nav, 412, 915, 1, true), p = await d.abre("inicio");
