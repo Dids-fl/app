@@ -255,7 +255,7 @@ function anelPartes(feitas, total) {
   const a = (i, cl) => `<circle${cl} cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${t} ${100 - t}" stroke-dashoffset="${-(i * 100 / n + v / 2)}"/>`;
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${Array.from({ length: n }, (_, i) => i < k ? a(i, ' class="ct"') + a(i, ' class="ft"') : a(i, "")).join("")}</svg>`;
 }
-const anelCheio = f => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/>${f > 0 ? ["ct", "ft"].map(c => `<circle class="${c}" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${Math.min(100, f * 100)} 100"/>`).join("") : ""}</svg>`;
+const anelCheio = (f, cls = ["ct", "ft"]) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/>${f > 0 ? cls.map(c => `<circle class="${c}" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${Math.min(100, f * 100)} 100"/>`).join("") : ""}</svg>`;
 function relance() {
   const n = semN(), m = metaSemAtual(), sem = S.pratoSemKcal, regs = calRegs(), comido = pratoKcal(regs.flatMap(x => x.itens)), base = calMeta(), meta = base ? base + calTreino() : 0, u = historico()[0];
   const dias = u ? Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(u.dia)) / 864e5) : 0, qd = dias <= 0 ? "Hoje" : dias === 1 ? "Ontem" : dias < 7 ? cap(DIAS_L[(new Date(u.dia + "T00:00:00Z").getUTCDay() + 6) % 7].split("-")[0]) : evolDiaTx(u.dia);
@@ -263,7 +263,7 @@ function relance() {
   return `<div class="rel3" role="group" aria-label="Resumo">
     ${m ? c("relSem", "", anelPartes(n, m), I.calendario, `${n} de ${m}`, "na semana", `Semana: ${n} de ${m} treinos. Abrir as semanas`) : c("relSem", "", anelCheio(0), I.calendario, "Segunda", "a meta começa", "A meta da semana começa na segunda. Abrir as semanas")}
     ${sem ? c("ir", "calorias", anelCheio(0), I.calorias, regs.length, regs.length === 1 ? "refeição" : "refeições", `Refeições de hoje: ${regs.length}. Abrir Calorias`)
-      : c("ir", "calorias", anelCheio(meta ? comido / meta : 0), I.calorias, fmtK(comido), meta ? `de ${fmtK(meta)} kcal` : "kcal hoje", `Calorias de hoje: ${fmtK(comido)}${meta ? ` de ${fmtK(meta)}` : ""}. Abrir Calorias`)}
+      : c("ir", "calorias", anelCheio(meta ? comido / meta : 0, ["kcal"]), I.calorias, fmtK(comido), meta ? `de ${fmtK(meta)} kcal` : "kcal hoje", `Calorias de hoje: ${fmtK(comido)}${meta ? ` de ${fmtK(meta)}` : ""}. Abrir Calorias`)}
     ${u ? c("irHist", "", anelCheio(1), ativIco(TIPO_K(u.tipo)), qd, "último treino", `Último treino: ${esc(u.nome)}, ${qd.toLowerCase()}. Abrir o histórico`) : c("irHist", "", anelCheio(0), I.treino, "0", "treinos", "Abrir o histórico")}</div>`;
 }
 /* tela vazia: desenho, uma frase e um próximo passo */

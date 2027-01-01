@@ -446,11 +446,11 @@ function evolAlimentacao(modo, periodo) {
   const titulo = (macros ? "Macros" : "Calorias") + " por " + cfg.por;
   if (!dias.some(d => d.valores)) return evolGrafVazio("Ainda sem dados nutricionais neste período.", titulo);
   return grafPilhas({ titulo, cfg, dias, nomes: macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"],
-    cores: macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--dado-f)"], unidade: macros ? "g" : "kcal",
+    cores: macros ? EVOL_MACROS.map(([, k]) => `var(--cal-${k})`) : ["var(--cal-kcal)"], lisa: true, unidade: macros ? "g" : "kcal",
     eixoY: macros ? "Macros (g)" : "Calorias (kcal)", legenda: macros ? "Macronutrientes" : "", porPista: "Escalas por nutriente", fmt: fmtK, esq: 39, separa: macros });
 }
 /* macros: sempre uma pista por nutriente. As outras séries empilham, e só se separam quando as diferenças são pequenas */
-function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: rotLegenda, porPista, fmt, esq, separa }) {
+function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: rotLegenda, porPista, fmt, esq, separa, lisa }) {
   const macros = nomes.length > 1, n = nomes.length;
   const passo = (309 - esq) / dias.length, largura = Math.min(40, passo * 0.73);
   const preenchidos = dias.filter(d => d.valores);
@@ -471,7 +471,7 @@ function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: 
     if (!valores) return "";
     const x = X(i) - largura / 2;
     let y = 138;
-    const segmento = (topo, altura, j) => `<rect class="evol-alim-segmento" x="${x}" y="${topo}" width="${largura}" height="${altura}" fill="${cores[j]}" stroke="var(--dado-c)" stroke-width=".8"/>`;
+    const segmento = (topo, altura, j) => `<rect class="evol-alim-segmento" x="${x}" y="${topo}" width="${largura}" height="${altura}" fill="${cores[j]}"${lisa ? "" : ' stroke="var(--dado-c)" stroke-width=".8"'}/>`;
     const marcas = ampliada ? series.map(j => {
       const topo = Y(valores[j], j);
       return segmento(topo, baseBarra(j) - topo, j);
@@ -499,7 +499,7 @@ function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: 
     : verticalGradeGraf(esq, 35, baseEixoX);
   const datas = dias.map(({ marca }, i) =>
     `${marcaEixoGraf(X(i), baseEixoX)}<text x="${X(i)}" y="158" text-anchor="middle">${marca}</text>`).join("");
-  const legenda = rotLegenda ? `<ul class="evol-legenda s" aria-label="${rotLegenda}">
+  const legenda = rotLegenda ? `<ul class="evol-legenda${lisa ? " lisa" : ""} s" aria-label="${rotLegenda}">
     ${nomes.map((nome, i) => `<li><i aria-hidden="true" style="background:${cores[i]}"></i>${nome}</li>`).join("")}</ul>` : "";
   const cabecalho = `<h4>${titulo}</h4>
     ${legenda}

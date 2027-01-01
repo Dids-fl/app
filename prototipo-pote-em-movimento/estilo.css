@@ -42,8 +42,11 @@
   --sombra:0 8px 24px rgba(0,0,0,.18);
   /* movimento */
   --m-toque:150ms;--m-entra:200ms;--m-folha:250ms;--curva:cubic-bezier(.2,0,0,1);
+  /* calorias e macros têm cor própria, a mesma em todo lugar: círculos, gráficos e legendas */
+  --cal-kcal:#0369A1;--cal-prot:#DC2626;--cal-carbo:#2563EB;--cal-gord:#B38600;
   color-scheme:light}
 :root[data-tema=escuro]{
+  --cal-kcal:#38BDF8;--cal-prot:#F87171;--cal-carbo:#60A5FA;--cal-gord:#FBBF24;
   --fundo:var(--grafite-e4);--sup:var(--grafite-e3);--sup2:var(--grafite-e2);--txt:var(--cinza-050);--txt2:var(--cinza-400);--borda:var(--grafite-e1);--bfun:#7A7A7A;--suave:#2A2A2A;
   --acao:var(--laranja-400);--txacao:var(--grafite-e4);--foco:var(--laranja-400);--dado:var(--amarelo-400);--dado-f:var(--amarelo-400);--dado-c:transparent;--txdado:var(--grafite-e4);--calor:var(--txt);--suave-borda:transparent;
   --pote:var(--prata-300);--pote-tx:var(--prata-200);--prata:linear-gradient(180deg,#FFFFFF,#E6E6E6 46%,#B4B4B4 54%,#F2F2F2);--prata-p:none;--prata-barra:var(--prata);
@@ -710,8 +713,8 @@ ol.pas{padding-left:1.6em}.tvl{padding-left:1.9em}.calop input{flex:none}
 .evol-graf [data-a]{cursor:pointer}
 .evol-barra{fill:var(--dado-f);stroke:var(--dado-c)}
 .evol-legenda{display:flex;flex-wrap:wrap;gap:var(--e2);padding:0;list-style:none;margin-top:var(--e1);color:var(--txt2)}
-.evol-legenda i{box-shadow:inset 0 0 0 1px var(--dado-c);display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.evol-perfil{--evol-sup:var(--txt);--evol-prot:var(--txt);--evol-carbo:var(--dado-f);--evol-gord:#8A8A8A}
+.evol-legenda.lisa i{box-shadow:none}.evol-legenda i{box-shadow:inset 0 0 0 1px var(--dado-c);display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.evol-perfil{--evol-sup:var(--txt);--evol-carbo:var(--dado-f);--evol-gord:#8A8A8A}
 .abas button[aria-pressed=true]{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--acao)}
 @media(hover:hover){.abas button:hover:not([aria-pressed=true]){color:var(--txt)}}
 .seqb{margin-top:var(--e4);padding-bottom:var(--e4);border-bottom:1px solid var(--borda)}
@@ -906,7 +909,6 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 @media (max-width:389px){.calcaixa h2 span{display:none}}@media (max-width:340px){.calcaixa{padding-inline:var(--e2)}.calcaixa .calvias{gap:3px}}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
 .calresumo{
-  --cal-carbo:var(--dado-f);--cal-prot:var(--dado-f);--cal-gord:var(--dado-f);
   --macro-anel:clamp(30px,13cqi,42px);--macro-espaco:8px;
   container-type:inline-size;display:grid;grid-template-columns:auto minmax(0,max-content);justify-content:center;align-items:center;
   column-gap:13px;max-width:368px;margin:var(--e3) auto var(--e1)
@@ -919,14 +921,14 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calmacro-lista li:nth-child(1){--macro-cor:var(--cal-prot)}
 .calmacro-lista li:nth-child(2){--macro-cor:var(--cal-carbo)}
 .calmacro-lista li:nth-child(3){--macro-cor:var(--cal-gord)}
-.calanel svg,.calmacro-anel{overflow:visible}.calmacro-anel{display:block;width:100%;height:auto;fill:none;stroke-linecap:round}
+.calmacro-anel{display:block;width:100%;height:auto;fill:none;stroke-linecap:round}
 .calmacro-trilho{stroke:color-mix(in srgb,var(--macro-cor) 19%,var(--borda))}
 .calmacro-texto{min-width:0;line-height:1.2;overflow-wrap:anywhere}
 .calmacro-valor,.calmacro-nome{display:block;font-size:var(--t-s)}
 .calmacro-valor{text-align:start;font-variant-numeric:tabular-nums}
 .calmacro-valor b{font-size:var(--t-m)}
 .calmacro-valor small,.calmacro-nome{color:var(--txt2);font-size:var(--t-xs)}
-.caltr{fill:none;stroke:var(--suave);stroke-width:8}.caltr.solto{stroke:var(--bfun);stroke-width:3;stroke-dasharray:1.2 1.3}.calmacro-trilho.solto{stroke:var(--dado);stroke-dasharray:.1 9.9}:is(.calarc,.calct){fill:none;stroke-linecap:round}
+.caltr{fill:none;stroke:var(--suave);stroke-width:8}.caltr.solto{stroke:var(--bfun);stroke-width:3;stroke-dasharray:1.2 1.3}.calmacro-trilho.solto{stroke:var(--macro-cor);stroke-dasharray:.1 9.9}.calarc{fill:none;stroke-linecap:round}
 .calbo{fill:color-mix(in srgb,var(--sup) 45%,var(--fundo));stroke:color-mix(in srgb,var(--bfun) 50%,var(--borda));stroke-width:1}
 .caln{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:36px;fill:var(--txt);text-anchor:middle}
 .calr{font-size:13px;fill:var(--txt2);text-anchor:middle}
@@ -1350,7 +1352,7 @@ h1{font-family:system-ui,-apple-system,sans-serif !important;font-weight:700 !im
 .rel3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2);margin-top:var(--e2)}
 .rel3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e1);min-width:0;padding:var(--e3) var(--e1);border-radius:var(--r-grande);background:var(--sup);text-align:center}
 .rel3 .an{position:relative;display:grid;place-items:center;width:48px;height:48px}.rel3 .an>svg:first-child{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg);fill:none;stroke-width:5;stroke-linecap:round}.rel3 .an>svg+svg{width:20px;height:20px}
-.rel3 .an circle{stroke:var(--fill)}.rel3 .an .ct{stroke:var(--dado-c);stroke-width:7}.rel3 .an .ft{stroke:var(--dado-f)}
+.rel3 .an circle{stroke:var(--fill)}.rel3 .an .ct{stroke:var(--dado-c);stroke-width:7}.rel3 .an .ft{stroke:var(--dado-f)}.rel3 .an .kcal{stroke:var(--cal-kcal)}
 .rel3 b{max-width:100%;font-size:var(--t-l);line-height:1.1;overflow-wrap:anywhere}.rel3 small{max-width:100%;color:var(--txt2);line-height:1.2}
 /* para começar: o que já foi feito e o que falta */
 .comeco{display:flex;gap:var(--e1);margin:var(--e2) 0 var(--e3)}.comeco i{flex:1;height:8px;border-radius:var(--r-mini);background:var(--fill)}.comeco i.f{background:var(--dado-f);box-shadow:inset 0 0 0 1px var(--dado-c)}
