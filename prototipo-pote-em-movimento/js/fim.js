@@ -149,10 +149,11 @@ async function reciboMostra(h) {
   try {
     if (document.fonts?.load) await Promise.race([document.fonts.load('800 30px "Barlow Condensed"'), new Promise(ok => setTimeout(ok, 800))]);
     const cv = reciboDesenha(reciboDados(h), T.recTr && trajetoDe(h).length ? trajetoDe(h) : null), img = $("#recimg"); if (vez !== T.recN || !img) return;
-    img.src = cv.toDataURL("image/png");
-    const b = await new Promise(ok => cv.toBlob(ok, "image/png")); if (vez !== T.recN || !b || !$("#recacao")) return;
+    const b = await new Promise(ok => cv.toBlob(ok, "image/png")); if (!b) throw new Error("imagem");
+    const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); if (vez !== T.recN || !$("#recacao")) return;
+    img.src = url;
     const arq = new File([b], `pote-treino-${h.dia}.png`, { type: "image/png" }); T.recArq = arq;
-    T.recUrl = img.src; const da = !!window.poteNativo?.compartilha || !!navigator.canShare?.({ files: [arq] });
+    T.recUrl = url; const da = !!window.poteNativo?.compartilha || !!navigator.canShare?.({ files: [arq] });
     $("#recacao").innerHTML = da ? '<button class="btn" data-a="recEnvia">Compartilhar</button>' : window.poteNativo ? '<p class="s p2 mt centro">Para compartilhar neste celular, tire um print desta tela.</p>' : '<button class="btn" data-a="recSalva">Salvar imagem</button>';
   } catch (e) { const a = vez === T.recN && $("#recacao"); if (a) a.innerHTML = '<p class="s p2 mt" role="status">Não deu para montar a imagem. Feche e tente de novo.</p>'; }
 }
