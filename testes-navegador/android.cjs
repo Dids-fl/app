@@ -84,6 +84,7 @@ const CASOS = {
     const v = await p.evaluate(() => { const q = document.querySelector("#calbusca").getBoundingClientRect(), r = [...document.querySelectorAll("#tela button,#tela li")].find(e => /arroz/i.test(e.textContent) && e.getBoundingClientRect().top > q.bottom)?.getBoundingClientRect(); return [q.top, q.bottom, r?.top, innerHeight]; });
     if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/busca.png` });
     assert.ok(v[0] >= 0 && v[2] + 40 < v[3], `o resultado não aparece acima do teclado: ${v}`);
+    await p.fill("#calbusca", "xqzw"); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => document.querySelector("#calbusca").getBoundingClientRect().top), v[0], "sem resultados, a pesquisa não sai do lugar");
     return d;
   },
   "tema do celular desde o primeiro desenho": async nav => {

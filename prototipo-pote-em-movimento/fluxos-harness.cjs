@@ -107,7 +107,7 @@ function abrirApp(dispositivo = aparelho(), consulta = "") {
   /* sem um GPS de teste, a distância sai do relógio (como na conta de exemplo), para os testes das regras de meta e pote */
   if (!dispositivo.navigator) rodar('{ const ini = AC.runIni; AC.runIni = t => { ini(t); delete S.run.gps; }; }');
   function clicar(acao, dados = {}) {
-    const el = { dataset: { a: acao, ...dados }, disabled: false };
+    const el = { dataset: { a: acao, ...dados }, disabled: false, closest: () => null };
     return eventos.get("click")({ target: { closest: () => el } });
   }
   function preencher(campo, valor) {

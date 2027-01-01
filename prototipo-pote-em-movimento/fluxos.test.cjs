@@ -1674,8 +1674,8 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /aria-label="Macronutrientes do dia"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr"\/>[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é contínuo e vazio, e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /<section class="calhoje"[^>]*><div class="caldia"[^]*class="calresumo"[^]*<\/section>\s*<div class="caladd">/, "o resumo do dia fica num cartão, fora da parte de adicionar");
-  assert.match(texto(a), /id="calbusca"[^]*id="calperto"[^]*class="calou">ou<[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto ou teclado<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo</);
+  assert.match(texto(a), /<section class="calhoje"[^>]*><div class="caldia"[^]*class="calresumo"[^]*<\/section>\s*<section class="calrefeicoes[^]*<\/section>\s*<div class="caladd">/, "o resumo do dia fica num cartão, com as refeições logo abaixo");
+  assert.match(texto(a), /id="calrefeicoes-t"[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto ou teclado<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Fotografar prato de comida[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
@@ -1683,7 +1683,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 1);
-  assert.match(texto(a), />Rótulo<[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*id="calrefeicoes-t"[^]*id="calfim"><section/);
+  assert.match(texto(a), />Rótulo<[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*class="calou">ou<[^]*id="calcomidas">\s*<div class="calbusca">[^]*<section id="callista"/);
   assert.doesNotMatch(texto(a), /data-ref="/);
   assert.match(texto(a), /3 de 3 fotos ou rótulos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
@@ -2501,7 +2501,7 @@ test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quand
   assert.equal(a.rodar("semAcento('Feijão COZIDO')"), "feijao cozido");
   a.rodar("T.calBusca = 'MACA'; desenhar()");
   const t = texto(a);
-  assert.match(t, /<div id="calperto"><section id="callista"[^]*class="calou"[^]*id="calrefeicoes-t"/, "ao pesquisar, os alimentos ficam junto do campo");
+  assert.match(t, /<div id="calcomidas" class="busca">\s*<div class="calbusca">[^\n]*<\/div>\s*<section id="callista"/, "os alimentos ficam colados na pesquisa");
   assert.match(t, /<li data-n="maca"><span><b>Maçã/);
   assert.doesNotMatch(t, /<li data-n="arroz branco cozido"/, "a busca só monta o que combina");
   assert.match(t, /id="calnada" class="nota mt2" role="status" hidden/);

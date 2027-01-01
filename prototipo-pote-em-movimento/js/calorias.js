@@ -249,23 +249,24 @@ function caloriasTela() {
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>${base ? "" : `<button class="btn b2 mt" data-a="calMetaAbrir">Definir meta</button>`}`;
   calTodos = calCatalogo();
   const via = (acao, icn, nome, fala) => `<button data-a="${acao} aria-label="${fala}">${icn}<span aria-hidden="true">${nome}</span></button>`;
-  /* sem busca, os alimentos ficam no fim da tela; ao pesquisar, vêm para logo abaixo do campo */
+  /* a pesquisa fica colada nos alimentos e filtra a lista enquanto a pessoa digita */
   const lista = `<section id="callista" aria-labelledby="calalh"><h2 class="calalh" id="calalh">Alimentos</h2>
     <ul class="calal">${calListaHtml()}</ul>
     <p id="calnada" class="nota mt2" role="status"${calTodos.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>${base && !sem ? `<p class="p2">${calPlano(S.cal.perfil)[2]}</p>` : ""}
     ${sem ? calDiaHtml() + resumo : `<section class="calhoje" aria-label="Resumo do dia">${calDiaHtml()}${resumo}</section>`}
+    ${calRefeicoes(regs, sem)}
     <div class="caladd">
-      <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
-      <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
-      <p class="calou">ou</p>
       <section class="calcaixa" aria-labelledby="calcaixa-t"><h2 id="calcaixa-t">Adicione <span>comida </span>por foto${qualVozOk() ? ", teclado ou áudio" : " ou teclado"}</h2>
       <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", r === 0 ? "Digitar rótulo nutricional" : "Fotografar rótulo nutricional")}${qualVozOk() ? via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio") : ""}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
       ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 || lim === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
+      ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo. O rótulo você ainda pode digitar.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
+      <p class="calou">ou</p>
+      <div id="calcomidas"${semAcento(T.calBusca || "") ? ' class="busca"' : ""}>
+        <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
+        ${lista}
+      </div>
     </div>
-    ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo. O rótulo você ainda pode digitar.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
-    ${calRefeicoes(regs, sem)}
-    <div id="calfim">${semAcento(T.calBusca || "") ? "" : lista}</div>
     <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas. Macarrão, leite desnatado, pizza, whey e sorvete vêm do USDA; lanches prontos, sushi e barra de cereal são médias.</p>`;
 }
 /* a lista tem mais de cem alimentos: entram os primeiros, e o resto conforme a pessoa rola. calTodos: o catálogo da última vez que a tela foi montada */
@@ -289,7 +290,7 @@ function calFiltra(v) {
   const q = semAcento(v), ul = $("#callista .calal"), nada = $("#calnada"); T.calN = 0;
   if (ul) ul.innerHTML = calListaHtml();
   if (nada) nada.hidden = calTodos.some(calCasa);
-  const lista = $("#callista"), casa = $(q ? "#calperto" : "#calfim"); if (lista && casa && lista.parentElement !== casa) casa.append?.(lista);
+  $("#calcomidas")?.classList.toggle("busca", !!q);
   caloriasDepois();
 }
 /* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
