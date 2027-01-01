@@ -1775,7 +1775,7 @@ test("Calorias · a meta mistura o objetivo da pessoa com o peso desejado", () =
   assert.equal(pl("saude", 80, 68)[0], -400); assert.equal(pl("correr", 80, 68)[0], -250); assert.equal(pl("competir", 60, 68)[0], 200);
   assert.equal(pl("gordura", 68.6, 68)[0], 0, "perto do desejado, já é manter"); assert.equal(pl("massa", 93, 95)[0], 0, "ninguém é levado a engordar acima do saudável");
   assert.equal(new Set(["massa", "gordura", "saude", "correr"].flatMap(o => [60, 68, 80].map(p => pl(o, p, 68)[2]))).size, 12);
-  r(a, "S.cal = { dias: {}, perfil: { peso: 82, altura: 170, idade: 30, sexo: 'm', alvo: 70, obj: 'ganhar' } }; S.novos = []; S.tela = 'calorias'; desenhar(true)"); assert.match(tela(a), /Calorias<\/h1><p class="p2">Secar ganhando músculo e força/);
+  r(a, "S.cal = { dias: {}, perfil: { peso: 82, altura: 170, idade: 30, sexo: 'm', alvo: 70, obj: 'ganhar' } }; S.novos = []; S.tela = 'calorias'; desenhar(true)"); assert.match(tela(a), /Calorias<\/h1>\s*<div class="calhoje">/, "sem a frase do objetivo"); assert.doesNotMatch(tela(a), /Secar ganhando/);
   assert.match(r(a, "recomenda({ ...novoQ('prox'), obj: 'massa' }).pq"), /e quer secar ganhando músculo e força$/);
 });
 test("Calorias · só há meta de calorias e de macros com peso desejado", () => {
