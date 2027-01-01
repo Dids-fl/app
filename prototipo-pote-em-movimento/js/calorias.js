@@ -264,12 +264,12 @@ function calDiaAoLado(v) {
   T.calDia = d < diaLocal() ? d : null; T.calRefAberta = aberta;
   try { return calCartao(); } finally { T.calDia = dia; T.calRefAberta = null; }
 }
-/* troca o dia com muda() e anima: o cartão novo entra pelo lado dele e empurra o antigo, a partir de onde o dedo parou */
+/* vale também com movimento reduzido, como as páginas do próprio iPhone: é a pessoa que move o cartão, e sem isso a troca passa despercebida.
+   troca o dia com muda() e anima: o cartão novo entra pelo lado dele e empurra o antigo, a partir de onde o dedo parou */
 function calCarrossel(v, muda, dx = 0) {
   const c = $(".calhoje"); c?.querySelector?.(".calviz")?.remove?.(); const antigo = c?.innerHTML;
   muda();
   const n = $(".calhoje"); if (!n?.animate) return;
-  if (calmo.matches) { n.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 350 }); return; }
   calVizinho(n, -v, antigo);
   n.animate([{ transform: `translateX(${v * (n.offsetWidth + CAL_VAO) + dx}px)` }, { transform: "none" }], { duration: dx ? 300 : 400, easing: "cubic-bezier(.3,.7,.2,1)" }).onfinish = () => n.querySelector(".calviz")?.remove();
 }
@@ -278,7 +278,7 @@ let calGesto = null;
 const calSolta = () => {
   const g = calGesto; calGesto = null; if (!g?.lado) return null;
   if (g.pode && Math.abs(g.dx) >= 55) return g;
-  g.c.style.transform = ""; if (g.c.animate && !calmo.matches) g.c.animate([{ transform: `translateX(${g.anda}px)` }, { transform: "none" }], { duration: 200, easing: "ease-out" }).onfinish = () => { if (calGesto?.c !== g.c) g.c.querySelector(".calviz")?.remove(); };
+  g.c.style.transform = ""; if (g.c.animate) g.c.animate([{ transform: `translateX(${g.anda}px)` }, { transform: "none" }], { duration: 200, easing: "ease-out" }).onfinish = () => { if (calGesto?.c !== g.c) g.c.querySelector(".calviz")?.remove(); };
   return null;
 };
 document.addEventListener("touchstart", e => {
@@ -289,9 +289,9 @@ document.addEventListener("touchmove", e => {
   const g = calGesto; if (!g) return;
   const dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y), v = dx < 0 ? 1 : -1;
   if (!g.lado) { if (dy > 10 && dy >= Math.abs(dx)) calGesto = null; if (!calGesto || Math.abs(dx) < 13 || Math.abs(dx) < dy) return; g.lado = true; g.c.getAnimations?.().forEach(x => x.finish()); }
-  if (v !== g.v) { g.v = v; g.pode = !$(`[data-a=calVai][data-v="${v}"]`, g.c)?.disabled; if (!calmo.matches) { if (g.pode) calVizinho(g.c, v, calDiaAoLado(v)); else g.c.querySelector(".calviz")?.remove(); } }
+  if (v !== g.v) { g.v = v; g.pode = !$(`[data-a=calVai][data-v="${v}"]`, g.c)?.disabled; if (g.pode) calVizinho(g.c, v, calDiaAoLado(v)); else g.c.querySelector(".calviz")?.remove(); }
   g.dx = dx; g.anda = g.pode ? dx : dx / 5;
-  if (!calmo.matches) g.c.style.transform = `translateX(${g.anda}px)`;
+  g.c.style.transform = `translateX(${g.anda}px)`;
 }, { passive: true });
 document.addEventListener("touchcancel", () => { if (calGesto) calGesto.pode = false; calSolta(); });
 document.addEventListener("touchend", () => { const g = calSolta(); if (g) { vibrar(10); AC.calVai({ v: String(g.v) }, null, null, g.dx); } });
