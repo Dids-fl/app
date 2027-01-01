@@ -8,7 +8,7 @@ const Pote = (q: QuadroWidget, amb: WidgetEnvironment) => {
   "widget";
   const escuro = amb.colorScheme !== "light";
   const fundo = escuro ? "#1E1E1E" : "#FFFFFF", tinta = escuro ? "#FFFFFF" : "#121212", apoio = escuro ? "#ABABAB" : "#525252";
-  const vidro = escuro ? "#3A3A3A" : "#DCDCDC", tampa = escuro ? "#F8D556" : "#A98500", moeda = "#FBBF24";
+  const vidro = escuro ? "#3A3A3A" : "#DCDCDC", tampa = escuro ? "#F8D556" : "#B38300", moeda = "#FBBF24";
   const largo = amb.widgetFamily === "systemMedium";
   return (
     <VStack alignment="leading" spacing={3} modifiers={[containerBackground(fundo, "widget"), widgetURL("pote:///")]}>

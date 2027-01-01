@@ -3353,10 +3353,12 @@ test("Cores do tema claro · letra com leitura, forma visível e tons tirados do
   const css = require("./fluxos-harness.cjs").css, { equivalente, contraste } = require("../docs/cores-equivalentes.cjs");
   const hex = n => css.match(new RegExp(`--${n}:(#[0-9A-F]{6})`))[1], claro = css.slice(css.indexOf("/* ---- tokens de design"), css.indexOf(":root[data-tema=escuro]{")), cor = n => { const v = claro.match(new RegExp(`--${n}:(?:var\\(--([\\w-]+)\\)|(#[0-9A-F]{6}))`)); return v[2] || hex(v[1]); };
   assert.equal(cor("acao"), equivalente(hex("laranja-400")).cor); assert.equal(cor("dado-f"), equivalente(hex("amarelo-400")).cor);
-  for (const [letra, atras] of [["txacao", "acao"], ["dado", "fundo"], ["dado", "dado-f"], ["pote", "fundo"], ["txt2", "fundo"]]) assert.ok(contraste(cor(letra), cor(atras)) >= 4.5, `${letra} em ${atras}`);
-  for (const [forma, atras] of [["foco", "sup"], ["foco", "fundo"], ["foco", "suave"], ["dado-l", "sup"], ["dado-l", "fundo"], ["dado-c", "fundo"]]) assert.ok(contraste(cor(forma), cor(atras)) >= 3, `${forma} em ${atras}`);
+  for (const [letra, atras] of [["txacao", "acao"], ["txdado", "dado-f"], ["pote", "fundo"], ["txt2", "fundo"]]) assert.ok(contraste(cor(letra), cor(atras)) >= 4.5, `${letra} em ${atras}`);
+  for (const [forma, atras] of [["foco", "sup"], ["foco", "fundo"], ["foco", "suave"], ["dado", "sup"], ["dado", "fundo"], ["dado-c", "fundo"]]) assert.ok(contraste(cor(forma), cor(atras)) >= 3, `${forma} em ${atras}`);
   /* nada de cartão preto no claro, e a aba escolhida é laranja como no escuro */
   assert.doesNotMatch(css, /\.noite/); assert.match(css, /:root:not\(\[data-tema=escuro\]\) nav button\[aria-current\]\{color:var\(--foco\)\}/); assert.equal(cor("foco"), hex("laranja-600"));
+  /* só o fundo muda de um tema para o outro: texto de progresso é amarelo e o dia feito não vira disco amarelo */
+  assert.equal(cor("dado"), hex("amarelo-600")); assert.doesNotMatch(css, /--ok-f\b|--dado-l|:root:not\(\[data-tema=escuro\]\) \.rdias/);
 });
 test("Excluir conta · o botão do Perfil exclui segurando, toque curto só explica e teclado passa por confirmação", () => {
   const a = novo();

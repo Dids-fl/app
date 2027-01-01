@@ -164,7 +164,7 @@ const modSem = m => Math.min(ativMeta(m.k), feitosSem(m.k, false));
 function bolinhas(m, n, feitos, novo) {
   const w = 320 / n, r = Math.min(30, w / 2 - 6), sc = r / 20;
   return `<svg class="bol" viewBox="0 0 320 76" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const cx = w * (i + .5), ok = i < feitos;
-    return `<g class="${ok && i === novo ? "slam" : !ok && i === feitos ? "cur" : ""}"><circle cx="${cx}" cy="38" r="${r}" fill="${ok ? "var(--dado-f)" : "var(--sup)"}" stroke="${ok ? "var(--tinta)" : i === feitos ? "var(--dado-l)" : "var(--bfun)"}" stroke-width="2" ${ok ? "" : 'stroke-dasharray="6 5"'}/>
+    return `<g class="${ok && i === novo ? "slam" : !ok && i === feitos ? "cur" : ""}"><circle cx="${cx}" cy="38" r="${r}" fill="${ok ? "var(--dado-f)" : "var(--sup)"}" stroke="${ok ? "var(--tinta)" : i === feitos ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" ${ok ? "" : 'stroke-dasharray="6 5"'}/>
       <g transform="translate(${(cx - 12 * sc).toFixed(1)} ${(38 - 12 * sc).toFixed(1)}) scale(${sc.toFixed(3)})" fill="none" stroke="${ok ? "var(--txdado)" : "var(--txt2)"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.d}</g></g>`; }).join("")}</svg>`;
 }
 /* ---------- outras atividades: um objeto da própria atividade dividido no número de sessões da semana, como a barra de anilhas e a pista.
@@ -173,7 +173,7 @@ function bolinhas(m, n, feitos, novo) {
 const mSvg = (c, y = 0, h = 120) => `<svg class="mv" viewBox="0 ${y} 320 ${h}" aria-hidden="true">${c}</svg>`;
 const mEst = (i, f) => i < f ? "f" : i === f ? "c" : "v";
 /* traço das partes que faltam: a próxima em amarelo piscando, as outras em cinza */
-const mFalta = (st, fundo = "none") => `class="${st === "c" ? "cur" : ""}" fill="${fundo}" stroke="${st === "c" ? "var(--dado-l)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="6 5"`;
+const mFalta = (st, fundo = "none") => `class="${st === "c" ? "cur" : ""}" fill="${fundo}" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="6 5"`;
 
 /* natação: piscina vista de cima, com as raias na vertical. Cada raia é uma sessão: o nadador (palitinho cinza, visto de cima)
    espera no começo da raia; feita a sessão, ele fica no fim, a raia enche de água e o bloco de saída ganha ✓ */
@@ -238,7 +238,7 @@ function mMolas(n, f, novo) {
   for (let i = 0; i < n; i++) { const y = 14 + (i + .5) * sp, st = mEst(i, f);
     let d = `M38 ${y.toFixed(1)}H${xa}`; for (let j = 1; j <= k; j++) d += `L${(xa + (xb - xa) * (j - .5) / k).toFixed(1)} ${(y + (j % 2 ? -a : a)).toFixed(1)}`; d += `L${xb} ${y.toFixed(1)}H262`;
     c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="8"/><path d="${d}" stroke="var(--dado-f)" stroke-width="4.5"/></g>`
-      : `<path class="${st === "c" ? "cur" : ""}" d="${d}" fill="none" stroke="${st === "c" ? "var(--dado-l)" : "var(--bfun)"}" stroke-width="2.5" stroke-linejoin="round" opacity="${st === "c" ? 1 : .6}"/>`;
+      : `<path class="${st === "c" ? "cur" : ""}" d="${d}" fill="none" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2.5" stroke-linejoin="round" opacity="${st === "c" ? 1 : .6}"/>`;
     c += `<circle cx="36" cy="${y.toFixed(1)}" r="4" fill="var(--txt2)"/><circle cx="263" cy="${y.toFixed(1)}" r="4" fill="var(--txt2)"/>`; }
   return mSvg(c);
 }
@@ -288,7 +288,7 @@ function mDanca(n, f, novo) {
     const dA = ant ? traco(ant) : "", [ax, ay] = ant ? cab(ant) : [];
     const corpo = (cr, larg, r) => `<path d="${d}" stroke="${cr}" stroke-width="${larg}">${anima("d", dA, d)}</path><circle cx="${hx}" cy="${hy}" r="${r}" fill="${cr}">${anima("cx", ax, hx)}${anima("cy", ay, hy)}</circle>`;
     let b = `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${i === novo && !ant ? ' class="acende"' : ""}>`;
-    if (st === "c") b += `<ellipse class="cur" cx="${x.toFixed(1)}" cy="${chao}" rx="${Math.round(20 * sx)}" ry="4.5" stroke="var(--dado-l)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if (st === "c") b += `<ellipse class="cur" cx="${x.toFixed(1)}" cy="${chao}" rx="${Math.round(20 * sx)}" ry="4.5" stroke="var(--dado)" stroke-width="2" stroke-dasharray="5 4"/>`;
     if (st === "f") b += corpo("var(--tinta)", 10.5, 8.6);
     b += corpo(cor, 7, st === "f" ? 6.6 : 7) + "</g>";
     c += b; });
@@ -301,7 +301,7 @@ function mEscada(n, f, novo) {
     <path d="M20 ${alto}H300M20 ${baixo}H300" stroke="var(--txt2)" stroke-width="6" stroke-linecap="round"/>`;
   for (let i = 0; i < n; i++) { const x = xs(i).toFixed(1), st = mEst(i, f), d = `M${x} ${alto + 5}V${baixo - 5}`;
     c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="15"/><path d="${d}" stroke="var(--dado-f)" stroke-width="11"/></g>`
-      : `<path class="${st === "c" ? "cur" : ""}" d="${d}" stroke="${st === "c" ? "var(--dado-l)" : "var(--bfun)"}" stroke-width="${st === "c" ? 5 : 4}" stroke-linecap="round"${st === "c" ? ' stroke-dasharray="6 7"' : ""}/>`; }
+      : `<path class="${st === "c" ? "cur" : ""}" d="${d}" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="${st === "c" ? 5 : 4}" stroke-linecap="round"${st === "c" ? ' stroke-dasharray="6 7"' : ""}/>`; }
   const px = f ? xs(f - 1) : 44, cor = f ? "var(--dado-f)" : "var(--txt2)", no = f ? 0 : 4;
   const corpo = f ? `M-9 53L-8 66L0 77L8 66L9 53M0 77V91L-6 107M0 91L5 107` : `M-8 92L0 80L8 92M0 80V95L-5 112M0 95L5 112`;
   const boneco = (cr, l, r) => `<path d="${corpo}" stroke="${cr}" stroke-width="${l}"/><circle cy="${f ? 65 : 69}" r="${r}" fill="${cr}" stroke="none"/>`;
@@ -335,7 +335,7 @@ function barraAnilhas(n, feitos, novo) {
   const g = n > 3 ? 3 : 5, w = Math.min(26, (104 - g * n) / n), h = 96, cy = 60, ini = 112, fim = 208, s = Math.min(1, (w - 4) / 13);
   const anilha = (k, x) => { const st = k < feitos ? "f" : k === feitos ? "c" : "v";
     return st === "f" ? `<g class="${k === novo ? "slam" : ""}"><rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="5" fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2"/><path d="M${(x + w / 2 - 6.25 * s).toFixed(1)} ${cy}l${(4.5 * s).toFixed(1)} ${(4.5 * s).toFixed(1)} ${(8 * s).toFixed(1)}-${(9 * s).toFixed(1)}" fill="none" stroke="var(--txdado)" stroke-width="${(2.6 * Math.max(s, .7)).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/></g>`
-      : `<rect class="${st === "c" ? "cur" : ""}" x="${x + 1}" y="${cy - h / 2 + 1}" width="${w - 2}" height="${h - 2}" rx="5" fill="var(--sup)" stroke="${st === "c" ? "var(--dado-l)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="${w < 18 ? "5 4" : "6 5"}"/>`; };
+      : `<rect class="${st === "c" ? "cur" : ""}" x="${x + 1}" y="${cy - h / 2 + 1}" width="${w - 2}" height="${h - 2}" rx="5" fill="var(--sup)" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="${w < 18 ? "5 4" : "6 5"}"/>`; };
   let p = "";
   for (let k = 0; k < n; k++) p += anilha(k, ini - (k + 1) * (w + g)) + anilha(k, fim + g + k * (w + g));
   return `<svg class="bar" viewBox="0 0 320 120" aria-hidden="true"><defs><pattern id="grip" width="4" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="2" height="8" fill="var(--txt2)"/></pattern></defs>
@@ -358,7 +358,7 @@ function pista(n, feitos, novo) {
   const faixa = trkPath(0, 1, rout, 200) + "Z" + trkPath(0, 1, rin, 200) + "Z";
   const segs = Array.from({ length: n }, (_, k) => { const d = trkPath(k / n + gap, (k + 1) / n - gap, r, 160);
     return k < feitos ? `<path class="${k === novo ? "fill" : ""}" d="${d}" pathLength="100" fill="none" stroke="var(--dado-c)" stroke-width="16" stroke-linecap="round"/><path class="${k === novo ? "fill" : ""}" d="${d}" pathLength="100" fill="none" stroke="var(--dado-f)" stroke-width="14" stroke-linecap="round"/>`
-      : `<path class="${k === feitos ? "cur" : ""}" d="${d}" fill="none" stroke="${k === feitos ? "var(--dado-l)" : "var(--bfun)"}" stroke-width="4" stroke-dasharray="8 7"/>`; }).join("");
+      : `<path class="${k === feitos ? "cur" : ""}" d="${d}" fill="none" stroke="${k === feitos ? "var(--dado)" : "var(--bfun)"}" stroke-width="4" stroke-dasharray="8 7"/>`; }).join("");
   let xadrez = ""; const q = 9, lin = Math.round((rout - rin) / q);
   for (let j = 0; j < lin; j++) for (let c = 0; c < 2; c++) xadrez += `<rect x="${cx - q + c * q}" y="${cy + rin + j * q}" width="${q}" height="${q}" fill="${(j + c) % 2 ? "var(--txt)" : "var(--fundo)"}"/>`;
   const pt = trkPt(todas ? 0 : feitos / n, r);

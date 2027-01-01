@@ -39,30 +39,32 @@ node docs/cores-equivalentes.cjs "#38BDF8"
 
 ## Como isso vira tela no tema claro
 
-As cores equivalentes são claras demais para texto no branco: o laranja tem contraste 2,4 e o amarelo 1,4, e texto precisa de 4,5. Por isso a forma recebe o tom calculado, e a letra laranja usa um tom um pouco mais fechado, `#D96500`, ainda vivo. O que é laranja no escuro é laranja no claro, e nada vira cartão preto: foi decisão do dono em 01/01/2027, depois de ver no celular uma versão com links e aba em grafite e a doação num cartão grafite.
+As cores equivalentes são claras demais para texto no branco: o laranja tem contraste 2,4 e o amarelo 1,4, e texto precisa de 4,5. Por isso a forma recebe o tom calculado, e a letra e o traço usam um tom um pouco mais fechado da mesma cor: laranja `#D96500` e amarelo `#B38300`.
+
+**Só o fundo muda de um tema para o outro.** O que é laranja no escuro é laranja no claro, o que é amarelo é amarelo, no mesmo lugar e na mesma forma. Nada troca de papel com o fundo e nada vira cartão preto. Foi decisão do dono em 01/01/2027, depois de ver versões com links, aba e textos de progresso em grafite, a doação num cartão grafite e os dias feitos como discos amarelos cheios.
 
 | Onde | Como fica | Token |
 |---|---|---|
 | Botão principal | Fundo laranja, letra grafite (contraste 7,8) | `--acao`, `--txacao` |
 | Link e ícone que se toca | Laranja `#D96500` | `--foco` |
 | Aba escolhida | Ícone e nome em laranja, fundo cinza-claro, como no escuro | `--foco`, `--suave` |
-| Texto de progresso | Grafite | `--dado` |
+| Texto, traço e borda de progresso | Amarelo-dourado `#B38300` | `--dado` |
 | Anel, barra, bolinha e selo | Amarelo com contorno dourado | `--dado-f`, `--dado-c` |
-| Linha e borda de progresso | Dourado (contraste 3,5 no branco; forma precisa de 3) | `--dado-l` |
-| Certo de tarefa feita | Disco amarelo com o traço em grafite | `--ok-f`, `--ok` |
+| Certo de tarefa feita | Traço amarelo sobre cinza-claro, como no escuro sobre cinza-escuro | `--ok` |
 | Valor grande da doação | Prata polida, mais escura que a do tema escuro para dar leitura | `--prata` |
 | Valor pequeno de doação | Prata um pouco mais escura | `--prata-p` |
 
-No tema escuro, `--dado`, `--dado-l` e `--dado-f` são o mesmo amarelo, e o contorno e o disco são transparentes.
+No tema escuro, `--dado` e `--dado-f` são o mesmo amarelo, e o contorno é transparente.
 
-**Leitura do laranja em letra:** `#D96500` tem contraste 3,6 no branco, 3,2 no fundo da página e 3,0 na aba escolhida. Passa no mínimo de 3 para ícone e forma, mas fica abaixo dos 4,5 recomendados para texto comum. Foi uma troca consciente: um laranja que passasse de 4,5 ficaria amarronzado. Para compensar, link tem peso 600 e sublinhado, e a aba tem ícone e fundo. Quem liga Aumentar Contraste no celular recebe `#A25516`, que passa de 4,5.
+**Leitura da letra colorida:** o laranja `#D96500` tem contraste 3,6 no branco, 3,2 no fundo da página e 3,0 no cinza-claro. O amarelo `#B38300` tem 3,4, 3,0 e 2,8. No branco e no fundo da página, os dois passam no mínimo de 3 para ícone e forma, mas fica abaixo dos 4,5 recomendados para texto comum. Foi uma troca consciente: para passar de 4,5, o laranja ficaria amarronzado e o amarelo, oliva. Para compensar, link tem peso 600 e sublinhado, e a aba tem ícone e fundo. Quem liga Aumentar Contraste no celular recebe `#A25516` e `#786308`, que passam de 4,5.
 
 **Barra de abas do iPhone:** é do sistema. O app avisa o iPhone qual tema usar (`Appearance.setColorScheme`, em `PoteWeb.tsx`), senão ela segue o tema do celular e fica cinza com ícones brancos dentro do app claro.
 
 ## Regras ao mexer
 
 - Cor nova entra primeiro no tema escuro. A do claro sai do script, não do olho.
-- Nunca use `--acao`, `--dado-f` ou `--dado-l` como cor de texto no tema claro: letra laranja usa `--foco`.
+- Nunca use `--acao` nem `--dado-f` como cor de texto no tema claro: letra laranja usa `--foco` e letra amarela usa `--dado`.
+- Só o fundo muda entre os temas: não crie regra que troque a cor ou a forma de um elemento só no claro.
 - Nada de cartão preto ou grafite no tema claro.
 - A cor nunca é a única pista: vai com ícone, forma ou palavra.
 - Quem pede mais contraste no celular recebe contornos mais escuros nos dois temas.
