@@ -25,13 +25,13 @@ export default function Layout() {
     return () => toque.remove();
   }, []);
   // Mesmas cores da aba selecionada no protótipo (--foco/--acao e --suave).
-  const corAba = escuro ? "#A3E635" : "#3F6212";
-  const fundoAba = escuro ? "#2A2A2C" : "#ECECF1";
+  const corAba = escuro ? "#FC9850" : "#7D400E";
+  const fundoAba = escuro ? "#2A2A2A" : "#EBEBEB";
   /* no Android, a barra seguia só o tema do celular: as cores vão escritas. No iPhone, o sistema já a adapta ao que está atrás */
   const cores = Platform.OS === "android" ? {
     backgroundColor: escuro ? "#1E1E1E" : "#FFFFFF",
-    iconColor: { default: escuro ? "#D1D1D6" : "#48484A", selected: corAba },
-    labelStyle: { default: { ...letra, color: escuro ? "#D1D1D6" : "#48484A" }, selected: { ...letra, color: corAba } },
+    iconColor: { default: escuro ? "#D2D2D2" : "#494949", selected: corAba },
+    labelStyle: { default: { ...letra, color: escuro ? "#D2D2D2" : "#494949" }, selected: { ...letra, color: corAba } },
     rippleColor: fundoAba,
   } : {};
   return (

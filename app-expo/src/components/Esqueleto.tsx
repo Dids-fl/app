@@ -39,7 +39,7 @@ function usePulso(ativo: boolean) {
 
 export default function Esqueleto({ aba, escuro, topo, ativo }: { aba: Aba; escuro: boolean; topo: number; ativo: boolean }) {
   const opacity = usePulso(ativo);
-  const osso = escuro ? "#2E2E2E" : "#E4E4E7", cartao = escuro ? "#1E1E1E" : "#FFFFFF";
+  const osso = escuro ? "#2E2E2E" : "#E4E4E4", cartao = escuro ? "#1E1E1E" : "#FFFFFF";
   /* B: um bloco; T: uma linha de texto; K: um cartão com coisas dentro */
   const B = ({ w = "100%", h, r = 21, s }: { w?: DimensionValue; h: number; r?: number; s?: ViewStyle }) => <View style={[{ width: w, height: h, borderRadius: r, backgroundColor: osso }, s]} />;
   const T = ({ w, h = 16, s }: { w: DimensionValue; h?: number; s?: ViewStyle }) => B({ w, h, r: 5, s });

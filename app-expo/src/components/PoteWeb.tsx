@@ -257,7 +257,7 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   };
 
   // O mesmo --fundo da página: a barra de status (hora, sinal, bateria) some na tela.
-  const fundo = escuro ? "#121212" : "#F2F2F7";
+  const fundo = escuro ? "#121212" : "#F2F2F2";
   if (erro) return (
     <View style={[st.centro, { backgroundColor: fundo }]}>
       <Text style={[st.txt, { color: escuro ? "#fff" : "#111" }]}>Não deu para abrir o Pote. Confira a internet.</Text>

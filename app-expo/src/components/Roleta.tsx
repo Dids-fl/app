@@ -72,7 +72,7 @@ export default function Roleta({ r, escuro, aoEscolher }: PropsRoleta) {
     >
       {r.itens.map((t, i) => (
         <Item key={i} t={t} i={i} fs={r.fs} alto={ALTO} ir={ir} aceso={i === aceso}
-          cor={i === aceso ? (escuro ? "#FFFFFF" : "#111111") : (escuro ? "#A8A8AD" : "#5F5F66")} />
+          cor={i === aceso ? (escuro ? "#FFFFFF" : "#121212") : (escuro ? "#ABABAB" : "#525252")} />
       ))}
     </ScrollView>
   );

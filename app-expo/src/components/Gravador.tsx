@@ -196,9 +196,9 @@ const st = StyleSheet.create({
   tempo: { flex: 1, textAlign: "center", color: "#fff", fontSize: 16, fontWeight: "600", fontVariant: ["tabular-nums"], textShadowColor: "#000", textShadowRadius: 5 },
   txt: { color: "#fff", fontSize: 16, textAlign: "center" },
   falhou: { ...StyleSheet.absoluteFill, padding: 5, gap: 5, justifyContent: "center", backgroundColor: "#121212" },
-  largo: { minHeight: 48, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "#A3E635" },
+  largo: { minHeight: 48, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "#FC9850" },
   largoTxt: { color: "#121212", fontSize: 16, fontWeight: "600", textAlign: "center" },
-  vazado: { backgroundColor: "#2A2A2C" },
+  vazado: { backgroundColor: "#2A2A2A" },
   pilula: { position: "absolute", alignSelf: "center", minHeight: 48, paddingHorizontal: 21, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#121212" },
   apertado: { opacity: 0.6 },
 });
