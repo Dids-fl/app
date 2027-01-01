@@ -102,7 +102,7 @@ O código segue um padrão simples, sem framework:
 - **Estado:** o objeto `S`, salvo no `localStorage` pela função `salvar()`. `T` guarda o estado passageiro da tela (animações, toques).
 - **Telas:** cada tela é uma função em `V` que devolve HTML em texto. `desenhar()` monta a tela atual e liga as animações.
 - **Ações:** os botões têm `data-a="nome"`; um único ouvinte de clique chama `AC.nome()`.
-- **Desenhos:** tudo é SVG gerado em código (porquinho, pote, lousa, anilhas, pista e os mapas das atividades), com as cores dos temas claro e escuro.
+- **Desenhos:** tudo é SVG gerado em código (porquinho, pote, lousa, anilhas, pista e os mapas das atividades), com as cores dos temas claro e escuro. Laranja é o que se toca, amarelo é progresso e prata é doação.
 - **Acessibilidade:** alvos de toque de pelo menos 48 px, contraste conferido nos dois temas, textos para leitor de tela nos desenhos e animações desligadas quando o aparelho pede movimento reduzido.
 
 ### Tecnologias

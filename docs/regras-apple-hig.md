@@ -61,8 +61,8 @@ As regras do dono do app vêm primeiro. Quando uma delas é diferente do guia, a
 
 | Ponto | App hoje | Guia | Situação |
 |---|---|---|---|
-| Aviso e dinheiro no escuro | Mesma cor (`#FBBF24`) | Uma cor, um significado | Corrigir com a paleta nova |
-| Contraste aumentado do iPhone | Sem cores próprias para esse ajuste | Oferecer uma versão com mais contraste | Fazer com a paleta nova |
+| Aviso e dinheiro no escuro | Cores separadas desde 31/12/2026: aviso na cor do texto, doação em prata | Uma cor, um significado | Feito |
+| Contraste aumentado do iPhone | Cores próprias nos dois temas desde 31/12/2026 | Oferecer uma versão com mais contraste | Feito; falta olhar em um iPhone |
 | Escolha de tema no Perfil | Igual ao celular, claro ou escuro | Evitar escolha dentro do app | Decisão do dono |
 | Texto comum | 16 px | 17 pt | Decisão do dono: três tamanhos (16, 21 e 34) |
 | Ícone | Uma imagem | Em camadas dá mais controle | Opcional, precisa de um Mac |
