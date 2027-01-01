@@ -17,7 +17,7 @@ const dadosLegiveis = () => {
     }))])),
     treinosRegistrados: S.novos.map(n => ({ data: n.data, treino: n.nome, atividade: tipo(n.tipo), medida: n.medida || null,
       ...(n.t == null ? {} : { duracaoSegundos: n.t }), ...(n.m == null ? {} : { distanciaMetros: n.m }),
-      ...(n.modo ? { modo: MODOS_C[n.tipo]?.find(([k]) => k === n.modo)?.[1] || n.modo } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual,
+      ...(n.modo ? { modo: MODOS_C[TIPO_K(n.tipo)]?.find(([k]) => k === n.modo)?.[1] || (n.modo === "indoor" ? "Bike parada" : n.modo) } : {}), parcial: !!n.parcial, extra: !!n.extra, registradoDepois: !!n.manual,
       ...(n.sr?.length ? { exercicios: n.sr.map(([id, nome, , ser]) => ({ nome, series: ser.map(s => serTxH(n.sr.find(q => q[0] === id)[2], s)) })) } : {}) })),
     meusTreinos: (S.treinos || []).map(t => ({ nome: t.nome, atividade: ativNome(ativDe(t.pk)), itens: (t.l || []).map(it => itInfo(t.pk, it).nome) })),
     acompanhamento: (a => a ? { autorizadoEm: a.desde, atualizadoEm: a.em ? new Date(a.em).toISOString() : null } : null)(acompLe()), alunosQueAcompanho: alunosLe().map(a => a.nome),

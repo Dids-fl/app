@@ -142,14 +142,12 @@ for (const [k, valor, conta] of [
     regras(a); textoLimpo(a);
   });
 }
-test("Registrar · bike parada em minutos e alternância de modo", () => {
+test("Registrar · a bicicleta é em km, sem opção de parada", () => {
   const a = novo();
   a.clicar("regFeito", { v: "bike" });
-  assert.match(modal(a), /Distância \(km\)/);
-  a.clicar("regFeito", { v: "bike", m: "indoor" });
-  assert.match(modal(a), /Tempo de bike parada \(min\)/);
-  a.no("#rgV").value = "30";
-  a.clicar("regFeitoOk", { v: "bike", m: "indoor" });
+  assert.match(modal(a), /Distância \(km\)/); assert.doesNotMatch(modal(a), /parada|esteira/);
+  a.no("#rgV").value = "12";
+  a.clicar("regFeitoOk", { v: "bike" });
   assert.equal(r(a, "ativFeitas('bike')"), 1);
 });
 test("Registrar · a mesma atividade de novo entra como extra, e nada se registra com treino em andamento", () => {
@@ -247,10 +245,10 @@ test("Bicicleta · na rua conta por 3 km e mostra velocidade coerente", () => {
   a.clicar("runFim"); a.clicar("runOk");
   assert.equal(r(a, "ativFeitas('bike')"), 1);
 });
-test("Bicicleta · trocar para parada no meio passa a contar por tempo; 19 min não contam, 20 contam", () => {
+test("Corrida · trocar para a esteira no meio passa a contar por tempo; 19 min não contam, 20 contam", () => {
   const a = novo();
-  treino(a, "bike");
-  a.clicar("runModo", { v: "indoor" });
+  treino(a, "corrida");
+  a.clicar("runModo", { v: "esteira" });
   min(a, 19);
   a.clicar("runFim");
   assert.match(modal(a), /20 min/);
@@ -259,9 +257,9 @@ test("Bicicleta · trocar para parada no meio passa a contar por tempo; 19 min n
   a.clicar("runFim");
   assert.match(modal(a), /Finalizar e registrar/);
   a.clicar("runOk");
-  assert.equal(r(a, "ativFeitas('bike')"), 1);
+  assert.equal(r(a, "ativFeitas('corrida')"), 1);
 });
-test("Sessões · modo inválido é ignorado e corrida não tem modos", () => {
+test("Sessões · modo inválido é ignorado", () => {
   const a = novo();
   treino(a, "corrida");
   a.clicar("runModo", { v: "indoor" });
@@ -1421,7 +1419,7 @@ test("Dados exportados · cardio preserva a medição confirmada em treino váli
   assert.match(modal(a), /4,96 km em 12:00/);
   min(a, 1);
   a.clicar("runOk");
-  cardio(a, "bike", 22, () => a.clicar("runModo", { v: "indoor" }));
+  cardio(a, "bike", 22);
   treino(a, "natacao");
   a.clicar("runPis", { v: "1" });
   min(a, 4);
@@ -1434,17 +1432,16 @@ test("Dados exportados · cardio preserva a medição confirmada em treino váli
   assert.equal(dados[0].distanciaMetros, 4957);
   assert.equal(dados[0].modo, "Na rua");
   assert.equal(dados[1].extra, true);
-  assert.equal(dados[1].medida, "22:00 de bike parada");
-  assert.equal(dados[1].distanciaMetros, undefined);
+  assert.match(dados[1].medida, /km em 22:00/);
   assert.equal(dados[2].parcial, true);
   assert.equal(dados[2].distanciaMetros, 25);
   assert.match(dados[2].medida, /25 m .* em 4:00/);
 });
 
-test("Bicicleta · alternar modos não reaproveita tempo ou distância do outro", () => {
+test("Corrida · alternar rua e esteira não reaproveita tempo ou distância do outro", () => {
   let a = novo();
-  treino(a, "bike");
-  a.clicar("runModo", { v: "indoor" });
+  treino(a, "corrida");
+  a.clicar("runModo", { v: "esteira" });
   min(a, 22);
   a.clicar("runModo", { v: "rua" });
   a = a.recarregar();
@@ -1453,20 +1450,20 @@ test("Bicicleta · alternar modos não reaproveita tempo ou distância do outro"
   assert.doesNotMatch(modal(a), /Finalizar e registrar/);
   a.clicar("fechar");
   min(a, 19);
-  a.clicar("runModo", { v: "indoor" });
+  a.clicar("runModo", { v: "esteira" });
   a.clicar("runFim");
-  assert.match(modal(a), /22:00 de bike parada/);
+  assert.match(modal(a), /22:00 na esteira/);
   a.clicar("runOk");
   assert.equal(r(a, "S.novos[0].t"), 1320);
-  assert.equal(r(a, "ativFeitas('bike')"), 1);
+  assert.equal(r(a, "ativFeitas('corrida')"), 1);
 
   const b = novo();
-  treino(b, "bike");
+  treino(b, "corrida");
   min(b, 19);
-  b.clicar("runModo", { v: "indoor" });
+  b.clicar("runModo", { v: "esteira" });
   min(b, 1);
   b.clicar("runFim");
-  assert.match(modal(b), /1:00 de bike parada/);
+  assert.match(modal(b), /1:00 na esteira/);
   assert.doesNotMatch(modal(b), /Finalizar e registrar/);
   b.clicar("runReverModo", { v: "rua" });
   assert.match(modal(b), /km em 19:00/);
@@ -1532,21 +1529,22 @@ test("Planos · upgrade libera recursos agora e cobrança continua no fim do tes
   assert.match(tela(a), /Troca agendada para[^]*data-a="plCancelaTroca"[^>]*>Manter o Solidário/, "a troca já marcada só oferece voltar atrás");
 });
 
-test("Histórico · ao tocar, o treino diz se foi piscina, bike parada ou distância estimada", () => {
+test("Histórico · ao tocar, o treino diz se foi piscina, esteira, bike parada antiga ou distância estimada", () => {
   const a = novo();
   cardio(a, "natacao", 18, () => {
     a.clicar("runPiscTam", { v: "50" });
     for (let i = 0; i < 10; i++) a.clicar("runPis", { v: "1" });
   });
-  cardio(a, "bike", 22, () => a.clicar("runModo", { v: "indoor" }));
-  cardio(a, "corrida", 15);
+  cardio(a, "corrida", 22, () => a.clicar("runModo", { v: "esteira" }));
+  cardio(a, "bike", 15);
+  r(a, "S.novos.push({ data: DATA_CENARIO.slice(0, 5), dia: DATA_TREINO_ISO, nome: 'Pedal', tipo: 'bike', modo: 'indoor', medida: '22:00 de bike parada', t: 1320, extra: true })");
   a.clicar("ir", { v: "impacto" });
   assert.match(tela(a), /data-a="irHist"/);
   a.clicar("irHist");
   const id = m => r(a, `(h => h.data + "-" + h.o)(historico().find(h => h.modo === "${m}"))`);
   const aberto = m => { a.clicar("histAb", { v: id(m) }); return tela(a).match(/class="s hmot">([^<]*)/)[1]; };
   assert.match(aberto("piscina"), /Piscinas registradas/);
-  assert.match(aberto("indoor"), /Tempo de bike parada/);
+  assert.match(aberto("indoor"), /Tempo de bike parada/); assert.match(aberto("esteira"), /Tempo na esteira/);
   assert.equal(r(a, "historico().map(dadosDoTreino).filter(t => t === 'Distância estimada.').length"), 1);
 });
 

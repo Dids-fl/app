@@ -910,7 +910,7 @@ test("P1-02 · Termos listam o mínimo das sete atividades como as sessões", ()
   const a = novo();
   const t = a.rodar("regrasContagem()");
   for (const k of ["Academia", "Pilates", "Funcional", "Corrida / caminhada", "Bicicleta", "Natação", "Dança"]) assert.match(t, new RegExp(k.replace("/", "\/")));
-  assert.match(t, /1 km/); assert.match(t, /3 km na rua ou 20 min na bike parada/); assert.match(t, /500 m/); assert.match(t, /20 min ou mais de aula/);
+  assert.match(t, /1 km/); assert.match(t, /1 km na rua ou 20 min na esteira/); assert.match(t, /500 m/); assert.match(t, /20 min ou mais de aula/);
   assert.match(t, new RegExp(a.rodar("Math.ceil(tMinDe('academia') / 60)") + " min"));
 });
 test("P1-03 · troca de plano no teste grátis aponta o fim do teste", () => {
@@ -958,16 +958,48 @@ test("P1-05 · 1.000 m na piscina registram em metros e contam", () => {
   igual(a, "S.novos[0].tipo", "natacao");
   igual(a, "ativFeitas('natacao')", 1);
 });
-test("P1-05 · 30 min de bike parada contam e a bike na rua mostra km/h", () => {
+test("P1-05 · a bicicleta é só na rua, em km/h; a parada é cardio da Academia, só com tempo", () => {
   const a = novo();
   treino(a, "bike");
-  assert.match(texto(a), /km\/h/);
-  a.clicar("runModo", { v: "indoor" });
-  min(a, 30);
-  a.clicar("runFim");
-  assert.match(modal(a), /bike parada/);
-  a.clicar("runOk");
-  igual(a, "ativFeitas('bike')", 1);
+  assert.match(texto(a), /km\/h/); assert.doesNotMatch(texto(a), /data-a="runModo"/);
+  a.clicar("runModo", { v: "indoor" }); igual(a, "S.run.modo", undefined);
+  a.rodar("S.run = null");
+  const no = k => a.rodar("exsDaAtiv('" + k + "').some(e => e.id === 'bikeerg')");
+  assert.equal(no("academia"), true); for (const k of ["funcional", "pilates", "calistenia"]) assert.equal(no(k), false, k);
+  igual(a, "regDe(daBase('bikeerg'))", "tempo"); igual(a, "etBase('bike').some(e => e.ex === 'bikeerg')", false);
+  igual(a, "etBase('bike').some(e => e.ex === 'bicicleta-ao-ar-livre-bicicleta')", true);
+});
+test("Exercícios · cada um na sua atividade, e nenhum some do app", () => {
+  const a = novo(), R = c => a.rodar(c);
+  igual(a, "BASE.lista.filter(e => !Object.keys(FICHAS).some(k => naLista(k, e)) && !Object.keys(ETAPAS).some(k => etBase(k).some(x => x.ex === e.id))).length", 0);
+  for (const [k, min] of [["corrida", 50], ["caminhada", 45], ["bike", 10], ["natacao", 55], ["danca", 60], ["crosstraining", 440]]) assert.ok(R("etBase('" + k + "').length") >= min, k + " " + R("etBase('" + k + "').length"));
+  for (const k of ["funcional", "pilates", "calistenia"]) igual(a, "exsDaAtiv('" + k + "').filter(e => e.tipo === 'K').length", 0);
+  igual(a, "Object.keys(ETAPAS).filter(k => { const l = etCat(k).map(e => norm(e.nome)); return new Set(l).size < l.length; }).join()", "");
+  igual(a, "['burpee', 'kbswing', 'escalador', 'boxjump', 'remreneg', 'thrusterha'].every(id => naLista('funcional', EX[id]))", true);
+  igual(a, "naLista('funcional', EX.sledpush)", false);
+  /* treino antigo com um exercício que mudou de lista continua abrindo */
+  igual(a, "exsDaLista('pilates', [{ id: 'bikeerg', n: 1 }]).length", 1);
+  R("(S.mods = { crosstraining: 2 }, trGarante(), AC.tNovoZero({ v: 'crosstraining' }), AC.pAddAbre({}), T.pq = 'trenó')");
+  assert.match(R("pLista()"), /data-a="pAdd"[^>]*><span>[^<]*[Tt]renó/);
+});
+test("Esteira · sem GPS, conta com 20 min e guarda a distância do painel", () => {
+  let a = novo("S.tela = 'treino'; S.sub.treino = 'corrida'");
+  a.clicar("runOnde", { v: "esteira" }); assert.match(texto(a), /Conta a partir de 20&nbsp;min/);
+  a.clicar("livreIni", { v: "corrida" }); igual(a, "cModo('corrida')", "esteira"); igual(a, "!!S.run.gps", false); a.rodar("AC.runJa()");
+  min(a, 19); a.clicar("runFim"); assert.doesNotMatch(modal(a), /Finalizar e registrar/); a.clicar("fechar");
+  min(a, 11); a.clicar("runFim"); assert.match(modal(a), /30:00 na esteira/); assert.match(modal(a), /id="rdist"/);
+  a.no("#rdist").value = "90"; a.clicar("runOk"); igual(a, "S.novos.length", 0); assert.match(a.no("#rdErr").textContent, /grande demais/);
+  a.no("#rdist").value = "5,2"; a.clicar("runOk");
+  igual(a, "ativFeitas('corrida')", 1); igual(a, "[S.novos[0].m, S.novos[0].t, S.novos[0].medida].join('|')", "5200|1800|5,20 km em 30:00 na esteira");
+  a = novo(); a.clicar("regFeito", { v: "corrida", m: "esteira" }); assert.match(modal(a), /Tempo na esteira/); a.no("#rgV").value = "25"; a.clicar("regFeitoOk", { v: "corrida", m: "esteira" }); igual(a, "ativFeitas('corrida')", 1);
+});
+test("Corrida e bicicleta · escolher um exercício é opcional e ele vira a etapa do treino", () => {
+  const a = novo("S.tela = 'treino'; S.sub.treino = 'corrida'");
+  a.clicar("livreExAbre"); assert.match(modal(a), /data-a="livreExPoe"/); assert.doesNotMatch(modal(a), /data-v="Esteira/);
+  const nome = a.rodar("livreExs('corrida', 'rua')[1].nome");
+  a.clicar("livreExPoe", { v: nome }); assert.ok(texto(a).includes(nome));
+  a.clicar("livreIni", { v: "corrida" }); igual(a, "S.run.lista.map(e => e.nome).join()", nome); assert.match(texto(a), /Como fazer/);
+  a.rodar("S.run = null"); a.clicar("tipoRun", { v: "caminhada" }); a.clicar("livreIni", { v: "caminhada" }); igual(a, "S.run.lista.length", 0);
 });
 test("P1-06 · etapas marcadas abaixo do mínimo podem virar sessão parcial", () => {
   const a = novo();
@@ -3225,16 +3257,11 @@ test("Corrida simples · a aba tem só o tipo, Iniciar e as últimas, sem treino
   igual(a, "S.run.k + S.run.nome + S.run.lista.length", "bikeBicicleta0");
   assert.doesNotMatch(texto(a), /Etapas do treino/);
 });
-test("Corrida simples · caminhada e bike parada começam no modo escolhido", () => {
+test("Corrida simples · a caminhada começa no tipo escolhido", () => {
   let a = novo("S.tela = 'treino'; S.sub.treino = 'corrida'");
   a.clicar("tipoRun", { v: "caminhada" });
   a.clicar("livreIni", { v: "caminhada" });
   igual(a, "S.run.pk", "caminhada");
-  a = novo("S.tela = 'treino'; S.sub.treino = 'bike'");
-  a.clicar("bikeModo", { v: "indoor" });
-  assert.match(texto(a), /Conta a partir de 20&nbsp;min/);
-  a.clicar("livreIni", { v: "bike" });
-  igual(a, "cModo('bike')", "indoor");
 });
 test("Corrida simples · fichas antigas ficam guardadas, fora da tela e do limite do Básico", () => {
   const a = novo("S.plano = 'basico'");
@@ -3766,8 +3793,8 @@ test("A busca acha o exercício pelos outros nomes e pelos aparelhos de pilates"
   assert.ok(acha("calistenia", "front lever").includes("front-lever"));
   assert.ok(acha("pilates", "reformer").split(",").length >= 14);
   assert.ok(acha("funcional", "sandbag").split(",").length >= 5);
-  assert.ok(acha("funcional", "híbrido").split(",").length >= 10);
-  assert.ok(acha("funcional", "cross training").includes("burpee-com-salto-em-distancia"));
+  const et = q => a.rodar("etBase('crosstraining').filter(e => norm(e.nome + ' ' + e.sin).includes(norm('" + q + "'))).map(e => e.ex).join()");
+  assert.ok(et("híbrido").split(",").length >= 10); assert.ok(et("cross training").includes("burpee-com-salto-em-distancia"));
 });
 test("Exercícios novos entram nos avisos de dor", () => {
   const a = novo("S.saude = { ...(S.saude || {}), lim: ['ombro', 'joelho', 'lombar'] }");
@@ -3816,11 +3843,11 @@ test("Base · pilates, mobilidade e cardio têm variações, sem repetir nome, e
   const a = novo(), R = c => a.rodar(c);
   for (const [t, min, minV] of [["P", 740, 300], ["B", 550, 150], ["K", 440, 140]]) {
     assert.ok(R("BASE.lista.filter(e => e.tipo === '" + t + "').length") >= min, t); assert.ok(R("BASE.lista.filter(e => e.tipo === '" + t + "' && e.variacao).length") >= minV, t);
-    assert.equal(R("(l => { const i = l.findIndex(e => e.variacao); return i > 0 && l.slice(i).every(e => e.variacao || e.perigo); })(exsDaAtiv('pilates').filter(e => e.tipo === '" + t + "').map(e => exBase(e.id)))"), true, t);
+    assert.equal(R("(l => { const i = l.findIndex(e => e.variacao); return i > 0 && l.slice(i).every(e => e.variacao || e.perigo); })(exsDaAtiv('" + (t === "K" ? "academia" : "pilates") + "').filter(e => e.tipo === '" + t + "').map(e => exBase(e.id)))"), true, t);
   }
   assert.equal(R("BASE.lista.filter(e => e.perigo && Object.keys(FICHAS).some(k => podeRecomendar(k, e, e))).length"), 0);
   assert.equal(R("BASE.lista.filter(e => e.variacao && Object.keys(FICHAS).some(k => podeRecomendar(k, e, e))).length"), 0);
-  assert.equal(R("exsDaAtiv('academia').find(e => /água aberta/i.test(e.nome)) && podeRecomendar('academia', BASE.lista.find(e => /Água Aberta/.test(e.nome)))"), false);
+  assert.equal(R("podeRecomendar('academia', BASE.lista.find(e => /Água Aberta/.test(e.nome)))"), false);
   assert.match(R("qualTop('coice com caneleira', 'ex')[0].nome"), /Caneleira/); assert.equal(R("qualTop('sentado esticando as pernas', 'ex')[0].nome"), "Cadeira Extensora");
 });
 test("Base · a busca aceita palavras soltas, no plural e em inglês", () => {
@@ -3828,10 +3855,10 @@ test("Base · a busca aceita palavras soltas, no plural e em inglês", () => {
   assert.match(acha("halteres agachamento"), /halteres/i); assert.ok(acha("agachamento halter").split("|").length > 30);
   assert.match(acha("dumbbell squat"), /Agachamento/); assert.equal(acha("xyzabc"), "");
 });
-test("Base · mobilidade e cardio entram em qualquer treino, com filtro, e o cardio é em minutos", () => {
+test("Base · mobilidade entra em qualquer treino e cardio só na Academia, com filtro, e o cardio é em minutos", () => {
   const a = novo(), R = c => a.rodar(c);
   for (const k of ["academia", "funcional", "pilates", "calistenia"]) {
-    assert.ok(R("exsDaAtiv('" + k + "').filter(e => e.tipo === 'B').length") >= 100, k); assert.ok(R("exsDaAtiv('" + k + "').filter(e => e.tipo === 'K').length") >= 45, k);
+    assert.ok(R("exsDaAtiv('" + k + "').filter(e => e.tipo === 'B').length") >= 100, k); assert.ok(k === "academia" ? R("exsDaAtiv('academia').filter(e => e.tipo === 'K').length") >= 250 : R("tiposExtra('" + k + "').length") === 1, k);
     assert.ok(R("TIPOS_DE['" + k + "'].includes(exsDaAtiv('" + k + "')[FICHAS['" + k + "'].exs.length].tipo)"), "os da atividade vêm antes");
   }
   R("(trGarante(), AC.tNovoZero({ v: 'academia' }))"); a.clicar("pTipo", { v: "K" });
@@ -3888,7 +3915,7 @@ test("Variações · toda a base entra em um movimento e toda variação é alca
         for (const c in g) if (new Set(g[c]).size < g[c].length) dup.push(f.nome + " " + c); }
       if (visto.size < L.length) fora.push(k + " " + f.nome); }
     T.vTudo = null; return JSON.stringify({ n, fora, dup }); })()`));
-  assert.ok(r.n > 7000); assert.deepEqual(r.fora, []); assert.deepEqual(r.dup, []);
+  assert.ok(r.n > 6500); assert.deepEqual(r.fora, []); assert.deepEqual(r.dup, []);
 });
 
 test("Amigos · conta de verdade começa sem turma e sem ninguém inventado; a turma nova tem só você", () => {

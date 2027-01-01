@@ -191,6 +191,7 @@ document.addEventListener("input", e => {
     if (T.qFalta === "q" + c && el.value.trim()) { T.qFalta = null; $("#q" + c)?.classList.remove("falta"); const r = $(`label[for=q${c}]`); if (r) { r.classList.remove("er"); r.textContent = c === "nome" ? "Nome" : "Sobrenome"; } }
     gravar(); return;
   }
+  if (f === "livreq") { T.livreQ = e.target.value; $("#livrelist").innerHTML = livreExLista(); return; }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }
   if (f === "qualq" && T.qual) { T.qual.q = e.target.value; $("#qualr").innerHTML = qualRes(); return; }
   if (f === "pser" && S.tela === "pers") persLista()[+e.target.dataset.x].ser[+e.target.dataset.i][e.target.dataset.c] = e.target.value;

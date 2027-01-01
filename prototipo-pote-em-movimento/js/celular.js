@@ -30,7 +30,8 @@ window.poteSaude = d => {
   const pedi = T.celPedi; T.celPedi = false;
   T.cel = { estado: String(d.estado), kcal: celNum(d.kcal) ? d.kcal : null, peso: d.peso && celNum(d.peso.kg) && celIso(d.peso.dia) ? d.peso : null,
     passos: (Array.isArray(d.passos) ? d.passos : []).filter(p => p && celIso(p.dia) && celNum(p.n)).slice(-7),
-    treinos: (Array.isArray(d.treinos) ? d.treinos : []).filter(w => w && typeof w.id === "string" && celIso(w.dia) && celNum(w.t) && celNum(w.m) && (Object.hasOwn(CARDIO, w.k) || Object.hasOwn(FICHAS, w.k))) };
+    /* bicicleta parada é cardio da Academia */
+    treinos: (Array.isArray(d.treinos) ? d.treinos : []).map(w => w?.k === "bike" && w.modo === "indoor" ? { ...w, k: "academia", modo: undefined } : w).filter(w => w && typeof w.id === "string" && celIso(w.dia) && celNum(w.t) && celNum(w.m) && (Object.hasOwn(CARDIO, w.k) || Object.hasOwn(FICHAS, w.k))) };
   if (pedi && d.estado === "ok") { S.cel = true; salvar(); toast(`${CEL_NOME} conectado`); }
   if (window.poteInativo || S.q) return;
   if (S.tela === "inicio" && !dlg.open || S.tela === "perfil" && (!T.ps || T.ps === "celular")) desenhar();
@@ -42,7 +43,7 @@ const celRegra = w => CARDIO[w.k] ? cRegra(w.k, { modo: w.modo || "rua" }) : { t
 const celBasta = w => { const r = celRegra(w); return r.tempo ? w.t >= r.min : w.m >= r.min; };
 const celTipo = w => CARDIO[w.k]?.tipo || (w.k === "academia" ? "gym" : w.k);
 const celNomeDe = w => w.k === "corrida" ? w.pe === "caminhada" ? "Caminhada" : "Corrida" : CARDIO[w.k]?.nome || ativNome(w.k);
-const celMedida = w => { const min = `${Math.round(w.t / 60)} min`; return celRegra(w).tempo || !w.m ? min : `${w.k === "natacao" ? `${Math.round(w.m)} m` : `${km2(w.m)} km`} em ${min}`; };
+const celMedida = w => { const min = `${Math.round(w.t / 60)} min`; return celRegra(w).tempo && w.modo !== "esteira" || !w.m ? min : `${w.k === "natacao" ? `${Math.round(w.m)} m` : `${km2(w.m)} km`} em ${min}`; };
 /* conta para a meta só no dia combinado, como qualquer treino. Fora dele, entra no histórico */
 const celConta = w => w.dia === DATA_TREINO_ISO ? vale(w.k) : !S.semana || semPlano()[diaSem(w.dia)].includes(w.k);
 /* o que dá para adicionar: desta semana, depois do cadastro, no mínimo da atividade, e uma vez por atividade no dia.
@@ -109,7 +110,7 @@ const CEL_ACOES = {
     const w = celNovos().find(x => x.id === d.v); if (!w) return;
     const nome = celNomeDe(w), conta = celConta(w);
     S.novos.push({ data: dataCurta(w.dia), dia: w.dia, nome, tipo: celTipo(w), ong: S.ong, teste: emTeste(), emPausa: !!S.pausa, manual: true, cel: w.id, medida: celMedida(w), t: w.t,
-      ...(w.modo ? { modo: w.modo } : {}), ...(!celRegra(w).tempo && w.m ? { m: w.m } : {}), ...(conta ? {} : { extra: true, fora: true }) });
+      ...(w.modo ? { modo: w.modo } : {}), ...((!celRegra(w).tempo || w.modo === "esteira") && w.m ? { m: w.m } : {}), ...(conta ? {} : { extra: true, fora: true }) });
     salvar(); desenhar(); toast(conta ? `${nome} conta para a meta` : `${nome} entrou no histórico`);
     ($('[data-a="celPoe"]') || $("#tela h1"))?.focus({ preventScroll: true });
   }

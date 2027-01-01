@@ -210,7 +210,7 @@ function rotCard(pk, it, i, n) {
       ${tp ? inp(j, "t", q.t, "Tempo", "numeric", "00:40") : ds ? inp(j, "m", q.m, "Distância em metros", "numeric", "m") : fx ? `<span class="fxc">${inp(j, "r", q.r, "Repetições mínimas", "numeric")}<i>a</i>${inp(j, "r2", q.r2, "Repetições máximas", "numeric")}</span>` : inp(j, "r", q.r, "Repetições", "numeric")}
       <button class="ib" data-a="pSerDel" data-x="${i}" data-i="${j}" aria-label="Tirar ${serN} ${j + 1}, ${nm}" ${it.ser.length < 2 ? "disabled" : ""}>${I.tirar}</button></div>`).join("");
   return `<section class="rc" aria-label="${nm}"><div class="rh"><span class="rav">${pk === "academia" ? I.treino : pk === "corrida" || pk === "caminhada" ? TENIS : ic((MODS.find(m => m.k === pk) || {}).d || "")}</span><div class="rnm"><h2>${esc(mv.nome)}</h2>${mv.f ? `<button class="vtroca" data-a="pVar" data-i="${i}" aria-label="Trocar a variação: ${esc(mv.varia)}"><span>${esc(mv.varia)}</span>${I.desce}</button>` : ""}</div>
-      <button class="ib" data-a="pMenu" data-i="${i}" aria-expanded="${T.pm === i}" aria-label="Opções de ${nm}">${I.pontos}</button></div>${et ? "" : avisoPerigo(it.id)}
+      <button class="ib" data-a="pMenu" data-i="${i}" aria-expanded="${T.pm === i}" aria-label="Opções de ${nm}">${I.pontos}</button></div>${avisoPerigo(et ? exDaEt(pk, it.nome) : it.id)}
     ${T.pm === i ? `<div class="rmenu" role="group" aria-label="Opções de ${nm}">
       <button data-a="pMover" data-i="${i}" data-v="-1" ${i ? "" : "disabled"}>${I.sobe}Subir na lista</button>
       <button data-a="pMover" data-i="${i}" data-v="1" ${i < n - 1 ? "" : "disabled"}>${I.desce}Descer na lista</button>
@@ -230,10 +230,10 @@ function rotCard(pk, it, i, n) {
 /* exercícios que a Minha academia diz que dá para fazer nos aparelhos cadastrados */
 const exsMinhaAcad = () => new Set((typeof ACAD !== "undefined" && ACAD.list || []).flatMap(x => x.exercicios || []).map(exCanon));
 const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(), q = norm(qOrig);
-  const ex = !!FICHAS[S.persK], cat = ex ? exsDaAtiv(S.persK) : etCat(S.persK).map(e => ({ id: e.nome, nome: e.nome, grupo: etTx(e) }));
+  const ex = !!FICHAS[S.persK], cat = ex ? exsDaAtiv(S.persK) : etCat(S.persK).map(e => ({ id: e.nome, nome: e.nome, grupo: etTx(e), sin: e.sin, ex: e.ex }));
   const minha = S.persK === "academia" ? exsMinhaAcad() : new Set(), soMinha = !!T.pMinha && minha.size > 0;
   const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
-  const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
+  const extra = ex ? tiposExtra(S.persK) : [], tipo = extra.some(([t]) => t === T.pTipo) ? T.pTipo : "";
   const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id)) && (!ex || passaFiltro(e))).filter(buscaEx(qOrig));
   /* no cross training a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
   const achados = encontrados.filter(e => S.persK === "crosstraining" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, listaN("p", q, 20));
@@ -242,9 +242,9 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
     ? `Nenhum ${ex ? "exercício" : "item"} de ${persNome(S.persK).toLowerCase()} com esse nome.`
     : ex && temFiltroEx() ? "Nenhum exercício com esses filtros." : soMinha ? "Os exercícios dos seus aparelhos já estão no treino." : "Todos os exercícios desta atividade já estão no treino.";
-  const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${Object.entries(TIPOS_EXTRA).map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>${filtroEx(cat)}` : "";
+  const filtro = ex ? `<div class="esc mt" role="group" aria-label="Filtrar exercícios">${minha.size ? `<button data-a="pMinha" aria-pressed="${soMinha}">Na minha academia (${minha.size})</button>` : ""}${extra.map(([v, l]) => `<button data-a="pTipo" data-v="${v}" aria-pressed="${tipo === v}">${l}</button>`).join("")}</div>${filtroEx(cat)}` : "";
   const criar = !q || igual ? "" : ex ? criarExHtml(qOrig, "pCriar") : `<button class="btn b2 mt2" data-a="pCriar">${I.mais}Criar etapa “${esc(qOrig)}”</button>`;
-  return `${filtro}${v.length ? `<div class="ex">${v.map(e => ex ? movLinha(S.persK, e, "pAdd", { troca: T.padd?.troca != null, nota: minha.has(e.id) ? "na minha academia" : "" }) : `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
+  return `${filtro}${v.length ? `<div class="ex">${v.map(e => ex ? movLinha(S.persK, e, "pAdd", { troca: T.padd?.troca != null, nota: minha.has(e.id) ? "na minha academia" : "" }) : `<button class="pk" data-a="pAdd" data-v="${esc(e.id)}"><span>${esc(e.nome)}${e.ex ? seloPerigo(e.ex) : ""}</span><span class="s p2">${esc(e.grupo)}</span></button>`).join("")}</div>
     ${listaMais("p", v.length, c.length)}`
     : `<p class="p2 mt2" style="text-align:center">${vazio}</p>`}${criar}`; };
 /* a variação de um movimento: chega pela lista ou pelo nome da variação no cartão */
@@ -484,15 +484,24 @@ function livreLinha(h, k) {
   const dentro = `${tem ? I.mapa : ativIco(k)}<span><span class="nm">${tit}</span><span class="s p2">${sub}</span></span>`;
   return `<li>${tem ? `<button class="slin tlin" data-a="verRota" data-v="${id}" aria-label="Ver no mapa: ${tit}, ${sub}">${dentro}${I.seta}</button>` : `<div class="slin tlin">${dentro}</div>`}</li>`;
 }
+const livreModo = k => k === "corrida" && T.runOnde === "esteira" ? "esteira" : "rua";
+/* o exercício é opcional e vira a única etapa do treino. Na esteira, só os da esteira */
+const livreExs = (pk, modo) => etBase(pk).filter(e => pk === "bike" || (e.eq === "Esteira") === (modo === "esteira"));
+const livreEsc = (pk, modo) => livreExs(pk, modo).find(e => e.nome === T.livreEx) || null;
+function livreExLista() {
+  const k = cK(), pk = k === "corrida" ? S.tipoRun : k, modo = livreModo(k), q = String(T.livreQ || "").trim(), L = livreExs(pk, modo).map(e => ({ ...e, grupo: "" })).filter(buscaEx(q)), v = L.slice(0, listaN("livre", q, 25)), on = livreEsc(pk, modo);
+  return `${on ? `<button class="btn b2 mt" data-a="livreExPoe" data-v="">Tirar ${esc(on.nome)}</button>` : ""}${v.length ? `<div class="ex mt">${v.map(e => `<button class="pk" data-a="livreExPoe" data-v="${esc(e.nome)}"><span>${esc(e.nome)}${seloPerigo(e.ex)}</span>${e.nome === on?.nome ? I.certo : ""}</button>`).join("")}</div>${listaMais("livre", v.length, L.length)}` : '<p class="p2 mt2">Nenhum exercício com esse nome.</p>'}`;
+}
 function livreTela(k) {
-  const pk = k === "corrida" ? S.tipoRun : k, modo = T.bikeModo || "rua", ult = livreHist(k), aqui = ondeEstou();
-  const ops = k === "corrida" ? [["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => [v, l, "tipoRun", S.tipoRun === v]) : MODOS_C.bike.map(([v, l]) => [v, l, "bikeModo", modo === v]);
-  const gps = k === "corrida" || modo === "rua", C = k === "bike" && !gps ? { tempo: true, min: 1200 } : CARDIO[k];
-  return `<div class="esc" role="radiogroup" aria-label="${k === "corrida" ? "Tipo de atividade" : "Onde você pedala"}" style="margin-top:var(--e3)">${ops.map(([v, l, a, on]) => `<button ${attrsRadio(on)} aria-pressed="${on}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>
+  const pk = k === "corrida" ? S.tipoRun : k, modo = livreModo(k), ult = livreHist(k), aqui = ondeEstou(), ex = livreEsc(pk, modo);
+  const esc1 = (rot, ops) => `<div class="esc" role="radiogroup" aria-label="${rot}" style="margin-top:var(--e3)">${ops.map(([v, l, a, on]) => `<button ${attrsRadio(on)} aria-pressed="${on}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  const gps = modo === "rua", C = cRegra(k, { modo });
+  return `${k === "corrida" ? esc1("Tipo de atividade", [["corrida", "Corrida"], ["caminhada", "Caminhada"]].map(([v, l]) => [v, l, "tipoRun", S.tipoRun === v])) + esc1("Onde você vai", MODOS_C.corrida.map(([v, l]) => [v, l, "runOnde", modo === v])) : ""}
     ${gps && aqui ? mapaHtml("aqui", [[aqui]]) : ""}
     <button class="btn livre-ini mt2" data-a="livreIni" data-v="${pk}" aria-label="Iniciar ${pk === "bike" ? "pedal" : pk}">${I.play}Iniciar</button>
     ${foraHtml(k) || `<p class="s p2 mt">${!vale(k) && !feitoHoje(k) ? FORA_TX : cFeita(k) ? EXTRA_TX : `Conta a partir de ${cMinTx(k, C).replace(" ", "&nbsp;")}.`}</p>`}
     ${gps && calFixo() ? `<p class="s p2">${medicaoTx()}</p>` : ""}
+    <div class="lis mt2">${linha("livreExAbre", "", ex ? I.troca : I.mais, ex ? esc(ex.nome) : "Escolher exercício", ex ? "" : "Opcional")}</div>
     ${(a => a ? `<div class="mt">${a}</div>` : "")(descansoAviso())}
     ${ult.length ? `<h2 class="sech">Últimas</h2><ul class="slista">${ult.map(h => livreLinha(h, k)).join("")}</ul><button class="lk" data-a="livreTodas" data-v="${k}">Ver todas</button>` : ""}`;
 }

@@ -466,11 +466,14 @@ const AC = {
     const meta = metaSemAtual(); desenhar(); toast(meta > metaAntes ? `Hoje entrou nos seus dias. A meta desta semana agora é ${meta} ${meta === 1 ? "treino" : "treinos"}` : "Hoje entrou nos seus dias"); },
   /* corrida */
   tipoRun(d) { S.tipoRun = d.v; desenhar(); },
-  bikeModo(d) { T.bikeModo = d.v; desenhar(); },
-  livreIni(d) { if (treinoAtivo() || !LIVRES[d.v]) return; const parada = d.v === "bike" && T.bikeModo === "indoor"; AC.tComeca({ v: "livre-" + d.v }); if (parada) AC.runModo({ v: "indoor" }); },
+  runOnde(d) { T.runOnde = d.v; desenhar(); },
+  livreExAbre() { const k = cK(); if (S.run || !LIVRES[k]) return; T.livreQ = ""; T.listaN = {};
+    abrir(`Exercícios de ${LIVRES[k === "corrida" ? S.tipoRun : k].toLowerCase()}`, `<label class="rot mt" for="livreq">Buscar</label><input id="livreq" class="campo" type="search" data-f="livreq" autocomplete="off" placeholder="Nome do exercício"><div id="livrelist">${livreExLista()}</div><button class="btn b2 mt" data-a="fechar">Voltar</button>`); },
+  livreExPoe(d) { T.livreEx = d.v || ""; fechaE(); desenhar(); dizer(d.v ? `${d.v} escolhido` : "Sem exercício"); },
+  livreIni(d) { if (treinoAtivo() || !LIVRES[d.v]) return; const modo = livreModo(ativDe(d.v)), ex = livreEsc(d.v, modo); T.livreVai = { modo, l: ex ? [etNorm({ ...ex, v: 20 })] : [] }; AC.tComeca({ v: "livre-" + d.v }); T.livreVai = null; },
   livreTodas(d) { AC.irHist(); AC.histK({ v: d.v }); },
   aulaIni() { if (S.wk || S.run) return; S.wk = { k: "funcional", aula: true, ong: S.ong, nome: "Aula de funcional", lista: [], ini: Date.now(), mais: 0, ab: 0, at: -1, er: "", ser: [] }; S.rest = null; S.tela = "treino"; S.sub.treino = "funcional"; desenhar(true); dizer("Aula começou"); },
-  runIni(treino) { const k = cK(); S.run = { k, pk: treino.pk, ong: S.ong, nome: treino.nome, lista: copia(treino.l), etapa: 0, etIni: 0, st: "gravando", t: 0, anc: Date.now() + 3000, cont: true, vel: 1, vale: !cFeita(k), extra: cFeita(k), ...(calFixo() || CARDIO[k].tempo ? {} : { gps: novoGps() }) }; kmAntes = 0; gpsSt = "procura"; gpsAcerta(); desenhar(true); dizer("Começa em 3 segundos"); },
+  runIni(treino) { const k = cK(), vai = T.livreVai, modo = vai && MODOS_C[k] ? vai.modo : ""; S.run = { k, pk: treino.pk, ong: S.ong, nome: treino.nome, lista: copia(vai ? vai.l : treino.l), ...(modo === "esteira" ? { modo, semGps: true } : {}), etapa: 0, etIni: 0, st: "gravando", t: 0, anc: Date.now() + 3000, cont: true, vel: 1, vale: !cFeita(k), extra: cFeita(k), ...(calFixo() || CARDIO[k].tempo || modo === "esteira" ? {} : { gps: novoGps() }) }; kmAntes = 0; gpsSt = "procura"; gpsAcerta(); desenhar(true); dizer("Começa em 3 segundos"); },
   /* na contagem ainda não há nada para finalizar: volta para a escolha */
   runCancela() { if (!S.run) return; if (!S.run.cont) return AC.runFim(); S.run = null; kmAntes = -1; gpsAcerta(); desenhar(true); toast("Contagem cancelada"); },
   runJa() { if (!S.run?.cont) return; S.run.anc = Date.now(); delete S.run.cont; salvar(); desenhar(); dizer("Gravando"); },
@@ -491,6 +494,7 @@ const AC = {
     r.temposModo[anterior] = tempo;
     r.inicioModo = t;
     r.modo = d.v;
+    if (r.semGps && !r.gps && !calFixo()) r.gps = novoGps();   // começou na esteira e foi para a rua
     if (r.gps) r.gps.novo = true;
     gpsAcerta(); desenhar();
     dizer(modo[1] + ". Cada modo tem sua própria medição.");
@@ -565,7 +569,7 @@ const AC = {
     abrir(t ? esc(t.nome) : avulso ? "Treino avulso" : `Registrar ${ativNome(k).toLowerCase()}`, `<p class="mt">Feito hoje, ${dataLonga(DATA_TREINO_ISO)}. Só dá para registrar o treino do dia: um treino de outro dia que não foi registrado fica fora da semana.</p>
       <label class="rot mt" for="rgV">${c.rot}</label><input id="rgV" class="campo" data-enter="*" inputmode="decimal" autocomplete="off" value="${String(ini).replace(".", ",")}" aria-describedby="rgMin rgErr">
       <p class="s p2 mt" id="rgMin">Para contar: pelo menos ${String(c.min).replace(".", ",")} ${c.un}.</p>
-      ${k === "bike" ? `<button class="lk" data-a="regFeito" data-v="bike"${tt} data-m="${d.m === "indoor" ? "" : "indoor"}">${d.m === "indoor" ? "Foi na rua? Registrar em km" : "Foi bike parada? Registrar em minutos"}</button>` : ""}
+      ${k === "corrida" ? `<button class="lk" data-a="regFeito" data-v="corrida"${tt} data-m="${d.m === "esteira" ? "" : "esteira"}">${d.m === "esteira" ? "Foi na rua? Registrar em km" : "Foi na esteira? Registrar em minutos"}</button>` : ""}
       ${regTempo(k, d.m) ? `<label class="rot" for="rgT">Tempo em minutos (opcional)</label><input id="rgT" class="campo" data-enter="*" inputmode="decimal" autocomplete="off" aria-describedby="rgErr">` : ""}<p class="erro" id="rgErr" role="alert"></p>
       <p class="s p2 mt">${!regConta(k) ? `${EXTRA_CURTA}` : S.pausa ? "Conta para a meta. Com a pausa ligada, a sequência fica parada até você retomar." : "Conta para a meta e para a sequência."}${regConta(k) ? " O pote fica igual: só treinos acompanhados pelo app separam valor para a ONG." : ""}</p>
       <button class="btn" data-a="regFeitoOk" data-v="${k}"${tt} data-m="${d.m || ""}">Registrar</button><button class="btn b2" data-a="fechar">Voltar</button>`);
@@ -606,7 +610,7 @@ const AC = {
     const parcial = !ok && (tempo >= 60 || m > 0 || (!outro && S.run.etapa > 0));
     const motivo = !ok ? `${ritmoImpossivel(k, t, m) && m >= C.min ? `${RITMO_IMPOSSIVEL} ` : `Para contar na semana, é preciso atingir pelo menos ${cMinTx(k)}. `}${parcial ? "Você pode salvar como parcial: entra no histórico, e a meta e o pote ficam iguais." : outro ? "Ainda não há uma medição para guardar neste modo." : "Ainda não há o que guardar deste treino."}`
       : extra ? (cFeitaHoje(k) ? "O treino extra entra no histórico. A meta e o pote ficam iguais." : FORA_TX) : "";
-    const medida = C.tempo ? mmss(tempo) + (k === "bike" ? " de bike parada" : "") : naPiscina(k)
+    const medida = C.tempo ? mmss(tempo) + (k === "bike" ? " de bike parada" : modo === "esteira" ? " na esteira" : "") : naPiscina(k)
       ? `${m} m (${S.run.voltas || 0} ${S.run.voltas === 1 ? "piscina" : "piscinas"} de ${pisc} m${S.run.m0 ? `, mais ${S.run.m0} m antes da troca` : ""}) em ${mmss(tempo)}`
       : `${k === "natacao" ? Math.round(m) + " m" : km2(m) + " km"} em ${mmss(tempo)}`;
     const medicao = { medida, t: Math.floor(tempo), etapas: S.run.etapa || 0 };
@@ -620,6 +624,7 @@ const AC = {
       <p class="mt">${medida}. ${msg}</p>
       ${outro ? `<p class="s p2 mt">Também há dados em ${outro[1]}. O registro guarda a medição do modo escolhido.</p><button class="btn b2 mt" data-a="runReverModo" data-v="${outro[0]}">Rever ${outro[1]}</button>`
         : '<p class="s p2 mt">Ao confirmar, valem os dados mostrados aqui.</p>'}
+      ${modo === "esteira" && (ok || parcial) ? '<label class="rot mt2" for="rdist">Distância no painel, em km (opcional)</label><input id="rdist" class="campo" inputmode="decimal" autocomplete="off" aria-describedby="rdErr"><p class="erro" id="rdErr" role="alert"></p>' : ""}
       ${ok ? '<button class="btn" data-a="runOk">Finalizar e registrar</button><button class="btn b2" data-a="fechar">Voltar ao treino</button>'
         : `${parcial ? '<button class="btn" data-a="runOk" data-v="parcial">Salvar treino parcial</button>' : ""}<button class="btn b2" data-a="fechar">Voltar ao treino</button>${parcial ? '<p class="s p2 mt2">Encerrar sem registrar apaga este treino, inclusive as etapas marcadas.</p>' : ""}<button class="btn er" data-a="runOk">Encerrar sem registrar</button>`}`);
   },
@@ -630,6 +635,13 @@ const AC = {
   },
   runOk(d = {}) {
     const r = T.runFim;
+    /* esteira: a distância é a do painel, digitada; só entra se combinar com o tempo */
+    const km = r?.medicao.modo === "esteira" && (r.conta || r.extra || d.v === "parcial") ? String($("#rdist")?.value ?? "").trim() : "";
+    if (km) {
+      const v = num(km), er = !(v > 0 && v <= 100) ? "Digite só o número, como 5,2." : v * 1000 / Math.max(1, r.medicao.t) > 7 ? "Confira a distância: ela é grande demais para esse tempo." : "";
+      if (er) { $("#rdErr").textContent = er; $("#rdist").setAttribute("aria-invalid", "true"); return $("#rdist").focus(); }
+      r.medicao.m = Math.round(v * 1000); r.medicao.medida = `${km2(r.medicao.m)} km em ${mmss(r.medicao.t)} na esteira`;
+    }
     T.runFim = null;
     if (!r) return;
     if (r.sessao !== S.run || (r.conta && (cFeita(r.k) || (!r.teste && proxValor() !== r.valor)))) {
@@ -704,7 +716,7 @@ const AC = {
     const h = reciboDe(d.v), n = h && histMexe(h) && S.novos[h.o - 1e5]; if (!n) return;
     const erros = [], v = id => num($("#" + id, dlg)?.value ?? ""), un = n.manual && (n.medida || "").split(" ")[1], k = TIPO_K(n.tipo);
     let med = null;
-    if (un) { const c = regCampo(k, k === "bike" && un === "min" ? "indoor" : undefined); med = v("hcM"); if (!(med >= c.min && med <= c.max)) erros.push(["hcM", `De ${String(c.min).replace(".", ",")} a ${String(c.max).replace(".", ",")} ${c.un}.`]); }
+    if (un) { const c = regCampo(k, un === "min" ? { bike: "indoor", corrida: "esteira" }[k] : undefined); med = v("hcM"); if (!(med >= c.min && med <= c.max)) erros.push(["hcM", `De ${String(c.min).replace(".", ",")} a ${String(c.max).replace(".", ",")} ${c.un}.`]); }
     const novo = (n.sr || []).map(([id, nome, u, ser], e) => [id, nome, u, ser.map(([kg, , ...resto], i) => {
       const a = u === "c" ? v(`hcK${e}-${i}`) : kg, r = v(`hcR${e}-${i}`), max = u === "s" ? 3600 : 999;
       if (!(a >= 0 && a <= 999)) erros.push([`hcK${e}-${i}`, "De 0 a 999 kg."]);
@@ -1263,7 +1275,7 @@ const AC = {
   ongInfo(d) { const o = ONGS[d.v]; if (!o) return; abrir(o.nome, `<p class="s p2 mt">${o.causa} · ONG de exemplo</p><p class="mt"><b>O que faz:</b> ${o.faz}</p>
     <p class="mt"><b>Como presta contas:</b> todo mês, a ONG publica quanto recebeu do Pote e no que usou, com fotos e notas. No app, o certificado mensal mostra o valor que os seus treinos separaram.</p>${FECHAR}`); },
   listaMais(d) {
-    const L = T.listaN?.[d.v], [sel, faz] = { p: ["#plist", pLista], av: ["#avlista", avLista], ex: ["#expl", () => exPickLista(T.exPick?.q || "")], ac: ["#accat", acCat] }[d.v] || [], el = sel && $(sel);
+    const L = T.listaN?.[d.v], [sel, faz] = { p: ["#plist", pLista], av: ["#avlista", avLista], ex: ["#expl", () => exPickLista(T.exPick?.q || "")], ac: ["#accat", acCat], livre: ["#livrelist", livreExLista] }[d.v] || [], el = sel && $(sel);
     if (!L || !el) return;
     const antes = L.n, linhas = () => $$(".pk, .lcat button", el); const de = linhas().length; L.n = antes + 30; el.innerHTML = faz(); linhas()[de]?.focus({ preventScroll: true });
   },

@@ -205,10 +205,28 @@ const FICHAS = {
 const TIPOS_DE = { academia: ["M", "C"], funcional: ["F"], pilates: ["P"], calistenia: ["C"] };
 /* a flexão simples é da calistenia, mas quem busca flexão no Funcional quer essa, e não só a com medicine ball */
 const daAtiv = (k, e) => TIPOS_DE[k].includes(e.tipo) || k === "funcional" && e.id === "flexao";
-/* mobilidade e cardio entram em qualquer treino, só quando a pessoa escolhe: o app não troca um exercício de força por eles */
+/* mobilidade entra em qualquer treino e cardio só na Academia, quando a pessoa escolhe: o app não troca um exercício de força por eles */
 const TIPOS_EXTRA = { B: "Mobilidade", K: "Cardio" };
+const tiposExtra = k => Object.entries(TIPOS_EXTRA).filter(([t]) => t !== "K" || k === "academia");
+/* cada exercício na sua atividade. Os do cross training saem do Funcional, menos os que os treinos prontos do Funcional usam */
+const EQ_CROSS = new Set(["Trenó", "Remo ergômetro", "SkiErg", "Air bike", "Caixa pliométrica", "Slam ball"]), FUNC_FICA = new Set(["burpee", "boxjump", "thrusterha"]);
+const ehCross = e => e.tipo === "F" ? EQ_CROSS.has(e.equipNome) || /cross training|wall ball|burpee|thruster|\bclean\b|snatch|arremesso|arranque|devil/.test(norm(e.nome)) : e.tipo === "K" && (EQ_CROSS.has(e.equipNome) || e.equipNome === "Corda de pular" || /cross training/.test(norm(e.nome)));
+/* cardio: a Academia fica com os aparelhos (bicicleta parada, esteira, remo, elíptico), a corda e os esportes; o que é de rua, água ou dança fica na atividade própria */
+const CARDIO_DE = {};
+const cardioDe = e => CARDIO_DE[e.id] ||= (n => {
+  if (ehCross(e)) return ["crosstraining", "academia"];
+  if (["Elíptico", "Escada", "Máquina"].includes(e.equipNome)) return ["academia"];
+  if (/^natacao|hidrogin|na agua\b|com prancha/.test(n)) return ["natacao"];
+  if (/^danca|videogame de danca|samba|ginastica aerobica|bambole|cama elastica/.test(n) || e.equipNome === "Step") return ["danca"];
+  if (/em sequencia|cicloturismo|^bmx|mountain bike/.test(n) || e.equipNome === "Bicicleta" && /ao ar livre|na rua|subida de/.test(n)) return ["bike"];
+  if (e.equipNome === "Bicicleta") return ["academia"];
+  if (e.equipNome === "Esteira") return [...(/^caminhada/.test(n) ? ["caminhada"] : /^(corrida|tiros)/.test(n) ? ["corrida"] : ["corrida", "caminhada"]), "academia"];
+  if (/^caminhada|trilha|marcha atl|escadas|plogging|passeio rapido/.test(n)) return ["caminhada"];
+  return /corrida|tiros|teste do bronco/.test(n) ? ["corrida"] : ["academia"];
+})(norm(e.nome));
+const naLista = (k, e) => e.tipo === "B" || (e.tipo === "K" ? cardioDe(e).includes(k) : daAtiv(k, e) && (k !== "funcional" || !ehCross(e) || FUNC_FICA.has(e.id)));
 /* o app só recomenda o que é da atividade (ou do mesmo tipo do exercício trocado), não é perigoso e não é variação (exercicios-variacoes.js e exercicios-modalidades.js) */
-const podeRecomendar = (k, b, x) => !!b && !b.perigo && !b.variacao && (TIPOS_DE[k].includes(b.tipo) || b.tipo === x?.tipo);
+const podeRecomendar = (k, b, x) => !!b && naLista(k, b) && !b.perigo && !b.variacao && (TIPOS_DE[k].includes(b.tipo) || b.tipo === x?.tipo);
 /* triângulo vermelho dos exercícios perigosos: na lista vai só o sinal; no treino, com o motivo */
 const perigoDe = id => EX[FICHA_BASE[id] || id]?.perigo || "";
 const seloPerigo = id => perigoDe(id) ? `<span class="perigo" role="img" aria-label="Exercício perigoso">${I.perigo}</span>` : "";
@@ -231,10 +249,10 @@ const exProprios = k => ((S.exProp || {})[k] || []);
 const exProprio = (k, id) => { const p = exProprios(k).find(x => x.id === id); const reg = p?.reg === "carga" || p?.reg === "tempo" ? p.reg : "reps";
   return p && { id, nome: p.nome, desc: reg === "carga" ? 90 : 60, n: 3, so: reg !== "carga", tempo: reg === "tempo", reg, passo: reg === "carga" ? 2.5 : 1, ant: null, hist: [], grupo: "Criado por você",
   passos: ["Exercício criado por você.", "Faça o movimento devagar e com controle.", "Pare se sentir dor."] }; };
-/* a base não muda com o app aberto: a lista de cada atividade é montada uma vez. Primeiro os da atividade, depois mobilidade, cardio e as variações; os perigosos ficam no fim */
+/* a base não muda com o app aberto: a lista de cada atividade é montada uma vez. Primeiro os da atividade (na Academia, musculação e depois peso do corpo), depois mobilidade, cardio e as variações; os perigosos ficam no fim */
 const LISTA_BASE = {};
-const daListaBase = k => LISTA_BASE[k] ||= [e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && !e.variacao, e => daAtiv(k, e) && !TIPOS_DE[k].includes(e.tipo), e => e.tipo === "B" && !e.perigo && !e.variacao, e => e.tipo === "K" && !e.perigo && !e.variacao, e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && e.variacao, e => TIPOS_EXTRA[e.tipo] && !e.perigo && e.variacao, e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || TIPOS_EXTRA[e.tipo])]
-  .flatMap(f => BASE.lista.filter(e => f(e) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)))
+const daListaBase = k => LISTA_BASE[k] ||= [...TIPOS_DE[k].map(t => e => e.tipo === t && !e.perigo && !e.variacao), e => daAtiv(k, e) && !TIPOS_DE[k].includes(e.tipo), e => e.tipo === "B" && !e.perigo && !e.variacao, e => e.tipo === "K" && !e.perigo && !e.variacao, e => TIPOS_DE[k].includes(e.tipo) && !e.perigo && e.variacao, e => TIPOS_EXTRA[e.tipo] && !e.perigo && e.variacao, e => e.perigo && (TIPOS_DE[k].includes(e.tipo) || TIPOS_EXTRA[e.tipo])]
+  .flatMap(f => BASE.lista.filter(e => f(e) && naLista(k, e) && !BASE_FICHA[e.id] && !FICHAS[k].exs.some(x => x.id === e.id)))
   .map(e => ({ id: e.id, nome: exName(e.id), grupo: `${e.grupoNome} · ${e.equipNome}`, tipo: e.tipo, mu: e.grupoNome, eq: e.equipNome, sin: `${e.outros || ""}${TIPOS_EXTRA[e.tipo] ? ` ${e.tipoNome}` : ""}` }));
 const exsDaAtiv = k => FICHAS[k].exs.map(x => { const b = EX[FICHA_BASE[x.id] || x.id]; return { id: x.id, nome: x.nome, grupo: b ? `${b.grupoNome} · ${b.equipNome}` : "Do treino padrão", mu: b?.grupoNome, eq: b?.equipNome, sin: b ? `${b.nome} ${b.outros || ""}` : "" }; })
   .concat(daListaBase(k))
@@ -293,7 +311,15 @@ const itNorm = (k, it) => { if (it.ser) return it; const x = exPor(k, it.id); re
 /* treinos: uma lista só, S.treinos = [{ id, pk, nome, de, l, orig }]; o primeiro de cada atividade é o principal, e S.semTr[dia][atividade] escolhe o treino de cada dia */
 const persPadrao = pk => FICHAS[pk] ? FICHAS[pk].exs.map(itPadrao) : ETAPAS[pk].l.map(etNorm);
 /* catálogo de etapas de cada atividade, sem repetir nome */
-const etCat = pk => ETAPAS[pk].l.concat(ETAPAS[pk].mais, ((S.etProp || {})[pk] || [])).filter((e, i, a) => a.findIndex(q => q.nome === e.nome) === i);
+const ET_BASE = {};
+/* os exercícios da base que são da atividade viram etapas, com uma medida inicial: básicos, variações e, no fim, os perigosos */
+const etBase = pk => ET_BASE[pk] ||= (L => {
+  const nomes = L.reduce((m, e) => m.set(norm(exName(e.id)), (m.get(norm(exName(e.id))) || 0) + 1), new Map());
+  const med = e => e.tipo === "K" ? pk === "natacao" && e.registro === "dist" ? [200, "m"] : [10, "min"] : e.registro === "tempo" ? [1, "min"] : e.registro === "dist" ? [25, "m"] : [10, "reps"];
+  return L.map(e => { const [v, u] = med(e), n = exName(e.id); return { nome: nomes.get(norm(n)) > 1 ? `${n} (${e.equipNome.toLowerCase()})` : n, v, u, ex: e.id, eq: e.equipNome, sin: `${e.outros || ""} ${e.equipNome}` }; });
+})([0, 1, 2].flatMap(p => BASE.lista.filter(e => (e.perigo ? 2 : e.variacao ? 1 : 0) === p && (e.tipo === "K" ? cardioDe(e).includes(pk) : pk === "crosstraining" && ehCross(e)))));
+const exDaEt = (pk, nome) => etBase(pk).find(e => e.nome === nome)?.ex || "";
+const etCat = pk => { const visto = new Set(); return ETAPAS[pk].l.concat(ETAPAS[pk].mais, ((S.etProp || {})[pk] || []), etBase(pk)).filter(e => { const n = norm(e.nome); return !visto.has(n) && visto.add(n); }); };
 /* nome e tipo de anotação de um item da lista: exercício (pela base) ou etapa (dela mesma) */
 const itInfo = (pk, it) => FICHAS[pk] ? exPor(pk, it.id) || { nome: it.id, so: true } : { nome: it.nome, reg: it.reg };
 const itNormK = (pk, it) => FICHAS[pk] ? itNorm(pk, it) : etNorm(it);

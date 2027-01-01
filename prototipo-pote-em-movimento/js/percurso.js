@@ -7,10 +7,11 @@ const tipoDaSessao = () => S.run?.pk || S.tipoRun;
 const cNome = k => k === "corrida" ? (tipoDaSessao() === "corrida" ? "Corrida" : "Caminhada") : CARDIO[k].nome;
 const cFeitaHoje = k => !!CARDIO[k] && novosHoje().some(n => n.tipo === CARDIO[k].tipo && !n.parcial);
 const cFeita = k => cFeitaHoje(k) || !vale(k);
-/* modo de medição: natação na piscina (contando piscinas) ou em águas abertas; bicicleta na rua ou parada (spinning, conta por tempo) */
-const MODOS_C = { natacao: [["piscina", "Piscina"], ["aberta", "Águas abertas"]], bike: [["rua", "Na rua"], ["indoor", "Bike parada"]] };
+/* modo de medição: corrida na rua (GPS) ou na esteira (conta por tempo, com a distância do painel no fim); natação na piscina (contando piscinas) ou em águas abertas.
+   A bicicleta é só na rua: a parada é um cardio da Academia. Registros antigos com modo "indoor" continuam contando por tempo */
+const MODOS_C = { natacao: [["piscina", "Piscina"], ["aberta", "Águas abertas"]], corrida: [["rua", "Na rua"], ["esteira", "Esteira"]], bike: [["rua", "Na rua"]] };
 const cModo = (k, r = S.run) => r?.modo || (MODOS_C[k] ? MODOS_C[k][0][0] : "");
-const cRegra = (k, r = S.run) => k === "bike" && cModo(k, r) === "indoor" ? { ...CARDIO.bike, tempo: true, min: 1200 } : CARDIO[k];
+const cRegra = (k, r = S.run) => k === "bike" && cModo(k, r) === "indoor" ? { ...CARDIO.bike, tempo: true, min: 1200 } : k === "corrida" && cModo(k, r) === "esteira" ? { ...CARDIO.corrida, tempo: true, min: 1200 } : CARDIO[k];
 const naPiscina = (k, r = S.run) => k === "natacao" && cModo(k, r) === "piscina";
 // Cada modo acumula seu próprio tempo, inclusive ao voltar ao modo anterior.
 const tempoNoModo = (k, t, r = S.run) => MODOS_C[k] && r?.temposModo
@@ -32,7 +33,7 @@ const cRitmo = (k, t, m) => {
 };
 const cRitmoUn = k => k === "natacao" ? "min/100 m" : k === "bike" ? "km/h" : "min/km";
 /* mínimo de cada atividade em todos os modos, para os Termos e a lista de treinos */
-const cMinTodos = k => k === "bike" ? `${cMinTx(k, CARDIO.bike)} na rua ou 20 min na bike parada` : k === "natacao" ? `${cMinTx(k, CARDIO.natacao)}, na piscina ou em águas abertas` : cMinTx(k, CARDIO[k]);
+const cMinTodos = k => k === "corrida" ? `${cMinTx(k, CARDIO.corrida)} na rua ou 20 min na esteira` : k === "natacao" ? `${cMinTx(k, CARDIO.natacao)}, na piscina ou em águas abertas` : cMinTx(k, CARDIO[k]);
 /* regras de contagem dos Termos, geradas da mesma tabela que as sessões usam */
 const EXTRA_TX = "Já contou hoje. Outro treino desta atividade hoje entra no histórico como extra, sem mudar a meta nem o pote.";
 const regrasContagem = () => [`Academia, Calistenia, Pilates e Funcional: todas as séries do treino registradas e um tempo mínimo de pelo menos ${PISO_FICHA / 60} min, mostrado na tela do treino (no Corpo todo B padrão, ${Math.ceil(tMinDe("academia") / 60)} min). Funcional também conta como aula guiada, com ${AULA_MIN / 60} min ou mais`]
@@ -130,6 +131,7 @@ function etapasEmCurso() {
   return `<section class="card mt" aria-label="Etapas do treino">
     <p class="s p2">${esc(S.run.nome)} · ${atual ? `Etapa ${i + 1} de ${lista.length}` : (lista.length === 1 ? "Etapa concluída" : `${lista.length} de ${lista.length} etapas`)}</p>
     ${atual ? `<h2 class="mt" id="etapa-atual" tabindex="-1">${esc(atual.nome)}</h2><p class="s">${etTx(atual)}</p>${etDur(atual) ? `<p class="s p2 mt" id="etapa-tempo">${etapaTempoTx()}</p>` : etapaMetrosTx(atual) ? `<p class="s p2 mt">${etapaMetrosTx(atual)}</p>` : ""}
+      ${(id => id ? `<details class="mt"><summary>Como fazer</summary>${comoHtml(daBase(id))}</details>` : "")(exDaEt(S.run.pk || S.run.k, atual.nome))}
       ${atual.nota ? `<p class="s p2 mt">${esc(atual.nota)}</p>` : ""}
       ${prox ? `<p class="s p2 mt">A seguir · ${esc(prox.nome)} · ${etTx(prox)}</p>` : ""}
       <button class="btn b2 mt" data-a="runEtapa" data-v="1">Marcar etapa feita</button>` : `<p class="est co mt" tabindex="-1" id="etapa-feita">${I.certo}Etapas concluídas</p>${cConta(cK(), tempoRun(), cDist(cK(), tempoRun())) ? "" : `<p class="s p2 mt">As etapas marcadas ficam guardadas, mas o treino só conta na semana a partir de ${cMinTx(cK())}. Se finalizar antes, dá para salvar como parcial.</p>`}`}
@@ -465,9 +467,9 @@ function corrida() {
   const t = tempoRun(), c = runMedida(t), m = cDist(k, t), R = cRegra(k), g = S.run.st === "gravando", pisc = S.run.pisc || 25, voltas = S.run.voltas || 0;
   return `<div class="linha mt"><h1 tabindex="-1" style="font-size:var(--t-l)">${cNome(k)}</h1><span class="est ${g ? "co" : "pe"}" id="rst">${runCont() ? `${I.relogio}Começa em ${runCont()}` : g ? I.marcado + "Gravando" : I.relogio + "Pausada"}</span></div>
     ${runCont() ? '<button class="lk" data-a="runJa">Começar agora</button>' : ""}
-    ${MODOS_C[k] ? `<div class="abas" role="group" aria-label="Onde você ${k === "natacao" ? "nada" : "pedala"}">${MODOS_C[k].map(([v, l]) => `<button data-a="runModo" data-v="${v}" aria-pressed="${cModo(k) === v}">${l}</button>`).join("")}</div>` : ""}
+    ${MODOS_C[k]?.length > 1 ? `<div class="abas" role="group" aria-label="Onde você ${k === "natacao" ? "nada" : "está"}">${MODOS_C[k].map(([v, l]) => `<button data-a="runModo" data-v="${v}" aria-pressed="${cModo(k) === v}">${l}</button>`).join("")}</div>` : ""}
     ${!temDistanciaSimulada(k) ? "" : S.run.gps ? `<div class="gps-st s" id="gps-st" role="status">${gpsHtml()}</div>` : `<p class="s p2 mt">${medicaoTx()}</p>`}
-    ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, o treino conta pelo tempo pedalado.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
+    ${R.tempo ? `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">de tempo</span></p>${k === "bike" ? '<p class="s p2">Na bike parada, o treino conta pelo tempo pedalado.</p>' : k === "corrida" ? '<p class="s p2">Na esteira, o treino conta pelo tempo. No fim, dá para anotar a distância do painel.</p>' : ""}` : `<p class="dist"><span class="big n" id="rd">${cMostra(k, t, m)}</span><span class="p2">${cUn(k)}</span></p>
     <div class="kpi"><div><span class="s p2">${S.run.temposModo ? "Tempo no modo" : "Tempo"}</span><b id="rt">${mmss(tempoNoModo(k, t))}</b></div><div><span class="s p2">${k === "bike" ? "Velocidade média" : "Ritmo médio"}</span><b id="rp">${cRitmo(k, t, m)}</b><span class="s p2">${cRitmoUn(k)}</span></div>${k === "corrida" ? `<div><span class="s p2">Km atual</span><b id="rk">${ritmoV(c.resto, c.m % 1000)}</b><span class="s p2">min/km</span></div>` : ""}</div>`}
     ${naPiscina(k) ? `<section class="card mt" aria-label="Piscinas nadadas"><div class="abas" role="group" aria-label="Tamanho da piscina">${[25, 50].map(p => `<button data-a="runPiscTam" data-v="${p}" aria-pressed="${pisc === p}" aria-label="Piscina de ${p} m">${p} m</button>`).join("")}</div>
       <div class="duas mt"><button class="btn b2" data-a="runPis" data-v="-1"${voltas || S.run?.m0 ? "" : " disabled"}>Tirar 1</button><button class="btn" data-a="runPis" data-v="1">+1 piscina</button></div>

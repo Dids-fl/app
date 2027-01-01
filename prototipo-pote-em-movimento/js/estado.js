@@ -501,6 +501,7 @@ const regConta = k => regPendentes().includes(k);
 const regTodas = () => { const p = regPendentes(); return p.concat(ativsK().filter(k => !p.includes(k))); };
 const regCampo = (k, modo) => FICHAS[k] ? { rot: "Duração (min)", min: Math.ceil(tMinDe(k) / 60), max: 360, un: "min" }
   : k === "bike" && modo === "indoor" ? { rot: "Tempo de bike parada (min)", min: 20, max: 360, un: "min" }
+  : k === "corrida" && modo === "esteira" ? { rot: "Tempo na esteira (min)", min: 20, max: 360, un: "min" }
   : CARDIO[k].tempo ? { rot: "Duração (min)", min: CARDIO[k].min / 60, max: 360, un: "min" }
   : k === "natacao" ? { rot: "Distância (m)", min: CARDIO[k].min, max: 10000, un: "m" } : { rot: "Distância (km)", min: CARDIO[k].min / 1000, max: k === "bike" ? 300 : 100, un: "km" };
 

@@ -9,7 +9,7 @@ import type * as HealthConnect from "react-native-health-connect";
 export type TreinoLido = {
   id: string;
   k: string; // atividade do Pote
-  modo?: string; // bike: rua ou indoor; natacao: piscina ou aberta
+  modo?: string; // corrida: rua ou esteira; bike: rua ou indoor; natacao: piscina ou aberta
   pe?: "corrida" | "caminhada";
   dia: string;
   hora: string;
@@ -67,8 +67,8 @@ const LER_HK = [
 function ativHk(tipo: number, dentro: boolean): Ativ | null {
   const A = hk().WorkoutActivityType;
   switch (tipo) {
-    case A.running: return { k: "corrida", pe: "corrida" };
-    case A.walking: case A.hiking: return { k: "corrida", pe: "caminhada" };
+    case A.running: return { k: "corrida", pe: "corrida", modo: dentro ? "esteira" : "rua" };
+    case A.walking: case A.hiking: return { k: "corrida", pe: "caminhada", modo: dentro ? "esteira" : "rua" };
     case A.cycling: return { k: "bike", modo: dentro ? "indoor" : "rua" };
     case A.swimming: return { k: "natacao" };
     case A.cardioDance: case A.socialDance: case A.dance: case A.danceInspiredTraining: return { k: "danca" };
@@ -106,7 +106,8 @@ const LER_HC = (["ExerciseSession", "Steps", "ActiveCaloriesBurned", "Weight", "
 function ativHc(tipo: number): Ativ | null {
   const E = hc().ExerciseType;
   switch (tipo) {
-    case E.RUNNING: case E.RUNNING_TREADMILL: return { k: "corrida", pe: "corrida" };
+    case E.RUNNING: return { k: "corrida", pe: "corrida" };
+    case E.RUNNING_TREADMILL: return { k: "corrida", pe: "corrida", modo: "esteira" };
     case E.WALKING: case E.HIKING: return { k: "corrida", pe: "caminhada" };
     case E.BIKING: return { k: "bike", modo: "rua" };
     case E.BIKING_STATIONARY: return { k: "bike", modo: "indoor" };

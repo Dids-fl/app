@@ -76,7 +76,7 @@ const famDe = id => fams().de[FICHA_BASE[id] || id];
 function famOps(k, f, atual) {
   return f.itens.map(it => {
     const id = exCanon(it.id), daFicha = FICHAS[k].exs.some(x => x.id === id);
-    return daFicha || id === atual || id === it.id && (daAtiv(k, it.e) || TIPOS_EXTRA[it.e.tipo]) ? { ...it, id } : null;
+    return daFicha || id === atual || id === it.id && (it.e.tipo === "K" ? cardioDe(it.e).includes(k) : daAtiv(k, it.e) || it.e.tipo === "B") ? { ...it, id } : null;
   }).filter(Boolean);
 }
 const EQ_CURTO = { pc: "Sem carga" }, eqCurto = e => EQ_CURTO[e.equip] || e.equipNome.split("/")[0];

@@ -110,7 +110,7 @@ function historico() {
 }
 const histConta = h => !h.parcial && !h.extra;
 /* de onde veio a medida do treino, como estava no extrato do pote */
-const dadosDoTreino = l => l.cel ? "Veio do app de saúde do celular." : l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.gps === "sim" ? "Percurso simulado." : l.gps ? "Distância medida pelo GPS." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? simAnos ? "Percurso fictício." : "Distância estimada." : "";
+const dadosDoTreino = l => l.cel ? "Veio do app de saúde do celular." : l.modo === "piscina" ? "Piscinas registradas." : l.modo === "indoor" ? "Tempo de bike parada." : l.modo === "esteira" ? l.m ? "Na esteira, com a distância do painel." : "Tempo na esteira." : l.gps === "sim" ? "Percurso simulado." : l.gps ? "Distância medida pelo GPS." : l.tipo === "run" || l.modo === "rua" || l.modo === "aberta" ? simAnos ? "Percurso fictício." : "Distância estimada." : "";
 /* duas marcas: contou (com o valor, quando houver) ou não contou; o motivo aparece ao tocar */
 const histTag = h => h.demo ? ["Exemplo", ""] : !histConta(h) ? ["Não contou", ""] : h.v > 0 ? [`+${brl(h.v)}`, "ok"] : ["Contou", "ok"];
 const histMotivo = h => h.demo ? "Treino fictício da demonstração." : h.parcial ? "Treino incompleto: não conta para a meta." : h.fora ? "Feito fora do dia combinado: não conta para a meta nem para o pote."
