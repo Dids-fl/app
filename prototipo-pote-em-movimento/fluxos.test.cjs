@@ -1674,7 +1674,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /aria-label="Macronutrientes do dia"[^]*<b>0<\/b><small> g[^]*Proteínas[^]*<b>0<\/b><small> g[^]*Carboidratos[^]*<b>0<\/b><small> g[^]*Gorduras/);
   assert.match(texto(a), /class="caltr"\/>[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é contínuo e vazio, e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
-  assert.match(texto(a), /<section class="calhoje"[^>]*><div class="caldia"[^]*class="calresumo"[^]*<\/section>\s*<section class="calrefeicoes[^]*<\/section>\s*<div class="caladd">/, "o resumo do dia fica num cartão, com as refeições logo abaixo");
+  assert.match(texto(a), /<div class="calhoje"><div class="caldia"[^]*class="calresumo"[^]*<section class="calrefeicoes[^]*<\/section><\/div>\s*<div class="caladd">/, "o resumo e as refeições do dia ficam no mesmo cartão");
   assert.match(texto(a), /id="calrefeicoes-t"[^]*class="calcaixa"[^]*Adicione <span>comida <\/span>por foto ou teclado<\/h2>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Fotografar prato de comida[^]*Ler código de barras/);
@@ -2492,6 +2492,20 @@ test("Calorias · edição de refeição permite cancelar e valida o peso antes 
   a.clicar("refSalva");
   assert.equal(a.rodar("calRegs().length"), 0);
   assert.match(texto(a), /Café da manhã[^]*Sem registros/);
+});
+
+test("Calorias · ao mudar o dia, as refeições mostradas são as daquele dia", () => {
+  const a = novo();
+  a.rodar("pratoGuardar({ id: 'h', dia: diaLocal(), ref: 'almoco', itens: [calItemAvulso(ALIMENTOS[7])] }); pratoGuardar({ id: 'o', dia: isoMais(diaLocal(), -1), ref: 'almoco', itens: [calItemAvulso(ALIMENTOS[0])] })");
+  a.clicar("ir", { v: "calorias" });
+  const cartao = () => texto(a).match(/<div class="calhoje">[^]*?<div class="caladd">/)[0];
+  assert.match(cartao(), /Refeições de hoje[^]*Banana/); assert.doesNotMatch(cartao(), /Arroz branco/);
+  a.clicar("calVai", { v: "-1" });
+  assert.match(cartao(), /Ontem[^]*128[^]*Refeições de ontem[^]*Arroz branco/); assert.doesNotMatch(cartao(), /Banana/);
+  a.clicar("calVai", { v: "-1" });
+  assert.match(cartao(), /Refeições de \d+\u00a0[a-zç]{3}</); assert.doesNotMatch(cartao(), /Banana|Arroz branco/);
+  a.clicar("calVai", { v: "1" }); a.clicar("calVai", { v: "1" });
+  assert.match(cartao(), /Refeições de hoje[^]*Banana/);
 });
 
 test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {

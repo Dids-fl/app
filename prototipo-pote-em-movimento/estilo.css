@@ -967,8 +967,9 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .refed-kcal{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}.refed-kcal .campo{margin:0;width:8rem;min-height:48px}
 .refed-tot{font-weight:var(--p-medio)}
 /* dia mostrado em Calorias */
-/* o resumo do dia fica num cartão, separado da parte de adicionar comida */
-.calhoje{margin-top:var(--e3);padding:5px var(--e3) var(--e4);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}.calhoje .caldia{margin-top:0}.calhoje .calresumo{margin-block:5px 0}.caladd{margin-top:var(--e4)}@media (max-width:389px){.calhoje{padding-inline:5px}.calhoje .calresumo{column-gap:var(--e2)}.calhoje .calmacro-lista{padding-left:var(--e2)}.calhoje .calmacro-lista li{gap:5px}}
+/* o resumo e as refeições do dia ficam no mesmo cartão, separados da parte de adicionar comida */
+.calhoje .calrefeicoes{margin:var(--e4) calc(-1*var(--e3)) 0}.calhoje .calrefeicoes h2{margin:0 var(--e3) 5px}.calhoje .refc{margin-top:0;border:0;background:none}.calhoje .calrefeicoes summary:active{background:var(--fill)}
+.calhoje{margin-top:var(--e3);padding:5px var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}.calhoje .caldia{margin-top:0}.calhoje .calresumo{margin-block:5px 0}.caladd{margin-top:var(--e4)}@media (max-width:389px){.calhoje{padding-inline:5px}.calhoje .calrefeicoes{margin-inline:-5px}.calhoje .calresumo{column-gap:var(--e2)}.calhoje .calmacro-lista{padding-left:var(--e2)}.calhoje .calmacro-lista li{gap:5px}}
 .caldia{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}.caldia b{font-weight:var(--p-medio)}
 .caldia button{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r-medio);color:var(--txt)}.caldia button:active{background:var(--fill)}.caldia button:disabled{opacity:.35}.caldia svg{width:20px;height:20px}
 /* Pausar e Finalizar ficam à mão mesmo com a tela comprida */

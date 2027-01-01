@@ -1656,7 +1656,9 @@ const AC = {
     const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "descricao", itens });
     T.comidaTx = null; calPoda(); pararDitado(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
   },
-  calVai(d) { const v = isoMais(calDiaAberto(), +d.v); T.calDia = v < diaLocal() ? v : null; T.calEd = null; desenhar(); (b => (b?.disabled ? $("[data-a=calVai]") : b)?.focus({ preventScroll: true }))($(`[data-a=calVai][data-v="${d.v}"]`)); },
+  calVai(d) { const v = isoMais(calDiaAberto(), +d.v); T.calDia = v < diaLocal() ? v : null; T.calEd = null;
+    /* a refeição aberta continua aberta no outro dia, para comparar */
+    T.calRefAberta = REFS[$$(".calrefeicoes details").findIndex(x => x.open)]?.[0] || null; desenhar(); (b => (b?.disabled ? $("[data-a=calVai]") : b)?.focus({ preventScroll: true }))($(`[data-a=calVai][data-v="${d.v}"]`)); },
   pratoVer(d) { const dia = calDiaAberto(), r = calRegs(dia).find(x => x.id === d.v); if (!r) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia, id: r.id, ref: r.ref, origem: r.origem, itens: r.itens.map(x => ({ ...x })) }; desenhar(true); },
   pratoBack() {
     const P = T.prato, salvo = P?.st === "resultado" ? pratoGuardar() : null;

@@ -214,7 +214,7 @@ function calRefeicoes(regs, sem, consulta = false) {
   const aberta = consulta ? null : T.calEd?.ref || T.calRefAberta;
   if (!consulta) T.calRefAberta = null;
   return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
-    <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : calDiaAberto() === diaLocal() ? "Refeições de hoje" : "Refeições do dia"}</h2>
+    <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : calDiaAberto() === diaLocal() ? "Refeições de hoje" : calDiaAberto() === isoMais(diaLocal(), -1) ? "Refeições de ontem" : `Refeições de ${diaMes(calDiaAberto())}`}</h2>
     ${REFS.map(([ref, , icn]) => {
       const itens = refAgrupa(refRegistros(ref, regs)).flatMap(r => r.itens.map(item => ({
         item, temKcal: r.origem !== "descricao" || item.kcal0 > 0
@@ -254,8 +254,7 @@ function caloriasTela() {
     <ul class="calal">${calListaHtml()}</ul>
     <p id="calnada" class="nota mt2" role="status"${calTodos.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>${base && !sem ? `<p class="p2">${calPlano(S.cal.perfil)[2]}</p>` : ""}
-    ${sem ? calDiaHtml() + resumo : `<section class="calhoje" aria-label="Resumo do dia">${calDiaHtml()}${resumo}</section>`}
-    ${calRefeicoes(regs, sem)}
+    <div class="calhoje">${calDiaHtml()}${resumo}${calRefeicoes(regs, sem)}</div>
     <div class="caladd">
       <section class="calcaixa" aria-labelledby="calcaixa-t"><h2 id="calcaixa-t">Adicione <span>comida </span>por foto${qualVozOk() ? ", teclado ou áudio" : " ou teclado"}</h2>
       <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", r === 0 ? "Digitar rótulo nutricional" : "Fotografar rótulo nutricional")}${qualVozOk() ? via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio") : ""}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
