@@ -254,8 +254,8 @@ function caloriasTela() {
     <ul class="calal">${calListaHtml()}</ul>
     <p id="calnada" class="nota mt2" role="status"${calTodos.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>${base && !sem ? `<p class="p2">${calPlano(S.cal.perfil)[2]}</p>` : ""}
-    ${calDiaHtml()}${resumo}
-    <div class="caladd mt2">
+    ${sem ? calDiaHtml() + resumo : `<section class="calhoje" aria-label="Resumo do dia">${calDiaHtml()}${resumo}</section>`}
+    <div class="caladd">
       <div class="calbusca">${I.lupa}<input type="search" id="calbusca" data-f="calbusca" placeholder="Pesquise uma comida" aria-label="Pesquisar comida para adicionar" autocomplete="off" enterkeyhint="search" value="${esc(T.calBusca || "")}"></div>
       <div id="calperto">${semAcento(T.calBusca || "") ? lista : ""}</div>
       <p class="calou">ou</p>
