@@ -25,7 +25,7 @@ Tela nova ou mudada também é vista em celular pequeno (320 px), claro e escuro
 - Três tamanhos de texto (16, 21, 34) e raio 21. Espaços só com 1, 2, 3, 5, 8, 13, 21, 34 e 55.
 - Texto à esquerda, em 3 ou 4 linhas verticais. O espaço separa; linha só em campo e escolha.
 - Título em uma linha. Uma pergunta por tela. Um botão principal por bloco.
-- Laranja só no que dá para tocar, amarelo no progresso e prata na doação. Cinza sempre neutro. No tema claro, forma amarela leva contorno (`--dado-f` com `--dado-c`) e texto usa `--dado`.
+- Laranja só no que dá para tocar, amarelo no progresso e prata na doação. Cinza sempre neutro. No tema claro, forma amarela leva contorno (`--dado-f` com `--dado-c`) e texto usa `--dado`. Exceção aprovada: calorias e macros têm cor própria (`--cal-kcal`, `--cal-prot`, `--cal-carbo`, `--cal-gord`) nos círculos, gráficos e legendas.
 - Erro: triângulo e texto, nunca só a cor, e sem fundo vermelho cheio.
 - Ícones só do conjunto `I` e da função `ic()`.
 - Datas como se fala: "Hoje", "segunda-feira", "21 de dezembro".
