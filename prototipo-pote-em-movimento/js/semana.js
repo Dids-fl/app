@@ -252,10 +252,10 @@ function comecoHtml() {
 /* anel em partes: cada parte feita aproxima o círculo de fechar */
 function anelPartes(feitas, total) {
   const n = Math.max(1, Math.min(total, 12)), v = n > 1 ? 7 : 0, t = 100 / n - v, k = Math.min(n, Math.round(feitas / Math.max(1, total) * n));
-  const a = (i, cl) => `<circle cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${t} ${100 - t}" stroke-dashoffset="${-(i * 100 / n + v / 2)}"${cl}/>`;
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${Array.from({ length: n }, (_, i) => a(i, ` style="stroke:var(--${i < k ? "dado" : "fill"})"`)).join("")}</svg>`;
+  const a = (i, cl) => `<circle${cl} cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${t} ${100 - t}" stroke-dashoffset="${-(i * 100 / n + v / 2)}"/>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${Array.from({ length: n }, (_, i) => i < k ? a(i, ' class="ct"') + a(i, ' class="ft"') : a(i, "")).join("")}</svg>`;
 }
-const anelCheio = f => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/>${f > 0 ? `<circle cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${Math.min(100, f * 100)} 100"/>` : ""}</svg>`;
+const anelCheio = f => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/>${f > 0 ? ["ct", "ft"].map(c => `<circle class="${c}" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="${Math.min(100, f * 100)} 100"/>`).join("") : ""}</svg>`;
 function relance() {
   const n = semN(), m = metaSemAtual(), sem = S.pratoSemKcal, regs = calRegs(), comido = pratoKcal(regs.flatMap(x => x.itens)), base = calMeta(), meta = base ? base + calTreino() : 0, u = historico()[0];
   const dias = u ? Math.round((Date.parse(DATA_TREINO_ISO) - Date.parse(u.dia)) / 864e5) : 0, qd = dias <= 0 ? "Hoje" : dias === 1 ? "Ontem" : dias < 7 ? cap(DIAS_L[(new Date(u.dia + "T00:00:00Z").getUTCDay() + 6) % 7].split("-")[0]) : evolDiaTx(u.dia);

@@ -79,7 +79,7 @@ function calTreino() {
   return Math.round(g / 2 / 10) * 10;
 }
 const calMacTx = itens => { const [c, p, g] = calMacros(itens);
-  return `<p class="calmac"><span><i style="background:var(--pote)"></i>Carbo ${c} g</span><span><i style="background:var(--calor)"></i>Prot ${p} g</span><span><i style="background:var(--dado)"></i>Gord ${g} g</span></p>`; };
+  return `<p class="calmac"><span><i style="background:var(--dado-f)"></i>Carbo ${c} g</span><span><i style="background:var(--txt)"></i>Prot ${p} g</span><span><i style="background:#8A8A8A"></i>Gord ${g} g</span></p>`; };
 // Cada volta ocupa um raio próprio para manter a cor das voltas já completas.
 const CAL_VOLTAS = [[20.625, 4.75, 100], [16, 3, 78], [11.5, 3, 61], [7, 3, 47], [2.5, 2, 36]];
 const CAL_VOLTAS_KCAL = [[67, 8, 100], [60, 1.4, 78], [58.35, 1.35, 61], [56.7, 1.3, 47]];
@@ -87,7 +87,8 @@ function calArcos(voltas, aneis, centro, cor, classe) {
   const arcos = aneis.map(([raio, largura, tom], i) => {
     const p = Math.min(100, Math.max(0, (voltas - i) * 100));
     const tinta = i ? `color-mix(in srgb,${cor} ${tom}%,#000)` : cor;
-    return p > 0 ? `<circle class="${classe}" cx="${centro}" cy="${centro}" r="${raio}" stroke-width="${largura}" stroke="${tinta}" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
+    const fundo = p > 0 && !i ? `<circle class="calct" cx="${centro}" cy="${centro}" r="${raio}" stroke-width="${largura + 1.6}" stroke="var(--dado-c)" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
+    return p > 0 ? `${fundo}<circle class="${classe}" cx="${centro}" cy="${centro}" r="${raio}" stroke-width="${largura}" stroke="${tinta}" pathLength="100" ${p < 100 ? `stroke-dasharray="${p.toFixed(2)} 100"` : ""}/>` : "";
   }).join("");
   return `<g transform="rotate(-90 ${centro} ${centro})">${arcos}</g>`;
 }
@@ -124,7 +125,7 @@ function calAnel(comido, meta) {
     : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">${calDiaAberto() === diaLocal() ? "kcal hoje" : "kcal no dia"}</text>`;
   return `<div class="calanel"><svg viewBox="9 9 142 142" aria-hidden="true">
     <circle cx="80" cy="80" r="67" class="caltr${meta ? "" : " solto"}" pathLength="100"/>
-    ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--ok)", "calarc") : ""}
+    ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--dado-f)", "calarc") : ""}
     <circle cx="80" cy="80" r="55" class="calbo"/>${miolo}
   </svg><p class="sr">${txt}</p></div>`;
 }

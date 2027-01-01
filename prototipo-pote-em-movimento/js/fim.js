@@ -79,7 +79,7 @@ const marcoProx = m => m >= 52 ? m + 52 : MARCOS.find(x => x > m);
 const marcoTx = m => MARCO_TX[m] || `${m / 52} anos`;
 /* devolve o marco que esta semana alcançou. A semana coberta pela proteção soma sem treino e pode passar por cima do número exato, por isso compara com o último festejado */
 function marcoNovo(s) { const v = S.marcoV, base = v == null || s < v ? marcoDe(s - 1) : v, m = marcoDe(s); S.marcoV = m; return m > base ? m : 0; }
-const MARCO_COR = m => m >= 52 ? ["var(--lima-400)", "var(--lima-300)", "var(--lima-700)"] : m >= 26 ? ["var(--ambar-400)", "var(--ambar-300)", "var(--ambar-700)"] : m >= 12 ? ["var(--ciano-400)", "var(--ciano-300)", "var(--ciano-700)"] : ["var(--pele-300)", "#F8CDC1", "#A8543F"];
+const MARCO_COR = m => m >= 52 ? ["var(--laranja-400)", "var(--laranja-300)", "var(--laranja-700)"] : m >= 26 ? ["var(--ambar-400)", "var(--ambar-300)", "var(--ambar-700)"] : m >= 12 ? ["var(--amarelo-400)", "var(--amarelo-300)", "var(--amarelo-700)"] : ["var(--pele-300)", "#F8CDC1", "#A8543F"];
 /* moeda com orelhas de porquinho: a borda serrilhada é a da moeda que cai no pote */
 const moedaMarco = m => { const [c, c2, c3] = MARCO_COR(m); return `<svg class="moedam" viewBox="0 0 200 200" aria-hidden="true">
   <path d="M34 78C14 70 6 48 14 32c5-9 13-10 22-7 17 5 32 14 42 28zM166 78c20-8 28-30 20-46-5-9-13-10-22-7-17 5-32 14-42 28z" fill="${c}" stroke="${c3}" stroke-width="5" stroke-linejoin="round"/>
@@ -109,15 +109,15 @@ function reciboDados(h) {
 }
 const reciboTx = d => [d.titulo, d.quando, ...d.linhas.concat(d.itens, d.km).map(x => x.filter(Boolean).join(": ")), d.valor ? `${d.valor} no pote ${d.para}` : ""].filter(Boolean).join(". ");
 function reciboDesenha(d, tr) {
-  const W = 360, E = 3, M = 28, cv = document.createElement("canvas"), c = cv.getContext("2d"), TX = "#121212", T2 = "#52525B", PL = '"Barlow Condensed","Arial Narrow",system-ui,sans-serif', SI = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const W = 360, E = 3, M = 28, cv = document.createElement("canvas"), c = cv.getContext("2d"), TX = "#121212", T2 = "#535353", PL = '"Barlow Condensed","Arial Narrow",system-ui,sans-serif', SI = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   const fonte = (t, p = 400, f = SI) => { c.font = `${p} ${t}px ${f}`; };
   const quebra = (t, w) => { const L = [""]; String(t).split(" ").forEach(p => { const a = L.at(-1), b = a ? `${a} ${p}` : p; if (c.measureText(b).width <= w || !a) L[L.length - 1] = b; else L.push(p); }); return L; };
   const corta = (t, w) => { t = String(t); if (c.measureText(t).width <= w) return t; while (t && c.measureText(t + "…").width > w) t = t.slice(0, -1); return t.trimEnd() + "…"; };
   const pinta = real => { let y = 30;
     const tx = (t, x, a = "left", cor = TX) => { if (real) { c.fillStyle = cor; c.textAlign = a; c.fillText(t, x, y); } };
-    const corte = () => { y += 14; if (real) { c.strokeStyle = "#A1A1AA"; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(M, y); c.lineTo(W - M, y); c.stroke(); c.setLineDash([]); } y += 14; };
+    const corte = () => { y += 14; if (real) { c.strokeStyle = "#A2A2A2"; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(M, y); c.lineTo(W - M, y); c.stroke(); c.setLineDash([]); } y += 14; };
     const par = (l, v, t = 15, p = 400) => { y += t + 8; fonte(t, 600); const lv = c.measureText(v).width; tx(v, W - M, "right"); fonte(t, p); const nm = corta(l, W - 2 * M - lv - 14); tx(nm, M, "left", p > 400 ? TX : T2);
-      if (real && v) { const a = M + c.measureText(nm).width + 6, b = W - M - lv - 6; c.fillStyle = "#D4D4D8"; for (let x = a; x < b; x += 6) c.fillRect(x, y - 2, 2, 2); } };
+      if (real && v) { const a = M + c.measureText(nm).width + 6, b = W - M - lv - 6; c.fillStyle = "#D4D4D4"; for (let x = a; x < b; x += 6) c.fillRect(x, y - 2, 2, 2); } };
     /* marca: o mesmo logo do topo do app */
     if (real) { const cor = { alca: TX, pele: "#F2AE9C", pele2: "#DD8672", tinta: TX, branco: "#fff" }; c.save(); c.translate(W / 2 - 58, y - 14); c.scale(.17, .17); c.translate(-14, -10); LOGO.forEach(([k, p]) => { c.fillStyle = cor[k]; c.fill(new Path2D(p), "evenodd"); }); c.restore();
       c.save(); c.translate(W / 2 - 10, y - 9); c.scale(.17, .17); c.translate(0, -46); c.strokeStyle = TX; c.lineWidth = 24; c.stroke(new Path2D(LOGO_NOME.join(""))); c.restore(); }
@@ -129,9 +129,9 @@ function reciboDesenha(d, tr) {
     if (d.itens.length) { corte(); y -= 4; d.itens.forEach(([l, v]) => par(l, v, 14)); }
     if (d.km.length) { corte(); y -= 4; d.km.forEach(([l, v]) => par(l, v, 14)); }
     if (tr) { corte(); const H = 150, P = tr.flat(), k = Math.cos(P[0][0] * Math.PI / 180), X = P.map(p => p[1] * k), Y = P.map(p => -p[0]), x0 = Math.min(...X), y0 = Math.min(...Y), dx = Math.max(...X) - x0 || 1e-9, dy = Math.max(...Y) - y0 || 1e-9, z = Math.min((W - 2 * M - 20) / dx, (H - 20) / dy), ox = (W - dx * z) / 2, oy = y + (H - dy * z) / 2;
-      if (real) { c.strokeStyle = "#0369A1"; c.lineWidth = 4; c.lineJoin = c.lineCap = "round"; tr.forEach(L => { c.beginPath(); L.forEach((p, i) => c[i ? "lineTo" : "moveTo"](ox + (p[1] * k - x0) * z, oy + (-p[0] - y0) * z)); c.stroke(); }); } y += H; }
-    if (d.valor) { corte(); y += 8; if (real) { c.fillStyle = "#FEF3C7"; c.beginPath(); c.rect(M - 8, y - 8, W - 2 * M + 16, 74); c.fill(); }
-      y += 26; fonte(34, 800, PL); tx(`+ ${d.valor}`, W / 2, "center", "#92400E"); y += 22; fonte(13, 600); tx(corta(`no pote ${d.para}`, W - 2 * M), W / 2, "center", "#78350F"); y += 10; }
+      if (real) { c.strokeStyle = "#786308"; c.lineWidth = 4; c.lineJoin = c.lineCap = "round"; tr.forEach(L => { c.beginPath(); L.forEach((p, i) => c[i ? "lineTo" : "moveTo"](ox + (p[1] * k - x0) * z, oy + (-p[0] - y0) * z)); c.stroke(); }); } y += H; }
+    if (d.valor) { corte(); y += 8; if (real) { c.fillStyle = "#EBEBEB"; c.beginPath(); c.rect(M - 8, y - 8, W - 2 * M + 16, 74); c.fill(); }
+      y += 26; fonte(34, 800, PL); tx(`+ ${d.valor}`, W / 2, "center", "#333333"); y += 22; fonte(13, 600); tx(corta(`no pote ${d.para}`, W - 2 * M), W / 2, "center", "#4A4A4A"); y += 10; }
     corte(); y += 8; fonte(12); if (d.valor) { tx("Quem doa é a empresa Pote, no fim do mês.", W / 2, "center", T2); y += 17; } tx(d.pe, W / 2, "center", T2);
     return y + 34; };
   const H = Math.ceil(pinta(false)); cv.width = W * E; cv.height = H * E; c.scale(E, E);

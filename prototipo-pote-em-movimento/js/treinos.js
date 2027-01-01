@@ -445,7 +445,7 @@ const tMenuHtml = t => `<div class="rmenu" role="group" aria-label="Opções de 
 /* "Quarta-feira", "Seg, Qui" ou "Sem dia marcado", com o alarme se houver */
 const tQuando = t => { const d = trDias(t); return `${d.length === 1 ? capD(d[0]) : d.length ? diasTx(d) : "Sem dia marcado"}${alTreino(t)}`; };
 const tCurto = t => tResumo(t.pk, t.l).replace("cerca de ", "");
-/* o treino em destaque: o de hoje ou, sem treino hoje, o próximo da semana. É o único botão verde da tela */
+/* o treino em destaque: o de hoje ou, sem treino hoje, o próximo da semana. É o único botão laranja da tela */
 const trDestaque = (t, hoje) => { const nm = esc(t.nome);
   return `<section class="tdest" aria-label="${nm}${hoje ? ", treino de hoje" : ""}"><div class="tdl"><b${hoje ? ' class="hoje"' : ""}>${hoje ? "Hoje" : tQuando(t)}</b><button class="ib" data-a="tMenu" data-v="${t.id}" aria-expanded="${T.tm === t.id}" aria-label="Opções de ${nm}">${I.pontos}</button></div>
     ${T.tm === t.id ? tMenuHtml(t) : ""}<h2>${nm}</h2><p class="p2">${tCurto(t)}</p>

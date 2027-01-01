@@ -188,7 +188,7 @@ document.addEventListener("input", e => {
   if (f === "qDado" && S.q) {
     const el = e.target, c = el.dataset.c;
     S.q[c] = el.value.slice(0, 40);
-    if (T.qFalta === "q" + c && el.value.trim()) { T.qFalta = null; $("#q" + c)?.classList.remove("falta"); }
+    if (T.qFalta === "q" + c && el.value.trim()) { T.qFalta = null; $("#q" + c)?.classList.remove("falta"); const r = $(`label[for=q${c}]`); if (r) { r.classList.remove("er"); r.textContent = c === "nome" ? "Nome" : "Sobrenome"; } }
     gravar(); return;
   }
   if (f === "pbusca") { T.pq = e.target.value; $("#plist").innerHTML = pLista(); return; }

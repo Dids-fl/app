@@ -213,7 +213,7 @@ function grafEx(h, fmt) {
     ${verticalGradeGraf(24, 24, 120)}
     ${[...new Set([P[0][0], P.at(-1)[0]])].map(x => marcaEixoGraf(x, 120)).join("")}
     <polyline points="${P.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${h.length > GRAF_N ? 2 : 4}" fill="var(--dado)"/>`).join("")}
+    ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${h.length > GRAF_N ? 2 : 4}" fill="var(--dado-f)" stroke="var(--dado-c)" stroke-width="1.5"/>`).join("")}
     <text x="${P[0][0]}" y="142" text-anchor="start">${h[0].d}</text>${h.length > 1 ? `<text x="${P[P.length - 1][0]}" y="142" text-anchor="end">${h[h.length - 1].d}</text>` : ""}</svg>`;
 }
 const rm1 = (kg, r) => r > 1 ? kg * (1 + r / 30) : kg;

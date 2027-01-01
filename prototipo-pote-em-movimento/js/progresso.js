@@ -276,7 +276,7 @@ function grafLinha(h, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
       if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"/>`;
       const passo = Pt.length > GRAF_N && 246 / (Pt.length - 1);   // muitos pontos: bolinhas menores e uma faixa de toque para cada um
-      const marca = `${passo ? `<rect x="${x - passo / 2}" y="20" width="${passo}" height="${base - 10}" fill="transparent"/>` : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/>`}<circle cx="${x}" cy="${y}" r="${sel === p ? 7 : passo ? 3 : 5}" fill="var(--dado)"${passo && sel !== p ? "" : ' stroke="var(--sup)" stroke-width="2"'}/>`;
+      const marca = `${passo ? `<rect x="${x - passo / 2}" y="20" width="${passo}" height="${base - 10}" fill="transparent"/>` : `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/>`}<circle cx="${x}" cy="${y}" r="${sel === p ? 7 : passo ? 3 : 5}" fill="var(--dado-f)" stroke="var(--dado-c)" stroke-width="1.5"/>`;
       return `<g${passo ? ' class="fino"' : ""} data-a="${acao}" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === p}" aria-label="${p.tx}" style="cursor:pointer">${marca}</g>`;
     }).join("")}
     ${eixos ? eixos.marcas.map(({ label, pos }, i) => {

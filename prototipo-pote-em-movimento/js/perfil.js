@@ -316,7 +316,7 @@ function evolPainel(sess, k, periodo) {
     const dias = periodos.map(d => { const g = grupo(d), v = REGIOES.map((_, i) => g.reduce((a, x) => a + x.vg[i], 0)); return { dia: rotulo(d), marca: rotulo(d, true), valores: v.some(x => x > 0) ? v : null }; });
     const usa = REGIOES.map((_, i) => i).filter(i => dias.some(x => x.valores?.[i] > 0));
     return evolNumero(evolTexto(med, evolValor(med, grupo(atual))), rotulo(atual)) + grafPilhas({ titulo, cfg, dias: dias.map(x => ({ ...x, valores: x.valores && usa.map(i => x.valores[i]) })),
-      nomes: usa.join() === "2" ? ["Volume"] : usa.map(i => REGIOES[i][0]), cores: usa.map(i => usa.length > 1 ? `var(--evol-${REGIOES[i][1]})` : "var(--dado)"), unidade: "kg", eixoY: "Volume (kg)", legenda: usa.join() === "2" ? "" : "Partes do corpo", porPista: "Escalas por região", fmt: fmtKg, esq: 52 });
+      nomes: usa.join() === "2" ? ["Volume"] : usa.map(i => REGIOES[i][0]), cores: usa.map(i => usa.length > 1 ? `var(--evol-${REGIOES[i][1]})` : "var(--dado-f)"), unidade: "kg", eixoY: "Volume (kg)", legenda: usa.join() === "2" ? "" : "Partes do corpo", porPista: "Escalas por região", fmt: fmtKg, esq: 52 });
   }
   const cabecalho = `<h4>${titulo}</h4>${detalhe}`;
   return evolNumero(evolTexto(med, evolValor(med, grupo(atual))), rotulo(atual)) + evolCartaoGraf(evolGraf(h, med, titulo, { ...eixo, cabecalho }));
@@ -446,7 +446,7 @@ function evolAlimentacao(modo, periodo) {
   const titulo = (macros ? "Macros" : "Calorias") + " por " + cfg.por;
   if (!dias.some(d => d.valores)) return evolGrafVazio("Ainda sem dados nutricionais neste período.", titulo);
   return grafPilhas({ titulo, cfg, dias, nomes: macros ? EVOL_MACROS.map(([nome]) => nome) : ["Calorias"],
-    cores: macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--dado)"], unidade: macros ? "g" : "kcal",
+    cores: macros ? EVOL_MACROS.map(([, k]) => `var(--evol-${k})`) : ["var(--dado-f)"], unidade: macros ? "g" : "kcal",
     eixoY: macros ? "Macros (g)" : "Calorias (kcal)", legenda: macros ? "Macronutrientes" : "", porPista: "Escalas por nutriente", fmt: fmtK, esq: 39, separa: macros });
 }
 /* macros: sempre uma pista por nutriente. As outras séries empilham, e só se separam quando as diferenças são pequenas */
@@ -471,7 +471,7 @@ function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: 
     if (!valores) return "";
     const x = X(i) - largura / 2;
     let y = 138;
-    const segmento = (topo, altura, j) => `<rect class="evol-alim-segmento" x="${x}" y="${topo}" width="${largura}" height="${altura}" fill="${cores[j]}"/>`;
+    const segmento = (topo, altura, j) => `<rect class="evol-alim-segmento" x="${x}" y="${topo}" width="${largura}" height="${altura}" fill="${cores[j]}" stroke="var(--dado-c)" stroke-width=".8"/>`;
     const marcas = ampliada ? series.map(j => {
       const topo = Y(valores[j], j);
       return segmento(topo, baseBarra(j) - topo, j);
@@ -487,7 +487,7 @@ function grafPilhas({ titulo, cfg, dias, nomes, cores, unidade, eixoY, legenda: 
   const linhaG = y => linhaGradeGraf(esq, 314, y);
   const grade = (v, y, cor) => `${linhaG(y)}
     <text x="${esq - 4}" y="${y + 3}" text-anchor="end"${cor ? ` style="fill:${cor}"` : ""}>${fmt(v)}</text>`;
-  const grades = pistas ? escalasMacro.map(({ lo, hi }, j) => grade(hi, Y(hi, j), cores[j]) + linhaG(Y((lo + hi) / 2, j)) + grade(lo, Y(lo, j), cores[j])).join("")
+  const grades = pistas ? escalasMacro.map(({ lo, hi }, j) => grade(hi, Y(hi, j), "var(--txt2)") + linhaG(Y((lo + hi) / 2, j)) + grade(lo, Y(lo, j), "var(--txt2)")).join("")
     : (() => {
       const lo = ampliada ? escala.lo : 0, meio = (lo + max) / 2;
       const centro = fmt(meio) === fmt(lo) || fmt(meio) === fmt(max) ? linhaG(86.5) : grade(meio, 86.5);
@@ -537,7 +537,7 @@ function perfil() {
     config: () => `<div class="lis">${linha("nomeAbre", "", I.perfil, "Seu nome", esc([S.nome, S.sobrenome].filter(Boolean).join(" ") || "Adicionar"))}${semContas() ? "" : lin("conta", IC_CHAVE, contaLe() ? "" : "Entrar")}${lin("saude", IC_SAUDE, S.saude ? "Guardados" : "Nenhum")}${lin("tema", IC_LUA, temaL)}${lin("pausa", IC_PAUSA, S.pausa ? "Ligada" : "", "Pausar o compromisso")}</div>
     <div class="lis">${lin("copia", IC_NUVEM, nuvemLe()?.codigo ? "Na nuvem" : "Fazer")}${lin("priv", IC_CADEADO, "")}${LOJA ? "" : linha("sobre", "", I.info, "Sobre esta versão")}</div>
     <div class="exc"><p class="s p2" id="exctx" role="status">Não dá para desfazer. Se você assina, a cobrança continua até você cancelar na loja.</p>
-    <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>Segure para excluir conta e dados</span></button></div>`,
+    <button class="btn er segura longo" data-a="excluir" data-ok="excluiOk" data-ms="1800"><i aria-hidden="true"></i><span>${IC_LIXO}Segure para excluir conta e dados</span></button></div>`,
     metas: () => `${avisoMetaDias(S.prox)}<div class="lis">${linha("semOpen", "", I.calendario, "Minha semana", (n => `${n} ${n === 1 ? "dia" : "dias"}`)(DIAS.filter((_, i) => semPlano()[i].length).length))}</div><h2 class="sech">${cap(MES_N)}, por semana</h2>${carencia() ? "" : `<ul class="lmetas lm-n">${ATIV_KS().filter(k => ativMetaPadrao(k) > 0).map(k => `<li class="cfg"><span class="ml">${ativIco(k)}${ativNome(k)}</span><b>${ativMetaPadrao(k)}</b></li>`).join("")}</ul>`}<p class="s p2 mt">${carencia() ? `Você começou em ${dataLonga(S.cadastro)}: até ${dataLonga(isoMais(S.cadastro, 7))}, dá para corrigir as metas de ${MES_N}.` : "As metas não mudam no meio do mês."}</p>
     ${carencia() ? `<div class="lmetas mt"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("metaAtual", "g", metasAtuais().g, 0, 6, `treinos de academia em ${MES_N}`)}</div>
     <div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("metaAtual", "r", metasAtuais().r, 0, 6, `corridas ou caminhadas em ${MES_N}`)}</div>

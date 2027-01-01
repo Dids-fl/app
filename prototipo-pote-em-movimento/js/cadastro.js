@@ -396,6 +396,11 @@ const personalTela = () => `${qTopo()}<div class="obabre"><h1 tabindex="-1">Como
     <div class="qrod fixa">${PERSONAL.map(([v, l], i) => `<button class="btn${i ? " jaconta" : ""}" data-a="qPersonal" data-v="${v}">${l.replace(" /", "&nbsp;/")}</button>`).join("")}</div>`;
 /* cada resposta é um cartão com o porquinho, no cadastro e no Refazer do Perfil */
 /* nada vem marcado: sem resposta, Continuar chacoalha as opções em vermelho */
+/* campo que faltou: o nome dele vira o aviso, com o triângulo. Na tela baixa, sem o nome por cima, o triângulo fica dentro do campo */
+const rotFalta = (id, rot, tx) => T.qFalta === id ? `${I.perigo}<span>Falta<span class="mais"> ${tx}</span></span>` : rot;
+const cpFalta = id => T.qFalta === id ? `<span class="cper" aria-hidden="true">${I.perigo}</span>` : "";
+/* sem escolher nada, o título vira o aviso: não ocupa espaço a mais, então a tela não passa a rolar */
+const tituloOps = tx => T.qFalta === "qops" ? `<h1 class="obfalta" tabindex="-1">${I.perigo}Escolha uma opção</h1>` : `<h1 tabindex="-1">${tx}</h1>`;
 const semResposta = () => T.qFalta === "qops" ? " falta" : "";
 const obCartoes = (op, atual) => `<div class="obcs${semResposta()}" id="qops" role="radiogroup" aria-label="Opções">${op.map(([v, l], i) => `<button class="obc" ${attrsRadio(atual === v, i === 0 && !op.some(([k]) => k === atual))} data-a="qOp" data-v="${v}"><span class="fig">${PORQ.pose(v)}</span><span class="nm">${l.replace(/ (\d) ano$/, " $1&nbsp;ano")}</span></button>`).join("")}</div>`;
 function questionario() {
@@ -407,24 +412,24 @@ function questionario() {
   if (naAbertura()) return aberturaTela();
   if (st === "grava") return gravaTela();
   if (st === "personal") return personalTela();
-  if (OPS[st]) return `${topo}<h1 tabindex="-1">${OPS[st][0]}</h1>${obCartoes(OPS[st][1], q[st])}${rod()}`;
+  if (OPS[st]) return `${topo}${tituloOps(OPS[st][0])}${obCartoes(OPS[st][1], q[st])}${rod()}`;
   if (st === "nome") return `${topo}<h1 tabindex="-1">Sobre você</h1><p class="p2 plsub">Para calcular a sua meta de calorias.</p>
-    <div class="qdados sob"><div class="nomes"><div><label class="rot" for="qnome">Nome</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" enterkeyhint="next"${T.qFalta === "qnome" ? ' aria-invalid="true"' : ""} value="${esc(q.nome || "")}"></div>
-        <div><label class="rot" for="qsobrenome">Sobrenome</label><input id="qsobrenome" class="campo${T.qFalta === "qsobrenome" ? " falta" : ""}" data-f="qDado" data-c="sobrenome" data-enter="qNext" maxlength="40" autocomplete="family-name" autocapitalize="words" placeholder="Seu sobrenome" enterkeyhint="next"${T.qFalta === "qsobrenome" ? ' aria-invalid="true"' : ""} value="${esc(q.sobrenome || "")}"></div></div>
+    <div class="qdados sob"><div class="nomes"><div><label class="rot${T.qFalta === "qnome" ? " er" : ""}" for="qnome">${rotFalta("qnome", "Nome", "o nome")}</label><input id="qnome" class="campo${T.qFalta === "qnome" ? " falta" : ""}" data-f="qDado" data-c="nome" data-enter="qNext" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" enterkeyhint="next"${T.qFalta === "qnome" ? ' aria-invalid="true"' : ""} value="${esc(q.nome || "")}">${cpFalta("qnome")}</div>
+        <div><label class="rot${T.qFalta === "qsobrenome" ? " er" : ""}" for="qsobrenome">${rotFalta("qsobrenome", "Sobrenome", "o sobrenome")}</label><input id="qsobrenome" class="campo${T.qFalta === "qsobrenome" ? " falta" : ""}" data-f="qDado" data-c="sobrenome" data-enter="qNext" maxlength="40" autocomplete="family-name" autocapitalize="words" placeholder="Seu sobrenome" enterkeyhint="next"${T.qFalta === "qsobrenome" ? ' aria-invalid="true"' : ""} value="${esc(q.sobrenome || "")}">${cpFalta("qsobrenome")}</div></div>
       <div class="rolas"><div class="rog"><span class="rot">Nascimento <span>(dia/mês/ano)</span></span><div class="rop rdata">${rola(q, "d")}${rola(q, "m")}${rola(q, "a")}<i aria-hidden="true">/</i><i aria-hidden="true">/</i></div></div>
         <div class="rog"><span class="rot">Altura <span>(cm)</span></span><div class="rop">${rola(q, "altura")}</div></div></div>
       <div class="rolas rpeso"><div class="rog"><span class="rot">Peso atual <span>(kg)</span></span><div class="rop">${rola(q, "peso")}</div></div>
         <div class="rog"><span class="rot"><b class="pp">Peso </b><b class="dd">desejado</b> <span>(opcional)</span></span><div class="rop">${rola(q, "alvo")}</div></div></div>
       <div id="qimc" class="qimc${alvoFora(q) ? "" : " leve"}"${alvoAviso(q) ? "" : " hidden"}>${imcAviso(q)}</div>
       ${T.qErro?.[1] ? `<p id="qder" class="erro" role="alert">${T.qErro[1]}</p>` : ""}
-      <div><span class="rot" id="qsx">Sexo</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
+      <div><span class="rot${T.qFalta === "qsexo" ? " er" : ""}" id="qsx">${rotFalta("qsexo", "Sexo", "escolher o sexo")}</span><div class="segs tres${T.qFalta === "qsexo" ? " falta" : ""}" id="qsexo" role="radiogroup" aria-labelledby="qsx">${SEXOS.map(([k, l], i) => `<button ${attrsRadio(q.sexo === k, !q.sexo && !i)} data-a="qSexo" data-v="${k}">${l}</button>`).join("")}</div></div></div>
     ${rod()}`;
   if (st === "metas") { const t = qTot(q), e = totalErr(t); return `${topo}<h1 tabindex="-1">Quantos treinos por semana?</h1><p class="p2 mt">Mínimo de 2 por semana.${q.modo === "ob" ? " Depois do cadastro, dá para ajustar estas metas por 7 dias." : ""}</p>
     <div class="card"><div class="lmetas"><div class="cfg"><span class="ml">${I.treino}Academia</span>${stepper("qMeta", "g", q.g, 0, 6, "treinos de academia")}</div><div class="cfg"><span class="ml">${TENIS}Corrida / caminhada</span>${stepper("qMeta", "r", q.r, 0, 6, "corridas ou caminhadas")}</div>
     ${MODS.map(m => `<div class="cfg"><span class="ml">${ic(m.d)}${m.n}</span>${stepper("qMeta", m.k, q.x[m.k] || 0, 0, 6, m.n)}</div>`).join("")}</div>
     ${[q.g, q.r, ...Object.values(q.x || {})].some(v => v >= 6) ? '<p class="p2">Cada atividade vai até 6 por semana.</p>' : ""}${metaAviso(t)}</div>
     ${rod("", !!e, `<p class="qtotal" role="status">${e && q.modo !== "ob" ? `<span class="erro">${e}</span>` : `Total: <b>${t} por semana</b>`}</p>`)}`; }
-  if (st === "time") return `${topo}<h1 tabindex="-1">Quem você ajuda</h1>
+  if (st === "time") return `${topo}${tituloOps("Quem você ajuda")}
     <div class="obcausa"><svg id="obcausa" viewBox="0 0 160 128" aria-hidden="true">${PORQ.causa(q.ong)}</svg>${PORQ.vidro(q.ong)}</div>
     <div class="obongs${semResposta()}" id="qops" role="radiogroup" aria-label="ONG">${Object.keys(ONGS).map((k, i) => `<button ${attrsRadio(q.ong === k, !q.ong && !i)} data-a="qOng" data-v="${k}"><b>${ONGS[k].nome}</b><span>${q.ong === k ? ONGS[k].faz : ONGS[k].causa}</span></button>`).join("")}</div>
     <p class="p2 obregra">A empresa Pote doa no último dia do mês. Quanto mais você treina, maior a doação. <b>O valor dos treinos não feitos fica com a Pote.</b></p>

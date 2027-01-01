@@ -70,7 +70,7 @@ const LOGO_NOME = ["M12 84V236", "M12 138a42 42 0 1 0 84 0a42 42 0 1 0 -84 0z", 
 const MARCA = `<svg viewBox="20 25 216 216" aria-hidden="true">${LOGO.map(([k, p]) => `<path d="${p}" fill="${LOGO_COR[k]}" fill-rule="evenodd"/>`).join("")}</svg>`;
 const MARCA_NOME = `<span class="marca" role="img" aria-label="Pote"><svg viewBox="0 46 416 190" aria-hidden="true"><path d="${LOGO_NOME.join("")}" fill="none" stroke="currentColor" stroke-width="24"/></svg></span>`;
 const halter = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><rect x="18" y="12" width="52" height="7" rx="3.500"/><rect x="10" width="11" height="31" rx="5"/><rect x="0" y="6" width="9" height="19" rx="4"/><rect x="67" width="11" height="31" rx="5"/><rect x="79" y="6" width="9" height="19" rx="4"/></g>`;
-const tenis = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><path d="M2 22c0-8 4-14 10-16l6 6c6 2 14 2 22 4 6 2 8 5 8 8v2H2z"/><rect x="0" y="26" width="50" height="5" rx="2.500" fill="var(--dado)"/></g>`;
+const tenis = (x, y) => `<g transform="translate(${x} ${y})" fill="var(--ferro)"><path d="M2 22c0-8 4-14 10-16l6 6c6 2 14 2 22 4 6 2 8 5 8 8v2H2z"/><rect x="0" y="26" width="50" height="5" rx="2.500" fill="var(--dado-f)"/></g>`;
 /* o pote é um pote de vidro: as moedas sobem conforme o valor do mês (h vai de 0 a 46). A etiqueta mostra o símbolo da ONG e o valor */
 const ONG_SIMB = {
   patas: '<ellipse cx="294" cy="86" rx="5.2" ry="4.2"/><circle cx="287.8" cy="80.6" r="2"/><circle cx="292" cy="77.6" r="2"/><circle cx="296.6" cy="77.6" r="2"/><circle cx="300.6" cy="80.6" r="2"/>',
@@ -89,10 +89,10 @@ const potinho = (h, h0, desce) => { const f = Math.max(0, Math.min(1, h / 46)), 
     <ellipse cx="282" cy="${y.toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/><ellipse cx="303" cy="${(y - 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>` : ""}</g></g>
   <rect x="262" y="46" width="64" height="77" rx="16" fill="none" stroke="var(--tinta)" stroke-width="2.5"/>
   <path d="M270 62v38" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>
-  <rect x="271" y="35" width="46" height="13" rx="4" fill="var(--dado)" stroke="var(--tinta)" stroke-width="2.5"/><rect x="285" y="39.5" width="18" height="3.5" rx="1.75" fill="var(--tinta)"/>
+  <rect x="271" y="35" width="46" height="13" rx="4" fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2.5"/><rect x="285" y="39.5" width="18" height="3.5" rx="1.75" fill="var(--tinta)"/>
   <circle id="moeda"${de > 0 ? ' class="cai"' : ""} cx="294" cy="30" r="6" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.6" opacity="0"/>
   <rect x="274" y="72" width="40" height="34" rx="6" fill="#fff" stroke="var(--tinta)" stroke-width="2"/>
-  <g fill="var(--calor)">${ongSimb()}</g>
+  <g fill="var(--pata)">${ongSimb()}</g>
   <text class="etq${v >= 10 ? " etq2" : ""}" x="294" y="101.5" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* No histórico de exemplo, os treinos das semanas encerradas ocorreram em dias distintos. */
 const diasTreinados = () => {
@@ -103,22 +103,22 @@ const diasTreinados = () => {
 /* lousa branca atrás do porquinho (ele cobre o lado direito): "dias de sequência" no alto, o número com um foguinho que tremula,
    escrito à mão, e o canetão apoiado embaixo. O quadro tem cores apagadas; o número, o fogo e o texto ficam em destaque */
 const lousa = () => { const n = seq(), w = n > 9 ? 72 : 42;
-  return `<g class="lousa"><rect x="10" y="-10" width="146" height="102" rx="5" fill="#A9AEB2" opacity=".9"/><rect x="14" y="-6" width="138" height="94" rx="2.5" fill="#EEEDE8"/>
+  return `<g class="lousa"><rect x="10" y="-10" width="146" height="102" rx="5" fill="#ADADAD" opacity=".9"/><rect x="14" y="-6" width="138" height="94" rx="2.5" fill="#EEEDE8"/>
     <path d="M27 4q16-5 34-2" stroke="#000" stroke-width="5" opacity=".04" fill="none" stroke-linecap="round"/>
     <g font-family="Caveat,'Segoe Print','Bradley Hand',cursive" font-weight="700">
-      <text x="19" y="15" font-size="21.5" fill="#3E4349" stroke="#3E4349" stroke-width=".9" stroke-linejoin="round" transform="rotate(-3 19 15)" textLength="128" lengthAdjust="spacingAndGlyphs">${n === 1 ? "semana" : "semanas"} de sequência</text>
+      <text x="19" y="15" font-size="21.5" fill="#424242" stroke="#424242" stroke-width=".9" stroke-linejoin="round" transform="rotate(-3 19 15)" textLength="128" lengthAdjust="spacingAndGlyphs">${n === 1 ? "semana" : "semanas"} de sequência</text>
       <g transform="rotate(-4 60 50)"><text x="21" y="76" font-size="70" fill="#D62839" stroke="#D62839" stroke-width="2" stroke-linejoin="round">${n}</text>
       <g transform="translate(${26 + w} 26) scale(2.2)"><g class="fogo"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" fill="#F07A2B"/>
       <path class="miolo" d="M6.6 9.5c.8 1.6 2.8 2.4 2.8 4.6a2.9 2.9 0 0 1-5.8 0c0-1.5.9-2.4 1.7-3 .1.8.6 1.2 1.1 1.3-.3-1-.2-2 .2-2.9z" fill="#FFD166"/></g></g></g></g>
-    <rect x="10" y="90" width="146" height="4" rx="1.5" fill="#8F9498"/>
-    <g transform="translate(70 85.5) rotate(-3)"><rect width="26" height="5.5" rx="2.7" fill="#F2F2EF" stroke="#A9AEB2" stroke-width=".7"/><rect x="18" y="-.3" width="9.5" height="6.1" rx="2.2" fill="#D62839"/></g></g>`; };
+    <rect x="10" y="90" width="146" height="4" rx="1.5" fill="#939393"/>
+    <g transform="translate(70 85.5) rotate(-3)"><rect width="26" height="5.5" rx="2.7" fill="#F2F2EF" stroke="#ADADAD" stroke-width=".7"/><rect x="18" y="-.3" width="9.5" height="6.1" rx="2.2" fill="#D62839"/></g></g>`; };
 /* objeto no chão da cena: tênis na corrida, halter na academia; sem objeto para quem só faz outras atividades */
 const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais().r ? "tenis" : "";
 /* a moeda do treino cai do alto e some por trás da cabeça, como num cofrinho, sem mostrar abertura. Fica atrás do porquinho; o CSS (.ganha) move */
 const moedaCofre = () => `<g class="mcofre" transform="translate(112 34) scale(.95)"><g class="mcai"><circle cx="55" cy="4" r="12.5" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8"/><circle cx="55" cy="4" r="7.8" fill="none" stroke="var(--ambar-700)" stroke-width="1.3" opacity=".7"/></g><path class="mbrilho" d="M55-15v-8M39-11l-4-7M71-11l4-7" fill="none" stroke="var(--ambar)" stroke-width="3.5" stroke-linecap="round"/></g>`;
 /* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual; ganha: 1 deixa espaço no alto para a moeda, 2 também a faz cair } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : o.ganha > 1 ? " ganha" : ""}" viewBox="${o.toque ? "0 -18 358 168" : o.ganha ? "0 -12 358 162" : "0 26 358 124"}" aria-hidden="true">
-  <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--dado)" opacity=".22"/>
+  <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--dado-f)" opacity=".22"/>
   ${o.toque ? lousa() : ""}${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
@@ -145,14 +145,14 @@ const modsTot = () => MODS.reduce((a, m) => a + ((S.mods || {})[m.k] || 0), 0);
 const metasTx = (g, r, x = {}) => { const l = [[g, "academia"], [r, "corrida / caminhada"]].concat(MODS.map(m => [x[m.k] || 0, m.n.toLowerCase()])).filter(a => a[0]).map(a => `${a[0]} de ${a[1]}`);
   return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "nenhuma"; };
 /* bolinhas pequenas das outras atividades, para a linha da semana no Progresso */
-/* linha da semana em Progresso: um anel por atividade, com o ícone no meio. O anel é dividido pela meta daquela semana e cada parte fica verde com uma sessão feita */
+/* linha da semana em Progresso: um anel por atividade, com o ícone no meio. O anel é dividido pela meta daquela semana e cada parte fica amarela com uma sessão feita */
 const ICO_G = '<path d="M3 12h2M19 12h2M9 12h6M5 8v8M9 6v12M15 6v12M19 8v8"/>', ICO_R = '<path d="M3 16h15.5a2.5 2.5 0 0 0 0-5L13 9.5 11 6H7.5L6.5 9 3 10z"/><path d="M3 19h18"/>';
 function aro(x, d, n, f) {
   const ok = f >= n, pt = a => `${(x + 10 * Math.cos(a)).toFixed(2)} ${(12 + 10 * Math.sin(a)).toFixed(2)}`, fol = n > 1 ? .38 : 0; let c = "";
-  if (n === 1) c = `<circle cx="${x}" cy="12" r="10" fill="none" stroke="${ok ? "var(--dado)" : "var(--bfun)"}" stroke-width="${ok ? 3 : 2.2}"${ok ? "" : ' stroke-dasharray="3 2.6"'}/>`;
+  if (n === 1) c = `${ok ? `<circle cx="${x}" cy="12" r="10" fill="none" stroke="var(--dado-c)" stroke-width="4"/>` : ""}<circle cx="${x}" cy="12" r="10" fill="none" stroke="${ok ? "var(--dado-f)" : "var(--bfun)"}" stroke-width="${ok ? 2.4 : 2.2}"${ok ? "" : ' stroke-dasharray="3 2.6"'}/>`;
   else for (let k = 0; k < n; k++) { const a0 = -Math.PI / 2 + k * 2 * Math.PI / n + fol / 2, a1 = a0 + 2 * Math.PI / n - fol, feito = k < f;
-    c += `<path d="M${pt(a0)}A10 10 0 0 1 ${pt(a1)}" fill="none" stroke="${feito ? "var(--dado)" : "var(--bfun)"}" stroke-width="${feito ? 3 : 2.2}"/>`; }
-  return `${ok ? `<circle cx="${x}" cy="12" r="8.6" fill="var(--dado)"/>` : ""}${c}<g transform="translate(${x - 6.6} 5.4) scale(.55)" fill="none" stroke="${ok ? "var(--txdado)" : "var(--txt2)"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+    c += `${feito ? `<path d="M${pt(a0)}A10 10 0 0 1 ${pt(a1)}" fill="none" stroke="var(--dado-c)" stroke-width="4"/>` : ""}<path d="M${pt(a0)}A10 10 0 0 1 ${pt(a1)}" fill="none" stroke="${feito ? "var(--dado-f)" : "var(--bfun)"}" stroke-width="${feito ? 2.4 : 2.2}"/>`; }
+  return `${ok ? `<circle cx="${x}" cy="12" r="8.6" fill="var(--dado-f)"/>` : ""}${c}<g transform="translate(${x - 6.6} 5.4) scale(.55)" fill="none" stroke="${ok ? "var(--txdado)" : "var(--txt2)"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
 }
 function aneisSem(mg, fg, mr, fr, atual, apagada, d) {
   const dm = S.contaExemplo ? DIVISAO_MODS[d] : histSem(d)?.k;
@@ -164,7 +164,7 @@ const modSem = m => Math.min(ativMeta(m.k), feitosSem(m.k, false));
 function bolinhas(m, n, feitos, novo) {
   const w = 320 / n, r = Math.min(30, w / 2 - 6), sc = r / 20;
   return `<svg class="bol" viewBox="0 0 320 76" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const cx = w * (i + .5), ok = i < feitos;
-    return `<g class="${ok && i === novo ? "slam" : !ok && i === feitos ? "cur" : ""}"><circle cx="${cx}" cy="38" r="${r}" fill="${ok ? "var(--dado)" : "var(--sup)"}" stroke="${ok ? "var(--tinta)" : i === feitos ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" ${ok ? "" : 'stroke-dasharray="6 5"'}/>
+    return `<g class="${ok && i === novo ? "slam" : !ok && i === feitos ? "cur" : ""}"><circle cx="${cx}" cy="38" r="${r}" fill="${ok ? "var(--dado-f)" : "var(--sup)"}" stroke="${ok ? "var(--tinta)" : i === feitos ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" ${ok ? "" : 'stroke-dasharray="6 5"'}/>
       <g transform="translate(${(cx - 12 * sc).toFixed(1)} ${(38 - 12 * sc).toFixed(1)}) scale(${sc.toFixed(3)})" fill="none" stroke="${ok ? "var(--txdado)" : "var(--txt2)"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.d}</g></g>`; }).join("")}</svg>`;
 }
 /* ---------- outras atividades: um objeto da própria atividade dividido no número de sessões da semana, como a barra de anilhas e a pista.
@@ -172,7 +172,7 @@ function bolinhas(m, n, feitos, novo) {
    n = meta da semana, f = feitas, novo = índice da que acabou de entrar (anima a chegada) ---------- */
 const mSvg = (c, y = 0, h = 120) => `<svg class="mv" viewBox="0 ${y} 320 ${h}" aria-hidden="true">${c}</svg>`;
 const mEst = (i, f) => i < f ? "f" : i === f ? "c" : "v";
-/* traço das partes que faltam: a próxima em verde piscando, as outras em cinza */
+/* traço das partes que faltam: a próxima em amarelo piscando, as outras em cinza */
 const mFalta = (st, fundo = "none") => `class="${st === "c" ? "cur" : ""}" fill="${fundo}" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="6 5"`;
 
 /* natação: piscina vista de cima, com as raias na vertical. Cada raia é uma sessão: o nadador (palitinho cinza, visto de cima)
@@ -181,17 +181,17 @@ function mPiscina(n, f, novo) {
   const x0 = 26, x1 = 294, y0 = 14, y1 = 104, lw = (x1 - x0) / n, ya = y1 - 22, yz = y0 + 22, s = Math.min(1, lw / 30);
   /* de cima, nadando para o alto da tela: cabeça, tronco, uma braçada à frente e outra atrás, pernas batendo */
   /* cinza claro com contorno escuro: destaca tanto na água cheia quanto na raia vazia, nos dois temas */
-  const traco = "M0 -6V8M0 -4L-8 -16M0 -4L8 5M0 8L-4 18M0 8L4 17", CLARO = "#E4E4E7", CONTORNO = "#1A1C1F";
+  const traco = "M0 -6V8M0 -4L-8 -16M0 -4L8 5M0 8L-4 18M0 8L4 17", CLARO = "#E4E4E4", CONTORNO = "#1C1C1C";
   const nadador = `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${traco}" stroke="${CONTORNO}" stroke-width="6"/><path d="${traco}" stroke="${CLARO}" stroke-width="3"/></g>
     <circle cy="-11" r="5" fill="${CLARO}" stroke="${CONTORNO}" stroke-width="1.8"/>`;
   let c = `<rect x="18" y="6" width="284" height="106" rx="12" fill="var(--fundo)" stroke="var(--txt2)" stroke-width="3"/>`;
   for (let i = 0; i < n; i++) { const x = x0 + i * lw, st = mEst(i, f);
-    c += st === "f" ? `<rect class="${i === novo ? "acende" : ""}" x="${(x + 2).toFixed(1)}" y="${y0}" width="${(lw - 4).toFixed(1)}" height="${y1 - y0}" rx="5" fill="var(--dado)"/>`
-      : `<rect x="${(x + 2).toFixed(1)}" y="${y0}" width="${(lw - 4).toFixed(1)}" height="${y1 - y0}" rx="5" fill="var(--dado)" opacity=".22"/><rect ${mFalta(st)} x="${(x + 4).toFixed(1)}" y="${y0 + 2}" width="${(lw - 8).toFixed(1)}" height="${y1 - y0 - 4}" rx="4"/>`; }
+    c += st === "f" ? `<rect class="${i === novo ? "acende" : ""}" x="${(x + 2).toFixed(1)}" y="${y0}" width="${(lw - 4).toFixed(1)}" height="${y1 - y0}" rx="5" fill="var(--dado-f)"/>`
+      : `<rect x="${(x + 2).toFixed(1)}" y="${y0}" width="${(lw - 4).toFixed(1)}" height="${y1 - y0}" rx="5" fill="var(--dado-f)" opacity=".22"/><rect ${mFalta(st)} x="${(x + 4).toFixed(1)}" y="${y0 + 2}" width="${(lw - 8).toFixed(1)}" height="${y1 - y0 - 4}" rx="4"/>`; }
   for (let i = 1; i < n; i++) { const x = (x0 + i * lw).toFixed(1);
     for (let y = y0 + 3, k = 0; y <= y1 - 2; y += 7, k++) c += `<circle cx="${x}" cy="${y}" r="2.3" fill="${k % 4 < 2 ? "#E5484D" : "#fff"}"/>`; }
   for (let i = 0; i < n; i++) { const xm = x0 + (i + .5) * lw, ok = i < f;
-    c += `<rect x="${(xm - 10).toFixed(1)}" y="${y1 + 2}" width="20" height="12" rx="3" fill="${ok ? "var(--dado)" : "var(--txt2)"}"/>${ok ? `<path d="M${(xm - 4.5).toFixed(1)} ${y1 + 8}l3 3 6-6" fill="none" stroke="var(--txdado)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}`;
+    c += `<rect x="${(xm - 10).toFixed(1)}" y="${y1 + 2}" width="20" height="12" rx="3" fill="${ok ? "var(--dado-f)" : "var(--txt2)"}"/>${ok ? `<path d="M${(xm - 4.5).toFixed(1)} ${y1 + 8}l3 3 6-6" fill="none" stroke="var(--txdado)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}`;
     const y = ok ? yz : ya, corpo = `<g transform="scale(${s.toFixed(3)})">${nadador}</g>`;
     c += `<g transform="translate(${xm.toFixed(1)} ${y})">${ok && i === novo ? `<g class="nada" style="--dx:0px;--dy:${ya - yz}px;--k:1">${corpo}</g>` : corpo}</g>`; }
   return mSvg(c, 2, 118);
@@ -203,31 +203,31 @@ function mMarcha(n, f, novo) {
   const px = 150, py = 112, a0 = 200, passo = (325 - 200) / Math.max(1, n), rad = a => a * Math.PI / 180;
   const pt = (a, r, dx = 0, dy = 0) => `${(px + dx + r * Math.cos(rad(a))).toFixed(1)} ${(py + dy + r * Math.sin(rad(a))).toFixed(1)}`;
   const arco = (g1, g2, r) => `M${pt(a0 + g1 * passo + 2, r)}A${r} ${r} 0 0 1 ${pt(a0 + g2 * passo - 2, r)}`;
-  const VISOR = "#17191C", LIMA = "#A3E635", BRANCO = "#F8FAFC", LARANJA = "#FF6A2B";
+  const VISOR = "#191919", LIMA = "#FC9850", BRANCO = "#F8FAFC", LARANJA = "#FF6A2B";
   const num = `style="font-family:var(--f-placar);font-weight:var(--p-placar);font-size:19px" text-anchor="middle" dominant-baseline="central"`;
   /* guidão, manopla preta com frisos e o freio: abraçadeira preta no guidão e alavanca longa e curva por baixo da manopla,
      saindo de trás do trocador, com um brilho na borda de cima e a ponta virada para cima */
-  const PRETO = "#25272B", BRILHO = "#5A5E66", alavanca = "M222 42C246 72 272 90 298 94Q311 95 314 83";
+  const PRETO = "#272727", BRILHO = "#5E5E5E", alavanca = "M222 42C246 72 272 90 298 94Q311 95 314 83";
   let c = `<rect x="0" y="22" width="320" height="16" rx="8" fill="var(--bfun)"/>
     <rect x="232" y="15" width="86" height="30" rx="13" fill="${PRETO}" stroke="var(--txt2)" stroke-width="1.5"/>`;
-  for (let x = 242; x < 314; x += 7) c += `<path d="M${x} 19v22" stroke="#34373C" stroke-width="2.5" stroke-linecap="round"/>`;
+  for (let x = 242; x < 314; x += 7) c += `<path d="M${x} 19v22" stroke="#373737" stroke-width="2.5" stroke-linecap="round"/>`;
   c += `<rect x="184" y="9" width="44" height="40" rx="14" fill="${PRETO}" stroke="var(--txt2)" stroke-width="1.5"/><circle cx="219" cy="40" r="3.2" fill="${BRILHO}"/>
     <path d="${alavanca}" fill="none" stroke="var(--txt2)" stroke-width="16" stroke-linecap="round"/><path d="${alavanca}" fill="none" stroke="${PRETO}" stroke-width="13" stroke-linecap="round"/>
     <path d="${alavanca}" fill="none" stroke="${BRILHO}" stroke-width="2" stroke-linecap="round" transform="translate(0 -4)" opacity=".8"/>`;
   /* corpo prateado com o botão de baixo e o visor */
   const corpo = `M${pt(175, 94)}A94 94 0 0 1 ${pt(352, 94)}L${px + 60} 164H${px - 70}Z`;
-  c += `<path d="${corpo}" fill="var(--txt2)" stroke="var(--txt2)" stroke-width="17" stroke-linejoin="round"/><path d="${corpo}" fill="#B9BDC3" stroke="#B9BDC3" stroke-width="14" stroke-linejoin="round"/>
+  c += `<path d="${corpo}" fill="var(--txt2)" stroke="var(--txt2)" stroke-width="17" stroke-linejoin="round"/><path d="${corpo}" fill="#BDBDBD" stroke="#BDBDBD" stroke-width="14" stroke-linejoin="round"/>
     <path d="M${pt(200, 98)}A98 98 0 0 1 ${pt(300, 98)}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
-    <rect x="${px - 38}" y="140" width="72" height="26" rx="8" fill="#2B2D31" stroke="var(--tinta)" stroke-width="1.5"/><path d="M${px - 15} 153h26" stroke="#55585E" stroke-width="2" stroke-linecap="round"/>
+    <rect x="${px - 38}" y="140" width="72" height="26" rx="8" fill="#2D2D2D" stroke="var(--tinta)" stroke-width="1.5"/><path d="M${px - 15} 153h26" stroke="#585858" stroke-width="2" stroke-linecap="round"/>
     <path d="M${pt(185, 80)}A80 80 0 0 1 ${pt(340, 80)}L${px + 16} ${py + 18}Z" fill="${VISOR}" stroke="${VISOR}" stroke-width="8" stroke-linejoin="round"/>`;
   for (let g = 0; g < n; g++) { const st = mEst(g, f);
     c += st === "f" ? `<path class="${g === novo ? "fill" : ""}" d="${arco(g, g + 1, 47)}" pathLength="100" fill="none" stroke="${LIMA}" stroke-width="7" stroke-linecap="round"/>`
-      : `<path class="${st === "c" ? "cur" : ""}" d="${arco(g, g + 1, 47)}" fill="none" stroke="${st === "c" ? LIMA : "#6B7078"}" stroke-width="3" stroke-dasharray="5 4"/>`; }
+      : `<path class="${st === "c" ? "cur" : ""}" d="${arco(g, g + 1, 47)}" fill="none" stroke="${st === "c" ? LIMA : "#707070"}" stroke-width="3" stroke-dasharray="5 4"/>`; }
   for (let g = 0; g <= n; g++) { const a = a0 + g * passo;
     c += `<text x="${(px + 65 * Math.cos(rad(a))).toFixed(1)}" y="${(py + 65 * Math.sin(rad(a))).toFixed(1)}" ${num} fill="${g <= f && g > 0 ? LIMA : BRANCO}">${g}</text>`; }
   const ang = a0 + Math.min(f, n) * passo, de = novo !== undefined ? -passo : 0;
   c += `<g transform="translate(${px} ${py})"><g${de ? ` class="ponteiro" style="--de:${de.toFixed(1)}deg"` : ""}><g transform="rotate(${ang.toFixed(1)})">
-      <path d="M-8 -3.5L52 -.9Q54 0 52 .9L-8 3.5Z" fill="${LARANJA}"/></g></g><circle r="6" fill="#2B2D31" stroke="${LARANJA}" stroke-width="1.5"/></g>`;
+      <path d="M-8 -3.5L52 -.9Q54 0 52 .9L-8 3.5Z" fill="${LARANJA}"/></g></g><circle r="6" fill="#2D2D2D" stroke="${LARANJA}" stroke-width="1.5"/></g>`;
   return mSvg(c, 6, 166);
 }
 /* pilates: molas do reformer, presas na barra e no carrinho; cada sessão engata uma mola */
@@ -237,21 +237,21 @@ function mMolas(n, f, novo) {
     <rect x="276" y="22" width="14" height="76" rx="7" fill="var(--txt2)" opacity=".45"/>`;
   for (let i = 0; i < n; i++) { const y = 14 + (i + .5) * sp, st = mEst(i, f);
     let d = `M38 ${y.toFixed(1)}H${xa}`; for (let j = 1; j <= k; j++) d += `L${(xa + (xb - xa) * (j - .5) / k).toFixed(1)} ${(y + (j % 2 ? -a : a)).toFixed(1)}`; d += `L${xb} ${y.toFixed(1)}H262`;
-    c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="8"/><path d="${d}" stroke="var(--dado)" stroke-width="4.5"/></g>`
+    c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="8"/><path d="${d}" stroke="var(--dado-f)" stroke-width="4.5"/></g>`
       : `<path class="${st === "c" ? "cur" : ""}" d="${d}" fill="none" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2.5" stroke-linejoin="round" opacity="${st === "c" ? 1 : .6}"/>`;
     c += `<circle cx="36" cy="${y.toFixed(1)}" r="4" fill="var(--txt2)"/><circle cx="263" cy="${y.toFixed(1)}" r="4" fill="var(--txt2)"/>`; }
   return mSvg(c);
 }
 /* funcional: um kettlebell de ferro que enche de baixo para cima, uma faixa por sessão; o peso escrito nele é sessões feitas / sessões da semana */
 function mKettlebell(n, f, novo) {
-  const FERRO = "#1E2024", ALCA = "#3A3E45", VAZIO = "#3A3E45", PLACA = "#17191C", LIMA = "#A3E635", BRANCO = "#F8FAFC";
+  const FERRO = "#202020", ALCA = "#3E3E3E", VAZIO = "#3E3E3E", PLACA = "#191919", LIMA = "#FC9850", BRANCO = "#F8FAFC";
   const cx = 160, cy = 80, r = 40, yb = 116, meio = Math.sqrt(r * r - (yb - cy) ** 2), yt = cy - r, bh = (yb - yt) / n;
   const corpo = `M${(cx - meio).toFixed(1)} ${yb}A${r} ${r} 0 1 1 ${(cx + meio).toFixed(1)} ${yb}Z`, alca = "M134 60C124 34 132 12 160 12S196 34 186 60";
   let c = `<g transform="matrix(1.3 0 0 1.3 -48 4)"><path d="M92 ${yb + 1}H228" stroke="var(--borda)" stroke-width="2"/>
     <path d="${alca}" fill="none" stroke="var(--txt2)" stroke-width="17" stroke-linecap="round"/><path d="${alca}" fill="none" stroke="${ALCA}" stroke-width="12" stroke-linecap="round"/>
     <defs><clipPath id="kbCorpo"><path d="${corpo}"/></clipPath></defs>
     <path d="${corpo}" fill="${FERRO}" stroke="var(--txt2)" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#kbCorpo)">`;
-  /* como a pista da corrida: uma faixa separada por sessão; feita fica verde, a próxima tem contorno tracejado */
+  /* como a pista da corrida: uma faixa separada por sessão; feita fica amarela, a próxima tem contorno tracejado */
   for (let i = 0; i < n; i++) { const y = yb - (i + 1) * bh + 1.5, h = bh - 3, st = mEst(i, f);
     c += st === "f" ? `<rect${i === novo ? ` class="carga"` : ""} x="${cx - r}" y="${y.toFixed(1)}" width="${2 * r}" height="${h.toFixed(1)}" fill="${LIMA}"/>`
       : `<rect x="${cx - r}" y="${y.toFixed(1)}" width="${2 * r}" height="${h.toFixed(1)}" fill="${VAZIO}"/>` + (st === "c" ? `<rect class="cur" x="${cx - r + 4}" y="${(y + 1).toFixed(1)}" width="${2 * r - 8}" height="${(h - 2).toFixed(1)}" rx="3" fill="none" stroke="${LIMA}" stroke-width="2" stroke-dasharray="6 5"/>` : ""); }
@@ -281,7 +281,7 @@ function mDanca(n, f, novo) {
     const traco = ([, pes, qua, ce, me, cd, md, je, pe, jd, pd]) => `M${pt(pes)}L${pt(qua)}M${pt(me)}L${pt(ce)}L${pt(pes)}L${pt(cd)}L${pt(md)}M${pt(pe)}L${pt(je)}L${pt(qua)}L${pt(jd)}L${pt(pd)}`;
     /* cada boneco espera na sua pose de partida (a do passo anterior; o 1º, na pose 0). Feito o dia, ele fica na pose seguinte,
        e o do dia que acabou de ser registrado se move de uma até a outra */
-    const st = mEst(i, f), ini = i ? ps[i - 1] : POSE0, pose = st === "f" ? p : ini, cor = st === "f" ? "var(--dado)" : "var(--bfun)";
+    const st = mEst(i, f), ini = i ? ps[i - 1] : POSE0, pose = st === "f" ? p : ini, cor = st === "f" ? "var(--dado-f)" : "var(--bfun)";
     const cab = q => [(x + q[0][0] * sx).toFixed(1), (yq + q[0][1] * sy).toFixed(1)], d = traco(pose), [hx, hy] = cab(pose);
     const ant = i === novo && st === "f" && mexe ? ini : null;
     const anima = (atr, de, ate) => ant ? `<animate attributeName="${atr}" values="${de};${de};${ate}" keyTimes="0;.3;1" calcMode="spline" keySplines="0 0 1 1;.45 0 .2 1" dur="1.3s" fill="freeze"/>` : "";
@@ -300,9 +300,9 @@ function mEscada(n, f, novo) {
   let c = `<path d="M20 ${alto - 6}V114M300 ${alto - 6}V114" stroke="var(--txt2)" stroke-width="9" stroke-linecap="round"/><path d="M8 114H312" stroke="var(--borda)" stroke-width="2"/>
     <path d="M20 ${alto}H300M20 ${baixo}H300" stroke="var(--txt2)" stroke-width="6" stroke-linecap="round"/>`;
   for (let i = 0; i < n; i++) { const x = xs(i).toFixed(1), st = mEst(i, f), d = `M${x} ${alto + 5}V${baixo - 5}`;
-    c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="15"/><path d="${d}" stroke="var(--dado)" stroke-width="11"/></g>`
+    c += st === "f" ? `<g class="${i === novo ? "acende" : ""}" stroke-linecap="round"><path d="${d}" stroke="var(--tinta)" stroke-width="15"/><path d="${d}" stroke="var(--dado-f)" stroke-width="11"/></g>`
       : `<path class="${st === "c" ? "cur" : ""}" d="${d}" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="${st === "c" ? 5 : 4}" stroke-linecap="round"${st === "c" ? ' stroke-dasharray="6 7"' : ""}/>`; }
-  const px = f ? xs(f - 1) : 44, cor = f ? "var(--dado)" : "var(--txt2)", no = f ? 0 : 4;
+  const px = f ? xs(f - 1) : 44, cor = f ? "var(--dado-f)" : "var(--txt2)", no = f ? 0 : 4;
   const corpo = f ? `M-9 53L-8 66L0 77L8 66L9 53M0 77V91L-6 107M0 91L5 107` : `M-8 92L0 80L8 92M0 80V95L-5 112M0 95L5 112`;
   const boneco = (cr, l, r) => `<path d="${corpo}" stroke="${cr}" stroke-width="${l}"/><circle cy="${f ? 65 : 69}" r="${r}" fill="${cr}" stroke="none"/>`;
   c += `<g transform="translate(${px.toFixed(1)} 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">${f ? boneco("var(--tinta)", 9, 7.6) : ""}${boneco(cor, 5.5, 6)}</g>`;
@@ -313,8 +313,8 @@ function mTreno(n, f, novo) {
   const x0 = 12, larg = 296, w = larg / n, y = 98;
   let c = "";
   for (let i = 0; i < n; i++) { const st = mEst(i, f), at = `x="${(x0 + w * i + 2).toFixed(1)}" y="${y}" width="${(w - 4).toFixed(1)}" height="14" rx="7"`;
-    c += st === "f" ? `<rect class="${i === novo ? "acende" : ""}" ${at} fill="var(--dado)" stroke="var(--tinta)" stroke-width="2"/>` : `<rect ${at} ${mFalta(st)}/>`; }
-  c += `<path d="M304 94V26" stroke="var(--txt2)" stroke-width="5" stroke-linecap="round"/><path d="M301 28H270l7 10-7 10h31z" fill="${f >= n ? "var(--dado)" : "var(--bfun)"}"/>`;
+    c += st === "f" ? `<rect class="${i === novo ? "acende" : ""}" ${at} fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2"/>` : `<rect ${at} ${mFalta(st)}/>`; }
+  c += `<path d="M304 94V26" stroke="var(--txt2)" stroke-width="5" stroke-linecap="round"/><path d="M301 28H270l7 10-7 10h31z" fill="${f >= n ? "var(--dado-f)" : "var(--bfun)"}"/>`;
   const x = Math.min(x0 + larg - 62, Math.max(x0 + 36, x0 + w * f - 36));
   c += `<g transform="translate(${x.toFixed(1)} 0)" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 82V30M-12 82V30M-24 34H-12" fill="none" stroke="var(--txt2)" stroke-width="5"/>
     <path d="M-34 91H28l8-9" fill="none" stroke="var(--txt2)" stroke-width="7"/><path d="M9 86V40" stroke="var(--txt2)" stroke-width="5"/>
@@ -336,7 +336,7 @@ const gymSem = () => Math.min(ativMeta("academia"), feitosSem("gym", false)), ru
 function barraAnilhas(n, feitos, novo) {
   const g = n > 3 ? 3 : 5, w = Math.min(26, (104 - g * n) / n), h = 96, cy = 60, ini = 112, fim = 208, s = Math.min(1, (w - 4) / 13);
   const anilha = (k, x) => { const st = k < feitos ? "f" : k === feitos ? "c" : "v";
-    return st === "f" ? `<g class="${k === novo ? "slam" : ""}"><rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="5" fill="var(--dado)" stroke="var(--tinta)" stroke-width="2"/><path d="M${(x + w / 2 - 6.25 * s).toFixed(1)} ${cy}l${(4.5 * s).toFixed(1)} ${(4.5 * s).toFixed(1)} ${(8 * s).toFixed(1)}-${(9 * s).toFixed(1)}" fill="none" stroke="var(--txdado)" stroke-width="${(2.6 * Math.max(s, .7)).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/></g>`
+    return st === "f" ? `<g class="${k === novo ? "slam" : ""}"><rect x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="5" fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2"/><path d="M${(x + w / 2 - 6.25 * s).toFixed(1)} ${cy}l${(4.5 * s).toFixed(1)} ${(4.5 * s).toFixed(1)} ${(8 * s).toFixed(1)}-${(9 * s).toFixed(1)}" fill="none" stroke="var(--txdado)" stroke-width="${(2.6 * Math.max(s, .7)).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/></g>`
       : `<rect class="${st === "c" ? "cur" : ""}" x="${x + 1}" y="${cy - h / 2 + 1}" width="${w - 2}" height="${h - 2}" rx="5" fill="var(--sup)" stroke="${st === "c" ? "var(--dado)" : "var(--bfun)"}" stroke-width="2" stroke-dasharray="${w < 18 ? "5 4" : "6 5"}"/>`; };
   let p = "";
   for (let k = 0; k < n; k++) p += anilha(k, ini - (k + 1) * (w + g)) + anilha(k, fim + g + k * (w + g));
@@ -359,14 +359,14 @@ function pista(n, feitos, novo) {
   const { cx, cy, rin, rout, r } = TRK, gap = n > 1 ? .012 : .02, todas = feitos >= n;
   const faixa = trkPath(0, 1, rout, 200) + "Z" + trkPath(0, 1, rin, 200) + "Z";
   const segs = Array.from({ length: n }, (_, k) => { const d = trkPath(k / n + gap, (k + 1) / n - gap, r, 160);
-    return k < feitos ? `<path class="${k === novo ? "fill" : ""}" d="${d}" pathLength="100" fill="none" stroke="var(--dado)" stroke-width="14" stroke-linecap="round"/>`
+    return k < feitos ? `<path class="${k === novo ? "fill" : ""}" d="${d}" pathLength="100" fill="none" stroke="var(--dado-c)" stroke-width="16" stroke-linecap="round"/><path class="${k === novo ? "fill" : ""}" d="${d}" pathLength="100" fill="none" stroke="var(--dado-f)" stroke-width="14" stroke-linecap="round"/>`
       : `<path class="${k === feitos ? "cur" : ""}" d="${d}" fill="none" stroke="${k === feitos ? "var(--dado)" : "var(--bfun)"}" stroke-width="4" stroke-dasharray="8 7"/>`; }).join("");
   let xadrez = ""; const q = 9, lin = Math.round((rout - rin) / q);
   for (let j = 0; j < lin; j++) for (let c = 0; c < 2; c++) xadrez += `<rect x="${cx - q + c * q}" y="${cy + rin + j * q}" width="${q}" height="${q}" fill="${(j + c) % 2 ? "var(--txt)" : "var(--fundo)"}"/>`;
   const pt = trkPt(todas ? 0 : feitos / n, r);
   return `<svg class="trk" viewBox="0 0 340 200" aria-hidden="true"><path d="${faixa}" fill="var(--fundo)" fill-rule="evenodd" stroke="var(--borda)" stroke-width="1.5"/>
     ${xadrez}${segs}<text class="num" x="${cx}" y="${cy + 15}" text-anchor="middle">${feitos}/${n}</text>
-    <g transform="translate(${pt[0].toFixed(1)} ${pt[1].toFixed(1)})"><circle r="13" fill="var(--dado)" stroke="var(--tinta)" stroke-width="2.5"/>
+    <g transform="translate(${pt[0].toFixed(1)} ${pt[1].toFixed(1)})"><circle r="13" fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2.5"/>
     <g fill="none" stroke="var(--txdado)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="1.2" cy="-6.7" r="2.4" fill="var(--txdado)" stroke="none"/><path d="M.6 -3.6L-.4 2.6M-.4 2.6L1.6 5.6L2.8 8.8M-.4 2.6L-2 5.8L-3.9 8.3M.4 -2.4L2.6 .2L3.9 2.2M.4 -2.4L-2.2 .4L-3 2.7"/></g></g></svg>`;
 }
 const TENIS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h15.5a2.5 2.5 0 0 0 0-5L13 9.5 11 6H7.5L6.5 9 3 10z"/><path d="M3 19h18"/></svg>`;
@@ -395,5 +395,5 @@ function semanaLista() {
 
 
 /* pote pequeno do topo do treino: as moedas sobem a cada série */
-const anilhaMini = (f0, f, bate) => `<svg class="mini${bate ? " bate" : ""}" viewBox="0 0 30 30" aria-hidden="true"><clipPath id="cpm"><rect x="6.5" y="9.5" width="17" height="18" rx="4.5"/></clipPath><rect x="5" y="8" width="20" height="21" rx="6" fill="#fff" opacity=".18"/><rect class="ouro" x="5" y="9.5" width="20" height="18" fill="var(--ambar)" clip-path="url(#cpm)" data-y="${((1 - f) * 18).toFixed(2)}" style="transform:translateY(${((1 - f0) * 18).toFixed(2)}px)"/><rect x="5" y="8" width="20" height="21" rx="6" fill="none" stroke="var(--txt)" stroke-width="1.6"/><rect x="8" y="3.5" width="14" height="5" rx="1.5" fill="var(--dado)" stroke="var(--txt)" stroke-width="1.4"/><g fill="var(--calor)"><ellipse cx="15" cy="20.5" rx="2.2" ry="1.8"/><circle cx="12.4" cy="18" r=".9"/><circle cx="14.2" cy="16.8" r=".9"/><circle cx="15.8" cy="16.8" r=".9"/><circle cx="17.6" cy="18" r=".9"/></g></svg>`;
+const anilhaMini = (f0, f, bate) => `<svg class="mini${bate ? " bate" : ""}" viewBox="0 0 30 30" aria-hidden="true"><clipPath id="cpm"><rect x="6.5" y="9.5" width="17" height="18" rx="4.5"/></clipPath><rect x="5" y="8" width="20" height="21" rx="6" fill="#fff" opacity=".18"/><rect class="ouro" x="5" y="9.5" width="20" height="18" fill="var(--ambar)" clip-path="url(#cpm)" data-y="${((1 - f) * 18).toFixed(2)}" style="transform:translateY(${((1 - f0) * 18).toFixed(2)}px)"/><rect x="5" y="8" width="20" height="21" rx="6" fill="none" stroke="var(--txt)" stroke-width="1.6"/><rect x="8" y="3.5" width="14" height="5" rx="1.5" fill="var(--dado-f)" stroke="var(--txt)" stroke-width="1.4"/><g fill="var(--pote)"><ellipse cx="15" cy="20.5" rx="2.2" ry="1.8"/><circle cx="12.4" cy="18" r=".9"/><circle cx="14.2" cy="16.8" r=".9"/><circle cx="15.8" cy="16.8" r=".9"/><circle cx="17.6" cy="18" r=".9"/></g></svg>`;
 
