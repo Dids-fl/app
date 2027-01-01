@@ -43,13 +43,23 @@ const TM_CONVITE = '<button class="btn b2" data-a="tmCodigo">Tenho um convite</b
 const avisoTurmas = () => abrir(temPro() ? "Você já está em 2 turmas" : semAcesso() ? "Sem plano, é 1 turma" : "O Básico tem 1 turma",
   `<p class="mt">${temPro() ? "Para participar de outra, saia de uma delas." : `Você está na ${esc(turma().nome)}. Com o Pro ou o Solidário, dá para participar de 2.`}</p>${temPro() ? "" : semAcesso() ? '<button class="btn" data-a="reativar">Reativar o plano</button>' : '<button class="btn" data-a="limPlanos">Ver planos</button>'}${TM_CONVITE}${FECHAR}`);
 /* os seus treinos, do mais antigo ao mais novo, com as medidas que valem nas disputas */
+/* a conta fica guardada enquanto os treinos forem os mesmos: a assinatura tem tudo o que ela lê de cada treino */
+let meusProntos = { dia: "", de: [], l: [] };   // dia: o de hoje e o tipo de conta, que mudam a data dos registros antigos
+const MEUS_CAMPOS = ["dia", "data", "tipo", "parcial", "vol", "exs", "t", "dur", "m", "manual", "medida", "nser", "nrec", "nome"];
 function turmaMeus() {
-  const maior = {}, vols = [];
+  const de = (S.novos || []).flatMap(n => MEUS_CAMPOS.map(c => n[c]));
+  const dia = DATA_TREINO_ISO + !!S.contaExemplo;
+  if (meusProntos.dia !== dia || meusProntos.de.length !== de.length || de.some((v, i) => v !== meusProntos.de[i])) meusProntos = { dia, de, l: turmaMeusConta() };
+  return meusProntos.l;
+}
+function turmaMeusConta() {
+  const maior = {}, vols = []; let velhos = 0;
   return (S.novos || []).filter(n => !n.parcial).map((n, i) => ({ n, i, dia: diaDe(n) })).sort((a, b) => a.dia.localeCompare(b.dia) || a.i - b.i).map(({ n, i, dia }) => {
     const t = CENAS.TIPO[n.tipo] || "g", md = medidasSessao(n), km = Math.round(md.m / 10) / 100, ini = isoMais(dia, -28);
     let kg = Math.round(volDe(n));
     /* erro de digitação não ganha disputa: treino com mais que o dobro do seu maior volume das últimas 4 semanas fica de fora */
-    const perto = vols.filter(v => v[0] >= ini && v[0] < dia).map(v => v[1]);
+    while (velhos < vols.length && vols[velhos][0] < ini) velhos++;   // os treinos vêm em ordem: o que passou de 4 semanas não volta
+    const perto = vols.slice(velhos).filter(v => v[0] < dia).map(v => v[1]);
     if (perto.length > 2 && kg > 2 * Math.max(...perto)) kg = 0;
     if (kg) vols.push([dia, kg]);
     /* recorde: os da ficha, contados no fim do treino, ou a maior distância daquela atividade */

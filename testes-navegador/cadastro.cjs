@@ -131,13 +131,34 @@ async function pessoa(motor, navegador, aparelho, tema, app) {
   console.log("ok", nome, `(${telas.length} telas)`);
 }
 
+/* as telas que trocam só um pedaço têm de ficar iguais às desenhadas inteiras */
+async function aosPoucos(motor, navegador) {
+  const c = await navegador.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), erros = [];
+  p.on("pageerror", e => erros.push(e.message));
+  await p.goto(ENDERECO + "?demo=exemplo"); await p.waitForFunction(() => document.querySelector("#tela")?.children.length > 0);
+  const r = await p.evaluate(async () => {
+    if (dlg.open) dlg.close();
+    S.tela = "treino"; S.sub.treino = "academia"; desenhar(true); AC.iniciar(trsDe("academia")[0]);
+    const tela = () => document.querySelector("#tela").innerHTML.replace(/ (pop|bate)(?=[" ])/g, "").replace(/<svg class="mini.*?<\/svg>/s, "").replace(/id="rel">[^<]*/, "").replace(/<h1[^>]*>/, "") + [...document.querySelectorAll("#tela input")].map(i => i.value);
+    const ruins = [], toca = i => { document.querySelectorAll("#tela .ck")[i].click(); if (dlg.open) document.querySelector("#dlg [data-a=certo]")?.click(); const a = tela(), f = sig(document.activeElement); desenhar(); if (a !== tela() || f !== sig(document.activeElement)) ruins.push("série " + i); };
+    const n = document.querySelectorAll("#tela .ck").length;
+    for (let i = 0; i < n; i++) { ["k", "r"].forEach(q => { const k = document.querySelectorAll("#tela .ck")[i].dataset, c = document.querySelector(`#${q}${k.e}-${k.i}`); if (c && !c.value) { c.value = "10"; c.dispatchEvent(new Event("input", { bubbles: true })); } }); toca(i); if (i === 2) { toca(i); toca(i); } }
+    const pronto = !!document.querySelector("#tela .pronto"); AC.ir({ v: "calorias" });
+    const nos = document.querySelectorAll("#callista li").length, b = document.querySelector("#calbusca"); b.value = "a"; b.dispatchEvent(new Event("input", { bubbles: true }));
+    const m = document.querySelector("#tela"), todos = calTodos.filter(calCasa).length; for (let i = 0; i < 100 && document.querySelectorAll("#callista li").length < todos; i++) { m.scrollTop = m.scrollHeight; await new Promise(r => setTimeout(r, 30)); }
+    return { n: n > 5, ruins, pronto, nos: nos <= 40, comidas: todos > 50 && document.querySelectorAll("#callista li").length === todos };
+  });
+  assert.deepEqual([r, erros], [{ n: true, ruins: [], pronto: true, nos: true, comidas: true }, []], `${motor}: troca aos poucos`);
+  await c.close(); console.log(`ok · ${motor}: marcar série e lista de comida aos poucos`);
+}
+
 (async () => {
   const servidor = process.argv[2] ? null : spawn(process.execPath, ["docker/web.mjs"], { cwd: path.join(__dirname, ".."), env: { ...process.env, PORTA }, stdio: "inherit" });
   try {
     if (servidor) for (let i = 0; i < 50 && !await fetch(`http://127.0.0.1:${PORTA}/up`).then(r => r.ok, () => false); i++) await new Promise(r => setTimeout(r, 100));
     await Promise.all(["chromium", "webkit"].map(async motor => {
       const navegador = await playwright[motor].launch();
-      try { await Promise.all([pessoa(motor, navegador, "iPhone SE", "light"), pessoa(motor, navegador, "iPhone 13", "dark"), pessoa(motor, navegador, "iPhone 13", "light", true)]); } finally { await navegador.close(); }
+      try { await Promise.all([pessoa(motor, navegador, "iPhone SE", "light"), pessoa(motor, navegador, "iPhone 13", "dark"), pessoa(motor, navegador, "iPhone 13", "light", true), aosPoucos(motor, navegador)]); } finally { await navegador.close(); }
     }));
   } finally { servidor?.kill(); }
 })().catch(e => { console.error(e.message || e); process.exit(1); });

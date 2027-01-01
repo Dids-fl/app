@@ -19,7 +19,7 @@ function registrar(e, i, certo) {
   const emBi = (x.plano?.bi && XS()[e + 1] && prox(e + 1) >= 0 ? e + 1 : -1);
   if (!corr && emBi < 0 && XS().some((_, q) => prox(q) >= 0)) { S.rest = Date.now() + x.desc * 1000; S.restTot = x.desc * 1000; }
   if (!corr && emBi >= 0) { S.wk.ab = emBi; dizer(`Bi-set: agora ${XS()[emBi].nome}`); }
-  S.wk.at = -1; dizer(`Série ${i + 1} registrada`); desenhar();
+  S.wk.at = -1; dizer(`Série ${i + 1} registrada`); desenharSerie();
   const c = $(`[data-a=desmarcar][data-e="${e}"][data-i="${i}"]`); if (c) c.focus({ preventScroll: true });
   if (!corr) mostraProxima(e);
 }
@@ -373,7 +373,7 @@ const AC = {
     const r = S.fimT?.r, t = r && (S.treinos || []).find(q => q.id === r.tid); if (!t) return;
     t.l = copia(r.lista).map(it => { const c = { ...it }; return c; }); r.mudou = false; desenhar(); gravar(); toast(`${t.nome}: rotina atualizada`);
   },
-  desmarcar(d) { S.wk.ser[d.e][d.i].ok = false; S.rest = null; dizer(`Série ${+d.i + 1} desmarcada`); desenhar(); const c = $(`[data-a=registrar][data-e="${d.e}"][data-i="${d.i}"]`); if (c) c.focus({ preventScroll: true }); },
+  desmarcar(d) { S.wk.ser[d.e][d.i].ok = false; S.rest = null; dizer(`Série ${+d.i + 1} desmarcada`); desenharSerie(); const c = $(`[data-a=registrar][data-e="${d.e}"][data-i="${d.i}"]`); if (c) c.focus({ preventScroll: true }); },
   certo(d) { fechaE(); registrar(+d.e, +d.i, true); },
   rs(d) { S.rest = +d.v ? S.rest + d.v * 1000 : null; if (S.rest) S.restTot = Math.max(S.restTot || 0, S.rest - Date.now()); descanso(); if (!S.rest) { const b = $("[data-a=registrar]"); if (b) b.focus({ preventScroll: true }); } },
   histM(d) { T.hm = d.v; AC.hist({ e: d.e, fica: 1 }); const b = dlg.querySelector(`[data-a=histM][data-v="${d.v}"]`); if (b) b.focus(); },

@@ -128,10 +128,12 @@
     bancoreto: "banco", bancoincl: "banco", bancodecl: "banco", barra: "barras", barraez: "barras", barrahex: "barras", medicine: "bolas", slamball: "bolas",
     /* bancoreg fica fora de "banco": no grupo, somava 4 bancos e passava o leg press na foto de teste 01 */
     abdadut: "aduabd", scott: "rosca", roscamaq: "rosca", crossover: "polias", functional: "polias" };
-  const ex = (window.POTE_EX && window.POTE_EX.lista) || [];
+  /* separados por equipamento: cada aparelho só confere os nomes dos exercícios dele */
+  const porEquip = {}; ((window.POTE_EX && window.POTE_EX.lista) || []).forEach((e, i) => (porEquip[e.equip] ||= []).push([i, e]));
+  const exsDe = m => [...new Set(m.map(([eq]) => eq))].flatMap(q => (porEquip[q] || []).filter(([, e]) => m.some(([eq, re]) => eq === q && (!re || re.test(e.nome))))).sort((a, b) => a[0] - b[0]).map(([, e]) => e.id);
   const lista = C.map(([id, nome, prompt, kw, musculos, m]) => ({
     id, nome, prompt, kw, musculos, en: EN[id] || [], grupo: GRUPO[id] || id,
-    exercicios: ex.filter(e => m.some(([eq, re]) => e.equip === eq && (!re || re.test(e.nome)))).map(e => e.id)
+    exercicios: exsDe(m)
   }));
   const porId = {}; lista.forEach(x => { porId[x.id] = x; });
   window.POTE_EQ = { lista, porId };

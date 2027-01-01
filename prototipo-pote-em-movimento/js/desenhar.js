@@ -207,6 +207,7 @@ function desenhar(topo) {
     else window.removeEventListener("beforeunload", protegerSaidaFicha);
     T.protegeSaidaFicha = emEdicao;
   }
+  if (topo) T.calN = 0;   // a lista de alimentos recomeça do começo
   if (S.tela === "impacto") { S.tela = "perfil"; T.ps = "impacto"; }   // estado salvo antes da aba Calorias
   if (S.tela === "progresso" && !PROG_PAG[S.sub.progresso]) { S.tela = "perfil"; S.sub.progresso = "semana"; T.ps = T.aluno = null; }   // o resumo do Progresso mora no Perfil
   acertaCalendario();
@@ -244,10 +245,32 @@ function desenhar(topo) {
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false; fundaAcerta();
-  acadDepois(); amigosDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  acadDepois(); amigosDepois(); caloriasDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
   if (T.avaria && !dlg.open && !window.poteInativo) { T.avaria = false;
     abrir("Não deu para abrir seus dados", `<p class="mt">O que estava guardado neste aparelho estragou. Deixamos uma cópia dele aqui, sem apagar nada.</p><p class="mt">Se você tem uma cópia dos dados, dá para voltar por ela.</p><button class="btn" data-a="copiaRec">Recuperar meus dados</button><button class="btn b2" data-a="fechar">Começar de novo</button>`); }
   if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && !treinoAtivo() && (avisaVirada() || avisaPerdas());
+}
+/* marcar uma série muda pouca coisa: a tela é montada na memória e só os pedaços diferentes são trocados. O resultado é o mesmo de desenhar() */
+function trocaDiferente(a, b) {
+  if (a.isEqualNode(b)) return;
+  if (a.nodeType === 3 && b.nodeType === 3) { a.nodeValue = b.nodeValue; return; }
+  if (a.nodeName !== b.nodeName || a.nodeType !== 1 || a.nodeName === "svg") return a.replaceWith(b);   // o desenho entra novo, para a animação dele recomeçar
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  const x = [...a.childNodes], y = [...b.childNodes]; let fim = null;
+  while (x.length && y.length && x[0].isEqualNode(y[0])) { x.shift(); y.shift(); }
+  while (x.length && y.length && x.at(-1).isEqualNode(y.at(-1))) { fim = x.pop(); y.pop(); }
+  if (x.length === y.length) return x.forEach((n, i) => trocaDiferente(n, y[i]));
+  y.forEach(n => a.insertBefore(n, fim)); x.forEach(n => n.remove());
+}
+function desenharSerie() {
+  const m = $("#tela"); if (!m.isEqualNode || S.tela !== "treino" || !S.wk || S.q || !S.ob || !m.querySelector(".tr") || diaDoApp() !== DATA_TREINO_ISO) return desenhar();
+  const novo = m.cloneNode(false), f = sig(document.activeElement); novo.innerHTML = V.treino();
+  trocaDiferente(m, novo);
+  /* o que foi digitado e desfeito: o campo mostra o que está guardado */
+  m.querySelectorAll("input").forEach(c => { if (c.value !== c.defaultValue) c.value = c.defaultValue; });
+  descanso(); cabeTitulo(m); animar(); T.flash = null;
+  if (f && (!document.activeElement || document.activeElement === document.body)) $(f)?.focus({ preventScroll: true });
 }
 /* faixa de sem internet, nas telas todas */
 const semNet = () => { const el = $("#semnet"); if (el) el.hidden = navigator.onLine !== false; };
@@ -272,7 +295,7 @@ function animar() {
   const o = $(".mini .ouro"); if (o) requestAnimationFrame(() => requestAnimationFrame(() => o.style.transform = `translateY(${o.dataset.y}px)`));
 }
 /* o aviso rápido sobe quando a barra do descanso aparece, para não cobri-la */
-const deskH = d => { gravadorAcerta(); const st = document.documentElement.style, t = !d.hidden && d.getBoundingClientRect?.().top; if (st.setProperty) t > 0 ? st.setProperty("--toast-b", Math.round(innerHeight - t + 12) + "px") : st.removeProperty?.("--toast-b"); };
+const deskH = d => { gravadorAcerta(); const st = $("#toast")?.style, t = !d.hidden && d.getBoundingClientRect?.().top, v = t > 0 ? Math.round(innerHeight - t + 12) + "px" : ""; if (st?.setProperty && st.getPropertyValue("--toast-b") !== v) st.setProperty("--toast-b", v); };
 /* o app pede ao celular um aviso para o fim do descanso; em 0, o aviso é cancelado */
 const avisaDescanso = () => { if (!window.poteNativo?.descanso) return; const vai = S.rest && S.wk && S.rest > Date.now(); avisaApp({ tipo: "descanso", em: vai ? S.rest : 0, corpo: vai && proxSerTx() || "" }); };
 const andandoTx = () => S.run?.st === "pausado" ? "Treino pausado" : S.wk && S.rest > Date.now() ? `Descanso ${mmss(Math.ceil((S.rest - Date.now()) / 1000))}` : "Treino em andamento";

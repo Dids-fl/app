@@ -9,9 +9,11 @@ const VAR_MESMO = { Supino: "Supino Reto", Crucifixo: "Crucifixo Reto", "Agacham
 const VAR_IGUAL = /(Lado Contrário|Ombro Contrário|Mão Contrária|Perna que Trabalha)/;
 const VAR_PESO = /(^| )(?:(?:com|e|no|na) )?(?:(um|uma|dois|duas) )?(halter(?:es)?|kettlebells?|barra ez|barra hexagonal|barra|saco de areia|saco búlgaro|anilha|medicine ball|landmine|clavas?|macebell|elástico|polia|smith|mochila|colete de peso|trx)(?= |$)/;
 const varClasse = t => "PBK".includes(t) ? t : "F";
-let FAMS = null;
-function fams() {
-  if (FAMS) return FAMS;
+/* a montagem para de tempos em tempos (yield): com o app parado, ela anda aos pedaços e não segura o toque. Quem precisa dela na hora termina de uma vez */
+let FAMS = null, famsObra = null;
+function fams() { while (!FAMS) famsAnda(); return FAMS; }
+function famsAnda() { const p = (famsObra ||= famsMonta()).next(); if (p.done) { FAMS = p.value; famsObra = null; } }
+function* famsMonta() {
   const L = BASE.lista, tem = new Set(L.map(e => varClasse(e.tipo) + e.nome).concat(L.filter(e => e.variacao).map(e => varClasse(e.tipo) + e.variacao))), raizes = new Map();
   /* sobe do nome completo até o movimento: "Afundo Reverso no Deslizante" fica dentro de "Afundo Reverso" */
   const raiz = (c, nome) => {
@@ -24,8 +26,9 @@ function fams() {
     }
     raizes.set(g, r); return r;
   };
-  const M = new Map(), de = {};
-  L.forEach(e => {
+  const M = new Map(), de = {}; let n = 0;
+  for (const e of L) {
+    if (++n % 50 === 0) yield;
     const c = varClasse(e.tipo), junto = e.variacao && e.nome.startsWith(e.variacao + " e ") && e.nome.slice(e.variacao.length + 3).match(/^(Desenvolvimento|Rosca Martelo|Rosca|Elevação Lateral|Elevação Frontal|Giro de Tronco|Remada)/);
     const mov = junto ? `${e.variacao} e ${junto[0]}` : e.variacao || e.nome;
     /* supino e crucifixo: o ângulo do banco é outro exercício */
@@ -41,8 +44,9 @@ function fams() {
     if (/^(Clean|Snatch)$/.test(r) && !jei) { jei = pos; pos = ""; }
     const it = { id: e.id, e, eq: e.equip, pos: pos.toLowerCase(), jei: jei.toLowerCase().replace(/^com /, ""), pt: pos, jt: jei.replace(/^com /, "") };
     f.itens.push(it); de[e.id] = { f, it };
-  });
-  M.forEach(f => {
+  }
+  for (const f of M.values()) {
+    if (++n % 50 === 0) yield;
     /* sem dizer onde fica o peso, o básico é o comum: ao lado do corpo ou nas costas */
     const pernas = f.itens.some(i => i.pos.endsWith("no peito") && i.e.variacao);
     /* quase iguais: o lado da perna não vira outra opção */
@@ -64,8 +68,8 @@ function fams() {
       if (vistos.has(g)) it.rep = true;
       vistos.add(g);
     });
-  });
-  return FAMS = { M, de };
+  }
+  return { M, de };
 }
 const famDe = id => fams().de[FICHA_BASE[id] || id];
 /* as variações que a atividade oferece, com o código que o app usa (a ficha padrão tem códigos próprios) */
@@ -165,4 +169,7 @@ function varsComHist(x, acha) {
   return [...ids].filter(id => famDe(id)?.f === d.f).map(id => id === x.id ? x : acha(id)).filter(q => q && (q.id === x.id || histDe(q).length));
 }
 /* monta os movimentos com o app parado, para a primeira lista abrir na hora */
-if (typeof requestIdleCallback === "function") requestIdleCallback(() => fams(), { timeout: 4000 });
+if (typeof requestIdleCallback === "function") {
+  const aosPoucos = prazo => { while (!FAMS && prazo.timeRemaining() > 4) famsAnda(); if (!FAMS) requestIdleCallback(aosPoucos); };
+  requestIdleCallback(aosPoucos);
+}

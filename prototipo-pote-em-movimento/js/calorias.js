@@ -20,7 +20,7 @@ const kcalDe = it => Math.round(it.kcal0 * it.por);
 const pratoKcal = itens => itens.reduce((a, it) => a + kcalDe(it), 0);
 /* a estimativa por foto erra; mostra uma faixa de 15% para cada lado, arredondada de 10 em 10 */
 const faixaKcal = t => `${Math.round(t * 0.85 / 10) * 10} a ${Math.round(t * 1.15 / 10) * 10} kcal`;
-const fmtK = n => Math.round(n).toLocaleString("pt-BR");
+const fmtK = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
 const itemNovo = x => ({ nome: String(x.nome || "").slice(0, 40), g0: Math.max(1, Math.round(+x.gramas || 0)), kcal0: Math.max(0, Math.round(+x.kcal || 0)), c0: +x.carb || 0, p0: +x.prot || 0, gd0: +x.gord || 0, por: 1 });
 /* itens salvos antes das porções (gramas, g0, kcal0) viram a porção equivalente */
 const itemNorm = x => ({ nome: x.nome, g0: x.g0 || x.gramas || 1, kcal0: x.kcal0 ?? x.kcal ?? 0, c0: x.c0 || 0, p0: x.p0 || 0, gd0: x.gd0 || 0, por: x.por ?? (x.gramas && x.g0 ? x.gramas / x.g0 : 1) });
@@ -248,11 +248,12 @@ function caloriasTela() {
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>${base ? "" : `<button class="btn b2 mt" data-a="calMetaAbrir">Definir meta</button>`}`;
-  const catalogo = calCatalogo(), via = (acao, icn, nome, fala) => `<button data-a="${acao} aria-label="${fala}">${icn}<span aria-hidden="true">${nome}</span></button>`;
+  calTodos = calCatalogo();
+  const via = (acao, icn, nome, fala) => `<button data-a="${acao} aria-label="${fala}">${icn}<span aria-hidden="true">${nome}</span></button>`;
   /* sem busca, os alimentos ficam no fim da tela; ao pesquisar, vêm para logo abaixo do campo */
   const lista = `<section id="callista" aria-labelledby="calalh"><h2 class="calalh" id="calalh">Alimentos</h2>
-    <ul class="calal">${catalogo.map(o => { const { nome, med, kcal, i, rec, fav, sin, extra } = o; return `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}${extra ? ' data-x="1"' : ""}${calCasa(o) ? "" : " hidden"}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${sem || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`; }).join("")}</ul>
-    <p id="calnada" class="nota mt2" role="status"${catalogo.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
+    <ul class="calal">${calListaHtml()}</ul>
+    <p id="calnada" class="nota mt2" role="status"${calTodos.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>${base && !sem ? `<p class="p2">${calPlano(S.cal.perfil)[2]}</p>` : ""}
     ${calDiaHtml()}${resumo}
     <div class="caladd mt2">
@@ -268,6 +269,17 @@ function caloriasTela() {
     <div id="calfim">${semAcento(T.calBusca || "") ? "" : lista}</div>
     <p class="s p2 mt">A busca acha mais de ${Math.floor((ALIMENTOS.length - 1) / 10) * 10} alimentos. Valores da Tabela TACO (Unicamp), com porções aproximadas. Macarrão, leite desnatado, pizza, whey e sorvete vêm do USDA; lanches prontos, sushi e barra de cereal são médias.</p>`;
 }
+/* a lista tem mais de cem alimentos: entram os primeiros, e o resto conforme a pessoa rola. calTodos: o catálogo da última vez que a tela foi montada */
+const CAL_LOTE = 20, calAosPoucos = typeof IntersectionObserver === "function"; let calTodos = [], calOlho = null;
+const calLinha = ({ nome, med, kcal, i, rec, fav, sin }) => `<li data-n="${esc(semAcento(nome))}"${sin ? ` data-s="${sin}"` : ""}><span><b>${esc(nome)}</b><small>${fav ? "Favorito · " : ""}${med}</small></span>${S.pratoSemKcal || kcal == null ? "" : `<span class="kc">${kcal} kcal</span>`}<button class="calmais" data-a="calAvulso" data-v="${i}"${rec ? ' data-rec="1"' : ""}${fav ? ' data-fav="1"' : ""} aria-label="Adicionar ${esc(nome)}, ${med}">${I.mais}</button></li>`;
+const calListaHtml = () => { const l = calTodos.filter(calCasa); return (calAosPoucos ? l.slice(0, T.calN ||= CAL_LOTE) : l).map(calLinha).join(""); };
+function caloriasDepois() {
+  calOlho?.disconnect(); calOlho = null;
+  const ul = calAosPoucos && S.tela === "calorias" && $("#callista .calal"), fim = ul && ul.lastElementChild, l = fim ? calTodos.filter(calCasa) : []; if (l.length <= T.calN) return;
+  calOlho = new IntersectionObserver(v => { if (!v.some(x => x.isIntersecting)) return;
+    ul.insertAdjacentHTML("beforeend", l.slice(T.calN, T.calN += CAL_LOTE).map(calLinha).join("")); caloriasDepois(); }, { root: $("#tela"), rootMargin: "0px 0px 1200px" });
+  calOlho.observe(fim);
+}
 /* busca dos alimentos: sem acento e sem diferença de maiúscula; filtra a lista sem redesenhar a tela */
 const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const calBate = (texto, q) => q.split(/\s+/).every(p => texto.includes(p));
@@ -275,10 +287,11 @@ const calBate = (texto, q) => q.split(/\s+/).every(p => texto.includes(p));
 const calCasa = ({ nome, sin, extra }) => { const q = semAcento(T.calBusca || ""); return q ? calBate(semAcento(`${nome} ${sin || ""}`), q) : !extra; };
 function calFiltra(v) {
   T.calBusca = v;
-  const q = semAcento(v); let n = 0;
-  document.querySelectorAll(".calal li").forEach(li => { const ok = q ? calBate(li.dataset.n + " " + (li.dataset.s || ""), q) : !li.dataset.x; li.hidden = !ok; if (ok) n++; });
-  const nada = $("#calnada"); if (nada) nada.hidden = n > 0;
+  const q = semAcento(v), ul = $("#callista .calal"), nada = $("#calnada"); T.calN = 0;
+  if (ul) ul.innerHTML = calListaHtml();
+  if (nada) nada.hidden = calTodos.some(calCasa);
   const lista = $("#callista"), casa = $(q ? "#calperto" : "#calfim"); if (lista && casa && lista.parentElement !== casa) casa.append?.(lista);
+  caloriasDepois();
 }
 /* alimentos comuns, valores médios por porção: [nome, porção, gramas ou mL, kcal, carbo, prot, gord, unidade] */
 const ALIMENTOS = [

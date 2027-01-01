@@ -366,17 +366,23 @@ va|com Pernas no Alto|Deite no chão e segure as pernas esticadas fora dele.|hol
 `);
 
   const NIV = ["Iniciante", "Intermediário", "Avançado"];
-  const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  /* a base é montada a cada abertura, com milhares de nomes feitos das mesmas palavras: o que se repete é calculado uma vez só */
+  const guarda = f => { const m = new Map(); return x => { let r = m.get(x); if (r === undefined) m.set(x, r = f(x)); return r; }; };
+  const slug = guarda(s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+  /* nome = movimento + o que muda: as duas partes se repetem em muitos nomes */
+  const slugNome = o => o.de && o.nome.startsWith(o.de + " ") ? slug(o.de) + "-" + slug(o.nome.slice(o.de.length + 1)) : slug(o.nome);
+  const idEquip = guarda(eq => slug(B.EQUIPS[eq])), colunasDe = guarda(reg => B.REGS[reg].cols.map(c => c.l));
+  const secDe = guarda(sec => sec ? sec.split(",") : []), secNomes = guarda(sec => secDe(sec).map(s => B.GRUPOS[s]));
   function poe(o) {
     if (FORA.has(o.nome)) return;
-    const id = slug(o.nome + "-" + B.EQUIPS[o.eq]);
+    const id = B.EQUIPS[o.eq] ? slugNome(o) + "-" + idEquip(o.eq) : "";
     if (B.porId[id] || !B.GRUPOS[o.g] || !B.EQUIPS[o.eq] || !B.TIPOS[o.tipo] || !B.REGS[o.reg] || o.passos.length !== 3 || o.passos.some(p => !p)) { console.error("exercicios-variacoes.js: linha inválida", o.nome, id); return; }
-    const sec = o.sec ? o.sec.split(",") : [];
     const ex = {
-      id, nome: o.nome, grupo: o.g, grupoNome: B.GRUPOS[o.g], secundarios: sec, equip: o.eq, equipNome: B.EQUIPS[o.eq], tipo: o.tipo, tipoNome: B.TIPOS[o.tipo],
-      nivel: NIV[Math.min(2, o.niv)], registro: o.reg, colunas: B.REGS[o.reg].cols.map(c => c.l), secundariosNomes: sec.map(s => B.GRUPOS[s]),
-      passos: o.passos, outros: o.en.trim(), variacao: o.de, ...(o.jeito ? { jeito: o.jeito } : {})
+      id, nome: o.nome, grupo: o.g, grupoNome: B.GRUPOS[o.g], secundarios: secDe(o.sec), equip: o.eq, equipNome: B.EQUIPS[o.eq], tipo: o.tipo, tipoNome: B.TIPOS[o.tipo],
+      nivel: NIV[Math.min(2, o.niv)], registro: o.reg, colunas: colunasDe(o.reg), secundariosNomes: secNomes(o.sec),
+      passos: o.passos, outros: o.en.trim(), variacao: o.de
     };
+    if (o.jeito) ex.jeito = o.jeito;
     if (o.per) ex.perigo = o.per;
     B.lista.push(ex); B.porId[id] = ex;
   }
@@ -387,7 +393,7 @@ va|com Pernas no Alto|Deite no chão e segure as pernas esticadas fora dele.|hol
   const comLado = (faz, u) => u && !/troque/i.test(faz) ? faz + " Troque o lado na metade." : faz;
   const UM = [["os cotovelos colados", "o cotovelo colado"], ["os braços para os lados", "o braço para o lado"], ["as palmas de frente uma para a outra", "a palma virada para dentro"], ["as palmas de frente", "a palma virada para dentro"], ["com elas para", "com ela para"], ["os cotovelos ficam", "o cotovelo fica"], ["os cotovelos apontam", "o cotovelo aponta"], ["os cotovelos não abrem", "o cotovelo não abre"], ["os cotovelos não dobram", "o cotovelo não dobra"], ["os cotovelos quase não dobram", "o cotovelo quase não dobra"],
     ["os cotovelos passam", "o cotovelo passa"], ["os braços ficam quase esticados", "o braço fica quase esticado"], ["os cotovelos abertos", "o cotovelo aberto"], ["os cotovelos altos", "o cotovelo alto"], ["os cotovelos pouco dobrados", "o cotovelo pouco dobrado"], ["pouco dobrados", "pouco dobrado"], ["os braços esticados", "o braço esticado"], ["os braços pendurados", "o braço pendurado"], ["os polegares", "o polegar"], ["os cotovelos", "o cotovelo"], ["os braços", "o braço"], ["as palmas", "a palma"], ["as mãos", "a mão"]];
-  const singular = x => UM.reduce((r, [a, b]) => r.replaceAll(a, b).replaceAll(a[0].toUpperCase() + a.slice(1), b[0].toUpperCase() + b.slice(1)), x);
+  const singular = guarda(x => UM.reduce((r, [a, b]) => r.replaceAll(a, b).replaceAll(a[0].toUpperCase() + a.slice(1), b[0].toUpperCase() + b.slice(1)), x));
   /* no elástico, na polia e no TRX quem anda é a mão, não o peso */
   const semPeso = (x, eq) => ["el", "cb", "trx"].includes(eq) ? x.replaceAll("o peso", "as mãos") : x;
   const texto = (x, eq, u) => u ? singular(semPeso(x, eq)) : semPeso(x, eq);

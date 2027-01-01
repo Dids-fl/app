@@ -2502,7 +2502,7 @@ test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quand
   const t = texto(a);
   assert.match(t, /<div id="calperto"><section id="callista"[^]*class="calou"[^]*id="calrefeicoes-t"/, "ao pesquisar, os alimentos ficam junto do campo");
   assert.match(t, /<li data-n="maca"><span><b>Maçã/);
-  assert.match(t, /<li data-n="arroz branco cozido" hidden>/);
+  assert.doesNotMatch(t, /<li data-n="arroz branco cozido"/, "a busca só monta o que combina");
   assert.match(t, /id="calnada" class="nota mt2" role="status" hidden/);
   a.rodar("T.calBusca = 'xqzw'; desenhar()");
   assert.doesNotMatch(texto(a), /id="calnada"[^>]*hidden/);
@@ -3875,6 +3875,13 @@ test("Amigos · a semana só sobe e recomeça na segunda; parcial e carga digita
   assert.equal(a.rodar("turmaSemana(true).L.find(d => d.id === 'volume').eu.tx"), "4 t");
   a.rodar("SEGUNDA = isoMais(SEGUNDA, 7)");
   assert.equal(a.rodar("turmaPessoas(false)[0].treinos.length"), 0);
+});
+test("Amigos · a conta guardada acompanha treino novo, editado e apagado", () => {
+  const a = novo("S.novos = [{ dia: SEGUNDA, data: dataCurta(SEGUNDA), nome: 'A', tipo: 'gym', vol: 1000, ong: 'patas' }]"), kg = () => a.rodar("turmaPessoas(false)[0].treinos.map(x => x.kg).join()");
+  assert.equal(kg(), "1000"); assert.equal(a.rodar("turmaMeus() === turmaMeus()"), true, "sem mudança, não refaz a conta");
+  a.rodar("S.novos[0].vol = 1500"); assert.equal(kg(), "1500");
+  a.rodar("S.novos.push({ ...S.novos[0], vol: 800 })"); assert.equal(kg(), "1500,800");
+  a.rodar("S.novos.splice(0, 1)"); assert.equal(kg(), "800");
 });
 test("Amigos · conta de exemplo: dez disputas na ordem, posições com empate, comemorar e sair", () => {
   const a = novo("S.contaExemplo = true; S.turma = undefined");
