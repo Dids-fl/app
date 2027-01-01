@@ -614,6 +614,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **31/12/2026 · Resumo do dia num cartão:** em Calorias, as setas do dia, o círculo e os macros ficam dentro de um cartão, com mais espaço até a pesquisa. Antes o resumo parecia fazer parte da busca de comida.
 - **01/01/2027 · Nova ordem em Calorias:** resumo do dia, refeições, opções de adicionar comida (foto, código, rótulo, áudio e texto), "ou" e a pesquisa, colada na lista de alimentos. A lista é filtrada enquanto a pessoa digita e não muda mais de lugar. Com o teclado aberto, a pesquisa sobe para o alto da tela, e o campo fica parado mesmo com poucos resultados. Em troca, adicionar comida saiu da primeira tela em celulares menores.
 - **01/01/2027 · Círculos e refeições no mesmo cartão:** em Calorias, as setas do dia mudam o cartão inteiro: círculos, macros e refeições. O título diz de que dia são ("Refeições de ontem", "Refeições de 30 dez"), e a refeição aberta continua aberta ao trocar de dia.
+- **01/01/2027 · Título "Adicionar comidas":** em Calorias, saiu a frase do objetivo ("Ganhar peso e render mais"), o espaço entre as refeições e a parte de adicionar aumentou, e ela ganhou título próprio. O cartão agora diz "Adicione com foto do prato, código de barras, rótulo nutricional, áudio ou texto".
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
