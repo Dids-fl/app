@@ -241,7 +241,7 @@ function desenhar(topo) {
   }
   gpsAcerta(); mapaAcerta();
   descanso(); barra(); corStatus(); gravadorAcerta();
-  m.scrollTop = topo ? 0 : y; rolasPosiciona(); rolasAoApp(true);
+  rolarAcerta(); m.scrollTop = topo ? 0 : y; rolasPosiciona(); rolasAoApp(true); rolarVe();
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false; fundaAcerta();
@@ -250,6 +250,39 @@ function desenhar(topo) {
     abrir("Não deu para abrir seus dados", `<p class="mt">O que estava guardado neste aparelho estragou. Deixamos uma cópia dele aqui, sem apagar nada.</p><p class="mt">Se você tem uma cópia dos dados, dá para voltar por ela.</p><button class="btn" data-a="copiaRec">Recuperar meus dados</button><button class="btn b2" data-a="fechar">Começar de novo</button>`); }
   if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && !treinoAtivo() && (avisaVirada() || avisaPerdas());
 }
+/* o círculo que rola: seta para baixo enquanto a tela (ou a janela) ainda desce, seta para cima no fim.
+   No fim sobra um vão do tamanho dele, para não cobrir o último botão; com rodapé preso, o vão fica antes do rodapé */
+const ROLAR_MIN = 21, rolarVaos = new WeakMap(), ROLAR_PRESO = ".qrod,.rbarra,.vrod";
+let rolarEl = null, rolarQuadro = 0;
+const rolarCaixa = () => dlg.open ? dlg : $("#tela");
+const rolarTira = () => $$("#tela,.rolavao").forEach(x => { x.classList.remove("rolavel", "rolavao"); rolarVaos.delete(x); });
+function rolarAcerta() {
+  const c = rolarCaixa(); if (!(c?.scrollHeight > 0) || !c.getBoundingClientRect) return;
+  const R = document.documentElement.classList, preso = [...c.querySelectorAll(ROLAR_PRESO)].filter(x => getComputedStyle(x).position === "sticky").at(-1);
+  if (preso && c.classList.contains("rolavel")) { c.classList.remove("rolavel"); rolarVaos.delete(c); }
+  const alvo = preso || c, classe = preso ? "rolavao" : "rolavel", tem = alvo.classList.contains(classe);
+  const alcance = c.scrollHeight - c.clientHeight - (tem ? rolarVaos.get(alvo) || 0 : 0);
+  const vale = alcance > ROLAR_MIN && !R.contains("teclado") && !R.contains("encolheu") && !c.querySelector(".comida-camera");
+  if (vale && !tem) { const antes = c.scrollHeight; alvo.classList.add(classe); rolarVaos.set(alvo, c.scrollHeight - antes); }
+  else if (tem && alcance <= ROLAR_MIN) { alvo.classList.remove(classe); rolarVaos.delete(alvo); }
+  if (!rolarEl) { if (!vale) return; rolarEl = document.createElement("button"); rolarEl.id = "rolar"; rolarEl.type = "button"; rolarEl.dataset.a = "rolar"; rolarEl.innerHTML = ic('<path d="M12 5v14M6 13l6 6 6-6"/>'); }
+  rolarEl.hidden = !vale; if (!vale) return;
+  const casa = dlg.open ? dlg : $("#app"); if (rolarEl.parentNode !== casa) casa.appendChild(rolarEl);
+  const r = c.getBoundingClientRect(), abas = dlg.open ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pad-abas")) || 0;
+  const base = Math.min(r.bottom, innerHeight - abas, preso ? preso.getBoundingClientRect().top + 5 : Infinity);
+  rolarEl.style.left = Math.round(r.left + r.width / 2 - 24) + "px"; rolarEl.style.top = Math.round(base - 61) + "px";
+  const fim = c.scrollTop + c.clientHeight >= c.scrollHeight - 8;
+  rolarEl.classList.toggle("sobe", fim); rolarEl.setAttribute("aria-label", fim ? "Voltar ao começo" : "Descer a página");
+}
+const rolarVe = () => { if (!rolarQuadro && typeof requestAnimationFrame === "function") rolarQuadro = requestAnimationFrame(() => { rolarQuadro = 0; rolarAcerta(); }); };
+function rolarVai() {
+  const c = rolarCaixa(), sobe = rolarEl?.classList.contains("sobe");
+  c.scrollTo?.({ top: sobe ? 0 : c.scrollTop + c.clientHeight * .8, behavior: calmo.matches ? "auto" : "smooth" });
+}
+if (typeof MutationObserver === "function") { const o = new MutationObserver(rolarVe), q = { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] }; o.observe($("#tela"), q); o.observe(dlg, q); }
+if (typeof ResizeObserver === "function") { const o = new ResizeObserver(rolarVe); o.observe($("#tela")); o.observe(dlg); }
+["scroll", "load", "animationend", "transitionend"].forEach(t => document.addEventListener(t, rolarVe, { capture: true, passive: true }));
+window.addEventListener("resize", rolarVe); document.fonts?.ready?.then(rolarVe);
 /* marcar uma série muda pouca coisa: a tela é montada na memória e só os pedaços diferentes são trocados. O resultado é o mesmo de desenhar() */
 function trocaDiferente(a, b) {
   if (a.isEqualNode(b)) return;
@@ -269,7 +302,7 @@ function desenharSerie() {
   trocaDiferente(m, novo);
   /* o que foi digitado e desfeito: o campo mostra o que está guardado */
   m.querySelectorAll("input").forEach(c => { if (c.value !== c.defaultValue) c.value = c.defaultValue; });
-  descanso(); cabeTitulo(m); animar(); T.flash = null;
+  rolarAcerta(); descanso(); cabeTitulo(m); animar(); T.flash = null;
   if (f && (!document.activeElement || document.activeElement === document.body)) $(f)?.focus({ preventScroll: true });
 }
 /* faixa de sem internet, nas telas todas */

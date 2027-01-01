@@ -87,6 +87,19 @@ const CASOS = {
     await p.fill("#calbusca", "xqzw"); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => document.querySelector("#calbusca").getBoundingClientRect().top), v[0], "sem resultados, a pesquisa não sai do lugar");
     return d;
   },
+  "o círculo de rolar desce, sobe e não cobre o fim da tela": async nav => {
+    const d = await aparelho(nav, 360, 740, 1), p = await d.abre("calorias");
+    const ve = () => p.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector("#rolar"); ok(!b || b.hidden ? "sem" : b.getAttribute("aria-label")); }))));
+    const ateOFim = async () => { for (let i = 0; i < 12 && await ve() === "Descer a página"; i++) await p.click("#rolar"); assert.equal(await ve(), "Voltar ao começo"); };
+    await p.evaluate(`poteAba("calorias", true); ${CONTA} S.tela = "calorias"; salvar(); desenhar(true)`);
+    assert.equal(await ve(), "Descer a página"); await ateOFim();
+    assert.ok(await p.evaluate(() => [...document.querySelectorAll("#tela p")].at(-1).getBoundingClientRect().bottom <= document.querySelector("#rolar").getBoundingClientRect().top), "no fim, a seta fica abaixo do último texto");
+    await p.click("#rolar"); assert.equal(await p.evaluate(() => document.querySelector("#tela").scrollTop), 0); assert.equal(await ve(), "Descer a página");
+    await p.evaluate(() => abrir("Longa", "<p>linha</p>".repeat(60) + FECHAR)); assert.equal(await ve(), "Descer a página", "vale também nas janelas"); await ateOFim();
+    assert.ok(await p.evaluate(() => document.querySelector("#dlg [data-a=fechar]").getBoundingClientRect().bottom <= document.querySelector("#rolar").getBoundingClientRect().top), "a seta não cobre o Fechar");
+    await p.evaluate(() => abrir("Curta", "<p>Oi</p>" + FECHAR)); assert.equal(await ve(), "sem", "o que não rola não tem seta"); await p.evaluate(() => dlg.close());
+    return d;
+  },
   "deslizar o cartão do dia troca de dia": async nav => {
     const d = await aparelho(nav, 360, 740, 1), p = await d.abre("calorias");
     await p.evaluate(`poteAba("calorias", true); ${CONTA} S.tela = "calorias"; salvar(); desenhar(true)`);

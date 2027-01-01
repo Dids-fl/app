@@ -392,6 +392,7 @@ const AC = {
   },
   tocar(d) { A.on ? parar() : tocar(d.v); },
   pos(d) { parar(); A.p = +d.k ? CICLO / 2 : 0; quadro(d.v); botaoT(); },
+  rolar() { rolarVai(); },
   fechar() { dlg.close(); },
   tentaSalvar() { toast(salvar() ? "Salvo" : "Ainda não deu para salvar"); },
   lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },

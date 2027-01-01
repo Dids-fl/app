@@ -130,6 +130,7 @@ const rola = (q, c) => { const v = rolaValor(q, c), R = ROLAS[c];
 /* a altura das roletas é o espaço que sobra: a tela inteira cabe sem rolar. Com letra grande, ela rola */
 function rolasCabem() {
   const m = $("#tela"), n = $$(".rolas").length; if (!n || !m?.style) return;
+  rolarTira(); rolarVe();   // o vão do círculo de rolar não entra na conta
   const alto = h => { ROLA_ALT = h < 120 ? 32 : 48; $$(".rolas").forEach(el => { el.style.setProperty("--rh", h + "px"); el.style.setProperty("--ri", ROLA_ALT + "px"); }); };
   alto(144); if (document.documentElement.classList.contains("grande")) return;
   const falta = m.scrollHeight - m.clientHeight; if (falta > 0) alto(Math.max(60, Math.floor(144 - falta / n)));
