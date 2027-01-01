@@ -895,8 +895,10 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .rapm{display:flex;flex-wrap:wrap;gap:0 var(--e2);margin-bottom:var(--e2)}.rapm button{min-height:48px;padding:0}.rapm span{display:inline-flex;align-items:center;gap:var(--e1);padding:var(--e2) var(--e3);border-radius:var(--r-pilula);background:var(--sup)}.rapm button:active span{background:var(--suave)}.rapm svg{width:16px;height:16px}
 .rapr{margin:var(--e3) 0}.rapl{list-style:none;margin:0 0 var(--e4);padding:0;border-radius:var(--r-medio);background:var(--sup)}.rapl li{display:flex;align-items:center;gap:var(--e2);min-height:64px;padding:var(--e2) var(--e2) var(--e2) var(--e4)}.rapl li>span{flex:1;min-width:0}.rapl b,.rapl .s{display:block}.rapl b{font-weight:var(--p-medio);line-height:1.3;overflow-wrap:anywhere}.rapsv{margin-top:var(--e3);min-height:48px}
 .tvl{margin:var(--e3) 0 0;padding-left:var(--e4)}.tvl li{padding:2px 0}dialog>.rmenu{margin:var(--e3) 0 0}
-.calvias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:var(--e3)}
-.calvias button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:68px;padding:5px 0;border-radius:var(--r-fino);background:var(--fill);color:var(--txt);font-size:min(var(--t-m),4.4vw);letter-spacing:-.02em;font-weight:var(--p-medio);line-height:1.15}
+/* três em cima e dois embaixo: "nutricional" não cabe em cinco colunas com letra de 16. Quatro botões, tela estreita ou letra grande: de dois em dois */
+.calvias{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.calvias button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e2);flex:1 0 30%;min-width:0;min-height:89px;padding:var(--e2) 0;text-align:center;border-radius:var(--r-fino);background:var(--fill);color:var(--txt);font-size:var(--t-m);letter-spacing:-.02em;font-weight:var(--p-medio);line-height:1.15}.calvias button span{max-width:5.6em}
+.calvias button:first-child:nth-last-child(4),.calvias button:first-child:nth-last-child(4)~button{flex-basis:40%}@media (max-width:359px){.calvias button{flex-basis:40%}}
 .calvias svg{width:24px;height:24px}.calvias svg.talheres{width:33px}
 .calvias button:disabled{opacity:.45}
 /* com poucos resultados a página não encolhe, e o campo não sai do lugar */
@@ -905,8 +907,8 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calou{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--e3);margin:var(--e2) 0;color:var(--txt2)}
 .calou::before,.calou::after{content:"";height:1px;background:var(--borda)}
 .calcaixa{padding:var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}
-.calcaixa>p{margin:var(--e2) 0 0}.calcaixa>.calcomo{margin-top:0;text-align:center;text-wrap:balance}
-@media (max-width:340px){.calcaixa{padding-inline:var(--e2)}.calcaixa .calvias{gap:3px}}
+.calcaixa>p{margin:var(--e2) 0 0}
+@media (max-width:340px){.calcaixa{padding-inline:var(--e2)}}
 /* foto do prato: a IA lista os alimentos e estima as calorias */
 .calresumo{
   --macro-anel:clamp(30px,13cqi,42px);--macro-espaco:8px;
@@ -1552,7 +1554,7 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 @media (max-width:374px){html:not(.grande) .lis>button{gap:var(--e1)}html:not(.grande) .lis :is(.cx,.v2){letter-spacing:-.03em}}
 .grande .serpe{flex-wrap:wrap}
 /* tela estreita: os campos de carga e repetições ficam com 48 de largura */
-@media (max-width:374px){.rg.carga.fx{grid-template-columns:21px minmax(48px,1fr) minmax(0,2.2fr) 48px !important;gap:3px}.rg.carga.fx.th>:first-child{visibility:hidden}.rg.carga.fx .n{font-size:min(var(--t-s),5vw)}.rg.carga.fx .fxc{gap:2px}.rg.carga.fx input{padding:0;font-size:min(var(--t-m),7vw)}.sl1 .ib{flex:none}.snm{min-width:0;overflow-wrap:anywhere}html:not(.grande) .hv .tr{grid-template-columns:minmax(0,1fr) 3rem 3rem 3rem 40px}html:not(.grande) .calvias{display:flex;flex-wrap:wrap;gap:5px}html:not(.grande) .calvias button{flex:1 0 30%;font-size:var(--t-m)}html:not(.grande) :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw);letter-spacing:-.03em}}
+@media (max-width:374px){.rg.carga.fx{grid-template-columns:21px minmax(48px,1fr) minmax(0,2.2fr) 48px !important;gap:3px}.rg.carga.fx.th>:first-child{visibility:hidden}.rg.carga.fx .n{font-size:min(var(--t-s),5vw)}.rg.carga.fx .fxc{gap:2px}.rg.carga.fx input{padding:0;font-size:min(var(--t-m),7vw)}.sl1 .ib{flex:none}.snm{min-width:0;overflow-wrap:anywhere}html:not(.grande) .hv .tr{grid-template-columns:minmax(0,1fr) 3rem 3rem 3rem 40px}html:not(.grande) :is(#tela,#dlg) input::placeholder{font-size:min(1em,4.7vw);letter-spacing:-.03em}}
 @media (max-width:389px){.dias.d7{grid-template-columns:repeat(4,1fr)}}html:not(.grande) .abas.grade button{font-size:max(16px,min(var(--t-s),4.1vw))}
 /* testes nos Androids: os três passos do Início não se encostam (letra grande: um embaixo do outro), o selo fica dentro do cartão e os botões seguidos têm respiro */
 .trilha{gap:var(--e2)}.trilha li{min-width:0}
@@ -1564,7 +1566,7 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 /* letra perto de 200%: planos em linhas, e os números de Calorias e os cabeçalhos do treino crescem junto */
 .enorme .segs.plseg{grid-template-columns:minmax(0,1fr)}.enorme .plseg button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--e2);text-align:left;padding:var(--e2) var(--e3);font-size:min(1em,9vw)}.enorme .plseg button>:is(span,b){font-size:1em}.enorme .recom{position:static;transform:none;grid-column:1/-1;justify-self:start;font-size:min(1em,6vw)}
 .enorme .calresumo{--macro-anel:55px;grid-template-columns:minmax(0,1fr);row-gap:var(--e4)}.enorme .calanel{margin:0 auto}.enorme .calmacro-lista{padding:0}.enorme .calmacro-lista::before{display:none}.enorme .calmacro-lista li{gap:var(--e3)}.enorme :is(.calmacro-valor,.calmacro-valor b,.calmacro-valor small,.calmacro-nome){font-size:min(1rem,8vw)}
-.grande .calvias{display:flex;flex-wrap:wrap}.grande .calvias button{flex:1 0 30%;font-size:min(1em,5.9vw)}.enorme .calvias button{flex:1 0 30%;padding:var(--e2) 0;font-size:min(1em,5.9vw)}.enorme .calvias svg{width:34px;height:34px}
+.grande .calvias button{flex-basis:40%;font-size:min(1em,5.9vw)}.enorme .calvias button{padding:var(--e2) 0;font-size:min(1em,5.9vw)}.enorme .calvias svg{width:34px;height:34px}
 .enorme .rdias.trava{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e2) var(--e1);font-size:min(1em,8vw)}.enorme .hv .tr.th{font-size:min(1em,6.5vw)}
 @media (max-width:349px){html:not(.grande) .hv .tr.th span{letter-spacing:-.05em}}
 .enorme .rh h2{font-size:min(var(--t-l),7.4vw)}.enorme #etapa-atual{font-size:min(1em,8.4vw)}

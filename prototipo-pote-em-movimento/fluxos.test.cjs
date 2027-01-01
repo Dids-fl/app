@@ -1675,7 +1675,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /class="caltr"\/>[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é contínuo e vazio, e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /<div class="calhoje"><div class="caldia"[^]*class="calresumo"[^]*<section class="calrefeicoes[^]*<\/section><\/div>\s*<div class="caladd">/, "o resumo e as refeições do dia ficam no mesmo cartão");
-  assert.match(texto(a), /id="calrefeicoes-t"[^]*id="caladd-t" tabindex="-1">Adicionar alimentos nas refeições<\/h2>\s*<section class="calcaixa"[^]*>Adicione com foto do prato, código de barras, rótulo nutricional ou texto<\/p>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
+  assert.match(texto(a), /id="calrefeicoes-t"[^]*id="caladd-t" tabindex="-1">Adicionar alimentos nas refeições<\/h2>\s*<section class="calcaixa"[^>]*><div class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto do prato<[^]*data-modo="codigo"[^]*>Código de barras<[^]*data-modo="rotulo"[^]*>Rótulo nutricional<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Fotografar prato de comida[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
@@ -1683,7 +1683,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(modal(a), /Ler código de barras/);
   a.clicar("fechar");
   assert.equal((texto(a).match(/data-a="pratoDescrever"/g) || []).length, 1);
-  assert.match(texto(a), />Rótulo<[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*class="calou">ou<[^]*id="calcomidas">\s*<div class="calbusca">[^]*<section id="callista"/);
+  assert.match(texto(a), />Rótulo nutricional<[^]*Texto<[^]*3 de 3 fotos ou rótulos disponíveis hoje<\/p><\/section>[^]*class="calou">ou<[^]*id="calcomidas">\s*<div class="calbusca">[^]*<section id="callista"/);
   assert.doesNotMatch(texto(a), /data-ref="/);
   assert.match(texto(a), /3 de 3 fotos ou rótulos disponíveis hoje/);
   a.rodar("S.plano = 'solidario'; desenhar(true)");
