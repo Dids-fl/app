@@ -242,31 +242,61 @@ function calDiaHtml() {
   const h = diaLocal(), d = calDiaAberto(), tx = d === h ? "Hoje" : d === isoMais(h, -1) ? "Ontem" : dataLonga(d), fim = d <= isoMais(h, -CAL_VOLTA);
   return `<div class="caldia" role="group" aria-label="Dia mostrado"><button data-a="calVai" data-v="-1" aria-label="Dia anterior"${fim ? " disabled" : ""}>${I.voltar}</button><b aria-live="polite">${tx}</b><button data-a="calVai" data-v="1" aria-label="Dia seguinte"${d === h ? " disabled" : ""}>${I.seta}</button></div>`;
 }
-/* deslizar o cartão do dia: para a esquerda, um dia a menos; para a direita, um a mais */
-let calGesto = null;
-const calSolta = () => { const g = calGesto; calGesto = null; if (g?.lado) { g.c.style.transition = calmo.matches ? "" : "transform .2s ease-out"; g.c.style.transform = ""; } return g; };
-document.addEventListener("touchstart", e => {
-  calSolta(); const c = e.touches.length === 1 && S.tela === "calorias" && !T.calEd && e.target.closest?.(".calhoje");
-  if (c) calGesto = { c, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
-}, { passive: true });
-document.addEventListener("touchmove", e => {
-  const g = calGesto; if (!g) return;
-  const dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y);
-  if (!g.lado) { if (dy > 10 && dy >= Math.abs(dx)) calGesto = null; if (!calGesto || Math.abs(dx) < 13 || Math.abs(dx) < dy) return; g.lado = true; g.c.style.transition = ""; }
-  g.dx = dx; g.v = dx < 0 ? -1 : 1; g.pode = !$(`[data-a=calVai][data-v="${g.v}"]`, g.c)?.disabled;
-  if (!calmo.matches) g.c.style.transform = `translateX(${g.pode ? dx : dx / 5}px)`;
-}, { passive: true });
-document.addEventListener("touchcancel", calSolta);
-document.addEventListener("touchend", () => {
-  const g = calSolta(); if (!g?.lado || !g.pode || Math.abs(g.dx) < 55) return;
-  AC.calVai({ v: String(g.v) });
-  if (!calmo.matches) $(".calhoje")?.animate?.([{ transform: `translateX(${-89 * g.v}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
-});
-function caloriasTela() {
-  const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto ou rótulo" : "fotos ou rótulos", sem = S.pratoSemKcal;
+/* o cartão do dia aberto: círculos, macros e refeições */
+function calCartao() {
+  const sem = S.pratoSemKcal;
   const regs = calRegs(), itens = regs.flatMap(x => x.itens), comido = pratoKcal(itens), base = calMeta(), tr = calTreino(), meta = base ? base + tr : 0;
   const resumo = sem ? '<p class="nota mt2">As calorias estão escondidas.</p>'
     : `<div class="calresumo">${calAnel(comido, meta)}${calMacroCirculos(itens, meta)}</div>${base ? "" : `<button class="btn b2 mt" data-a="calMetaAbrir">Definir meta</button>`}`;
+  return `${calDiaHtml()}${resumo}${calRefeicoes(regs, sem)}`;
+}
+/* a troca de dia é um carrossel: o cartão do outro dia fica ao lado do atual (v = -1, à esquerda; 1, à direita) e os dois andam juntos */
+const CAL_VAO = 13, calAberta = () => REFS[$$(".calhoje>.calrefeicoes details").findIndex(x => x.open)]?.[0] || null;
+function calVizinho(c, v, html) {
+  c.querySelector(".calviz")?.remove();
+  const x = document.createElement("div"); x.className = "calhoje calviz"; x.inert = true; x.setAttribute("aria-hidden", "true");
+  x.style[v < 0 ? "right" : "left"] = `calc(100% + ${CAL_VAO}px)`;
+  x.innerHTML = html.replace(/ (id|name|aria-live|aria-labelledby)="[^"]*"/g, ""); c.append(x);
+}
+/* o cartão do dia ao lado, montado sem sair do dia aberto */
+function calDiaAoLado(v) {
+  const dia = T.calDia, aberta = calAberta(), d = isoMais(calDiaAberto(), v);
+  T.calDia = d < diaLocal() ? d : null; T.calRefAberta = aberta;
+  try { return calCartao(); } finally { T.calDia = dia; T.calRefAberta = null; }
+}
+/* troca o dia com muda() e anima: o cartão novo entra pelo lado dele e empurra o antigo, a partir de onde o dedo parou */
+function calCarrossel(v, muda, dx = 0) {
+  const c = $(".calhoje"); c?.querySelector?.(".calviz")?.remove?.(); const antigo = c?.innerHTML;
+  muda();
+  const n = $(".calhoje"); if (!n?.animate) return;
+  if (calmo.matches) { n.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 350 }); return; }
+  calVizinho(n, -v, antigo);
+  n.animate([{ transform: `translateX(${v * (n.offsetWidth + CAL_VAO) + dx}px)` }, { transform: "none" }], { duration: dx ? 300 : 400, easing: "cubic-bezier(.3,.7,.2,1)" }).onfinish = () => n.querySelector(".calviz")?.remove();
+}
+/* deslizar o cartão: para a direita, o dia anterior; para a esquerda, o seguinte */
+let calGesto = null;
+const calSolta = () => {
+  const g = calGesto; calGesto = null; if (!g?.lado) return null;
+  if (g.pode && Math.abs(g.dx) >= 55) return g;
+  g.c.style.transform = ""; if (g.c.animate && !calmo.matches) g.c.animate([{ transform: `translateX(${g.anda}px)` }, { transform: "none" }], { duration: 200, easing: "ease-out" }).onfinish = () => { if (calGesto?.c !== g.c) g.c.querySelector(".calviz")?.remove(); };
+  return null;
+};
+document.addEventListener("touchstart", e => {
+  calSolta(); const c = e.touches.length === 1 && S.tela === "calorias" && !T.calEd && e.target.closest?.(".calhoje");
+  if (c) calGesto = { c, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, anda: 0 };
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const g = calGesto; if (!g) return;
+  const dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y), v = dx < 0 ? 1 : -1;
+  if (!g.lado) { if (dy > 10 && dy >= Math.abs(dx)) calGesto = null; if (!calGesto || Math.abs(dx) < 13 || Math.abs(dx) < dy) return; g.lado = true; g.c.getAnimations?.().forEach(x => x.finish()); }
+  if (v !== g.v) { g.v = v; g.pode = !$(`[data-a=calVai][data-v="${v}"]`, g.c)?.disabled; if (!calmo.matches) { if (g.pode) calVizinho(g.c, v, calDiaAoLado(v)); else g.c.querySelector(".calviz")?.remove(); } }
+  g.dx = dx; g.anda = g.pode ? dx : dx / 5;
+  if (!calmo.matches) g.c.style.transform = `translateX(${g.anda}px)`;
+}, { passive: true });
+document.addEventListener("touchcancel", () => { if (calGesto) calGesto.pode = false; calSolta(); });
+document.addEventListener("touchend", () => { const g = calSolta(); if (g) { vibrar(10); AC.calVai({ v: String(g.v) }, null, null, g.dx); } });
+function caloriasTela() {
+  const lim = pratoLim(), r = pratoRestam(), fotos = n => n === 1 ? "foto ou rótulo" : "fotos ou rótulos", sem = S.pratoSemKcal;
   calTodos = calCatalogo();
   const via = (acao, icn, nome, fala) => `<button data-a="${acao} aria-label="${fala}">${icn}<span aria-hidden="true">${nome}</span></button>`;
   /* a pesquisa fica colada nos alimentos e filtra a lista enquanto a pessoa digita */
@@ -274,7 +304,7 @@ function caloriasTela() {
     <ul class="calal">${calListaHtml()}</ul>
     <p id="calnada" class="nota mt2" role="status"${calTodos.some(calCasa) ? " hidden" : ""}>Nenhum alimento com esse nome. Tente outra palavra ou descreva a comida em texto.</p></section>`;
   return `<h1 tabindex="-1">Calorias</h1>
-    <div class="calhoje">${calDiaHtml()}${resumo}${calRefeicoes(regs, sem)}</div>
+    <div class="calhoje">${calCartao()}</div>
     <div class="caladd">
       <h2 id="caladd-t">Adicionar comidas nas refeições</h2>
       <section class="calcaixa" aria-labelledby="caladd-t"><p class="calcomo">Adicione com foto do prato, código de barras, rótulo nutricional${qualVozOk() ? ", áudio" : ""} ou texto</p>

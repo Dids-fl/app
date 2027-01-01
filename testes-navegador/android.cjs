@@ -90,13 +90,17 @@ const CASOS = {
   "deslizar o cartão do dia troca de dia": async nav => {
     const d = await aparelho(nav, 360, 740, 1), p = await d.abre("calorias");
     await p.evaluate(`poteAba("calorias", true); ${CONTA} S.tela = "calorias"; salvar(); desenhar(true)`);
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     const desliza = (dx, dy) => p.evaluate(([dx, dy]) => {
       const c = document.querySelector(".calhoje"), ev = (t, x, y) => { const e = new Event(t, { bubbles: true }); e.touches = t === "touchend" ? [] : [{ clientX: x, clientY: y }]; c.dispatchEvent(e); };
       ev("touchstart", 180, 300); for (let i = 1; i <= 6; i++) ev("touchmove", 180 + dx * i / 6, 300 + dy * i / 6); ev("touchend");
-      return document.querySelector(".caldia b").textContent;
+      window.vizinhos = document.querySelectorAll(".calviz").length; return document.querySelector(".caldia b").textContent;
     }, [dx, dy]);
-    assert.equal(await desliza(120, 0), "Hoje", "não passa de hoje"); assert.equal(await desliza(-30, 0), "Hoje", "deslize curto não troca");
-    assert.equal(await desliza(-60, 160), "Hoje", "rolar a tela não troca"); assert.equal(await desliza(-120, 5), "Ontem"); assert.equal(await desliza(120, 5), "Hoje");
+    assert.equal(await desliza(-120, 0), "Hoje", "não passa de hoje"); assert.equal(await desliza(30, 0), "Hoje", "deslize curto não troca");
+    assert.equal(await desliza(60, 160), "Hoje", "rolar a tela não troca"); assert.equal(await desliza(120, 5), "Ontem");
+    assert.equal(await p.evaluate(() => window.vizinhos), 1, "o dia antigo sai junto, como num carrossel"); await p.waitForFunction(() => !document.querySelector(".calviz"));
+    assert.equal(await desliza(-120, 5), "Hoje");
+    await p.emulateMedia({ reducedMotion: "reduce" }); assert.equal(await desliza(120, 5), "Ontem"); assert.equal(await p.evaluate(() => window.vizinhos), 0, "com movimento reduzido, nada anda");
     return d;
   },
   "tema do celular desde o primeiro desenho": async nav => {

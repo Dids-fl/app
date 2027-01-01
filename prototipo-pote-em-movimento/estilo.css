@@ -968,7 +968,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 /* dia mostrado em Calorias */
 /* o resumo e as refeições do dia ficam no mesmo cartão, separados da parte de adicionar comida */
 .calhoje .calrefeicoes{margin:var(--e4) calc(-1*var(--e3)) 0}.calhoje .calrefeicoes h2{margin:0 var(--e3) 5px}.calhoje .refc{margin-top:0;border:0;background:none}.calhoje .calrefeicoes summary:active{background:var(--fill)}
-.calhoje{touch-action:pan-y pinch-zoom;margin-top:var(--e3);padding:5px var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}.calhoje .caldia{margin-top:0}.calhoje .calresumo{margin-block:5px 0}.caladd{margin-top:var(--e8)}.caladd h2{margin:0 0 var(--e2)}@media (max-width:389px){.calhoje{padding-inline:5px}.calhoje .calrefeicoes{margin-inline:-5px}.calhoje .calresumo{column-gap:var(--e2)}.calhoje .calmacro-lista{padding-left:var(--e2)}.calhoje .calmacro-lista li{gap:5px}}
+.calhoje{position:relative;touch-action:pan-y pinch-zoom;margin-top:var(--e3);padding:5px var(--e3);border:1px solid var(--borda);border-radius:var(--r-fino);background:var(--sup)}.calhoje .caldia{margin-top:0}.calhoje .calresumo{margin-block:5px 0}.caladd{margin-top:var(--e8)}.caladd h2{margin:0 0 var(--e2)}@media (max-width:389px){.calhoje{padding-inline:5px}.calhoje .calrefeicoes{margin-inline:-5px}.calhoje .calresumo{column-gap:var(--e2)}.calhoje .calmacro-lista{padding-left:var(--e2)}.calhoje .calmacro-lista li{gap:5px}}
 .caldia{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}.caldia b{font-weight:var(--p-medio)}
 .caldia button{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r-medio);color:var(--txt)}.caldia button:active{background:var(--fill)}.caldia button:disabled{opacity:.35}.caldia svg{width:20px;height:20px}
 /* Pausar e Finalizar ficam à mão mesmo com a tela comprida */
@@ -990,6 +990,7 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .calal li{display:flex;align-items:center;gap:var(--e2);min-height:64px;padding:var(--e1) var(--e1) var(--e1) var(--e3);background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-fino)}
 .calal li>span:first-child{flex:1;min-width:0}
 .calal b{display:block;font-weight:var(--p-medio);line-height:1.25}
+.calhoje>.calviz{position:absolute;top:-1px;width:calc(100% + 2px);margin:0;z-index:1}
 .favst{display:inline-block;flex:none;width:18px;height:18px;margin-right:5px;vertical-align:-3px;color:var(--dado-f)}.favst path{fill:currentColor;stroke:var(--dado-c)}:root[data-tema=escuro] .favst path{stroke:currentColor}
 .calal small{display:block;font-size:var(--t-s);color:var(--txt2)}
 .calal .kc{flex:none;font-size:var(--t-s);font-variant-numeric:tabular-nums}
