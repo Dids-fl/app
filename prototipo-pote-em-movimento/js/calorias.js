@@ -93,7 +93,7 @@ function calArcos(voltas, aneis, centro, cor, classe) {
 }
 function calMacroAnel(gramas, referencia) {
   return `<svg class="calmacro-anel" viewBox="1 1 46 46" aria-hidden="true">
-    <circle class="calmacro-trilho${referencia ? "" : " solto"}" cx="24" cy="24" r="20.625" stroke-width="4.75" pathLength="100"/>
+    <circle class="calmacro-trilho" cx="24" cy="24" r="20.625" stroke-width="4.75"/>
     ${referencia ? calArcos(gramas / referencia, CAL_VOLTAS, 24, "var(--macro-cor)", "calmacro-volta") : ""}
   </svg>`;
 }
@@ -103,7 +103,7 @@ function calMetaMacros(meta) {
   const prot = Math.min(Math.min(p.peso, p.alvo, pesoSaudavel(p.altura)[1]) * calPlano(p)[1], meta * .35 / 4), gord = meta * .3 / 9;
   return [prot, (meta - prot * 4 - gord * 9) / 4, gord].map(Math.round);
 }
-/* sem meta não há com o que comparar: só os gramas, com o anel tracejado */
+/* sem meta não há com o que comparar: só os gramas, com o anel vazio */
 function calMacroCirculos(itens, meta) {
   const [carbo, proteina, gordura] = calMacros(itens);
   const metas = calMetaMacros(meta), macros = [["Proteínas", proteina], ["Carboidratos", carbo], ["Gorduras", gordura]];
@@ -123,7 +123,7 @@ function calAnel(comido, meta) {
     <text x="80" y="103" class="calfracao-meta" style="font-size:${fonte(alvo, 20)}px">${alvo}<tspan dx="3" class="calfracao-unidade">kcal</tspan></text>`
     : `<text x="80" y="84" class="caln" style="font-size:${fonte(total, 36)}px">${total}</text><text x="80" y="104" class="calr">${calDiaAberto() === diaLocal() ? "kcal hoje" : "kcal no dia"}</text>`;
   return `<div class="calanel"><svg viewBox="9 9 142 142" aria-hidden="true">
-    <circle cx="80" cy="80" r="67" class="caltr${meta ? "" : " solto"}" pathLength="100"/>
+    <circle cx="80" cy="80" r="67" class="caltr"/>
     ${meta ? calArcos(comido / meta, CAL_VOLTAS_KCAL, 80, "var(--cal-kcal)", "calarc") : ""}
     <circle cx="80" cy="80" r="55" class="calbo"/>${miolo}
   </svg><p class="sr">${txt}</p></div>`;
