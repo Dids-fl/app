@@ -91,7 +91,7 @@ const AC = {
     const eAba = k => ABAS.some(([a]) => a === k), rola = T.rola ||= {};
     if (eAba(S.tela) && !(S.tela === "perfil" && T.ps) && !(S.tela === "amigos" && T.tmTela)) rola[S.tela] = S.tela === d.v ? 0 : $("#tela").scrollTop;
     const voltaEm = eAba(d.v) && S.tela !== d.v && !T.irImp ? rola[d.v] || 0 : 0;
-    T.calDia = null; S.tela = d.v; S.psDe = deOnde; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
+    T.calDia = T.calPara = null; S.tela = d.v; S.psDe = deOnde; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
     if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
     desenhar(true); if (voltaEm) $("#tela").scrollTop = voltaEm; },
@@ -1434,6 +1434,8 @@ const AC = {
     const fonte = d.item ? d : calFonte(d); if (!fonte) return;
     const guardado = d.rec || d.fav; T.calAtual = { ...fonte, v: d.v, rec: guardado };
     T.calEscolha = guardado ? fonte : null;
+    /* com a refeição já escolhida, o + da lista adiciona direto */
+    if (calPara() && !d.item) return AC.calAvulsoRef({ v: d.v, rec: guardado, ref: calPara() });
     const { item, origem } = fonte, nome = esc(item.nome.toLowerCase()), medida = fonte.med || calMedida(item), fav = calEhFav(item);
     const agora = T.calEd?.ref || refAgora(), mostraKcal = !S.pratoSemKcal && !calSemKcal(item, origem);
     abrir(`Adicionar ${nome}`, `<p class="s p2 mt">${medida}${mostraKcal ? ` · ${kcalDe(item)} kcal` : ""}</p>
@@ -1469,14 +1471,25 @@ const AC = {
       [!(porcao > 0 && kcal > porcao * dens * 9.2), "rkcal", "São calorias demais para essa porção. Confira os dois números."],
       [!(porcao > 0 && mac.reduce((a, b) => a + b, 0) > porcao * dens * 1.05), "rcarb", "Os macros somam mais que a porção. Confira a tabela."]].filter(([ok]) => !ok).map(([, id, t]) => [id, t]);
     if (erros.length) return errosNosCampos(dlg, dlg.querySelector("#rerr"), erros);
-    const k = REFS.some(([r]) => r === ref) ? ref : refAgora();
+    const k = REFS.some(([r]) => r === ref) ? ref : refPadrao();
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const dia = calDiaAberto();
     const salvo = pratoGuardar({ dia, id, ref: k, origem: "rotulo", itens: [{ nome: nome.slice(0, 40), ...(unid === "mL" ? { unidade: "mL" } : {}), g0: porcao, kcal0: kcal, c0: mac[0], p0: mac[1], gd0: mac[2], por: qtd }] });
     calPoda(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
   },
+  /* adicionar na refeição aberta: desce até as opções, com ela já escolhida */
+  refPara(d) {
+    if (T.calEd || S.tela !== "calorias" || !REFS.some(([ref]) => ref === d.v)) return;
+    T.calPara = { ref: d.v, dia: calDiaAberto() }; desenhar();
+    const h = $("#caladd-t"); h?.focus({ preventScroll: true }); h?.scrollIntoView({ block: "start", behavior: calmo.matches ? "auto" : "smooth" });
+  },
+  refVolta() {
+    T.calRefAberta = calPara() || null; T.calPara = null; desenhar();
+    const h = $("#calrefeicoes-t"); h?.scrollIntoView({ block: "center", behavior: calmo.matches ? "auto" : "smooth" }); $(".calrefeicoes details[open] summary")?.focus({ preventScroll: true });
+  },
   refEdita(d) {
     if (T.calEd || !REFS.some(([ref]) => ref === d.v)) return;
+    T.calPara = null;
     const registros = refRegistros(d.v);
     T.calEd = { ref: d.v, dia: calDiaAberto(), base: JSON.stringify(registros), registros: refAgrupa(registros).map(r => ({
       ...r, itens: r.itens.map(refLinha)
@@ -1600,7 +1613,9 @@ const AC = {
       salvo = pratoGuardar({ dia, id, ref, origem, itens: [item] });
     }
     T.calEscolha = null;
-    calPoda(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, registro, item.nome);
+    /* a refeição cresce lá em cima, e a lista fica parada sob o dedo */
+    const topo = () => calPara() ? $("#caladd-t")?.getBoundingClientRect().top || 0 : 0, y = topo();
+    calPoda(); fechaE(); desenhar(); $("#tela").scrollTop += topo() - y; calAvisarAdicao(dia, salvo, registro, item.nome);
   },
   barraRegistrar() {
     const p = T.barras?.produto;
@@ -1614,7 +1629,7 @@ const AC = {
     const ref = $("#barra-ref")?.value, fator = porcao / 100;
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const dia = calDiaAberto();
-    const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "codigo",
+    const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refPadrao(), origem: "codigo",
       itens: [{ nome: p.nome, codigo: p.codigo, unidade: p.unidade, g0: porcao,
         kcal0: p.kcal * fator, c0: p.carb * fator, p0: p.prot * fator, gd0: p.gord * fator, por: 1 }] });
     calPoda(); barraFechar(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
@@ -1653,10 +1668,10 @@ const AC = {
     const ref = campo("ref").value;
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const dia = calDiaAberto();
-    const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refAgora(), origem: "descricao", itens });
+    const salvo = pratoGuardar({ dia, id, ref: REFS.some(([k]) => k === ref) ? ref : refPadrao(), origem: "descricao", itens });
     T.comidaTx = null; calPoda(); pararDitado(); fechaE(); desenhar(); calAvisarAdicao(dia, salvo, null);
   },
-  calVai(d, e, el, dx) { const v = isoMais(calDiaAberto(), +d.v); T.calDia = v < diaLocal() ? v : null; T.calEd = null;
+  calVai(d, e, el, dx) { const v = isoMais(calDiaAberto(), +d.v); T.calDia = v < diaLocal() ? v : null; T.calEd = T.calPara = null;
     /* a refeição aberta continua aberta no outro dia, para comparar */
     T.calRefAberta = calAberta(); calCarrossel(+d.v, desenhar, dx); (b => (b?.disabled ? $("[data-a=calVai]") : b)?.focus({ preventScroll: true }))($(`[data-a=calVai][data-v="${d.v}"]`)); },
   pratoVer(d) { const dia = calDiaAberto(), r = calRegs(dia).find(x => x.id === d.v); if (!r) return; T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato"); T.prato = { st: "resultado", dia, id: r.id, ref: r.ref, origem: r.origem, itens: r.itens.map(x => ({ ...x })) }; desenhar(true); },

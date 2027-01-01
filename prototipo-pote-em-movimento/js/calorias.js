@@ -33,6 +33,14 @@ const REFS = [["cafe", "Café da manhã", "refCafe"], ["almoco", "Almoço", "ref
 const refNa = k => (k === "lanche" ? "na " : "no ") + refNome(k).toLowerCase();
 const refNome = k => (REFS.find(r => r[0] === k) || REFS[1])[1];
 const refAgora = (h = new Date().getHours()) => h < 10 ? "cafe" : h < 15 ? "almoco" : h < 18 ? "lanche" : "jantar";
+/* "Adicionar" dentro de uma refeição deixa ela escolhida, no dia aberto, até voltar às refeições, mudar o dia ou sair da aba */
+const calPara = () => T.calPara?.dia === calDiaAberto() && ["calorias", "prato"].includes(S.tela) ? T.calPara.ref : "";
+const refPadrao = () => calPara() || refAgora();
+/* o título de adicionar diz a refeição escolhida e o dia, quando não é hoje */
+function calTituloAdd() {
+  const h = diaLocal(), d = calDiaAberto(), k = calPara(), de = d === h ? "" : d === isoMais(h, -1) ? " de ontem" : ` de ${diaMes(d)}`;
+  return k ? `Adicionar ${k === "lanche" ? "à" : "ao"} ${refNome(k).toLowerCase()}${de}` : de ? "Adicionar comidas" + de : "Adicionar comidas nas refeições";
+}
 function calDados() {
   if (!S.cal) S.cal = { dias: {} };
   if (!S.cal.dias) S.cal.dias = {};
@@ -211,7 +219,7 @@ function refEdicaoHtml(ed) {
 }
 function calRefeicoes(regs, sem, consulta = false) {
   if (!consulta && T.calEd && T.calEd.dia !== calDiaAberto()) T.calEd = null;
-  const aberta = consulta ? null : T.calEd?.ref || T.calRefAberta;
+  const aberta = consulta ? null : T.calEd?.ref || T.calRefAberta || calPara();
   if (!consulta) T.calRefAberta = null;
   return `<section class="calrefeicoes mt2" aria-labelledby="calrefeicoes-t">
     <h2 id="calrefeicoes-t">${consulta ? "Refeições do dia" : calDiaAberto() === diaLocal() ? "Refeições de hoje" : calDiaAberto() === isoMais(diaLocal(), -1) ? "Refeições de ontem" : `Refeições de ${diaMes(calDiaAberto())}`}</h2>
@@ -231,8 +239,8 @@ function calRefeicoes(regs, sem, consulta = false) {
         ${ed ? refEdicaoHtml(ed) : `${itens.length ? `<ul>${itens.map(({ item, temKcal }) => `<li>
           <span class="refcomida">${calEhFav(item) ? calEstrela() : ""}${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
-        </li>`).join("")}</ul>` : repete ? "" : '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>'}
-        ${consulta ? "" : `<div class="refed-acoes">${repete}<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button></div>`}`}
+        </li>`).join("")}</ul>` : consulta ? '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>' : ""}
+        ${consulta ? "" : `<div class="refed-acoes">${repete}<div class="refed-duas"><button class="btn${repete ? " b2" : ""} ic" data-a="refPara" data-v="${ref}" aria-label="Adicionar comida ${refNa(ref)}"${T.calEd ? " disabled" : ""}>${I.mais}Adicionar</button>${itens.length ? `<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button>` : ""}</div></div>`}`}
       </details>${ant ? `<button class="refrep" data-a="refRepete" data-v="${ref}" aria-label="Repetir ${esc(refNome(ref).toLowerCase())} de ${ant.quando}">Repetir</button>` : ""}</div>`;
     }).join("")}
   </section>`;
@@ -306,10 +314,10 @@ function caloriasTela() {
   return `<h1 tabindex="-1">Calorias</h1>
     <div class="calhoje">${calCartao()}</div>
     <div class="caladd">
-      <h2 id="caladd-t">Adicionar comidas nas refeições</h2>
+      <h2 id="caladd-t" tabindex="-1">${calTituloAdd()}</h2>
       <section class="calcaixa" aria-labelledby="caladd-t"><p class="calcomo">Adicione com foto do prato, código de barras, rótulo nutricional${qualVozOk() ? ", áudio" : ""} ou texto</p>
       <div class="calvias">${via('pratoCamera" data-modo="foto"' + (r === 0 ? " disabled" : ""), IC_PRATO, "Foto", "Fotografar prato de comida")}${via('pratoCamera" data-modo="codigo"', IC_BARRAS, "Código", "Ler código de barras")}${via('pratoCamera" data-modo="rotulo"', IC_ROTULO, "Rótulo", r === 0 ? "Digitar rótulo nutricional" : "Fotografar rótulo nutricional")}${qualVozOk() ? via('pratoDescrever" data-voz="1"', I.mic, "Áudio", "Descrever uma comida em áudio") : ""}${via('pratoDescrever"', I.teclado, "Texto", "Descrever uma comida em texto")}</div>
-      ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 || lim === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}</section>
+      ${lim ? `<p class="s p2">${r} de ${lim} ${fotos(lim)} ${r === 1 || lim === 1 ? "disponível" : "disponíveis"} hoje</p>` : ""}${calPara() ? '<button class="btn b2 mt" data-a="refVolta">Voltar às refeições</button>' : ""}</section>
       ${lim === 0 ? `<div class="nota mt2">A foto do prato e a leitura de rótulo fazem parte dos planos. ${SO_COM_PLANO}<button class="btn b2 mt" data-a="reativar">Reativar o plano</button></div>` : r === 0 ? `<p class="nota mt2">Você já usou ${lim === 1 ? "a foto ou o rótulo" : `as ${lim} fotos ou rótulos`} de hoje. Amanhã tem de novo. O rótulo você ainda pode digitar.${S.plano === "basico" ? " No Pro e no Solidário são 3 por dia." : ""}</p>` : ""}
       <p class="calou">ou</p>
       <div id="calcomidas"${semAcento(T.calBusca || "") ? ' class="busca"' : ""}>
@@ -814,7 +822,7 @@ function barraConfirmacao(estado) {
       <label class="rot" for="barra-porcao">Quantidade consumida (${p.unidade})</label>
       <input class="campo" id="barra-porcao" inputmode="decimal" autocomplete="off" placeholder="Ex.: 100">
       <label class="rot" for="barra-ref">Refeição</label>
-      <select class="campo" id="barra-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${nome}</option>`).join("")}</select>
+      <select class="campo" id="barra-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refPadrao() ? " selected" : ""}>${nome}</option>`).join("")}</select>
       <p class="erro" id="barra-erro" role="alert" hidden></p>
       <div class="acbot mt2"><button class="btn" data-a="barraRegistrar">Confirmar e registrar</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>`
     : '<p class="nota mt">O cadastro está incompleto. Preencha os valores conforme o rótulo.</p><div class="acbot mt2"><button class="btn" data-a="pratoDescrever" data-rotulo="1">Preencher pelo rótulo</button><button class="btn b2" data-a="barraVoltar">Trocar código</button></div>'}`);
@@ -912,7 +920,7 @@ function pratoDescricaoForm(voz) {
     ${voz && !temVoz ? '<p class="s p2 mt">O ditado não está disponível neste navegador. Você pode escrever a descrição.</p>' : ""}
     <p id="comida-est" class="comida-est" role="status" hidden></p>
     <label class="rot" for="comida-ref">Refeição</label>
-    <select class="campo" id="comida-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${nome}</option>`).join("")}</select>
+    <select class="campo" id="comida-ref">${REFS.map(([k, nome]) => `<option value="${k}"${k === refPadrao() ? " selected" : ""}>${nome}</option>`).join("")}</select>
     <details class="mais"><summary>Adicionar porção e dados nutricionais</summary>
       <p class="s p2">Opcional. O que você informar aqui vale no lugar da conta do app.</p>
       <div class="avn">${campos.map(([id, nome]) => `<div><label class="rot" for="comida-${id}">${nome}</label><input class="campo" id="comida-${id}" inputmode="decimal"></div>`).join("")}</div>
@@ -1078,7 +1086,7 @@ function rotuloConferir(o, aviso = "", exemplo = false, mao = false) {
     <div class="avn">${campo("rporcao", "Porção", o.porcao)}<div><label class="rot" for="runid">Medida</label><select id="runid" class="campo">${["g", "mL"].map(u => `<option${(o.unidade || "g") === u ? " selected" : ""}>${u}</option>`).join("")}</select></div>
       ${campo("rkcal", "Calorias (kcal)", o.kcal)}${campo("rcarb", "Carboidratos (g)", o.carb)}${campo("rprot", "Proteínas (g)", o.prot)}${campo("rgord", "Gorduras (g)", o.gord)}</div>
     <fieldset class="calop mt2"><legend class="rot">Quantas porções você comeu?</legend>${ROTULO_QTD.map(([q, l]) => `<label><input type="radio" name="rqtd" value="${q}"${q === 1 ? " checked" : ""}>${l}</label>`).join("")}</fieldset>
-    <label class="rot" for="rref">Refeição</label><select id="rref" class="campo">${REFS.map(([k, n]) => `<option value="${k}"${k === refAgora() ? " selected" : ""}>${n}</option>`).join("")}</select>
+    <label class="rot" for="rref">Refeição</label><select id="rref" class="campo">${REFS.map(([k, n]) => `<option value="${k}"${k === refPadrao() ? " selected" : ""}>${n}</option>`).join("")}</select>
     <p id="rerr" class="erro" role="alert" hidden></p>
     <div class="acbot mt2"><button class="btn" data-a="rotuloSalvar">Registrar comida</button>${pratoRestam() > 0 ? '<button class="btn b2" data-a="pratoCamera" data-modo="rotulo">Tirar outra foto</button>' : ""}<button class="btn b2" data-a="fechar">Cancelar</button></div>`);
 }
@@ -1094,7 +1102,7 @@ async function pratoArquivo(file, ref, estado) {
   if (estado) barraParar(estado);
   if (dlg.open) fechaE();
   T.pratoFrom = S.tela; S.tela = "prato"; marcarSubTela("prato");
-  T.prato = { st: S.pratoOk ? "enviando" : "confirmar", img, ref: REFS.some(r => r[0] === ref) ? ref : refAgora() };
+  T.prato = { st: S.pratoOk ? "enviando" : "confirmar", img, ref: REFS.some(r => r[0] === ref) ? ref : refPadrao() };
   desenhar(true); gravar();
   if (S.pratoOk) pratoEnviar();
 }
@@ -1117,7 +1125,7 @@ async function pratoEnviar() {
   if (T.prato !== P) return;   // a pessoa saiu da tela enquanto esperava
   const dia = calDiaAberto(), itens = (o.itens || []).map(itemNovo).filter(x => x.nome);
   pratoGasta(o.restantes);
-  T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refAgora(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
+  T.prato = { st: "resultado", img: P.img, dia, exemplo, ref: P.ref || refPadrao(), id: itens.length ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : null, itens, novo: true };
   pratoGuardar(); calPoda(); T.pratoChega = true; desenhar(true); T.pratoChega = false; gravar();
   dizer(itens.length ? `${itens.length} alimentos encontrados. Vão para ${refNome(T.prato.ref)}` : "Não encontrei comida nesta foto");
 }

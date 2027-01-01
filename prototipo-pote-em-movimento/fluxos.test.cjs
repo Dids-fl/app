@@ -1675,7 +1675,7 @@ test("Foto do prato · aba Calorias no lugar do Impacto, com o limite do plano: 
   assert.match(texto(a), /class="caltr"\/>[^]*data-a="calMetaAbrir">Definir meta/, "sem meta, o anel é contínuo e vazio, e o botão chama para definir");
   assert.match(a.no("nav").innerHTML, /aria-current="page"><svg[^]*?<rect x="12.5" y="13.5"[^]*?<\/svg>Calorias<\/button>/);
   assert.match(texto(a), /<div class="calhoje"><div class="caldia"[^]*class="calresumo"[^]*<section class="calrefeicoes[^]*<\/section><\/div>\s*<div class="caladd">/, "o resumo e as refeições do dia ficam no mesmo cartão");
-  assert.match(texto(a), /id="calrefeicoes-t"[^]*id="caladd-t">Adicionar comidas nas refeições<\/h2>\s*<section class="calcaixa"[^]*>Adicione com foto do prato, código de barras, rótulo nutricional ou texto<\/p>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
+  assert.match(texto(a), /id="calrefeicoes-t"[^]*id="caladd-t" tabindex="-1">Adicionar comidas nas refeições<\/h2>\s*<section class="calcaixa"[^]*>Adicione com foto do prato, código de barras, rótulo nutricional ou texto<\/p>[^]*class="calvias"[^]*data-modo="foto"[^>]*aria-label="Fotografar prato de comida"[^]*class="talheres"[^]*>Foto<[^]*data-modo="codigo"[^]*>Código<[^]*data-modo="rotulo"[^]*>Rótulo<[^]*class="calou">ou<[^]*id="calbusca"[^]*id="callista"/);
   a.clicar("pratoCamera");
   assert.match(modal(a), /<video id="barra-video"[^]*Fotografar prato de comida[^]*Ler código de barras/);
   assert.match(modal(a), /data-f="comida-galeria"[^]*data-a="comidaCapturar"[^]*data-a="comidaFlash"/);
@@ -2506,6 +2506,22 @@ test("Calorias · ao mudar o dia, as refeições mostradas são as daquele dia",
   assert.match(cartao(), /Refeições de \d+\u00a0[a-zç]{3}</); assert.doesNotMatch(cartao(), /Banana|Arroz branco/);
   a.clicar("calVai", { v: "1" }); a.clicar("calVai", { v: "1" });
   assert.match(cartao(), /Refeições de hoje[^]*Banana/);
+});
+
+test("Calorias · Adicionar dentro da refeição já deixa ela e o dia escolhidos", () => {
+  const a = novo(); a.clicar("ir", { v: "calorias" });
+  const titulo = () => texto(a).match(/id="caladd-t"[^>]*>([^<]*)</)[1];
+  assert.equal(titulo(), "Adicionar comidas nas refeições"); assert.doesNotMatch(texto(a), /Nenhum alimento registrado/);
+  a.clicar("refPara", { v: "cafe" }); assert.equal(titulo(), "Adicionar ao café da manhã"); assert.match(texto(a), /Voltar às refeições/);
+  a.clicar("calAvulso", { v: "5" }); a.clicar("calAvulso", { v: "0" });
+  igual(a, "refRegistros('cafe').flatMap(r => r.itens).length", 2); igual(a, "document.querySelector('#dlg').open", false); assert.equal(titulo(), "Adicionar ao café da manhã");
+  a.clicar("refVolta"); assert.equal(titulo(), "Adicionar comidas nas refeições");
+  a.clicar("calAvulso", { v: "0" }); assert.match(modal(a), /Em qual refeição/); a.clicar("fechar");
+  a.clicar("calVai", { v: "-1" }); assert.equal(titulo(), "Adicionar comidas de ontem");
+  a.clicar("refPara", { v: "lanche" }); assert.equal(titulo(), "Adicionar à refeição extra de ontem"); a.clicar("calAvulso", { v: "0" });
+  igual(a, "refRegistros('lanche', calRegs(isoMais(diaLocal(), -1))).length", 1); igual(a, "refPadrao()", "lanche");
+  a.clicar("calVai", { v: "-1" }); assert.match(titulo(), /^Adicionar comidas de \d/); a.clicar("refPara", { v: "jantar" });
+  a.clicar("ir", { v: "inicio" }); a.clicar("ir", { v: "calorias" }); assert.equal(titulo(), "Adicionar comidas nas refeições");
 });
 
 test("Calorias · a busca dos alimentos ignora acento e maiúscula e avisa quando não acha", () => {

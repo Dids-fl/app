@@ -962,7 +962,8 @@ textarea.campo{min-height:88px;resize:vertical;font:inherit}
 .refed-controles .stp svg{width:20px;height:20px}
 .refed-controles .stp .n{display:grid;place-items:center;padding:0 5px}
 .refed-acoes{display:grid;gap:var(--e2);padding:var(--e2) var(--e3) var(--e3)}
-.refed-acoes button{min-height:48px}
+.refed-acoes button{min-height:48px}.refed-duas{display:flex;gap:var(--e2)}.refed-duas .btn{flex:1;min-width:0;margin:0}.grande .refed-duas{flex-wrap:wrap}.grande .refed-duas .btn{flex:1 1 100%}
+#caladd-t{scroll-margin-top:calc(var(--topo) + var(--e4))}#caladd-t:focus{outline:none}
 .refed-kcal{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}.refed-kcal .campo{margin:0;width:8rem;min-height:48px}
 .refed-tot{font-weight:var(--p-medio)}
 /* dia mostrado em Calorias */
@@ -1507,7 +1508,7 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 .grande .nums{grid-auto-flow:row}
 @media (max-width:340px){.rab i{display:none}.pes .av{width:55px;height:55px}.pes .av svg{width:34px;height:34px}.lis>button{padding-inline:var(--e3);gap:var(--e2)}}
 /* Repetir no cartão fechado da refeição; com o cartão aberto, vale o botão de dentro */
-.refrep{position:absolute;top:50%;right:47px;min-height:48px;padding:0 var(--e3);transform:translateY(-50%);border-radius:var(--r-fino);background:var(--acao);color:var(--txacao);font-weight:var(--p-medio)}
+.refrep{position:absolute;top:50%;right:47px;min-height:48px;padding:0 var(--e3);transform:translateY(-50%);border-radius:var(--r-fino);background:var(--fill);color:var(--txt);font-weight:var(--p-medio)}
 .refrep:active{transform:translateY(-50%) scale(.97)}
 .refc>details[open]+.refrep{display:none}
 .rapida>details:not([open])>summary{min-height:64px;padding-right:var(--e2);grid-template-columns:auto minmax(0,1fr) 22px}
