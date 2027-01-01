@@ -620,6 +620,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **01/01/2027 · Adicionar direto na refeição:** em Calorias, cada refeição aberta tem "Adicionar". Ele desce até as opções com a refeição já escolhida ("Adicionar ao almoço"), e o + da lista adiciona direto, sem perguntar. "Voltar às refeições" desfaz a escolha, e mudar de dia ou de aba também. Com outro dia aberto, o título avisa ("Adicionar comidas de ontem"). O botão Repetir das linhas ficou cinza, e refeição vazia não mostra mais "Editar".
 - **01/01/2027 · "Alimentos" no título:** em Calorias, o título passou a ser "Adicionar alimentos nas refeições" e, em outro dia, "Adicionar alimentos de ontem".
 - **01/01/2027 · Botões que se explicam:** em Calorias, saiu a frase "Adicione com foto do prato...", e os botões ficaram mais altos, com o nome completo: Foto do prato, Código de barras, Rótulo nutricional, Áudio e Texto. São três em cima e dois embaixo, porque "nutricional" não cabe em cinco colunas.
+- **01/01/2027 · Ordem dos botões:** com os cinco botões de adicionar alimento, o Rótulo nutricional vem antes do Código de barras. Sem ditado no aparelho (quatro botões), a ordem não mudou.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
