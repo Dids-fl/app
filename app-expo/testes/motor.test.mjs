@@ -1,0 +1,48 @@
+/* a versão nativa em miniatura: as regras de verdade, sem celular e sem navegador. node --test testes/motor.test.mjs */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { fazVivo } from "../src/motor/vivo.js";
+import { daURL, embrulho, medidaDaFoto } from "../src/motor/navegador.js";
+
+const med = { versao: 0, largura: (f, s) => s.length * f.tam * 0.54, metrica: f => ({ a: Math.round(f.tam * 0.95), d: Math.round(f.tam * 0.24), x: f.tam * 0.52 }) };
+const ABAS = ["inicio", "treino", "amigos", "calorias", "perfil"], quadro = () => new Promise(ok => setTimeout(ok, 30));
+test.after(() => setImmediate(() => process.exit())); // os relógios do app continuam ligados
+function abre(demo = "exemplo", tela = {}) {
+  const m = new Map(), recados = [], casa = {
+    busca: demo ? "?demo=" + demo : "", guarda: { getItem: k => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)), removeItem: k => void m.delete(k) }, leBanco: async () => null, guardaBanco: async () => {}, recarrega() {},
+    tela: { w: 390, h: 760, topo: 47, pe: 34, escuro: true, teclado: 0, calmo: true, contraste: false, dpr: 3, ...tela }, pixel: 3, pedeQuadro: f => setTimeout(f, 0), rola() {}, foca() {}, aoSair() {}, escolhe() {}, sorteio: globalThis.crypto, camera: {},
+    globais: { crypto: globalThis.crypto, TextEncoder, TextDecoder, URL, URLSearchParams, Blob, File, Response, FileReader: class {}, fetch: async () => { throw new Error("sem rede"); } },
+  };
+  const v = fazVivo(casa, med); v.w.ReactNativeWebView = { postMessage: s => recados.push(JSON.parse(s)) }; v.abre({ barra: true, aba: "inicio", letra: 1 }); return { v, m, recados };
+}
+const anda = (no, f) => { f(no); for (const x of no.f || []) if (x && typeof x === "object") anda(x, f); };
+
+test("as cinco abas saem desenhadas, com números válidos e sem peça repetida", async () => {
+  const { v } = abre();
+  for (const aba of ABAS) {
+    v.w.poteAba?.(aba, true); await quadro(); const c = v.cena(); let pecas = 0, textos = 0; assert.ok(c, aba);
+    anda(c, no => {
+      pecas++; if (no.t === "tx" || no.t === "txg") textos++;
+      for (const k of ["x", "y", "w", "h"]) if (k in no) assert.ok(Number.isFinite(no[k]), `${aba}: ${k} de ${no.t} é ${no[k]}`);
+      const ks = (no.f || []).filter(x => x && x.k).map(x => x.k); assert.equal(new Set(ks).size, ks.length, `${aba}: peça repetida em ${no.k}`);
+    });
+    assert.ok(pecas > 40 && textos > 8, `${aba}: ${pecas} peças, ${textos} textos`);
+  }
+});
+test("nada passa da largura da tela, no claro, no estreito e com letra grande", async () => {
+  for (const [w, letra] of [[390, 1], [320, 1], [360, 1.5]]) {
+    const { v } = abre("exemplo", { w, escuro: false }); v.w.poteLetra?.(letra);
+    for (const aba of ABAS) { v.w.poteAba?.(aba, true); await quadro(); const c = v.cena(); assert.equal(c.w, w, aba); anda(c, no => { if (no.t === "rol" && no.ry && !no.rx) assert.ok(no.cw <= w + 1, `${aba} em ${w}: ${no.cw}`); }); }
+  }
+});
+test("conta nova começa na abertura, sem dados de exemplo e sem barra", async () => {
+  const { v, recados } = abre(""); await quadro(); assert.ok(v.cena()); assert.ok(!recados.some(r => r.tipo === "barra" && r.vis)); assert.match(v.w.document.body.textContent, /Começar/);
+});
+test("arquivos e fotos vão e voltam inteiros", async () => {
+  const b = new Uint8Array(1000).map((_, i) => i * 7 & 255), f = daURL("data:image/jpeg;base64," + embrulho.b64(b), "a.jpg");
+  const volta = embrulho.abre(JSON.parse(JSON.stringify(await embrulho.fecha({ l: [{ id: "x", foto: f }], n: 3, nada: null })))); assert.equal(volta.n, 3); assert.equal(volta.nada, null); assert.equal(volta.l[0].foto.type, "image/jpeg"); assert.deepEqual([...volta.l[0].foto._by], [...b]);
+  for (const t of ["", "a", "ab", "abc", "ação 🐷"]) assert.equal(new TextDecoder().decode(embrulho.deB64(embrulho.b64(new TextEncoder().encode(t)))), t);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAC0lEQVR42mNgwAUAABsAAWRlqb4AAAAASUVORK5CYII=", "base64"); assert.deepEqual(medidaDaFoto(png), [2, 3]);
+});
+test("o que vai no app está em dia com o protótipo", () => { execFileSync(process.execPath, ["gera-nucleo.mjs", "--confere"], { cwd: new URL("..", import.meta.url), stdio: "pipe" }); });

@@ -19,6 +19,25 @@ Escaneie o QR code que aparece no terminal: no Android, pelo Expo Go; no iPhone,
 
 Dica: o `node_modules` tem dezenas de milhares de arquivos. Se o repositório estiver numa pasta do OneDrive, a sincronização pode ficar lenta; nesse caso, copie a pasta `app-expo` para fora do OneDrive antes do `npm install`.
 
+## Versão nativa
+
+```powershell
+$env:EXPO_PUBLIC_POTE_NATIVO = 'sim'
+npx expo start
+```
+
+Com essa chave, as telas são desenhadas com peças do celular, e não numa WebView. Sem ela, vale a página de antes.
+
+- `gera-nucleo.mjs` transforma o protótipo em `src/nucleo/`: `regras.js` (a lógica e as telas), `estilo.js`, `escondida.js` e `ia.js`. Rode depois de mudar qualquer `.js` ou `.css` do protótipo; `--confere` só avisa se faltou.
+- `src/motor/` lê as telas e o estilo, calcula o lugar de cada peça (`caixas.js`), as animações (`anima.js`) e entrega a lista para `Tela.tsx`, que a desenha. Não há regra do app aqui.
+- `src/motor/navegador.js` faz as vezes do que o navegador oferecia: arquivos, fotos, câmera, mapa, criptografia.
+- `src/components/PoteNativo.tsx` liga um Pote só às cinco abas e recebe os recados, os mesmos da lista mais abaixo. `cofre.ts` guarda os dados em arquivos do app.
+- `Ponte.tsx` é um navegador sem tela, que só nasce quando é preciso: criptografia das cópias, GPS, imagem do recibo, ruas do trajeto e reconhecimento de aparelhos. `Mapa.tsx` mostra o mapa do trajeto. São as duas únicas WebViews que restam.
+- `mudanca.ts` copia, na primeira abertura, os dados guardados pela versão da página. Não apaga nada de lá.
+- Uma tag ou regra de estilo nova no protótipo pode pedir suporte em `src/motor`: confira a tela também na versão nativa (`npx expo start --web` com a chave ligada serve para ver no computador).
+
+Testes: `node --test testes/motor.test.mjs`.
+
 ## De onde vem a página
 
 Por padrão, o app abre a versão publicada no GitHub Pages:

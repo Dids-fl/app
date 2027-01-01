@@ -5,7 +5,8 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 import { DESCANSO } from "../components/lembretes";
-import { ABAS, BarraCtx, DEMO_INICIAL } from "../components/pote";
+import { ABAS, BarraCtx, DEMO_INICIAL, NATIVO } from "../components/pote";
+import Ponte from "../components/Ponte";
 
 export default function Layout() {
   /* a barra só aparece quando a página pede: quem ainda não fez o cadastro não a vê na abertura */
@@ -45,6 +46,7 @@ export default function Layout() {
           </NativeTabs.Trigger>
         ))}
       </NativeTabs>
+      {NATIVO && <Ponte />}
     </BarraCtx.Provider>
   );
 }

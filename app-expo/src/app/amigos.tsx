@@ -1,5 +1,5 @@
-import PoteWeb from "../components/PoteWeb";
+import Pote from "../components/Telas";
 
 export default function Tela() {
-  return <PoteWeb aba="amigos" />;
+  return <Pote aba="amigos" />;
 }

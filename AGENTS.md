@@ -5,7 +5,7 @@ Vale para pessoas e para assistentes de IA.
 ## Onde fica cada coisa
 
 - `prototipo-pote-em-movimento/`: o app, sem build: `index.html`, `estilo.css` e `js/`. Estado em `S`, telas em `V` e ações em `AC`. Os arquivos de `js/` dividem o mesmo escopo e carregam na ordem do `index.html`: só `js/inicio.js` pode executar algo que dependa de todos.
-- `app-expo/`: a casca nativa. Leia também o `AGENTS.md` de lá.
+- `app-expo/`: a casca nativa. Leia também o `AGENTS.md` de lá. Depois de mudar `.js` ou `.css` do protótipo, rode também `node app-expo/gera-nucleo.mjs` e confira a tela na versão nativa.
 - `servidor-nuvem/` e `servidor-prato/`: Workers da Cloudflare.
 - `testes-navegador/`: o cadastro inteiro no Chrome e no WebKit. Roda no GitHub a cada envio.
 - `docs/`: ideia, regras, ameaças, checklist e materiais de lançamento.

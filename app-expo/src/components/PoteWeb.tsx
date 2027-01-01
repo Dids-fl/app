@@ -1,11 +1,8 @@
 import type React from "react";
 import * as ImagePicker from "expo-image-picker";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { router, useFocusEffect } from "expo-router";
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Appearance, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
+import { Appearance, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
@@ -13,11 +10,12 @@ import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewType
 import Esqueleto, { marcaEntrada } from "./Esqueleto";
 import { agendaLembretes, avisaDescanso, confereLembretes, type EstadoLembretes, type Lembrete } from "./lembretes";
 import { PAGINA } from "../pagina/pagina";
-import { atualizaWidget, TEM_WIDGET } from "../widget";
+import { atualizaWidget } from "../widget";
 import { TEM_GRAVACAO, type EstadoGravacao } from "./gravacao";
 import { leRoletas, TEM_ROLETAS, type PropsRoleta, type Roleta } from "./roletas";
-import { abreAjustesSaude, leSaude, TEM_SAUDE } from "./saude";
-import { TEM_TATIL, vibraNoCelular } from "./tatil";
+import { abreAjustesSaude, leSaude } from "./saude";
+import { vibraNoCelular } from "./tatil";
+import { compartilhaCopia, compartilhaImagem, dataURL, nativo, rotaDe, Tremor } from "./celular";
 import { ABAS, DEV, doPote, EMBUTIDA, mensagemDoPote, POTE_URL, urlDo, useBarra, type Aba } from "./pote";
 
 /* Cada aba é uma cópia da página. O contrato com ela está no index.html do protótipo:
@@ -44,52 +42,9 @@ const Gravador = Gravacao?.default;
 
 const js = (v: unknown) => JSON.stringify(v);
 const ANDROID = Platform.OS === "android";
-const nativo = (aba: Aba, letra: number, escuro: boolean) => ({ abas: true, aba, ativa: false, galeria: true, lembretes: true, descanso: true, compartilha: true, arquivo: true, convida: true, widget: TEM_WIDGET, tatil: TEM_TATIL, roletas: TEM_ROLETAS, gravar: TEM_GRAVACAO, saude: TEM_SAUDE, sistema: Platform.OS, letra, escuro, loja: !DEV, dev: DEV });
 /* No Android, o código que o app põe antes da página pode chegar atrasado: a página se achava num navegador e mostrava a própria barra
    embaixo da barra do celular. Na página embutida, o recado vai escrito dentro dela, e js/carga.js o lê antes de tudo */
 const comNativo = (aba: Aba, letra: number, escuro: boolean) => PAGINA.replace("<head>", () => `<head><meta name="pote-nativo" content="${js(nativo(aba, letra, escuro)).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`);
-const rotaDe = (t: string) => { const a = ABAS.find(x => x.t === t); return a ? (a.rota === "index" ? "/" : `/${a.rota}`) : null; };
-
-async function dataURL(uri: string, largura: number, qualidade: number) {
-  const ctx = ImageManipulator.manipulate(uri);
-  ctx.resize({ width: largura });
-  const img = await ctx.renderAsync();
-  const r = await img.saveAsync({ base64: true, compress: qualidade, format: SaveFormat.JPEG });
-  return r.base64 ? `data:image/jpeg;base64,${r.base64}` : null;
-}
-
-/* a imagem chega da página como texto: vira arquivo temporário e vai para a folha de compartilhar do celular */
-async function compartilhaImagem(url: string) {
-  if (!(await Sharing.isAvailableAsync())) return false;
-  const img = await ImageManipulator.manipulate(url).renderAsync();
-  const { uri } = await img.saveAsync({ format: SaveFormat.PNG });
-  await Sharing.shareAsync(uri, { mimeType: "image/png", UTI: "public.png", dialogTitle: "Compartilhar o recibo" });
-  return true;
-}
-
-/* a cópia dos dados vira um arquivo temporário e vai para a folha de compartilhar: a pessoa salva ou manda para o outro celular.
-   Não dá para apagar logo depois, porque o outro programa ainda pode estar lendo: cada cópia substitui a anterior, e excluir a conta apaga */
-async function compartilhaCopia(texto: string) {
-  const arq = new File(Paths.cache, "pote-meus-dados.json");
-  if (!texto) { if (arq.exists) arq.delete(); return true; }
-  if (!(await Sharing.isAvailableAsync())) return false;
-  arq.create({ overwrite: true });
-  await arq.write(texto);
-  await Sharing.shareAsync(arq.uri, { mimeType: "application/json", dialogTitle: "Salvar a cópia dos dados" });
-  return true;
-}
-
-/* chacoalha para os lados, no mesmo ritmo da página, quando falta responder */
-function Tremor({ vez, children }: { vez: number; children: React.ReactNode }) {
-  const [x] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!vez) return;
-    const a = Animated.sequence([-8, 8, -5, 8, -8, 4, 0].map(toValue => Animated.timing(x, { toValue, duration: 60, useNativeDriver: true })));
-    a.start();
-    return () => { a.stop(); x.setValue(0); };
-  }, [vez, x]);
-  return <Animated.View style={{ transform: [{ translateX: x }] }}>{children}</Animated.View>;
-}
 
 export default function PoteWeb({ aba }: { aba: Aba }) {
   const web = useRef<{ injectJavaScript: (c: string) => void } | null>(null);

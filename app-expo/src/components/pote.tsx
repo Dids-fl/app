@@ -17,7 +17,9 @@ export const mensagemDoPote = (url?: string) => doPote(url) || (EMBUTIDA && /^(a
 /* Dados simulados (3 anos), só para teste. __DEV__ é falso no app publicado: lá este valor é sempre "" e a página recusa o modo.
    Para abrir o Expo Go na conta de verdade, defina EXPO_PUBLIC_POTE_DEMO=nao */
 export const DEV = __DEV__;
-export const DEMO_INICIAL = DEV && process.env.EXPO_PUBLIC_POTE_DEMO !== "nao" ? "anos" : "";
+/* telas nativas (src/motor) no lugar da página embutida */
+export const NATIVO = process.env.EXPO_PUBLIC_POTE_NATIVO === "sim";
+export const DEMO_INICIAL = !DEV || process.env.EXPO_PUBLIC_POTE_DEMO === "nao" ? "" : process.env.EXPO_PUBLIC_POTE_DEMO === "exemplo" ? "exemplo" : "anos";
 export const urlDo = (demo: string) => (DEV && demo ? `${POTE_URL}${POTE_URL.includes("?") ? "&" : "?"}demo=${encodeURIComponent(demo)}` : POTE_URL);
 
 export const ABAS = [

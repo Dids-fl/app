@@ -33,7 +33,7 @@ jobs:
         run: node --test servidor-nuvem/teste.test.mjs servidor-prato/teste.test.mjs servidor-contas/teste.test.mjs
       - name: App do Expo
         working-directory: app-expo
-        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npx expo lint
+        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npx expo lint && node --test testes/motor.test.mjs
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 10

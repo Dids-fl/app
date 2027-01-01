@@ -1,0 +1,9 @@
+/* o mapa de ruas é o mesmo de sempre (MapLibre com o OpenFreeMap). Os pedidos chegam um a um, na ordem em que as regras os fizeram */
+const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl";
+export const mapaHtml = (op: object, dpr: number) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="${LIB}.css">
+<style>html,body,#m{margin:0;height:100%;background:transparent;overflow:hidden}.maplibregl-ctrl-attrib.maplibregl-compact{margin:8px!important;padding-top:0!important;padding-bottom:0!important;border-radius:21px!important}.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib a{font:11px system-ui}.maplibregl-ctrl-attrib-button{min-height:24px;border-radius:21px}.maplibregl-cooperative-gesture-screen{font:16px system-ui!important}</style><div id="m"></div>
+<script src="${LIB}.js"></script><script>(()=>{const sai=m=>{const t=JSON.stringify(m);window.ReactNativeWebView?window.ReactNativeWebView.postMessage(t):parent.postMessage({mapa:t},"*")};
+if(!window.maplibregl)return sai({falhou:1});const op=${JSON.stringify(op).replace(/</g, "\\u003c")};const m=new maplibregl.Map({...op,container:"m",pixelRatio:Math.min(2,${dpr})});m.touchZoomRotate.disableRotation();
+const c=ev=>sai({ev,centro:m.getCenter().toArray(),zoom:m.getZoom()});m.on("style.load",()=>c("style.load"));m.on("dragstart",()=>c("dragstart"));m.on("moveend",()=>c());m.on("error",()=>{});
+const faz=({f,a})=>{try{if(f==="setData")m.getSource(a[0])?.setData(a[1]);else if(f==="addSource"){if(!m.getSource(a[0]))m.addSource(a[0],a[1])}else if(f==="addLayer"){if(!m.getLayer(a[0].id))m.addLayer(a[0])}else m[f](...a)}catch(e){}};
+window.__faz=faz;addEventListener("message",e=>{if(e.data&&e.data.f)faz(e.data)});sai({pronto:1})})()</script>`;
