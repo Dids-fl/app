@@ -20,7 +20,7 @@
     tn: "Trenó", ro: "Roda abdominal", fx: "Barra fixa/paralelas", pc: "Peso corporal", es: "Esteira", bk: "Bicicleta",
     ep: "Elíptico", rm: "Remo ergômetro", ec: "Escada", ai: "Air bike", cp: "Corda de pular"
   };
-  const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional/cross", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
+  const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
   const NIVEIS = { i: "Iniciante", m: "Intermediário", a: "Avançado" };
   /* tipo de registro: colunas da tabela de séries (k = campo salvo; opt = pode ficar vazio) */
   const REGS = {

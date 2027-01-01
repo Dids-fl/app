@@ -3275,7 +3275,7 @@ pendurado-em-meia-volta-barra-fixa-paralelas|hanging knee circles
 elevacao-de-perna-alternada-na-barra-barra-fixa-paralelas|hanging single leg raise
 bicicleta-na-barra-barra-fixa-paralelas|hanging bicycle
 l-na-barra-barra-fixa-paralelas|hanging l sit
-agachamento-frontal-do-cross-barra|cross arm front squat
+agachamento-frontal-do-cross-barra|clean grip front squat
 clean-com-duplo-kettlebell-kettlebell|double kettlebell clean
 swing-com-duplo-kettlebell-kettlebell|double kettlebell swing
 snatch-com-pausa-no-alto-kettlebell|kettlebell snatch hold

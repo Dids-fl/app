@@ -26,7 +26,7 @@
     rg: "Régua de escalada", pq: "Prancha de equilíbrio", cf: "Corretor de pés", vt: "Colete de peso",
     tz: "Caneleira", bp: "Bola pequena", by: "Bloco de ioga", fi: "Faixa de ioga"
   };
-  const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional/cross", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
+  const TIPOS = { M: "Musculação", C: "Calistenia", F: "Funcional", K: "Cardio", B: "Mobilidade/alongamento", P: "Pilates" };
   const NIVEIS = { i: "Iniciante", m: "Intermediário", a: "Avançado" };
   /* tipo de registro: colunas da tabela de séries (k = campo salvo; opt = pode ficar vazio) */
   const REGS = {
@@ -1147,7 +1147,7 @@ Pendurado em Meia Volta|cr|co|fx|C|a|r
 Elevação de Perna Alternada na Barra|cr||fx|C|m|r
 Bicicleta na Barra|cr||fx|C|m|t
 L na Barra|cr|co|fx|C|a|t
-Agachamento Frontal do Cross|qu|gl,cr|ba|F|m|c
+agachamento-frontal-do-cross-barra:Agachamento Frontal com Pegada Olímpica|qu|gl,cr|ba|F|m|c
 Clean com Duplo Kettlebell|ct|gl,po|kb|F|a|c
 Swing com Duplo Kettlebell|gl|po,cr|kb|F|a|c
 Snatch com Pausa no Alto|ct|om,gl|kb|F|a|c
@@ -2568,7 +2568,7 @@ Dedões no Corretor de Pés|pa||cf|P|i|r
   const lista = [], porId = {};
   RAW.trim().split("\n").forEach((ln, n) => {
     ln = ln.trim(); if (!ln) return;
-    let id = null, m = ln.match(/^([a-z0-9]+):(.*)$/);
+    let id = null, m = ln.match(/^([a-z0-9-]+):(.*)$/);
     if (m) { id = m[1]; ln = m[2]; }
     const [nome, g, sec, eq, tp, nv, rg] = ln.split("|");
     if (!GRUPOS[g] || !EQUIPS[eq] || !TIPOS[tp] || !NIVEIS[nv] || !REG_COD[rg]) { console.error("exercicios.js: linha inválida", n, ln); return; }
