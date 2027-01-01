@@ -621,6 +621,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **01/01/2027 · "Alimentos" no título:** em Calorias, o título passou a ser "Adicionar alimentos nas refeições" e, em outro dia, "Adicionar alimentos de ontem".
 - **01/01/2027 · Botões que se explicam:** em Calorias, saiu a frase "Adicione com foto do prato...", e os botões ficaram mais altos, com o nome completo: Foto do prato, Código de barras, Rótulo nutricional, Áudio e Texto. São três em cima e dois embaixo, porque "nutricional" não cabe em cinco colunas.
 - **01/01/2027 · Ordem dos botões:** com os cinco botões de adicionar alimento, o Rótulo nutricional vem antes do Código de barras. Sem ditado no aparelho (quatro botões), a ordem não mudou.
+- **01/01/2027 · Círculo de rolar:** toda tela ou janela que rola tem um círculo centralizado embaixo. A seta para baixo desce quase uma tela por toque; no fim ela vira para cima e volta ao começo. Sobra um vão no fim para ele não cobrir nada, e fica acima do botão preso, quando há um. Some com o teclado aberto, na câmera e enquanto um aviso rápido aparece.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
