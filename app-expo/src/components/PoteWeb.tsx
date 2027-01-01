@@ -6,7 +6,7 @@ import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
 import type { WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
@@ -133,8 +133,10 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
   const [temaEscuro, setTemaEscuro] = useState<boolean | null>(null);
   const escuro = temaEscuro ?? sistemaEscuro;
 
-  /* no iOS a barra de abas fica por cima do conteúdo: a página ganha esse espaço no fim */
-  const folga = Platform.OS === "ios" && barra ? insets.bottom + 56 : 0;
+  /* no iOS a barra de abas fica por cima do conteúdo: a página ganha esse espaço no fim.
+     Dentro das abas, a margem de baixo já vem com a barra somada: é a altura real dela. Se ainda não veio, vale a margem do aparelho mais os 49 da barra */
+  const pe = initialWindowMetrics?.insets.bottom ?? 0;
+  const folga = Platform.OS === "ios" && barra ? Math.max(insets.bottom, pe + 49) : 0;
   const injeta = useCallback((c: string) => web.current?.injectJavaScript(`try{${c}}catch(e){};true;`), []);
   useEffect(() => { injeta(`window.poteLetra && window.poteLetra(${fontScale});`); }, [fontScale, injeta]);
   useEffect(() => { injeta(`window.poteTema && window.poteTema(${sistemaEscuro});`); }, [sistemaEscuro, injeta]);
