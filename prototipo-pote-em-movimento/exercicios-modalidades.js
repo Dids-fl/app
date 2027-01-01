@@ -1,5 +1,5 @@
 /* =========================================================
-   Pote · mais exercícios de pilates, mobilidade, cardio, caneleira, máquinas e Hyrox (pt-BR)
+   Pote · mais exercícios de pilates, mobilidade, cardio, caneleira, máquinas e cross training (pt-BR)
    Carregado depois de exercicios-variacoes.js, de quem usa as ferramentas (window.POTE_EX.ferramentas).
    serie(): exercícios novos que dividem a posição inicial. montagem() e modos(): variações de um movimento.
    Só as variações guardam `variacao`; o app não as recomenda sozinho. Textos do Pote.
@@ -837,32 +837,32 @@ is|Parado na Metade|Leve o peso até a metade do caminho e segure o tempo combin
 dr|Baixando a Carga|Faça até quase falhar, tire um quarto do peso e continue sem descanso.|drop set|1|
 `);
 
-  /* ---------- HYROX E FUNCIONAL ---------- */
+  /* ---------- CROSS TRAINING E FUNCIONAL ---------- */
   serie("", { g: "ct", sec: "qu,gl", eq: "tn", tipo: "F", reg: "d", pos: "Ponha uma carga leve no trenó e confira o piso.", cuida: "As costas ficam retas e os passos, curtos." }, `
 Empurrar Trenó com Braços Esticados|0|Segure no alto dos postes com os braços esticados e ande|sled push straight arms high handles
 Empurrar Trenó com Braços Dobrados|1|Encoste o peito perto dos postes, braços dobrados, e empurre|sled push bent arms
 Empurrar Trenó com um Braço|2|Empurre com uma mão e troque na volta|single arm sled push
-Empurrar Trenó em Trechos de 12 Metros|1|Empurre 12 metros, respire 5 segundos e continue|sled push hyrox intervals
+Empurrar Trenó em Trechos de 12 Metros|1|Empurre 12 metros, respire 5 segundos e continue|sled push intervals
 Puxar Trenó com Corda Andando para Trás|1|Segure a corda e ande para trás com o quadril baixo|sled rope pull walking back||||d|co
 Puxar Trenó com Corda e Quadril|1|Estique o quadril para trás a cada puxada longa|sled pull hip extension||||d|co
 Arrastar Trenó com Passada Cruzada|1|Com o cinto de lado, ande cruzando os pés. Volte de frente|sled crossover drag||||d|ab
 Trenó com Remada a Cada Passo|1|Ande para trás e faça uma remada a cada dois passos|sled row walk back||||d|co
 Trenó: Empurrar e Voltar Puxando|1|Empurre na ida e volte puxando de costas|sled push and drag back
 `);
-  serie("Hyrox: ", { g: "ct", sec: "", eq: "pc", tipo: "F", reg: "t", pos: "Deixe as estações montadas perto da área de corrida.", cuida: "Comece mais leve do que você acha que aguenta." }, `
-Corrida e SkiErg|1|Corra 500 metros e faça 500 metros no SkiErg. Repita 3 vezes|hyrox run ski intervals
-Corrida e Remo|1|Corra 500 metros e reme 500 metros. Repita 3 vezes|hyrox run row intervals
-Corrida e Trenó|2|Corra 400 metros e empurre o trenó por 25 metros. Repita 4 vezes|hyrox run sled push
-Corrida e Burpee com Salto|2|Corra 400 metros e faça 20 metros de burpee com salto. Repita|hyrox run burpee broad jump
-Corrida e Fazendeiro|1|Corra 400 metros e ande 100 metros com os pesos. Repita 4 vezes|hyrox run farmers carry
-Corrida e Passada com Saco|2|Corra 400 metros e faça 25 metros de passada com o saco. Repita|hyrox run sandbag lunge
-Corrida e Wall Ball|1|Corra 400 metros e faça 20 wall balls. Repita 4 vezes|hyrox run wall balls
+  serie("Cross Training: ", { g: "ct", sec: "", eq: "pc", tipo: "F", reg: "t", pos: "Deixe as estações montadas perto da área de corrida.", cuida: "Comece mais leve do que você acha que aguenta." }, `
+Corrida e SkiErg|1|Corra 500 metros e faça 500 metros no SkiErg. Repita 3 vezes|cross training run ski intervals
+Corrida e Remo|1|Corra 500 metros e reme 500 metros. Repita 3 vezes|cross training run row intervals
+Corrida e Trenó|2|Corra 400 metros e empurre o trenó por 25 metros. Repita 4 vezes|cross training run sled push
+Corrida e Burpee com Salto|2|Corra 400 metros e faça 20 metros de burpee com salto. Repita|cross training run burpee broad jump
+Corrida e Fazendeiro|1|Corra 400 metros e ande 100 metros com os pesos. Repita 4 vezes|cross training run farmers carry
+Corrida e Passada com Saco|2|Corra 400 metros e faça 25 metros de passada com o saco. Repita|cross training run sandbag lunge
+Corrida e Wall Ball|1|Corra 400 metros e faça 20 wall balls. Repita 4 vezes|cross training run wall balls
 Pernas Cansadas|2|Faça 20 agachamentos e saia correndo 400 metros. Repita 5 vezes|compromised running squats
-Simulado de Meia Prova|2|Faça as 8 estações com metade da distância, com corrida entre elas|hyrox half simulation
-Simulado em Dupla|1|Corram juntos e dividam as repetições de cada estação|hyrox doubles simulation
-Quatro Estações sem Corrida|1|Passe por quatro estações, 3 minutos em cada, sem descanso|hyrox station circuit
-A Cada Minuto|1|Alterne uma estação por minuto e descanse o que sobrar. São 16 minutos|hyrox emom
-Pegada para a Prova|1|Segure os pesos do fazendeiro parado por 1 minuto. Repita 4 vezes|farmers hold grip endurance||||t|an
+Oito Estações com Corrida|2|Passe por 8 estações, com uma corrida curta entre elas|cross training run stations
+Estações em Dupla|1|Corram juntos e dividam as repetições de cada estação|cross training partner stations
+Quatro Estações sem Corrida|1|Passe por quatro estações, 3 minutos em cada, sem descanso|cross training station circuit
+A Cada Minuto|1|Alterne uma estação por minuto e descanse o que sobrar. São 16 minutos|cross training emom
+Pegada Parada com Peso|1|Segure os pesos do fazendeiro parado por 1 minuto. Repita 4 vezes|farmers hold grip endurance||||t|an
 `);
   serie("", { g: "qu", sec: "om,gl", eq: "md", tipo: "F", reg: "r", pos: "Fique a um passo da parede, com a bola no peito.", cuida: "Pegue a bola já descendo para o agachamento." }, `
 Wall Ball em Séries Curtas|0|Faça blocos de 10 repetições com 10 segundos de pausa|broken wall ball sets

@@ -3714,8 +3714,8 @@ test("Funcional · buscar flexão abre a simples, sem carga, e não a com medici
   assert.equal(a.rodar("movLinhas('funcional', exsDaAtiv('funcional').filter(buscaEx('flexão')), 'flexão')[0].id"), "flexao");
   assert.equal(a.rodar("movLinhas('funcional', exsDaAtiv('funcional').filter(buscaEx('flexão medicine')), 'flexão medicine')[0].id"), "flexao-com-medicine-ball-medicine-ball");
 });
-test("Calistenia e Hyrox: escolher, montar, treinar e contar na semana", () => {
-  const a = novo("S.mods = { calistenia: 2, hyrox: 2 }; S.semana = null");
+test("Calistenia e Cross training: escolher, montar, treinar e contar na semana", () => {
+  const a = novo("S.mods = { calistenia: 2, crosstraining: 2 }; S.semana = null");
   igual(a, "MODS.length + 2", 9);
   assert.ok(a.rodar("ATIV_KS().every(k => persNome(k) && ativCurto(k) && CAL_MET[tipoDe(k)])"), "toda atividade tem nome e gasto");
   assert.ok(a.rodar("MODS.every(m => MAPA[m.k](3, 1, 0).includes('<svg'))"), "toda atividade tem o seu desenho");
@@ -3723,25 +3723,37 @@ test("Calistenia e Hyrox: escolher, montar, treinar e contar na semana", () => {
   igual(a, "['academia','funcional','pilates','calistenia'].flatMap(k => recsDe(k).flatMap(r => r.l.filter(i => !exPor(k, i.id)).map(i => k + ':' + i.id))).join()", "");
   for (const k of ["academia", "funcional", "pilates", "calistenia"]) igual(a, "(l => l.length - new Set(l).size)(exsDaAtiv('" + k + "').map(e => e.id))", 0);
   assert.ok(a.rodar("exsDaAtiv('calistenia').length") > 70); assert.ok(a.rodar("exsDaAtiv('academia').some(e => e.id === 'flexao')"));
-  /* as 8 estações da prova, com corrida antes de cada uma */
-  const prova = a.rodar("recsDe('hyrox')[1].l.map(etNorm).map(e => e.nome + ' ' + etTx(e).replace(/\u00a0/g, ' ')).join('|')").split("|");
-  assert.equal(prova.filter(x => x === "Corrida 1000 m").length, 8);
-  assert.deepEqual(prova.filter(x => !/^(Corrida|Aquecimento|Alongamento)/.test(x)), ["SkiErg 1000 m", "Empurrar trenó 50 m", "Puxar trenó 50 m", "Burpee com salto à frente 80 m", "Remo 1000 m", "Caminhada do fazendeiro 200 m", "Avanço com saco de areia 100 m", "Wall ball 100 reps"]);
-  assert.equal(a.rodar("etTot(recsDe('hyrox')[1].l)"), "15 min + 10,48 km", "as repetições não entram na soma de metros");
+  /* três formatos, todos com tempo para contar; o nome vai sempre inteiro e sem jargão de marca */
+  assert.equal(a.rodar("recsDe('crosstraining').map(r => r.nome).join()"), "Voltas em 12 minutos,Um exercício por minuto,Série por tempo");
+  assert.equal(a.rodar("recsDe('crosstraining')[2].l.map(etNorm).filter(e => e.nome === 'Corrida').length"), 4);
+  assert.equal(a.rodar("etTot(recsDe('crosstraining')[2].l)"), "13 min + 1700 m", "as repetições não entram na soma de metros");
+  assert.equal(a.rodar("ativNome('crosstraining')"), "Cross training");
   /* 19 min não conta; 20 min conta */
-  a.rodar("S.sub.treino = 'hyrox'; AC.runIni({ pk: 'hyrox', nome: 'Hyrox', l: recsDe('hyrox')[0].l }); AC.runJa()");
-  igual(a, "!!S.run.gps", false); igual(a, "cConta('hyrox', 1199, 0)", false); igual(a, "cConta('hyrox', 1200, 0)", true);
-  assert.ok(a.rodar("regrasContagem()").includes("Hyrox: 20 min ou mais de treino"));
+  a.rodar("S.sub.treino = 'crosstraining'; AC.runIni({ pk: 'crosstraining', nome: 'Cross training', l: recsDe('crosstraining')[0].l }); AC.runJa()");
+  igual(a, "!!S.run.gps", false); igual(a, "cConta('crosstraining', 1199, 0)", false); igual(a, "cConta('crosstraining', 1200, 0)", true);
+  assert.ok(a.rodar("regrasContagem()").includes("Cross training: 20 min ou mais de treino"));
   assert.ok(a.rodar("regrasContagem()").startsWith("Academia, Calistenia, Pilates e Funcional"));
 });
-test("Hyrox: a etapa em repetições é editada, repete a corrida e passa pelo link do personal", async () => {
-  const a = novo("S.mods = { hyrox: 2 }; S.semana = null");
-  a.rodar("S.treinos = [{ id: 't-hyrox', pk: 'hyrox', nome: 'Hyrox', l: copia(persPadrao('hyrox')) }]");
+test("Cross training: a etapa em repetições é editada, repete a corrida e passa pelo link do personal", async () => {
+  const a = novo("S.mods = { crosstraining: 2 }; S.semana = null");
+  a.rodar("S.treinos = [{ id: 't-crosstraining', pk: 'crosstraining', nome: 'Cross training', l: copia(persPadrao('crosstraining')) }]");
   a.rodar("AC.persOpen({ v: S.treinos[0].id })");
   const n = a.rodar("persLista().length"); a.rodar("T.padd = {}; desenhar(true)");
   assert.ok(a.rodar("pLista()").includes('data-v="Corrida"'), "a corrida continua disponível"); a.rodar("AC.pAdd({ v: 'Corrida' })"); igual(a, "persLista().length", n + 1);
   const volta = a.rodar("JSON.stringify(treinoDoLink(treinoParaLink(S.treinos[0])).l.filter(e => e.reg === 'reps').map(e => [e.nome, e.ser[0].r]))");
-  assert.equal(volta, '[["Wall ball","30"]]');
+  assert.equal(volta, '[["Wall ball","20"]]');
+});
+test("Quem tinha Hyrox segue com a semana, os treinos e os exercícios, agora como Cross training", async () => {
+  const a = novo();
+  const velho = { mods: { hyrox: 2, bike: 1 }, semTr: { "2027-01-01": { hyrox: "t-hyrox" } }, novos: [{ tipo: "hyrox", nome: "Hyrox inicial" }, { tipo: "gym", nome: "Hyrox: corrida e remo", exs: ["hyrox-corrida-e-remo-peso-corporal", "circuito-hyrox-em-casa-peso-corporal", "hyrox-simulado-em-dupla-peso-corporal"] }],
+    treinos: [{ id: "t-hyrox", pk: "hyrox", nome: "Meu Hyrox de sábado", l: [] }, { id: "t2", pk: "hyrox", nome: "hyrox", l: [] }] };
+  const n = JSON.parse(a.rodar(`JSON.stringify(semHyrox(${JSON.stringify(velho)}))`));
+  assert.deepEqual(n.mods, { crosstraining: 2, bike: 1 }); assert.deepEqual(n.semTr["2027-01-01"], { crosstraining: "t-crosstraining" });
+  assert.equal(n.novos[0].tipo, "crosstraining"); assert.equal(n.novos[0].nome, "Treino inicial"); assert.equal(n.novos[1].nome, "Cross training: corrida e remo");
+  assert.deepEqual(n.treinos.map(t => [t.id, t.pk, t.nome]), [["t-crosstraining", "crosstraining", "Meu Hyrox de sábado"], ["t2", "crosstraining", "hyrox"]], "o nome que a pessoa deu não muda");
+  assert.ok(n.novos[1].exs.every(id => a.rodar(`!!EX[${JSON.stringify(id)}]`)), "os exercícios guardados ainda existem");
+  assert.equal(a.rodar("treinoDoLink({ v: 1, k: 'hyrox', n: 'Hyrox', l: [{ p: 'Wall ball', g: 'reps', s: [{ r: '20' }] }] })?.pk"), "crosstraining", "link antigo do personal ainda abre");
+  igual(a, "POTE_EX.lista.filter(e => /hyrox|crossfit/i.test([e.id, e.nome, e.outros, e.sin, ...e.passos].join())).length", 0);
 });
 test("Todo exercício da base tem como fazer próprio, em três passos curtos", () => {
   const a = novo();
@@ -3759,7 +3771,7 @@ test("A busca acha o exercício pelos outros nomes e pelos aparelhos de pilates"
   assert.ok(acha("calistenia", "front lever").includes("front-lever"));
   assert.ok(acha("pilates", "reformer").split(",").length >= 14);
   assert.ok(acha("funcional", "sandbag").split(",").length >= 5);
-  assert.ok(acha("funcional", "hyrox").includes("burpee-com-salto-em-distancia"));
+  assert.ok(acha("funcional", "cross training").includes("burpee-com-salto-em-distancia"));
 });
 test("Exercícios novos entram nos avisos de dor", () => {
   const a = novo("S.saude = { ...(S.saude || {}), lim: ['ombro', 'joelho', 'lombar'] }");

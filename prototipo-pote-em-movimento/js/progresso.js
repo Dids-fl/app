@@ -153,7 +153,7 @@ function gHist() {
     ${L.length > n ? `<button class="btn b2 mt" data-a="histMais">Mostrar mais</button>` : ""}</div>`;
 }
 /* ---------- evolução do cardio: distância, ritmo e tempo de cada sessão ---------- */
-const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca", hyrox: "hyrox" };
+const CTIPO = { corrida: "run", bike: "bike", natacao: "natacao", danca: "danca", crosstraining: "crosstraining" };
 /* atividades de cardio com meta ou com sessão registrada */
 const EVOL_F = ["academia", "funcional", "pilates", "calistenia"];
 const fmtKg = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");

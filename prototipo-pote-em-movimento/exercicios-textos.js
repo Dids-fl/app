@@ -1707,8 +1707,8 @@ burpee-com-medicine-ball-medicine-ball|Apoie as mãos na bola e jogue os pés pa
 burpee-com-bosu-bosu|Segure o bosu virado pelas bordas.|Jogue os pés para trás, volte e leve o bosu ao alto.|Segure firme.
 burpee-de-frente-para-o-remo-remo-ergometro|Deite ao lado do remo.|Levante, salte por cima do trilho e repita.|Olhe onde pisa.
 remar-e-agachar-remo-ergometro|Reme um trecho curto no ergômetro.|Saia, faça agachamentos e volte a remar.|Mantenha as costas retas nos dois.
-circuito-hyrox-em-casa-peso-corporal|Alterne corrida parada, agachamento, afundo e flexão.|Faça 40 segundos de cada um.|Escolha um ritmo que dê para manter.
-treino-de-transicao-do-hyrox-peso-corporal|Corra um trecho e pare em uma estação.|Faça a estação e volte a correr sem descansar.|Comece com corridas curtas.
+circuito-de-cross-training-em-casa-peso-corporal|Alterne corrida parada, agachamento, afundo e flexão.|Faça 40 segundos de cada um.|Escolha um ritmo que dê para manter.
+treino-de-transicao-do-cross-training-peso-corporal|Corra um trecho e pare em uma estação.|Faça a estação e volte a correr sem descansar.|Comece com corridas curtas.
 wall-ball-com-alvo-baixo-medicine-ball|De frente para a parede, com a bola no peito.|Agache e jogue a bola em um alvo na altura da cabeça.|Receba a bola já descendo.
 wall-ball-em-dupla-parada-medicine-ball|Segure a bola no peito, no fundo do agachamento.|Pare 2 segundos, suba e jogue.|Os cotovelos ficam embaixo da bola.
 swing-com-pausa-no-chao-kettlebell|Kettlebell no chão, um passo à frente.|Puxe entre as pernas, faça um swing e devolva ao chão.|Bom para aprender a saída.
@@ -2616,29 +2616,29 @@ escalador|corrida na prancha
 lenhador-na-polia-polia-cabo|woodchopper
 hiperlomb|back extension, extensão lombar
 kbswing|balanço com kettlebell
-farmer,caminhada-do-fazendeiro-farmer-walk-kettlebell|farmers carry, hyrox
-sledpush,puxar-treno-sled-pull-treno|hyrox
-wallball|hyrox, bola na parede
+farmer,caminhada-do-fazendeiro-farmer-walk-kettlebell|farmers carry, cross training
+sledpush,puxar-treno-sled-pull-treno|cross training
+wallball|cross training, bola na parede
 polichinelo-peso-corporal|jumping jack
 pularcorda|jump rope, corda
-remoerg|rower, remo indoor, hyrox
+remoerg|rower, remo indoor, cross training
 bikeerg|bike, ergométrica
 eliptico-transport-eliptico|elliptical
 gato-camelo-peso-corporal|cat cow, gato e vaca
-skierg-skierg|ski erg, esqui, simulador de esqui, hyrox
-skierg-intervalado-skierg|ski erg, tiros no ski, hyrox
+skierg-skierg|ski erg, esqui, simulador de esqui, cross training
+skierg-intervalado-skierg|ski erg, tiros no ski, cross training
 corrida-ao-ar-livre-peso-corporal|corrida na rua, running, cooper
 caminhada-ao-ar-livre-peso-corporal|caminhada na rua, andar, walking
 subir-escadas-peso-corporal|escada do prédio, stairs
-burpee-com-salto-em-distancia-peso-corporal|burpee broad jump, hyrox
-avanco-com-saco-de-areia-saco-de-areia|sandbag lunges, passada com sandbag, hyrox
+burpee-com-salto-em-distancia-peso-corporal|burpee broad jump, cross training
+avanco-com-saco-de-areia-saco-de-areia|sandbag lunges, passada com sandbag, cross training
 agachamento-com-saco-de-areia-saco-de-areia|sandbag squat, sandbag
 saco-de-areia-ao-ombro-saco-de-areia|sandbag to shoulder, sandbag
 clean-com-saco-de-areia-saco-de-areia|sandbag clean, sandbag
 caminhada-com-saco-de-areia-saco-de-areia|sandbag carry, bear hug carry
 remada-com-saco-de-areia-saco-de-areia|sandbag row, sandbag
 arrastar-treno-de-frente-treno|sled drag, trenó com cinto
-wall-ball-sentado-na-caixa-medicine-ball|wall ball box, hyrox
+wall-ball-sentado-na-caixa-medicine-ball|wall ball box, cross training
 agachamento-com-kettlebell-no-rack-kettlebell|front rack squat, agachamento frontal kettlebell
 clean-and-press-kettlebell|clean e desenvolvimento
 kettlebell-figura-8-kettlebell|figure eight, oito
@@ -3275,7 +3275,7 @@ pendurado-em-meia-volta-barra-fixa-paralelas|hanging knee circles
 elevacao-de-perna-alternada-na-barra-barra-fixa-paralelas|hanging single leg raise
 bicicleta-na-barra-barra-fixa-paralelas|hanging bicycle
 l-na-barra-barra-fixa-paralelas|hanging l sit
-agachamento-frontal-do-cross-barra|front squat crossfit
+agachamento-frontal-do-cross-barra|cross arm front squat
 clean-com-duplo-kettlebell-kettlebell|double kettlebell clean
 swing-com-duplo-kettlebell-kettlebell|double kettlebell swing
 snatch-com-pausa-no-alto-kettlebell|kettlebell snatch hold
@@ -3867,10 +3867,10 @@ burpee-com-halteres-halteres|dumbbell burpee
 burpee-com-kettlebell-kettlebell|kettlebell burpee deadlift
 burpee-com-medicine-ball-medicine-ball|medicine ball burpee
 burpee-com-bosu-bosu|bosu burpee
-burpee-de-frente-para-o-remo-remo-ergometro|burpee over rower, hyrox
+burpee-de-frente-para-o-remo-remo-ergometro|burpee over rower, cross training
 remar-e-agachar-remo-ergometro|row and squat
-circuito-hyrox-em-casa-peso-corporal|hyrox home workout
-treino-de-transicao-do-hyrox-peso-corporal|compromised running, hyrox
+circuito-de-cross-training-em-casa-peso-corporal|cross training home workout
+treino-de-transicao-do-cross-training-peso-corporal|compromised running, cross training
 wall-ball-com-alvo-baixo-medicine-ball|low target wall ball
 wall-ball-em-dupla-parada-medicine-ball|pause wall ball
 swing-com-pausa-no-chao-kettlebell|dead stop swing

@@ -3,7 +3,7 @@
    Os códigos dos exercícios não mudam: treinos e históricos salvos continuam valendo. */
 const VAR_LIGA = new Set(["com", "sem", "no", "na", "nos", "nas", "em", "do", "da", "a", "só", "por", "abraçando", "alternando", "alternado", "alternada", "unilateral", "sentado", "ajoelhado", "meio", "lento", "lenta", "assistido", "assistida", "um", "saindo", "máquina"]);
 /* nomes gerais demais para juntar outros exercícios embaixo */
-const VAR_SOLTOS = new Set(["Remada", "Elevação", "Abdominal", "Rosca", "Rotação", "Extensão", "Flexão Plantar", "Corrida", "Caminhada", "Salto", "Ponte", "Clean", "Snatch", "Alongamento", "Bicicleta", "Panturrilha", "Subida", "Natação", "Hidroginástica", "Ginástica Aeróbica", "Hyrox"]);
+const VAR_SOLTOS = new Set(["Remada", "Elevação", "Abdominal", "Rosca", "Rotação", "Extensão", "Flexão Plantar", "Corrida", "Caminhada", "Salto", "Ponte", "Clean", "Snatch", "Alongamento", "Bicicleta", "Panturrilha", "Subida", "Natação", "Hidroginástica", "Ginástica Aeróbica", "Cross Training"]);
 /* variações cujo movimento tem outro nome entre os básicos */
 const VAR_MESMO = { Supino: "Supino Reto", Crucifixo: "Crucifixo Reto", "Agachamento Livre": "Agachamento" };
 const VAR_IGUAL = /(Lado Contrário|Ombro Contrário|Mão Contrária|Perna que Trabalha)/;

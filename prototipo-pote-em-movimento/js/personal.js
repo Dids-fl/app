@@ -2,7 +2,7 @@
    Treino por link: o treino inteiro vai dentro do endereço, depois do #. Essa parte não é enviada a servidor nenhum.
    Acompanhar: o aluno autoriza e o aparelho dele envia um resumo criptografado. A chave vai no link, que o servidor não vê (veja servidor-nuvem) */
 const linkBase = () => /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? location.origin + location.pathname : POTE_SITE;
-const PK_ENVIA = ["academia", "funcional", "pilates", "natacao", "danca", "calistenia", "hyrox"];
+const PK_ENVIA = ["academia", "funcional", "pilates", "natacao", "danca", "calistenia", "crosstraining"];
 const LINK_MAX = 16000, TREINO_MAX = 200000;
 const textoCurto = (t, n) => typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, n) : "";
 const inteiroEm = (v, a, b, senao) => Number.isInteger(v) && v >= a && v <= b ? v : senao;
@@ -27,6 +27,7 @@ function treinoParaLink(t) {
 }
 /* tudo o que chega por link é conferido de novo aqui: quem monta o endereço pode escrever o que quiser */
 function treinoDoLink(o) {
+  if (o?.k === "hyrox") o = semHyrox(o);
   if (!o || typeof o !== "object" || o.v !== 1 || !PK_ENVIA.includes(o.k) || !Array.isArray(o.l)) return null;
   const pk = o.k, ex = !!FICHAS[pk]; let fora = 0;
   const l = o.l.slice(0, 40).map(e => {
@@ -132,7 +133,7 @@ async function linkUsa(tx) {
 const SEM_SERVIDOR = "O acompanhamento ainda não foi ligado. Falta publicar o servidor do Pote.";
 /* fora da cópia dos dados: o link do aluno e a prova de dono ficam só neste aparelho */
 const ACOMP_KEY = KEY + "-acomp", ALUNOS_KEY = KEY + "-alunos", ACOMP_DIAS = 90;
-const guardado = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { return null; } };
+const guardado = (k, v) => { try { if (v === undefined) return semHyrox(JSON.parse(localStorage.getItem(k) || "null")); if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { return null; } };
 const acompLe = () => guardado(ACOMP_KEY), acompPoe = a => guardado(ACOMP_KEY, a);
 const alunosLe = () => guardado(ALUNOS_KEY) || [], alunosPoe = L => guardado(ALUNOS_KEY, L.length ? L : null);
 const acompChaves = codigo => nuvemChaves(codigo, "pote-acompanha-1");

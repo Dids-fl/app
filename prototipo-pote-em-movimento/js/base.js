@@ -18,7 +18,7 @@ const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const BASE = window.POTE_EX || { lista: [], REGS: {} }, EX = {};
 BASE.lista.forEach(x => { EX[x.id] = x; });
 /* a base escreve Cada Palavra Com Maiúscula; o app mostra só a primeira, menos nomes próprios e siglas */
-const NOME_PROPRIO = /^\(?(Arnold|Scott|Zottman|Zercher|Pendlay|Meadows|Svend|Copenhague|Bayesian|Smith|Landmine|Bosu|Graviton|Pilates|T-Bar|Kroc|Helms|Tate|Kaz|Lu|Reformer|Cadillac|Bradford|Jefferson|Yates|Pallof|Tabata|Hyrox|Spoto|Larsen|Fartlek|Powell|Kang|Viking|McGill|Janda|Conan|Tyson|Marichi|SkiErg|Magá|Tai|Chi:?|Qi|Gong:?|Ped-o-Pull)\b/;
+const NOME_PROPRIO = /^\(?(Arnold|Scott|Zottman|Zercher|Pendlay|Meadows|Svend|Copenhague|Bayesian|Smith|Landmine|Bosu|Graviton|Pilates|T-Bar|Kroc|Helms|Tate|Kaz|Lu|Reformer|Cadillac|Bradford|Jefferson|Yates|Pallof|Tabata|Spoto|Larsen|Fartlek|Powell|Kang|Viking|McGill|Janda|Conan|Tyson|Marichi|SkiErg|Magá|Tai|Chi:?|Qi|Gong:?|Ped-o-Pull)\b/;
 const frase = n => n.split(" ").map((w, i) => i === 0 || NOME_PROPRIO.test(w) || /^\(?[A-Z0-9][A-Z0-9-]+\)?[,:]?$/.test(w) || /^\(?[TYLZVIWX]\)?$/.test(w) ? w : w.toLowerCase()).join(" ");
 const exName = id => frase(exNomeBase(id));
 const exNomeBase = id => {

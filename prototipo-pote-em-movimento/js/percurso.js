@@ -1,7 +1,7 @@
 /* ---------- corrida: GPS simulado; a distância sai do tempo, então as duas telas do modo lado a lado mostram o mesmo ---------- */
 const LAP = 2000;
-/* atividades no padrão da corrida: distância simulada (ou tempo, na dança e no Hyrox); contam na semana a partir de um mínimo */
-const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome: "Pedalada", ritmo: 150, min: 3000 }, natacao: { tipo: "natacao", nome: "Natação", ritmo: 1500, min: 500 }, danca: { tipo: "danca", nome: "Dança", tempo: true, min: 1200 }, hyrox: { tipo: "hyrox", nome: "Hyrox", tempo: true, min: 1200 } };
+/* atividades no padrão da corrida: distância simulada (ou tempo, na dança e no cross training); contam na semana a partir de um mínimo */
+const CARDIO = { corrida: { tipo: "run", min: 1000 }, bike: { tipo: "bike", nome: "Pedalada", ritmo: 150, min: 3000 }, natacao: { tipo: "natacao", nome: "Natação", ritmo: 1500, min: 500 }, danca: { tipo: "danca", nome: "Dança", tempo: true, min: 1200 }, crosstraining: { tipo: "crosstraining", nome: "Cross training", tempo: true, min: 1200 } };
 const cK = () => S.run ? S.run.k || "corrida" : CARDIO[S.sub.treino] ? S.sub.treino : "corrida";
 const tipoDaSessao = () => S.run?.pk || S.tipoRun;
 const cNome = k => k === "corrida" ? (tipoDaSessao() === "corrida" ? "Corrida" : "Caminhada") : CARDIO[k].nome;
@@ -42,7 +42,7 @@ const ritmoImpossivel = (k, t, m) => naPiscina(k) && m > 0 && tempoNoModo(k, t) 
 const RITMO_IMPOSSIVEL = "Menos de 1 min por 100 m não é um ritmo possível: confira as piscinas marcadas.";
 const cConta = (k, t, m) => { const C = cRegra(k); return C.tempo ? tempoNoModo(k, t) >= C.min : m >= C.min && !ritmoImpossivel(k, t, m); };
 const cMinTx = (k, C = cRegra(k)) => { return C.tempo ? `${C.min / 60} min` : C.min >= 1000 ? `${C.min / 1000} km` : `${C.min} m`; };
-const cExtra = k => !cFeitaHoje(k) ? "Hoje não está combinado para esta atividade" : k === "corrida" ? "A corrida / caminhada de hoje já foi registrada" : `${CARDIO[k].nome} de hoje já foi ${k === "hyrox" ? "registrado" : "registrada"}`;
+const cExtra = k => !cFeitaHoje(k) ? "Hoje não está combinado para esta atividade" : k === "corrida" ? "A corrida / caminhada de hoje já foi registrada" : `${CARDIO[k].nome} de hoje já foi ${k === "crosstraining" ? "registrado" : "registrada"}`;
 const ritmo = t => (cK() === "corrida" ? (tipoDaSessao() === "corrida" ? 340 : 640) : CARDIO[cK()].ritmo || 400) + 22 * Math.sin(t / 140 + 1.3) + 10 * Math.sin(t / 37 + 2.1);
 function runCalc(t) { let m = 0; const sp = []; let last = 0; for (let s = 0; s < t; s += 2) { const d = Math.min(2, t - s); const a = m; m += d * 1000 / ritmo(s); if (Math.floor(m / 1000) > Math.floor(a / 1000)) { sp.push(s + d - last); last = s + d; } } return { m, sp, resto: t - last }; }
 /* distância total, tempo de cada km e tempo do km atual: do GPS ou, na conta de exemplo, da simulação */
@@ -86,9 +86,9 @@ const ETAPAS = {
     mais: [{ nome: "Pernada com prancha", v: 200, u: "m" }, { nome: "Peito", v: 100, u: "m" }, { nome: "Pull buoy", v: 200, u: "m" }, { nome: "Borboleta educativo", v: 4, u: "× 25 m" }] },
   danca: { nome: "Aula de dança fitness", l: [{ nome: "Aquecimento", v: 5, u: "min" }, { nome: "Coreografia 1: passos básicos", v: 10, u: "min" }, { nome: "Coreografia 2: ritmo acelerado", v: 10, u: "min" }, { nome: "Alongamento", v: 5, u: "min" }],
     mais: [{ nome: "Coreografia 3: ritmo latino", v: 10, u: "min" }, { nome: "Coreografia 4: axé", v: 10, u: "min" }, { nome: "Abdominal em pé", v: 5, u: "min" }, { nome: "Agachamento com passo lateral", v: 3, u: "× 1 min" }] },
-  /* Hyrox: corrida e estação, uma de cada vez. As oito estações e as distâncias da prova estão em RECS ("Prova completa") */
-  hyrox: { nome: "Hyrox inicial", l: [{ nome: "Aquecimento", v: 5, u: "min" }, { nome: "Corrida", v: 500, u: "m" }, { nome: "Remo", v: 500, u: "m" }, { nome: "Corrida", v: 500, u: "m" }, { nome: "Caminhada do fazendeiro", v: 100, u: "m" }, { nome: "Corrida", v: 500, u: "m" }, { nome: "Wall ball", v: 30, u: "reps" }, { nome: "Alongamento", v: 5, u: "min" }],
-    mais: [{ nome: "SkiErg", v: 500, u: "m" }, { nome: "Empurrar trenó", v: 25, u: "m" }, { nome: "Puxar trenó", v: 25, u: "m" }, { nome: "Burpee com salto à frente", v: 40, u: "m" }, { nome: "Avanço com saco de areia", v: 50, u: "m" }, { nome: "Avanço sem peso", v: 50, u: "m" }, { nome: "Burpee", v: 20, u: "reps" }, { nome: "Agachamento", v: 30, u: "reps" }, { nome: "Prancha", v: 1, u: "min" }, { nome: "Descanso", v: 2, u: "min" }] }
+  /* Cross training: voltas contra o relógio, um exercício por minuto e séries por tempo. O nome vai sempre inteiro: abreviado, lembra a marca de outra empresa */
+  crosstraining: { nome: "Treino inicial", l: [{ nome: "Aquecimento", v: 5, u: "min" }, { nome: "Remo", v: 500, u: "m" }, { nome: "Voltas: 10 agachamentos, 5 flexões", v: 8, u: "min" }, { nome: "Descanso", v: 2, u: "min" }, { nome: "Corrida", v: 400, u: "m" }, { nome: "Wall ball", v: 20, u: "reps" }, { nome: "Alongamento", v: 5, u: "min" }],
+    mais: [{ nome: "Salto na caixa", v: 20, u: "reps" }, { nome: "Swing com kettlebell", v: 20, u: "reps" }, { nome: "Pular corda", v: 3, u: "min" }, { nome: "Burpee", v: 20, u: "reps" }, { nome: "Agachamento", v: 30, u: "reps" }, { nome: "Flexão", v: 15, u: "reps" }, { nome: "Abdominal", v: 20, u: "reps" }, { nome: "Prancha", v: 1, u: "min" }, { nome: "Avanço sem peso", v: 50, u: "m" }, { nome: "Avanço com saco de areia", v: 50, u: "m" }, { nome: "Caminhada do fazendeiro", v: 100, u: "m" }, { nome: "Empurrar trenó", v: 25, u: "m" }, { nome: "Puxar trenó", v: 25, u: "m" }, { nome: "Burpee com salto à frente", v: 40, u: "m" }, { nome: "SkiErg", v: 500, u: "m" }] }
 };
 const mmTx = sg => `${String(Math.floor(sg / 60)).padStart(2, "0")}:${String(sg % 60).padStart(2, "0")}`;
 /* etapa no formato antigo ({nome, v, u}) vira séries: "4 × 50 m" são 4 séries de 50 m; "20 min" é uma série de 20:00 */

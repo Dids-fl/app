@@ -74,7 +74,7 @@ function calRumo(p) {
   return Math.abs(d) < 1 || d < 0 && p.peso < de || d > 0 && p.alvo > ate ? "igual" : d < 0 ? "menos" : "mais";
 }
 const calPlano = p => (CAL_MISTURA[p.obj] || CAL_MISTURA.manter)[calRumo(p)];
-const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3, calistenia: 5, hyrox: 8 };
+const CAL_MET = { gym: 5, run: 8, bike: 7, natacao: 7, funcional: 6, danca: 6, pilates: 3, calistenia: 5, crosstraining: 8 };
 function calMeta() {
   const p = S.cal && S.cal.perfil; if (!p?.alvo) return 0;   // sem peso desejado não há meta
   const bmr = 10 * p.peso + 6.25 * p.altura - 5 * (p.nasc ? anosDe(p.nasc) : p.idade) + (p.sexo === "f" ? -161 : p.sexo === "m" ? 5 : -78);

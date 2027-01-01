@@ -127,7 +127,7 @@ const MODS = [
   { k: "natacao", n: "Natação", d: '<circle cx="17" cy="6.5" r="2"/><path d="M4 12.5 9 9.5l3.5 2.5 2.5-2M2 16.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0M2 20.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0"/>' },
   { k: "funcional", n: "Funcional", d: '<path d="M8.6 10.4 7.5 7.2A2.6 2.6 0 0 1 10 3.8h4a2.6 2.6 0 0 1 2.5 3.4l-1.1 3.2"/><path d="M7.4 20.5a6.4 6.4 0 1 1 9.2 0z"/>' },
   { k: "calistenia", n: "Calistenia", d: '<path d="M3 3h18M7.5 3v5l4.5 3.5L16.5 8V3M12 11.5V16l-2.5 5M12 16l2.5 5"/><circle cx="12" cy="6.6" r="2"/>' },
-  { k: "hyrox", n: "Hyrox", d: '<path d="M2.5 20.5h16.8l2.2-2.5M5 20.5V17h12v3.5M16 17V4.5M6.5 17v-5h6.5v5M8.2 12V8.5h3V12"/>' },
+  { k: "crosstraining", n: "Cross training", d: '<path d="M3 20.5v-7h8v7M11 20.5V5.5h10v15zM3 20.5h8M14.5 9.5h3M5.8 17h2.4"/>' },
   { k: "danca", n: "Dança", d: '<circle cx="13" cy="4.5" r="2"/><path d="m13 7.5-2 5.5 4 3-1.5 5M11 13l-4.5 4M12.5 9l5-2.5M12.5 9 7 8"/>' }
 ];
 /* só conta as atividades que existem hoje: metas salvas de atividades que saíram (ginástica, aulas coletivas) ficam de fora */
@@ -308,22 +308,20 @@ function mEscada(n, f, novo) {
   c += `<g transform="translate(${px.toFixed(1)} 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">${f ? boneco("var(--tinta)", 9, 7.6) : ""}${boneco(cor, 5.5, 6)}</g>`;
   return mSvg(c, 4, 116);
 }
-/* Hyrox: o trenó na pista. Cada sessão é um trecho; o trenó fica no fim do último trecho feito, e a bandeira marca a meta */
-function mTreno(n, f, novo) {
-  const x0 = 12, larg = 296, w = larg / n, y = 98;
-  let c = "";
-  for (let i = 0; i < n; i++) { const st = mEst(i, f), at = `x="${(x0 + w * i + 2).toFixed(1)}" y="${y}" width="${(w - 4).toFixed(1)}" height="14" rx="7"`;
-    c += st === "f" ? `<rect class="${i === novo ? "acende" : ""}" ${at} fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2"/>` : `<rect ${at} ${mFalta(st)}/>`; }
-  c += `<path d="M304 94V26" stroke="var(--txt2)" stroke-width="5" stroke-linecap="round"/><path d="M301 28H270l7 10-7 10h31z" fill="${f >= n ? "var(--dado-f)" : "var(--bfun)"}"/>`;
-  const x = Math.min(x0 + larg - 62, Math.max(x0 + 36, x0 + w * f - 36));
-  c += `<g transform="translate(${x.toFixed(1)} 0)" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 82V30M-12 82V30M-24 34H-12" fill="none" stroke="var(--txt2)" stroke-width="5"/>
-    <path d="M-34 91H28l8-9" fill="none" stroke="var(--txt2)" stroke-width="7"/><path d="M9 86V40" stroke="var(--txt2)" stroke-width="5"/>
-    <g fill="var(--sup)" stroke="var(--txt)" stroke-width="3"><rect x="-6" y="72" width="30" height="12" rx="4"/><rect x="-6" y="60" width="30" height="12" rx="4"/><rect x="-2" y="48" width="22" height="12" rx="4"/></g></g>`;
-  return mSvg(c, 18, 98);
+/* cross training: caixas de salto em escada. Cada sessão é uma caixa, mais alta que a anterior; a pessoa fica em cima da última que subiu */
+function mCaixas(n, f, novo) {
+  const x0 = 52, w = Math.min(84, 260 / n), chao = 114, alt = i => Math.round(22 + (n > 1 ? 38 * i / (n - 1) : 20));
+  let c = `<path d="M8 ${chao}H312" stroke="var(--borda)" stroke-width="2"/>`;
+  for (let i = 0; i < n; i++) { const st = mEst(i, f), h = alt(i), x = x0 + w * i + 2, l = w - 4, y = chao - h, at = `x="${x.toFixed(1)}" y="${y}" width="${l.toFixed(1)}" height="${h - 1}" rx="5"`;
+    const alca = cor => `<path d="M${(x + l / 2 - 5).toFixed(1)} ${y + 12}h10" stroke="${cor}" stroke-width="4" stroke-linecap="round"/>`;
+    c += st === "f" ? `<g class="${i === novo ? "acende" : ""}"><rect ${at} fill="var(--dado-f)" stroke="var(--tinta)" stroke-width="2"/>${alca("var(--tinta)")}</g>` : `<rect ${at} ${mFalta(st)}/>`; }
+  const px = f ? x0 + w * (f - .5) : 26, pe = f ? chao - alt(f - 1) - 3 : chao - 3;
+  c += `<g transform="translate(${px.toFixed(1)} ${pe})" fill="none" stroke="var(--txt2)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="${f ? "M-10 -42L-7 -31L0 -28L7 -31L10 -42" : "M-8 -15L0 -28L8 -15"}M0 -28V-14L-5 0M0 -14L5 0"/><circle cy="-38" r="6" fill="var(--txt2)" stroke="none"/></g>`;
+  return mSvg(c, 4, 116);
 }
-const MAPA = { natacao: mPiscina, bike: mMarcha, pilates: mMolas, funcional: mKettlebell, danca: mDanca, calistenia: mEscada, hyrox: mTreno };
+const MAPA = { natacao: mPiscina, bike: mMarcha, pilates: mMolas, funcional: mKettlebell, danca: mDanca, calistenia: mEscada, crosstraining: mCaixas };
 /* "Pilates da semana feito", "Natação da semana feita" */
-const NOME_MASC = ["pilates", "funcional", "hyrox"];
+const NOME_MASC = ["pilates", "funcional", "crosstraining"];
 function modsVis(so, quieto, semBotao) {
   const nv = quieto ? null : T.novoM; T.novoM = null;
   return MODS.filter(m => ativMeta(m.k) > 0 && (!so || m.k === so)).map(m => { const n = ativMeta(m.k), f = modSem(m);

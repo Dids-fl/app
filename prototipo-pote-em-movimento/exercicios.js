@@ -1741,8 +1741,8 @@ Burpee com Medicine Ball|ct|om|md|F|m|r
 Burpee com Bosu|ct|cr,om|bo|F|a|r
 Burpee de Frente para o Remo|ct|qu|rm|F|m|r
 Remar e Agachar|ct|co,qu|rm|F|m|t
-Circuito Hyrox em Casa|ct|qu,co|pc|F|m|t
-Treino de Transição do Hyrox|ct|qu|pc|F|m|t
+Circuito de Cross Training em Casa|ct|qu,co|pc|F|m|t
+Treino de Transição do Cross Training|ct|qu|pc|F|m|t
 Wall Ball com Alvo Baixo|qu|om,gl|md|F|i|r
 Wall Ball em Dupla Parada|qu|om|md|F|m|r
 Swing com Pausa no Chão|gl|po,lo|kb|F|m|c

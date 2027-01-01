@@ -188,7 +188,7 @@ function qualOuvir() {
   });
 }
 /* ---------- editar o treino de cada atividade: o mesmo para todos os dias ou um por dia ---------- */
-const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança", funcional: "Funcional", pilates: "Pilates", calistenia: "Calistenia", hyrox: "Hyrox" })[pk];
+const persNome = pk => ({ academia: "Academia", corrida: "Corrida", caminhada: "Caminhada", bike: "Bicicleta", natacao: "Natação", danca: "Dança", funcional: "Funcional", pilates: "Pilates", calistenia: "Calistenia", crosstraining: "Cross training" })[pk];
 const edTr = () => { trGarante(); return S.treinos.find(t => t.id === S.edId); };
 const persLista = () => { const t = edTr(); t.l = t.l.map(it => itNormK(t.pk, it)); return t.l; };
 const DESCS = [0, 30, 45, 60, 90, 120, 150, 180];
@@ -235,8 +235,8 @@ const pLista = () => { const l = persLista(), qOrig = String(T.pq || "").trim(),
   const idsNaFicha = new Set(l.map(it => ex ? exCanon(it.id) : it.nome));
   const tipo = ex && TIPOS_EXTRA[T.pTipo] ? T.pTipo : "";
   const encontrados = cat.filter(e => (!tipo || e.tipo === tipo) && (!soMinha || minha.has(e.id)) && (!ex || passaFiltro(e))).filter(buscaEx(qOrig));
-  /* no Hyrox a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
-  const achados = encontrados.filter(e => S.persK === "hyrox" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, listaN("p", q, 20));
+  /* no cross training a corrida volta entre as estações: uma etapa pode entrar mais de uma vez */
+  const achados = encontrados.filter(e => S.persK === "crosstraining" || !idsNaFicha.has(e.id)), c = ex ? movLinhas(S.persK, achados, qOrig, idsNaFicha) : achados, v = c.slice(0, listaN("p", q, 20));
   const igual = q && cat.some(e => norm(e.nome) === q);
   const apenasIncluidos = q && !c.length && encontrados.length;
   const vazio = apenasIncluidos ? "Os resultados dessa busca já estão no treino." : q
@@ -298,9 +298,10 @@ const RECS = () => ({
     ["Aula de ritmos", "Para variar a coreografia", [["Aquecimento", 5, "min"], ["Coreografia 3: ritmo latino", 10, "min"], ["Coreografia 4: axé", 10, "min"], ["Alongamento", 5, "min"]]]],
   calistenia: [["Rumo à barra fixa", "Para fazer a primeira barra", [["suspensao-na-barra-dead-hang-barra-fixa-paralelas", 3], ["barra-fixa-negativa-barra-fixa-paralelas", 3], ["barra-fixa-com-elastico-elastico-miniband", 3], ["remada-australiana-invertida-barra-fixa-paralelas", 3], ["canoinha-hollow-hold-peso-corporal", 3]]],
     ["Força na barra", "Para ganhar força", [["barrafixa", 4], ["mergulho-nas-paralelas-triceps-barra-fixa-paralelas", 4], ["flexao-pike-peso-corporal", 3], ["agachamento-bulgaro-peso-corporal", 3], ["elevacao-de-joelhos-na-barra-barra-fixa-paralelas", 3]]]],
-  /* as oito estações, na ordem e nas distâncias da prova individual */
-  hyrox: [["Meia prova", "Para conhecer as 8 estações", [["Aquecimento", 10, "min"], ["Corrida", 500, "m"], ["SkiErg", 500, "m"], ["Corrida", 500, "m"], ["Empurrar trenó", 25, "m"], ["Corrida", 500, "m"], ["Puxar trenó", 25, "m"], ["Corrida", 500, "m"], ["Burpee com salto à frente", 40, "m"], ["Corrida", 500, "m"], ["Remo", 500, "m"], ["Corrida", 500, "m"], ["Caminhada do fazendeiro", 100, "m"], ["Corrida", 500, "m"], ["Avanço com saco de areia", 50, "m"], ["Corrida", 500, "m"], ["Wall ball", 50, "reps"], ["Alongamento", 5, "min"]]],
-    ["Prova completa", "Para treinar o ritmo da prova", [["Aquecimento", 10, "min"], ["Corrida", 1000, "m"], ["SkiErg", 1000, "m"], ["Corrida", 1000, "m"], ["Empurrar trenó", 50, "m"], ["Corrida", 1000, "m"], ["Puxar trenó", 50, "m"], ["Corrida", 1000, "m"], ["Burpee com salto à frente", 80, "m"], ["Corrida", 1000, "m"], ["Remo", 1000, "m"], ["Corrida", 1000, "m"], ["Caminhada do fazendeiro", 200, "m"], ["Corrida", 1000, "m"], ["Avanço com saco de areia", 100, "m"], ["Corrida", 1000, "m"], ["Wall ball", 100, "reps"], ["Alongamento", 5, "min"]]]]
+  /* três formatos comuns do cross training: o máximo de voltas, um exercício por minuto e a série por tempo */
+  crosstraining: [["Voltas em 12 minutos", "Para ganhar fôlego", [["Aquecimento", 8, "min"], ["Voltas: 5 flexões, 10 agachamentos", 12, "min"], ["Descanso", 3, "min"], ["Remo", 500, "m"], ["Prancha", 1, "min"], ["Alongamento", 5, "min"]]],
+    ["Um exercício por minuto", "Para manter o ritmo", [["Aquecimento", 8, "min"], ["Swing: 12 por minuto", 5, "min"], ["Burpee: 6 por minuto", 5, "min"], ["Wall ball: 10 por minuto", 5, "min"], ["Descanso", 2, "min"], ["Prancha", 1, "min"], ["Alongamento", 5, "min"]]],
+    ["Série por tempo", "Para treinar resistência", [["Aquecimento", 8, "min"], ["Corrida", 400, "m"], ["Wall ball", 30, "reps"], ["Corrida", 400, "m"], ["Burpee", 20, "reps"], ["Corrida", 400, "m"], ["Caminhada do fazendeiro", 100, "m"], ["Corrida", 400, "m"], ["Agachamento", 40, "reps"], ["Alongamento", 5, "min"]]]]
 });
 const recsDe = pk => RECS()[pk].map(([nome, por, l], i) => ({ id: `r-${pk}-${i}`, pk, nome, por, rec: true,
   l: FICHAS[pk] ? l.map(([id, n]) => ({ id, n })) : l.map(([nome, v, u]) => ({ nome, v, u })) }));
@@ -657,7 +658,7 @@ const recNota = (r, P = treinoPerfil()) => (REC_COMBINA[P.foco]?.test(r.por) ? 2
 const querTx = q => { if (!q.obj) return ""; const p = S.cal?.perfil; if (p?.alvo) { const t = calPlano({ ...p, obj: calObj(q.obj) })[2]; return t[0].toLowerCase() + t.slice(1); }
   return { forca: "ficar mais forte", gordura: "perder gordura", saude: "ter mais disposição", correr: "correr melhor", massa: "ganhar massa muscular", competir: "treinar para competição" }[q.obj]; };
 /* quem quer secar e só faz força ganha uma sugestão de caminhada leve */
-const recCaminhada = () => treinoPerfil().rumo === "menos" && !["corrida", "bike", "natacao", "danca", "hyrox"].some(ativMeta);
+const recCaminhada = () => treinoPerfil().rumo === "menos" && !["corrida", "bike", "natacao", "danca", "crosstraining"].some(ativMeta);
 /* explorar: o treino base do app e os recomendados, para pôr nos seus treinos */
 /* quem treina há menos de 1 ano não recebe treino intermediário feito para outro objetivo. O que já está em Meus treinos continua */
 const recServe = (pk, r, P) => !FICHAS[pk] || !P.exp || P.exp === "exp" || !recInter(r) || !!REC_COMBINA[P.foco]?.test(r.por) && !P.nov || trsDe(pk).some(t => t.orig === r.id);

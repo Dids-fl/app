@@ -3,7 +3,7 @@
    Os números vêm prontos de js/amigos.js. Uma pessoa por chave; a chave "V" é sempre você */
 const CENAS = (() => {
 /* letra de cada tipo de treino nas cenas */
-const TIPO={gym:"g",academia:"g",run:"c",corrida:"c",bike:"b",pilates:"p",natacao:"n",funcional:"f",danca:"d",calistenia:"k",hyrox:"h"};
+const TIPO={gym:"g",academia:"g",run:"c",corrida:"c",bike:"b",pilates:"p",natacao:"n",funcional:"f",danca:"d",calistenia:"k",crosstraining:"h"};
 let DF="",gid=0,KIT={},LETRA={},NOME={},SEM={},ANT={},BASE={},TM=null;
 const g_=(st,v,rad)=>{const i="cn"+(++gid);DF+=rad?`<radialGradient id="${i}" cx=".35" cy=".3" r=".8">${st}</radialGradient>`:`<linearGradient id="${i}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}">${st}</linearGradient>`;return`url(#${i})`};
 const st=c=>c.map((k,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${k}"/>`).join(""),V=(...c)=>g_(st(c),1),H=(...c)=>g_(st(c),0),Q=(...c)=>g_(st(c),0,1);
