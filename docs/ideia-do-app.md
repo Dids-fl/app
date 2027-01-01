@@ -616,6 +616,7 @@ Direção escolhida no brief visual v1.0. O estudo de aceitação recomenda mant
 - **01/01/2027 · Círculos e refeições no mesmo cartão:** em Calorias, as setas do dia mudam o cartão inteiro: círculos, macros e refeições. O título diz de que dia são ("Refeições de ontem", "Refeições de 30 dez"), e a refeição aberta continua aberta ao trocar de dia.
 - **01/01/2027 · Título "Adicionar comidas":** em Calorias, saiu a frase do objetivo ("Ganhar peso e render mais"), o espaço entre as refeições e a parte de adicionar aumentou, e ela ganhou título próprio. O cartão agora diz "Adicione com foto do prato, código de barras, rótulo nutricional, áudio ou texto".
 - **01/01/2027 · Deslizar o dia e estrela dos favoritos:** em Calorias, deslizar o cartão do dia para a esquerda volta um dia, e para a direita avança um, até hoje. As setas continuam. O alimento favorito tem uma estrela cheia ao lado do nome em toda lista de comida, inclusive dentro das refeições. O título passou a ser "Adicionar comidas nas refeições".
+- **01/01/2027 · Troca de dia em carrossel:** em Calorias, o sentido do deslize foi invertido: para a direita volta um dia, para a esquerda avança um. O cartão do outro dia aparece ao lado e entra empurrando o atual, com uma vibração leve ao soltar. As setas fazem o mesmo movimento. Com movimento reduzido, o cartão só some e reaparece.
 - **Falta:** teste com 8 a 12 adultos de níveis diferentes, teste em celular, fonte e símbolo finais e revisão jurídica dos textos.
 
 ### Barra superior (fixa)
