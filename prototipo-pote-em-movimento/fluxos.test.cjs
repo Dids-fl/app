@@ -3349,6 +3349,15 @@ test("Regras visuais · tokens só com Fibonacci, três tamanhos de texto e um r
   assert.deepEqual([...new Set([...css.matchAll(/--t-[a-z]+:([\d.]+)rem/g)].map(x => x[1]))], ["1", "1.3125", "2.125"]);
   assert.deepEqual([...new Set([...css.matchAll(/--r-(?:fino|medio|grande|pilula):(\d+)px/g)].map(x => x[1]))], ["21"]);
 });
+test("Cores do tema claro · letra com leitura, forma visível e tons tirados do cálculo", () => {
+  const css = require("./fluxos-harness.cjs").css, { equivalente, contraste } = require("../docs/cores-equivalentes.cjs");
+  const hex = n => css.match(new RegExp(`--${n}:(#[0-9A-F]{6})`))[1], claro = css.slice(css.indexOf("/* ---- tokens de design"), css.indexOf(":root[data-tema=escuro],.noite{")), cor = n => { const v = claro.match(new RegExp(`--${n}:(?:var\\(--([\\w-]+)\\)|(#[0-9A-F]{6}))`)); return v[2] || hex(v[1]); };
+  assert.equal(cor("acao"), equivalente(hex("laranja-400")).cor); assert.equal(cor("dado-f"), equivalente(hex("amarelo-400")).cor);
+  for (const [letra, atras] of [["txacao", "acao"], ["foco", "aba"], ["foco", "fundo"], ["dado", "fundo"], ["dado", "dado-f"], ["pote", "fundo"], ["txt2", "fundo"]]) assert.ok(contraste(cor(letra), cor(atras)) >= 4.5, `${letra} em ${atras}`);
+  for (const [forma, atras] of [["dado-l", "sup"], ["dado-l", "fundo"], ["dado-c", "fundo"]]) assert.ok(contraste(cor(forma), cor(atras)) >= 3, `${forma} em ${atras}`);
+  /* a doação em destaque usa as cores do escuro mesmo no claro */
+  const a = novo(); a.clicar("ir", { v: "impacto" }); assert.match(texto(a), /class="ptop noite"/);
+});
 test("Excluir conta · o botão do Perfil exclui segurando, toque curto só explica e teclado passa por confirmação", () => {
   const a = novo();
   a.clicar("ir", { v: "perfil" }); assert.doesNotMatch(texto(a), /data-a="excluir"/); a.clicar("psAbre", { v: "config" });

@@ -370,7 +370,7 @@ function trajetoSvg(tr) {
   const L = tr.flat(); if (!L.length) return "";
   const cx = Math.cos(L[0][0] * Math.PI / 180), xs = L.map(p => p[1] * cx), ys = L.map(p => -p[0]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
   const e = Math.min(310 / (w || 1e-9), 212 / (h || 1e-9), 4e5), P = p => [(179 + (p[1] * cx - x0 - w / 2) * e).toFixed(1), (130 + (-p[0] - y0 - h / 2) * e).toFixed(1)], f = P(L.at(-1)), i = P(L[0]);
-  return `${tr.map(q => `<polyline points="${q.map(p => P(p).join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}${L.length > 1 ? `<circle cx="${i[0]}" cy="${i[1]}" r="6" fill="var(--sup)" stroke="var(--dado)" stroke-width="3"/>` : ""}<circle cx="${f[0]}" cy="${f[1]}" r="8" fill="var(--dado-f)" stroke="var(--sup)" stroke-width="3"/>`;
+  return `${tr.map(q => `<polyline points="${q.map(p => P(p).join()).join(" ")}" fill="none" stroke="var(--dado-l)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}${L.length > 1 ? `<circle cx="${i[0]}" cy="${i[1]}" r="6" fill="var(--sup)" stroke="var(--dado-l)" stroke-width="3"/>` : ""}<circle cx="${f[0]}" cy="${f[1]}" r="8" fill="var(--dado-f)" stroke="var(--sup)" stroke-width="3"/>`;
 }
 function mapaHtml(chave, tr, k = "corrida") {
   mapaSolto[k === "natacao" || chave === "aqui" ? "add" : "delete"](chave);
@@ -482,5 +482,5 @@ function corrida() {
     ${LOJA || (S.run.gps && !modoDemo) ? "" : `<details ${V.dmr ? "open" : ""}><summary>Ferramentas da demonstração</summary><div class="ctl">${S.run.gps && !S.run.gps.sim && temDistanciaSimulada(k) ? '<button data-a="gpsSimula">Simular percurso</button>' : `<button data-a="runVel" aria-pressed="${S.run.vel > 1}">${S.run.vel > 1 ? "Tempo normal" : "Acelerar 20 vezes"}</button>`}${naPiscina(k) ? '<button data-a="runPis" data-v="10">Somar 10 piscinas</button>' : ""}</div></details>`}`;
 }
 const rota = m => `<svg class="rota" viewBox="0 0 358 200" aria-hidden="true"><path d="${ROTA}" fill="none" stroke="var(--bfun)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
-  <path id="rf" d="${ROTA}" pathLength="100" fill="none" stroke="var(--dado)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.min(100, m / LAP * 100)} 200"/><circle cx="40" cy="150" r="9" fill="var(--dado-f)"/></svg>`;
+  <path id="rf" d="${ROTA}" pathLength="100" fill="none" stroke="var(--dado-l)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.min(100, m / LAP * 100)} 200"/><circle cx="40" cy="150" r="9" fill="var(--dado-f)"/></svg>`;
 

@@ -16,6 +16,7 @@ O documento completo da ideia (modelo de negócio, regras, pesquisa e decisões)
 | [`docs/ideia-do-app.md`](docs/ideia-do-app.md) | Documento da ideia, com o registro de cada mudança no protótipo. |
 | [`docs/regras-de-seguranca.md`](docs/regras-de-seguranca.md), [`regras-de-autenticacao.md`](docs/regras-de-autenticacao.md), [`regras-de-dados.md`](docs/regras-de-dados.md) | Regras do projeto, com o que já existe e o que falta. |
 | [`docs/mapa-de-ameacas.md`](docs/mapa-de-ameacas.md), [`checklist-de-lancamento.md`](docs/checklist-de-lancamento.md) | Riscos por prioridade e o que precisa estar pronto para lançar. |
+| [`docs/cores.md`](docs/cores.md) | O que cada cor quer dizer, como os tons do tema claro são calculados e as regras ao mexer. |
 | [`docs/open-saas.md`](docs/open-saas.md) | O que aproveitamos do Open SaaS, agora e quando houver assinatura. |
 | [`compose.yml`](compose.yml) e [`docker/`](docker/README.md) | Sobe o protótipo e os dois servidores com um comando. |
 | [`servidor-nuvem/`](servidor-nuvem/) e [`servidor-prato/`](servidor-prato/) | Servidores da cópia criptografada e da foto do prato. |
@@ -102,7 +103,7 @@ O código segue um padrão simples, sem framework:
 - **Estado:** o objeto `S`, salvo no `localStorage` pela função `salvar()`. `T` guarda o estado passageiro da tela (animações, toques).
 - **Telas:** cada tela é uma função em `V` que devolve HTML em texto. `desenhar()` monta a tela atual e liga as animações.
 - **Ações:** os botões têm `data-a="nome"`; um único ouvinte de clique chama `AC.nome()`.
-- **Desenhos:** tudo é SVG gerado em código (porquinho, pote, lousa, anilhas, pista e os mapas das atividades), com as cores dos temas claro e escuro. Laranja é o que se toca, amarelo é progresso e prata é doação.
+- **Desenhos:** tudo é SVG gerado em código (porquinho, pote, lousa, anilhas, pista e os mapas das atividades), com as cores dos temas claro e escuro. Laranja é o que se toca, amarelo é progresso e prata é doação. Os tons do tema claro são calculados para o olho ver o mesmo que no escuro: veja [`docs/cores.md`](docs/cores.md).
 - **Acessibilidade:** alvos de toque de pelo menos 48 px, contraste conferido nos dois temas, textos para leitor de tela nos desenhos e animações desligadas quando o aparelho pede movimento reduzido.
 
 ### Tecnologias

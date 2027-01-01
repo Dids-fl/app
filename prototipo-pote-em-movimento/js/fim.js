@@ -129,7 +129,7 @@ function reciboDesenha(d, tr) {
     if (d.itens.length) { corte(); y -= 4; d.itens.forEach(([l, v]) => par(l, v, 14)); }
     if (d.km.length) { corte(); y -= 4; d.km.forEach(([l, v]) => par(l, v, 14)); }
     if (tr) { corte(); const H = 150, P = tr.flat(), k = Math.cos(P[0][0] * Math.PI / 180), X = P.map(p => p[1] * k), Y = P.map(p => -p[0]), x0 = Math.min(...X), y0 = Math.min(...Y), dx = Math.max(...X) - x0 || 1e-9, dy = Math.max(...Y) - y0 || 1e-9, z = Math.min((W - 2 * M - 20) / dx, (H - 20) / dy), ox = (W - dx * z) / 2, oy = y + (H - dy * z) / 2;
-      if (real) { c.strokeStyle = "#786308"; c.lineWidth = 4; c.lineJoin = c.lineCap = "round"; tr.forEach(L => { c.beginPath(); L.forEach((p, i) => c[i ? "lineTo" : "moveTo"](ox + (p[1] * k - x0) * z, oy + (-p[0] - y0) * z)); c.stroke(); }); } y += H; }
+      if (real) { c.strokeStyle = "#A98500"; c.lineWidth = 4; c.lineJoin = c.lineCap = "round"; tr.forEach(L => { c.beginPath(); L.forEach((p, i) => c[i ? "lineTo" : "moveTo"](ox + (p[1] * k - x0) * z, oy + (-p[0] - y0) * z)); c.stroke(); }); } y += H; }
     if (d.valor) { corte(); y += 8; if (real) { c.fillStyle = "#EBEBEB"; c.beginPath(); c.rect(M - 8, y - 8, W - 2 * M + 16, 74); c.fill(); }
       y += 26; fonte(34, 800, PL); tx(`+ ${d.valor}`, W / 2, "center", "#333333"); y += 22; fonte(13, 600); tx(corta(`no pote ${d.para}`, W - 2 * M), W / 2, "center", "#4A4A4A"); y += 10; }
     corte(); y += 8; fonte(12); if (d.valor) { tx("Quem doa é a empresa Pote, no fim do mês.", W / 2, "center", T2); y += 17; } tx(d.pe, W / 2, "center", T2);

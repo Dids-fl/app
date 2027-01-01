@@ -24,9 +24,9 @@ export default function Layout() {
     const toque = Notifications.addNotificationResponseReceivedListener((r) => router.navigate(r.notification.request.identifier === DESCANSO ? "/treino" : "/"));
     return () => toque.remove();
   }, []);
-  // Mesmas cores da aba selecionada no protótipo (--foco/--acao e --suave).
-  const corAba = escuro ? "#FC9850" : "#7D400E";
-  const fundoAba = escuro ? "#2A2A2A" : "#EBEBEB";
+  // Mesmas cores da aba selecionada no protótipo (--foco e --aba).
+  const corAba = escuro ? "#FC9850" : "#121212";
+  const fundoAba = escuro ? "#2A2A2A" : "#FFD9AE";
   /* no Android, a barra seguia só o tema do celular: as cores vão escritas. No iPhone, o sistema já a adapta ao que está atrás */
   const cores = Platform.OS === "android" ? {
     backgroundColor: escuro ? "#1E1E1E" : "#FFFFFF",

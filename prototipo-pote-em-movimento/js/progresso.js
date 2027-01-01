@@ -271,7 +271,7 @@ function grafLinha(h, rot, inverte, acao = "pt", ponto = S.ptG, eixos) {
     ${niveis.map((v, i) => `${linhaGradeGraf(esq, dir, Y(v))}
       ${eixos && (i !== 1 || ![lo, hi].some(n => eixos.valor(n) === eixos.valor(v))) ? `<text x="${esq - 5}" y="${Y(v) + 4}" text-anchor="end">${eixos.valor(v)}</text>` : ""}`).join("")}
     ${verticalGradeGraf(esq, 30, base)}
-    ${barras ? "" : `<polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
+    ${barras ? "" : `<polyline points="${Pt.map(p => p.join()).join(" ")}" fill="none" stroke="var(--dado-l)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
     ${h.map((p, i) => {
       const [x, y] = Pt[i], altura = Math.max(2, base - y);
       if (barras) return `<rect class="evol-barra" x="${x - larguraBarra / 2}" y="${base - altura}" width="${larguraBarra}" height="${altura}" rx="2" role="img" aria-label="${p.tx}"/>`;
