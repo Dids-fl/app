@@ -30,6 +30,17 @@ test("as cinco abas saem desenhadas, com números válidos e sem peça repetida"
     assert.ok(pecas > 40 && textos > 8, `${aba}: ${pecas} peças, ${textos} textos`);
   }
 });
+/* os dados de 3 anos usam funções do app: a aba Calorias quebrava no celular e funcionava na página */
+test("com os 3 anos de dados fictícios, as cinco abas também abrem", async () => {
+  const { v } = abre("anos"); assert.ok(v.w.POTE_SIM, "sem os dados fictícios");
+  for (const aba of ABAS) { v.w.poteAba(aba, true); await quadro(); let n = 0; anda(v.cena(), no => { if (no.t === "tx" || no.t === "txg") n++; }); assert.ok(n > 8, `${aba}: ${n} textos`); }
+  v.w.poteAba("calorias", true); assert.match(v.doc.querySelector("#tela").textContent, /kcal hoje/);
+});
+/* no iPhone a sombra é pintada por cima do conteúdo: contorno sem borrão tem de virar moldura, atrás de tudo */
+test("o contorno do plano recomendado fica atrás da etiqueta", async () => {
+  const { v } = abre("", { escuro: false }); const r = v.r; r.S().ob = false; r.S().q = r.novoQ("ob"); r.S().q.i = r.passos().indexOf("planos"); r.S().q.abre = 0; r.desenhar(true); v.pinta(); let b = null;
+  anda(v.cena(), no => { if (no.ac?.papel && /recomendado/.test(no.ac.nome || "")) b = no; }); assert.ok(b, "não achei o botão do Pro"); assert.equal(b.s.boxShadow, undefined); assert.match(b.f[0].k, /^an/); assert.match(b.f[1].k, /^an/);
+});
 test("nada passa da largura da tela, no claro, no estreito e com letra grande", async () => {
   for (const [w, letra] of [[390, 1], [320, 1], [360, 1.5]]) {
     const { v } = abre("exemplo", { w, escuro: false }); v.w.poteLetra?.(letra);

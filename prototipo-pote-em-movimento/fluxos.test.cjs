@@ -1182,9 +1182,10 @@ test("Porquinho · tocar não mostra fala; as moedas do pote sobem de novo até 
   a.clicar("porco");
   const t = texto(a);
   assert.doesNotMatch(t, /fala-treino|O porquinho diz/);
-  assert.equal(a.no("#moe").getAttribute("style"), `--de:${(64 / n).toFixed(1)}px`, "as moedas sobem do fundo até o nível do mês");
+  assert.equal(a.no("#moe").getAttribute("style"), `--de:${(8 + 38 / n).toFixed(1)}px`, "as moedas sobem do fundo até o nível do mês");
   assert.match(t, /<circle id="moeda"/);
-  assert.match(t, /aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"/);
+  assert.match(t, /aria-label="Porquinho. Tocar para as moedas do mês entrarem nele"/);
+  assert.doesNotMatch(t.match(/<svg class="cena vivo"[^]*?<\/svg>/)[0], /var\(--vidro\)|textLength/, "no Início, o porquinho é o pote");
   const b = abrirApp(undefined, "?demo=exemplo");
   assert.ok(b.rodar("nivelPote()") > 0 && b.rodar("nivelPote()") <= 1);
 });

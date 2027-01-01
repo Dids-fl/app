@@ -319,7 +319,7 @@ function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c)
    com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */
 function encheDeNovo() {
   const g = $("#moe"), c = $("#moeda"); if (!g) return;
-  g.setAttribute("style", `--de:${(nivelPote() * 64).toFixed(1)}px`);
+  g.setAttribute("style", `--de:${cofreAlt(nivelPote()).toFixed(1)}px`);
   [[g, "enche"], [c, "cai"]].forEach(([e, k]) => { if (!e) return; e.classList.remove(k); void e.getBoundingClientRect(); e.classList.add(k); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(k), 1600); });
 }
 function animar() {

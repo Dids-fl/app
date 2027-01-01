@@ -1,6 +1,6 @@
 /* a tela viva: junta as regras do app, o documento, a conta das caixas e a lista do que pintar. Não sabe nada do celular:
    `casa` traz o que é dele (guardados, arquivos, câmera…) e `med` mede as letras */
-import { CORPO, regras, simulados } from "../nucleo/regras.js";
+import { CORPO, regras } from "../nucleo/regras.js";
 import { CONDICOES, QUADROS, REGRAS } from "../nucleo/estilo.js";
 import { fazJanela } from "./ambiente.js";
 import { fazNavegador } from "./navegador.js";
@@ -83,7 +83,7 @@ export function fazVivo(casa, med) {
     focou(uid) { const e = cena.campos.get(uid); if (e) doc.foca(e); }, saiu(uid) { const e = porUid(uid); if (e) { if (e._vAntes !== undefined && e._vAntes !== e.value) e.dispatchEvent(new Evento("change", { bubbles: true })); e._vAntes = undefined; if (doc._foco === e) doc.foca(null); } },
     muda(n) { w.mudaTela(n); pede(); }, pausa(v) { parada = v; if (!v) { feita = -1; pede(); } }, pinta,
     abre(nativo) {
-      doc.body.innerHTML = CORPO; w.poteNativo = nativo; if (nativo.sistema) doc.documentElement.dataset.sistema = nativo.sistema; const mapa = casa.globais || {}; if (/demo=/.test(w.location.search)) simulados(w);
+      doc.body.innerHTML = CORPO; w.poteNativo = nativo; if (nativo.sistema) doc.documentElement.dataset.sistema = nativo.sistema; const mapa = casa.globais || {};
       const g = { ...w, document: doc, getComputedStyle: medidor, ResizeObserver: undefined, IntersectionObserver: undefined, DOMMatrix: class { constructor(t) { const m = /matrix\(([^)]+)\)/.exec(t || ""); this.m41 = m ? +m[1].split(",")[4] : 0; } }, __importa: async u => { throw new Error("fora do app: " + u); }, ...mapa, ...navegador }; g.screen = w.screen;
       r = regras(g); w.dispatchEvent(new Evento("load")); doc.mudou(doc.body, "abriu"); return r;
     },

@@ -16,14 +16,15 @@ const corpo = html.slice(html.indexOf("<body>") + 6, html.indexOf('<script src="
 const regras = `/* gerado por gera-nucleo.mjs: não edite */
 /* eslint-disable */
 export const CORPO = ${JSON.stringify(corpo)};
-export function simulados(window) {
-${le("dados-simulados.js")}
-}
 export function regras({ ${DO_NAVEGADOR.join(", ")} }) {
 /* o que precisa de um navegador de verdade vai para a peça escondida (src/motor/escondida.js) */
 if (__apoio) {
   const A = __apoio; reciboDesenha = A.recibo; ruaCalcula = A.ruas; samEncode = A.samEncode; samDecode = A.samDecode; clipProbs = A.clipProbs; lerPlaca = A.lerPlaca; prepararImagem = A.prepararImagem;
   samLoad = async p => { await A.samLoad(p); SAM = true; };
+}
+/* os dados fictícios usam funções e listas do app: ficam aqui dentro, com elas. Só no modo de demonstração */
+if (/demo=/.test(location.search)) {
+${le("dados-simulados.js")}
 }
 ${codigo}
 ;return { S: () => S, T, AC, V, desenhar: t => desenhar(t), novoQ, ler, gravar, campoDeTexto, fechaE, trGarante, PSEC, passos };
@@ -32,6 +33,7 @@ ${codigo}
 
 /* ---------- estilo ---------- */
 const semNota = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
+if (/[;{]\s*(-webkit-)?mask(-image)?\s*:/.test(semNota(le("estilo.css")))) throw new Error("O celular não recorta com mask: use um <svg> no lugar");
 /* corta num separador que não esteja dentro de parênteses nem de aspas */
 function corta(s, sep) {
   const r = []; let n = 0, a = "", at = "";

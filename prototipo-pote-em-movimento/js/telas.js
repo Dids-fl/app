@@ -8,6 +8,7 @@ const linha = (a, v, ico, nome, val = "") => `<button data-a="${a}"${v ? ` data-
 const PLANOS_DE = { inicio: "Início", treino: "Treino", progresso: "Progresso", calorias: "Calorias", amigos: "Amigos", explorar: "treino", rapido: "treino rápido", avulso: "treino avulso", acad: "Minha academia" };
 const planosOrigem = () => PLANOS_DE[S.planosDe] ? S.planosDe : "perfil";
 const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome}${semAcesso() ? "" : ` em ${emTeste() ? fimTeste() : renova()}`}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
+const SETA_T = '<svg class="tseta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const V = {
   inicio() {
     const ch = metaSemAtual() > 0 && semN() >= metaSemAtual(), f = gymHoje();
@@ -15,7 +16,7 @@ const V = {
     return `<h1 class="sr" tabindex="-1">Início</h1>
     <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
-    ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
+    ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li>${SETA_T}<i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li>${SETA_T}<i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
     ${avisoDiasMes()}${avisoCobranca() || potePara() || avisoFimTeste() || pedeMetas() || pedeAvisos()}${falaPosTreino()}${celAviso()}
     ${semTreinos() ? "" : hojeCard()}${novato() ? primeiroFalta() ? `<section class="card mt" aria-label="Para começar">${comecoHtml()}</section>` : "" : relance()}${personalAtalho()}
     ${temSemana() ? `<div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar semana</button></div>

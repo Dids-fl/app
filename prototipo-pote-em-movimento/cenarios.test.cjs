@@ -1666,6 +1666,11 @@ test("Abertura · roda sozinha, Começar leva ao objetivo e Voltar traz de volta
   a.clicar("qBack"); assert.match(tela(a), /Você treina/); assert.ok(entrar());
   a.clicar("abreOk"); a.clicar("qOp", { v: "correr" }); a.clicar("qNext"); assert.match(tela(a), /Sobre você/);
 });
+test("Abertura · na virada do calendário, só um mês aparece por vez enquanto a folha está presa", () => {
+  const a = abrirApp(); let some = 0, volta = 0;
+  for (let z = 260; z < 1200; z += 10) { const o = [...r(a, `PORQ.abertura(${5200 + z}, 0)`).matchAll(/<text[^>]*opacity="([\d.]+)"/g)].map(m => +m[1]), v = o.filter(x => x > 0); assert.ok(o.length && v.length < 2, `em ${z} ms: ${o}`); if (!v.length) some++; if (o[0] === 1) volta++; }
+  assert.ok(some > 3 && volta > 15, "o mês antigo some e o novo aparece");
+});
 test("Abertura · o pote enche no mês, zera na virada e a folhinha passa para o mês seguinte", () => {
   const a = abrirApp(), q = (u, n = 0) => r(a, `PORQ.abertura(${u}, ${n})`), cheio = s => s.includes('id="moe"'), mes = s => s.match(/<text[^>]*>([^<]+)</)[1], [m1, m2, m3] = [0, 1, 2].map(k => r(a, `cap(MESES[(+MES_ISO.slice(5) - 1 + ${k}) % 12].slice(0, 3))`));
   q(7649.9); assert.ok(!cheio(q(7700)), "o quadro quase vazio não deixa moedas no pote vazio");

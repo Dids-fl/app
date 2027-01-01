@@ -41,11 +41,11 @@ function rosto(f,vivo){
  return olho1(38,f.e,0)+olho1(72,f.d,1)+(vivo&&f.e>.1?PALP:"")+s(f.se,0)+s(f.sd,1)+`<ellipse cx="55" cy="70" rx="15" ry="10.500" fill="${L2}"/><ellipse cx="55" cy="66.500" rx="9" ry="3" fill="#fff" opacity=".3"/><ellipse cx="50" cy="71" rx="2.600" ry="4" fill="${TI}"/><ellipse cx="60" cy="71" rx="2.600" ry="4" fill="${TI}"/>`+b}
 /* camadas: sombra, atrás, tênis, corpo com orelhas, rosto, objeto, mãos. x,y,r mexem só o corpo; o tênis fica no chão, salvo em pes.
    As mãos têm contorno porque, na frente do corpo, a cor delas quase some. vivo: põe as classes que o CSS anima */
-function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",vivo=false}={}){
+function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",dentro="",vivo=false}={}){
  sy+=RESP;const sx=1+(1-sy)*.7,e=1-cl(-ar/60,0,.5),k=c=>vivo?` class="${c}"`:"",mao=(h,c)=>`<circle${k("mao "+c)} cx="${f1(h[0])}" cy="${f1(h[1])}" r="9.500" fill="${L2}" stroke="var(--pele3)" stroke-width="1.700"/>`;
  const pe=([a,yy,g,v=1])=>`<g transform="translate(${f1(a)} ${f1(yy)}) rotate(${f1(g)}) scale(${v*.82} .82) translate(-20 -31)">${tenis(0,0)}</g>`;
  const ore=(d,g,c,l)=>`<path${k("ore "+l)} d="${d}" fill="${L2}" transform="rotate(${f1(g)} ${c} 22)"/>`;
- return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/><ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
+ return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/>${dentro}<ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
 const FE="var(--ferro)";
 const barraP=(y,ds,lag=0)=>`<rect x="-29" y="${f1(y-2.5)}" width="168" height="5" rx="2.500" fill="${FE}"/>${ds.map(([x,w,h,c])=>[x,110-x-w].map(v=>`<rect x="${v}" y="${f1(y-h/2+lag)}" width="${w}" height="${h}" rx="4" fill="${c||FE}"/>`).join("")).join("")}`;
 const peso=(x,y,e=.38,r=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${e}) translate(-44 -15.500)">${halter(0,0)}</g>`;
@@ -137,19 +137,20 @@ const REP=2600,VIRA=2*REP,VOLTA=VIRA+3300,MOEDA=15;
 const kaC=u=>u>=VIRA||u<0?1:su(u%REP,[[0,1],[260,1],[560,1.09],[860,.8],[1200,-.1],[1500,0],[1950,0],[2550,1],[REP,1]]);
 const caiMoeda=m=>`<ellipse opacity="${+(m>0&&m<1)}" cx="222" cy="${f1(mix(2,60,m*m))}" rx="${f1(2+6*Math.abs(Math.cos(m*5)))}" ry="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`;
 const mesCurto=k=>{const m=MESES[(+MES_ISO.slice(5)-1+k)%12];return m[0].toUpperCase()+m.slice(1,3)};
-const pagina=tx=>`<rect x="138" y="-28" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text x="160" y="-5" text-anchor="middle" fill="${TI}" style="font:700 15px var(--f-placar)">${tx}</text>`;
+const pagina=(tx,o=1)=>`<rect x="138" y="-28" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text x="160" y="-5" text-anchor="middle" fill="${TI}" opacity="${o.toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`;
 /* a folha de papel, presa em cima: a dobra fica perto do topo e um canto sobe antes do outro. c: quanto a ponta de baixo virou, em radianos */
 const CORTES=[0,.05,.1,.16,.22,.29,.37,.46,.56,.66,.76,.85,.92,.97,1],LF=31;
 const borda=(c,lado)=>{let y=0,z=0;return CORTES.map((s,i)=>{if(i){const a=CORTES[i-1],m=(a+s)/2,g=c*(1-(1-m)**3);y+=(s-a)*LF*Math.cos(g);z+=(s-a)*LF*Math.sin(g)}const b=(1-s)*LF,canto=b<5?5-Math.sqrt(25-(5-b)**2):0;return [lado*(22-canto)/(1-z/140),y]})};
-function folha(tx,c,dif){const e=borda(c-dif,-1),d=borda(c+dif,1),v=CORTES.findIndex((s,i)=>i&&c*(1-(1-s)**3)>Math.PI/2),vira=v<0?CORTES.length:v,meio=Math.cos(c*.85),k=7;
+function folha(tx,c,dif,o=1){const e=borda(c-dif,-1),d=borda(c+dif,1),v=CORTES.findIndex((s,i)=>i&&c*(1-(1-s)**3)>Math.PI/2),vira=v<0?CORTES.length:v,meio=Math.cos(c*.85),k=7;
  const forma=(a,b)=>b-a>1?"M"+[...e.slice(a,b),...d.slice(a,b).reverse()].map(([x,y])=>`${f1(x)} ${f1(y)}`).join("L")+"z":"M0 0",lado=(p,cor)=>`<path d="${p}" fill="${cor}" stroke="${TI}" stroke-width="2.500" stroke-linejoin="round"/>`;
  const gira=Math.atan2(d[k][1]-e[k][1],d[k][0]-e[k][0])*180/Math.PI;
- return lado(forma(0,vira+1),"#fff")+`<text transform="translate(0 ${f1((e[k][1]+d[k][1])/2)}) rotate(${f1(gira)}) scale(1 ${Math.max(.01,meio).toFixed(3)})" y="5.700" text-anchor="middle" fill="${TI}" opacity="${cl(meio*4).toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`+lado(vira<CORTES.length?forma(vira,CORTES.length):"M0 0","#DBDBDB")}
+ return lado(forma(0,vira+1),"#fff")+`<text transform="translate(0 ${f1((e[k][1]+d[k][1])/2)}) rotate(${f1(gira)}) scale(1 ${Math.max(.01,meio).toFixed(3)})" y="5.700" text-anchor="middle" fill="${TI}" opacity="${(o*cl(meio*4)).toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`+lado(vira<CORTES.length?forma(vira,CORTES.length):"M0 0","#DBDBDB")}
 /* vira por cima do calendário, solta, desvira no ar com o mês antigo à vista, plana para a esquerda e se desfaz */
 function voa(z,tx){if(z<=250||z>=2850)return"";
  const c=su(z,[[250,0],[1050,2.5],[1200,2.6],[1850,.35],[2300,-.45],[2850,.35]]),dif=su(z,[[250,0],[600,.32],[1050,.12],[1500,-.2],[2000,.12],[2850,0]]),d=su(z,[[1000,0],[1500,.36],[2150,.7],[2850,1]]),y=su(z,[[1000,0],[1450,-9],[2150,8],[2850,0]]),r=su(z,[[1000,0],[1500,-12],[2150,12],[2850,-2]]),o=1-su(z,[[1800,0],[2850,1]]);
- return `<g opacity="${o.toFixed(3)}" transform="translate(${f1(160-108*d)} ${f1(-25+y)}) rotate(${f1(r)}) scale(${(1-.18*d).toFixed(3)})">${folha(tx,c,dif)}</g>`}
-const folhinha=(z,n)=>`${pagina(mesCurto(z>250?n+1:n))}<rect x="138" y="-35" width="44" height="10" rx="4" fill="var(--dado-f)" stroke="${TI}" stroke-width="2.500"/>${voa(z,mesCurto(n))}`;
+ return `<g opacity="${o.toFixed(3)}" transform="translate(${f1(160-108*d)} ${f1(-25+y)}) rotate(${f1(r)}) scale(${(1-.18*d).toFixed(3)})">${folha(tx,c,dif,z<1200?1-sg(z,470,600):1)}</g>`}
+/* um mês por vez: o antigo some quando a dobra chega nele, e o novo só aparece depois que a folha passou */
+const folhinha=(z,n)=>`${pagina(mesCurto(z>250?n+1:n),z>250?sg(z,780,940):1)}<rect x="138" y="-35" width="44" height="10" rx="4" fill="var(--dado-f)" stroke="${TI}" stroke-width="2.500"/>${voa(z,mesCurto(n))}`;
 /* a moeda gira de lado e volta como coração */
 const sai=z=>[0,1,2,3].map(i=>{const k=sg(z,1450+i*150,2450+i*150),x=222+[-9,7,-2,11][i]+3*Math.sin(k*5+i),y=mix(16,-38,eio(k)*.4+k*.6),g=Math.cos(cl(k/.6)*Math.PI),l=Math.max(.04,Math.abs(g)).toFixed(3);
  return `<g opacity="${(cl(k*8)*cl((1-k)*3)).toFixed(3)}" transform="translate(${f1(x)} ${f1(y)}) scale(${l} 1)"><circle r="6" opacity="${+(g>0)}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/><g opacity="${+(g<=0)}" fill="var(--pata)" transform="scale(.75) translate(-294 -90)">${CORA}</g></g>`}).join("");
@@ -248,7 +249,7 @@ const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",massa:"massa
 const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
 /* fora do cadastro. calmo: pronto para treinar; feliz: mãos para cima; espia: olha para cima, com as mãos na beira da tela */
 const JEITO={calmo:{f:F.orgulho,E:[-9,63],D:[119,63]},feliz:{f:{...F.alegre,e:0,d:0,h:1},r:-3,E:[-12,24],D:[121,20],pes:[[32,100,0,-1],[79,97,-16]]},espia:{f:{...ver(F.calmo,0,-5),se:[-2,0,3],sd:[-2,0,3]},E:[20,82],D:[90,82]}};
-return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:v=>porq({...JEITO[v],vivo:true})};
+return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:(v,dentro)=>porq({...JEITO[v],dentro,vivo:true})};
 })();
 /* o porquinho das outras telas. As moedinhas saltam do alto da cabeça quando a pessoa toca nele, no Início */
-const porco=(x,y,e,jeito="calmo")=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito)}</g>`;
+const porco=(x,y,e,jeito="calmo",dentro)=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito,dentro)}</g>`;

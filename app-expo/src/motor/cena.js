@@ -50,6 +50,14 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     const ou = cs["outline-style"]; if (ou && ou !== "none" && !/focus/.test(ou)) { const w = est.len(cs, "outline-width"); if (w > 0) { s.outlineWidth = w; s.outlineStyle = "solid"; s.outlineColor = pinta(cor(cs, cs["outline-color"])); s.outlineOffset = est.len(cs, "outline-offset") || 0; } }
     return g;
   }
+  /* contorno feito com sombra sem borrão: vira uma moldura atrás do conteúdo. No iPhone, a sombra é pintada por cima do que está dentro e cobria o texto */
+  function aneis(b, s) {
+    if (!s.boxShadow) return []; const f = [], resta = []; parte(s.boxShadow, ",").forEach((x, i) => {
+      const m = x.match(/^(inset )?0px 0px 0px ([\d.]+)px (.+)$/), d = m && !m[1] ? +m[2] : 0; if (!m || (d && cx.corta(b))) return resta.push(x);
+      const r = raios(b) || [0, 0, 0, 0], q = { borderWidth: +m[2], borderColor: m[3] }; CANTOS.forEach((_, j) => { q["border" + ["TopLeft", "TopRight", "BottomRight", "BottomLeft"][j] + "Radius"] = r[j] ? r2(r[j] + d) : 0; });
+      f.unshift({ k: "an" + i, t: "v", x: r2(-d - b.bl), y: r2(-d - b.bt), w: r2(b.w + 2 * d), h: r2(b.h + 2 * d), s: q, pn: 1 }); });
+    if (resta.length) s.boxShadow = resta.join(", "); else delete s.boxShadow; return f;
+  }
   const sombra = (x, cs) => { const p = parte(x), c = p.find(y => !/^(inset|-?[\d.]+[a-z]*|calc\(.*)$/.test(y)) || "currentcolor", k = cor(cs, c), n = p.filter(y => /^-?[\d.]|^calc/.test(y)).map(y => est.valor(cs, y)); return transparente(k) || !n.some(Boolean) ? null : `${p.includes("inset") ? "inset " : ""}${[0, 1, 2, 3].map(i => r2(n[i] || 0) + "px").join(" ")} ${pinta(k)}`; };
   /* fundo em degradê ou anel: vira desenho */
   function degrade(v) {
@@ -112,7 +120,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     const a = acesso(el); if (a) no.ac = a; if (cs["pointer-events"] === "none") no.pn = 1;
     if (b.pos === "sticky") { const q = cx.presa(b); if (q && (q.top !== null || q.bottom !== null)) { no.preso = { u: q.s.el.uid, y: r2(q.y), h: r2(b.h), H: r2(q.H), top: q.top, bottom: q.bottom, min: r2(q.min), max: r2(q.max) }; } }
     if (cx.corta(b) && !b.sub && !(el && (cx.rolaY(b) || cx.rolaX(b)))) s.overflow = "hidden";
-    const f = []; if (g) { const q = fundoDesenhado(b, g, s); if (q) { f.push(q); if (s.borderRadius) s.overflow = "hidden"; } }
+    const f = no.t === "v" && !cx.rolaY(b) && !cx.rolaX(b) ? aneis(b, s) : []; if (g) { const q = fundoDesenhado(b, g, s); if (q) { f.push(q); if (s.borderRadius) s.overflow = "hidden"; } }
     if (b.sub) { if (!oculta) substituido(b, no, f, deco); no.f = f.length ? f : undefined; return no; }
     const ry = cx.rolaY(b) && b.sh > b.h - b.bt - b.bb + 1, rx = cx.rolaX(b) && b.sw > b.w - b.bl - b.br + 1;
     if (el && (ry || rx || (cx.rolaY(b) || cx.rolaX(b)))) { no.t = "rol"; no.u = el.uid; no.cw = r2(rx ? b.sw : b.w - b.bl - b.br); no.ch2 = r2(ry ? b.sh : b.h - b.bt - b.bb); if (cs["scrollbar-width"] === "none") no.semBarra = 1; no.rx = rx ? 1 : 0; no.ry = ry ? 1 : 0; const mx = Math.max(0, b.sw - b.w + b.bl + b.br), my = Math.max(0, b.sh - b.h + b.bt + b.bb); if (el._sy > my) el._sy = my; if (el._sx > mx) el._sx = mx; rolagens.set(el.uid, el); const sn = cs["scroll-snap-type"]; if (sn && sn !== "none" && (rx || ry)) no.para = paradasDe(b, /^x/.test(sn)); }

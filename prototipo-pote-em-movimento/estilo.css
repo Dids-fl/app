@@ -177,9 +177,9 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes chama{0%,100%{transform:skewX(0) scale(1,1)}14%{transform:skewX(-7deg) scale(.97,1.06)}30%{transform:skewX(-3deg) scale(1.02,.97)}46%{transform:skewX(5deg) scale(.96,1.09)}62%{transform:skewX(8deg) scale(1.01,.99)}80%{transform:skewX(2deg) scale(.98,1.05)}}
 @keyframes miolo{0%,100%{transform:skewX(4deg) scale(1,.92)}35%{transform:skewX(-6deg) scale(.9,1.12)}70%{transform:skewX(3deg) scale(.95,1.02)}}
 .hero>.sr+.cenaw{margin-top:var(--e3)}
-/* porquinho vivo no Início: entra pulando, respira, pisca, olha para o pote, mexe as orelhas.
+/* porquinho vivo no Início: entra pulando, respira, pisca, olha para a lousa, mexe as orelhas.
    Ao tocar, alterna três reações (pulo com moeda, balanço, giro) e solta moedinhas. Com reduzir movimento, ficam respirar, piscar, olhar e orelhas; saem a entrada pulando, as reações, a chama e as moedinhas */
-.tporco{position:absolute;left:30%;top:29%;width:31%;height:62%;border-radius:50%}
+.tporco{position:absolute;left:56%;top:25%;width:38%;height:66%;border-radius:50%}
 .vivo .pc,.vivo .sb,.vivo .ore,.vivo .mao,.vivo .faisca circle{transform-box:fill-box}
 .vivo .pc{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
 .vivo .sb{transform-origin:50% 50%;animation:sombra 3.2s ease-in-out infinite}
@@ -210,7 +210,7 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes maoEntra{0%{transform:translateY(-13px)}45%{transform:translateY(-8px)}65%{transform:translateY(5px)}100%{transform:none}}
 @keyframes sombra{50%{transform:scaleX(.94)}}
 @keyframes palpebra{0%,92.4%,95.1%,100%{opacity:0}92.5%,95%{opacity:1}}
-@keyframes olha{0%,30%,62%,100%{transform:none}36%,54%{transform:translate(3px,-1px)}68%,82%{transform:translate(-2.5px,.5px)}}
+@keyframes olha{0%,30%,62%,100%{transform:none}36%,54%{transform:translate(-3px,-1px)}68%,82%{transform:translate(2.5px,.5px)}}
 @keyframes orelhaE{0%,80%,100%{transform:none}85%{transform:rotate(-14deg)}90%{transform:rotate(4deg)}}
 @keyframes orelhaD{0%,80%,100%{transform:none}85%{transform:rotate(14deg)}90%{transform:rotate(-4deg)}}
 @keyframes entra{0%{transform:translateY(-60px) scale(.9,1.1);opacity:0}45%{transform:translateY(0) scale(1.12,.86);opacity:1}70%{transform:translateY(-6px) scale(.97,1.03)}100%{transform:none}}
@@ -228,8 +228,8 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 @keyframes cai{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
 @keyframes caiCalma{0%,100%{opacity:0}30%,70%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cai{animation:caiCalma 1s ease-out .15s both}}
-.tpote{position:absolute;left:72%;top:30%;width:21%;height:58%;border-radius:var(--r-medio)}
-#anil{transform-box:view-box;transform-origin:294px 84px}
+.tpote{position:absolute;left:32%;bottom:0;width:25%;height:33%;min-height:48px;border-radius:var(--r-medio)}
+#anil{transform-box:view-box;transform-origin:160px 142px}.cena .etqp{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:16px;fill:#121212}
 .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);list-style:none;padding:0;margin-top:var(--e4);text-align:center;font-size:var(--t-s)}
 .passos li{display:flex;flex-direction:column;align-items:center;gap:var(--e1);color:var(--txt2)}
 .passos li.ok{color:var(--txt)}
@@ -503,9 +503,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 /* Início simples: trilha de 3 passos, cartão de hoje com uma ação principal e a semana em linhas */
 .trilha{display:flex;justify-content:space-between;list-style:none;margin:var(--e3) 0 0;padding:0}
 .trilha li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:var(--t-s);line-height:1.2}
-.trilha li+li::before{content:"";position:absolute;left:-9px;top:13px;width:18px;height:18px;background:var(--bfun);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.tseta{position:absolute;left:-9px;top:13px;width:18px;height:18px;color:var(--bfun)}
 .trilha i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--suave);color:var(--nomex)}
 .trilha i svg{width:24px;height:24px}
 .trilha b{font-weight:var(--p-medio)}.trilha small{color:var(--txt2);font-size:var(--t-m)}
@@ -536,7 +534,7 @@ select.campo{appearance:auto;font:inherit;color:var(--txt)}
 .pts u.novo{animation:pop 420ms var(--curva)}
 .slin .vn{font-family:var(--f-placar);font-weight:var(--p-placar);font-size:var(--t-m);min-width:2.2em;text-align:right}.slin .vn small{color:var(--txt2);font-size:inherit}
 /* telas baixas (iPhone SE): trilha mais curta para o botão de começar caber sem rolar */
-@media (max-height:700px){.trilha{margin-top:var(--e2)}.trilha li{gap:5px}.trilha i{width:32px;height:32px}.trilha i svg{width:18px;height:18px}.trilha small,.trilha br{display:none}.trilha li+li::before{top:7px}}
+@media (max-height:700px){.trilha{margin-top:var(--e2)}.trilha li{gap:5px}.trilha i{width:32px;height:32px}.trilha i svg{width:18px;height:18px}.trilha small,.trilha br{display:none}.tseta{top:7px}}
 @media (max-width:340px){.slin{gap:var(--e2);padding:var(--e2) var(--e3)}.pts{max-width:48px}}
 .rev-ficha{border:0;padding:0;min-width:0}
 .rev-ficha label{display:flex;align-items:center;gap:var(--e2);min-height:48px;padding:var(--e1) 0;border-bottom:1px solid var(--borda)}
@@ -1563,7 +1561,7 @@ html:not(.grande) #app .obcs:has(.obc:nth-child(6)) svg{max-height:clamp(72px,(1
 @media (max-width:389px){.dias.d7{grid-template-columns:repeat(4,1fr)}}html:not(.grande) .abas.grade button{font-size:max(16px,min(var(--t-s),4.1vw))}
 /* testes nos Androids: os três passos do Início não se encostam (letra grande: um embaixo do outro), o selo fica dentro do cartão e os botões seguidos têm respiro */
 .trilha{gap:var(--e2)}.trilha li{min-width:0}
-.grande .trilha{flex-direction:column}.grande .trilha li{flex-direction:row;gap:var(--e2);text-align:left}.grande .trilha li+li::before{display:none}.grande .trilha i{flex:none}
+.grande .trilha{flex-direction:column}.grande .trilha li{flex-direction:row;gap:var(--e2);text-align:left}.grande .tseta{display:none}.grande .trilha i{flex:none}
 .tsh:has(>.mrc){flex-wrap:wrap}.tsh:has(>.mrc) h2{flex:1 0 auto;max-width:100%}.grande .mrc{flex:0 1 auto;white-space:normal}.mrc.salvo svg{fill:none}
 .acbot{display:grid;gap:var(--e2)}.acbot>.btn{margin-top:0}[aria-labelledby^=cp-]>.btn{margin-top:var(--e3)}
 /* o rodapé do cadastro com um ou dois botões fica à vista também com letra grande */

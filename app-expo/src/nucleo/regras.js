@@ -1,7 +1,14 @@
 /* gerado por gera-nucleo.mjs: não edite */
 /* eslint-disable */
 export const CORPO = "<div id=\"demo\" role=\"group\" aria-label=\"Controles da demonstração\"></div>\n<div id=\"app\">\n  <div id=\"semsalvar\" role=\"alert\" hidden><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17.2v.1\"/></svg><span>Este celular não está salvando. Libere espaço.</span><button data-a=\"tentaSalvar\">Tentar de novo</button></div>\n<div id=\"semnet\" role=\"status\" hidden><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4l16 16M2.500 9.500A14 14 0 0 1 7.500 6.400M11 5.300a14 14 0 0 1 10.500 4.200M6 13.200a9 9 0 0 1 4.500-2.300M15.500 11.600A9 9 0 0 1 18 13.200M9.300 16.700a4.200 4.200 0 0 1 5.400 0M12 20v.1\"/></svg><span>Sem internet. Seus treinos ficam salvos aqui.</span></div>\n<header></header>\n  <div class=\"cenario\" id=\"cenario\"></div>\n  <main id=\"tela\"></main>\n  <div id=\"desc\" role=\"group\" aria-label=\"Descanso\" hidden></div>\n  <nav aria-label=\"Principal\"></nav>\n</div>\n<dialog id=\"dlg\" tabindex=\"-1\"></dialog>\n<div class=\"toast\" id=\"toast\" hidden></div>\n<div id=\"aviso\" role=\"status\" style=\"position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)\"></div>";
-export function simulados(window) {
+export function regras({ window, self, top, document, localStorage, sessionStorage, navigator, location, screen, matchMedia, indexedDB, requestAnimationFrame, cancelAnimationFrame, getComputedStyle, addEventListener, MutationObserver, ResizeObserver, IntersectionObserver, Element, Event, DOMMatrix, crypto, TextEncoder, TextDecoder, FileReader, File, Blob, URL, URLSearchParams, CompressionStream, DecompressionStream, Response, Image, fetch, createImageBitmap, AbortSignal, __importa, __apoio }) {
+/* o que precisa de um navegador de verdade vai para a peça escondida (src/motor/escondida.js) */
+if (__apoio) {
+  const A = __apoio; reciboDesenha = A.recibo; ruaCalcula = A.ruas; samEncode = A.samEncode; samDecode = A.samDecode; clipProbs = A.clipProbs; lerPlaca = A.lerPlaca; prepararImagem = A.prepararImagem;
+  samLoad = async p => { await A.samLoad(p); SAM = true; };
+}
+/* os dados fictícios usam funções e listas do app: ficam aqui dentro, com elas. Só no modo de demonstração */
+if (/demo=/.test(location.search)) {
 /* DADOS FICTÍCIOS, SÓ PARA TESTE. Este arquivo NÃO vai para o app final.
    A página só o carrega com ?demo=anos, e o app do celular só pede esse modo em desenvolvimento (Expo Go).
    Para tirar de vez: apague este arquivo. Sem ele, ?demo=anos abre o app normal.
@@ -136,12 +143,6 @@ window.POTE_SIM = (() => {
   return { inicio: INICIO, estado, refeicoes, percurso, trajeto };
 })();
 
-}
-export function regras({ window, self, top, document, localStorage, sessionStorage, navigator, location, screen, matchMedia, indexedDB, requestAnimationFrame, cancelAnimationFrame, getComputedStyle, addEventListener, MutationObserver, ResizeObserver, IntersectionObserver, Element, Event, DOMMatrix, crypto, TextEncoder, TextDecoder, FileReader, File, Blob, URL, URLSearchParams, CompressionStream, DecompressionStream, Response, Image, fetch, createImageBitmap, AbortSignal, __importa, __apoio }) {
-/* o que precisa de um navegador de verdade vai para a peça escondida (src/motor/escondida.js) */
-if (__apoio) {
-  const A = __apoio; reciboDesenha = A.recibo; ruaCalcula = A.ruas; samEncode = A.samEncode; samDecode = A.samDecode; clipProbs = A.clipProbs; lerPlaca = A.lerPlaca; prepararImagem = A.prepararImagem;
-  samLoad = async p => { await A.samLoad(p); SAM = true; };
 }
 /* exercicios.js */
 /* =========================================================
@@ -11667,26 +11668,38 @@ const diasTreinados = () => {
   if (S.contaExemplo) FEITOS.forEach(f => { if (SEM_ATUAL.has(f[0])) datas.add(f[0]); });
   return datas.size;
 };
-/* lousa branca atrás do porquinho (ele cobre o lado direito): "dias de sequência" no alto, o número com um foguinho que tremula,
-   escrito à mão, e o canetão apoiado embaixo. O quadro tem cores apagadas; o número, o fogo e o texto ficam em destaque */
-const lousa = () => { const n = seq(), w = n > 9 ? 72 : 42;
-  return `<g class="lousa"><rect x="10" y="-10" width="146" height="102" rx="5" fill="#ADADAD" opacity=".9"/><rect x="14" y="-6" width="138" height="94" rx="2.5" fill="#EEEDE8"/>
+/* lousa branca: "semanas de sequência" no alto, o número com um foguinho que tremula, escrito à mão, e o canetão apoiado embaixo.
+   O quadro tem cores apagadas; o número, o fogo e o texto ficam em destaque */
+const lousa = () => { const n = seq(), w = 10 + 32 * String(n).length, x0 = 98 - (w + 36) / 2;
+  return `<g class="lousa"><rect x="10" y="-10" width="176" height="104" rx="5" fill="#ADADAD" opacity=".9"/><rect x="14" y="-6" width="168" height="96" rx="2.5" fill="#EEEDE8"/>
     <path d="M27 4q16-5 34-2" stroke="#000" stroke-width="5" opacity=".04" fill="none" stroke-linecap="round"/>
     <g font-family="Caveat,'Segoe Print','Bradley Hand',cursive" font-weight="700">
-      <text x="19" y="15" font-size="21.5" fill="#424242" stroke="#424242" stroke-width=".9" stroke-linejoin="round" transform="rotate(-3 19 15)" textLength="128" lengthAdjust="spacingAndGlyphs">${n === 1 ? "semana" : "semanas"} de sequência</text>
-      <g transform="rotate(-4 60 50)"><text x="21" y="76" font-size="70" fill="#D62839" stroke="#D62839" stroke-width="2" stroke-linejoin="round">${n}</text>
-      <g transform="translate(${26 + w} 26) scale(2.2)"><g class="fogo"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" fill="#F07A2B"/>
+      <text x="98" y="14" text-anchor="middle" font-size="21.5" fill="#424242" stroke="#424242" stroke-width=".9" stroke-linejoin="round" transform="rotate(-2 98 14)">${n === 1 ? "semana" : "semanas"} de sequência</text>
+      <g transform="rotate(-3 98 50)"><text x="${x0}" y="78" font-size="74" fill="#D62839" stroke="#D62839" stroke-width="2" stroke-linejoin="round">${n}</text>
+      <g transform="translate(${x0 + w + 12} 25) scale(2.5)"><g class="fogo"><path d="M7 0c1 4 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.6-4.8 3-6 .2 2 1.2 3 2.4 3.4C4.6 6 5 3 7 0z" fill="#F07A2B"/>
       <path class="miolo" d="M6.6 9.5c.8 1.6 2.8 2.4 2.8 4.6a2.9 2.9 0 0 1-5.8 0c0-1.5.9-2.4 1.7-3 .1.8.6 1.2 1.1 1.3-.3-1-.2-2 .2-2.9z" fill="#FFD166"/></g></g></g></g>
-    <rect x="10" y="90" width="146" height="4" rx="1.5" fill="#939393"/>
-    <g transform="translate(70 85.5) rotate(-3)"><rect width="26" height="5.5" rx="2.7" fill="#F2F2EF" stroke="#ADADAD" stroke-width=".7"/><rect x="18" y="-.3" width="9.5" height="6.1" rx="2.2" fill="#D62839"/></g></g>`; };
+    <rect x="10" y="92" width="176" height="4" rx="1.5" fill="#939393"/>
+    <g transform="translate(28 87.5) rotate(-3)"><rect width="26" height="5.5" rx="2.7" fill="#F2F2EF" stroke="#ADADAD" stroke-width=".7"/><rect x="18" y="-.3" width="9.5" height="6.1" rx="2.2" fill="#D62839"/></g></g>`; };
+/* no Início, o porquinho é o pote: um cofrinho de vidro, com as moedas do mês subindo dentro dele. nivel e n0, de 0 a 1: agora e de onde parte */
+/* altura das moedas: a primeira do mês já aparece bem */
+const cofreAlt = n => n ? 8 + 38 * n : 0, COFRE_D = "M55 15C85 15 101 36 101 58S83 89.500 55 89.500 9 80 9 58 25 15 55 15z";
+const cofre = (nivel, n0) => { const y = 90 - cofreAlt(nivel), de = n0 === undefined ? 0 : cofreAlt(nivel) - cofreAlt(n0), Y = y.toFixed(1);
+  return `<defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${Y}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--ambar-700)" stroke-width="1.2"/></pattern><clipPath id="cpa"><path d="${COFRE_D}"/></clipPath></defs>
+  <path d="${COFRE_D}" fill="#fff" opacity=".2"/><g clip-path="url(#cpa)"><g id="moe"${de > 0 ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}>${nivel ? `<rect x="5" y="${Y}" width="100" height="90" fill="var(--ambar)"/><rect x="5" y="${Y}" width="100" height="90" fill="url(#moedas)" opacity=".5"/>${[27, 55, 82].map((x, i) => `<ellipse cx="${x}" cy="${(y - i % 2 * 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}` : ""}</g></g>`; };
+/* a placa que ele segura: o símbolo da ONG e o valor do mês */
+const placaPote = () => { const v = pote();
+  return `<g id="anil"><ellipse cx="160" cy="143" rx="44" ry="3.500" fill="var(--ferro)" opacity=".3"/><rect x="119" y="99" width="82" height="43" rx="8" fill="#fff" stroke="var(--tinta)" stroke-width="2.5"/><g fill="var(--pata)" transform="translate(160 111) scale(1.15) translate(-294 -83)">${ongSimb()}</g><text class="etqp" x="160" y="136" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* objeto no chão da cena: tênis na corrida, halter na academia; sem objeto para quem só faz outras atividades */
 const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais().r ? "tenis" : "";
 /* a moeda do treino cai do alto e some por trás da cabeça, como num cofrinho, sem mostrar abertura. Fica atrás do porquinho; o CSS (.ganha) move */
 const moedaCofre = () => `<g class="mcofre" transform="translate(112 34) scale(.95)"><g class="mcai"><circle cx="55" cy="4" r="12.5" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8"/><circle cx="55" cy="4" r="7.8" fill="none" stroke="var(--ambar-700)" stroke-width="1.3" opacity=".7"/></g><path class="mbrilho" d="M55-15v-8M39-11l-4-7M71-11l4-7" fill="none" stroke="var(--ambar)" stroke-width="3.5" stroke-linecap="round"/></g>`;
+const noChao = (corre, x) => corre === "tenis" ? tenis(x + 8, 100) : corre === "halter" ? halter(x, 101) : "";
+/* Início: a lousa à esquerda, o porquinho-cofre à direita, com a pata na placa do valor */
+const cenaCofre = (feliz, corre, de) => `${lousa()}${noChao(corre, 18)}${placaPote()}<circle id="moeda"${de !== undefined && nivelPote() > de ? ' class="cai"' : ""} cx="266.6" cy="12" r="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8" opacity="0"/>${porco(205, 22, 1.12, feliz ? "feliz" : "calmo", cofre(nivelPote(), de))}`;
 /* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual; ganha: 1 deixa espaço no alto para a moeda, 2 também a faz cair } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : o.ganha > 1 ? " ganha" : ""}" viewBox="${o.toque ? "0 -18 358 168" : o.ganha ? "0 -12 358 162" : "0 26 358 124"}" aria-hidden="true">
   <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--dado-f)" opacity=".22"/>
-  ${o.toque ? lousa() : ""}${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem no pote"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
+  ${o.toque ? cenaCofre(feliz, corre, o.de) : `${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${noChao(corre, 22)}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}`}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem nele"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
   { k: "bike", n: "Bicicleta", d: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3.5 7.5M8 6h3M15.5 9l-1-3h2.5"/>' },
@@ -12008,11 +12021,11 @@ function rosto(f,vivo){
  return olho1(38,f.e,0)+olho1(72,f.d,1)+(vivo&&f.e>.1?PALP:"")+s(f.se,0)+s(f.sd,1)+`<ellipse cx="55" cy="70" rx="15" ry="10.500" fill="${L2}"/><ellipse cx="55" cy="66.500" rx="9" ry="3" fill="#fff" opacity=".3"/><ellipse cx="50" cy="71" rx="2.600" ry="4" fill="${TI}"/><ellipse cx="60" cy="71" rx="2.600" ry="4" fill="${TI}"/>`+b}
 /* camadas: sombra, atrás, tênis, corpo com orelhas, rosto, objeto, mãos. x,y,r mexem só o corpo; o tênis fica no chão, salvo em pes.
    As mãos têm contorno porque, na frente do corpo, a cor delas quase some. vivo: põe as classes que o CSS anima */
-function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",vivo=false}={}){
+function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",dentro="",vivo=false}={}){
  sy+=RESP;const sx=1+(1-sy)*.7,e=1-cl(-ar/60,0,.5),k=c=>vivo?` class="${c}"`:"",mao=(h,c)=>`<circle${k("mao "+c)} cx="${f1(h[0])}" cy="${f1(h[1])}" r="9.500" fill="${L2}" stroke="var(--pele3)" stroke-width="1.700"/>`;
  const pe=([a,yy,g,v=1])=>`<g transform="translate(${f1(a)} ${f1(yy)}) rotate(${f1(g)}) scale(${v*.82} .82) translate(-20 -31)">${tenis(0,0)}</g>`;
  const ore=(d,g,c,l)=>`<path${k("ore "+l)} d="${d}" fill="${L2}" transform="rotate(${f1(g)} ${c} 22)"/>`;
- return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/><ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
+ return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/>${dentro}<ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
 const FE="var(--ferro)";
 const barraP=(y,ds,lag=0)=>`<rect x="-29" y="${f1(y-2.5)}" width="168" height="5" rx="2.500" fill="${FE}"/>${ds.map(([x,w,h,c])=>[x,110-x-w].map(v=>`<rect x="${v}" y="${f1(y-h/2+lag)}" width="${w}" height="${h}" rx="4" fill="${c||FE}"/>`).join("")).join("")}`;
 const peso=(x,y,e=.38,r=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${e}) translate(-44 -15.500)">${halter(0,0)}</g>`;
@@ -12104,19 +12117,20 @@ const REP=2600,VIRA=2*REP,VOLTA=VIRA+3300,MOEDA=15;
 const kaC=u=>u>=VIRA||u<0?1:su(u%REP,[[0,1],[260,1],[560,1.09],[860,.8],[1200,-.1],[1500,0],[1950,0],[2550,1],[REP,1]]);
 const caiMoeda=m=>`<ellipse opacity="${+(m>0&&m<1)}" cx="222" cy="${f1(mix(2,60,m*m))}" rx="${f1(2+6*Math.abs(Math.cos(m*5)))}" ry="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/>`;
 const mesCurto=k=>{const m=MESES[(+MES_ISO.slice(5)-1+k)%12];return m[0].toUpperCase()+m.slice(1,3)};
-const pagina=tx=>`<rect x="138" y="-28" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text x="160" y="-5" text-anchor="middle" fill="${TI}" style="font:700 15px var(--f-placar)">${tx}</text>`;
+const pagina=(tx,o=1)=>`<rect x="138" y="-28" width="44" height="34" rx="5" fill="#fff" stroke="${TI}" stroke-width="2.500"/><text x="160" y="-5" text-anchor="middle" fill="${TI}" opacity="${o.toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`;
 /* a folha de papel, presa em cima: a dobra fica perto do topo e um canto sobe antes do outro. c: quanto a ponta de baixo virou, em radianos */
 const CORTES=[0,.05,.1,.16,.22,.29,.37,.46,.56,.66,.76,.85,.92,.97,1],LF=31;
 const borda=(c,lado)=>{let y=0,z=0;return CORTES.map((s,i)=>{if(i){const a=CORTES[i-1],m=(a+s)/2,g=c*(1-(1-m)**3);y+=(s-a)*LF*Math.cos(g);z+=(s-a)*LF*Math.sin(g)}const b=(1-s)*LF,canto=b<5?5-Math.sqrt(25-(5-b)**2):0;return [lado*(22-canto)/(1-z/140),y]})};
-function folha(tx,c,dif){const e=borda(c-dif,-1),d=borda(c+dif,1),v=CORTES.findIndex((s,i)=>i&&c*(1-(1-s)**3)>Math.PI/2),vira=v<0?CORTES.length:v,meio=Math.cos(c*.85),k=7;
+function folha(tx,c,dif,o=1){const e=borda(c-dif,-1),d=borda(c+dif,1),v=CORTES.findIndex((s,i)=>i&&c*(1-(1-s)**3)>Math.PI/2),vira=v<0?CORTES.length:v,meio=Math.cos(c*.85),k=7;
  const forma=(a,b)=>b-a>1?"M"+[...e.slice(a,b),...d.slice(a,b).reverse()].map(([x,y])=>`${f1(x)} ${f1(y)}`).join("L")+"z":"M0 0",lado=(p,cor)=>`<path d="${p}" fill="${cor}" stroke="${TI}" stroke-width="2.500" stroke-linejoin="round"/>`;
  const gira=Math.atan2(d[k][1]-e[k][1],d[k][0]-e[k][0])*180/Math.PI;
- return lado(forma(0,vira+1),"#fff")+`<text transform="translate(0 ${f1((e[k][1]+d[k][1])/2)}) rotate(${f1(gira)}) scale(1 ${Math.max(.01,meio).toFixed(3)})" y="5.700" text-anchor="middle" fill="${TI}" opacity="${cl(meio*4).toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`+lado(vira<CORTES.length?forma(vira,CORTES.length):"M0 0","#DBDBDB")}
+ return lado(forma(0,vira+1),"#fff")+`<text transform="translate(0 ${f1((e[k][1]+d[k][1])/2)}) rotate(${f1(gira)}) scale(1 ${Math.max(.01,meio).toFixed(3)})" y="5.700" text-anchor="middle" fill="${TI}" opacity="${(o*cl(meio*4)).toFixed(2)}" style="font:700 15px var(--f-placar)">${tx}</text>`+lado(vira<CORTES.length?forma(vira,CORTES.length):"M0 0","#DBDBDB")}
 /* vira por cima do calendário, solta, desvira no ar com o mês antigo à vista, plana para a esquerda e se desfaz */
 function voa(z,tx){if(z<=250||z>=2850)return"";
  const c=su(z,[[250,0],[1050,2.5],[1200,2.6],[1850,.35],[2300,-.45],[2850,.35]]),dif=su(z,[[250,0],[600,.32],[1050,.12],[1500,-.2],[2000,.12],[2850,0]]),d=su(z,[[1000,0],[1500,.36],[2150,.7],[2850,1]]),y=su(z,[[1000,0],[1450,-9],[2150,8],[2850,0]]),r=su(z,[[1000,0],[1500,-12],[2150,12],[2850,-2]]),o=1-su(z,[[1800,0],[2850,1]]);
- return `<g opacity="${o.toFixed(3)}" transform="translate(${f1(160-108*d)} ${f1(-25+y)}) rotate(${f1(r)}) scale(${(1-.18*d).toFixed(3)})">${folha(tx,c,dif)}</g>`}
-const folhinha=(z,n)=>`${pagina(mesCurto(z>250?n+1:n))}<rect x="138" y="-35" width="44" height="10" rx="4" fill="var(--dado-f)" stroke="${TI}" stroke-width="2.500"/>${voa(z,mesCurto(n))}`;
+ return `<g opacity="${o.toFixed(3)}" transform="translate(${f1(160-108*d)} ${f1(-25+y)}) rotate(${f1(r)}) scale(${(1-.18*d).toFixed(3)})">${folha(tx,c,dif,z<1200?1-sg(z,470,600):1)}</g>`}
+/* um mês por vez: o antigo some quando a dobra chega nele, e o novo só aparece depois que a folha passou */
+const folhinha=(z,n)=>`${pagina(mesCurto(z>250?n+1:n),z>250?sg(z,780,940):1)}<rect x="138" y="-35" width="44" height="10" rx="4" fill="var(--dado-f)" stroke="${TI}" stroke-width="2.500"/>${voa(z,mesCurto(n))}`;
 /* a moeda gira de lado e volta como coração */
 const sai=z=>[0,1,2,3].map(i=>{const k=sg(z,1450+i*150,2450+i*150),x=222+[-9,7,-2,11][i]+3*Math.sin(k*5+i),y=mix(16,-38,eio(k)*.4+k*.6),g=Math.cos(cl(k/.6)*Math.PI),l=Math.max(.04,Math.abs(g)).toFixed(3);
  return `<g opacity="${(cl(k*8)*cl((1-k)*3)).toFixed(3)}" transform="translate(${f1(x)} ${f1(y)}) scale(${l} 1)"><circle r="6" opacity="${+(g>0)}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="2"/><g opacity="${+(g<=0)}" fill="var(--pata)" transform="scale(.75) translate(-294 -90)">${CORA}</g></g>`}).join("");
@@ -12215,10 +12229,10 @@ const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",massa:"massa
 const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
 /* fora do cadastro. calmo: pronto para treinar; feliz: mãos para cima; espia: olha para cima, com as mãos na beira da tela */
 const JEITO={calmo:{f:F.orgulho,E:[-9,63],D:[119,63]},feliz:{f:{...F.alegre,e:0,d:0,h:1},r:-3,E:[-12,24],D:[121,20],pes:[[32,100,0,-1],[79,97,-16]]},espia:{f:{...ver(F.calmo,0,-5),se:[-2,0,3],sd:[-2,0,3]},E:[20,82],D:[90,82]}};
-return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:v=>porq({...JEITO[v],vivo:true})};
+return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:(v,dentro)=>porq({...JEITO[v],dentro,vivo:true})};
 })();
 /* o porquinho das outras telas. As moedinhas saltam do alto da cabeça quando a pessoa toca nele, no Início */
-const porco=(x,y,e,jeito="calmo")=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito)}</g>`;
+const porco=(x,y,e,jeito="calmo",dentro)=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito,dentro)}</g>`;
 
 ;
 /* js/telas.js */
@@ -12232,6 +12246,7 @@ const linha = (a, v, ico, nome, val = "") => `<button data-a="${a}"${v ? ` data-
 const PLANOS_DE = { inicio: "Início", treino: "Treino", progresso: "Progresso", calorias: "Calorias", amigos: "Amigos", explorar: "treino", rapido: "treino rápido", avulso: "treino avulso", acad: "Minha academia" };
 const planosOrigem = () => PLANOS_DE[S.planosDe] ? S.planosDe : "perfil";
 const avisoTrocaAgendada = () => S.troca ? `<p class="nota mt"><b>Troca agendada:</b> ${PLANOS[S.troca.plano].nome}${semAcesso() ? "" : ` em ${emTeste() ? fimTeste() : renova()}`}.${S.cancel ? " Ela só vale se você reativar a renovação." : ""} <button class="lk" data-a="plCancelaTroca">Cancelar troca agendada</button></p>` : "";
+const SETA_T = '<svg class="tseta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const V = {
   inicio() {
     const ch = metaSemAtual() > 0 && semN() >= metaSemAtual(), f = gymHoje();
@@ -12239,7 +12254,7 @@ const V = {
     return `<h1 class="sr" tabindex="-1">Início</h1>
     <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
-    ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li><i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li><i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
+    ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li>${SETA_T}<i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li>${SETA_T}<i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
     ${avisoDiasMes()}${avisoCobranca() || potePara() || avisoFimTeste() || pedeMetas() || pedeAvisos()}${falaPosTreino()}${celAviso()}
     ${semTreinos() ? "" : hojeCard()}${novato() ? primeiroFalta() ? `<section class="card mt" aria-label="Para começar">${comecoHtml()}</section>` : "" : relance()}${personalAtalho()}
     ${temSemana() ? `<div class="sech-l"><h2 class="sech">Sua semana</h2><button class="lk" data-a="semOpen">${I.calendario}Editar semana</button></div>
@@ -18252,7 +18267,7 @@ function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c)
    com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */
 function encheDeNovo() {
   const g = $("#moe"), c = $("#moeda"); if (!g) return;
-  g.setAttribute("style", `--de:${(nivelPote() * 64).toFixed(1)}px`);
+  g.setAttribute("style", `--de:${cofreAlt(nivelPote()).toFixed(1)}px`);
   [[g, "enche"], [c, "cai"]].forEach(([e, k]) => { if (!e) return; e.classList.remove(k); void e.getBoundingClientRect(); e.classList.add(k); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(k), 1600); });
 }
 function animar() {
