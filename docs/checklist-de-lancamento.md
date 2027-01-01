@@ -78,7 +78,7 @@ Detalhes em [regras de segurança](regras-de-seguranca.md) e [mapa de ameaças](
 
 ## 8. Saúde
 
-- [ ] Conferir no INPI, com um advogado, se há marca registrada com "Cross training" na área de treino. O termo é genérico; no app ele vai sempre inteiro, sem abreviar para "Cross" e sem jargão ou visual da CrossFit
+- [ ] Conferir no INPI, com um advogado, se há marca registrada com "Cross training" na área de treino. O termo é genérico; no app ele vai sempre inteiro, sem abreviar para "Cross" e sem jargão ou visual de marcas de treino
 - [ ] **Bloqueia:** treinos prontos e textos de como fazer (7.647 exercícios) e lista dos 663 marcados como perigosos revisados por profissional de educação física
 - [ ] **Bloqueia:** cálculo e textos de calorias revisados por nutricionista
 - [x] Aviso de que estimativas não substituem profissional
