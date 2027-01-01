@@ -39,7 +39,7 @@ const refPadrao = () => calPara() || refAgora();
 /* o título de adicionar diz a refeição escolhida e o dia, quando não é hoje */
 function calTituloAdd() {
   const h = diaLocal(), d = calDiaAberto(), k = calPara(), de = d === h ? "" : d === isoMais(h, -1) ? " de ontem" : ` de ${diaMes(d)}`;
-  return k ? `Adicionar ${k === "lanche" ? "à" : "ao"} ${refNome(k).toLowerCase()}${de}` : de ? "Adicionar comidas" + de : "Adicionar comidas nas refeições";
+  return k ? `Adicionar ${k === "lanche" ? "à" : "ao"} ${refNome(k).toLowerCase()}${de}` : de ? "Adicionar alimentos" + de : "Adicionar alimentos nas refeições";
 }
 function calDados() {
   if (!S.cal) S.cal = { dias: {} };
@@ -240,7 +240,7 @@ function calRefeicoes(regs, sem, consulta = false) {
           <span class="refcomida">${calEhFav(item) ? calEstrela() : ""}${esc(item.nome)}${item.g0 || item.por > 1 ? `<small>${item.g0 ? `${fmtK(gDe(item))} ${item.unidade === "mL" ? "mL" : "g"}` : ""}${item.por > 1 ? `${item.g0 ? " · " : ""}${String(item.por).replace(".", ",")} porções` : ""}</small>` : ""}</span>
           ${!sem && temKcal ? `<span class="refkcal">${fmtK(kcalDe(item))} kcal</span>` : ""}
         </li>`).join("")}</ul>` : consulta ? '<p class="refvazia s p2">Nenhum alimento registrado nesta refeição.</p>' : ""}
-        ${consulta ? "" : `<div class="refed-acoes">${repete}<div class="refed-duas"><button class="btn${repete ? " b2" : ""} ic" data-a="refPara" data-v="${ref}" aria-label="Adicionar comida ${refNa(ref)}"${T.calEd ? " disabled" : ""}>${I.mais}Adicionar</button>${itens.length ? `<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button>` : ""}</div></div>`}`}
+        ${consulta ? "" : `<div class="refed-acoes">${repete}<div class="refed-duas"><button class="btn${repete ? " b2" : ""} ic" data-a="refPara" data-v="${ref}" aria-label="Adicionar alimento ${refNa(ref)}"${T.calEd ? " disabled" : ""}>${I.mais}Adicionar</button>${itens.length ? `<button class="btn b2" data-a="refEdita" data-v="${ref}"${T.calEd ? " disabled" : ""}>Editar</button>` : ""}</div></div>`}`}
       </details>${ant ? `<button class="refrep" data-a="refRepete" data-v="${ref}" aria-label="Repetir ${esc(refNome(ref).toLowerCase())} de ${ant.quando}">Repetir</button>` : ""}</div>`;
     }).join("")}
   </section>`;
