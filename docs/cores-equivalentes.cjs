@@ -1,7 +1,7 @@
 /* Calcula a cor do tema claro que o olho vê mais perto da cor do tema escuro. Uso: node docs/cores-equivalentes.cjs [#COR ...]
    Modelo: CAM16 (Li e outros, 2017), com o branco D65 da tela. Explicação em docs/cores.md */
 const CARTAO_ESCURO = "#1E1E1E", FUNDO_CLARO = "#F4F4F4", BRILHO = 200; /* #F4F4F4 fica entre o cartão branco e a página #F2F2F2; BRILHO é o branco da tela em cd/m² */
-const PARES = [["Laranja (ação)", "#FC9850", "#FF880D"], ["Amarelo (progresso)", "#F8D556", "#FFDA07"], ["Prata (doação)", "#E6E6E6", "#5C5C5C"]];
+const PARES = [["Laranja (ação)", "#FC9850", "#FF880D"], ["Amarelo (progresso)", "#F8D556", "#FFDA07"], ["Prata (doação)", "#E6E6E6", "#707070"]];
 
 const linear = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 const vezes = (m, v) => m.map(l => l[0] * v[0] + l[1] * v[1] + l[2] * v[2]);

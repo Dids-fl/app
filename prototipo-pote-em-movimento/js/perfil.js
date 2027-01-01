@@ -25,7 +25,7 @@ function seuPote() {
   const ls = lancs().reverse(), ks = ongsComSaldo(ls), total = pote();
   const cert = ks.includes(S.certOng) ? S.certOng : ks.includes(S.ong) ? S.ong : ks[0];
   const cancelado = emTeste() && S.cancel, mes = emTeste() ? mesDoTeste() : MES_ISO, fecha = dataLonga(domingosDe(mes)[1]), doa = diaDoacao(mes);
-  return `<section class="ptop noite" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">${cap(MES_N)}</h2>
+  return `<section class="ptop" aria-labelledby="pnov"><h2 class="s p2" id="pnov" style="font-weight:var(--p-medio)">${cap(MES_N)}</h2>
       <span class="big n din">${brl(total)}</span>${resumoPote(ks)}
       <div class="meter" aria-hidden="true"><i style="width:${Math.min(100, pote() / TETO() * 100)}%"></i></div>
       <p class="s p2 mt">de até ${brl(TETO())}, o teto do seu plano</p>${semAcesso() ? potePara() : cancelado ? `<p class="s p2 mt"><b>Renovação cancelada.</b> O pote não vai encher depois do teste.</p><button class="btn b2 mt" data-a="reativar">Reativar renovação</button>` : emTeste() ? `<p class="s p2">Depois do teste, cada treino da meta separa cerca de <b class="din">${tetoPorTreino(P(), metaSem(), semsDoTeste())}</b>.${mes !== MES_ISO ? ` Seu teste acaba em ${fimTeste()}, então a doação começa em ${MES_P}.` : ""}</p>` : (v => `<p class="s p2">${v > 0 ? `O próximo treino da meta separa <b class="din">${brl(v)}</b>.` : "O teto do mês já foi atingido."}</p>`)(proxValor())}
@@ -33,7 +33,7 @@ function seuPote() {
     ${ls.length ? `<button class="btn b2 mt2" data-a="irHist">Ver quanto cada treino somou</button>` : emTeste() ? `<p class="s p2 mt">${TESTE_SEM_VALOR}</p>` : ""}
     <section class="card mt2" aria-labelledby="cert-titulo"><h2 id="cert-titulo">Certificado de ${MES_N}</h2>
       ${ks.length > 1 ? `<div class="esc" role="group" aria-label="ONG do certificado">${ks.map(k => `<button data-a="certOng" data-v="${k}" aria-pressed="${k === cert}">${ONGS[k].nome}</button>`).join("")}</div>` : ""}
-      ${cert ? `<div class="cert noite">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">Prévia</span></div>
+      ${cert ? `<div class="cert">${MARCA}<p class="s p2 mt">${cap(MES_N)} de ${MES_ISO.slice(0, 4)}</p><p class="num din">${brl(pote(cert))}</p><p class="s">${ONGS[cert].para}</p><p class="frase">${FRASE}</p><span class="tag">Prévia</span></div>
         <button class="btn b2 mt" data-a="compartilhar" data-v="${cert}">Compartilhar</button>` : '<p class="s p2 mt">A prévia aparece depois do primeiro treino que somar valor para uma ONG.</p>'}</section>
     ${mesesAnteriores()}
     <details class="mais"><summary>Ver detalhes</summary>

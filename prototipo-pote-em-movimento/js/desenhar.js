@@ -84,7 +84,7 @@ function corStatus() {
   if (typeof getComputedStyle !== "function") return;
   const c = getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim(), m = document.querySelector('meta[name="theme-color"]');
   if (c && m && m.content !== c) m.content = c;
-  if (window.poteNativo) avisaApp({ tipo: "tema", escuro: document.documentElement.dataset.tema === "escuro" });
+  if (window.poteNativo) avisaApp({ tipo: "tema", escuro: document.documentElement.dataset.tema === "escuro", doCelular: S.tema === "sistema" });
 }
 /* o teclado do celular cobre a página sem avisar: medimos o que sobrou da tela */
 if (window.visualViewport?.addEventListener) {

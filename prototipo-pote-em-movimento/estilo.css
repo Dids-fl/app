@@ -5,7 +5,7 @@
 /* paleta v3 (31/12/2026): cinza neutro, laranja no que se toca, amarelo no progresso e prata na doação. O escuro é o padrão; o Perfil ou a barra de demonstração podem trocar */
 :root{
   /* ---- escalas de cor: 100 é o mais claro, 900 o mais escuro; e1 a e4 são fundos escuros do tema escuro. Os tokens abaixo só apontam para elas ---- */
-  --laranja-100:#FFF1E6;--laranja-200:#FFD9AE;--laranja-300:#FFBD8C;--laranja-400:#FC9850;--laranja-500:#FF880D;--laranja-600:#D56D0B;--laranja-700:#A25516;--laranja-800:#7D400E;--laranja-900:#5F300A;--laranja-e1:#2E1E15;--laranja-e2:#3A2413;--laranja-e3:#51392A;--laranja-e4:#664936;
+  --laranja-100:#FFF1E6;--laranja-200:#FFD9AE;--laranja-300:#FFBD8C;--laranja-400:#FC9850;--laranja-500:#FF880D;--laranja-600:#D96500;--laranja-700:#A25516;--laranja-800:#7D400E;--laranja-900:#5F300A;--laranja-e1:#2E1E15;--laranja-e2:#3A2413;--laranja-e3:#51392A;--laranja-e4:#664936;
   --ambar-100:#FEF3C7;--ambar-200:#FDE68A;--ambar-300:#FCD34D;--ambar-400:#FBBF24;--ambar-500:#F59E0B;--ambar-600:#D97706;--ambar-700:#B45309;--ambar-800:#92400E;--ambar-900:#78350F;--ambar-e1:#33280F;
   --amarelo-100:#FDF6D8;--amarelo-200:#FBEBA8;--amarelo-300:#FAE07E;--amarelo-400:#F8D556;--amarelo-500:#FFDA07;--amarelo-600:#A98500;--amarelo-700:#786308;--amarelo-800:#5A4A08;--amarelo-900:#453804;--amarelo-e1:#2A261A;
   --prata-200:#E8E8E8;--prata-300:#CFCFCF;--prata-500:#8A8A8A;--prata-600:#6A6A6A;--prata-700:#4A4A4A;
@@ -17,13 +17,13 @@
   /* ---- tokens de design (espelhados em tokens.json para o app nativo) ---- */
   /* cor: superfícies e texto */
   --fundo:var(--cinza-100);--sup:var(--branco);--sup2:var(--branco);--txt:var(--grafite-e4);--txt2:var(--cinza-600);--borda:var(--cinza-300);--bfun:var(--cinza-500);--suave:#EBEBEB;
-  /* cor: ação e foco. O laranja só aparece no que dá para tocar. No claro ele é o equivalente do tom do escuro para o olho (docs/cores.md): serve de fundo e de sublinhado, e o texto do que se toca é o --foco, em grafite */
-  --acao:var(--laranja-500);--txacao:var(--grafite-e4);--foco:var(--grafite-e4);--aba:var(--laranja-200);
+  /* cor: ação e foco. O laranja só aparece no que dá para tocar. No claro ele é o equivalente do tom do escuro para o olho (docs/cores.md): serve de fundo de botão; letra, ícone e aba escolhida usam o --foco, um laranja um pouco mais fechado, para dar leitura */
+  --acao:var(--laranja-500);--txacao:var(--grafite-e4);--foco:var(--laranja-600);
   /* cor: dados (gráficos, metas, barras de progresso). --dado é para texto (grafite no claro); --dado-l, para linha e borda; --dado-f enche a forma e --dado-c é o contorno dela, que só aparece no claro; --ok-f é o disco amarelo atrás do certo, também só no claro */
   --dado:var(--grafite-e4);--dado-l:var(--amarelo-600);--dado-f:var(--amarelo-500);--dado-c:var(--amarelo-600);--ok-f:var(--amarelo-500);--txdado:var(--grafite-e4);--nomex:var(--txt);
   /* cor: doação, sempre em prata. Número grande usa o degradê polido (--prata); o pequeno, o --prata-p; ícone usa --pote; patinha em rótulo branco, --pata */
-  --pote:var(--prata-600);--pote-tx:var(--prata-700);--pata:var(--prata-600);--prata-barra:linear-gradient(180deg,#8A8A8A,#5A5A5A 46%,#3E3E3E 54%,#7A7A7A);
-  --prata:linear-gradient(180deg,#7E7E7E 28%,#5C5C5C 48%,#333333 54%,#7A7A7A 88%);--prata-p:linear-gradient(180deg,#686868 20%,#4E4E4E 48%,#262626 56%,#636363 90%);
+  --pote:var(--prata-600);--pote-tx:var(--prata-700);--pata:var(--prata-600);--prata-barra:linear-gradient(180deg,#A6A6A6,#7A7A7A 46%,#5E5E5E 54%,#989898);
+  --prata:linear-gradient(180deg,#8C8C8C 28%,#707070 48%,#525252 54%,#888888 88%);--prata-p:linear-gradient(180deg,#747474 20%,#606060 48%,#484848 56%,#707070 90%);
   /* cor: destaque (sequência, conquistas) */
   --calor:var(--txt);--suave-borda:transparent;
   /* cor: estados. Cada um tem texto e fundo e sempre vai com ícone e palavra. Vermelho só para alerta, pausa e falha */
@@ -45,11 +45,10 @@
   /* calorias e macros têm cor própria, a mesma em todo lugar: círculos, gráficos e legendas */
   --cal-kcal:#0369A1;--cal-prot:#DC2626;--cal-carbo:#2563EB;--cal-gord:#B38600;
   color-scheme:light}
-/* .noite: cartão que usa as cores do escuro mesmo no tema claro, para a prata da doação aparecer como prata */
-:root[data-tema=escuro],.noite{
+:root[data-tema=escuro]{
   --cal-kcal:#38BDF8;--cal-prot:#F87171;--cal-carbo:#60A5FA;--cal-gord:#FBBF24;
   --fundo:var(--grafite-e4);--sup:var(--grafite-e3);--sup2:var(--grafite-e2);--txt:var(--cinza-050);--txt2:var(--cinza-400);--borda:var(--grafite-e1);--bfun:#7A7A7A;--suave:#2A2A2A;
-  --acao:var(--laranja-400);--txacao:var(--grafite-e4);--foco:var(--laranja-400);--aba:var(--suave);--dado:var(--amarelo-400);--dado-l:var(--amarelo-400);--dado-f:var(--amarelo-400);--dado-c:transparent;--ok:var(--dado);--ok-f:transparent;--txdado:var(--grafite-e4);--calor:var(--txt);--suave-borda:transparent;
+  --acao:var(--laranja-400);--txacao:var(--grafite-e4);--foco:var(--laranja-400);--dado:var(--amarelo-400);--dado-l:var(--amarelo-400);--dado-f:var(--amarelo-400);--dado-c:transparent;--ok:var(--dado);--ok-f:transparent;--txdado:var(--grafite-e4);--calor:var(--txt);--suave-borda:transparent;
   --pote:var(--prata-300);--pote-tx:var(--prata-200);--prata:linear-gradient(180deg,#FFFFFF,#E6E6E6 46%,#B4B4B4 54%,#F2F2F2);--prata-p:none;--prata-barra:var(--prata);
   --ok-fundo:var(--amarelo-e1);--erro:var(--vermelho-400);--erro-fundo:var(--vermelho-e1);--pend:var(--txt);--pend-fundo:var(--suave);
   --ilus:#2A2A2A;--morro:#3E5A33;--ferro:var(--grafite-e5);--tinta:var(--grafite-e4);--sombra:0 8px 24px rgba(0,0,0,.6);
@@ -89,7 +88,7 @@ h3{font-size:var(--t-m);font-weight:var(--p-medio)}
 .duas{display:flex;flex-wrap:wrap;gap:var(--e2);margin-top:var(--e3)} .duas .btn{flex:1 1 9rem}
 .saiba{display:flex;flex-wrap:wrap;gap:0 var(--e4)}
 .lk{min-height:48px;padding:var(--e2) 0;color:var(--acao);font-weight:var(--p-medio);text-decoration:underline;text-underline-offset:3px}
-:root:not([data-tema=escuro]) .lk{color:var(--foco);text-decoration-color:var(--acao);text-decoration-thickness:2px}
+:root:not([data-tema=escuro]) .lk{color:var(--foco)}
 .card{display:block;width:100%;background:var(--sup);border:1px solid var(--borda);border-radius:var(--r-grande);padding:var(--e4);margin-top:var(--e3)}
 .linha{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
 .seta{width:20px;height:20px;flex:none;color:var(--txt2)}
@@ -416,7 +415,7 @@ svg.bar,svg.trk{display:block;width:100%;height:auto;margin-top:var(--e2);overfl
 #desc button{min-height:48px;min-width:52px;padding:var(--e2) var(--e3);border:1.5px solid var(--bfun);border-radius:var(--r-fino);font-weight:var(--p-medio);text-align:center}
 details{margin-top:var(--e3)}
 summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:var(--p-medio);font-size:var(--t-m);color:var(--acao);text-decoration:underline;text-underline-offset:3px}
-:where(:root:not([data-tema=escuro])) summary{color:var(--foco);text-decoration-color:var(--acao);text-decoration-thickness:2px}
+:where(:root:not([data-tema=escuro])) summary{color:var(--foco)}
 
 /* corrida */
 .big{font-family:var(--f-placar);font-size:var(--t-xxl);line-height:1;font-weight:var(--p-placar)}
@@ -1128,7 +1127,7 @@ nav svg{width:24px;height:24px}
 @media (max-width:340px){nav button{font-size:var(--t-m);letter-spacing:-.01em}}
 @media (pointer:coarse){.digitando nav{display:none}}
 nav button[aria-current]{color:var(--acao);background:var(--suave)}
-:root:not([data-tema=escuro]) nav button[aria-current]{color:var(--foco);background:var(--aba)}
+:root:not([data-tema=escuro]) nav button[aria-current]{color:var(--foco)}
 
 dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:460px;max-height:88dvh;overflow:auto;border:0;border-radius:var(--r-folha) var(--r-folha) 0 0;background:var(--sup2);color:var(--txt);padding:21px 13px calc(21px + env(safe-area-inset-bottom))}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -1182,7 +1181,7 @@ dialog[open]{animation:sobe var(--m-folha) var(--curva)}
   --fundo:var(--cinza-100);--sup:#FFFFFF;--sup2:#FFFFFF;--borda:var(--cinza-300);--txt:var(--grafite-e4);--txt2:var(--cinza-600);
   --m-toque:160ms;--m-entra:220ms;--m-folha:420ms;--curva:cubic-bezier(.23,1,.32,1);--curva-folha:cubic-bezier(.32,.72,0,1);
   --sombra:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.08)}
-:root[data-tema=escuro],.noite{
+:root[data-tema=escuro]{
   --fundo:var(--grafite-e4);--sup:var(--grafite-e3);--sup2:var(--grafite-e2);--borda:#363636;--txt:var(--cinza-050);--txt2:var(--cinza-400);
   --sombra:0 8px 28px rgba(0,0,0,.7)}
 body{font-size:1rem;line-height:1.4;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -1210,13 +1209,11 @@ dialog{border-radius:var(--r-folha) var(--r-folha) 0 0;transition-timing-functio
 @media (prefers-reduced-transparency:reduce){header,#desc,#toast{-webkit-backdrop-filter:none;backdrop-filter:none}header,#desc{background:var(--sup) !important}}
 /* números com a fonte arredondada do sistema (SF Rounded no iPhone), no lugar da condensada */
 :root{--f-placar:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;--p-placar:700;--fill:#E6E6E6}
-:root[data-tema=escuro],.noite{--fill:#333333}
-.noite{--prata-p:linear-gradient(var(--pote-tx),var(--pote-tx))}
-:root:not([data-tema=escuro]) .noite{background:var(--sup);color:var(--txt)}:root:not([data-tema=escuro]) .ptop{margin-top:var(--e3);padding:var(--e4);border-radius:var(--r-grande)}
+:root[data-tema=escuro]{--fill:#333333}
 /* quem pede mais contraste no celular: textos, contornos e cores mais fortes, em cada tema */
 @media (prefers-contrast:more){
-  :root{--txt2:#404040;--borda:#8C8C8C;--bfun:#595959;--dado-l:var(--amarelo-700);--dado-c:var(--amarelo-700);--pote:#4A4A4A;--pote-tx:#333333;--prata:none;--prata-p:none;--erro:var(--vermelho-800)}
-  :root[data-tema=escuro],.noite{--txt2:#D0D0D0;--borda:#6E6E6E;--bfun:#A8A8A8;--dado:#DFC879;--dado-l:#DFC879;--dado-f:#DFC879;--pote:#E4E4E4;--pote-tx:#FFFFFF;--prata:none;--erro:var(--vermelho-300)}}
+  :root{--txt2:#404040;--borda:#8C8C8C;--bfun:#595959;--foco:var(--laranja-700);--dado-l:var(--amarelo-700);--dado-c:var(--amarelo-700);--pote:#4A4A4A;--pote-tx:#333333;--prata:none;--prata-p:none;--erro:var(--vermelho-800)}
+  :root[data-tema=escuro]{--txt2:#D0D0D0;--borda:#6E6E6E;--bfun:#A8A8A8;--dado:#DFC879;--dado-l:#DFC879;--dado-f:#DFC879;--pote:#E4E4E4;--pote-tx:#FFFFFF;--prata:none;--erro:var(--vermelho-300)}}
 /* cartões e blocos: só a superfície, sem contorno */
 .pc,.hv,.ex,.hero{border-color:transparent !important}
 /* botões secundários: preenchidos em cinza translúcido, sem contorno */

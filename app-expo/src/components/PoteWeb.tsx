@@ -5,7 +5,7 @@ import { router, useFocusEffect } from "expo-router";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
+import { Animated, Appearance, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { StatusBar } from "expo-status-bar";
@@ -209,12 +209,13 @@ export default function PoteWeb({ aba }: { aba: Aba }) {
 
   const aoMensagem = async (e: WebViewMessageEvent) => {
     if (!mensagemDoPote(e.nativeEvent.url)) return; // só a página do Pote usa a câmera, as fotos e os avisos
-    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown; abre?: boolean; folha?: boolean; base?: unknown; desde?: unknown; ajustes?: boolean; em?: unknown; corpo?: unknown };
+    let m: { tipo?: string; vis?: boolean; t?: string; lista?: Lembrete[]; modo?: string; img?: string; escuro?: boolean; doCelular?: boolean; pedir?: boolean; texto?: string; quadros?: unknown; ms?: unknown; roletas?: unknown; corte?: unknown; c?: unknown; abre?: boolean; folha?: boolean; base?: unknown; desde?: unknown; ajustes?: boolean; em?: unknown; corpo?: unknown };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.tipo === "barra" && focada.current && carregada.current) { setBarra(!!m.vis); if (m.vis) marcaEntrada(true); }
     else if (m.tipo === "aba" && focada.current && carregada.current && m.t) { const r = rotaDe(m.t); if (r) router.navigate(r as never); }
     else if (m.tipo === "demo" && DEV) setDemo(m.modo || "");
-    else if (m.tipo === "tema") { setTemaEscuro(!!m.escuro); if (focada.current) setTemaDoApp(!!m.escuro); }
+    /* no iPhone, a barra de abas é do sistema e seguia o tema do celular: com o app claro num celular escuro, ela ficava cinza com ícones brancos */
+    else if (m.tipo === "tema") { setTemaEscuro(!!m.escuro); if (focada.current) { setTemaDoApp(!!m.escuro); if (Platform.OS === "ios") Appearance.setColorScheme(m.doCelular === false ? (m.escuro ? "dark" : "light") : "auto"); } }
     else if (m.tipo === "veu") setVeu(!!m.vis);
     else if (m.tipo === "sair" && focada.current) BackHandler.exitApp();
     else if (m.tipo === "ajustes") Linking.openSettings().catch(() => {});
