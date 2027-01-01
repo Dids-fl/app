@@ -17,7 +17,8 @@ const ANDOU = 10;   // daqui em diante o dedo está arrastando, não tocando
 export function fazVivo(casa, med) {
   const w = fazJanela(casa), navegador = fazNavegador(casa, w), doc = w.document, est = fazEstilos({ REGRAS, CONDICOES }, doc, w.tela, EXTRA), cx = fazCaixas({ doc, est, med, tela: w.tela }), cena = fazCena({ doc, est, cx, tela: w.tela, QUADROS });
   let espera = 0, feita = -1, letras = 0, pedida = false, atual = null, parada = false, r = null; const ouvintes = new Set(), avisados = new Set();
-  const garante = () => { if (feita === doc.versao && letras === med.versao) return; feita = doc.versao; letras = med.versao; cx.arruma(); };
+  const garante = () => { if (feita === doc.versao && letras === med.versao) return; feita = doc.versao; if (arrumada === est.caixas && letras === med.versao) { for (const s of est.desenhos) paraPintar.add(s); cx.arrumaDesenhos(); return; } letras = med.versao; cx.arruma(); arrumada = est.caixas; };
+  let arrumada = -1, pintada = -1; const paraPintar = new Set();   // pintada: a conta das caixas que já está na tela
 
   /* ---------- medidas pedidas pelas regras ---------- */
   doc.caixaDe = el => { if (!el.isConnected) return null; garante(); return el._cx2 || null; };
@@ -41,14 +42,15 @@ export function fazVivo(casa, med) {
   doc.aoMudar = () => pede();
   doc.aoFocar = (e, antes) => { if (e && campoTexto(e)) e._vAntes = e.value; casa.foca?.(e && campoTexto(e) ? e.uid : null, antes?.uid); };
   const campoTexto = e => e.localName === "textarea" || (e.localName === "input" && !/^(checkbox|radio|file|button|submit|range|date|time|hidden)$/.test(e.type));
-  const medidor = (el, pe) => { let cs; if (el === doc.documentElement && !pe) { est.comeca(); cs = est.de(el, null); feita = -1; } else { garante(); cs = el._cs; } cs ||= { vars: {} }; return { getPropertyValue: k => String(k.startsWith("--") ? cs.vars[k] ?? "" : cs[k] ?? ""), fontSize: cs["font-size"], position: cs.position || "static", display: cs.display, color: cs.color, transform: cs.transform || "none", opacity: cs.opacity ?? "1", getPropertyPriority: () => "" }; };
+  const medidor = (el, pe) => { let cs; if (el === doc.documentElement && !pe) { est.confere(med.versao); cs = est.de(el, null); } else { garante(); cs = el._cs; } cs ||= { vars: {} }; return { getPropertyValue: k => String(k.startsWith("--") ? cs.vars[k] ?? "" : cs[k] ?? ""), fontSize: cs["font-size"], position: cs.position || "static", display: cs.display, color: cs.color, transform: cs.transform || "none", opacity: cs.opacity ?? "1", getPropertyPriority: () => "" }; };
 
   /* ---------- pintar ---------- */
   const pede = () => { if (pedida || parada) return; pedida = true; Promise.resolve().then(pinta); };
   function pinta() {
     pedida = false; if (parada || !r) return; garante(); /* letra ainda não medida: espera um instante em vez de mostrar a tela com a conta aproximada */
     if (med.faltam?.()) { espera ||= Date.now(); med.mede(() => { doc.mudou(doc.body, "letra"); pede(); }); if (Date.now() - espera < (atual ? 160 : 1500)) return; } else espera = 0;
-    const nova = cena.monta(doc.raizCaixa, w.poteNativo?.aba); for (const [el, id, ms, tipo] of cena.AVISA) if (!avisados.has(id)) { avisados.add(id); setTimeout(() => { avisados.delete(id); if (el.isConnected) el.dispatchEvent(new Evento(tipo, { bubbles: true })); pede(); }, ms + 20); } if (nova === atual) return; atual = nova; for (const f of ouvintes) f();
+    const aba = w.poteNativo?.aba, so = atual && pintada === arrumada && paraPintar.size && cena.redesenha(paraPintar, aba); paraPintar.clear(); pintada = arrumada;
+    const nova = so ? atual : cena.monta(doc.raizCaixa, aba); for (const [el, id, ms, tipo] of cena.AVISA) if (!avisados.has(id)) { avisados.add(id); setTimeout(() => { avisados.delete(id); pintada = -1; if (el.isConnected) el.dispatchEvent(new Evento(tipo, { bubbles: true })); pede(); }, ms + 20); } if (nova === atual) return; atual = nova; for (const f of ouvintes) f();
   }
 
   /* ---------- toques ---------- */
@@ -67,6 +69,8 @@ export function fazVivo(casa, med) {
   const porUid = uid => { let a = null; const ve = e => { if (a) return; if (e.uid === uid) a = e; else for (const f of e.children) ve(f); }; ve(doc.documentElement); return a; };
 
   const vivo = {
+    /* para os testes: a mesma tela, com tudo calculado de novo */
+    doZero() { est.limpo = ""; est.caixas++; feita = -1; garante(); pintada = arrumada; paraPintar.clear(); return atual = cena.monta(doc.raizCaixa, w.poteNativo?.aba); },
     w, doc, toque, garante, medidor, porUid, get r() { return r; },
     assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual,
     /* o dedo rolou uma área no celular */

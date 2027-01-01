@@ -85,7 +85,7 @@ export class Elemento extends No {
   get attributes() { return Object.keys(this.at).map(name => ({ name, value: this.at[name] })); }
   getAttribute(k) { return this.at[k.toLowerCase()] ?? this.at[k] ?? null; }
   hasAttribute(k) { return k in this.at || k.toLowerCase() in this.at; }
-  _at(k, v) { const a = this.at[k]; if (v == null) { if (a === undefined) return; delete this.at[k]; } else { if (a === (v = String(v))) return; this.at[k] = v; } if (k === "class") this.classes.s = null; this._atrib?.(k, v); this.ownerDocument.mudou(this, "attributes", k); }
+  _at(k, v) { const a = this.at[k]; if (v == null) { if (a === undefined) return; delete this.at[k]; } else { if (a === (v = String(v))) return; this.at[k] = v; } if (k === "class") this.classes.s = null; this._atrib?.(k, v); this.ownerDocument.mudou(this, "attributes", k, a); }
   setAttribute(k, v) { k = this.svg ? k : k.toLowerCase(); if (k === "style") this._st = undefined; this._at(k, String(v)); }
   removeAttribute(k) { if (k === "style") this._st = undefined; this._at(k in this.at ? k : k.toLowerCase(), null); }
   toggleAttribute(k, f) { const v = f === undefined ? !this.hasAttribute(k) : f; if (v) this.setAttribute(k, ""); else this.removeAttribute(k); return v; }
@@ -103,7 +103,7 @@ export class Elemento extends No {
   _filhos(tipo = "childList") { this._kids = null; this.ownerDocument.mudou(this, tipo); }
   insertBefore(n, ref) {
     if (n instanceof Pedaco) { [...n.childNodes].forEach(x => this.insertBefore(x, ref)); return n; }
-    n.parentNode?.removeChild(n); const i = ref ? this.childNodes.indexOf(ref) : -1; if (i < 0) this.childNodes.push(n); else this.childNodes.splice(i, 0, n); n.parentNode = this; this._filhos(); return n;
+    n.parentNode?.removeChild(n); const i = ref ? this.childNodes.indexOf(ref) : -1; if (i < 0) this.childNodes.push(n); else this.childNodes.splice(i, 0, n); n.parentNode = this; if (n.nodeType === 1) { n._s = 1; n._fil = 1; } this._filhos(); return n;
   }
   appendChild(n) { return this.insertBefore(n, null); }
   append(...l) { l.forEach(n => this.appendChild(typeof n === "string" ? new Texto(this.ownerDocument, n) : n)); }
@@ -130,7 +130,9 @@ export class Elemento extends No {
   matches(s) { return le(s).some(x => casa(this, x)); }
   closest(s) { const l = le(s); for (let e = this; e && e.nodeType === 1; e = e.parentNode) if (l.some(x => casa(e, x))) return e; return null; }
   querySelectorAll(s) { const l = le(s), r = [], d = this.ownerDocument, antes = d.escopo; d.escopo = this; const anda = e => { for (const f of e.children) { if (l.some(x => casa(f, x))) r.push(f); anda(f); } }; anda(this); d.escopo = antes; return r; }
-  querySelector(s) { const l = le(s), d = this.ownerDocument, antes = d.escopo; d.escopo = this; const anda = e => { for (const f of e.children) { if (l.some(x => casa(f, x))) return f; const r = anda(f); if (r) return r; } return null; }; const r = anda(this); d.escopo = antes; return r; }
+  /* procurar por "#nome" é o pedido mais comum das regras: lembra de quem achou */
+  _porId(id) { const d = this.ownerDocument, g = d._ids.get(id); if (g && g.at.id === id && g !== this && g.isConnected && this.contains(g)) return g; const ve = e => { const l = e.children; for (let i = 0; i < l.length; i++) { if (l[i].at.id === id) return l[i]; const r = ve(l[i]); if (r) return r; } return null; }; const r = ve(this); if (r && this.isConnected) d._ids.set(id, r); return r; }
+  querySelector(s) { if (s[0] === "#" && /^#[\w-]+$/.test(s)) return this._porId(s.slice(1)); const l = le(s), d = this.ownerDocument, antes = d.escopo; d.escopo = this; const anda = e => { for (const f of e.children) { if (l.some(x => casa(f, x))) return f; const r = anda(f); if (r) return r; } return null; }; const r = anda(this); d.escopo = antes; return r; }
 
   addEventListener(...a) { ouvintes(this).addEventListener(...a); } removeEventListener(...a) { ouvintes(this).removeEventListener(...a); }
   dispatchEvent(e) {
@@ -231,11 +233,11 @@ function monta(raiz, s, svg = raiz.svg) {
 }
 
 export class Documento extends Elemento {
-  constructor() { super(null, "#document"); this.ownerDocument = this; this.nodeType = 9; this.apertados = new Set(); this.versao = 0; this._obs = []; this._aviso = false; this.hidden_ = false; this._foco = null; this.defaultView = null; this.fonts = { ready: Promise.resolve() };
+  constructor() { super(null, "#document"); this.ownerDocument = this; this._ids = new Map(); this.nodeType = 9; this.apertados = new Set(); this.versao = 0; this._obs = []; this._aviso = false; this.hidden_ = false; this._foco = null; this.defaultView = null; this.fonts = { ready: Promise.resolve() };
     const h = this.documentElement = this.cria("html"); this.head = this.cria("head"); this.body = this.cria("body"); h.at.lang = "pt-BR"; this.childNodes = [h]; h.parentNode = this; h.childNodes = [this.head, this.body]; this.head.parentNode = this.body.parentNode = h; }
   cria(tag, svg) { return new Elemento(this, tag, !!svg); }
   createElement(t) { const e = this.cria(t.toLowerCase()); this.aoCriar?.(e); return e; } createElementNS(_, t) { return this.cria(t, true); } createTextNode(t) { return new Texto(this, t); } createDocumentFragment() { return new Pedaco(this); }
-  getElementById(id) { return this.querySelector("#" + id); }
+  getElementById(id) { return this._porId(id); }
   get hidden() { return this.hidden_; } set hidden(v) { this.hidden_ = v; } get visibilityState() { return this.hidden_ ? "hidden" : "visible"; }
   get activeElement() { return this._foco?.isConnected ? this._foco : this.body; }
   get readyState() { return "complete"; }
@@ -249,8 +251,8 @@ export class Documento extends Elemento {
   }
   saiu(n) { if (this._foco && n.nodeType === 1 && n.contains(this._foco)) { const f = this._foco; this._foco = null; this.aoFocar?.(null, f); } }
   /* toda mudança passa por aqui: marca para refazer a conta e avisa quem observa */
-  mudou(alvo, tipo, nome) {
-    this.versao++; this.aoMudar?.();
+  mudou(alvo, tipo, nome, velho) {
+    this.versao++; this.aoSujar?.(alvo, tipo, nome, velho); this.aoMudar?.();
     if (tipo === "childList" || tipo === "attributes") for (const o of this._obs) { for (const [no, op] of o.alvos) { if (!op[tipo] || !(no === alvo || (op.subtree && no.contains(alvo))) || (tipo === "attributes" && op.attributeFilter && !op.attributeFilter.includes(nome))) continue; o.fila.push({ type: tipo, target: alvo, attributeName: nome }); if (!o.espera) { o.espera = true; Promise.resolve().then(() => { o.espera = false; const f = o.fila; o.fila = []; if (f.length && o.alvos.length) try { o.f(f, o); } catch (e) { console.error("[pote]", e); } }); } break; } }
   }
   /* trocados por quem mede e por quem desenha */

@@ -1,5 +1,5 @@
 /* acha o estilo de cada elemento a partir do estilo.css (já em lista, em nucleo/estilo.js): cascata, herança, variáveis e contas */
-import { le, casa } from "./seletor.js";
+import { le, casa, olhou } from "./seletor.js";
 import { casaMidia } from "./ambiente.js";
 
 const HERDA = ["color", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "text-align", "text-transform", "white-space", "word-break", "overflow-wrap", "text-indent", "font-variant-numeric", "visibility", "list-style-type", "pointer-events", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "stroke-dashoffset", "stroke-miterlimit", "fill-rule", "clip-rule", "fill-opacity", "stroke-opacity", "text-anchor", "text-wrap", "text-fill-color", "border-spacing", "user-select", "dominant-baseline", "paint-order"];
@@ -106,10 +106,48 @@ export function fazEstilos({ REGRAS, CONDICOES }, doc, tela, extra = "") {
   for (const [s, d] of avulsas(AGENTE)) mais([s], d, -1, 0);
   for (const [s, d, c] of REGRAS) mais(s, d, c, 1);
   for (const [s, d] of avulsas(extra)) mais([s], d, -1, 1);
-  /* índice pelo último pedaço: id, classe, etiqueta ou "todos" */
-  const ind = { id: new Map(), cls: new Map(), tag: new Map(), todos: [] }, poe = (m, k, r) => { const l = m.get(k); if (l) l.push(r); else m.set(k, [r]); };
-  for (const r of regras) { const u = r.sel.partes.at(-1); if (u.id) poe(ind.id, u.id, r); else if (u.cls.length) poe(ind.cls, u.cls.at(-1), r); else if (u.tag) poe(ind.tag, u.tag, r); else ind.todos.push(r); }
-  let midias = null, ctxBase = null;
+  /* a ordem final de cada regra e o que ela exige de quem está em volta: sem isso por fora, nem vale testar */
+  regras.sort((a, b) => a.origem - b.origem || a.peso - b.peso || a.ordem - b.ordem).forEach((r, i) => { r.ordem = i; r.fora = []; const { partes, ligas } = r.sel; for (let k = partes.length - 2; k >= 0; k--) if (ligas[k] !== "+" && ligas[k] !== "~") { if (partes[k].id) r.fora.push("#" + partes[k].id); for (const c of partes[k].cls) r.fora.push("." + c); } });
+  /* índice pelo último pedaço: id, classe, etiqueta ou "todos". Regra de outra tela (largura, tema) nem entra */
+  const poe = (m, k, r) => { const l = m.get(k); if (l) l.push(r); else m.set(k, [r]); }, indice = () => ({ id: new Map(), cls: new Map(), tag: new Map(), todos: [] }); let ind = null;
+  const separa = () => { ind = {}; for (const r of regras) { if (r.cond >= 0 && !CONDICOES[r.cond].includes("@container") && !condVale(r.cond)) continue; const u = r.sel.partes.at(-1), q = ind[u.el || ""] ||= indice(); if (u.id) poe(q.id, u.id, r); else if (u.cls.length) poe(q.cls, u.cls.at(-1), r); else if (u.tag) poe(q.tag, u.tag, r); else q.todos.push(r); } };
+  /* ---------- o que precisa ser refeito quando algo muda ----------
+     De cada nome usado nos seletores (classe, atributo, estado): em que lugar do seletor ele aparece.
+     "ult": muda o próprio elemento; "meio": muda quem está dentro ou ao lado; "tem": está num :has(), e quem olha para dentro confere de novo */
+  const usos = new Map(), usa = (k, onde, c) => { let u = usos.get(k); if (!u) usos.set(k, u = { ult: [], meio: [], tem: [] }); u[onde].push(c); };
+  const ve = (s, onde) => s.partes.forEach((c, i) => { const o = onde === "tem" ? "tem" : i === s.partes.length - 1 ? onde || "ult" : "meio"; if (c.id) usa("#" + c.id, o, c); for (const k of c.cls) usa("." + k, o, c); for (const a of c.at) usa("[" + a[0] + "]", o, c); for (const [n, a] of c.ps) { usa(":" + n, o, c); if (Array.isArray(a) && a[0]?.partes) for (const x of a) ve(x, n === "has" ? "tem" : o); } });
+  for (const r of regras) ve(r.sel);
+  const ESTADO = { disabled: [":disabled", ":enabled"], placeholder: [":placeholder-shown"], href: [":link", ":any-link"], open: [":modal"] };
+  let temMudou = false, apertados = new Set(), foco = null;
+  const caminho = el => { for (let p = el.parentNode; p && !p._den; p = p.parentNode) p._den = true; };
+  const parecido = (el, c) => (!c.tag || c.tag === el.localName) && (!c.id || c.id === el.at.id) && c.cls.every(k => el.classes.has(k));
+  function afeta(el, k, confere) {
+    const u = usos.get(k); if (!u) return; if (u.tem.length) temMudou = true;
+    if (u.ult.length && (!confere || u.ult.some(c => parecido(el, c)))) { el._s = 1; caminho(el); }
+    if (u.meio.length && (!confere || u.meio.some(c => parecido(el, c)))) { const p = el.parentNode || el; p._fil |= 1; p._den = true; caminho(p); }
+  }
+  doc.aoSujar = (el, tipo, nome, velho) => {
+    if (!el || el.nodeType !== 1) return void est.caixas++; const s = el.svg && !(el.localName === "svg" && !el.parentNode?.svg);   // dentro de um desenho, o lugar das caixas não muda
+    if (s) { let r = el; r._forma = null; while (r.parentNode?.svg) { r = r.parentNode; r._forma = null; } est.desenhos.add(r); } else est.caixas++;
+    if (tipo === "attributes") {
+      el._s = 1; if (!s && !/^(class|style|id|tabindex|role|aria-.*)$/.test(nome) && (!nome.startsWith("data-") || el._achB?.length || el._achA?.length)) el._mud = 1;
+      if (nome === "class") { const a = new Set((velho || "").split(/\s+/)), b = el.classes.set; for (const k of a) if (k && !b.has(k)) afeta(el, "." + k); for (const k of b) if (!a.has(k)) afeta(el, "." + k); }
+      else if (nome === "id") { if (velho) afeta(el, "#" + velho); if (el.at.id) afeta(el, "#" + el.at.id); } else if (nome !== "style") { afeta(el, "[" + nome.toLowerCase() + "]"); for (const k of ESTADO[nome] || []) afeta(el, k); }
+      if (nome === "class" || nome === "id") est.volta++;
+    } else if (tipo === "childList") { el._s = 1; el._mud = 1; el._fil |= 2; temMudou = true; if (!s) est.volta++; else if (comTem(el)) est.caixas++; caminho(el); return; }
+    else if (tipo === "valor") { el._s = 1; el._mud = 1; afeta(el, ":checked"); afeta(el, ":placeholder-shown"); }
+    else if (tipo === "letra") est.letras = -1; else if (tipo === "abriu") est.limpo = ""; else if (tipo === "anima" || tipo === "x") return;
+    if (s && temMudou) est.caixas++; caminho(el);
+  };
+  const comTem = el => { for (const f of el.children) { for (const k of f.classes.set) if (usos.get("." + k)?.tem.length) return true; if (comTem(f)) return true; } return false; };
+  /* dedo e foco: compara com a última vez */
+  function estados() {
+    const a = doc.apertados; if (a !== apertados) { for (const e of apertados) if (!a.has(e)) afeta(e, ":active", true); for (const e of a) if (!apertados.has(e)) afeta(e, ":active", true); apertados = a; }
+    const f = doc.activeElement; if (f !== foco) { for (const e of [foco, f]) if (e) { afeta(e, ":focus"); afeta(e, ":focus-visible"); for (let p = e; p && p.nodeType === 1; p = p.parentNode) afeta(p, ":focus-within", true); } foco = f; }
+  }
+  /* ids e classes de quem está em volta */
+  const SO = new Set(); const emVolta = el => { const p = el.parentNode; if (!p || p.nodeType !== 1) return SO; if (p._volta && p._voltaV === est.volta) return p._volta; let s = emVolta(p); const c = p.classes.set; if (c.size || p.at.id) { s = new Set(s); if (p.at.id) s.add("#" + p.at.id); for (const k of c) s.add("." + k); } p._volta = s; p._voltaV = est.volta; return s; };
+  let midias = null, ctxBase = null, raizes = new Map();
   const condVale = (c, el) => {
     if (c < 0) return true; if (midias[c] !== undefined && midias[c] !== null) return midias[c];
     const t = CONDICOES[c], ps = t.split(" && "), m = ps.filter(x => x.startsWith("@media")).every(x => casaMidia(x, tela)), k = ps.filter(x => x.startsWith("@container"));
@@ -118,10 +156,11 @@ export function fazEstilos({ REGRAS, CONDICOES }, doc, tela, extra = "") {
     return k.every(x => { const q = x.match(/\((max|min)-width:([^)]+)\)/), lim = conta(q[2]).f(ctxBase); return q[1] === "max" ? p._cont <= lim : p._cont >= lim; });
   };
   const acha = (el, pe) => {
-    const r = [], ve = l => { if (l) for (const x of l) if ((pe ? x.el === pe : !x.el) && condVale(x.cond, el) && casa(el, x.sel)) r.push(x); };
-    if (el.at.id) ve(ind.id.get(el.at.id)); for (const k of el.classes) ve(ind.cls.get(k)); ve(ind.tag.get(el.localName)); ve(ind.todos);
-    return r.sort((a, b) => a.origem - b.origem || a.peso - b.peso || a.ordem - b.ordem);
-  };
+    const q = ind[pe || ""]; if (!q) return NENHUMA; const r = [], volta = emVolta(el);
+    const ve = l => { if (l) fora: for (let i = 0; i < l.length; i++) { const x = l[i], f = x.fora; for (let j = 0; j < f.length; j++) if (!volta.has(f[j])) continue fora; if (condVale(x.cond, el) && casa(el, x.sel)) r.push(x); } };
+    if (el.at.id) ve(q.id.get(el.at.id)); if (q.cls.size) for (const k of el.classes.set) ve(q.cls.get(k)); ve(q.tag.get(el.localName)); ve(q.todos);
+    return r.length > 1 ? r.sort((a, b) => a.ordem - b.ordem) : r;
+  }, NENHUMA = [], iguais = (a, b) => a && a.length === b.length && a.every((x, i) => x === b[i]);
   const troca = (v, vars, fundo = 0) => {
     if (fundo > 20) return null;
     for (let i; (i = v.indexOf("var(")) >= 0;) {
@@ -157,15 +196,30 @@ export function fazEstilos({ REGRAS, CONDICOES }, doc, tela, extra = "") {
     return cs;
   }
   const est = {
-    conteiner: false, medeCh: cs => cs.fs * .5, ctx, calcula, troca: (v, vars) => v.includes("var(") ? troca(v, vars) ?? "" : v,
+    conteiner: false, caixas: 0, volta: 0, limpo: "", desenhos: new Set(), estados, medeCh: cs => cs.fs * .5, ctx, calcula, troca: (v, vars) => v.includes("var(") ? troca(v, vars) ?? "" : v,
+    /* tela, tema ou letra mudou: nada do que foi guardado vale */
+    confere(letras) {
+      const k = JSON.stringify(tela), t = k !== est.limpo; if (!t && letras === est.letras) return; est.limpo = k; est.letras = letras; est.comeca(); raizes = new Map();
+      if (t) { est.leva = (est.leva || 0) + 1; separa(); }   // leva: quando as regras que valem podem ter mudado. Letra medida muda só as contas
+    },
+    /* bits do que mudou em volta (1: tudo, 2: a fila de irmãos, 4: algo dentro de um :has). Devolve true se o estilo do elemento mudou */
+    temMudou() { const v = temMudou; temMudou = false; return v ? 4 : 0; },
+    renova(el, pai, f) {
+      const ger = est.geracao, novo = el._ger !== ger; let mudou = false; el._ger = ger;
+      if (el._leva !== est.leva || el._s || f & 1 || (f & 2 && el._usaIrm) || (f & 4 && el._usaTem)) {
+        olhou.irmaos = olhou.tem = false; const a = acha(el, null), b = el.svg ? NENHUMA : acha(el, "before"), c = el.svg ? NENHUMA : acha(el, "after"); el._usaIrm = olhou.irmaos; el._usaTem = olhou.tem;
+        if (!iguais(el._achB, b) || !iguais(el._achA, c)) { mudou = true; el._achB = b; el._achA = c; } el._ach = a; el._leva = est.leva; el._s = 0;
+      } else if (!novo && el._csDe === pai) return false;
+      const cs = est.de(el, pai, el._ach); el._csDe = pai; if (cs !== el._cs || novo) { el._cs = cs; mudou = true; } return mudou;
+    },
     comeca() { midias = {}; est.conteiner = false; ctxBase = { rem: 16, fs: 16, ch: () => 8, vw: tela.w, vh: tela.h, env: { "safe-area-inset-top": tela.topo, "safe-area-inset-bottom": tela.pe, "safe-area-inset-left": tela.lados, "safe-area-inset-right": tela.lados } }; est.geracao = (est.geracao || 0) + 1; },
     /* irmãos iguais repartem o mesmo estilo: a conta é feita uma vez só */
-    de(el, pai) {
-      const a = acha(el, null); let ch = el.svg ? "s" : ""; for (const r of a) ch += r.ordem + ","; if (el.at.style) ch += "|" + el.at.style; if (el._cont !== undefined) ch += "|c" + el._cont; if (el.svg) for (const k in el.at) if (ATRIBUTOS_SVG.has(k)) ch += "|" + k + "=" + el.at[k];
-      if (!pai) return calcula(el, null, a);
+    de(el, pai, a = acha(el, null)) {
+      let ch = el.svg ? "s" : ""; for (const r of a) ch += r.ordem + ","; if (el.at.style) ch += "|" + el.at.style; if (el._cont !== undefined) ch += "|c" + el._cont; if (el.svg) for (const k in el.at) if (ATRIBUTOS_SVG.has(k)) ch += "|" + k + "=" + el.at[k];
+      if (!pai) { let cs = raizes.get(ch); if (!cs) raizes.set(ch, cs = calcula(el, null, a)); ctxBase.rem = cs.fs; return cs; }
       const m = pai._f ||= new Map(); let cs = m.get(ch); if (!cs) { m.set(ch, cs = calcula(el, pai, a)); if (cs["container-type"] === "inline-size") cs.cqf = el._cont; } return cs;
     },
-    pseudo(el, pe, cs) { const a = acha(el, pe); if (!a.length) return null; const r = calcula(el, cs, a, pe); return (pe === "before" || pe === "after") && (!r.content || r.content === "none" || r.content === "normal") ? null : r; },
+    pseudo(el, pe, cs) { const a = (pe === "before" ? el._achB : pe === "after" ? el._achA : null) || acha(el, pe); if (!a.length) return null; const m = cs._f2 ||= new Map(), ch = pe + a.map(x => x.ordem); let r = m.get(ch); if (!r) m.set(ch, r = calcula(el, cs, a, pe)); return (pe === "before" || pe === "after") && (!r.content || r.content === "none" || r.content === "normal") ? null : r; },
     /* comprimento em pontos. Sem valor, "auto" ou por cento sem base: NaN */
     len(cs, k, base) { const v = cs[k]; if (v === undefined || v === "auto" || v === "none") return NaN; const c = conta(v); return c ? c.f(ctx(cs), base) : NaN; },
     valor(cs, v, base) { const c = conta(v); return c ? c.f(ctx(cs), base) : NaN; },

@@ -48,13 +48,17 @@ function peso(partes) {
 }
 export const le = s => { let r = cache.get(s); if (!r) cache.set(s, r = cortaSel(s).map(le1)); return r; };
 
+/* o que a última procura precisou olhar fora do próprio elemento e de quem o contém */
+export const olhou = { irmaos: false, tem: false };
 const irmaos = e => e.parentNode ? e.parentNode.children : [e];
 const campo = e => e.tagName === "INPUT" || e.tagName === "TEXTAREA" || e.tagName === "SELECT";
+const POR_LUGAR = new Set(["first-child", "last-child", "only-child", "first-of-type", "last-of-type", "nth-child", "nth-last-child", "empty"]);
 function pseudo(e, n, arg, doc) {
+  if (POR_LUGAR.has(n)) olhou.irmaos = true;
   switch (n) {
     case "not": return !arg.some(x => casa(e, x));
     case "is": case "where": case "matches": return arg.some(x => casa(e, x));
-    case "has": return arg.some(x => tem(e, x));
+    case "has": olhou.tem = true; return arg.some(x => tem(e, x));
     case "first-child": return irmaos(e)[0] === e;
     case "last-child": return irmaos(e).at(-1) === e;
     case "only-child": return irmaos(e).length === 1;
@@ -83,12 +87,13 @@ const conta = ([a, b], i) => a === 0 ? i === b : (i - b) % a === 0 && (i - b) / 
 export function casa1(e, c) {
   if (c.tag && c.tag !== e.localName) return false;
   if (c.id && c.id !== e.at.id) return false;
-  for (const k of c.cls) if (!e.classes.has(k)) return false;
-  for (const [n, op, v] of c.at) {
+  const cl = c.cls, at = c.at, ps = c.ps;
+  if (cl.length) { const s = e.classes.set; for (let i = 0; i < cl.length; i++) if (!s.has(cl[i])) return false; }
+  if (at.length) for (const [n, op, v] of at) {
     const x = e.at[n]; if (x === undefined) return false;
     if (op === "=" ? x !== v : op === "^=" ? !x.startsWith(v) : op === "$=" ? !x.endsWith(v) : op === "*=" ? !x.includes(v) : op === "~=" ? !x.split(/\s+/).includes(v) : false) return false;
   }
-  for (const [n, arg] of c.ps) if (!pseudo(e, n, arg, e.ownerDocument)) return false;
+  if (ps.length) for (const [n, arg] of ps) if (!pseudo(e, n, arg, e.ownerDocument)) return false;
   return true;
 }
 function sobe(e, sel, k) {
@@ -96,7 +101,7 @@ function sobe(e, sel, k) {
   const c = sel.partes[k], l = sel.ligas[k];
   if (l === ">") { const p = e.parentNode; return !!p && p.nodeType === 1 && casa1(p, c) && sobe(p, sel, k - 1); }
   if (l === " ") { for (let p = e.parentNode; p && p.nodeType === 1; p = p.parentNode) if (casa1(p, c) && sobe(p, sel, k - 1)) return true; return false; }
-  let p = e.previousElementSibling;
+  olhou.irmaos = true; let p = e.previousElementSibling;
   if (l === "+") return !!p && casa1(p, c) && sobe(p, sel, k - 1);
   for (; p; p = p.previousElementSibling) if (casa1(p, c) && sobe(p, sel, k - 1)) return true;
   return false;

@@ -11,10 +11,24 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
   const linhas = new Map();   // animações já calculadas
   const SEM = { t: "nada" };
   /* ---------- peça igual volta a mesma ---------- */
-  const fecha = (no, velho) => {
-    const f = no.f, v = velho?.t === no.t ? velho : null; if (f) { const m = new Map(); if (v?.f) for (const x of v.f) m.set(x.k, x); for (let i = 0; i < f.length; i++) f[i] = fecha(f[i], m.get(f[i].k)); }
-    const c = no.f; no.f = undefined; no.ch = JSON.stringify(no); no.f = c; if (!v || v.ch !== no.ch || (c?.length || 0) !== (v.f?.length || 0)) return no; if (c) for (let i = 0; i < c.length; i++) if (c[i] !== v.f[i]) return no; return v;
+  const FORA = new Set(["f", "mesa", "pronta"]);   // não contam na comparação
+  const igual = (a, b, topo) => {
+    if (a === b) return true; if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a)) { if (!Array.isArray(b) || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (!igual(a[i], b[i])) return false; return true; }
+    for (const k in a) if (!(topo && FORA.has(k)) && a[k] !== b[k] && !igual(a[k], b[k])) return false; for (const k in b) if (a[k] === undefined && b[k] !== undefined && !(topo && FORA.has(k))) return false; return true;
   };
+  const fecha = (no, velho) => {
+    if (no.pronta) return no; const f = no.f, v = velho?.t === no.t ? velho : null;
+    if (f) { const a = v?.f, n = a?.length || 0; let m = null; for (let i = 0; i < f.length; i++) { const k = f[i].k; let x = i < n && a[i].k === k ? a[i] : undefined; if (!x && n) { if (!m) { m = new Map(); for (const y of a) m.set(y.k, y); } x = m.get(k); } f[i] = fecha(f[i], x); } }
+    no.pronta = 1; let r = no; if (v && (f?.length || 0) === (v.f?.length || 0) && igual(no, v, true)) { r = v; if (f) for (let i = 0; i < f.length; i++) if (f[i] !== v.f[i]) { r = no; break; } }
+    const g = guardadas.get(no); if (g) { guardadas.delete(no); g.no = r; guardadas.set(r, g); }
+    if (r.mesa) { r.mesa.no = r; const el = deQuem.get(no); if (el) el._mesa = r.mesa; }
+    if (r.f && r.t !== "svg") for (let i = 0; i < r.f.length; i++) { const q = r.f[i].mesa; if (q) { q.lista = r.f; q.i = i; } }
+    return r;
+  };
+  /* cada desenho tem a sua "mesa": quando só ele muda (o porquinho se mexendo), a peça nova vai direto para quem o pinta, sem passar pela tela inteira */
+  const guardadas = new WeakMap(), deQuem = new WeakMap();
+  const fazMesa = no => { const l = new Set(), q = { no, lista: null, i: 0, assina: f => { l.add(f); return () => l.delete(f); }, pega: () => q.no, avisa() { for (const f of l) f(); } }; return q; };
   /* ---------- pintura de uma caixa ---------- */
   function raios(b) {
     const cs = b.cs; if (!cs["border-top-left-radius"] && !cs["border-bottom-left-radius"] && !cs["border-top-right-radius"] && !cs["border-bottom-right-radius"]) return null;
@@ -155,11 +169,29 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     let i = 0; const f = []; usados = new Set(); soltos = []; const de = soltos, us = usados; for (const c of el.children) { const q = forma(c, "" + i++, el, true); if (q) f.push(...[].concat(q)); }
     const fora = []; for (const id of us) { const d = doc.getElementById(id); if (d && !el.contains(d)) { const q = forma(d, "x" + id, el); if (q) fora.push(q); } } if (fora.length) f.unshift({ k: "fora", t: "defs", p: {}, f: fora });
     const [s, tx, ty] = cena_escala(el, b); b._txs = de.map((t, j) => { const fo = { ...t.fo, n: t.fo.n * s, e: t.fo.e * s }, q = { k: "s" + j, t: "tx", s: t.s, fo, w: r2(t.w * s), h: r2(t.h * s) }; q.x = r2(x + tx + t.x * s - (t.an === "middle" ? q.w / 2 : t.an === "end" ? q.w : 0)); q.y = r2(y + ty + t.y * s - t.a * s); return q; });
-    return { k: "sv", t: "svg", x, y, w, h, vb: el.at.viewBox, par: el.at.preserveAspectRatio, sobra: b.cs["overflow-x"] === "visible" ? 1 : undefined, f }; }
+    fontes.delete(el); for (const id of us) { const d = doc.getElementById(id); if (d && !el.contains(d)) { let s = d; while (s.parentNode?.svg) s = s.parentNode; fontes.set(el, s); } }
+    const no = { k: "sv", t: "svg", x, y, w, h, vb: el.at.viewBox, par: el.at.preserveAspectRatio, sobra: b.cs["overflow-x"] === "visible" ? 1 : undefined, f }; no.mesa = fazMesa(no); deQuem.set(no, el); return no; }
+  const fontes = new Map();   // desenho -> outro desenho de onde vem uma cor dele
+  /* refaz só estes desenhos. Devolve false se for preciso passar pela tela inteira */
+  function redesenha(svgs, aba = "") {
+    if (ultimaAba !== aba) return false; for (const s of fontes.values()) if (svgs.has(s)) return false; AVISA.length = 0; const prontos = [];
+    for (const el of svgs) {
+      const b = el._cx2, q = el._mesa; if (!el.isConnected || !b) continue; if (!q || q.lista?.[q.i] !== q.no) return false; const a = q.no, tx = b._txs || [], novo = desenho(el, b, a.x, a.y, a.w, a.h); if (b._txs.length !== tx.length || b._txs.some((x, i) => !igual(x, tx[i], true))) return false;
+      b._txs = tx; novo.mesa = undefined; prontos.push([el, q, novo]);
+    }
+    for (const [el, q, novo] of prontos) { const a = q.no, r = fecha(novo, { ...a, mesa: undefined }); if (r.f?.length === a.f?.length && r.f?.every((x, i) => x === a.f[i]) && igual(r, a, true)) continue; r.mesa = q; q.no = r; q.lista[q.i] = r; el._mesa = q; q.avisa(); } return true;
+  }
+  let ultimaAba = null, suja = false;
   const numeros = (cs, k, vw) => { const v = cs[k]; if (!v || v === "none") return null; const r = v.split(/[\s,]+/).filter(Boolean).map(x => est.valor(cs, x, vw)); return r.every(ok) ? r : null; };
   const cssDoAtributo = s => [...(s || "").matchAll(/(\w+)\(([^)]*)\)/g)].map(([, n, a]) => { const v = a.split(/[\s,]+/).filter(Boolean); if (n === "rotate" && v.length > 2) return `translate(${v[1]}px,${v[2]}px) rotate(${v[0]}deg) translate(${-v[1]}px,${-v[2]}px)`; return `${n}(${v.map(q => n.startsWith("translate") ? q + "px" : /^(rotate|skew)/.test(n) ? q + "deg" : q).join(",")})`; }).join(" ") || "none";
   const cena_escala = (el, b) => escalaDo(el, b);
+  /* forma parada que não mudou, nem por dentro, volta pronta. "suja": tem animação ou depende de fora, e é refeita sempre */
   function forma(el, k, svg, livre) {
+    const g = el._forma; if (g && g.k === k && g.marca === marca && g.cs === el._cs && g.livre === !!livre) { for (const u of g.us) usados.add(u); return g.no; }
+    const fora = usados, antes = suja; usados = new Set(); suja = false; const no = formaNova(el, k, svg, livre); if (!suja && no && !Array.isArray(no)) { el._forma = { k, marca, cs: el._cs, livre: !!livre, us: usados, no }; if (no.pronta) guardadas.delete(no); guardadas.set(no, el._forma); } else el._forma = null;
+    for (const u of usados) fora.add(u); usados = fora; suja = suja || antes || Array.isArray(no); return no;
+  }
+  function formaNova(el, k, svg, livre) {
     const t = el.nome, cs = el._cs; if (!SVG_T.has(t) || !cs || cs.display === "none") return null; if (cs.visibility === "hidden" && t !== "g") return null; const p = {}, at = el.at; for (const v of [at.fill, at.stroke, at["clip-path"], cs.fill, cs.stroke]) { const m = v && /url\(["']?#([^"')]+)/.exec(v); if (m) usados.add(m[1]); }
     for (const a of GEO[t] || []) { const v = at[a]; if (v !== undefined) p[a] = a === "id" ? marca + v : /^-?[\d.]+(e-?\d+)?$/.test(v) ? +v : v; }
     if (t === "stop") { const c = rgba(cs["stop-color"] || "#000") || [0, 0, 0, 1]; p.stopColor = pinta([c[0], c[1], c[2], 1]); p.stopOpacity = (+(cs["stop-opacity"] ?? 1)) * c[3]; return { k, t, p }; }
@@ -171,7 +203,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     }
     if (cs.opacity !== undefined && +cs.opacity !== 1) p.opacity = +cs.opacity; if (at["clip-path"]) p.clipPath = daqui(at["clip-path"]);
     const animado = (cs.animation && cs.animation !== "none") || (cs.transition && cs.transition !== "none"), css = cs.transform && cs.transform !== "none" ? cs.transform : null; if (css || animado || at.transform || at["clip-path"] || p.opacity !== undefined) livre = false; let no = { k, t, p };
-    if (css || animado) {
+    if (css || animado) { suja = true;
       const box = cs["transform-box"] === "fill-box" ? caixaDaForma(el) || [0, 0, 0, 0] : [0, 0, ...(svg.at.viewBox ? svg.at.viewBox.split(/[\s,]+/).slice(2).map(Number) : [0, 0])], bw = box[2] - box[0], bh = box[3] - box[1], naForma = cs["transform-box"] === "fill-box", o = cs["transform-origin"] || naForma ? origem(cs, bw, bh, naForma && !cs["transform-origin"] ? ["0", "0"] : undefined, naForma ? box[0] : 0, naForma ? box[1] : 0) : [0, 0];
       if (css) p.transform = "matrix(" + matriz(cs, css, est, bw, bh, o).map(v => Math.round(v * 1e4) / 1e4).join(" ") + ")"; else if (at.transform) p.transform = "matrix(" + doAtributo(at.transform).map(v => Math.round(v * 1e4) / 1e4).join(" ") + ")";
       if (animado) { const base = { transform: css || cssDoAtributo(at.transform), opacity: cs.opacity ?? "1" }; if (pinturas && cs["stroke-dasharray"]) base["stroke-dashoffset"] = cs["stroke-dashoffset"] || "0"; const an = movimento(el, "", cs, { cs, est, w: bw, h: bh, o }, base, a => { if (a && esc !== 1) for (const q of [a.antes, a.depois]) if (q?.d) q.d = q.d.map(v => [v[0] * esc]); return a; }); no.vivo = 1; if (an) no.an = an; }
@@ -180,7 +212,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
       const fo = cx.fonte(cs); if (t === "text") { p.fontFamily = fo.fam; p.fontSize = fo.tam; p.fontWeight = fo.peso; if (cs["text-anchor"] && cs["text-anchor"] !== "start") p.textAnchor = cs["text-anchor"]; const e = cx.esp(cs); if (e) p.letterSpacing = e; const db = cs["dominant-baseline"]; if (db === "middle" || db === "central") p.y = (+p.y || 0) + fo.tam * .35; }
       const f = []; let i = 0; for (const n of el.childNodes) if (n.nodeType === 3) { const x = n.t.replace(/\s+/g, " "); if (x.trim() || f.length) f.push({ k: "" + i++, t: "#", s: f.length ? x : x.trimStart() }); } else { const q = forma(n, "" + i++, svg); if (q) f.push(q); } if (!f.length) return null;
       /* a letra arredondada do sistema só existe no texto comum do celular: número de desenho parado vai como texto, no mesmo lugar */
-      if (livre && t === "text" && fo.fam === "redonda" && !p.stroke && f.every(q => q.t === "#") && !/^(defs|pattern|clipPath)$/.test(el.parentNode.nome)) { const s = f.map(q => q.s).join("").trimEnd(), m = cx.metr(cs); soltos.push({ s, x: +p.x || 0, y: +p.y || 0, a: m.a, h: m.a + m.d, w: cx.larg(cs, s), an: p.textAnchor, fo: { f: fo.fam, n: fo.tam, p: fo.peso, i: 0, t: fo.tab ? 1 : 0, e: cx.esp(cs), c: p.fill } }); return null; }
+      if (livre && t === "text" && fo.fam === "redonda" && !p.stroke && f.every(q => q.t === "#") && !/^(defs|pattern|clipPath)$/.test(el.parentNode.nome)) { suja = true; const s = f.map(q => q.s).join("").trimEnd(), m = cx.metr(cs); soltos.push({ s, x: +p.x || 0, y: +p.y || 0, a: m.a, h: m.a + m.d, w: cx.larg(cs, s), an: p.textAnchor, fo: { f: fo.fam, n: fo.tam, p: fo.peso, i: 0, t: fo.tab ? 1 : 0, e: cx.esp(cs), c: p.fill } }); return null; }
       if (f.at(-1).t === "#") f.at(-1).s = f.at(-1).s.trimEnd(); no.f = f;
       if (t === "text" && p.stroke && /^stroke/.test(cs["paint-order"] || "")) { const { stroke, strokeWidth, strokeLinejoin, ...resto } = p; no.p = resto; return [{ ...no, k: k + "b", p: { ...resto, fill: stroke, stroke, strokeWidth, strokeLinejoin }, f: f.map(q => ({ ...q })) }, no]; } return no;
     }
@@ -191,7 +223,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
   /* ---------- a tela inteira ---------- */
   const ultimas = new Map();   // a última tela de cada aba
   function monta(raiz, aba = "") {
-    fixos = []; marca = aba ? aba + "_" : ""; rolagens.clear(); campos.clear(); AVISA.length = 0; const corpo = { k: "r", t: "v", x: 0, y: 0, w: tela.w, h: tela.h, s: {} }, f = []; const fundo = cor(raiz.cs, raiz.cs["background-color"]), b2 = doc.body._cx2, fb = b2 && cor(b2.cs, b2.cs["background-color"]); corpo.s.backgroundColor = pinta(!transparente(fundo) ? fundo : fb);
+    fixos = []; marca = aba ? aba + "_" : ""; ultimaAba = aba; fontes.clear(); rolagens.clear(); campos.clear(); AVISA.length = 0; const corpo = { k: "r", t: "v", x: 0, y: 0, w: tela.w, h: tela.h, s: {} }, f = []; const fundo = cor(raiz.cs, raiz.cs["background-color"]), b2 = doc.body._cx2, fb = b2 && cor(b2.cs, b2.cs["background-color"]); corpo.s.backgroundColor = pinta(!transparente(fundo) ? fundo : fb);
     const q = caixa(raiz, "h", 0, 0, null); if (q) { q.s = { ...q.s, backgroundColor: undefined }; f.push(q); }
     for (let i = 0; i < fixos.length; i++) { const x = fixos[i]; const e = x.el, z = altura(x); x._z = e?.localName === "dialog" ? 1000 : z; } const l = fixos.map((x, i) => [x._z, i, x]); l.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const feitos = new Set();
     for (const [, i, x] of l) { feitos.add(x); if (x.el?.localName === "dialog") { const v = est.pseudo(x.el, "backdrop", x.cs); f.push({ k: "veu", t: "v", x: 0, y: 0, w: tela.w, h: tela.h, s: { backgroundColor: v ? pinta(cor(v, v["background-color"])) : "rgba(0,0,0,.1)" }, ...(v?.animation && v.animation !== "none" ? { vivo: 1, an: movimento(x.el, "veu", v, { cs: v, est, w: tela.w, h: tela.h, o: [0, 0] }, { opacity: v.opacity ?? "1" }, a => a) || undefined } : {}) }); }
@@ -213,5 +245,5 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     const l = []; const ve = b => { for (const f of [...b.filhos, ...b.abs]) { if (f.pos === "fixed") l.push(f); ve(f); } }; ve(doc.raizCaixa); const no = f => acha({ ...f, x: f.fx, y: f.fy }, x, y); l.sort((a, b) => (a.el?.localName === "dialog" ? 1000 : altura(a)) - (b.el?.localName === "dialog" ? 1000 : altura(b)));
     const d = l.findLast(f => f.el?.localName === "dialog"); if (d) return no(d) || d.el; for (let i = l.length - 1; i >= 0; i--) { const r = no(l[i]); if (r) return r; } return acha(doc.raizCaixa, x, y) || doc.body;
   }
-  return { monta, alvoEm, AVISA, rolagens, campos, escalaDo, mover, SEM, esquece() { ultimas.clear(); } };
+  return { monta, redesenha, alvoEm, AVISA, rolagens, campos, escalaDo, mover, SEM, esquece() { ultimas.clear(); } };
 }

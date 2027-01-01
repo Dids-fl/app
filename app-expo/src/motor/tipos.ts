@@ -4,6 +4,8 @@ export type Canais = Partial<Record<"m" | "o" | "d" | "y" | "w" | "f" | "s", num
 export type An = { id: string; P: number; L: number; antes?: Canais; depois?: Canais };
 export type Preso = { u: number; y: number; h: number; H: number; top: number | null; bottom: number | null; min: number; max: number };
 export type Acesso = { papel?: string; nome?: string; toca?: number; estado?: object; esconde?: 1; viva?: string };
+/* de onde um desenho recebe a peça nova quando só ele mudou (ver cena.js) */
+export type Mesa = { assina: (f: () => void) => () => void; pega: () => No };
 /* cada tipo de peça usa uma parte dos campos: a lista completa está em cena.js */
  
 export type No = { k: string; t: string; f?: No[]; an?: An; ac?: Acesso; [campo: string]: any };

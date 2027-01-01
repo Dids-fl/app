@@ -27,33 +27,44 @@ export function fazCaixas({ doc, est, med, tela }) {
   /* ---------- árvore ---------- */
   const transf = (s, t) => t === "uppercase" ? s.toUpperCase() : t === "lowercase" ? s.toLowerCase() : t === "capitalize" ? s.replace(/(^|[\s(·-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : s;
   let ordem = 0; const nova = (el, cs, d) => ({ o: ++ordem, el, cs, d, x: 0, y: 0, w: 0, h: 0, pt: 0, pr: 0, pb: 0, pl: 0, bt: 0, br: 0, bb: 0, bl: 0, mt: 0, mr: 0, mb: 0, ml: 0, filhos: [], abs: [], pai: null });
-  function constroi(el, csPai) {
-    const cs = el._cs = est.de(el, csPai); let d = cs.display || "inline"; el._cx2 = null;
+  /* quem não mudou, nem por dentro, devolve a caixa de antes, com as contas já feitas. f: o que mudou em volta (ver estilo.js) */
+  function constroi(el, csPai, f = 0) {
+    const mudou = est.renova(el, csPai, f), tinha = el._cxR, fi = f | el._fil, cs = el._cs;
+    if (!mudou && !el._mud && tinha !== undefined) {
+      if (!fi && !el._den) return tinha; if (tinha === null) { el._fil = fi; el._den = false; return null; }
+      if (tinha.sub) { if (el.localName === "svg") estilaSvg(el, cs, fi); el._fil = 0; el._den = false; return tinha; }
+      let igual = true; for (const n of el.children) { if (tinha.fechado && n.localName !== "summary") { n._s = 1; n._fil |= fi; continue; } const a = n._cxR; if (n.localName !== "br" && constroi(n, cs, fi) !== a) igual = false; }
+      el._fil = 0; el._den = false; if (igual) return tinha; return el._cxR = refeita(el, cs, 0);
+    }
+    el._mud = 0; el._den = false; const r = refeita(el, cs, fi); el._fil = r ? 0 : fi; if (!r && tinha !== null) limpa(el); /* quem está dentro de algo escondido também não tem caixa */ return el._cxR = r;
+  }
+  function refeita(el, cs, fi) {
+    let d = cs.display || "inline"; el._cx2 = null;
     if (d === "none") return null;
-    if (d === "contents") { const b = nova(el, cs, "contents"); enche(b); return b; }
+    if (d === "contents") { const b = nova(el, cs, "contents"); enche(b, fi); return b; }
     const pos = cs.position || "static", b = nova(el, cs, d); b.pos = pos; b.solto = pos === "absolute" || pos === "fixed";
     if (b.solto) d = b.d = d.replace(/^inline-?/, "") || "block";
     el._cx2 = b; b.sub = SUBST.has(el.localName);
-    if (b.sub) { if (el.localName === "svg") estilaSvg(el, cs); return b; }
+    if (b.sub) { if (el.localName === "svg") estilaSvg(el, cs, fi); return b; }
     if (el.localName === "details" && !el.open) b.fechado = true;
-    enche(b); return b;
+    enche(b, fi); return b;
   }
   /* dentro do desenho, só cor e traço importam; quem pinta lê _cs */
-  function estilaSvg(el, cs) { for (const f of el.children) { f._cs = est.de(f, cs); if (f.nome === "foreignObject") f._forro = null; estilaSvg(f, f._cs); } }
+  function estilaSvg(el, cs, fi) { for (const f of el.children) { const m = est.renova(f, cs, fi), g = fi | f._fil; if (m) for (let p = f; p && p.svg; p = p.parentNode) p._forma = null; if (!m && !g && !f._den) continue; f._fil = 0; f._den = false; f._mud = 0; estilaSvg(f, f._cs, g); } }
   const falso = (b, pe) => { const c = est.pseudo(b.el, pe, b.cs); if (!c || c.display === "none") return null; const p = nova(null, c, c.display || "inline"); p.pe = pe; p.dono = b.el; p.pos = c.position || "static"; p.solto = p.pos === "absolute" || p.pos === "fixed"; if (p.solto) p.d = p.d.replace(/^inline-?/, "") || "block"; const t = conteudo(c.content, b.el); if (t) p.filhos.push({ t: "txt", s: transf(t, c["text-transform"]), cs: c }); return p; };
   const conteudo = (v, el) => { let r = ""; for (const m of v.matchAll(/"((?:\\.|[^"])*)"|'((?:\\.|[^'])*)'|attr\(([\w-]+)\)|counter\([^)]*\)/g)) r += m[3] ? el.getAttribute(m[3]) || "" : (m[1] ?? m[2] ?? "").replace(/\\([0-9a-f]{1,6}) ?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1"); return r; };
-  function enche(b) {
-    const el = b.el, out = b.filhos, add = f => { if (!f) return; if (f.d === "contents") out.push(...f.filhos); else out.push(f); };
+  function enche(b, fi) {
+    const el = b.el, out = b.filhos, add = f => { if (!f) return; if (f.d === "contents") for (const x of f.filhos) { if (!x.t) x.o = ++ordem; out.push(x); } else { f.o = ++ordem; out.push(f); } };
     add(falso(b, "before"));
     for (const n of el.childNodes) {
       if (n.nodeType === 3) { if (n.t && !b.fechado) out.push({ t: "txt", s: transf(n.t, b.cs["text-transform"]), cs: b.cs }); continue; }
-      if (b.fechado && n.localName !== "summary") { limpa(n); continue; }
+      if (b.fechado && n.localName !== "summary") { limpa(n); n._s = 1; n._fil |= fi; continue; }
       if (n.localName === "br") { n._cs = b.cs; out.push({ t: "br", cs: b.cs, el: n }); continue; }
-      const f = constroi(n, b.cs); if (!f) limpa(n); add(f);
+      add(constroi(n, b.cs, fi));
     }
     add(falso(b, "after"));
   }
-  const limpa = n => { n._cx2 = null; for (const f of n.children || []) limpa(f); };
+  const limpa = n => { n._cx2 = null; n._cxR = undefined; for (const f of n.children || []) limpa(f); };
   const ehTxt = f => f.t === "txt" || f.t === "br", ehInl = f => ehTxt(f) || (!f.solto && INLINE.has(f.d)) || (f.sub && !f.solto && !BLOCO.has(f.d));
   const BLOCO = new Set(["block", "flex", "grid", "list-item", "table", "-webkit-box"]);
   const vazio = f => f.t === "txt" && !/[^ \t\n\r]/.test(f.s) && !/pre/.test(f.cs["white-space"] || "");
@@ -149,7 +160,7 @@ export function fazCaixas({ doc, est, med, tela }) {
     let hd = o.h; if (!ok(hd)) { hd = pedida(b, "height", chb); const r = razao(b); if (!ok(hd) && ok(r)) hd = w / r; if (ok(hd)) hd = limH(b, hd, chb); }
     /* altura de quem está dentro, para contas por cento */
     const ih = ok(hd) ? hd - pv(b) : undefined; b.ih = ih;
-    if (b.cs["container-type"] === "inline-size" && b.el) { if (b.el._cont !== iw) { b.el._cont = iw; refaz = true; } }
+    if (b.cs["container-type"] === "inline-size" && b.el) { if (b.el._cont !== iw) { b.el._cont = iw; refaz = true; b.el._s = 1; b.el._fil |= 1; for (let p = b.el; p; p = p.parentNode) p._den = true; } }
     b.abs = []; b.base = null; b.ult = null; const d = d1(b); let hc;
     if (d === "flex") hc = flex(b, iw, ih, chb); else if (d === "grid") hc = grade(b, iw, ih); else if (d === "table") hc = tabela(b, iw); else hc = fluxo(b, iw, ih);
     b.hc = hc; let h = ok(hd) ? hd : limH(b, hc + pv(b), chb);
@@ -519,8 +530,11 @@ export function fazCaixas({ doc, est, med, tela }) {
 
   let refaz = false, raiz = null;
   function arruma() {
-    let n = 0; do { refaz = false; est.comeca(); raiz = constroi(doc.documentElement, null); raiz.raiz = true; raiz.pos = "relative"; dispoe(raiz, tela.w, { w: tela.w, h: tela.h }, tela.h); } while (refaz && est.conteiner && ++n < 3);
+    est.confere(med.versao); est.estados(); est.desenhos.clear();
+    let n = 0; do { refaz = false; raiz = constroi(doc.documentElement, null, est.temMudou()); raiz.raiz = true; raiz.pos = "relative"; dispoe(raiz, tela.w, { w: tela.w, h: tela.h }, tela.h); } while (refaz && est.conteiner && ++n < 3);
     soltos(raiz, raiz, 0, 0); alcance(raiz); doc.raizCaixa = raiz; return raiz;
   }
-  return { arruma, absoluto, presa, grudou, corta, rolaY, rolaX, fonte, metr, altl, esp, larg };
+  /* só desenhos mudaram por dentro: nenhuma caixa sai do lugar */
+  function arrumaDesenhos() { for (const s of est.desenhos) { if (!s.isConnected || !s._cx2) continue; estilaSvg(s, s._cs, s._fil); s._fil = 0; } est.desenhos.clear(); }
+  return { arruma, arrumaDesenhos, absoluto, presa, grudou, corta, rolaY, rolaX, fonte, metr, altl, esp, larg };
 }

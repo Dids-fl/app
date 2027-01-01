@@ -7,7 +7,7 @@ import Animated, { Easing, makeMutable, ReduceMotion, useAnimatedProps, useAnima
 import { scheduleOnRN } from "react-native-worklets";
 import * as SVG from "react-native-svg";
 import type { Ilha } from "../components/Mapa";
-import type { An, Letra, No, Preso, Vivo } from "./tipos";
+import type { An, Letra, Mesa, No, Preso, Vivo } from "./tipos";
 
 const WEB = Platform.OS === "web", IOS = Platform.OS === "ios";
 const SEMPRE = { reduceMotion: ReduceMotion.Never } as const; // quem decide o movimento reduzido é o estilo, como sempre foi
@@ -34,19 +34,23 @@ const matrizRN = (m: M6) => { "worklet"; return WEB ? [{ matrix3d: [m[0], m[1], 
 const rgba = (f: number[]) => { "worklet"; return `rgba(${Math.round(f[0])},${Math.round(f[1])},${Math.round(f[2])},${f[3]})`; };
 const PARADO: M6 = [1, 0, 0, 1, 0, 0];
 
+/* a aba fora de vista não gasta bateria com o que se repete */
+const Vista = createContext(true);
 function useRelogio(an?: An) {
-  const id = an?.id;
+  const id = an?.id, vista = useContext(Vista), tocou = useRef("");
   // um relógio novo por animação: reaproveitar mostraria o fim da anterior por um quadro
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const t = useMemo(() => makeMutable(0), [id]);
   useLayoutEffect(() => {
-    if (!an) return;
+    if (!an || !vista) return;
+    if (tocou.current === id) { if (!an.L) return; if (an.P) t.set(an.P); } // voltou para a aba: a entrada já foi vista, segue só a repetição
+    const entra = an.P && tocou.current !== id; tocou.current = an.id;
     const linear = { easing: Easing.linear, ...SEMPRE };
-    const volta = an.L ? withRepeat(withTiming(an.P + an.L, { duration: an.L, ...linear }), -1, false, undefined, ReduceMotion.Never) : null, ida = an.P ? withTiming(an.P, { duration: an.P, ...linear }) : null;
+    const volta = an.L ? withRepeat(withTiming(an.P + an.L, { duration: an.L, ...linear }), -1, false, undefined, ReduceMotion.Never) : null, ida = entra ? withTiming(an.P, { duration: an.P, ...linear }) : null;
     t.set(ida && volta ? withSequence(ReduceMotion.Never, ida, volta) : (volta ?? ida ?? 0));
     return () => { t.set(an.P); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, vista]);
   return t;
 }
 
@@ -80,7 +84,7 @@ const CaixaViva = memo(function CaixaViva({ n }: { n: No }) {
     if (y) { const c = an ? noTempo(an, "y", k) : null; r.top = c ? c[0] : Y; }
     if (s) { const c = an ? noTempo(an, "s", k) : null; r.boxShadow = c ? `inset 0px 0px 0px ${c[0]}px ${rgba(c.slice(1))}` : "none"; }
     return r as ViewStyle;
-  }, [n, t, f, w, y, s]);
+  }, WEB ? [n, t, f, w, y, s] : undefined);
   return <Animated.View {...acessoDe(n, q)} style={[estiloDe(n), estilo]}><Filhos f={n.f} /></Animated.View>;
 });
 /* cabeçalho ou botão que gruda na borda enquanto a área rola */
@@ -92,7 +96,7 @@ const CaixaPresa = memo(function CaixaPresa({ n }: { n: No }) {
     if (p.top !== null && p.y < r + p.top) d = Math.min(r + p.top - p.y, Math.max(0, p.max - p.h - p.y));
     if (p.bottom !== null && p.y + p.h > r + p.H - p.bottom) d = Math.max(r + p.H - p.bottom - p.h - p.y, Math.min(0, p.min - p.y));
     return { transform: [{ translateY: d }] };
-  }, [n, sv]);
+  }, WEB ? [n, sv] : undefined);
   return <Animated.View {...acessoDe(n, q)} style={[estiloDe(n), estilo]}><Filhos f={n.f} /></Animated.View>;
 });
 
@@ -166,19 +170,27 @@ const G = Animated.createAnimatedComponent(SVG.G as ComponentType<any>);
 const VIVAS: Record<string, ComponentType<any>> = { path: Animated.createAnimatedComponent(SVG.Path as ComponentType<any>), circle: Animated.createAnimatedComponent(SVG.Circle as ComponentType<any>), line: Animated.createAnimatedComponent(SVG.Line as ComponentType<any>), rect: Animated.createAnimatedComponent(SVG.Rect as ComponentType<any>), ellipse: Animated.createAnimatedComponent(SVG.Ellipse as ComponentType<any>), polyline: Animated.createAnimatedComponent(SVG.Polyline as ComponentType<any>) };
  
 /* formas com nome de função, e não peças do React: o degradê e o recorte procuram os filhos diretos */
-const forma = (n: No): ReactNode => n.t === "#" ? n.s as unknown as string : n.vivo ? <FormaViva key={n.k} n={n} /> : (C => C ? <C key={n.k} {...n.p} {...(n.t === "text" ? letraDe(n) : null)}>{n.f?.map(forma)}</C> : null)(FORMAS[n.t]);
+const montaForma = (n: No): ReactNode => n.t === "#" ? n.s as unknown as string : n.vivo ? <FormaViva key={n.k} n={n} /> : (C => C ? <C key={n.k} {...n.p} {...(n.t === "text" ? letraDe(n) : null)}>{n.f?.map(forma)}</C> : null)(FORMAS[n.t]);
+/* forma que não mudou devolve o mesmo elemento, e o React nem olha para dentro dela: num quadro do porquinho, só se mexe o que andou */
+const feitas = new WeakMap<No, ReactNode>();
+const forma = (n: No): ReactNode => { let e = feitas.get(n); if (e === undefined) feitas.set(n, e = montaForma(n)); return e; };
 /* no iPhone, o desenho só conhece a letra comum do sistema, não a arredondada */
 const letraDe = (n: No) => n.p.fontFamily === "Caveat" ? { fontFamily: "Caveat", ...(WEB ? null : { fontWeight: "normal" }) } : { fontFamily: IOS ? undefined : familia(n.p.fontFamily) };
 const lidas = (s?: string): M6 => s ? (s.match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number) : PARADO;
 const FormaViva = memo(function FormaViva({ n }: { n: No }) {
   const an = n.an, t = useRelogio(an), { transform, opacity, strokeDashoffset, ...p } = n.p, base = useMemo(() => lidas(transform), [transform]), op = opacity ?? 1, dash = strokeDashoffset ?? 0, V = VIVAS[n.t];
   const risca = useRef(false); if (an?.antes?.d || an?.depois?.d || strokeDashoffset) risca.current = true; const r = risca.current && !!V;
-  const fora = useAnimatedProps(() => { const k = t.get(), m = (an ? noTempo(an, "m", k) : null) ?? base, o = an ? noTempo(an, "o", k) : null; return (WEB ? { transform: `matrix(${m.join(" ")})`, opacity: o ? o[0] : op } : { matrix: m, opacity: o ? o[0] : op }) as object; }, [n, t, base]);
-  const traco = useAnimatedProps(() => { const d = an ? noTempo(an, "d", t.get()) : null; return { strokeDashoffset: d ? d[0] : dash }; }, [n, t]);
+  const fora = useAnimatedProps(() => { const k = t.get(), m = (an ? noTempo(an, "m", k) : null) ?? base, o = an ? noTempo(an, "o", k) : null; return (WEB ? { transform: `matrix(${m.join(" ")})`, opacity: o ? o[0] : op } : { matrix: m, opacity: o ? o[0] : op }) as object; }, WEB ? [n, t, base] : undefined);
   const C = FORMAS[n.t]; if (!C) return null;
-  return <G animatedProps={fora}>{r ? <V {...p} animatedProps={traco} /> : n.t === "g" ? <SVG.G {...p}>{n.f?.map(forma)}</SVG.G> : <C {...p} {...(n.t === "text" ? letraDe(n) : null)}>{n.f?.map(forma)}</C>}</G>;
+  return <G animatedProps={fora}>{r ? <Traco n={n} p={p} V={V} t={t} dash={dash} /> : n.t === "g" ? <SVG.G {...p}>{n.f?.map(forma)}</SVG.G> : <C {...p} {...(n.t === "text" ? letraDe(n) : null)}>{n.f?.map(forma)}</C>}</G>;
 });
-const Desenho = memo(function Desenho({ n }: { n: No }) {
+function Traco({ n, p, V, t, dash }: { n: No; p: object; V: ComponentType<any>; t: SharedValue<number>; dash: number }) {
+  const an = n.an, traco = useAnimatedProps(() => { const d = an ? noTempo(an, "d", t.get()) : null; return { strokeDashoffset: d ? d[0] : dash }; }, WEB ? [n, t] : undefined);
+  return <V {...p} animatedProps={traco} />;
+}
+const SEM_ASSINA = () => () => {};
+const Desenho = memo(function Desenho({ n: veio }: { n: No }) {
+  const mesa = veio.mesa as Mesa | undefined, pega = mesa?.pega ?? (() => veio), n = useSyncExternalStore(mesa?.assina ?? SEM_ASSINA, pega, pega);
   return <SVG.Svg width={n.w} height={n.h} viewBox={n.vb} preserveAspectRatio={n.par} style={{ position: "absolute", left: n.x, top: n.y, width: n.w, height: n.h, overflow: n.sobra ? "visible" : "hidden" }} pointerEvents="none" {...ESCONDE}>{n.f?.map(forma)}</SVG.Svg>;
 });
 const Foto = memo(function Foto({ n }: { n: No }) {
@@ -205,12 +217,12 @@ export default function Tela({ q, ativa = true, children }: { q: Maquina; ativa?
   const cena = useSyncExternalStore(q.vivo.assina, pega, pega), ref = useRef<ComponentRef<typeof View>>(null), canto = useRef({ x: 0, y: 0 }), T = q.vivo.toque;
   const dedo = (f: (x: number, y: number, n: number) => void) => (e: GestureResponderEvent) => { const a = e.nativeEvent.changedTouches?.[0] ?? e.nativeEvent, w = a as unknown as { clientX?: number; clientY?: number }; f((WEB ? w.clientX ?? a.pageX : a.pageX) - canto.current.x, (WEB ? w.clientY ?? a.pageY : a.pageY) - canto.current.y, e.nativeEvent.touches?.length ?? 1); };
   return (
-    <Maq.Provider value={q}>
+    <Maq.Provider value={q}><Vista.Provider value={ativa}>
       <View ref={ref} style={{ flex: 1, overflow: "hidden" }} onLayout={() => ref.current?.measureInWindow((x, y) => { canto.current = { x: x || 0, y: y || 0 }; })}
         onTouchStart={dedo((x, y, n) => T.inicio(x, y, n, q.embalado.v))} onTouchMove={dedo((x, y) => T.move(x, y))} onTouchEnd={dedo((x, y) => T.fim(x, y))} onTouchCancel={() => T.cancela()}>
         {cena && <Peca n={cena} />}
         {children}
       </View>
-    </Maq.Provider>
+    </Vista.Provider></Maq.Provider>
   );
 }

@@ -36,6 +36,20 @@ test("nada passa da largura da tela, no claro, no estreito e com letra grande", 
     for (const aba of ABAS) { v.w.poteAba?.(aba, true); await quadro(); const c = v.cena(); assert.equal(c.w, w, aba); anda(c, no => { if (no.t === "rol" && no.ry && !no.rx) assert.ok(no.cw <= w + 1, `${aba} em ${w}: ${no.cw}`); }); }
   }
 });
+/* o motor só refaz o que mudou. Depois de cada toque ao acaso, o resultado tem de ser o mesmo de calcular a tela inteira de novo */
+test("refazer só o que mudou dá a mesma tela que refazer tudo", async () => {
+  const limpa = no => JSON.stringify(no, (k, x) => ["mesa", "pronta", "u", "an", "toca"].includes(k) ? undefined : x);
+  for (const demo of ["exemplo", ""]) {
+    const { v } = abre(demo, { calmo: false }); await quadro(); let s = 7; const sorte = n => Math.floor((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x80000000 * n), antes = [];
+    const confere = onde => { v.pinta(); const a = limpa(v.cena()); assert.ok(a === limpa(v.doZero()), `${onde}, depois de ${antes.slice(-3).join(" > ")}`); };
+    for (let i = 0; i < 15; i++) {
+      if (demo && i % 3 === 0) { v.doc.querySelector("dialog[open]")?.close(); v.w.poteAba(ABAS[i / 3], true); antes.push(ABAS[i / 3]); confere("aba"); }
+      const l = (v.doc.querySelector("dialog[open]") || v.doc.querySelector("#app")).querySelectorAll("button,summary,input").filter(e => e._cx2 && !/^(reiniciar|contaNova)/.test(e.at["data-a"] || "")); if (!l.length) continue;
+      const e = l[sorte(l.length)], q = v.doc.lugar(e); antes.push(e.at["data-a"] || e.localName); v.toque.inicio(q.x + q.width / 2, q.y + q.height / 2); confere("dedo na tela"); v.toque.cancela(); e.click(); confere("toque"); await new Promise(ok => setTimeout(ok, 4)); confere("quadro seguinte");
+    }
+    for (const e of v.doc.querySelectorAll("*")) if (e._cx2) for (let p = e; p; p = p.parentNode) assert.notEqual(p._cs?.display, "none", "escondido, mas com lugar na tela: " + e.localName + "." + e.at.class);
+  }
+});
 test("conta nova começa na abertura, sem dados de exemplo e sem barra", async () => {
   const { v, recados } = abre(""); await quadro(); assert.ok(v.cena()); assert.ok(!recados.some(r => r.tipo === "barra" && r.vis)); assert.match(v.w.document.body.textContent, /Começar/);
 });
