@@ -42,8 +42,8 @@ const conforto = { calmo: false, contraste: false }, especial = { mapa: Mapa, vi
 /* na primeira vez, espera os dados da versão anterior chegarem antes de ligar as regras */
 let pronto: boolean | null = null, trazendo: Promise<void> | null = null; const estaPronto = () => pronto ??= !precisaMudar(cofre());
 
-/* depois que a primeira aba abre, as outras ficam prontas nesta ordem, com o app parado */
-const PREPARA = ["treino", "calorias", "amigos", "perfil", "inicio"];
+/* depois que a primeira aba abre, as outras ficam prontas nesta ordem, com o app parado. Amigos vai na frente: é a que mais pesa */
+const PREPARA = ["amigos", "treino", "calorias", "perfil", "inicio"];
 
 export default function PoteNativo({ aba }: { aba: Aba }) {
   const geracao = useSyncExternalStore(assina, () => vez, () => vez), { barra, setBarra, demo, setDemo, setTemaEscuro: setTemaDoApp } = useBarra();

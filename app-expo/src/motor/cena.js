@@ -178,7 +178,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     const fora = []; for (const id of us) { const d = doc.getElementById(id); if (d && !el.contains(d)) { const q = forma(d, "x" + id, el); if (q) fora.push(q); } } if (fora.length) f.unshift({ k: "fora", t: "defs", p: {}, f: fora });
     const [s, tx, ty] = cena_escala(el, b); b._txs = de.map((t, j) => { const fo = { ...t.fo, n: t.fo.n * s, e: t.fo.e * s }, q = { k: "s" + j, t: "tx", s: t.s, fo, w: r2(t.w * s), h: r2(t.h * s) }; q.x = r2(x + tx + t.x * s - (t.an === "middle" ? q.w / 2 : t.an === "end" ? q.w : 0)); q.y = r2(y + ty + t.y * s - t.a * s); return q; });
     fontes.delete(el); for (const id of us) { const d = doc.getElementById(id); if (d && !el.contains(d)) { let s = d; while (s.parentNode?.svg) s = s.parentNode; fontes.set(el, s); } }
-    const no = { k: "sv", t: "svg", x, y, w, h, vb: el.at.viewBox, par: el.at.preserveAspectRatio, sobra: b.cs["overflow-x"] === "visible" ? 1 : undefined, f }; no.mesa = fazMesa(no); deQuem.set(no, el); return no; }
+    const no = { k: "sv", t: "svg", x, y, w, h, vb: el.at.viewBox, par: el.at.preserveAspectRatio, parado: "data-parado" in el.at ? 1 : undefined, sobra: b.cs["overflow-x"] === "visible" ? 1 : undefined, f }; no.mesa = fazMesa(no); deQuem.set(no, el); return no; }
   const fontes = new Map();   // desenho -> outro desenho de onde vem uma cor dele
   /* refaz só estes desenhos. Devolve false se for preciso passar pela tela inteira */
   function redesenha(svgs, aba = "") {

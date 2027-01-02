@@ -86,7 +86,7 @@ export function fazVivo(casa, med) {
     /* para os testes: a mesma tela, com tudo calculado de novo */
     doZero() { est.limpo = ""; est.caixas++; feita = -1; garante(); pintada = arrumada; paraPintar.clear(); return atual = cena.monta(doc.raizCaixa, w.poteNativo?.aba); },
     w, doc, toque, garante, medidor, porUid, get r() { return r; },
-    assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual, dona: () => dona, pronta: aba => prontas.get(aba) ?? null, aoPreparar(f) { esperam.add(f); return () => esperam.delete(f); }, prepara, ensaia, montou() { montando = 0; },
+    assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual, dona: () => dona, pronta: aba => prontas.get(aba) ?? null, aoPreparar(f) { esperam.add(f); return () => esperam.delete(f); }, prepara, ensaia, montou() { montando = 0; }, sossego: () => Date.now() - tocou >= SOSSEGO && !(dedo && !dedo.acabou),
     /* o dedo rolou uma área no celular */
     rolou(uid, x, y) { tocou = Date.now(); const el = cena.rolagens.get(uid); if (!el) return; el._sx = x; el._sy = y; avisaRolou(el); },
     tocaUid(uid) { const e = porUid(uid); if (e) { const q = doc.lugar(e); toca(e, q.x + q.width / 2, q.y + q.height / 2); } },

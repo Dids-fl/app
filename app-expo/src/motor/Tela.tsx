@@ -105,8 +105,11 @@ const Area = memo(function Area({ n }: { n: No }) {
   const q = useContext(Maq), uid = n.u as number, lado = !!n.rx && !n.ry, el = q.vivo.area(uid), ref = useRef<Animated.ScrollView>(null);
   const [sv] = useState(() => makeMutable(el?._sy ?? 0)), [inicio] = useState(() => ({ x: el?._sx ?? 0, y: el?._sy ?? 0 })), onde = useRef(inicio);
   q.rolagem.set(uid, sv);
+  /* fila que corre de lado: a aba abre só com o que está perto da vista, e o resto entra logo depois. As dez disputas de uma vez atrasavam a abertura */
+  const vista = useContext(Vista), [tudo, setTudo] = useState(!lado), perto = tudo ? n.f : n.f?.filter(x => x.x === undefined || (x.x < inicio.x + n.w * 1.5 && x.x + x.w > inicio.x - n.w));
+  useEffect(() => { if (!vista || tudo) return; const t = setTimeout(() => startTransition(() => setTudo(true)), 600); return () => clearTimeout(t); }, [vista, tudo]);
   useLayoutEffect(() => {
-    const vai = (x: number, y: number, suave: boolean) => { onde.current = { x, y }; if (!suave) sv.set(y); ref.current?.scrollTo({ x, y, animated: suave }); };
+    const vai = (x: number, y: number, suave: boolean) => { setTudo(true); onde.current = { x, y }; if (!suave) sv.set(y); ref.current?.scrollTo({ x, y, animated: suave }); };
     q.areas.set(uid, { vai }); const e = q.vivo.area(uid), o = onde.current;
     if (WEB && (o.x || o.y)) ref.current?.scrollTo({ ...o, animated: false }); // no computador, a área ignora o lugar inicial
     if (e && (Math.abs(e._sx - o.x) > 0.5 || Math.abs(e._sy - o.y) > 0.5)) vai(e._sx, e._sy, false); // a tela foi refeita: outra área no mesmo lugar
@@ -119,8 +122,8 @@ const Area = memo(function Area({ n }: { n: No }) {
     <Animated.ScrollView ref={ref} {...acessoDe(n, q)} style={estiloDe(n)} horizontal={lado} scrollEnabled={!!(n.rx || n.ry)} contentOffset={inicio} onScroll={aoRolar} scrollEventThrottle={16}
       bounces={false} overScrollMode="never" nestedScrollEnabled directionalLockEnabled keyboardShouldPersistTaps="always" contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
       showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={!n.semBarra} snapToOffsets={n.para?.length ? n.para : undefined} decelerationRate={n.para?.length ? "fast" : "normal"}
-      onScrollBeginDrag={() => q.vivo.toque.cancela()} onMomentumScrollBegin={embala(true)} onMomentumScrollEnd={embala(false)}>
-      <View style={{ width: n.cw, height: n.ch2 }}><Filhos f={n.f} /></View>
+      onScrollBeginDrag={() => { setTudo(true); q.vivo.toque.cancela(); }} onMomentumScrollBegin={embala(true)} onMomentumScrollEnd={embala(false)}>
+      <View style={{ width: n.cw, height: n.ch2 }}><Filhos f={perto} /></View>
     </Animated.ScrollView>
   );
 });
@@ -193,6 +196,27 @@ const Desenho = memo(function Desenho({ n: veio }: { n: No }) {
   const mesa = veio.mesa as Mesa | undefined, pega = mesa?.pega ?? (() => veio), n = useSyncExternalStore(mesa?.assina ?? SEM_ASSINA, pega, pega);
   return <SVG.Svg width={n.w} height={n.h} viewBox={n.vb} preserveAspectRatio={n.par} style={{ position: "absolute", left: n.x, top: n.y, width: n.w, height: n.h, overflow: n.sobra ? "visible" : "hidden" }} pointerEvents="none" {...ESCONDE}>{n.f?.map(forma)}</SVG.Svg>;
 });
+/* desenho grande e parado (as cenas dos Amigos). O iPhone só pinta uma aba quando ela aparece, e mais de mil formas de uma vez seguravam a
+   tela anterior depois do toque. Com a aba ainda fora da vista e a pessoa parada, o desenho vira uma foto, do mesmo tamanho e nitidez */
+type Fotografo = (svg: SVG.Svg, w: number, h: number, pronta: (base64?: string) => void) => void;
+const fotografa: Fotografo | undefined = IOS ? (svg, w, h, pronta) => svg.toDataURL(pronta, { width: w, height: h }) : __DEV__ && WEB ? (globalThis as { __poteFoto?: Fotografo }).__poteFoto : undefined; // no computador, só nos testes
+let livre = 0;   // uma foto por vez
+const Retrato = memo(function Retrato({ n: veio }: { n: No }) {
+  const q = useContext(Maq), vista = useContext(Vista), mesa = veio.mesa as Mesa | undefined, pega = mesa?.pega ?? (() => veio), n = useSyncExternalStore(mesa?.assina ?? SEM_ASSINA, pega, pega);
+  const svg = useRef<SVG.Svg>(null), pintado = useRef<No["f"]>(undefined), [foto, setFoto] = useState<{ f: No["f"]; w: number; uri: string; abriu: boolean } | null>(null), { f, w, h } = n, W = Math.ceil(w), H = Math.ceil(h), vale = foto && foto.f === f && foto.w === w ? foto : null;
+  useEffect(() => {
+    if (vista) { pintado.current = f; return; } if (vale || pintado.current === f || !fotografa) return; let vivo = true, t: ReturnType<typeof setTimeout>;
+    const tenta = () => {
+      const agora = Date.now(); if (agora < livre || !q.vivo.sossego() || !svg.current) { t = setTimeout(tenta, 250); return; } livre = agora + 5000;
+      try { fotografa(svg.current, W, H, b => { livre = Date.now() + 250; if (__DEV__) console.log("[pote] cena pronta em", Date.now() - agora, "ms"); if (vivo && b) setFoto({ f, w, uri: "data:image/png;base64," + b.replace(/\s/g, ""), abriu: false }); }); } catch { livre = 0; } // sem foto, fica o desenho
+    };
+    t = setTimeout(tenta, 250); return () => { vivo = false; clearTimeout(t); };
+  }, [q, vista, vale, f, w, W, H]);
+  return <>
+    {!vale?.abriu && <SVG.Svg ref={svg} width={w} height={h} viewBox={n.vb} preserveAspectRatio={n.par} style={{ position: "absolute", left: n.x, top: n.y, width: w, height: h, overflow: "hidden" }} pointerEvents="none" {...ESCONDE}>{f?.map(forma)}</SVG.Svg>}
+    {vale && <Image source={{ uri: vale.uri }} resizeMode="stretch" fadeDuration={0} onLoad={() => setFoto(a => a && { ...a, abriu: true })} onError={() => setFoto(null)} style={{ position: "absolute", left: n.x, top: n.y, width: W, height: H }} {...ESCONDE} />}
+  </>;
+});
 const Foto = memo(function Foto({ n }: { n: No }) {
   const q = useContext(Maq);
   return <Image source={{ uri: n.src }} resizeMode={n.fit === "cover" ? "cover" : n.fit === "contain" ? "contain" : "stretch"} onLoad={() => q.vivo.carregou(n.u, true)} onError={() => q.vivo.carregou(n.u, false)} style={{ position: "absolute", left: n.x, top: n.y, width: n.w, height: n.h, borderRadius: n.r }} />;
@@ -202,7 +226,7 @@ const Peca = memo(function Peca({ n }: { n: No }): ReactNode {
   const q = useContext(Maq);
   switch (n.t) {
     case "v": return n.preso ? <CaixaPresa n={n} /> : n.vivo ? <CaixaViva n={n} /> : <Caixa n={n} />;
-    case "tx": return <Texto n={n} />; case "txg": return <Prateado n={n} />; case "svg": return <Desenho n={n} />;
+    case "tx": return <Texto n={n} />; case "txg": return <Prateado n={n} />; case "svg": return n.parado ? <Retrato n={n} /> : <Desenho n={n} />;
     case "rol": return <Area n={n} />; case "campo": return <Campo n={n} />; case "img": return <Foto n={n} />;
     case "ilha": { const M = q.especial?.mapa; return M ? <View style={lugarDe(n)}><M ilha={n.ilha} /></View> : null; }
     case "video": { const C = q.especial?.video; return C ? <View style={lugarDe(n)}><C /></View> : null; }

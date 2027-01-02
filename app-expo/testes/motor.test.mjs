@@ -103,6 +103,9 @@ test("as cenas dos Amigos não abrem camada por forma e, na volta à aba, são r
   }
   await entra("inicio"); await entra("amigos"); v.w.mudaTela({ escuro: false }); v.pinta(); const claro = JSON.stringify(v.cena(), sem); v.doZero(); assert.equal(JSON.stringify(v.cena(), sem), claro);
 });
+test("as cenas dos Amigos vão marcadas para virar foto, e só elas", async () => {
+  const { v } = abre("anos"); for (const aba of ABAS) { v.w.poteAba(aba, true); v.pinta(); await quadro(); const n = todas(v.cena()).filter(x => x.t === "svg" && x.parado).length; assert.equal(n, aba === "amigos" ? 2 : 0, aba); }
+});
 test("as abas se preparam sozinhas, e o dedo na tela passa na frente", async () => {
   const { v } = abre("exemplo"), dorme = ms => new Promise(ok => setTimeout(ok, ms)), prontas = () => ABAS.filter(a => v.pronta(a)); v.w.poteAba("inicio", true); v.pinta(); await quadro();
   const dedo = setInterval(() => { v.toque.inicio(5, 5); v.toque.cancela(); }, 100); v.prepara(ABAS); await dorme(1300); clearInterval(dedo); assert.deepEqual(prontas(), [], "preparou com o dedo na tela");
