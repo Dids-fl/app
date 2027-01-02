@@ -128,7 +128,7 @@ export function fazEstilos({ REGRAS, CONDICOES }, doc, tela, extra = "") {
   }
   doc.aoSujar = (el, tipo, nome, velho) => {
     if (!el || el.nodeType !== 1) return void est.caixas++; const s = el.svg && !(el.localName === "svg" && !el.parentNode?.svg);   // dentro de um desenho, o lugar das caixas não muda
-    if (s) { let r = el; r._forma = null; while (r.parentNode?.svg) { r = r.parentNode; r._forma = null; } est.desenhos.add(r); } else est.caixas++;
+    if (s) { let r = el; r._forma = null; while (r.parentNode?.svg) { r = r.parentNode; r._forma = null; } r._mexido = true; est.desenhos.add(r); } else est.caixas++;
     if (tipo === "attributes") {
       el._s = 1; if (!s && !/^(class|style|id|tabindex|role|aria-.*)$/.test(nome) && (!nome.startsWith("data-") || el._achB?.length || el._achA?.length)) el._mud = 1;
       if (nome === "class") { const a = new Set((velho || "").split(/\s+/)), b = el.classes.set; for (const k of a) if (k && !b.has(k)) afeta(el, "." + k); for (const k of b) if (!a.has(k)) afeta(el, "." + k); }

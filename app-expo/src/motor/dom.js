@@ -204,6 +204,7 @@ function serializa(n) {
   return VAZIOS.has(n.nome) ? `<${n.nome}${a}>` : `<${n.nome}${a}>${n.innerHTML}</${n.nome}>`;
 }
 const ATR = /([^\s=/>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+const PARADOS = 20;
 function monta(raiz, s, svg = raiz.svg) {
   const doc = raiz.ownerDocument; let at = raiz, i = 0; const pilha = [raiz];
   const poe = n => { n.parentNode = at; at.childNodes.push(n); at._kids = null; };
@@ -226,14 +227,16 @@ function monta(raiz, s, svg = raiz.svg) {
       if (tag === "option" && at.nome === "option") sai(pilha.length - 1);
       if (tag === "tr" && at.nome === "table") { const t = doc.cria("tbody"); poe(t); pilha.push(t); at = t; }
     }
-    const e = doc.cria(tag, eSvg); ATR.lastIndex = m.length; const resto = fecha ? dentro.slice(0, -1) : dentro;
+    /* desenho grande e parado, marcado com data-parado: se o mesmo texto já foi lido e saiu da tela, volta o que estava pronto */
+    let guarda = ""; if (tag === "svg" && !at.svg && dentro.includes(" data-parado")) { const z = s.indexOf("</svg>", f); if (z > 0) { guarda = s.slice(j, z + 6); const p = doc.parados.get(guarda); if (p && !p._mexido && !p.isConnected && !raiz.contains(p)) { p._s = 1; p._cxR = undefined; poe(p); i = z + 6; continue; } } }
+    const e = doc.cria(tag, eSvg); if (guarda) { const g = doc.parados; g.delete(guarda); g.set(guarda, e); if (g.size > PARADOS) g.delete(g.keys().next().value); } ATR.lastIndex = m.length; const resto = fecha ? dentro.slice(0, -1) : dentro;
     for (let r; (r = ATR.exec(resto));) { const k = eSvg ? r[1] : r[1].toLowerCase(); if (!(k in e.at)) e.at[k] = solta(r[2] ?? r[3] ?? r[4] ?? ""); }
     poe(e); if (eSvg ? fecha : VAZIOS.has(tag)) continue; pilha.push(e); at = e;
   }
 }
 
 export class Documento extends Elemento {
-  constructor() { super(null, "#document"); this.ownerDocument = this; this._ids = new Map(); this.nodeType = 9; this.apertados = new Set(); this.versao = 0; this._obs = []; this._aviso = false; this.hidden_ = false; this._foco = null; this.defaultView = null; this.fonts = { ready: Promise.resolve() };
+  constructor() { super(null, "#document"); this.ownerDocument = this; this._ids = new Map(); this.parados = new Map(); this.nodeType = 9; this.apertados = new Set(); this.versao = 0; this._obs = []; this._aviso = false; this.hidden_ = false; this._foco = null; this.defaultView = null; this.fonts = { ready: Promise.resolve() };
     const h = this.documentElement = this.cria("html"); this.head = this.cria("head"); this.body = this.cria("body"); h.at.lang = "pt-BR"; this.childNodes = [h]; h.parentNode = this; h.childNodes = [this.head, this.body]; this.head.parentNode = this.body.parentNode = h; }
   cria(tag, svg) { return new Elemento(this, tag, !!svg); }
   createElement(t) { const e = this.cria(t.toLowerCase()); this.aoCriar?.(e); return e; } createElementNS(_, t) { return this.cria(t, true); } createTextNode(t) { return new Texto(this, t); } createDocumentFragment() { return new Pedaco(this); }

@@ -92,6 +92,17 @@ test("preparar as outras abas não mexe na tela, nos dados nem nos recados", asy
     for (const aba of ["amigos", "perfil", "calorias", "treino"]) { const p = new Set(todas(v.pronta(aba))); v.w.poteAba(aba, true); v.pinta(); const l = todas(v.cena()), nova = l.filter(x => !p.has(x)).length; assert.ok(nova < l.length / 3, `${aba}: ${nova} de ${l.length} refeitas ao entrar`); }
   }
 });
+/* no iPhone, cada forma com "opacity" abre uma camada do tamanho do desenho: centenas delas travavam a entrada em Amigos */
+const FORMA = /^(path|circle|ellipse|line|rect|polyline|polygon)$/, sem = (k, v) => k === "mesa" || k === "pronta" || k === "u" || k === "toca" ? undefined : v;
+test("as cenas dos Amigos não abrem camada por forma e, na volta à aba, são reaproveitadas iguais", async () => {
+  const { v } = abre("anos"), entra = async aba => { v.w.poteAba(aba, true); v.pinta(); await quadro(); await quadro(); v.pinta(); };
+  for (let i = 0; i < 10; i++) {
+    await entra("inicio"); v.r.T.tmI = i; await entra("amigos"); const cena = () => v.doc.querySelectorAll("#tela .tm-k svg")[0], um = cena(), antes = JSON.stringify(v.cena(), sem), l = todas(v.cena());
+    const camadas = l.filter(x => FORMA.test(x.t) && !x.vivo && x.p?.opacity < 1 && !/^url/.test(x.p.fill)).length; assert.equal(camadas, 0, `disputa ${i}: ${camadas} camadas`); assert.ok(l.some(x => x.p?.fillOpacity < 1));
+    await entra("inicio"); await entra("amigos"); assert.equal(cena(), um, "a cena foi lida de novo"); assert.equal(JSON.stringify(v.cena(), sem), antes); v.doc.parados.clear(); await entra("inicio"); await entra("amigos"); assert.notEqual(cena(), um); assert.equal(JSON.stringify(v.cena(), sem), antes, "reaproveitada ficou diferente da nova");
+  }
+  await entra("inicio"); await entra("amigos"); v.w.mudaTela({ escuro: false }); v.pinta(); const claro = JSON.stringify(v.cena(), sem); v.doZero(); assert.equal(JSON.stringify(v.cena(), sem), claro);
+});
 test("as abas se preparam sozinhas, e o dedo na tela passa na frente", async () => {
   const { v } = abre("exemplo"), dorme = ms => new Promise(ok => setTimeout(ok, ms)), prontas = () => ABAS.filter(a => v.pronta(a)); v.w.poteAba("inicio", true); v.pinta(); await quadro();
   const dedo = setInterval(() => { v.toque.inicio(5, 5); v.toque.cancela(); }, 100); v.prepara(ABAS); await dorme(1300); clearInterval(dedo); assert.deepEqual(prontas(), [], "preparou com o dedo na tela");

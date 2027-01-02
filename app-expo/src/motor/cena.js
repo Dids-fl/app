@@ -199,6 +199,9 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
     const fora = usados, antes = suja; usados = new Set(); suja = false; const no = formaNova(el, k, svg, livre); if (!suja && no && !Array.isArray(no)) { el._forma = { k, marca, cs: el._cs, livre: !!livre, us: usados, no }; if (no.pronta) guardadas.delete(no); guardadas.set(no, el._forma); } else el._forma = null;
     for (const u of usados) fora.add(u); usados = fora; suja = suja || antes || Array.isArray(no); return no;
   }
+  /* forma meio transparente com uma cor só: a transparência vai na cor, e o resultado é o mesmo. Solta, ela faz o celular abrir
+     uma camada do tamanho do desenho inteiro para cada forma: nas cenas dos Amigos eram mais de 500, e a aba demorava para abrir */
+  const PARADA = new Set(["path", "circle", "ellipse", "line", "rect", "polyline", "polygon"]), mexe = cs => (cs.animation && cs.animation !== "none") || (cs.transition && cs.transition !== "none");
   function formaNova(el, k, svg, livre) {
     const t = el.nome, cs = el._cs; if (!SVG_T.has(t) || !cs || cs.display === "none") return null; if (cs.visibility === "hidden" && t !== "g") return null; const p = {}, at = el.at; for (const v of [at.fill, at.stroke, at["clip-path"], cs.fill, cs.stroke]) { const m = v && /url\(["']?#([^"')]+)/.exec(v); if (m) usados.add(m[1]); }
     for (const a of GEO[t] || []) { const v = at[a]; if (v !== undefined) p[a] = a === "id" ? marca + v : /^-?[\d.]+(e-?\d+)?$/.test(v) ? +v : v; }
@@ -210,6 +213,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
       if (at["vector-effect"]) p.vectorEffect = at["vector-effect"];
     }
     if (cs.opacity !== undefined && +cs.opacity !== 1) p.opacity = +cs.opacity; if (at["clip-path"]) p.clipPath = daqui(at["clip-path"]);
+    if (p.opacity !== undefined && PARADA.has(t) && !/^url/.test(p.fill) && !/^url/.test(p.stroke) && (p.fill === "none" || !p.stroke) && !mexe(cs)) { const k = p.stroke ? "strokeOpacity" : "fillOpacity"; p[k] = p.opacity * (p[k] ?? 1); delete p.opacity; livre = false; }
     const animado = (cs.animation && cs.animation !== "none") || (cs.transition && cs.transition !== "none"), css = cs.transform && cs.transform !== "none" ? cs.transform : null; if (css || animado || at.transform || at["clip-path"] || p.opacity !== undefined) livre = false; let no = { k, t, p };
     if (css || animado) { suja = true;
       const box = cs["transform-box"] === "fill-box" ? caixaDaForma(el) || [0, 0, 0, 0] : [0, 0, ...(svg.at.viewBox ? svg.at.viewBox.split(/[\s,]+/).slice(2).map(Number) : [0, 0])], bw = box[2] - box[0], bh = box[3] - box[1], naForma = cs["transform-box"] === "fill-box", o = cs["transform-origin"] || naForma ? origem(cs, bw, bh, naForma && !cs["transform-origin"] ? ["0", "0"] : undefined, naForma ? box[0] : 0, naForma ? box[1] : 0) : [0, 0];

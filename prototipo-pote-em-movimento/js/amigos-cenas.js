@@ -136,6 +136,6 @@ const CORES=[CO,AM,VE];
 /* pessoas: [{ k, letra, sem, base }], no máximo quatro; dia: até que dia da semana contar */
 const poe=(pessoas,dia,ant)=>{let i=0;KIT={};LETRA={};NOME={};SEM={};BASE={};pessoas.forEach(p=>{KIT[p.k]=p.k==="V"?AZ:CORES[i++%3];LETRA[p.k]=p.letra;NOME[p.k]=curto(p.nome||"");SEM[p.k]=p.sem;BASE[p.k]=p.base});ANT=ant;TM=ate(dia)};
 return{TIPO,COR:[AZ[1],CO[1],AM[1],VE[1]],num,kg,
-  desenha(id,nome,pessoas,dia,ant){poe(pessoas,dia,ant);DF="";const s=FEITAS[id]();return`<svg viewBox="0 0 360 252" role="img" aria-label="${nome}"><defs>${DF}</defs>${s}</svg>`},
+  desenha(id,nome,pessoas,dia,ant){poe(pessoas,dia,ant);DF="";const s=FEITAS[id]();return`<svg data-parado viewBox="0 0 360 252" role="img" aria-label="${nome}"><defs>${DF}</defs>${s}</svg>`},
   abertura(letras){poe(letras.map((l,i)=>({k:i===3?"V":"a"+i,letra:l,sem:[]})),0,{});[KIT.a0,KIT.a1,KIT.a2]=[AM,VE,CO];DF="";const s=E(180,103,150,9,"#090909",.28)+Object.keys(KIT).map((n,i)=>sm([62,141,219,298][i],101,17,4,.35)+pp([62,141,219,298][i],72,n,i<2?"alto":"para",1.35)).join("");return`<svg class="tm-ab" viewBox="0 28 360 88" aria-hidden="true"><defs>${DF}</defs>${s}</svg>`}};
 })();

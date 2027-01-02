@@ -32,7 +32,7 @@ export function fazCaixas({ doc, est, med, tela }) {
     const mudou = est.renova(el, csPai, f), tinha = el._cxR, fi = f | el._fil, cs = el._cs;
     if (!mudou && !el._mud && tinha !== undefined) {
       if (!fi && !el._den) return tinha; if (tinha === null) { el._fil = fi; el._den = false; return null; }
-      if (tinha.sub) { if (el.localName === "svg") estilaSvg(el, cs, fi); el._fil = 0; el._den = false; return tinha; }
+      if (tinha.sub) { if (el.localName === "svg") estilaDesenho(el, cs, fi); el._fil = 0; el._den = false; return tinha; }
       let igual = true; for (const n of el.children) { if (tinha.fechado && n.localName !== "summary") { n._s = 1; n._fil |= fi; continue; } const a = n._cxR; if (n.localName !== "br" && constroi(n, cs, fi) !== a) igual = false; }
       el._fil = 0; el._den = false; if (igual) return tinha; return el._cxR = refeita(el, cs, 0);
     }
@@ -45,10 +45,13 @@ export function fazCaixas({ doc, est, med, tela }) {
     const pos = cs.position || "static", b = nova(el, cs, d); b.pos = pos; b.solto = pos === "absolute" || pos === "fixed";
     if (b.solto) d = b.d = d.replace(/^inline-?/, "") || "block";
     el._cx2 = b; b.sub = SUBST.has(el.localName);
-    if (b.sub) { if (el.localName === "svg") estilaSvg(el, cs, fi); return b; }
+    if (b.sub) { if (el.localName === "svg") estilaDesenho(el, cs, fi); return b; }
     if (el.localName === "details" && !el.open) b.fechado = true;
     enche(b, fi); return b;
   }
+  /* desenho parado que voltou ao mesmo lugar, com tudo igual em volta: as cores de dentro já estão certas */
+  const arredores = el => { let s = est.geracao + "|" + est.leva; for (let p = el; p && p.nodeType === 1; p = p.parentNode) { s += "|" + p.localName + (p.parentNode?.children?.indexOf(p) ?? 0); for (const k in p.at) s += " " + k + "=" + p.at[k]; } return s; };
+  function estilaDesenho(el, cs, fi) { if (!("data-parado" in el.at) || el._mexido) return estilaSvg(el, cs, fi); const a = arredores(el); if (el._arr === a && el._arrCs === cs) return; estilaSvg(el, cs, fi | 1); el._arr = a; el._arrCs = cs; }
   /* dentro do desenho, só cor e traço importam; quem pinta lê _cs */
   function estilaSvg(el, cs, fi) { for (const f of el.children) { const m = est.renova(f, cs, fi), g = fi | f._fil; if (m) for (let p = f; p && p.svg; p = p.parentNode) p._forma = null; if (!m && !g && !f._den) continue; f._fil = 0; f._den = false; f._mud = 0; estilaSvg(f, f._cs, g); } }
   const falso = (b, pe) => { const c = est.pseudo(b.el, pe, b.cs); if (!c || c.display === "none") return null; const p = nova(null, c, c.display || "inline"); p.pe = pe; p.dono = b.el; p.pos = c.position || "static"; p.solto = p.pos === "absolute" || p.pos === "fixed"; if (p.solto) p.d = p.d.replace(/^inline-?/, "") || "block"; const t = conteudo(c.content, b.el); if (t) p.filhos.push({ t: "txt", s: transf(t, c["text-transform"]), cs: c }); return p; };
