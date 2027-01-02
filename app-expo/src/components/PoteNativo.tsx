@@ -36,15 +36,19 @@ const ANDROID = Platform.OS === "android", IOS = Platform.OS === "ios";
 /* um Pote para todas as abas; trocar de demonstração ou apagar tudo começa outro */
 let ligado: { l: Ligado; demo: string } | null = null, vez = 0, aparencia: string | null = null; const ouvintes = new Set<() => void>();
 const assina = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; };
+const mostra = () => { for (const f of ouvintes) f(); }, qual = () => ligado?.l ?? null;
 const recomeca = () => { ligado?.l.q.vivo.pausa(true); ligado = null; vez++; for (const f of ouvintes) f(); };
 const conforto = { calmo: false, contraste: false }, especial = { mapa: Mapa, video: Camera };
 /* na primeira vez, espera os dados da versão anterior chegarem antes de ligar as regras */
 let pronto: boolean | null = null, trazendo: Promise<void> | null = null; const estaPronto = () => pronto ??= !precisaMudar(cofre());
 
+/* depois que a primeira aba abre, as outras ficam prontas nesta ordem, com o app parado */
+const PREPARA = ["treino", "calorias", "amigos", "perfil", "inicio"];
+
 export default function PoteNativo({ aba }: { aba: Aba }) {
   const geracao = useSyncExternalStore(assina, () => vez, () => vez), { barra, setBarra, demo, setDemo, setTemaEscuro: setTemaDoApp } = useBarra();
   const insets = useSafeAreaInsets(), sistemaEscuro = useColorScheme() === "dark", { fontScale } = useWindowDimensions();
-  const [l, setL] = useState<Ligado | null>(null), [area, setArea] = useState<{ w: number; h: number } | null>(null), [aVista, setAVista] = useState(false), focada = useRef(false);
+  const l = useSyncExternalStore(assina, qual, qual), [area, setArea] = useState<{ w: number; h: number } | null>(null), [aVista, setAVista] = useState(false), focada = useRef(false);
   const [temaEscuro, setTemaEscuro] = useState<boolean | null>(null), escuro = temaEscuro ?? sistemaEscuro;
   const [roletas, setRoletas] = useState<Roleta[]>([]), [corte, setCorte] = useState(0), [tremor, setTremor] = useState({ c: "", vez: 0 }), [veu, setVeu] = useState(false), [pedido, setPedido] = useState<Pedido | null>(null);
   const [gravador, setGravador] = useState<{ folha: boolean; base: number; saindo: boolean } | null>(null), camera = useRef<"fechada" | "pedindo" | "aberta">("fechada");
@@ -109,9 +113,9 @@ export default function PoteNativo({ aba }: { aba: Aba }) {
     let larga: (() => void) | undefined;
     /* primeiro a aba aparece, com a sua última tela ou o desenho de espera; a conta vem no quadro seguinte. Quem só passou por ela não a paga */
     const quadro = requestAnimationFrame(() => {
-      const x = pegaLigado(); if (!x) return; setL(x);
+      const x = pegaLigado(); if (!x) return; mostra();
       larga = x.assume({ recado, escolhe: setPedido });
-      x.q.vivo.pausa(false); x.chama("poteAba", aba, true);
+      x.q.vivo.pausa(false); x.chama("poteAba", aba, true); x.q.vivo.prepara(PREPARA);
     });
     const voltar = BackHandler.addEventListener("hardwareBackPress", () => { ligado?.l.chama("poteVoltar"); return true; });
     return () => { cancelAnimationFrame(quadro); focada.current = false; setAVista(false); setRoletas([]); saiDaCamera(); voltar.remove(); larga?.(); };

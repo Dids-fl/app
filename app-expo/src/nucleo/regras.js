@@ -18058,8 +18058,8 @@ const abaAtual = () => (ABAS.find(([k]) => abaDe(k)) || [])[0];
 const NATIVO_ABAS = !!window.poteNativo?.abas;
 /* em telas de menos de 320 pontos, a página é desenhada em 320 e reduzida: o que o app põe por cima usa os pontos da tela */
 const escalaTela = () => window.screen?.width < 320 ? screen.width / window.innerWidth : 1;
-let ultAviso = {}, abaAcesa = null, jaAcendeu = false;
-function avisaApp(m, sempre) { const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
+let ultAviso = {}, abaAcesa = null, jaAcendeu = false, ensaiando = false;
+function avisaApp(m, sempre) { if (ensaiando) return; const k = JSON.stringify(m); if (!sempre && ultAviso[m.tipo] === k) return; ultAviso[m.tipo] = k; try { window.ReactNativeWebView?.postMessage(k); } catch (e) {} }
 /* janela aberta: o app escurece também a faixa do relógio */
 if (NATIVO_ABAS && typeof MutationObserver === "function") new MutationObserver(() => { if (!window.poteInativo) avisaApp({ tipo: "veu", vis: !!dlg.open }); }).observe(dlg, { attributes: true, attributeFilter: ["open"] });
 /* a câmera do treino é do app, numa janelinha por cima da página. A página só diz se ela deve estar aberta, a altura da barra do
@@ -18103,6 +18103,22 @@ window.poteAba = (t, ativa) => {
   /* o app fechou no editor de treino e abriu de novo no Início: desenhar pede a aba Treino, onde o editor continua */
   if (!S.q && abaAtual() !== t && !(abriuApp && S.tela === "pers")) AC.ir({ v: t, historico: false }); else desenhar();
   window.poteSaudeVer?.();
+};
+/* monta outra aba fora da vista, para o app já deixá-la desenhada antes do primeiro toque. Nada é guardado, avisado nem animado,
+   e a tela de agora volta como estava. Só com o app parado: sem treino, janela, cadastro ou campo aberto */
+window.poteEnsaia = (t, usa) => {
+  if (!S.ob || S.q || S.wk || S.run || S.fimT || dlg.open || ensaiando || window.poteInativo || !jaAcendeu || precisaConta() || precisaDiasMes()) return false;
+  if (abaAcesa === t || S.tela !== abaAcesa || campoDeTexto(document.activeElement)) return false;
+  const m = $("#tela"), novo = m.cloneNode(false), app = $("#app"), casca = ["header", "#cenario", "nav"].map(c => [$(c), $(c).innerHTML]), classe = app.className;
+  const antes = { tela: S.tela, sub: { ...S.sub }, tipoRun: S.tipoRun }, temp = { ...T };
+  ensaiando = window.poteInativo = true; novo.classList.remove("rolavel"); m.replaceWith(novo); S.tela = t;
+  try { if (t === "treino" && !T.trAuto) treinoDeHoje(); desenhar(true); usa(); }
+  finally {
+    Object.assign(S, antes); for (const k in T) if (!(k in temp)) delete T[k]; Object.assign(T, temp);
+    novo.replaceWith(m); casca.forEach(([e, h]) => { e.innerHTML = h; }); app.className = classe;
+    ensaiando = window.poteInativo = false; rolarAcerta();
+  }
+  return true;
 };
 /* botão Voltar do Android: fecha a folha, volta uma tela, vai ao Início e só então sai do app */
 window.poteVoltar = () => {
@@ -18180,6 +18196,7 @@ function desenhar(topo) {
   descanso(); barra(); corStatus(); gravadorAcerta();
   rolarAcerta(); m.scrollTop = topo ? 0 : y; rolasPosiciona(); rolasAoApp(true); rolarVe();
   cabeTitulo(m);
+  if (ensaiando) return void amigosDepois();
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false; fundaAcerta();
   acadDepois(); amigosDepois(); caloriasDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.novoG = T.novoR = null;
@@ -18341,6 +18358,8 @@ function mostraProxima(e) {
 }
 /* sair de uma correção sem salvar devolve o valor registrado */
 function largar() { if (!S.wk) return; S.wk.er = ""; S.wk.ser.flat().forEach(s => { if (s.velho) { [s.kg, s.reps] = s.velho; delete s.velho; } }); if (S.wk.at >= 0 && S.wk.ser[S.wk.ab][S.wk.at].ok) S.wk.at = prox(S.wk.ab); }
+/* a aba Treino abre na atividade de hoje */
+const treinoDeHoje = () => { const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } };
 const confirmar = (t, txt, ok, okTx, er) => abrir(t, `<p class="mt">${txt}</p><button class="btn ${er ? "er" : ""}" data-a="${ok}">${okTx}</button><button class="btn b2" data-a="fechar">Voltar</button>`);
 const fechaE = () => { volta = null; dlg.close(); };
 function modalTrocaOng() {
@@ -18401,7 +18420,7 @@ const AC = {
     const voltaEm = eAba(d.v) && S.tela !== d.v && !T.irImp ? rola[d.v] || 0 : 0;
     T.calDia = T.calPara = null; S.tela = d.v; S.psDe = deOnde; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
-    if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
+    if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; treinoDeHoje(); }
     desenhar(true); if (voltaEm) $("#tela").scrollTop = voltaEm; },
   pular(d) { const f = hojeFila(), i = f.indexOf(d.v); if (i < 0 || !f[i + 1]) return; T.pularK = d.v;
     const prox = f[i + 1], treino = trDoDia(prox, HOJE_D);

@@ -1,7 +1,7 @@
 /* desenha no celular a lista que vivo.js calcula, só com peças do sistema: View, Text, TextInput, ScrollView, Image e desenhos em SVG.
    Aqui não há regra do app nem conta de lugar: cada peça já chega com posição, tamanho, cor e animação prontas */
 /* eslint-disable react-hooks/refs -- o que a animação já mexeu fica anotado durante o desenho: esperar o efeito mostraria um quadro errado */
-import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef, type ComponentType, type ReactNode } from "react";
+import { createContext, memo, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef, type ComponentType, type ReactNode } from "react";
 import { Image, Platform, Text, TextInput, View, type GestureResponderEvent, type TextStyle, type ViewStyle } from "react-native";
 import Animated, { Easing, makeMutable, ReduceMotion, useAnimatedProps, useAnimatedScrollHandler, useAnimatedStyle, withRepeat, withSequence, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -214,11 +214,17 @@ const Peca = memo(function Peca({ n }: { n: No }): ReactNode {
 export default function Tela({ q, aba, ativa = true, espera, children }: { q: Maquina; aba: string; ativa?: boolean; espera?: ReactNode; children?: ReactNode }) {
   /* a aba que saiu de vista fica como estava, pronta para quando a pessoa voltar. Ao entrar, ela não pega a tela da aba anterior: mostra a sua última até a nova chegar */
   const ultima = useRef<No | null>(null), pega = useCallback(() => ativa && q.vivo.dona() === aba ? (ultima.current = q.vivo.cena()) : ultima.current, [q, ativa, aba]);
-  const cena = useSyncExternalStore(q.vivo.assina, pega, pega), ref = useRef<ComponentRef<typeof View>>(null), canto = useRef({ x: 0, y: 0 }), T = q.vivo.toque;
+  /* a tela preparada antes do primeiro toque entra sem pressa: se a pessoa tocar em algo, o toque passa na frente */
+  const [pronta, setPronta] = useState(() => q.vivo.pronta(aba)), cena = useSyncExternalStore(q.vivo.assina, pega, pega) ?? pronta ?? (ativa ? q.vivo.pronta(aba) : null), ref = useRef<ComponentRef<typeof View>>(null), canto = useRef({ x: 0, y: 0 }), T = q.vivo.toque;
+  useEffect(() => { const larga = q.vivo.aoPreparar(a => { if (a === aba) startTransition(() => setPronta(q.vivo.pronta(aba))); }); return () => { larga(); }; }, [q, aba]);
+  useEffect(() => { if (pronta) q.vivo.montou(); }, [q, pronta]);
+  /* montada fora da vista, ela ainda não sabia onde ficava */
+  const acha = useCallback(() => ref.current?.measureInWindow((x, y) => { canto.current = { x: x || 0, y: y || 0 }; }), []);
+  useEffect(() => { if (!ativa) return; const t = requestAnimationFrame(acha); return () => cancelAnimationFrame(t); }, [ativa, acha]);
   const dedo = (f: (x: number, y: number, n: number) => void) => (e: GestureResponderEvent) => { const a = e.nativeEvent.changedTouches?.[0] ?? e.nativeEvent, w = a as unknown as { clientX?: number; clientY?: number }; f((WEB ? w.clientX ?? a.pageX : a.pageX) - canto.current.x, (WEB ? w.clientY ?? a.pageY : a.pageY) - canto.current.y, e.nativeEvent.touches?.length ?? 1); };
   return (
     <Maq.Provider value={q}><Vista.Provider value={ativa}>
-      <View ref={ref} style={{ flex: 1, overflow: "hidden" }} onLayout={() => ref.current?.measureInWindow((x, y) => { canto.current = { x: x || 0, y: y || 0 }; })}
+      <View ref={ref} style={{ flex: 1, overflow: "hidden" }} onLayout={acha}
         onTouchStart={dedo((x, y, n) => { if (q.vivo.dona() === aba) T.inicio(x, y, n, q.embalado.v); })} onTouchMove={dedo((x, y) => T.move(x, y))} onTouchEnd={dedo((x, y) => T.fim(x, y))} onTouchCancel={() => T.cancela()}>
         {cena ? <Peca n={cena} /> : espera}
         {children}

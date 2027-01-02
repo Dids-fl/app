@@ -32,7 +32,7 @@ Com essa chave, as telas são desenhadas com peças do celular, e não numa WebV
 - `src/motor/` lê as telas e o estilo, calcula o lugar de cada peça (`caixas.js`), as animações (`anima.js`) e entrega a lista para `Tela.tsx`, que a desenha. Não há regra do app aqui.
 - O motor só refaz o que mudou: `estilo.js` marca os elementos afetados por cada mudança, `caixas.js` reaproveita as caixas dos outros e `cena.js` manda um desenho que se mexe direto para a peça dele, sem passar pela tela inteira. Uma regra de estilo com um estado novo (`:algo`) pode precisar entrar em `aoSujar`; o teste "refazer só o que mudou" acusa quando falta.
 - `src/motor/navegador.js` faz as vezes do que o navegador oferecia: arquivos, fotos, câmera, mapa, criptografia.
-- `src/components/PoteNativo.tsx` liga um Pote só às cinco abas e recebe os recados, os mesmos da lista mais abaixo. `cofre.ts` guarda os dados em arquivos do app.
+- `src/components/PoteNativo.tsx` liga um Pote só às cinco abas e recebe os recados, os mesmos da lista mais abaixo. Com a primeira aba aberta e a pessoa parada, as outras são montadas uma a uma fora da vista (`prepara`, em `src/motor/vivo.js`). `cofre.ts` guarda os dados em arquivos do app.
 - `Ponte.tsx` é um navegador sem tela, que só nasce quando é preciso: criptografia das cópias, GPS, imagem do recibo, ruas do trajeto e reconhecimento de aparelhos. `Mapa.tsx` mostra o mapa do trajeto. São as duas únicas WebViews que restam.
 - `mudanca.ts` copia, na primeira abertura, os dados guardados pela versão da página. Não apaga nada de lá.
 - Uma tag ou regra de estilo nova no protótipo pode pedir suporte em `src/motor`: confira a tela também na versão nativa (`npx expo start --web` com a chave ligada serve para ver no computador).

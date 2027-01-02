@@ -81,6 +81,26 @@ test("cada desenho sabe de que aba é, também em trocas rápidas e com letras p
   for (const aba of ["treino", "perfil", "calorias", "treino", "inicio"]) v.w.poteAba(aba, true);
   await quadro(); v.pinta(); assert.equal(v.dona(), "inicio"); assert.equal(v.r.S().tela, "inicio");
 });
+/* as outras abas são montadas fora da vista logo depois que a primeira abre */
+const todas = (no, l = []) => { anda(no, x => l.push(x)); return l; };
+test("preparar as outras abas não mexe na tela, nos dados nem nos recados", async () => {
+  for (const demo of ["anos", "exemplo"]) {
+    const { v, m, recados } = abre(demo); v.w.poteAba("inicio", true); await quadro(); await quadro(); v.pinta(); const S = JSON.stringify(v.r.S()), T = Object.keys(v.r.T).join(), guardado = JSON.stringify([...m]), html = v.doc.querySelector("#app").innerHTML, n = recados.length, antes = new Set(todas(v.cena()));
+    for (const aba of ["treino", "calorias", "amigos", "perfil"]) { assert.equal(v.ensaia(aba), true, aba); assert.ok(todas(v.pronta(aba)).length > 40, aba); assert.equal(v.dona(), "inicio"); assert.equal(v.doc.querySelectorAll("#tela").length, 1); }
+    assert.equal(JSON.stringify(v.r.S()), S); assert.equal(Object.keys(v.r.T).join(), T); assert.equal(JSON.stringify([...m]), guardado); assert.equal(v.doc.querySelector("#app").innerHTML, html); assert.equal(recados.length, n);
+    const novas = todas(v.cena()).filter(x => !antes.has(x)).length; assert.ok(novas < 12, `${novas} peças do Início refeitas`);
+    for (const aba of ["amigos", "perfil", "calorias", "treino"]) { const p = new Set(todas(v.pronta(aba))); v.w.poteAba(aba, true); v.pinta(); const l = todas(v.cena()), nova = l.filter(x => !p.has(x)).length; assert.ok(nova < l.length / 3, `${aba}: ${nova} de ${l.length} refeitas ao entrar`); }
+  }
+});
+test("as abas se preparam sozinhas, e o dedo na tela passa na frente", async () => {
+  const { v } = abre("exemplo"), dorme = ms => new Promise(ok => setTimeout(ok, ms)), prontas = () => ABAS.filter(a => v.pronta(a)); v.w.poteAba("inicio", true); v.pinta(); await quadro();
+  const dedo = setInterval(() => { v.toque.inicio(5, 5); v.toque.cancela(); }, 100); v.prepara(ABAS); await dorme(1300); clearInterval(dedo); assert.deepEqual(prontas(), [], "preparou com o dedo na tela");
+  for (let i = 0; i < 60 && prontas().length < 4; i++) await dorme(200); assert.deepEqual(prontas(), ["treino", "amigos", "calorias", "perfil"]); assert.equal(v.r.S().tela, "inicio");
+});
+test("no cadastro, com treino aberto ou com janela na frente, nada é preparado", () => {
+  const c = abre("").v; c.w.poteAba("inicio", true); c.pinta(); assert.equal(c.ensaia("treino"), false);
+  const { v } = abre("exemplo"); v.w.poteAba("inicio", true); v.pinta(); v.doc.querySelector("dialog").showModal(); v.pinta(); assert.equal(v.ensaia("treino"), false); v.doc.querySelector("dialog").close(); v.pinta(); assert.equal(v.ensaia("treino"), true);
+});
 test("arquivos e fotos vão e voltam inteiros", async () => {
   const b = new Uint8Array(1000).map((_, i) => i * 7 & 255), f = daURL("data:image/jpeg;base64," + embrulho.b64(b), "a.jpg");
   const volta = embrulho.abre(JSON.parse(JSON.stringify(await embrulho.fecha({ l: [{ id: "x", foto: f }], n: 3, nada: null })))); assert.equal(volta.n, 3); assert.equal(volta.nada, null); assert.equal(volta.l[0].foto.type, "image/jpeg"); assert.deepEqual([...volta.l[0].foto._by], [...b]);

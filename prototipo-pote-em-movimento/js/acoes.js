@@ -33,6 +33,8 @@ function mostraProxima(e) {
 }
 /* sair de uma correção sem salvar devolve o valor registrado */
 function largar() { if (!S.wk) return; S.wk.er = ""; S.wk.ser.flat().forEach(s => { if (s.velho) { [s.kg, s.reps] = s.velho; delete s.velho; } }); if (S.wk.at >= 0 && S.wk.ser[S.wk.ab][S.wk.at].ok) S.wk.at = prox(S.wk.ab); }
+/* a aba Treino abre na atividade de hoje */
+const treinoDeHoje = () => { const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } };
 const confirmar = (t, txt, ok, okTx, er) => abrir(t, `<p class="mt">${txt}</p><button class="btn ${er ? "er" : ""}" data-a="${ok}">${okTx}</button><button class="btn b2" data-a="fechar">Voltar</button>`);
 const fechaE = () => { volta = null; dlg.close(); };
 function modalTrocaOng() {
@@ -93,7 +95,7 @@ const AC = {
     const voltaEm = eAba(d.v) && S.tela !== d.v && !T.irImp ? rola[d.v] || 0 : 0;
     T.calDia = T.calPara = null; S.tela = d.v; S.psDe = deOnde; if (d.v === "perfil" && !voltandoAosRegistros) { T.ps = T.irImp ? "impacto" : null; T.irImp = false; }
     if (d.historico !== false) marcarAba(true);
-    if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; const h = hojeK(); if (h) { S.sub.treino = h; if (h === "corrida") S.tipoRun = trDoDia(h, HOJE_D)?.pk || S.tipoRun; } }
+    if (d.v === "treino" && !S.wk && !S.run && !T.trAuto) { T.trAuto = true; treinoDeHoje(); }
     desenhar(true); if (voltaEm) $("#tela").scrollTop = voltaEm; },
   pular(d) { const f = hojeFila(), i = f.indexOf(d.v); if (i < 0 || !f[i + 1]) return; T.pularK = d.v;
     const prox = f[i + 1], treino = trDoDia(prox, HOJE_D);

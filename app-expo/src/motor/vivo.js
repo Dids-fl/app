@@ -16,7 +16,7 @@ const ANDOU = 10;   // daqui em diante o dedo está arrastando, não tocando
 
 export function fazVivo(casa, med) {
   const w = fazJanela(casa), navegador = fazNavegador(casa, w), doc = w.document, est = fazEstilos({ REGRAS, CONDICOES }, doc, w.tela, EXTRA), cx = fazCaixas({ doc, est, med, tela: w.tela }), cena = fazCena({ doc, est, cx, tela: w.tela, QUADROS });
-  let espera = 0, desiste = 0, feita = -1, letras = 0, pedida = false, atual = null, dona = null, parada = false, r = null; const ouvintes = new Set(), avisados = new Set();
+  let espera = 0, desiste = 0, feita = -1, letras = 0, pedida = false, atual = null, dona = null, parada = false, r = null; const ouvintes = new Set(), avisados = new Set(), prontas = new Map(), vistas = new Set(), esperam = new Set(); let tocou = 0, preparo = 0, montando = 0;
   const garante = () => { if (feita === doc.versao && letras === med.versao) return; feita = doc.versao; if (arrumada === est.caixas && letras === med.versao) { for (const s of est.desenhos) paraPintar.add(s); cx.arrumaDesenhos(); return; } letras = med.versao; cx.arruma(); arrumada = est.caixas; };
   let arrumada = -1, pintada = -1; const paraPintar = new Set();   // pintada: a conta das caixas que já está na tela
 
@@ -50,7 +50,21 @@ export function fazVivo(casa, med) {
     pedida = false; if (parada || !r) return; garante(); /* letra ainda não medida: espera um instante em vez de mostrar a tela com a conta aproximada */
     if (med.faltam?.()) { espera ||= Date.now(); med.mede(() => { doc.mudou(doc.body, "letra"); pede(); }); const falta = espera + (atual ? 160 : 1500) - Date.now(); if (falta > 0) { clearTimeout(desiste); desiste = setTimeout(pede, falta); return; } } /* a medida pode não chegar, se a pessoa trocou de aba no meio */ else espera = 0;
     const aba = w.poteNativo?.aba, so = atual && pintada === arrumada && paraPintar.size && cena.redesenha(paraPintar, aba); paraPintar.clear(); pintada = arrumada;
-    const nova = so ? atual : cena.monta(doc.raizCaixa, aba); for (const [el, id, ms, tipo] of cena.AVISA) if (!avisados.has(id)) { avisados.add(id); setTimeout(() => { avisados.delete(id); pintada = -1; if (el.isConnected) el.dispatchEvent(new Evento(tipo, { bubbles: true })); pede(); }, ms + 20); } if (nova === atual && aba === dona) return; atual = nova; dona = aba; for (const f of ouvintes) f();
+    const nova = so ? atual : cena.monta(doc.raizCaixa, aba); for (const [el, id, ms, tipo] of cena.AVISA) if (!avisados.has(id)) { avisados.add(id); setTimeout(() => { avisados.delete(id); pintada = -1; if (el.isConnected) el.dispatchEvent(new Evento(tipo, { bubbles: true })); pede(); }, ms + 20); } if (nova === atual && aba === dona) return; atual = nova; dona = aba; vistas.add(aba); for (const f of ouvintes) f();
+  }
+
+  /* ---------- as outras abas ficam prontas antes do primeiro toque ---------- */
+  /* uma por vez, e só com a pessoa parada: quem toca na tela sempre passa na frente */
+  const SOSSEGO = 700, FOLGA = 250, PACIENCIA = 6000;   // PACIENCIA: quanto espera o celular montar a anterior
+  function ensaia(aba) {
+    if (parada || !r || pedida || dedo && !dedo.acabou || med.faltam?.()) return false; let feita1 = null;
+    const foi = w.poteEnsaia?.(aba, () => { garante(); if (!med.faltam?.()) feita1 = cena.monta(doc.raizCaixa, aba); }); if (!foi) return false;
+    pintada = -1; pinta(); /* a tela de agora volta a ser a que vale para os toques; se faltava medir letra, ela pede, e a aba tenta de novo */
+    if (!feita1) return false; prontas.set(aba, feita1); if (esperam.size) montando = Date.now(); for (const f of esperam) f(aba); return true;
+  }
+  function prepara(abas) {
+    clearTimeout(preparo); const falta = abas.filter(a => !vistas.has(a) && !prontas.has(a)); if (!falta.length) return;
+    preparo = setTimeout(() => { if (Date.now() - tocou >= SOSSEGO && Date.now() - montando > PACIENCIA) try { ensaia(falta[0]); } catch (e) { console.error("[pote] ensaio de " + falta[0], e); abas = abas.filter(a => a !== falta[0]); } prepara(abas); }, Math.max(FOLGA, SOSSEGO - (Date.now() - tocou)));
   }
 
   /* ---------- toques ---------- */
@@ -60,9 +74,9 @@ export function fazVivo(casa, med) {
   const cancela = () => { if (!dedo || dedo.acabou) return; dedo.acabou = true; solta(); if (dedo.alvo.isConnected) { ponto("pointercancel", dedo.x, dedo.y, dedo.alvo); ponto("touchcancel", dedo.x, dedo.y, dedo.alvo); } };
   const apagado = e => { const b = e?.closest?.("button,input,select,textarea"); return !!b && b.disabled; };
   const toque = {
-    inicio(x, y, n = 1, embalado) { if (n > 1) return cancela(); garante(); let alvo = cena.alvoEm(x, y); if (apagado(alvo)) alvo = doc.body; /* controle apagado não sente o dedo */ dedo = { x, y, x0: x, y0: y, alvo, andou: !!embalado, acabou: false }; const t = tocavel(alvo); if (t && !t.disabled && !embalado) { const l = new Set(); for (let e = alvo; e && e.nodeType === 1; e = e.parentNode) l.add(e); doc.apertados = l; doc.mudou(doc.body, "toque"); } ponto("pointerdown", x, y, alvo); ponto("touchstart", x, y, alvo); },
-    move(x, y) { if (!dedo || dedo.acabou) return; if (Math.abs(x - dedo.x) + Math.abs(y - dedo.y) < .5) return; dedo.x = x; dedo.y = y; if (!dedo.andou && Math.hypot(x - dedo.x0, y - dedo.y0) > ANDOU) { dedo.andou = true; solta(); } const a = dedo.alvo.isConnected ? dedo.alvo : doc.body; ponto("pointermove", x, y, a); if (dedo && !dedo.acabou) ponto("touchmove", x, y, a); },
-    fim(x, y) { const d = dedo; if (!d || d.acabou) return; dedo = null; const a = d.alvo.isConnected ? d.alvo : doc.body; ponto("pointerup", x, y, a); ponto("touchend", x, y, a); const clicou = !d.andou && d.alvo.isConnected; if (clicou) { toca(d.alvo, x, y); } solta(); },
+    inicio(x, y, n = 1, embalado) { tocou = Date.now(); if (n > 1) return cancela(); garante(); let alvo = cena.alvoEm(x, y); if (apagado(alvo)) alvo = doc.body; /* controle apagado não sente o dedo */ dedo = { x, y, x0: x, y0: y, alvo, andou: !!embalado, acabou: false }; const t = tocavel(alvo); if (t && !t.disabled && !embalado) { const l = new Set(); for (let e = alvo; e && e.nodeType === 1; e = e.parentNode) l.add(e); doc.apertados = l; doc.mudou(doc.body, "toque"); } ponto("pointerdown", x, y, alvo); ponto("touchstart", x, y, alvo); },
+    move(x, y) { tocou = Date.now(); if (!dedo || dedo.acabou) return; if (Math.abs(x - dedo.x) + Math.abs(y - dedo.y) < .5) return; dedo.x = x; dedo.y = y; if (!dedo.andou && Math.hypot(x - dedo.x0, y - dedo.y0) > ANDOU) { dedo.andou = true; solta(); } const a = dedo.alvo.isConnected ? dedo.alvo : doc.body; ponto("pointermove", x, y, a); if (dedo && !dedo.acabou) ponto("touchmove", x, y, a); },
+    fim(x, y) { tocou = Date.now(); const d = dedo; if (!d || d.acabou) return; dedo = null; const a = d.alvo.isConnected ? d.alvo : doc.body; ponto("pointerup", x, y, a); ponto("touchend", x, y, a); const clicou = !d.andou && d.alvo.isConnected; if (clicou) { toca(d.alvo, x, y); } solta(); },
     cancela, arrastando: () => !!dedo && !dedo.acabou && dedo.andou,
   };
   function toca(el, x, y) { const e = el.nodeType === 1 ? el : el.parentNode; let f = e; while (f && f.nodeType === 1 && !(/^(input|textarea|select|button|a|dialog)$/.test(f.localName) || "tabindex" in f.at)) f = f.parentNode; doc.foca(f && f.nodeType === 1 && f.localName !== "dialog" ? f : null); if (e.localName === "select" || (e.localName === "input" && /^(date|time)$/.test(e.type))) { if (!e.disabled) casa.escolhe?.(e, () => { e.dispatchEvent(new Evento("input", { bubbles: true })); e.dispatchEvent(new Evento("change", { bubbles: true })); }); return; } e.click({ clientX: x, clientY: y }); }
@@ -72,9 +86,9 @@ export function fazVivo(casa, med) {
     /* para os testes: a mesma tela, com tudo calculado de novo */
     doZero() { est.limpo = ""; est.caixas++; feita = -1; garante(); pintada = arrumada; paraPintar.clear(); return atual = cena.monta(doc.raizCaixa, w.poteNativo?.aba); },
     w, doc, toque, garante, medidor, porUid, get r() { return r; },
-    assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual, dona: () => dona,
+    assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual, dona: () => dona, pronta: aba => prontas.get(aba) ?? null, aoPreparar(f) { esperam.add(f); return () => esperam.delete(f); }, prepara, ensaia, montou() { montando = 0; },
     /* o dedo rolou uma área no celular */
-    rolou(uid, x, y) { const el = cena.rolagens.get(uid); if (!el) return; el._sx = x; el._sy = y; avisaRolou(el); },
+    rolou(uid, x, y) { tocou = Date.now(); const el = cena.rolagens.get(uid); if (!el) return; el._sx = x; el._sy = y; avisaRolou(el); },
     tocaUid(uid) { const e = porUid(uid); if (e) { const q = doc.lugar(e); toca(e, q.x + q.width / 2, q.y + q.height / 2); } },
     escreve(uid, v) { const e = cena.campos.get(uid); if (!e || e.value === v) return; e._v = v; e.dispatchEvent(new Evento("input", { bubbles: true })); doc.mudou(e, "valor"); },
     tecla(uid, key) { const e = cena.campos.get(uid); if (!e) return; const ev = new Evento("keydown", { bubbles: true, key }); e.dispatchEvent(ev); if (key === "Enter" && e.localName !== "textarea" && !ev.defaultPrevented) { const f = e.closest("form"); if (f) { const b = f.querySelector("button:not([type=button]),input[type=submit]"); if (b) b.click(); else f.dispatchEvent(new Evento("submit", { bubbles: true })); } } },
