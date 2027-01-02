@@ -34,7 +34,7 @@ const Gravador = Gravacao?.default;
 const ANDROID = Platform.OS === "android", IOS = Platform.OS === "ios";
 
 /* um Pote para todas as abas; trocar de demonstração ou apagar tudo começa outro */
-let ligado: { l: Ligado; demo: string } | null = null, vez = 0; const ouvintes = new Set<() => void>();
+let ligado: { l: Ligado; demo: string } | null = null, vez = 0, aparencia: string | null = null; const ouvintes = new Set<() => void>();
 const assina = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; };
 const recomeca = () => { ligado?.l.q.vivo.pausa(true); ligado = null; vez++; for (const f of ouvintes) f(); };
 const conforto = { calmo: false, contraste: false }, especial = { mapa: Mapa, video: Camera };
@@ -73,7 +73,7 @@ export default function PoteNativo({ aba }: { aba: Aba }) {
       case "barra": setBarra(!!m.vis); if (m.vis) marcaEntrada(true); break;
       case "aba": { const r = rotaDe(String(m.t)); if (r) router.navigate(r as never); break; }
       case "demo": if (DEV) setDemo(String(m.modo || "")); break;
-      case "tema": setTemaEscuro(!!m.escuro); setTemaDoApp(!!m.escuro); if (IOS) Appearance.setColorScheme(m.doCelular === false ? (m.escuro ? "dark" : "light") : "auto"); break;
+      case "tema": setTemaEscuro(!!m.escuro); setTemaDoApp(!!m.escuro); if (IOS) { const a = m.doCelular === false ? (m.escuro ? "dark" : "light") : "auto"; if (a !== aparencia) Appearance.setColorScheme(aparencia = a); } break; // repetir a cada aba redesenhava o app inteiro
       case "veu": setVeu(!!m.vis); break;
       case "sair": if (ANDROID) BackHandler.exitApp(); break;
       case "ajustes": Linking.openSettings().catch(() => {}); break;
@@ -106,11 +106,15 @@ export default function PoteNativo({ aba }: { aba: Aba }) {
   useFocusEffect(useCallback(() => {
     if (!temArea) return;
     focada.current = true; setAVista(true);
-    const x = pegaLigado(); if (!x) return; setL(x);
-    const larga = x.assume({ recado, escolhe: setPedido });
-    x.q.vivo.pausa(false); x.chama("poteAba", aba, true);
-    const voltar = BackHandler.addEventListener("hardwareBackPress", () => { x.chama("poteVoltar"); return true; });
-    return () => { focada.current = false; setAVista(false); setRoletas([]); saiDaCamera(); voltar.remove(); larga(); };
+    let larga: (() => void) | undefined;
+    /* primeiro a aba aparece, com a sua última tela ou o desenho de espera; a conta vem no quadro seguinte. Quem só passou por ela não a paga */
+    const quadro = requestAnimationFrame(() => {
+      const x = pegaLigado(); if (!x) return; setL(x);
+      larga = x.assume({ recado, escolhe: setPedido });
+      x.q.vivo.pausa(false); x.chama("poteAba", aba, true);
+    });
+    const voltar = BackHandler.addEventListener("hardwareBackPress", () => { ligado?.l.chama("poteVoltar"); return true; });
+    return () => { cancelAnimationFrame(quadro); focada.current = false; setAVista(false); setRoletas([]); saiDaCamera(); voltar.remove(); larga?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [temArea, pegaLigado, recado, saiDaCamera, aba, geracao]));
 
@@ -130,12 +134,12 @@ export default function PoteNativo({ aba }: { aba: Aba }) {
   const [teclado, setTeclado] = useState<number | null>(null), [alto, setAlto] = useState(0), coberto = aVista && teclado !== null ? Math.max(0, alto - teclado) : 0;
   useEffect(() => { if (IOS && aVista) muda({ teclado: coberto }); }, [coberto, aVista, muda]);
 
-  const fundo = escuro ? "#121212" : "#F2F2F2";
+  const fundo = escuro ? "#121212" : "#F2F2F2", espera = <Esqueleto aba={aba} escuro={escuro} topo={ANDROID ? 0 : insets.top} ativo={aVista} />;
   return (
     <View style={{ flex: 1, backgroundColor: fundo, paddingTop: topo, paddingBottom: ANDROID ? coberto : 0 }} onLayout={e => setAlto(e.nativeEvent.layout.height)}>
       {aVista && <StatusBar style={escuro ? "light" : "dark"} />}
       <View style={st.tela} onLayout={e => { const { width, height } = e.nativeEvent.layout; if (width && height) setArea(a => a && a.w === width && a.h === height ? a : { w: width, h: height }); }}>
-        {l && <Tela q={l.q} ativa={aVista}>
+        {l && <Tela key={geracao + demo} q={l.q} aba={aba} ativa={aVista} espera={espera}>
           {roletas.length > 0 && (
             <View style={[st.roletas, corte > 0 && { bottom: undefined, height: corte }]} pointerEvents="box-none">
               {roletas.map(r => (
@@ -146,7 +150,7 @@ export default function PoteNativo({ aba }: { aba: Aba }) {
             </View>
           )}
         </Tela>}
-        {!l && <Esqueleto aba={aba} escuro={escuro} topo={ANDROID ? 0 : insets.top} ativo={aVista} />}
+        {!l && espera}
         {l && aVista && <Regua med={l.med} />}
       </View>
       {topo > 0 && veu && <View pointerEvents="none" style={[st.veu, { height: topo }]} />}

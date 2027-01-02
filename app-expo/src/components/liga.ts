@@ -30,7 +30,8 @@ export const cofre = () => guarda ??= fazGuarda();
 export function liga(nativo: Nativo, tela: TelaDoCelular, demo: string, recarrega: () => void): Ligado {
   const med = fazMedidor(leCache("letras.json"), s => poeCache("letras.json", s));
   let dono: Dono | null = null; const fila: Recado[] = [];
-  const recebe = (m: Recado) => { if (dono) dono.recado(m); else fila.push(m); };
+  /* o pedido de trocar de aba só vale para quem o fez: se a pessoa já tocou em outra, ele a levaria embora */
+  const recebe = (m: Recado, de?: string) => { if (m.tipo === "aba" && (!dono || de !== vivo.w.poteNativo.aba)) return; if (dono) dono.recado(m); else fila.push(m); };
    
   const casa: Record<string, any> = {
     busca: demo ? `?demo=${encodeURIComponent(demo)}` : "", guarda: cofre(), leBanco, guardaBanco, recarrega, tela: { ...tela, dpr: PixelRatio.get() }, pixel: PixelRatio.get(),
@@ -56,7 +57,7 @@ export function liga(nativo: Nativo, tela: TelaDoCelular, demo: string, recarreg
   };
    
   const vivo = fazVivo(casa, med), q = fazMaquina(vivo);
-  vivo.w.ReactNativeWebView = { postMessage: (s: string) => { const m = JSON.parse(s) as Recado; setTimeout(() => recebe(m), 0); } };
+  vivo.w.ReactNativeWebView = { postMessage: (s: string) => { const m = JSON.parse(s) as Recado, de = vivo.w.poteNativo.aba; setTimeout(() => recebe(m, de), 0); } };
   vivo.abre(nativo);
   return {
     q, med,

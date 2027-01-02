@@ -16,7 +16,7 @@ const ANDOU = 10;   // daqui em diante o dedo está arrastando, não tocando
 
 export function fazVivo(casa, med) {
   const w = fazJanela(casa), navegador = fazNavegador(casa, w), doc = w.document, est = fazEstilos({ REGRAS, CONDICOES }, doc, w.tela, EXTRA), cx = fazCaixas({ doc, est, med, tela: w.tela }), cena = fazCena({ doc, est, cx, tela: w.tela, QUADROS });
-  let espera = 0, feita = -1, letras = 0, pedida = false, atual = null, parada = false, r = null; const ouvintes = new Set(), avisados = new Set();
+  let espera = 0, desiste = 0, feita = -1, letras = 0, pedida = false, atual = null, dona = null, parada = false, r = null; const ouvintes = new Set(), avisados = new Set();
   const garante = () => { if (feita === doc.versao && letras === med.versao) return; feita = doc.versao; if (arrumada === est.caixas && letras === med.versao) { for (const s of est.desenhos) paraPintar.add(s); cx.arrumaDesenhos(); return; } letras = med.versao; cx.arruma(); arrumada = est.caixas; };
   let arrumada = -1, pintada = -1; const paraPintar = new Set();   // pintada: a conta das caixas que já está na tela
 
@@ -48,9 +48,9 @@ export function fazVivo(casa, med) {
   const pede = () => { if (pedida || parada) return; pedida = true; Promise.resolve().then(pinta); };
   function pinta() {
     pedida = false; if (parada || !r) return; garante(); /* letra ainda não medida: espera um instante em vez de mostrar a tela com a conta aproximada */
-    if (med.faltam?.()) { espera ||= Date.now(); med.mede(() => { doc.mudou(doc.body, "letra"); pede(); }); if (Date.now() - espera < (atual ? 160 : 1500)) return; } else espera = 0;
+    if (med.faltam?.()) { espera ||= Date.now(); med.mede(() => { doc.mudou(doc.body, "letra"); pede(); }); const falta = espera + (atual ? 160 : 1500) - Date.now(); if (falta > 0) { clearTimeout(desiste); desiste = setTimeout(pede, falta); return; } } /* a medida pode não chegar, se a pessoa trocou de aba no meio */ else espera = 0;
     const aba = w.poteNativo?.aba, so = atual && pintada === arrumada && paraPintar.size && cena.redesenha(paraPintar, aba); paraPintar.clear(); pintada = arrumada;
-    const nova = so ? atual : cena.monta(doc.raizCaixa, aba); for (const [el, id, ms, tipo] of cena.AVISA) if (!avisados.has(id)) { avisados.add(id); setTimeout(() => { avisados.delete(id); pintada = -1; if (el.isConnected) el.dispatchEvent(new Evento(tipo, { bubbles: true })); pede(); }, ms + 20); } if (nova === atual) return; atual = nova; for (const f of ouvintes) f();
+    const nova = so ? atual : cena.monta(doc.raizCaixa, aba); for (const [el, id, ms, tipo] of cena.AVISA) if (!avisados.has(id)) { avisados.add(id); setTimeout(() => { avisados.delete(id); pintada = -1; if (el.isConnected) el.dispatchEvent(new Evento(tipo, { bubbles: true })); pede(); }, ms + 20); } if (nova === atual && aba === dona) return; atual = nova; dona = aba; for (const f of ouvintes) f();
   }
 
   /* ---------- toques ---------- */
@@ -72,7 +72,7 @@ export function fazVivo(casa, med) {
     /* para os testes: a mesma tela, com tudo calculado de novo */
     doZero() { est.limpo = ""; est.caixas++; feita = -1; garante(); pintada = arrumada; paraPintar.clear(); return atual = cena.monta(doc.raizCaixa, w.poteNativo?.aba); },
     w, doc, toque, garante, medidor, porUid, get r() { return r; },
-    assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual,
+    assina(f) { ouvintes.add(f); return () => ouvintes.delete(f); }, cena: () => atual, dona: () => dona,
     /* o dedo rolou uma área no celular */
     rolou(uid, x, y) { const el = cena.rolagens.get(uid); if (!el) return; el._sx = x; el._sy = y; avisaRolou(el); },
     tocaUid(uid) { const e = porUid(uid); if (e) { const q = doc.lugar(e); toca(e, q.x + q.width / 2, q.y + q.height / 2); } },
@@ -81,7 +81,7 @@ export function fazVivo(casa, med) {
     valor: uid => cena.campos.get(uid)?.value, focado: () => doc._foco && campoTexto(doc._foco) ? doc._foco.uid : null, area: uid => cena.rolagens.get(uid), letraNova() { doc.mudou(doc.body, "letra"); },
     carregou(uid, ok) { const e = porUid(uid); if (e) { e.complete = true; e.dispatchEvent(new Evento(ok ? "load" : "error")); } },
     focou(uid) { const e = cena.campos.get(uid); if (e) doc.foca(e); }, saiu(uid) { const e = porUid(uid); if (e) { if (e._vAntes !== undefined && e._vAntes !== e.value) e.dispatchEvent(new Evento("change", { bubbles: true })); e._vAntes = undefined; if (doc._foco === e) doc.foca(null); } },
-    muda(n) { w.mudaTela(n); pede(); }, pausa(v) { parada = v; if (!v) { feita = -1; pede(); } }, pinta,
+    muda(n) { w.mudaTela(n); pede(); }, pausa(v) { const estava = parada; parada = v; if (estava && !v) { feita = -1; pede(); } }, pinta,
     abre(nativo) {
       doc.body.innerHTML = CORPO; w.poteNativo = nativo; if (nativo.sistema) doc.documentElement.dataset.sistema = nativo.sistema; const mapa = casa.globais || {};
       const g = { ...w, document: doc, getComputedStyle: medidor, ResizeObserver: undefined, IntersectionObserver: undefined, DOMMatrix: class { constructor(t) { const m = /matrix\(([^)]+)\)/.exec(t || ""); this.m41 = m ? +m[1].split(",")[4] : 0; } }, __importa: async u => { throw new Error("fora do app: " + u); }, ...mapa, ...navegador }; g.screen = w.screen;

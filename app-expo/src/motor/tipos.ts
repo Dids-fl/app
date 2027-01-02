@@ -17,7 +17,7 @@ export type Vivo = {
    
   w: any;
   toque: { inicio: (x: number, y: number, n?: number, embalado?: boolean) => void; move: (x: number, y: number) => void; fim: (x: number, y: number) => void; cancela: () => void };
-  assina: (f: () => void) => () => void; cena: () => No | null; area: (uid: number) => { _sx: number; _sy: number } | undefined; rolou: (uid: number, x: number, y: number) => void;
+  assina: (f: () => void) => () => void; cena: () => No | null; dona: () => string | null; area: (uid: number) => { _sx: number; _sy: number } | undefined; rolou: (uid: number, x: number, y: number) => void;
   tocaUid: (uid: number) => void; escreve: (uid: number, v: string) => void; valor: (uid: number) => string | undefined; tecla: (uid: number, t: string) => void; focou: (uid: number) => void; saiu: (uid: number) => void; focado: () => number | null; carregou: (uid: number, ok: boolean) => void;
   muda: (n: object) => void; pausa: (v: boolean) => void; abre: (nativo: Nativo) => void; letraNova: () => void;
 };

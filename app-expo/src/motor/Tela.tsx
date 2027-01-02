@@ -211,16 +211,16 @@ const Peca = memo(function Peca({ n }: { n: No }): ReactNode {
 });
 
 /* ---------- a tela: recebe o dedo e entrega para vivo.js ---------- */
-export default function Tela({ q, ativa = true, children }: { q: Maquina; ativa?: boolean; children?: ReactNode }) {
-  /* a aba que saiu de vista fica como estava, pronta para quando a pessoa voltar */
-  const ultima = useRef<No | null>(null), pega = useCallback(() => ativa ? (ultima.current = q.vivo.cena()) : ultima.current, [q, ativa]);
+export default function Tela({ q, aba, ativa = true, espera, children }: { q: Maquina; aba: string; ativa?: boolean; espera?: ReactNode; children?: ReactNode }) {
+  /* a aba que saiu de vista fica como estava, pronta para quando a pessoa voltar. Ao entrar, ela não pega a tela da aba anterior: mostra a sua última até a nova chegar */
+  const ultima = useRef<No | null>(null), pega = useCallback(() => ativa && q.vivo.dona() === aba ? (ultima.current = q.vivo.cena()) : ultima.current, [q, ativa, aba]);
   const cena = useSyncExternalStore(q.vivo.assina, pega, pega), ref = useRef<ComponentRef<typeof View>>(null), canto = useRef({ x: 0, y: 0 }), T = q.vivo.toque;
   const dedo = (f: (x: number, y: number, n: number) => void) => (e: GestureResponderEvent) => { const a = e.nativeEvent.changedTouches?.[0] ?? e.nativeEvent, w = a as unknown as { clientX?: number; clientY?: number }; f((WEB ? w.clientX ?? a.pageX : a.pageX) - canto.current.x, (WEB ? w.clientY ?? a.pageY : a.pageY) - canto.current.y, e.nativeEvent.touches?.length ?? 1); };
   return (
     <Maq.Provider value={q}><Vista.Provider value={ativa}>
       <View ref={ref} style={{ flex: 1, overflow: "hidden" }} onLayout={() => ref.current?.measureInWindow((x, y) => { canto.current = { x: x || 0, y: y || 0 }; })}
-        onTouchStart={dedo((x, y, n) => T.inicio(x, y, n, q.embalado.v))} onTouchMove={dedo((x, y) => T.move(x, y))} onTouchEnd={dedo((x, y) => T.fim(x, y))} onTouchCancel={() => T.cancela()}>
-        {cena && <Peca n={cena} />}
+        onTouchStart={dedo((x, y, n) => { if (q.vivo.dona() === aba) T.inicio(x, y, n, q.embalado.v); })} onTouchMove={dedo((x, y) => T.move(x, y))} onTouchEnd={dedo((x, y) => T.fim(x, y))} onTouchCancel={() => T.cancela()}>
+        {cena ? <Peca n={cena} /> : espera}
         {children}
       </View>
     </Vista.Provider></Maq.Provider>

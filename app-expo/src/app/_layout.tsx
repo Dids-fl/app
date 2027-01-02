@@ -8,6 +8,10 @@ import { DESCANSO } from "../components/lembretes";
 import { ABAS, BarraCtx, DEMO_INICIAL, NATIVO } from "../components/pote";
 import Ponte from "../components/Ponte";
 
+/* dois toques seguidos na barra: a resposta do primeiro chega depois do segundo e levava a pessoa de volta para a aba anterior.
+   Assim o celular recusa a resposta atrasada, e vale o último toque */
+const DA_BARRA = { rejectStaleNavStateUpdates: true };
+
 export default function Layout() {
   /* a barra só aparece quando a página pede: quem ainda não fez o cadastro não a vê na abertura */
   const [barra, setBarra] = useState(false);
@@ -38,7 +42,7 @@ export default function Layout() {
   return (
     <BarraCtx.Provider value={ctx}>
       <StatusBar style="auto" />
-      <NativeTabs hidden={!barra} minimizeBehavior="never" labelVisibilityMode="labeled" tintColor={corAba} indicatorColor={fundoAba} {...cores}>
+      <NativeTabs hidden={!barra} minimizeBehavior="never" labelVisibilityMode="labeled" tintColor={corAba} indicatorColor={fundoAba} unstable_nativeProps={DA_BARRA} {...cores}>
         {ABAS.map(a => (
           <NativeTabs.Trigger key={a.rota} name={a.rota}>
             <NativeTabs.Trigger.Icon sf={{ default: a.sf, selected: a.sfSel }} md={a.md} />

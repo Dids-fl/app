@@ -70,6 +70,17 @@ test("refazer só o que mudou dá a mesma tela que refazer tudo", async () => {
 test("conta nova começa na abertura, sem dados de exemplo e sem barra", async () => {
   const { v, recados } = abre(""); await quadro(); assert.ok(v.cena()); assert.ok(!recados.some(r => r.tipo === "barra" && r.vis)); assert.match(v.w.document.body.textContent, /Começar/);
 });
+/* ao trocar de aba, a tela da anterior não pode aparecer na nova: cada desenho diz de que aba é, mesmo quando as letras demoram a ser medidas */
+test("cada desenho sabe de que aba é, também em trocas rápidas e com letras por medir", async () => {
+  const { v } = abre("anos"); v.pinta(); assert.equal(v.dona(), "inicio"); const antes = v.cena();
+  let falta = true; med.faltam = () => falta; med.mede = () => { falta = false; };
+  try {
+    v.w.poteAba("amigos", true); v.pinta(); assert.equal(v.dona(), "inicio"); assert.equal(v.cena(), antes);
+    await new Promise(ok => setTimeout(ok, 400)); assert.equal(v.dona(), "amigos", "a medida não chegou e a aba ficou presa");
+  } finally { delete med.faltam; delete med.mede; }
+  for (const aba of ["treino", "perfil", "calorias", "treino", "inicio"]) v.w.poteAba(aba, true);
+  await quadro(); v.pinta(); assert.equal(v.dona(), "inicio"); assert.equal(v.r.S().tela, "inicio");
+});
 test("arquivos e fotos vão e voltam inteiros", async () => {
   const b = new Uint8Array(1000).map((_, i) => i * 7 & 255), f = daURL("data:image/jpeg;base64," + embrulho.b64(b), "a.jpg");
   const volta = embrulho.abre(JSON.parse(JSON.stringify(await embrulho.fecha({ l: [{ id: "x", foto: f }], n: 3, nada: null })))); assert.equal(volta.n, 3); assert.equal(volta.nada, null); assert.equal(volta.l[0].foto.type, "image/jpeg"); assert.deepEqual([...volta.l[0].foto._by], [...b]);
