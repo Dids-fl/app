@@ -11680,26 +11680,16 @@ const lousa = () => { const n = seq(), w = 10 + 32 * String(n).length, x0 = 98 -
       <path class="miolo" d="M6.6 9.5c.8 1.6 2.8 2.4 2.8 4.6a2.9 2.9 0 0 1-5.8 0c0-1.5.9-2.4 1.7-3 .1.8.6 1.2 1.1 1.3-.3-1-.2-2 .2-2.9z" fill="#FFD166"/></g></g></g></g>
     <rect x="10" y="92" width="176" height="4" rx="1.5" fill="#939393"/>
     <g transform="translate(28 87.5) rotate(-3)"><rect width="26" height="5.5" rx="2.7" fill="#F2F2EF" stroke="#ADADAD" stroke-width=".7"/><rect x="18" y="-.3" width="9.5" height="6.1" rx="2.2" fill="#D62839"/></g></g>`; };
-/* no Início, o porquinho é o pote: um cofrinho de vidro, com as moedas do mês subindo dentro dele. nivel e n0, de 0 a 1: agora e de onde parte */
-/* altura das moedas: a primeira do mês já aparece bem */
-const cofreAlt = n => n ? 8 + 38 * n : 0, COFRE_D = "M55 15C85 15 101 36 101 58S83 89.500 55 89.500 9 80 9 58 25 15 55 15z";
-const cofre = (nivel, n0) => { const y = 90 - cofreAlt(nivel), de = n0 === undefined ? 0 : cofreAlt(nivel) - cofreAlt(n0), Y = y.toFixed(1);
-  return `<defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${Y}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--ambar-700)" stroke-width="1.2"/></pattern><clipPath id="cpa"><path d="${COFRE_D}"/></clipPath></defs>
-  <path d="${COFRE_D}" fill="#fff" opacity=".2"/><g clip-path="url(#cpa)"><g id="moe"${de > 0 ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}>${nivel ? `<rect x="5" y="${Y}" width="100" height="90" fill="var(--ambar)"/><rect x="5" y="${Y}" width="100" height="90" fill="url(#moedas)" opacity=".5"/>${[27, 55, 82].map((x, i) => `<ellipse cx="${x}" cy="${(y - i % 2 * 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}` : ""}</g></g>`; };
-/* a placa que ele segura: o símbolo da ONG e o valor do mês */
-const placaPote = () => { const v = pote();
-  return `<g id="anil"><ellipse cx="160" cy="143" rx="44" ry="3.500" fill="var(--ferro)" opacity=".3"/><rect x="119" y="99" width="82" height="43" rx="8" fill="#fff" stroke="var(--tinta)" stroke-width="2.5"/><g fill="var(--pata)" transform="translate(160 111) scale(1.15) translate(-294 -83)">${ongSimb()}</g><text class="etqp" x="160" y="136" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* objeto no chão da cena: tênis na corrida, halter na academia; sem objeto para quem só faz outras atividades */
 const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais().r ? "tenis" : "";
 /* a moeda do treino cai do alto e some por trás da cabeça, como num cofrinho, sem mostrar abertura. Fica atrás do porquinho; o CSS (.ganha) move */
 const moedaCofre = () => `<g class="mcofre" transform="translate(112 34) scale(.95)"><g class="mcai"><circle cx="55" cy="4" r="12.5" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8"/><circle cx="55" cy="4" r="7.8" fill="none" stroke="var(--ambar-700)" stroke-width="1.3" opacity=".7"/></g><path class="mbrilho" d="M55-15v-8M39-11l-4-7M71-11l4-7" fill="none" stroke="var(--ambar)" stroke-width="3.5" stroke-linecap="round"/></g>`;
-const noChao = (corre, x) => corre === "tenis" ? tenis(x + 8, 100) : corre === "halter" ? halter(x, 101) : "";
-/* Início: a lousa à esquerda, o porquinho-cofre à direita, com a pata na placa do valor */
-const cenaCofre = (feliz, corre, de) => `${lousa()}${noChao(corre, 18)}${placaPote()}<circle id="moeda"${de !== undefined && nivelPote() > de ? ' class="cai"' : ""} cx="266.6" cy="12" r="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8" opacity="0"/>${porco(205, 22, 1.12, feliz ? "feliz" : "calmo", cofre(nivelPote(), de))}`;
-/* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual; ganha: 1 deixa espaço no alto para a moeda, 2 também a faz cair } */
+/* Início: a lousa à esquerda e o porquinho à direita. Ele é o pote: tocar nele abre o pote do mês */
+const cenaInicio = (feliz, corre) => `${lousa()}${corre === "tenis" ? tenis(73, 103) : corre ? halter(54, 103) : ""}${porco(207, 22, 1.12, feliz ? "feliz" : "calmo")}`;
+/* o: { toque: a cena do Início, com o porquinho de botão; de: valor do pote antes, para o dourado subir dele até o atual; ganha: 1 deixa espaço no alto para a moeda, 2 também a faz cair } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : o.ganha > 1 ? " ganha" : ""}" viewBox="${o.toque ? "0 -18 358 168" : o.ganha ? "0 -12 358 162" : "0 26 358 124"}" aria-hidden="true">
   <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--dado-f)" opacity=".22"/>
-  ${o.toque ? cenaCofre(feliz, corre, o.de) : `${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${noChao(corre, 22)}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}`}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem nele"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
+  ${o.toque ? cenaInicio(feliz, corre) : `${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}`}</svg>${o.toque ? `<button class="tporco" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
   { k: "bike", n: "Bicicleta", d: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3.5 7.5M8 6h3M15.5 9l-1-3h2.5"/>' },
@@ -12021,11 +12011,11 @@ function rosto(f,vivo){
  return olho1(38,f.e,0)+olho1(72,f.d,1)+(vivo&&f.e>.1?PALP:"")+s(f.se,0)+s(f.sd,1)+`<ellipse cx="55" cy="70" rx="15" ry="10.500" fill="${L2}"/><ellipse cx="55" cy="66.500" rx="9" ry="3" fill="#fff" opacity=".3"/><ellipse cx="50" cy="71" rx="2.600" ry="4" fill="${TI}"/><ellipse cx="60" cy="71" rx="2.600" ry="4" fill="${TI}"/>`+b}
 /* camadas: sombra, atrás, tênis, corpo com orelhas, rosto, objeto, mãos. x,y,r mexem só o corpo; o tênis fica no chão, salvo em pes.
    As mãos têm contorno porque, na frente do corpo, a cor delas quase some. vivo: põe as classes que o CSS anima */
-function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",dentro="",vivo=false}={}){
+function porq({x=0,y=0,sy=1,r=0,f=F.calmo,or=0,E=[-10,60],D=[120,60],pes,ar=0,fy=0,fx1=0,atras="",obj="",fx="",vivo=false}={}){
  sy+=RESP;const sx=1+(1-sy)*.7,e=1-cl(-ar/60,0,.5),k=c=>vivo?` class="${c}"`:"",mao=(h,c)=>`<circle${k("mao "+c)} cx="${f1(h[0])}" cy="${f1(h[1])}" r="9.500" fill="${L2}" stroke="var(--pele3)" stroke-width="1.700"/>`;
  const pe=([a,yy,g,v=1])=>`<g transform="translate(${f1(a)} ${f1(yy)}) rotate(${f1(g)}) scale(${v*.82} .82) translate(-20 -31)">${tenis(0,0)}</g>`;
  const ore=(d,g,c,l)=>`<path${k("ore "+l)} d="${d}" fill="${L2}" transform="rotate(${f1(g)} ${c} 22)"/>`;
- return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/>${dentro}<ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
+ return `<ellipse${k("sb")} cx="${f1(55+x*.6)}" cy="100" rx="${f1(40*e)}" ry="${f1(4*e)}" fill="#000" opacity=".22"/>${atras}${vivo?'<g class="pc">':""}${(pes||[[35,100+ar,0,-1],[75,100+ar,0]]).map(pe).join("")}<g transform="translate(${f1(55+x)} ${f1(91+y+ar)}) rotate(${f1(r)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-55 -99)">${ore("M20 30Q8 2 38 12z",-or,28,"e")}${ore("M90 30Q102 2 72 12z",or,82,"d")}<path d="M55 10C89 10 106 34 106 58S86 94 55 94 4 82 4 58 21 10 55 10z" fill="var(--pele)"/><ellipse cx="55" cy="82" rx="30" ry="11" fill="#fff" opacity=".22"/>${linha("M24 20Q40 12 56 12",5,"#fff").replace("/>",' opacity=".35"/>')}<g transform="translate(${f1(fx1)} ${f1(fy)})">${rosto(f,vivo)}</g></g>${obj}${mao(E,"e")}${mao(D,"d")}${vivo?"</g>":""}${fx}`}
 const FE="var(--ferro)";
 const barraP=(y,ds,lag=0)=>`<rect x="-29" y="${f1(y-2.5)}" width="168" height="5" rx="2.500" fill="${FE}"/>${ds.map(([x,w,h,c])=>[x,110-x-w].map(v=>`<rect x="${v}" y="${f1(y-h/2+lag)}" width="${w}" height="${h}" rx="4" fill="${c||FE}"/>`).join("")).join("")}`;
 const peso=(x,y,e=.38,r=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${e}) translate(-44 -15.500)">${halter(0,0)}</g>`;
@@ -12229,10 +12219,10 @@ const OPC={forca:"forca",gordura:"corda",saude:"sol",correr:"corre",massa:"massa
 const causa=(ong,t)=>ong?(CAUSA[ong]||CAUSA.patas)(t):`<g transform="translate(25 20)">${porq({f:ver(F.calmo,4,0)})}</g>`;
 /* fora do cadastro. calmo: pronto para treinar; feliz: mãos para cima; espia: olha para cima, com as mãos na beira da tela */
 const JEITO={calmo:{f:F.orgulho,E:[-9,63],D:[119,63]},feliz:{f:{...F.alegre,e:0,d:0,h:1},r:-3,E:[-12,24],D:[121,20],pes:[[32,100,0,-1],[79,97,-16]]},espia:{f:{...ver(F.calmo,0,-5),se:[-2,0,3],sd:[-2,0,3]},E:[20,82],D:[90,82]}};
-return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:(v,dentro)=>porq({...JEITO[v],dentro,vivo:true})};
+return{anima,toque,abertura,grava,dupla,vidro,causa:ong=>causa(ong,1),pose:v=>quadro(POSE[OPC[v]](1),OPC[v]),jeito:v=>porq({...JEITO[v],vivo:true})};
 })();
 /* o porquinho das outras telas. As moedinhas saltam do alto da cabeça quando a pessoa toca nele, no Início */
-const porco=(x,y,e,jeito="calmo",dentro)=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})"><g class="faisca" aria-hidden="true">${[4,3.2,3.6].map(r=>`<circle cx="55" cy="6" r="${r}" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}</g>${PORQ.jeito(jeito,dentro)}</g>`;
+const porco=(x,y,e,jeito="calmo")=>`<g class="porco" transform="translate(${x} ${y}) scale(${e})">${PORQ.jeito(jeito)}</g>`;
 
 ;
 /* js/telas.js */
@@ -12250,9 +12240,8 @@ const SETA_T = '<svg class="tseta" viewBox="0 0 24 24" aria-hidden="true"><path 
 const V = {
   inicio() {
     const ch = metaSemAtual() > 0 && semN() >= metaSemAtual(), f = gymHoje();
-    const de = T.festa ? T.festa.de : T.potVisto ? undefined : 0; T.potVisto = true;
     return `<h1 class="sr" tabindex="-1">Início</h1>
-    <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
+    <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li>${SETA_T}<i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li>${SETA_T}<i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
     ${avisoDiasMes()}${avisoCobranca() || potePara() || avisoFimTeste() || pedeMetas() || pedeAvisos()}${falaPosTreino()}${celAviso()}
@@ -18193,7 +18182,7 @@ function desenhar(topo) {
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false; fundaAcerta();
-  acadDepois(); amigosDepois(); caloriasDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  acadDepois(); amigosDepois(); caloriasDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.novoG = T.novoR = null;
   if (T.avaria && !dlg.open && !window.poteInativo) { T.avaria = false;
     abrir("Não deu para abrir seus dados", `<p class="mt">O que estava guardado neste aparelho estragou. Deixamos uma cópia dele aqui, sem apagar nada.</p><p class="mt">Se você tem uma cópia dos dados, dá para voltar por ela.</p><button class="btn" data-a="copiaRec">Recuperar meus dados</button><button class="btn b2" data-a="fechar">Começar de novo</button>`); }
   if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && !treinoAtivo() && (avisaVirada() || avisaPerdas());
@@ -18263,13 +18252,6 @@ const calmo = matchMedia("(prefers-reduced-motion: reduce)");
    Reduzir Movimento não corta a vibração: no iPhone, ela tem o próprio ajuste, em Sons e Tato */
 const vibrar = p => { if (window.poteNativo?.tatil) { if (p) avisaApp({ tipo: "tatil", ms: p }, true); return; } try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c); void g.getBoundingClientRect(); g.classList.add(c); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove(c), 1000); }
-/* o pote enche de novo do fundo até o nível do mês e uma moeda cai pela fenda. Funciona com qualquer nível de movimento:
-   com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */
-function encheDeNovo() {
-  const g = $("#moe"), c = $("#moeda"); if (!g) return;
-  g.setAttribute("style", `--de:${cofreAlt(nivelPote()).toFixed(1)}px`);
-  [[g, "enche"], [c, "cai"]].forEach(([e, k]) => { if (!e) return; e.classList.remove(k); void e.getBoundingClientRect(); e.classList.add(k); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(k), 1600); });
-}
 function animar() {
   if ($(".vivo") && !T.porcoVisto) { T.porcoVisto = true; reage(".vivo .pc", "entra"); reage(".vivo .sb", "entra"); }
   /* a moeda do treino cai uma vez só: voltar à tela não repete */
@@ -18724,11 +18706,7 @@ const AC = {
   lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },
   lembPede() { S.lembPediu = true; avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: true }, true); desenhar(); },
   lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar no Perfil, em Meta da semana"); },
-  porco() {
-    const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
-    reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);
-    encheDeNovo(); dizer(`Pote: ${brl(pote())} este mês`); },
-  potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
+  potinho() { vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir(`Pote de ${MES_N}`, `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
       <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa cerca de ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver seu pote</button>${FECHAR}`); },
@@ -18745,7 +18723,7 @@ const AC = {
     largar();
     const series = seriesDaFicha(), vol = volumeWk();
     const rec = XS().map((x, e) => (r => r ? `${x.nome}: ${val(x, r.s[0], r.s[1])} (${r.tipos.join(", ")})` : "")(recordeNoTreino(x, e))).filter(Boolean);
-    registraCargas(series); T.festa = { de: nivelPote() }; vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
+    registraCargas(series); vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
     const resumo = { nome, data: DATA_CENARIO.slice(0, 5), dur, vol, ser: feitasAgora, rec, ant, tid: S.wk.tid, mudou: !!S.wk.mudou, lista: copia(S.wk.lista) };
@@ -18979,7 +18957,7 @@ const AC = {
     if (conta) {
       const m = MODS.find(q => q.k === k);
       if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
-      T.festa = { de: nivelPote() }; vibrar([20, 60, 30]);
+      vibrar([20, 60, 30]);
       msg = registraTreino(nome, CARDIO[k].tipo, ong, teste, medicao);
       if (k === "corrida") T.novoR = runSem() - 1;
     } else if (extra) {
@@ -20099,7 +20077,7 @@ const AC = {
     /* na sequência, o celular vibra quando o número vira. Depois da cena, redesenhar a tela não a repete */
     const aqui = () => S.fimT === f && f.ps[f.i] === "meta", { fim } = metaTempo(metaDias().length), ms = calmo.matches ? 0 : fim;
     T.metaT = setTimeout(() => { if (!aqui()) return; bate(); T.metaT = setTimeout(() => { if (aqui()) T.metaV = true; }, 3000); }, ms); },
-  fimSai() { const f = S.fimT; S.fimT = null; T.nota = 0; if (f) T.festa = { de: f.antes.nivel }; desenhar(true); },
+  fimSai() { S.fimT = null; T.nota = 0; desenhar(true); },
   fimNota(d) { T.nota = Math.max(1, Math.min(5, +d.v)); desenhar(); },
   fimNotaOk() { if (!T.nota) return; S.notaApp = { v: T.nota, em: DATA_TREINO_ISO }; AC.fimProx(); toast("Obrigado pela nota!"); },
   fimDepois() { S.notaApp = { em: DATA_TREINO_ISO }; AC.fimProx(); },

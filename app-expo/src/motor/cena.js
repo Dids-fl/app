@@ -45,7 +45,7 @@ export function fazCena({ doc, est, cx, tela, QUADROS }) {
       const cl = ["top", "right", "bottom", "left"].map(l => pinta(cor(cs, cs[`border-${l}-color`] || "currentcolor"))), e = cs["border-top-style"]; if (bo.every(v => v === bo[0]) && cl.every(c => c === cl[0])) { s.borderWidth = bo[0]; s.borderColor = cl[0]; if (e === "dashed" || e === "dotted") s.borderStyle = e; } else LADOS.forEach((l, i) => { if (bo[i]) { s[`border${l}Width`] = bo[i]; s[`border${l}Color`] = cl[i]; } }); }
     const r = raios(b); if (r) { if (r.every(v => v === r[0])) s.borderRadius = r[0]; else { s.borderTopLeftRadius = r[0]; s.borderTopRightRadius = r[1]; s.borderBottomRightRadius = r[2]; s.borderBottomLeftRadius = r[3]; } }
     const so = cs["box-shadow"]; if (so && so !== "none") { const l = parte(so, ",").map(x => sombra(x, cs)).filter(Boolean); if (l.length) s.boxShadow = l.join(", "); }
-    const fi = cs.filter?.match(/brightness\(([\d.]+)\)/); if (fi) s.filter = [{ brightness: +fi[1] }];
+    const fi = cs.filter?.match(/brightness\(([\d.]+)\)/); if (fi && !texto && fundo?.[3] === 1) s.filter = [{ brightness: +fi[1] }]; else if (fi) s.opacity = r2((s.opacity ?? 1) * .7);   // no iPhone, o brilho pinta um retângulo em quem não tem fundo
     if (cs.opacity !== undefined && +cs.opacity !== 1) s.opacity = +cs.opacity;
     const ou = cs["outline-style"]; if (ou && ou !== "none" && !/focus/.test(ou)) { const w = est.len(cs, "outline-width"); if (w > 0) { s.outlineWidth = w; s.outlineStyle = "solid"; s.outlineColor = pinta(cor(cs, cs["outline-color"])); s.outlineOffset = est.len(cs, "outline-offset") || 0; } }
     return g;

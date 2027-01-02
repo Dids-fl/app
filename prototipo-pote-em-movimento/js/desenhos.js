@@ -112,26 +112,16 @@ const lousa = () => { const n = seq(), w = 10 + 32 * String(n).length, x0 = 98 -
       <path class="miolo" d="M6.6 9.5c.8 1.6 2.8 2.4 2.8 4.6a2.9 2.9 0 0 1-5.8 0c0-1.5.9-2.4 1.7-3 .1.8.6 1.2 1.1 1.3-.3-1-.2-2 .2-2.9z" fill="#FFD166"/></g></g></g></g>
     <rect x="10" y="92" width="176" height="4" rx="1.5" fill="#939393"/>
     <g transform="translate(28 87.5) rotate(-3)"><rect width="26" height="5.5" rx="2.7" fill="#F2F2EF" stroke="#ADADAD" stroke-width=".7"/><rect x="18" y="-.3" width="9.5" height="6.1" rx="2.2" fill="#D62839"/></g></g>`; };
-/* no Início, o porquinho é o pote: um cofrinho de vidro, com as moedas do mês subindo dentro dele. nivel e n0, de 0 a 1: agora e de onde parte */
-/* altura das moedas: a primeira do mês já aparece bem */
-const cofreAlt = n => n ? 8 + 38 * n : 0, COFRE_D = "M55 15C85 15 101 36 101 58S83 89.500 55 89.500 9 80 9 58 25 15 55 15z";
-const cofre = (nivel, n0) => { const y = 90 - cofreAlt(nivel), de = n0 === undefined ? 0 : cofreAlt(nivel) - cofreAlt(n0), Y = y.toFixed(1);
-  return `<defs><pattern id="moedas" width="12" height="7" patternUnits="userSpaceOnUse" y="${Y}"><ellipse cx="6" cy="3.5" rx="5.2" ry="2.3" fill="none" stroke="var(--ambar-700)" stroke-width="1.2"/></pattern><clipPath id="cpa"><path d="${COFRE_D}"/></clipPath></defs>
-  <path d="${COFRE_D}" fill="#fff" opacity=".2"/><g clip-path="url(#cpa)"><g id="moe"${de > 0 ? ` class="enche" style="--de:${de.toFixed(1)}px"` : ""}>${nivel ? `<rect x="5" y="${Y}" width="100" height="90" fill="var(--ambar)"/><rect x="5" y="${Y}" width="100" height="90" fill="url(#moedas)" opacity=".5"/>${[27, 55, 82].map((x, i) => `<ellipse cx="${x}" cy="${(y - i % 2 * 2).toFixed(1)}" rx="7" ry="3" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.4"/>`).join("")}` : ""}</g></g>`; };
-/* a placa que ele segura: o símbolo da ONG e o valor do mês */
-const placaPote = () => { const v = pote();
-  return `<g id="anil"><ellipse cx="160" cy="143" rx="44" ry="3.500" fill="var(--ferro)" opacity=".3"/><rect x="119" y="99" width="82" height="43" rx="8" fill="#fff" stroke="var(--tinta)" stroke-width="2.5"/><g fill="var(--pata)" transform="translate(160 111) scale(1.15) translate(-294 -83)">${ongSimb()}</g><text class="etqp" x="160" y="136" text-anchor="middle">${v < 100 ? brl(v) : "R$ " + Math.round(v)}</text></g>`; };
 /* objeto no chão da cena: tênis na corrida, halter na academia; sem objeto para quem só faz outras atividades */
 const objCena = () => S.run ? "tenis" : metasAtuais().g ? "halter" : metasAtuais().r ? "tenis" : "";
 /* a moeda do treino cai do alto e some por trás da cabeça, como num cofrinho, sem mostrar abertura. Fica atrás do porquinho; o CSS (.ganha) move */
 const moedaCofre = () => `<g class="mcofre" transform="translate(112 34) scale(.95)"><g class="mcai"><circle cx="55" cy="4" r="12.5" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8"/><circle cx="55" cy="4" r="7.8" fill="none" stroke="var(--ambar-700)" stroke-width="1.3" opacity=".7"/></g><path class="mbrilho" d="M55-15v-8M39-11l-4-7M71-11l4-7" fill="none" stroke="var(--ambar)" stroke-width="3.5" stroke-linecap="round"/></g>`;
-const noChao = (corre, x) => corre === "tenis" ? tenis(x + 8, 100) : corre === "halter" ? halter(x, 101) : "";
-/* Início: a lousa à esquerda, o porquinho-cofre à direita, com a pata na placa do valor */
-const cenaCofre = (feliz, corre, de) => `${lousa()}${noChao(corre, 18)}${placaPote()}<circle id="moeda"${de !== undefined && nivelPote() > de ? ' class="cai"' : ""} cx="266.6" cy="12" r="8" fill="var(--ambar)" stroke="var(--ambar-700)" stroke-width="1.8" opacity="0"/>${porco(205, 22, 1.12, feliz ? "feliz" : "calmo", cofre(nivelPote(), de))}`;
-/* o: { toque: anilha vira botão; de: valor do pote antes, para o dourado subir dele até o atual; ganha: 1 deixa espaço no alto para a moeda, 2 também a faz cair } */
+/* Início: a lousa à esquerda e o porquinho à direita. Ele é o pote: tocar nele abre o pote do mês */
+const cenaInicio = (feliz, corre) => `${lousa()}${corre === "tenis" ? tenis(73, 103) : corre ? halter(54, 103) : ""}${porco(207, 22, 1.12, feliz ? "feliz" : "calmo")}`;
+/* o: { toque: a cena do Início, com o porquinho de botão; de: valor do pote antes, para o dourado subir dele até o atual; ganha: 1 deixa espaço no alto para a moeda, 2 também a faz cair } */
 const cena = (feliz, corre, o = {}) => `<div class="cenaw"><svg class="cena${o.toque ? " vivo" : o.ganha > 1 ? " ganha" : ""}" viewBox="${o.toque ? "0 -18 358 168" : o.ganha ? "0 -12 358 162" : "0 26 358 124"}" aria-hidden="true">
   <path d="M0 150V112q60-44 138-24t220-22v84z" fill="var(--morro)"/><path d="M0 150v-16q120-26 358-6v22z" fill="var(--dado-f)" opacity=".22"/>
-  ${o.toque ? cenaCofre(feliz, corre, o.de) : `${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${noChao(corre, 22)}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}`}</svg>${o.toque ? `<button class="tporco" data-a="porco" aria-label="Porquinho. Tocar para as moedas do mês entrarem nele"></button><button class="tpote" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
+  ${o.toque ? cenaInicio(feliz, corre) : `${o.ganha > 1 ? moedaCofre() : ""}${porco(112, 34, .95, feliz ? "feliz" : "calmo")}${corre === "tenis" ? tenis(30, 100) : corre === "halter" ? halter(22, 101) : ""}${potinho(46 * nivelPote(), o.de === undefined ? undefined : 46 * o.de)}`}</svg>${o.toque ? `<button class="tporco" data-a="potinho" aria-label="Pote de ${MES_N}: ${brl(pote())}. Ver quanto falta"></button>` : ""}</div>`;
 /* ---------- outras atividades, além de academia e corrida ---------- */
 const MODS = [
   { k: "bike", n: "Bicicleta", d: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3.5 7.5M8 6h3M15.5 9l-1-3h2.5"/>' },

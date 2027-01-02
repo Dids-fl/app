@@ -41,6 +41,12 @@ test("o contorno do plano recomendado fica atrás da etiqueta", async () => {
   const { v } = abre("", { escuro: false }); const r = v.r; r.S().ob = false; r.S().q = r.novoQ("ob"); r.S().q.i = r.passos().indexOf("planos"); r.S().q.abre = 0; r.desenhar(true); v.pinta(); let b = null;
   anda(v.cena(), no => { if (no.ac?.papel && /recomendado/.test(no.ac.nome || "")) b = no; }); assert.ok(b, "não achei o botão do Pro"); assert.equal(b.s.boxShadow, undefined); assert.match(b.f[0].k, /^an/); assert.match(b.f[1].k, /^an/);
 });
+/* no iPhone, o brilho ao tocar pinta um retângulo em botão sem fundo: só quem tem cor cheia pode usar */
+test("tocar num botão sem fundo não pinta um bloco", async () => {
+  const { v } = abre(); v.pinta(); let botoes = 0, brilhos = 0;
+  for (const b of v.doc.querySelectorAll("#tela button")) { v.doc.apertados = new Set([b]); v.doc.mudou(b, "toque"); v.pinta(); botoes++; anda(v.cena(), no => { if (no.s?.filter) { brilhos++; assert.match(String(no.s.backgroundColor), /^(#[0-9a-f]{6}|rgb\()/i, b.className + " " + b.textContent); } }); }
+  assert.ok(botoes > 5 && brilhos > 0);
+});
 test("nada passa da largura da tela, no claro, no estreito e com letra grande", async () => {
   for (const [w, letra] of [[390, 1], [320, 1], [360, 1.5]]) {
     const { v } = abre("exemplo", { w, escuro: false }); v.w.poteLetra?.(letra);

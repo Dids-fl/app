@@ -245,7 +245,7 @@ function desenhar(topo) {
   cabeTitulo(m);
   if (topo) { const h = $("h1", m); if (h) h.focus({ preventScroll: true }); } else { const q = f && $(f); if (q) q.focus({ preventScroll: true }); }
   T.irImp = false; fundaAcerta();
-  acadDepois(); amigosDepois(); caloriasDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.festa = T.novoG = T.novoR = null;
+  acadDepois(); amigosDepois(); caloriasDepois(); animar(); PORQ.anima(); if (!fim) T.flash = T.novoG = T.novoR = null;
   if (T.avaria && !dlg.open && !window.poteInativo) { T.avaria = false;
     abrir("Não deu para abrir seus dados", `<p class="mt">O que estava guardado neste aparelho estragou. Deixamos uma cópia dele aqui, sem apagar nada.</p><p class="mt">Se você tem uma cópia dos dados, dá para voltar por ela.</p><button class="btn" data-a="copiaRec">Recuperar meus dados</button><button class="btn b2" data-a="fechar">Começar de novo</button>`); }
   if (!qz && !mes && !fim && !dlg.open && !window.poteInativo) avisaAberto() || avisaBuraco() || S.tela !== "pers" && linkAbre() || S.tela === "inicio" && !treinoAtivo() && (avisaVirada() || avisaPerdas());
@@ -315,13 +315,6 @@ const calmo = matchMedia("(prefers-reduced-motion: reduce)");
    Reduzir Movimento não corta a vibração: no iPhone, ela tem o próprio ajuste, em Sons e Tato */
 const vibrar = p => { if (window.poteNativo?.tatil) { if (p) avisaApp({ tipo: "tatil", ms: p }, true); return; } try { const u = navigator.userActivation; if (!calmo.matches && navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 function reage(sel, c) { const g = $(sel); if (!g) return; g.classList.remove(c); void g.getBoundingClientRect(); g.classList.add(c); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove(c), 1000); }
-/* o pote enche de novo do fundo até o nível do mês e uma moeda cai pela fenda. Funciona com qualquer nível de movimento:
-   com reduzir movimento as moedas sobem do mesmo jeito e a moeda só aparece e some, sem cair */
-function encheDeNovo() {
-  const g = $("#moe"), c = $("#moeda"); if (!g) return;
-  g.setAttribute("style", `--de:${cofreAlt(nivelPote()).toFixed(1)}px`);
-  [[g, "enche"], [c, "cai"]].forEach(([e, k]) => { if (!e) return; e.classList.remove(k); void e.getBoundingClientRect(); e.classList.add(k); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(k), 1600); });
-}
 function animar() {
   if ($(".vivo") && !T.porcoVisto) { T.porcoVisto = true; reage(".vivo .pc", "entra"); reage(".vivo .sb", "entra"); }
   /* a moeda do treino cai uma vez só: voltar à tela não repete */

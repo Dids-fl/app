@@ -12,9 +12,8 @@ const SETA_T = '<svg class="tseta" viewBox="0 0 24 24" aria-hidden="true"><path 
 const V = {
   inicio() {
     const ch = metaSemAtual() > 0 && semN() >= metaSemAtual(), f = gymHoje();
-    const de = T.festa ? T.festa.de : T.potVisto ? undefined : 0; T.potVisto = true;
     return `<h1 class="sr" tabindex="-1">Início</h1>
-    <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true, de })}
+    <div class="hero"><p class="sr">Sequência: ${seq()} ${seq() === 1 ? "semana" : "semanas"} com a meta cumprida.</p>${cena(ch || f, objCena(), { toque: true })}
       ${S.pausa ? `<div class="tx"><div class="estado"><span class="est pe">${I.relogio}Pausa do compromisso ligada</span><button class="lk" data-a="retomar">Retomar compromisso</button></div></div>` : ""}</div>
     ${novato() ? `<ol class="trilha" aria-label="Como o Pote funciona"><li><i aria-hidden="true">${I.treino}</i><b>Treine</b></li><li>${SETA_T}<i aria-hidden="true">${I.meta}</i><span><b>Bata a meta</b><br><small>da semana</small></span></li><li>${SETA_T}<i aria-hidden="true">${I.potinho}</i><span><b>O pote enche</b><br><small>para a ONG</small></span></li></ol>` : ""}
     ${avisoDiasMes()}${avisoCobranca() || potePara() || avisoFimTeste() || pedeMetas() || pedeAvisos()}${falaPosTreino()}${celAviso()}

@@ -1172,22 +1172,18 @@ test("Início simples · trilha de 3 passos e semana em linhas, sem botões repe
   assert.doesNotMatch(texto(a), /A seguir hoje/);
   assert.match(texto(a), /data-a="semOpen">[\s\S]*?Editar semana/);
 });
-test("Porquinho · tocar não mostra fala; as moedas do pote sobem de novo até o nível dos treinos do mês", () => {
+test("Porquinho · no Início ele é o pote: sólido, sem placa, e o toque abre o pote do mês sem animar", () => {
   const a = novo();
   a.clicar("ir", { v: "inicio" });
   assert.equal(a.rodar("nivelPote()"), 0);
   a.rodar("S.novos.push({ data: '14/11', nome: 'Um', tipo: 'gym' }, { data: '14/11', nome: 'Teste', tipo: 'gym', teste: true }, { data: '14/11', nome: 'Extra', tipo: 'gym', extra: true }); desenhar(true)");
-  const n = a.rodar("nMes()");
-  assert.equal(a.rodar("nivelPote()"), 1 / n, "só enche com o treino que somou valor: teste e extra ficam de fora");
-  a.clicar("porco");
-  const t = texto(a);
-  assert.doesNotMatch(t, /fala-treino|O porquinho diz/);
-  assert.equal(a.no("#moe").getAttribute("style"), `--de:${(8 + 38 / n).toFixed(1)}px`, "as moedas sobem do fundo até o nível do mês");
-  assert.match(t, /<circle id="moeda"/);
-  assert.match(t, /aria-label="Porquinho. Tocar para as moedas do mês entrarem nele"/);
-  assert.doesNotMatch(t.match(/<svg class="cena vivo"[^]*?<\/svg>/)[0], /var\(--vidro\)|textLength/, "no Início, o porquinho é o pote");
-  const b = abrirApp(undefined, "?demo=exemplo");
-  assert.ok(b.rodar("nivelPote()") > 0 && b.rodar("nivelPote()") <= 1);
+  assert.equal(a.rodar("nivelPote()"), 1 / a.rodar("nMes()"), "só enche com o treino que somou valor: teste e extra ficam de fora");
+  const t = texto(a), cena = t.match(/<div class="cenaw">[^]*?<\/div>/)[0];
+  assert.doesNotMatch(cena, /id="moe"|id="moeda"|id="anil"|class="faisca"|R\$[^"]*<\/text>|textLength/);
+  assert.equal(cena.match(/<button/g).length, 1); assert.match(cena, /<button class="tporco" data-a="potinho" aria-label="Pote de novembro: R\$ [\d,]+\. Ver quanto falta">/);
+  const antes = a.no(".vivo .pc")?.getAttribute?.("class");
+  a.clicar("potinho");
+  assert.match(a.no("#dlg").innerHTML, /Pote de novembro/); assert.equal(a.no(".vivo .pc")?.getAttribute?.("class"), antes, "o porquinho não reage");
 });
 test("Início simples · tocar numa linha da semana abre a atividade sem começar o treino", () => {
   const a = novo();

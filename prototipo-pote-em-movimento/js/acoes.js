@@ -398,11 +398,7 @@ const AC = {
   lembAjustes() { avisaApp({ tipo: "ajustes" }, true); },
   lembPede() { S.lembPediu = true; avisaApp({ tipo: "lembretes", lista: lembretesLista(), pedir: true }, true); desenhar(); },
   lembDepois() { S.lembPediu = true; desenhar(); toast("Dá para ligar no Perfil, em Meta da semana"); },
-  porco() {
-    const r = ["pula", "balanca"][T.pr = ((T.pr ?? -1) + 1) % 2];
-    reage(".vivo .pc", r); if (r === "pula") { reage(".vivo .sb", "pula"); } reage(".vivo .faisca", "estoura"); vibrar(r === "pula" ? [10, 60, 18] : 12);
-    encheDeNovo(); dizer(`Pote: ${brl(pote())} este mês`); },
-  potinho() { const g = $("#anil"); if (g) { g.classList.remove("gira"); void g.getBoundingClientRect(); g.classList.add("gira"); } vibrar(10);
+  potinho() { vibrar(10);
     const t = TETO(), v = pote(), falta = Math.max(0, t - v);
     abrir(`Pote de ${MES_N}`, `<p class="big din mt">${brl(v)}</p>${resumoPote(ongsComSaldo())}<div class="meter pt" aria-hidden="true"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>
       <p class="mt">${emTeste() ? TESTE_SEM_VALOR : semAcesso() ? "O pote está parado até você reativar o plano." : falta > 0 ? `Faltam <b>${brl(falta)}</b> para encher o pote do mês. Cada treino separa cerca de ${tetoPorTreino(P(), metaSem(), SEMS)}.` : "O pote do mês está cheio."}</p><button class="btn" data-a="irImpacto">Ver seu pote</button>${FECHAR}`); },
@@ -419,7 +415,7 @@ const AC = {
     largar();
     const series = seriesDaFicha(), vol = volumeWk();
     const rec = XS().map((x, e) => (r => r ? `${x.nome}: ${val(x, r.s[0], r.s[1])} (${r.tipos.join(", ")})` : "")(recordeNoTreino(x, e))).filter(Boolean);
-    registraCargas(series); T.festa = { de: nivelPote() }; vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
+    registraCargas(series); vibrar([20, 60, 30]); const m = MODS.find(q => q.k === k); if (m && !extra) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
     const nome = S.wk.nome || FICHAS[k].nome, dur = Math.round(tempoWk()), tipo = k === "academia" ? "gym" : k;
     const ant = S.novos.filter(n => n.tipo === tipo && n.nome === nome && !n.parcial && (n.vol || n.dur)).at(-1);
     const resumo = { nome, data: DATA_CENARIO.slice(0, 5), dur, vol, ser: feitasAgora, rec, ant, tid: S.wk.tid, mudou: !!S.wk.mudou, lista: copia(S.wk.lista) };
@@ -653,7 +649,7 @@ const AC = {
     if (conta) {
       const m = MODS.find(q => q.k === k);
       if (m) T.novoM = { k, i: Math.min(modSem(m), ativMeta(k) - 1) };
-      T.festa = { de: nivelPote() }; vibrar([20, 60, 30]);
+      vibrar([20, 60, 30]);
       msg = registraTreino(nome, CARDIO[k].tipo, ong, teste, medicao);
       if (k === "corrida") T.novoR = runSem() - 1;
     } else if (extra) {
@@ -1773,7 +1769,7 @@ const AC = {
     /* na sequência, o celular vibra quando o número vira. Depois da cena, redesenhar a tela não a repete */
     const aqui = () => S.fimT === f && f.ps[f.i] === "meta", { fim } = metaTempo(metaDias().length), ms = calmo.matches ? 0 : fim;
     T.metaT = setTimeout(() => { if (!aqui()) return; bate(); T.metaT = setTimeout(() => { if (aqui()) T.metaV = true; }, 3000); }, ms); },
-  fimSai() { const f = S.fimT; S.fimT = null; T.nota = 0; if (f) T.festa = { de: f.antes.nivel }; desenhar(true); },
+  fimSai() { S.fimT = null; T.nota = 0; desenhar(true); },
   fimNota(d) { T.nota = Math.max(1, Math.min(5, +d.v)); desenhar(); },
   fimNotaOk() { if (!T.nota) return; S.notaApp = { v: T.nota, em: DATA_TREINO_ISO }; AC.fimProx(); toast("Obrigado pela nota!"); },
   fimDepois() { S.notaApp = { em: DATA_TREINO_ISO }; AC.fimProx(); },
